@@ -1,4 +1,4 @@
-/* Next Move field guides, part 24 (v188): cleaning. grp "care". Pairs with the Cleaning schedule in Daily routines.
+/* Spare Brain field guides, part 24 (v188): cleaning. grp "care". Pairs with the Cleaning schedule in Daily routines.
    Written for anyone: the plain way first, then an easier way for low-energy or sore days. Not medical advice. */
 (() => {
 const NPR5 = ["NPR Life Kit: How to clean when you don't have the energy (KC Davis, Five Things)", "https://www.npr.org/2023/05/20/1177366786/how-to-clean-when-you-dont-have-the-energy"];

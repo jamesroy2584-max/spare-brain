@@ -1,4 +1,4 @@
-/* Next Move field guides, part 13: Quiet resistance. grp "resist". Peaceful, legal pushback, adapted from the organization-interference half of a 1944 public-domain resistance manual. The physical-damage half is left out on purpose. */
+/* Spare Brain field guides, part 13: Quiet resistance. grp "resist". Peaceful, legal pushback, adapted from the organization-interference half of a 1944 public-domain resistance manual. The physical-damage half is left out on purpose. */
 (() => {
 const OSS = ["Project Gutenberg: Simple Sabotage Field Manual (OSS, 1944, public domain)", "https://www.gutenberg.org/files/26184/26184-h/26184-h.htm"];
 const NOR = ["Global Nonviolent Action Database: Norwegian teachers prevent Nazi takeover of education, 1942", "https://nvdatabase.swarthmore.edu/content/norwegian-teachers-prevent-nazi-takeover-education-1942"];

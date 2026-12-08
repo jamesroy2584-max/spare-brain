@@ -1,4 +1,4 @@
-/* Next Move: Money. Household budget, on-device. Balances you type in, income, bills, treat and slush money, savings goals,
+/* Spare Brain: Money. Household budget, on-device. Balances you type in, income, bills, treat and slush money, savings goals,
    and a day-by-day forecast that answers "how much can I safely spend before payday?" Uses helpers from app.js at runtime. */
 window.NMBudget = function (H) {
 "use strict";
@@ -174,7 +174,7 @@ function vMoney() {
   if (empty) return `<div class="dt-top"><h1 class="h-sec">Money</h1></div>
     <section class="empty bd-empty"><h2>Know what's safe to spend.</h2><p class="muted">Three quick steps. You can fill in the rest later.</p>
       <ol class="bd-steps"><li><button class="btn primary" data-bd-new="acct">1. What's in the bank right now?</button></li><li><button class="btn ghost" data-bd-new="inc">2. Add your income</button></li><li><button class="btn ghost" data-bd-new="bill">3. Add a bill</button></li></ol>
-      <p class="muted fine">Everything stays on this device. Numbers are what you type in; Next Move never connects to your bank.</p></section>`;
+      <p class="muted fine">Everything stays on this device. Numbers are what you type in; Spare Brain never connects to your bank.</p></section>`;
   const stale = b.acct.length && b.acct.every((a) => a.at && Date.now() - a.at > 3 * 864e5);
   const due = c.billE.filter((e) => e.d <= bAdd(t, 7)).sort((x, y) => x.due.localeCompare(y.due));
   const up = [...c.incE, ...c.billE].filter((e) => e.d > bAdd(t, 7) && e.d <= bAdd(t, 30) || e.k === "inc" && e.d <= bAdd(t, 7)).sort((x, y) => x.d.localeCompare(y.d) || (x.k === "inc" ? -1 : 1));

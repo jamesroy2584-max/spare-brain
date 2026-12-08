@@ -104,7 +104,7 @@ function vCard() {
     ${!C.length ? `<p>No medicines listed.</p>` : ""}
     ${ch.length ? `<h2>Recent dose changes</h2><ul class="mm-cc">${ch.map(({ x, h, to }) => `<li><span>${esc(x.n)}: ${esc(oldTxt(h) || "earlier dose")} until ${esc(fmt(h.d))}, now ${esc(oldTxt(to) || "new dose")}</span></li>`).join("")}</ul>` : ""}
     ${m.ph ? `<p class="mm-ph"><b>Pharmacy:</b> ${esc(m.ph)}</p>` : ""}
-    <p class="mm-ft">${reviewed() ? `Checked ${esc(fmt(reviewed()))}. ` : ""}From my own list, kept in the Next Move app.</p>
+    <p class="mm-ft">${reviewed() ? `Checked ${esc(fmt(reviewed()))}. ` : ""}From my own list, kept in the Spare Brain app.</p>
   </section>`;
 }
 function view() { return mode === "card" ? vCard() : mode === "edit" ? vEdit() : vList(); }

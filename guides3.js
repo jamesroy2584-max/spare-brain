@@ -1,4 +1,4 @@
-/* Next Move field guides, part 3: Survival, Adulting, People skills. grp: "surv" | "adult" | "eq" */
+/* Spare Brain field guides, part 3: Survival, Adulting, People skills. grp: "surv" | "adult" | "eq" */
 window.GUIDES.push(
 /* ---------------- SURVIVAL ---------------- */
 {

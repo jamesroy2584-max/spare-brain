@@ -1,4 +1,4 @@
-/* Next Move field guides, part 8: Halloween. grp "hal". */
+/* Spare Brain field guides, part 8: Halloween. grp "hal". */
 (() => {
 const FDA = ["FDA: Halloween safety tips for costumes, candy, and contact lenses", "https://www.fda.gov/consumers/consumer-updates/halloween-safety-tips-costumes-candy-and-colored-contact-lenses"];
 const FDAC = ["FDA: Decorative contact lenses for Halloween and more", "https://www.fda.gov/medical-devices/contact-lenses/decorative-contact-lenses-halloween-and-more"];

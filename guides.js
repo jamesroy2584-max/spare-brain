@@ -1,4 +1,4 @@
-/* Next Move field guides. Researched ahead of time; sources listed on each guide.
+/* Spare Brain field guides. Researched ahead of time; sources listed on each guide.
    m = match hints used by the briefing: loc (where), head (head state), body, fuel, fire. */
 window.GUIDES = [
 {

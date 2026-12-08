@@ -1,4 +1,4 @@
-/* Next Move field guides, part 25 (v189): the money workout. grp "money". Pairs with the Money workout card in the Money tab
+/* Spare Brain field guides, part 25 (v189): the money workout. grp "money". Pairs with the Money workout card in the Money tab
    and the Money workout check-ins in Daily routines. Education, not financial advice. Rules of thumb, not rules. */
 (() => {
 const LIM27 = ["IRS: 2027 limits, 401(k) $25,500, IRA stays $7,500", "https://www.irs.gov/newsroom/401k-limit-increases-to-25500-for-2027-ira-limit-remains-7500"];

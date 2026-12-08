@@ -1,4 +1,4 @@
-/* Next Move field guides, part 2: emergency + safety + life admin. grp: "sos" | "prep" */
+/* Spare Brain field guides, part 2: emergency + safety + life admin. grp: "sos" | "prep" */
 window.GUIDES.push(
 {
   id: "cpr", grp: "sos", title: "Someone Collapsed: Hands-Only CPR", short: "Not responding, not breathing right", mins: 10, e: 3,

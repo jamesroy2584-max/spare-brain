@@ -1,4 +1,4 @@
-/* Next Move field guides, part 23 (v135): Home nurse. grp "home". Sick-day care for common ailments and fatigue,
+/* Spare Brain field guides, part 23 (v135): Home nurse. grp "home". Sick-day care for common ailments and fatigue,
    written for someone with MS, chronic pain, IBS, and dry-everything. What to do, what to watch, when to call.
    Pairs with the Feeling sick / Wiped out finders on the Health tab. Not medical advice. */
 (() => {

@@ -1,4 +1,4 @@
-/* Next Move field guides, part 6: thinking tools. */
+/* Spare Brain field guides, part 6: thinking tools. */
 (() => {
 const APO = ["Plato, Apology (trans. Jowett)", "https://standardebooks.org/ebooks/plato/dialogues/benjamin-jowett/text/apology"];
 const ENC = ["Epictetus, Enchiridion 5", "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0236:text=enc:chapter=5"];

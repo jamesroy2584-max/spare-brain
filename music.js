@@ -1,4 +1,4 @@
-/* Next Move: background music for the calm toys. All generated live with Web Audio, so it works offline and ships no audio files.
+/* Spare Brain: background music for the calm toys. All generated live with Web Audio, so it works offline and ships no audio files.
    Styles: chip (soft chiptune lullaby), vapor (slowed, wobbly synth pads), rain, waves.
    NMMusic(getCtx, getVol) -> { play(style), stop(), setVol(), style } */
 window.NMMusic = function (getCtx, getVol) {

@@ -1,4 +1,4 @@
-/* Next Move field guides, part 10: Pet health. grp "pet". First aid only; a vet comes after every one of these. */
+/* Spare Brain field guides, part 10: Pet health. grp "pet". First aid only; a vet comes after every one of these. */
 (() => {
 const PMD = ["PetMD: Heimlich maneuver for dogs", "https://www.petmd.com/dog/emergency/common-emergencies/e_dg_choking"];
 const PMC = ["PetMD: Heimlich maneuver for cats", "https://www.petmd.com/cat/general-health/how-to-perform-heimlich-maneuver-in-cats"];

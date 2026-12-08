@@ -1,4 +1,4 @@
-/* Next Move: animated how-to figures for every exercise. Simple drawn people, no photos, works offline.
+/* Spare Brain: animated how-to figures for every exercise. Simple drawn people, no photos, works offline.
    A figure is a list of key poses; the loop eases between them. Tap a figure to pause. Not medical advice. */
 window.NMFig = (function () {
 "use strict";

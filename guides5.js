@@ -1,4 +1,4 @@
-/* Next Move field guides, part 5: outdoors. grp: "out" */
+/* Spare Brain field guides, part 5: outdoors. grp: "out" */
 (() => {
 const PARKS = ["America's State Parks: Find a state park", "https://www.stateparks.org/"];
 const NPST = ["NPS: Trails and hiking", "https://www.nps.gov/subjects/trails/index.htm"];

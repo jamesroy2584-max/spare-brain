@@ -1,4 +1,4 @@
-/* Next Move: Money workout (v189). A monthly money date that snapshots net worth and savings rate, a short "long game" checklist,
+/* Spare Brain: Money workout (v189). A monthly money date that snapshots net worth and savings rate, a short "long game" checklist,
    gentle milestones, and a switch for the money check-in routines. On-device only. Called from budget.js with its helpers. */
 window.NMWealth = function (W) {
 "use strict";

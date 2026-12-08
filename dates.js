@@ -1,4 +1,4 @@
-/* Next Move countdown: holiday dates + prep reminders. All math is local, works offline.
+/* Spare Brain countdown: holiday dates + prep reminders. All math is local, works offline.
    Lunar calendars come from the browser's built-in calendars (Hebrew, Islamic Umm al-Qura, Chinese).
    Diwali has no built-in calendar, so it's a table. */
 (() => {

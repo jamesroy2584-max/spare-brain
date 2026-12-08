@@ -1,4 +1,4 @@
-/* Next Move field guides, part 4: make & fix. grp: "make" */
+/* Spare Brain field guides, part 4: make & fix. grp: "make" */
 (() => {
 const GOLD = ["Golden: Color Mixing Guide", "https://goldenartistcolors.com/resources/color-mixing-guide"];
 const GOLDC = ["Golden: Clean Color Mixing", "https://goldenartistcolors.com/resources/clean-color-mixing"];

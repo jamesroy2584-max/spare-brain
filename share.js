@@ -126,7 +126,7 @@
       try { await rpc("nm_del", { p_key: st().key, p_id: it.id }); cacheSave(); ping(); } catch (x) { H.toast("Couldn't delete it. Check your signal."); refresh(); }
     });
     $$("[data-sh-mine]").forEach((b) => b.onclick = () => { const it = (items || []).find((x) => x.id === b.dataset.shMine); if (it) { H.addTask(it.title); H.toast("Copied to your own list."); } });
-    const inv = $("#sh-inv"); if (inv) inv.onclick = () => H.shareLink(`Join our ${st().name} list`, `Here's our shared ${st().name} list in Next Move. Open this to join:`, link());
+    const inv = $("#sh-inv"); if (inv) inv.onclick = () => H.shareLink(`Join our ${st().name} list`, `Here's our shared ${st().name} list in Spare Brain. Open this to join:`, link());
     const cp = $("#sh-copy"); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(link()); H.toast("Link copied."); } catch (e) { window.prompt("Copy this link:", link()); } };
     const lv = $("#sh-leave"); if (lv) lv.onclick = async () => { if (!(await H.confirm("Leave this list on this phone? The list stays for everyone else. You'd need the invite link to come back.", "Leave"))) return; wsClose(); delete S.sh; items = null; H.save(); H.render(); };
   }

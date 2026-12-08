@@ -1,4 +1,4 @@
-/* Next Move field guides, part 17 (v82): insurance & benefits, low-FODMAP kitchen, autistic & ADHD burnout,
+/* Spare Brain field guides, part 17 (v82): insurance & benefits, low-FODMAP kitchen, autistic & ADHD burnout,
    mobility & access, meds & side effects, plus Woodworking 2 and Concrete 1. Not medical, legal, or financial advice. */
 (() => {
 // Insurance & benefits

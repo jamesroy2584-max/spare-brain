@@ -1,4 +1,4 @@
-/* Next Move: Move. Exercise library by category, with set and rep tracking, a rep pacer, hold timer, and rest timer.
+/* Spare Brain: Move. Exercise library by category, with set and rep tracking, a rep pacer, hold timer, and rest timer.
    Everything stays on the device. Uses helpers from app.js at runtime. Not medical advice. */
 window.NMFit = function (H) {
 "use strict";

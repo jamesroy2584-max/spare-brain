@@ -1,4 +1,4 @@
-/* Next Move field guides, part 7: social survival, holiday edition, hydration, and neurodivergent-friendly extras.
+/* Spare Brain field guides, part 7: social survival, holiday edition, hydration, and neurodivergent-friendly extras.
    grp "social" = Social survival, grp "hol" = Holiday edition. */
 (() => {
 const SPOT = ["Gilovich et al. (2000): The spotlight effect (PubMed)", "https://pubmed.ncbi.nlm.nih.gov/10707330/"];

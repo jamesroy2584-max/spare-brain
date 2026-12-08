@@ -1,4 +1,4 @@
-/* Next Move field guides, part 22 (v132): Mutual aid. grp "aid". Friends, family, neighbors, and community.
+/* Spare Brain field guides, part 22 (v132): Mutual aid. grp "aid". Friends, family, neighbors, and community.
    Small asks, small offers, no guilt. Written for low-energy days, neurodivergent brains, and disabled bodies. */
 (() => {
 const BDB = ["Big Door Brigade: What is mutual aid?", "https://bigdoorbrigade.com/what-is-mutual-aid/"];

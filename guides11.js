@@ -1,4 +1,4 @@
-/* Next Move field guides, part 11: Stay safe. grp "safe". Awareness, avoidance, de-escalation, escape, then fight only if you must. Method names live in source links only. */
+/* Spare Brain field guides, part 11: Stay safe. grp "safe". Awareness, avoidance, de-escalation, escape, then fight only if you must. Method names live in source links only. */
 (() => {
 const BOYD = ["Wikipedia: John Boyd and the decision loop (OODA)", "https://en.wikipedia.org/wiki/OODA_loop"];
 const BOYD2 = ["Wikipedia: John Boyd, military strategist", "https://en.wikipedia.org/wiki/John_Boyd_(military_strategist)"];

@@ -5,14 +5,14 @@
 <script>if (/^#\/?(nightlight|redlight)$/i.test(location.hash)) location.replace("light/index.html");</script>
 <script>try { var nmT = (JSON.parse(localStorage.nextmove || "{}").theme) || "dark"; if (nmT === "light" || (nmT === "auto" && matchMedia("(prefers-color-scheme: light)").matches)) document.documentElement.dataset.theme = "light"; } catch (e) {}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Next Move: a different kind of to-do list</title>
-<meta name="description" content="A to-do list that picks your next task for you, based on your energy, time and where you are. Reminders, repeating chores, field guides and emergency help. Free, no account, works offline.">
+<title>Spare Brain: for days when your brain needs backup</title>
+<meta name="description" content="For days when your brain needs backup. Tracks tasks, health, sleep, meds, and money, picks the one thing you can do right now, and carries plain-language field guides that work offline. Free, no account.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://jamesroy2584-max.github.io/next-move/">
-<meta property="og:site_name" content="Next Move">
-<meta property="og:title" content="Next Move: a different kind of to-do list">
-<meta property="og:description" content="It picks the one task you can actually do right now. Reminders, repeating chores, field guides and emergency help. Free, no account, works offline.">
-<meta property="og:image" content="https://jamesroy2584-max.github.io/next-move/icons/icon-512.png">
+<meta property="og:url" content="https://jamesroy2584-max.github.io/spare-brain/">
+<meta property="og:site_name" content="Spare Brain">
+<meta property="og:title" content="Spare Brain: for days when your brain needs backup">
+<meta property="og:description" content="Tracks your tasks, health, sleep, and money, and picks the one thing you can do right now. Field guides and emergency help that work with no signal. Free, no account.">
+<meta property="og:image" content="https://jamesroy2584-max.github.io/spare-brain/icons/icon-512.png">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#0E0F11">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E0F11'/%3E%3Cpath d='M9 16h12m-5-6 6 6-6 6' stroke='%23FFB547' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -20,7 +20,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Next Move">
+<meta name="apple-mobile-web-app-title" content="Spare Brain">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="app.css">
@@ -31,7 +31,7 @@
   <button class="nav-back" id="b-back" hidden aria-label="Go back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
   <div class="brand">
     <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1C1E22"/><path d="M9 16h12m-5-6 6 6-6 6" stroke="#FFB547" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <span>Next Move</span>
+    <span>Spare Brain</span>
   </div>
   <button class="sos-btn" id="b-sos" aria-label="Emergency guides">SOS</button>
   <nav class="tabs" aria-label="Sections">
@@ -113,7 +113,7 @@
       <label class="fld" id="rm-clock-w" hidden><span>Pick a time</span><input type="time" id="rm-clock" value="09:00"></label>
       <p class="muted sm" id="rm-when"></p>
       <details class="sent"><summary>See what goes in the calendar</summary><pre id="rm-prev"></pre></details>
-      <p class="muted fine">Opens your calendar app with everything filled in. Tap Save there. Your calendar's alert does the reminding, even when Next Move is closed.</p>
+      <p class="muted fine">Opens your calendar app with everything filled in. Tap Save there. Your calendar's alert does the reminding, even when Spare Brain is closed.</p>
     </div>
     <footer class="sheet-f rm-f">
       <a class="btn primary" id="rm-android" href="#" hidden>Open my calendar</a>
@@ -136,7 +136,7 @@
           <p class="muted sm">Event invites, exported calendars and downloaded events. You pick which ones to add.</p>
           <label class="btn ghost cal-file"><input type="file" id="cal-file" accept=".ics,text/calendar,.ical,.ifb,.vcs" hidden>Choose a calendar file</label>
         </div>
-        <p class="muted fine">Tip: in your calendar app, open an event and tap Share, then pick Next Move. Nothing leaves your phone.</p>
+        <p class="muted fine">Tip: in your calendar app, open an event and tap Share, then pick Spare Brain. Nothing leaves your phone.</p>
       </div>
       <div id="cal-pick" hidden>
         <p class="muted sm" id="cal-pick-h"></p>

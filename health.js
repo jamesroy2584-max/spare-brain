@@ -77,7 +77,7 @@ function summary(sinceDays) {
   const chk = (c) => !c ? "" : [c.a.legs ? (c.a.legs.cant ? "needs help to stand" : `${c.a.legs.n} chair stands in 30 sec${c.a.legs.hands ? " (used hands)" : ""}`) : "", c.a.squat ? `${c.a.squat.n} squats in 60 sec` : "", c.a.push ? `${c.a.push.n} ${({ chair: "chair", wall: "wall", knee: "knee", full: "full" })[c.a.push.v] || ""} push-ups in 60 sec` : "", c.a.core ? `${c.a.core.n} ${({ lean: "seated lean-backs", bug: "dead bugs", curl: "curl-ups" })[c.a.core.v] || "core reps"} in 60 sec` : "", c.a.bal != null ? ["can't stand unsupported", "balance: feet side by side", "balance: half step", "balance: heel to toe", "balance: one foot", "balance: one foot, eyes closed"][c.a.bal] : "", c.a.end != null ? `seated march ${c.a.end >= 120 ? "2 min" : c.a.end + " sec"}` : "", c.a.step != null ? `step test ${c.a.step >= 180 ? "3 min" : c.a.step + " sec"}` : "", c.body && c.body.wt ? `weight ${c.body.wt} lb` : "", c.hr && c.hr.rest ? `resting pulse ${c.hr.rest}` : "", c.hr && c.hr.post && c.hr.rec ? `pulse ${c.hr.post} after stamina test, ${c.hr.rec} a minute later` : ""].filter(Boolean).join(", ");
   const L = [
     `Symptom summary, ${fmt(from)} to ${fmt(today())} (${sinceDays} days)`,
-    `Self-reported in the Next Move app. ${E.length} check-ins on ${n} days.`,
+    `Self-reported in the Spare Brain app. ${E.length} check-ins on ${n} days.`,
     ...(H.medLines?.(from) || []),
     "",
     `Body (days): ${cnt("body", 3)} bad, ${cnt("body", 2)} with some pain or symptoms, ${cnt("body", 1)} OK.`,
@@ -160,7 +160,7 @@ function viz(sinceDays) {
       <div class="hv-map">${H.painHeat(A.c)}<ol class="hv-rank">${rk.map(([k, n]) => `<li><span>${esc(RL[k] || k)}</span><b>${n}</b></li>`).join("")}</ol></div>
       ${thin(A.n, "pain finder use")}</figure>`);
   }
-  return `<div class="hx-viz" id="hx-viz"><h3>At a glance</h3><p class="hv-n hv-pr">Symptom summary at a glance, ${esc(fmt(from))} to ${esc(fmt(today()))}. Self-reported in the Next Move app. Full details on the next page.</p>${out.join("")}</div>`;
+  return `<div class="hx-viz" id="hx-viz"><h3>At a glance</h3><p class="hv-n hv-pr">Symptom summary at a glance, ${esc(fmt(from))} to ${esc(fmt(today()))}. Self-reported in the Spare Brain app. Full details on the next page.</p>${out.join("")}</div>`;
 }
 
 // ---- v174: share the charts as a picture. Drawn on the phone: HTML in an SVG, onto a canvas, out as a PNG. Nothing is uploaded.
@@ -187,7 +187,7 @@ const PIC_CSS = `.shp{box-sizing:border-box;width:${PIC_W}px;padding:24px;backgr
 async function vizPic() {
   const html = viz(hxRange); if (!html) return;
   const from = isoOff(-hxRange + 1);
-  const inner = `<div class="shp"><h1>Symptom summary at a glance</h1><p class="sub">${esc(fmt(from))} to ${esc(fmt(today()))} (${hxRange} days). Self-reported in the Next Move app.</p>${html}<p class="foot">Self-reported, not a diagnosis. The full text summary can be copied or printed from the app.</p></div>`;
+  const inner = `<div class="shp"><h1>Symptom summary at a glance</h1><p class="sub">${esc(fmt(from))} to ${esc(fmt(today()))} (${hxRange} days). Self-reported in the Spare Brain app.</p>${html}<p class="foot">Self-reported, not a diagnosis. The full text summary can be copied or printed from the app.</p></div>`;
   // measure in a clean frame that has only the picture's styles, so the size matches what gets drawn
   const fr = document.createElement("iframe"); fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;
   fr.style.cssText = `position:fixed;left:-${PIC_W + 200}px;top:0;width:${PIC_W}px;height:400px;border:0;visibility:hidden`;

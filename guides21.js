@@ -1,4 +1,4 @@
-/* Next Move field guides, part 21 (v124): more Daily care. grp "care". Pets, laundry, dishes and trash, bathroom basics,
+/* Spare Brain field guides, part 21 (v124): more Daily care. grp "care". Pets, laundry, dishes and trash, bathroom basics,
    grooming, and periods. Each one pairs with a Daily routines entry. Written for low-energy days, neurodivergent brains,
    and disabled bodies. Not medical advice. */
 (() => {
@@ -34,7 +34,7 @@ window.GUIDES.push(
   steps: [
     "Feed at the same times every day. Most adult dogs and cats do well on two meals. Your vet's amount wins over the bag's chart.",
     "Keep a measuring scoop in the food bin so every meal is the same size and you never guess.",
-    "Not sure if they ate? Check it off in Next Move when you fill the bowl. Daily routines shows the time you did it, so nobody gets a second breakfast.",
+    "Not sure if they ate? Check it off in Spare Brain when you fill the bowl. Daily routines shows the time you did it, so nobody gets a second breakfast.",
     "Fresh water every morning, and top it up at dinner. Wash the bowls a few times a week.",
     "Dogs: out first thing, after meals, and before bed. A yard trip counts on a bad day. Keep the leash, bags, and a flashlight by the door.",
     "Cats: scoop the litter box once a day. One box per cat, plus one, is the usual rule.",

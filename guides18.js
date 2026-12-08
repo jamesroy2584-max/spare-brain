@@ -1,4 +1,4 @@
-/* Next Move field guides, part 18 (v83): Home tech. Wi-Fi, network basics, router safety, computers, printers,
+/* Spare Brain field guides, part 18 (v83): Home tech. Wi-Fi, network basics, router safety, computers, printers,
    smart plugs, cables, and surge protection. Plain words, no jargon without a translation. */
 (() => {
 const FCCSPD = ["FCC: Broadband speed guide (Mbps by activity)", "https://www.fcc.gov/consumers/guides/broadband-speed-guide"];
@@ -181,7 +181,7 @@ window.GUIDES.push(
     "Test it: delete a junk file, then restore it from the backup. A backup you've never restored from is a guess.",
     "Keep the external drive unplugged when it isn't backing up, or at least away from the computer, so a storm surge or ransomware can't hit both.",
     "Put a monthly reminder: 'Plug in backup drive.'",
-    "Next Move's own list: use its Back up button, which saves a file. Put that file in the same cloud folder."
+    "Spare Brain's own list: use its Back up button, which saves a file. Put that file in the same cloud folder."
   ],
   shortcut: "Phone photos to the cloud, computer to an external drive, test one restore.",
   cheese: "Put a sticky note on the drive with the date of the last backup. A glance tells you if it's been too long.",

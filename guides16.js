@@ -1,4 +1,4 @@
-/* Next Move field guides, part 16: "Is it...?" grp "isit". Quick triage for scary symptoms: how urgent is it and who to call.
+/* Spare Brain field guides, part 16: "Is it...?" grp "isit". Quick triage for scary symptoms: how urgent is it and who to call.
    Each guide sorts the symptom into 911 now, today, this week, or keep an eye on it. Not medical advice, and not a diagnosis. */
 (() => {
 const AHA = ["American Heart Association: Warning signs of a heart attack", "https://www.heart.org/en/health-topics/heart-attack/warning-signs-of-a-heart-attack"];

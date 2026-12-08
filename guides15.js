@@ -1,4 +1,4 @@
-/* Next Move field guides, part 15: Daily care. grp "care". Teeth, washing, dressing, food, water, meds, getting started,
+/* Spare Brain field guides, part 15: Daily care. grp "care". Teeth, washing, dressing, food, water, meds, getting started,
    pacing, sensory needs, routines, equipment and help, and when self-care keeps slipping. Written for low-energy days,
    neurodivergent brains, and disabled bodies. Not medical advice. */
 (() => {

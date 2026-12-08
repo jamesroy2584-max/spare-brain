@@ -1,7 +1,7 @@
 {
-  "name": "Next Move",
-  "short_name": "Next Move",
-  "description": "A different kind of to-do list. It picks your next task based on your energy, time and where you are.",
+  "name": "Spare Brain",
+  "short_name": "Spare Brain",
+  "description": "For days when your brain needs backup. Tracks tasks, health, sleep, and money, and picks the one thing you can do right now.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

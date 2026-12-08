@@ -1,4 +1,4 @@
-/* Next Move field guides, part 12: Living with MS. grp "ms". Mainly National MS Society, checked against MSIF, NHS, MS Trust, MS Society UK, NINDS, and the VA MS Centers of Excellence. Generic drug names only. Not medical advice. */
+/* Spare Brain field guides, part 12: Living with MS. grp "ms". Mainly National MS Society, checked against MSIF, NHS, MS Trust, MS Society UK, NINDS, and the VA MS Centers of Excellence. Generic drug names only. Not medical advice. */
 (() => {
 const NM = "https://www.nationalmssociety.org/";
 const N = (t, p) => ["National MS Society: " + t, NM + p];

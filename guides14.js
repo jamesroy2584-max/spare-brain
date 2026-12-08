@@ -1,4 +1,4 @@
-/* Next Move field guides, part 14: Money. grp "money". Budgeting, cushions, debt, bills, benefits, traps, investing, retirement, taxes.
+/* Spare Brain field guides, part 14: Money. grp "money". Budgeting, cushions, debt, bills, benefits, traps, investing, retirement, taxes.
    Guides with a `bud` field get a button that opens the matching tool in the Money tab: [label, action]. Rules of thumb here match the
    suggestions in budget.js (bRec), so the guide and the tool never disagree. Education, not financial advice. */
 (() => {

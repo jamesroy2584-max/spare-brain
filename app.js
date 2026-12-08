@@ -17,6 +17,7 @@ const fmtMins = (m) => (m >= 60 ? (m % 60 ? `${Math.floor(m / 60)} hr ${m % 60} 
 
 /* ---------- state ---------- */
 const fresh = () => ({ tasks: [], ctx: { time: 30, energy: 2, cat: "any", loc: null }, started: false, sitrep: null, lastSitrep: null });
+const NM_OLD = !!(store.get(KEY, null) || store.get("wdidn", null));
 let S = store.get(KEY, null) || store.get("wdidn", null) || fresh();
 S.ctx ||= { time: 30, energy: 2, cat: "any" };
 S.tasks.forEach((t) => { t.log ||= []; t.where ||= "any"; });
@@ -1053,8 +1054,8 @@ function vDates() {
       <div class="chips" role="radiogroup" aria-label="Show">${[["all", "All"], ["us", "US holidays"], ["rel", "Religious & cultural"], ["mine", "Mine"], ["task", "Tasks"]].map(([k, n]) => `<button role="radio" aria-checked="${dtF === k}" data-dt-f="${k}">${n}</button>`).join("")}</div>
       ${byM.length ? byM.map(([k, es]) => `<h3 class="dt-m">${esc(mName(k))}</h3><ul class="dt-list">${es.map(dtRow).join("")}</ul>`).join("") : `<p class="muted">Nothing here yet.</p>`}
     </section>
-    <section class="also"><h2>Settings</h2><div class="cta-row"><button class="btn ghost" id="dt-pick">Choose holidays</button><a class="btn ghost" id="dt-ics" href="#" download="next-move-dates.ics">Put it all on my calendar</a></div>
-      <p class="muted fine">Next Move can't buzz you. The calendar file puts every prep reminder for the next year, your own dates, tasks with due dates, and your daily routines in your calendar app, and your calendar does the alerting. Importing it again updates entries instead of doubling them. Jewish holidays start at sundown the night before. Moon-based dates (Islamic, Lunar New Year, Diwali) can shift by a day locally. Diwali shows the India date.</p></section>`;
+    <section class="also"><h2>Settings</h2><div class="cta-row"><button class="btn ghost" id="dt-pick">Choose holidays</button><a class="btn ghost" id="dt-ics" href="#" download="spare-brain-dates.ics">Put it all on my calendar</a></div>
+      <p class="muted fine">Spare Brain can't buzz you. The calendar file puts every prep reminder for the next year, your own dates, tasks with due dates, and your daily routines in your calendar app, and your calendar does the alerting. Importing it again updates entries instead of doubling them. Jewish holidays start at sundown the night before. Moon-based dates (Islamic, Lunar New Year, Diwali) can shift by a day locally. Diwali shows the India date.</p></section>`;
 }
 function dtDue(r) { // next prep step for this event after today, else the event itself
   const t = isoOff(0), nx = (r.ev.prep || []).map((p) => NMD.addD(r.ev.date, -p.d)).filter((d) => d > t && d <= r.ev.date).sort()[0];
@@ -1080,12 +1081,12 @@ function bDates(m) {
 }
 function dtIcs() {
   const E = dtEvents(), t = isoOff(0), d8 = (s) => s.replace(/-/g, ""), stamp = icsDate(new Date());
-  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Next Move//Dates//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Spare Brain//Dates//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
   const ev = (uid, day, title, desc) => L.push("BEGIN:VEVENT", "UID:" + uid + "@nextmove", "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + d8(day), "DTEND;VALUE=DATE:" + d8(NMD.addD(day, 1)),
     icsFold("SUMMARY:" + icsEsc(title)), icsFold("DESCRIPTION:" + icsEsc(desc)), "TRANSP:TRANSPARENT", "BEGIN:VALARM", "ACTION:DISPLAY", icsFold("DESCRIPTION:" + icsEsc(title)), "TRIGGER:PT9H", "END:VALARM", "END:VEVENT");
-  for (const r of dtPreps(E)) if (r.on >= t && !r.done) { const g = r.p.g && GUIDES.find((x) => x.id === r.p.g); ev("p-" + r.k.replace(/[^\w-]/g, "-"), r.on, "Prep: " + r.p.t, `For ${r.ev.name}, ${dtFmt(r.ev.date)}.${g ? `\nGuide: ${g.title}\n${SHARE_URL}#g=${g.id}` : ""}\nOpen Next Move: ${SHARE_URL}`); }
-  for (const e of E) if (e.cat === "mine" && e.date >= t) ev("m-" + e.id.replace(/[^\w-]/g, "-"), e.date, e.name, (e.note ? e.note + "\n" : "") + "From Next Move");
-  for (const e of dtTasks()) { const x = e.task; if (x.at) { const [y, mo, d] = x.due.split("-").map(Number), [hh, mm] = x.at.split(":").map(Number); L.push(...icsEvent(x, new Date(y, mo - 1, d, hh, mm), "t-" + x.id).map(icsFold)); } else ev("t-" + x.id, x.due, x.title, "On your Next Move list.\nOpen Next Move: " + SHARE_URL); }
+  for (const r of dtPreps(E)) if (r.on >= t && !r.done) { const g = r.p.g && GUIDES.find((x) => x.id === r.p.g); ev("p-" + r.k.replace(/[^\w-]/g, "-"), r.on, "Prep: " + r.p.t, `For ${r.ev.name}, ${dtFmt(r.ev.date)}.${g ? `\nGuide: ${g.title}\n${SHARE_URL}#g=${g.id}` : ""}\nOpen Spare Brain: ${SHARE_URL}`); }
+  for (const e of E) if (e.cat === "mine" && e.date >= t) ev("m-" + e.id.replace(/[^\w-]/g, "-"), e.date, e.name, (e.note ? e.note + "\n" : "") + "From Spare Brain");
+  for (const e of dtTasks()) { const x = e.task; if (x.at) { const [y, mo, d] = x.due.split("-").map(Number), [hh, mm] = x.at.split(":").map(Number); L.push(...icsEvent(x, new Date(y, mo - 1, d, hh, mm), "t-" + x.id).map(icsFold)); } else ev("t-" + x.id, x.due, x.title, "On your Spare Brain list.\nOpen Spare Brain: " + SHARE_URL); }
   for (const x of RT.tasks()) { L.push(...icsEvent(x, RT.startOf(x), "rt-" + x.rt.replace(/[^\w-]/g, "-")).map(icsFold)); x.rem = { k: RT.remKey(x), at: Date.now() }; }
   save(); L.push("END:VCALENDAR"); return L.join("\r\n");
 }
@@ -1909,11 +1910,11 @@ function gsList(ids, cap = 12) {
 function shareCat(k) {
   const G = GRPS.find((x) => x[0] === k); if (!G) return;
   const ids = GUIDES.filter((g) => g.grp === k).map((g) => g.id);
-  shareLink(`Next Move: ${G[1]} guides`, `${G[1]}: ${ids.length} illustrated field guides from Next Move. ${G[2]}\n\n${gsList(ids, 8)}\n\nFree, no account, works offline.`, `${SHARE_URL}#c=${k}`);
+  shareLink(`Spare Brain: ${G[1]} guides`, `${G[1]}: ${ids.length} illustrated field guides from Spare Brain. ${G[2]}\n\n${gsList(ids, 8)}\n\nFree, no account, works offline.`, `${SHARE_URL}#c=${k}`);
 }
 function shareSet(c) {
   const name = c.name || "Guides I picked for you";
-  shareLink(`Next Move: ${name}`, `${name}: ${c.ids.length} field ${c.ids.length === 1 ? "guide" : "guides"} from Next Move.${c.note ? "\n" + c.note : ""}\n\n${gsList(c.ids)}\n\nFree, no account, works offline.`, gsUrl(c));
+  shareLink(`Spare Brain: ${name}`, `${name}: ${c.ids.length} field ${c.ids.length === 1 ? "guide" : "guides"} from Spare Brain.${c.note ? "\n" + c.note : ""}\n\n${gsList(c.ids)}\n\nFree, no account, works offline.`, gsUrl(c));
 }
 function gsSave(c) {
   const i = c.id ? S.cols.findIndex((x) => x.id === c.id) : -1;
@@ -2131,7 +2132,7 @@ function bGuide(m) {
   if ($("#aid-b", m) || $("#aid-map", m)) bAid(m);
   $("#g-back", m).onclick = () => go(["brief", "sitrep", "list", "dates", "money", "health", "pf", "sf", "nf"].includes(guideFrom) || (guideFrom === "gset" && gSet) ? guideFrom : "guides");
   const g = GUIDES.find((x) => x.id === guideId) || GUIDES[0];
-  $("#g-share", m).onclick = () => shareLink(`Next Move: ${g.title}`, `${g.title}. Quick steps with a picture, from Next Move. Works offline.`, `${SHARE_URL}#g=${g.id}`);
+  $("#g-share", m).onclick = () => shareLink(`Spare Brain: ${g.title}`, `${g.title}. Quick steps with a picture, from Spare Brain. Works offline.`, `${SHARE_URL}#g=${g.id}`);
   $("#g-steps", m).onclick = () => openSteps(g);
   $$("[data-gbud]", m).forEach((b) => b.onclick = () => { const a = b.dataset.gbud; go("money"); if (a !== "open") setTimeout(() => bAct(a), 60); });
   const gs = $("#g-say", m);
@@ -2277,7 +2278,7 @@ function bList(m) {
 function vMore() {
   return `<section class="more">
     <h1>Settings and backup</h1>
-    <div class="share-box"><div><h2>Share Next Move</h2><p class="muted sm">Sends the link only. Your tasks stay on your phone.</p></div><button class="btn primary" id="m-share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share the app</button></div>
+    <div class="share-box"><div><h2>Share Spare Brain</h2><p class="muted sm">Sends the link only. Your tasks stay on your phone.</p></div><button class="btn primary" id="m-share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share the app</button></div>
     <h1>Works offline</h1>
     <div class="off-box" id="m-off">${offStatus()}</div>
     <h2>How it decides</h2>
@@ -2317,7 +2318,7 @@ function vMore() {
       <a class="btn ghost" id="m-bak-cal" target="_blank" rel="noopener">Monthly backup on my calendar</a>
       <label class="btn ghost"><input type="file" accept="application/json,.json" id="m-import" hidden>Restore backup</label>
       <button class="btn ghost" data-act="cal">Add from calendar</button>
-      <a class="btn ghost" id="m-allcal" href="#" download="next-move-timed-tasks.ics">Timed tasks to my calendar</a>
+      <a class="btn ghost" id="m-allcal" href="#" download="spare-brain-timed-tasks.ics">Timed tasks to my calendar</a>
       <button class="btn ghost" id="m-demo">Add example tasks</button>
       <button class="btn ghost danger" id="m-reset">Erase everything</button>
     </div>
@@ -2325,19 +2326,19 @@ function vMore() {
     <h2>Terms</h2>
     <ul class="muted terms">
       <li><b>Not a substitute for help.</b> Guides are general information, not medical, legal, or financial advice. In danger, call 911. In a mental health crisis, call or text 988.</li>
-      <li><b>As is.</b> Next Move is free and comes with no guarantees. Use your own judgment.</li>
+      <li><b>As is.</b> Spare Brain is free and comes with no guarantees. Use your own judgment.</li>
       <li><b>Your stuff stays yours.</b> Tasks, notes, and check-ins are saved only on this device. Nothing is collected or sold. Heat warnings, if you turn them on, send only your town's coordinates to Open-Meteo for the forecast. A shared list, if you make or join one, is stored with Supabase so everyone with the invite link can see and edit it. Leave it anytime.</li>
       <li><b>Sharing is welcome.</b> Send people the link. Please don't copy, resell, or republish the app or its guides without permission.</li>
       <li><b>Outside links</b> go to other sites with their own rules.</li>
     </ul>
     <details class="muted fine"><summary>Sound credits</summary><p>Clicker sounds from Wikimedia Commons: wild turkey by Jonathon Jongsma via xeno-canto (<a href="https://commons.wikimedia.org/wiki/File:Meleagris_gallopavo_-_Wild_Turkey_XC136045.ogg" target="_blank" rel="noopener">CC BY-SA 3.0</a>); crickets by Rickjpelleg (<a href="https://commons.wikimedia.org/wiki/File:Cricket_Gryllus_bimaculatus_Chirps.oga" target="_blank" rel="noopener">CC BY-SA 4.0</a>); heartbeat by EmilyHopeS (<a href="https://commons.wikimedia.org/wiki/File:Laura%27s_heartbeat_after_exercise.wav" target="_blank" rel="noopener">CC BY-SA 4.0</a>); sea waves by Ganesh Mohan T (<a href="https://commons.wikimedia.org/wiki/File:Sea_waves.wav" target="_blank" rel="noopener">CC BY-SA 4.0</a>); bee by Spanac, Free Sounds Library (<a href="https://commons.wikimedia.org/wiki/File:Bee_buzzing_sound_(animal_noises).opus" target="_blank" rel="noopener">CC BY 3.0</a>); barred owl by the National Park Service, fireworks by stephan, party horn by Flo Sorg (public domain); sleigh bells by The Midnite Wolf and wind by Tvabutzku1234 (CC0). Clips were trimmed and leveled. Voice lines are synthesized speech; the other effects are generated in the app.</p></details>
-    <p class="muted fine copy">&copy; 2026 Neoprastrism. Next Move. All rights reserved.</p>
+    <p class="muted fine copy">&copy; 2026 Neoprastrism. Spare Brain. All rights reserved.</p>
   </section>`;
 }
 function bMore(m) {
   CARE.bind(m); bindMe(m); bindLook(m);
   $$("[data-act=\"cal\"]", m).forEach((b) => b.onclick = () => openCal());
-  const msh = $("#m-share", m); if (msh) msh.onclick = () => shareLink("Next Move: a different kind of to-do list", `Next Move is a different kind of to-do list. It doesn't just hold your tasks. It picks the one you can actually do right now, based on your energy, time and where you are.\n\nRepeating chores, due dates, step-by-step notes, photos you can mark up, and calendar reminders. Plus ${GUIDES.length} quick field guides and emergency help for the bad days.\n\nFree. No account. Works offline. Your list stays on your phone.`, SHARE_URL);
+  const msh = $("#m-share", m); if (msh) msh.onclick = () => shareLink("Spare Brain: for days when your brain needs backup", `Spare Brain is backup for your brain. It keeps track of your tasks, health, sleep, meds, and money, and on rough days it picks the one thing you can actually do right now.\n\nPlus ${GUIDES.length} plain-language field guides, including answers doctors often don't volunteer, and emergency help for the bad days. They work with no signal.\n\nFree. No account. Works offline. Your list stays on your phone.`, SHARE_URL);
   const sv = $("#m-save", m); if (sv) sv.onclick = () => { navigator.serviceWorker?.controller?.postMessage("save"); OFF.busy = true; $("#m-off").innerHTML = offStatus(); };
   const ins = $("#m-install", m); if (ins) ins.onclick = async () => { OFF.prompt.prompt(); await OFF.prompt.userChoice; OFF.prompt = null; $("#m-off").innerHTML = offStatus(); bMore(m); };
   bindBak(m);
@@ -2349,7 +2350,7 @@ function bMore(m) {
     const f = e.target.files[0]; if (!f) return;
     try {
       const d = JSON.parse(await f.text());
-      if (!["next-move", "what-do-i-do-next"].includes(d.app) || !d.state?.tasks) throw 0;
+      if (!["spare-brain", "next-move", "what-do-i-do-next"].includes(d.app) || !d.state?.tasks) throw 0;
       const bf = d.state.clk?.rpg?.best, bw = d.saved ? new Date(d.saved).toLocaleDateString() : "";
       if (!(await confirmBox(`Replace everything on this phone with this backup${bw ? ` from ${bw}` : ""}? It has ${d.state.tasks.length} task${d.state.tasks.length === 1 ? "" : "s"}${bf ? `, and your Bubble Crawl game (best floor ${bf})` : ""}.`, "Replace"))) return;
       S = d.state; dtFix(); clkFix(); S.cols ||= []; for (const [k, v] of Object.entries(d.photos || {})) await photos.set(k, v);
@@ -2721,10 +2722,10 @@ function bakNudge() {
   </section>`;
 }
 async function doBackup() {
-  const data = { app: "next-move", v: 1, saved: new Date().toISOString(), state: S, photos: await photos.all() };
+  const data = { app: "spare-brain", v: 1, saved: new Date().toISOString(), state: S, photos: await photos.all() };
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
-  a.download = `next-move-backup-${isoOff(0)}.json`;
+  a.download = `spare-brain-backup-${isoOff(0)}.json`;
   document.body.appendChild(a); a.click(); a.remove();
   S.bak.last = Date.now(); S.bak.snooze = 0; save();
   toast("Backup saved to Downloads. Next reminder in a month.");
@@ -2739,8 +2740,8 @@ function bindBak(m) {
 function bakCal(el) {
   if (!el) return;
   const st = new Date(); st.setDate(st.getDate() + 1); st.setHours(10, 0, 0, 0);
-  const en = new Date(st.getTime() + 5 * 6e4), title = "Next Move: back up my list";
-  const details = "Open Next Move > More > Download backup. Takes one tap. Keep the file somewhere safe, like cloud storage, or email it to yourself.\n" + SHARE_URL;
+  const en = new Date(st.getTime() + 5 * 6e4), title = "Spare Brain: back up my list";
+  const details = "Open Spare Brain > More > Download backup. Takes one tap. Keep the file somewhere safe, like cloud storage, or email it to yourself.\n" + SHARE_URL;
   const gq = new URLSearchParams({ action: "TEMPLATE", text: title, dates: icsDate(st) + "/" + icsDate(en), details, recur: "RRULE:FREQ=MONTHLY" });
   const gUrl = "https://calendar.google.com/calendar/render?" + gq.toString(), E2 = encodeURIComponent;
   el.href = IS_ANDROID ? `intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.item/event;S.title=${E2(title)};S.description=${E2(details)};l.beginTime=${st.getTime()};l.endTime=${en.getTime()};S.rrule=${E2("FREQ=MONTHLY")};S.browser_fallback_url=${E2(gUrl)};end` : gUrl;
@@ -2887,7 +2888,7 @@ function remindDetails(t) {
     steps.length ? "\nSteps and notes:\n" + steps.map((x, i) => `${i + 1}. ${x}`).join("\n") : "",
     g ? `\nField guide: ${g.title}\n${SHARE_URL}#g=${g.id}` : "",
     sr ? `\nFrom your last check-in (${new Date(sr.at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}):\n${readLine(sr)}${sr.note ? "\nYour notes: " + sr.note.trim() : ""}` : "",
-    `\nOpen Next Move: ${SHARE_URL}`,
+    `\nOpen Spare Brain: ${SHARE_URL}`,
   ];
   return L.filter(Boolean).join("\n");
 }
@@ -2913,7 +2914,7 @@ const BYDAY = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
 const rruleOf = (t) => t.rep === 1 && t.dow?.length && t.dow.length < 7 ? "FREQ=WEEKLY;BYDAY=" + t.dow.map((d) => BYDAY[d]).join(",") : RRULE[t.rep];
 // Calendar pieces for one task starting at st: Google link and Android insert intent
 function calPieces(t, st) {
-  const details = remindDetails(t), title = "Next Move: " + t.title, en = new Date(st.getTime() + Math.max(5, effMins(t)) * 6e4), rr = rruleOf(t);
+  const details = remindDetails(t), title = "Spare Brain: " + t.title, en = new Date(st.getTime() + Math.max(5, effMins(t)) * 6e4), rr = rruleOf(t);
   const gq = new URLSearchParams({ action: "TEMPLATE", text: title, dates: icsDate(st) + "/" + icsDate(en), details });
   if (rr) gq.set("recur", "RRULE:" + rr);
   const gUrl = "https://calendar.google.com/calendar/render?" + gq.toString(), E2 = (x) => encodeURIComponent(x);
@@ -2930,7 +2931,7 @@ function rmLinks() {
   const t = RM.t, st = rmStart();
   const ok = st && !isNaN(st);
   $("#rm-when").innerHTML = ok ? `Reminder: <b>${esc(st.toLocaleString(undefined, { weekday: "long", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }))}</b>${t.rep === 1 && t.dow?.length ? ", repeats " + esc(RT.daysTxt(t.dow).toLowerCase()) : REP_NAME[t.rep] ? ", repeats " + esc(REP_NAME[t.rep].toLowerCase()) : ""}.${st < Date.now() ? " <b class='minus'>That time has passed.</b>" : ""}` : "Pick a date.";
-  const details = remindDetails(t), title = "Next Move: " + t.title;
+  const details = remindDetails(t), title = "Spare Brain: " + t.title;
   $("#rm-prev").textContent = details;
   ["rm-android", "rm-ics", "rm-google"].forEach((id) => $("#" + id).classList.toggle("off", !ok));
   if (!ok) return;
@@ -2946,7 +2947,7 @@ function rmLinks() {
   $("#rm-android").hidden = !IS_ANDROID;
   $("#rm-android").classList.toggle("primary", IS_ANDROID); $("#rm-ics").classList.toggle("primary", !IS_ANDROID); $("#rm-ics").classList.toggle("ghost", IS_ANDROID);
   // .ics with two alerts: 10 minutes before and at the time
-  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Next Move//EN", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Spare Brain//EN", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
     `UID:${t.id}-${st.getTime()}@mynextmove`, `DTSTAMP:${icsDate(new Date())}`, `DTSTART:${icsDate(st)}`, `DTEND:${icsDate(en)}`,
     `SUMMARY:${icsEsc(title)}`, `DESCRIPTION:${icsEsc(details)}`, `URL:${SHARE_URL}`, rr ? `RRULE:${rr}` : "",
     "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc(t.title)}`, "TRIGGER:-PT10M", "END:VALARM",
@@ -3257,7 +3258,7 @@ function bToys(m) {
 }
 
 // ---- sharing + deep links ----
-const SHARE_URL = "https://jamesroy2584-max.github.io/next-move/";
+const SHARE_URL = "https://jamesroy2584-max.github.io/spare-brain/";
 async function shareLink(title, textMsg, url) {
   if (navigator.share) { try { await navigator.share({ title, text: textMsg, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
   try { await navigator.clipboard.writeText(url); toast("Link copied. Paste it anywhere."); }
@@ -3306,7 +3307,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 8, 2026 (199)";
+const APP_VER = "Dec 8, 2026 (200)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -3415,7 +3416,7 @@ async function keepAsk() {
 function keepLine() {
   if (KEEP === true) return `Storage: <b>protected</b>. The browser won't clear it on its own.`;
   const ios = /iP(hone|ad|od)/.test(navigator.userAgent), app = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
-  return `Storage: <b>not protected yet</b>. ${ios && !app ? "On iPhone, Safari can clear sites you haven't opened in a week. Add Next Move to your Home Screen to keep it safe, and" : "The browser could clear it if space runs low, so"} keep backups on.`;
+  return `Storage: <b>not protected yet</b>. ${ios && !app ? "On iPhone, Safari can clear sites you haven't opened in a week. Add Spare Brain to your Home Screen to keep it safe, and" : "The browser could clear it if space runs low, so"} keep backups on.`;
 }
 /* v138: Light or dark look. "auto" follows the phone. */
 const lookBox = () => `<div class="share-box"><div><h2>Look</h2><p class="muted sm">Light is easier for some eyes in daylight. Auto follows your phone.</p></div><div class="chips" role="radiogroup" aria-label="Look">${[["dark", "Dark"], ["light", "Light"], ["auto", "Auto"]].map(([v, l]) => `<button role="radio" aria-checked="${(S.theme || "dark") === v}" data-look="${v}">${l}</button>`).join("")}</div></div>`;
@@ -3445,7 +3446,7 @@ document.addEventListener("click", (e) => {
 function allTimedIcs(aEl) {
   const T = S.tasks.filter((t) => !t.done && t.due && t.at);
   if (!T.length) { aEl.removeAttribute("href"); return 0; }
-  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Next Move//Tasks//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Spare Brain//Tasks//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
   for (const t of T) { const [h, mi] = t.at.split(":").map(Number), st = new Date(t.due + "T00:00"); st.setHours(h, mi, 0, 0); const en = new Date(st.getTime() + Math.max(15, t.mins || 15) * 6e4);
     L.push("BEGIN:VEVENT", `UID:${t.id}-all@mynextmove`, `DTSTAMP:${icsDate(new Date())}`, `DTSTART:${icsDate(st)}`, `DTEND:${icsDate(en)}`, `SUMMARY:${icsEsc(t.title)}`, `DESCRIPTION:${icsEsc((t.notes || "").slice(0, 300))}`, t.rep > 0 ? `RRULE:FREQ=DAILY;INTERVAL=${t.rep}` : "",
       "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc(t.title)}`, "TRIGGER:-PT10M", "END:VALARM", "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc(t.title)}`, "TRIGGER:PT0M", "END:VALARM", "END:VEVENT"); }
@@ -3454,5 +3455,6 @@ function allTimedIcs(aEl) {
   aEl.href = URL.createObjectURL(new Blob([L.filter(Boolean).map(icsFold).join("\r\n")], { type: "text/calendar" })); return T.length;
 }
 takeShared();
+if (!S.rn200) { S.rn200 = 1; save(); if (NM_OLD) setTimeout(() => toast("Next Move is now called Spare Brain. Same app, same lists, nothing lost."), 1500); }
 })();
 

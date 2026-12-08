@@ -229,7 +229,7 @@ const remKey = (t) => [t.at || "", (t.dow || []).join(""), t.rep || 0].join("|")
 const calState = (t) => !t.rem ? "" : t.rem.k === remKey(t) ? "on" : "old";
 function startOf(t) { const iso = t.rep > 1 && t.due ? t.due : firstDue(t.at, t.dow, false), [y, m, d] = iso.split("-").map(Number), [hh, mm] = (t.at || "09:00").split(":").map(Number); const x = new Date(y, m - 1, d, hh, mm); if (x < Date.now()) x.setDate(x.getDate() + 1); return x; }
 function icsAll() {
-  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Next Move//Routines//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Spare Brain//Routines//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
   for (const t of tasks()) L.push(...H.icsEvent(t, startOf(t), "rt-" + t.rt.replace(/[^\w-]/g, "-")));
   L.push("END:VCALENDAR"); return L.map(H.icsFold).join("\r\n");
 }
@@ -241,7 +241,7 @@ function calOpen() {
 }
 function calStep() {
   const b = $("#rtc-b"), id = CQ.L[CQ.i], t = id && S().tasks.find((x) => x.id === id);
-  if (!t) { b.innerHTML = `<p class="rt-big">Done. ${CQ.added} added.</p><p class="muted sm">Your calendar app does the buzzing now. Change a time here later and Next Move will tell you which ones to update.</p><div class="cta-row"><button class="btn primary" data-close-rt>Close</button></div>`; $("[data-close-rt]", b).onclick = () => { $("#rt-cal").close(); H.render(); }; return; }
+  if (!t) { b.innerHTML = `<p class="rt-big">Done. ${CQ.added} added.</p><p class="muted sm">Your calendar app does the buzzing now. Change a time here later and Spare Brain will tell you which ones to update.</p><div class="cta-row"><button class="btn primary" data-close-rt>Close</button></div>`; $("[data-close-rt]", b).onclick = () => { $("#rt-cal").close(); H.render(); }; return; }
   const st = startOf(t), c = H.cal(t, st);
   b.innerHTML = `<p class="muted sm">${CQ.i + 1} of ${CQ.L.length}</p><p class="rt-big">${esc(t.title)}</p><p class="muted">${esc(daysTxt(t.dow))} at ${esc(H.fmtAt(t.at))}. Starts ${esc(st.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }))}.</p>
     <p class="muted sm">${H.IS_ANDROID ? "Opens your calendar app with it filled in. Tap Save there, then come back here for the next one." : "Opens Google Calendar with it filled in. Tap Save there, then come back here for the next one."}</p>
@@ -286,7 +286,7 @@ function view() {
     ${cleanView()}
     <section class="rt-g rt-pets"><h3>Pets</h3><p class="muted sm">Feeding, water, walks, litter, and tanks. Checking one off shows the time, so nobody feeds twice.</p></section>${pets}${petForm}
     ${T.length ? `<section class="share-box rt-cal"><div><h2>Reminders</h2><p class="muted sm">A web app can't buzz your phone, so your calendar does it. ${onCal ? `${onCal} of ${T.length} on your calendar.` : "Add them once and they repeat on their own."}${old.length ? ` <b class="rt-warn">Update ${old.length === 1 ? esc(old[0].title) : old.length + " of them"}: the time changed.</b>` : ""}</p></div>
-      <div class="cta-row">${H.IS_ANDROID ? `<button class="btn primary" id="rt-calgo">Add to calendar, one at a time</button><a class="btn ghost" id="rt-ics" href="#" download="next-move-routines.ics">One calendar file</a>` : `<a class="btn primary" id="rt-ics" href="#" download="next-move-routines.ics">Put them on my calendar</a><button class="btn ghost" id="rt-calgo">One at a time</button>`}</div></section>` : ""}
+      <div class="cta-row">${H.IS_ANDROID ? `<button class="btn primary" id="rt-calgo">Add to calendar, one at a time</button><a class="btn ghost" id="rt-ics" href="#" download="spare-brain-routines.ics">One calendar file</a>` : `<a class="btn primary" id="rt-ics" href="#" download="spare-brain-routines.ics">Put them on my calendar</a><button class="btn ghost" id="rt-calgo">One at a time</button>`}</div></section>` : ""}
     <section class="share-box"><div><h2>Trackers</h2><p class="muted sm">Checking off meds, meals, water, teeth, a shower, waking up, or bedtime also logs it in Trackers${H.trkOn() ? "" : " (turn Trackers on to see it)"}. The doctor summary in How you've been counts the rest, like "Got dressed 10 of 14 days."</p></div><button class="btn ghost" data-go-trk>Trackers</button></section>
     <p class="muted fine">Not medical advice. Times are a starting point. Change any of them to fit your day.</p>`;
 }

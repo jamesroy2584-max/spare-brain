@@ -1,4 +1,4 @@
-/* Next Move: clicker soundboard. Every sound is made live with Web Audio: short, no voices, no clips, works offline.
+/* Spare Brain: clicker soundboard. Every sound is made live with Web Audio: short, no voices, no clips, works offline.
    NMSfx() -> { PACKS, play(ac, key, vol), has(key) }. Keys look like "game.coin". */
 window.NMSfx = function () {
   let NZ = null;

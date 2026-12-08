@@ -1,4 +1,4 @@
-/* Next Move: calm toys. Box breathing, a focus light, a clicking fidget spinner, and a rock garden that shifts while you're away.
+/* Spare Brain: calm toys. Box breathing, a focus light, a clicking fidget spinner, and a rock garden that shifts while you're away.
    Lives inside the stim-toy dialog (#clk). app.js calls NMToys2(deps) once, then T2.show(mode) / T2.stop(). */
 window.NMToys2 = function (D) {
   const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];

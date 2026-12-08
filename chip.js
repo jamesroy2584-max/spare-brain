@@ -1,4 +1,4 @@
-/* Next Move: chiptunes for the bubble game. All composed and played live with Web Audio: no audio files, works offline.
+/* Spare Brain: chiptunes for the bubble game. All composed and played live with Web Audio: no audio files, works offline.
    Each track is a small spec (key, mode, tempo, chords, groove). A seeded composer turns it into a 16-bar loop
    (A A' B A'), so every track always plays the same tune. Four voices like an old console: lead pulse, harmony pulse,
    triangle bass, soft noise drums. Variants: boss mix (a bit faster, driving bass), night (slower, darker, no drums),

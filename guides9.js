@@ -1,4 +1,4 @@
-/* Next Move field guides, part 9: Things That Go Bump. grp "bump". Real folklore, delivered with a straight face. */
+/* Spare Brain field guides, part 9: Things That Go Bump. grp "bump". Real folklore, delivered with a straight face. */
 (() => {
 const EPA = ["EPA: Carbon monoxide's impact on indoor air quality", "https://www.epa.gov/indoor-air-quality-iaq/carbon-monoxides-impact-indoor-air-quality"];
 const COH = ["IFLScience: A lot of hauntings can be attributed to carbon monoxide", "https://www.iflscience.com/an-awful-lot-of-hauntings-can-be-attributed-to-carbon-monoxide-poisoning-69447"];
