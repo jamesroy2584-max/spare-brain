@@ -2484,3 +2484,16 @@ body[data-view="night"] { --bg: #06070A; --s1: #0D0F14; --s2: #141720; --s3: #1C
 .st-std li { margin: 6px 0; line-height: 1.45; }
 .st-nn { margin-top: 8px; border-left: 3px solid var(--acc); padding-left: 10px; }
 .st-hx .cta-row { margin-top: 12px; }
+/* v201: first-run setup + what you see */
+body[data-view="setup"] .tabs, body[data-view="setup"] #b-back { display: none; }
+.pk { max-width: 34rem; margin: 0 auto; padding-top: 8px; }
+.pk h1 { margin: 4px 0 8px; }
+.pk-set { border: 0; padding: 0; margin: 14px 0; display: grid; gap: 10px; }
+.pk-row { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--s1); cursor: pointer; min-height: 56px; }
+.pk-row input { width: 26px; height: 26px; flex: none; margin: 2px 0 0; accent-color: var(--acc); }
+.pk-row b { display: block; font-size: 1.05rem; margin-bottom: 2px; }
+.pk-row:has(input:checked) { border-color: var(--acc); }
+.pk-row:has(input:focus-visible) { outline: 3px solid #FFB547; outline-offset: 2px; }
+.pk-go { margin: 18px 0 10px; }
+.pk-go .btn { min-height: 52px; }
+.fb-box { margin-top: 18px; }

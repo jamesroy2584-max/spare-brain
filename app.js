@@ -19,6 +19,7 @@ const fmtMins = (m) => (m >= 60 ? (m % 60 ? `${Math.floor(m / 60)} hr ${m % 60} 
 const fresh = () => ({ tasks: [], ctx: { time: 30, energy: 2, cat: "any", loc: null }, started: false, sitrep: null, lastSitrep: null });
 const NM_OLD = !!(store.get(KEY, null) || store.get("wdidn", null));
 let S = store.get(KEY, null) || store.get("wdidn", null) || fresh();
+if (!NM_OLD) S.newU = 1;
 S.ctx ||= { time: 30, energy: 2, cat: "any" };
 S.tasks.forEach((t) => { t.log ||= []; t.where ||= "any"; });
 const save = () => store.set(KEY, S);
@@ -251,7 +252,7 @@ function render() {
   $$(".tabs button").forEach((b) => b.dataset.view === tabOf(view) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   const m = $("#main");
   scrSave(m);
-  const V = { shared: [NMSH.view, NMSH.bind], rt: [RT.view, RT.bView], sitrep: [vSitrep, bSitrep], brief: [vBrief, bBrief], list: [vList, bList], guides: [vGuides, bGuides], guide: [vGuide, bGuide], gset: [vGset, bGset], dates: [vDates, bDates], money: [vMoney, bMoney], fit: [vFit, bFit], hx: [NMHX.vHx, NMHX.bHx], more: [vMore, bMore], toys: [vToys, bToys], health: [vHealth, bHealth], tools: [vTools, bTools], sf: [NMSF.view, NMSF.bind], pain: [NMP.vPain, NMP.bPain], dc: [DC.view, DC.bind], food: [FOOD.view, (m) => FOOD.bind(m)], stim: [STIM.view, (m) => STIM.bind(m)], pf: [NMPF.view, NMPF.bind], nf: [NMNF.view, NMNF.bind], meds: [MEDS.view, MEDS.bind], night: [NIGHT.view, (m) => { NIGHT.bind(m); bindGuideLinks(m); }], per: [PER.view, PER.bind], coach: [() => COACH.view(), (m) => COACH.bind(m)], trk: [NMT.view, NMT.bView] }[view];
+  const V = { setup: [vSetup, bSetup], shared: [NMSH.view, NMSH.bind], rt: [RT.view, RT.bView], sitrep: [vSitrep, bSitrep], brief: [vBrief, bBrief], list: [vList, bList], guides: [vGuides, bGuides], guide: [vGuide, bGuide], gset: [vGset, bGset], dates: [vDates, bDates], money: [vMoney, bMoney], fit: [vFit, bFit], hx: [NMHX.vHx, NMHX.bHx], more: [vMore, bMore], toys: [vToys, bToys], health: [vHealth, bHealth], tools: [vTools, bTools], sf: [NMSF.view, NMSF.bind], pain: [NMP.vPain, NMP.bPain], dc: [DC.view, DC.bind], food: [FOOD.view, (m) => FOOD.bind(m)], stim: [STIM.view, (m) => STIM.bind(m)], pf: [NMPF.view, NMPF.bind], nf: [NMNF.view, NMNF.bind], meds: [MEDS.view, MEDS.bind], night: [NIGHT.view, (m) => { NIGHT.bind(m); bindGuideLinks(m); }], per: [PER.view, PER.bind], coach: [() => COACH.view(), (m) => COACH.bind(m)], trk: [NMT.view, NMT.bView] }[view];
   document.body.dataset.view = view;
   m.innerHTML = V[0]();
   if (/^(sitrep|brief|health)$/.test(view)) { const ns = NIGHT.strip(); if (ns) { m.insertAdjacentHTML("afterbegin", ns); NIGHT.bindStrip(m); } } // v185
@@ -2279,6 +2280,8 @@ function vMore() {
   return `<section class="more">
     <h1>Settings and backup</h1>
     <div class="share-box"><div><h2>Share Spare Brain</h2><p class="muted sm">Sends the link only. Your tasks stay on your phone.</p></div><button class="btn primary" id="m-share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share the app</button></div>
+    ${pickBox()}
+    ${fbBox()}
     <h1>Works offline</h1>
     <div class="off-box" id="m-off">${offStatus()}</div>
     <h2>How it decides</h2>
@@ -2336,7 +2339,7 @@ function vMore() {
   </section>`;
 }
 function bMore(m) {
-  CARE.bind(m); bindMe(m); bindLook(m);
+  bindPick(m); CARE.bind(m); bindMe(m); bindLook(m);
   $$("[data-act=\"cal\"]", m).forEach((b) => b.onclick = () => openCal());
   const msh = $("#m-share", m); if (msh) msh.onclick = () => shareLink("Spare Brain: for days when your brain needs backup", `Spare Brain is backup for your brain. It keeps track of your tasks, health, sleep, meds, and money, and on rough days it picks the one thing you can actually do right now.\n\nPlus ${GUIDES.length} plain-language field guides, including answers doctors often don't volunteer, and emergency help for the bad days. They work with no signal.\n\nFree. No account. Works offline. Your list stays on your phone.`, SHARE_URL);
   const sv = $("#m-save", m); if (sv) sv.onclick = () => { navigator.serviceWorker?.controller?.postMessage("save"); OFF.busy = true; $("#m-off").innerHTML = offStatus(); };
@@ -3231,9 +3234,10 @@ function vTools() {
     <h2 class="toy-gh">Phone tools</h2>${NMK.tiles()}
     <section class="share-box light-box"><div><h2>Flashlight on your home screen</h2><p class="muted sm">Its own red icon. Opens straight to red light, with White and Strobe one tap away. Open it in ${/iPhone|iPad|iPod/.test(navigator.userAgent) ? "Safari, tap Share, then Add to Home Screen" : "Chrome, tap the ⋮ menu, then Add to Home screen"}.</p></div><div class="cta-row"><a class="btn primary" href="light/index.html" target="_blank" rel="noopener">Open it</a><button class="btn ghost" id="light-copy">Copy link</button></div></section>
     <h2 class="toy-gh">The rest</h2>
-    <div class="tool-grid">${T.map(([k, h, d, ic]) => `<button class="tool" ${k === "soc" ? "data-soc" : `data-tool="${k}"`}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span><b>${h}</b><span class="muted sm">${d}</span></span></button>`).join("")}</div>
+    <div class="tool-grid">${T.filter(([k]) => k !== "money" || pickOn("money")).map(([k, h, d, ic]) => `<button class="tool" ${k === "soc" ? "data-soc" : `data-tool="${k}"`}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span><b>${h}</b><span class="muted sm">${d}</span></span></button>`).join("")}</div>
     ${lookBox()}
-    ${tsBox()}`;
+    ${tsBox()}
+    ${fbBox()}`;
 }
 function bTools(m) {
   bindLook(m);
@@ -3307,7 +3311,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 8, 2026 (200)";
+const APP_VER = "Dec 8, 2026 (201)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -3454,7 +3458,46 @@ function allTimedIcs(aEl) {
   const old = aEl.href; if (old && old.startsWith("blob:")) URL.revokeObjectURL(old);
   aEl.href = URL.createObjectURL(new Blob([L.filter(Boolean).map(icsFold).join("\r\n")], { type: "text/calendar" })); return T.length;
 }
+/* v201: first-run "what do you want help with" setup, plus feedback */
+const PICKS = [["health", "Health and sleep", "Symptoms, pain, sleep, meds, food, and summaries for the doctor."], ["fit", "Exercise", "Plans from lying-down gentle to athletic, with moving pictures."], ["money", "Money", "Budget, bills, a monthly money check, and plain-English money guides."], ["toys", "Calm toys and games", "Fidget clicker, bubble wrap, breathing, rock garden, and a cozy dungeon game."]];
+function pickOn(k) { return !S.pick || S.pick[k] !== 0; }
+function applyPick() { for (const k of ["health", "fit", "toys"]) { const b = document.querySelector(`.tabs [data-view="${k}"]`); if (b) b.hidden = !pickOn(k); } }
+function pickRows(pre) { return PICKS.map(([k, h, d]) => `<label class="pk-row"><input type="checkbox" data-pk="${k}" ${pre(k) ? "checked" : ""}><span><b>${h}</b><span class="muted sm">${d}</span></span></label>`).join(""); }
+function vSetup() {
+  return `<section class="pk">
+    <p class="eyebrow">Welcome to Spare Brain</p>
+    <h1>What do you want help with?</h1>
+    <p class="muted">For days when your brain needs backup. Pick any, or none. You can change this anytime in Settings.</p>
+    <fieldset class="pk-set"><legend class="sr">Parts of the app to show</legend>${pickRows(() => false)}</fieldset>
+    <p class="muted sm">Always on: your list, the daily check-in, field guides, and the SOS button.</p>
+    <div class="cta-row pk-go"><button class="btn primary" id="pk-done">Start</button><button class="btn ghost" id="pk-all">Show me everything</button></div>
+    <p class="muted fine">Everything stays on this phone. No account.</p>
+  </section>`;
+}
+function bSetup(m) {
+  const fin = (all) => { S.pick = {}; for (const [k] of PICKS) S.pick[k] = all || $(`[data-pk="${k}"]`, m)?.checked ? 1 : 0; save(); applyPick(); go("sitrep"); window.scrollTo(0, 0); };
+  $("#pk-done", m).onclick = () => fin(false);
+  $("#pk-all", m).onclick = () => fin(true);
+}
+function pickBox() {
+  return `<h2>What you see</h2><p class="muted sm">Turn parts of the app on or off. Hiding something keeps its data.</p><fieldset class="pk-set"><legend class="sr">Parts of the app to show</legend>${pickRows(pickOn)}</fieldset>`;
+}
+function bindPick(m) {
+  $$("[data-pk]", m).forEach((c) => c.onchange = () => { S.pick = S.pick || {}; for (const [k] of PICKS) if (S.pick[k] == null) S.pick[k] = 1; S.pick[c.dataset.pk] = c.checked ? 1 : 0; save(); applyPick(); toast(c.checked ? "Turned on." : "Hidden. Your data is kept."); });
+}
+const FEEDBACK_TO = "sparebrain.feedback@gmail.com";
+function fbHref() {
+  const body = `What were you trying to do?\n\n\nWhat happened instead, or what was confusing?\n\n\n(Version ${APP_VER}. Nothing else from the app is included.)`;
+  return `mailto:${FEEDBACK_TO}?subject=${encodeURIComponent("Spare Brain feedback")}&body=${encodeURIComponent(body)}`;
+}
+function fbBox() {
+  if (!FEEDBACK_TO) return "";
+  return `<section class="share-box fb-box"><div><h2>Something confusing or broken?</h2><p class="muted sm">Tell the person who makes this. Opens your email app with a short form. Only what you type gets sent.</p></div><a class="btn ghost" href="${fbHref()}">Send feedback</a></section>`;
+}
 takeShared();
+applyPick();
+if (S.newU && !S.pick && !location.hash && ((!/[?&]qa\b/.test(location.search) && !navigator.webdriver) || /[?&]setup\b/.test(location.search))) { view = "setup"; render(); }
 if (!S.rn200) { S.rn200 = 1; save(); if (NM_OLD) setTimeout(() => toast("Next Move is now called Spare Brain. Same app, same lists, nothing lost."), 1500); }
 })();
+
 
