@@ -665,7 +665,7 @@ function checkLine() { // small line on the Exercise home
    is only the in-bed part. Finishing logs one entry and checks off the matching list task. */
 const DAY = {
   am: { name: "Morning stretch", sub: "Wake up and warm up. Starts in bed.", short: "In bed", steps: [
-    ["pbreath", "In bed", "5 slow breaths", "On your back. One hand on your belly. Breathe in slowly and let it rise. Breathe out slowly."],
+    ["pbreath", "In bed", "5 slow breaths", "On your back. One hand on your chest, one on your belly. Breathe in slowly so the belly hand rises and the chest hand stays still. Breathe out slowly."],
     ["reach", "In bed", "3 long reaches", "Arms up overhead along the bed. Reach long, point your toes, breathe in. Then relax."],
     ["sankle", "In bed", "5 circles each way, each foot", "Lying down is fine. Slow circles with your toes, then the other way."],
     ["heelslide", "In bed", "5 each leg", "Slide one heel toward your seat, then back out."],
@@ -690,7 +690,7 @@ const DAY = {
     ["sfold", "Edge of bed", "3 breaths", "Let your chest fold slowly toward your knees. Hands slide down your shins."],
     ["kneechest", "Lying down", "3 breaths each leg", "Lie back. Hug one knee in gently. The other leg rests long."],
     ["kneerock", "Lying down", "5 slow rocks each way", "Knees together. Let them tip side to side. Slower than the morning."],
-    ["pbreath", "Lying down", "10 slow breaths", "Hand on your belly. Breathe out longer than you breathe in. Then sleep, if it comes."],
+    ["pbreath", "Lying down", "10 slow breaths", "One hand on your chest, one on your belly. Only the belly hand should rise. Breathe out longer than you breathe in. Then sleep, if it comes."],
   ] },
 };
 const daySteps = (D) => fDay.short ? DAY[D].steps.filter((s) => s[1] === DAY[D].short) : DAY[D].steps;
