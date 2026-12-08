@@ -134,7 +134,7 @@ function auto(k, src) {
 }
 function offFrom(syms, src) { // v179: check-in "Sick"/"Dizzy" and Feeling sick saves. One Felt off per day; later ones add symptoms.
   if (!on() || !T().use.off) return null;
-  const AL = { spin: "dizzy", sneeze: "nose", sinus: "nose" }, S2 = [...new Set((syms || []).map((k) => AL[k] || k).filter((k) => OL[k]))], d = today(), L = T().log;
+  const AL = { spin: "dizzy", sneeze: "nose", sinus: "nose", itcheye: "nose", phlegm: "cough", fog: "wiped" }, S2 = [...new Set((syms || []).map((k) => AL[k] || k).filter((k) => OL[k]))], d = today(), L = T().log;
   let e = [...L].reverse().find((x) => x.k === "off" && x.d === d);
   if (e) { e.s ||= []; S2.forEach((k) => { if (!e.s.includes(k)) e.s.push(k); }); save(); return null; }
   e = { k: "off", at: Date.now(), d, a: {}, auto: src, s: S2 }; L.push(e); save(); return e;

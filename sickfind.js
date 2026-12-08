@@ -52,9 +52,9 @@ const FLAG_G = { chest: "isitheart", stroke: "isitstrokems", allergy: "isitaller
 
 // ---------- Feeling sick: symptoms [key, label, group] ----------
 const SYM = [
-  ["nose", "Stuffy or runny nose", "Nose, throat, chest"], ["sneeze", "Sneezing, itchy or watery eyes", "Nose, throat, chest"], ["throat", "Sore throat", "Nose, throat, chest"],
-  ["cough", "Cough", "Nose, throat, chest"], ["sinus", "Face or sinus pressure", "Nose, throat, chest"], ["ear", "Ear pain or plugged ears", "Nose, throat, chest"],
-  ["fever", "Fever or chills", "Whole body"], ["aches", "Body aches", "Whole body"], ["wiped", "Wiped out", "Whole body"], ["head", "Headache", "Whole body"],
+  ["nose", "Stuffy or runny nose", "Nose, throat, chest"], ["sneeze", "Sneezing or watery eyes", "Nose, throat, chest"], ["itcheye", "Itchy eyes", "Nose, throat, chest"], ["throat", "Sore or scratchy throat", "Nose, throat, chest"],
+  ["cough", "Cough", "Nose, throat, chest"], ["phlegm", "Phlegm or thick mucus", "Nose, throat, chest"], ["sinus", "Face or sinus pressure", "Nose, throat, chest"], ["ear", "Ear pain or plugged ears", "Nose, throat, chest"],
+  ["fever", "Fever or chills", "Whole body"], ["aches", "Body aches", "Whole body"], ["wiped", "Wiped out", "Whole body"], ["fog", "Brain fog", "Whole body"], ["head", "Headache", "Whole body"],
   ["nausea", "Queasy", "Stomach"], ["vomit", "Throwing up", "Stomach"], ["diarr", "Diarrhea", "Stomach"], ["const", "Constipated", "Stomach"], ["reflux", "Heartburn or sour taste", "Stomach"],
   ["cut", "Cut or scrape", "Skin"], ["burn", "Small burn (stove, pan, hot water)", "Skin"], ["bite", "Bug bite or sting", "Skin"], ["itch", "Itchy rash or hives", "Skin"], ["sun", "Sunburn", "Skin"],
   ["dizzy", "Dizzy or lightheaded", "Other"], ["spin", "Room spinning", "Other"], ["nosebl", "Nosebleed", "Other"], ["sleep", "Can't sleep", "Other"], ["pee", "Burning or pain when I pee", "Other"],
@@ -116,7 +116,7 @@ const KIND = {
     ["Salt-water nose rinse or spray", "Washes pollen out. Distilled or boiled-then-cooled water only."],
     ["Ask a pharmacist about allergy medicine", "Non-drowsy antihistamines or a steroid nose spray. Drowsy ones stack with nerve pain meds."],
     ["A mask outdoors on bad days", "Helps more than you'd think."]],
-    watch: ["Real fever, body aches, or green mucus with fever (more like a bug)", "Wheezing or chest tightness"],
+    watch: ["New symptoms showing up: sore throat, cough, phlegm, aches, or feeling wiped out (more like a cold or flu)", "Real fever, body aches, or green mucus with fever (more like a bug)", "Wheezing or chest tightness"],
     call: "Wheezing, chest tightness, or swelling of lips or tongue: get emergency care. Allergies wrecking your sleep or not helped by store medicine: ask your doctor." },
   stomach: { n: "Stomach bug", g: "homestomach", trk: 1, inf: 1, what: "Throwing up and diarrhea, usually from a virus or food poisoning. Throwing up usually stops in 1 to 2 days, diarrhea within 5 to 7. The main job is keeping enough fluid in.", steps: [
     ["Tiny sips, often", "A sip or two every few minutes. Ice chips count. Big gulps come back up."],
@@ -343,32 +343,51 @@ const TKIND = {
 const K_OF = () => d.m === "tired" ? TKIND : KIND;
 
 // ---------- Guessing ----------
-const cedar = () => { const m = new Date().getMonth(); return m === 11 || m <= 1; };
+const mon = () => new Date().getMonth();
+const coldSeason = () => { const m = mon(); return m >= 9 || m <= 2; }; // Oct to Mar
+const cedar = () => { const m = mon(); return m === 11 || m <= 1; };
+const RESP = ["nose", "sneeze", "itcheye", "throat", "cough", "phlegm", "sinus", "ear"];
+// v206: weights reworked. Allergy only wins on allergy-specific clues (itchy eyes, long and steady, no bug signs).
+// Bug signs (sore throat, phlegm, aches, wiped out, brain fog, fever, new and getting worse) count against allergies.
+// Close calls are flagged (R.close) and the infection plan goes first, since it has the sick-day log and the check-in.
 function guessSick(x) {
   const s = new Set(x.sym), sc = {}, why = {}, M = x.more || {};
-  const add = (k, n, r) => { sc[k] = (sc[k] || 0) + n; (why[k] ||= []).push(r); };
+  const add = (k, n, r) => { sc[k] = (sc[k] || 0) + n; if (r && n > 0) (why[k] ||= []).push(r); };
   const has = (k) => s.has(k);
   const fev = has("fever") || ["f1", "f2", "f3"].includes(M.fev);
+  const resp = RESP.some(has), newish = ["today", "2d"].includes(M.dur), long = ["1w", "3w"].includes(M.dur);
+  const tired = has("wiped") || has("fog");
   if (has("nose")) { add("cold", 3, "Stuffy or runny nose is the classic cold start."); add("allergy", 1, "Runny nose can also be allergies."); }
-  if (has("sneeze")) { add("allergy", 4, "Sneezing and itchy, watery eyes point to allergies."); add("cold", 1, "Colds make you sneeze too."); }
-  if ((has("nose") || has("sneeze")) && !fev && ["1w", "3w"].includes(M.dur)) add("allergy", 2, "It's lasted a while with no fever. Colds usually ease in a week or so.");
-  if ((has("nose") || has("sneeze")) && cedar() && !fev) add("allergy", 1, "Winter brings indoor allergies, and winter tree pollen in some areas.");
-  if (has("throat")) { add("throat", 3, "You have a sore throat."); add("cold", 1, "Sore throats often start a cold."); }
+  if (has("sneeze")) { add("cold", 2, "Sneezing and watery eyes are common with colds."); add("allergy", 2, "Sneezing and watery eyes also go with allergies."); }
+  if (has("itcheye")) add("allergy", 4, "Itchy eyes are the strongest allergy clue.");
+  if (has("throat")) { add("throat", 3, "You have a sore or scratchy throat."); add("cold", 2, "A scratchy throat is often how a cold starts."); add("allergy", -2); }
   if (has("cough")) { add("cough", 3, "You have a cough."); add("cold", 1, "Colds often bring a cough."); }
-  if (has("cough") && ["1w", "3w"].includes(M.dur)) add("cough", 2, "The cough has lasted a while, so the cough itself is the main thing.");
+  if (has("phlegm")) { add("cold", 2, "Phlegm or thick mucus fits a cold."); if (has("cough")) add("cough", 1, "A cough bringing up phlegm."); if (has("sinus")) add("sinus", 1, "Thick mucus with face pressure."); add("allergy", -2); }
+  if (has("cough") && long) add("cough", 2, "The cough has lasted a while, so the cough itself is the main thing.");
   if (has("sinus")) add("sinus", 4, "Face or sinus pressure.");
   if (has("ear")) { add("sinus", 2, "Plugged ears often go with sinus congestion."); add("cold", 1, "Colds can plug your ears."); }
-  if (fev) add("flu", 3, "Fever or chills. Colds rarely cause a real fever.");
+  if (resp && tired) { add("cold", 1, "Feeling wiped out or foggy with it points to a bug, not allergies."); add("flu", 1, "Being knocked flat can be flu or COVID, even without a fever."); add("allergy", -1); }
+  if (resp && newish && !has("itcheye")) add("cold", 1, "It started recently. Colds come on over a day or two.");
+  if (resp && M.dir === "worse" && newish) { add("cold", 1, "It's new and getting worse, which fits a bug more than allergies."); add("allergy", -1); }
+  if (resp && coldSeason()) add("cold", 1, "It's cold and flu season.");
+  if ((has("nose") || has("sneeze") || has("itcheye")) && !fev && long && !has("throat") && !has("phlegm")) add("allergy", 2, "It's lasted a while with no fever or bug signs. Colds usually ease in a week or so.");
+  if (has("itcheye") && cedar() && !fev) add("allergy", 1, "Winter brings indoor allergies, and winter tree pollen in some areas.");
+  if (fev) { add("flu", 3, "Fever or chills. Colds rarely cause a real fever."); add("allergy", -3); }
+  if (fev && resp) { add("flu", 2, "A fever with cold symptoms leans toward flu or COVID."); add("cold", -2); }
   if (fev && has("aches")) add("flu", 2, "Fever plus body aches is classic flu.");
-  if (has("aches")) add("flu", 2, "Body aches.");
+  if (has("aches")) { add("flu", 2, "Body aches."); add("allergy", -2); }
+  if (has("aches") && tired) add("flu", 1, "Aches and wiped out together. Flu doesn't always bring a fever.");
+  if (has("aches") && M.dur === "today") add("flu", 1, "It hit fast. Flu tends to come on suddenly.");
   if (has("wiped") && fev) add("flu", 1, "Knocked flat with a fever.");
   if (["f2", "f3"].includes(M.fev)) add("flu", 2, "Your fever is 102°F or higher.");
   if (has("head") && fev) add("flu", 1, "Headache with fever.");
   if (has("head") && !fev && s.size <= 2) add("headache", 4, "Mostly a headache.");
+  if (has("throat") && fev && !has("cough") && !has("nose")) add("throat", 2, "Sore throat and fever without a cough or runny nose. Worth asking about strep.");
   if (has("vomit")) add("stomach", 4, "Throwing up.");
   if (has("diarr")) add("stomach", 4, "Diarrhea.");
   if (fev && (has("vomit") || has("diarr"))) add("stomach", 1, "Fever with stomach trouble fits a stomach bug.");
   if (has("nausea")) { add("nausea", 3, "Queasy."); if (has("vomit") || has("diarr")) add("stomach", 1, "Nausea goes with a stomach bug."); }
+  if (has("nausea") && has("reflux")) add("reflux", 1, "Queasy with a sour taste can be reflux.");
   if (has("const")) add("const", 5, "Constipated.");
   if (has("reflux")) add("reflux", 5, "Heartburn or a sour taste.");
   if (has("reflux") && has("cough")) add("reflux", 1, "Reflux can cause a cough, especially at night.");
@@ -376,6 +395,7 @@ function guessSick(x) {
   if (has("burn")) add("burn", 6, "Small burn.");
   if (has("bite")) add("bite", 6, "Bug bite or sting.");
   if (has("itch")) add("itch", 5, "Itchy rash or hives.");
+  if (has("itch") && fev) add("itch", 1, "Rash with a fever needs a call today.");
   if (has("sun")) add("sun", 6, "Sunburn.");
   if (has("dizzy")) add("dizzy", 4, "Dizzy or lightheaded.");
   if (has("spin")) add("dizzy", 5, "The room spinning.");
@@ -383,8 +403,15 @@ function guessSick(x) {
   if (has("sleep")) add("sleep", 3, "Can't sleep.");
   if (has("pee")) add("uti", 7, "Burning or pain when you pee is the classic bladder infection sign.");
   if (has("wiped") && s.size === 1) add("general", 1, "Just wiped out. The Wiped out finder may fit better.");
-  const R = Object.entries(sc).filter(([k]) => k !== "general").sort((a, b) => b[1] - a[1]).map(([k, n]) => ({ k, s: n, why: why[k] }));
-  if (!R.length || R[0].s < 2) R.unshift({ k: "general", s: 0, why: ["Not enough clues to say for sure."] });
+  if (has("fog") && !resp && !fev && s.size <= 2) add("general", 1, "Brain fog on its own. The Wiped out finder may fit better.");
+  let R = Object.entries(sc).filter(([k, n]) => k !== "general" && n > 0).map(([k, n]) => ({ k, s: n, why: why[k] || [] }));
+  R.sort((a, b) => b.s - a.s || (KIND[b.k]?.inf ? 1 : 0) - (KIND[a.k]?.inf ? 1 : 0));
+  if (!R.length || R[0].s < 2) { R.unshift({ k: "general", s: 0, why: ["Not enough clues to say for sure."] }); return R; }
+  // Close call: runner-up within 1 point and a real contender. Infection kinds go first.
+  if (R[1] && R[1].s >= 3 && R[0].s - R[1].s <= 1) {
+    if (!KIND[R[0].k]?.inf && KIND[R[1].k]?.inf) [R[0], R[1]] = [R[1], R[0]];
+    R.close = R[1].k;
+  }
   return R;
 }
 function guessTired(x) {
@@ -402,6 +429,7 @@ function guessTired(x) {
   if (c.has("fuel")) add("fuel", 5, "You haven't eaten or had much water.");
   if (c.has("people")) add("over", 4, "Lots of people, noise, or masking.");
   if (f.has("wired")) { add("over", 2, "Wired but tired often means an overloaded nervous system."); add("sleepd", 1, "It can also come from short sleep."); }
+  if (f.has("sickish") && coldSeason()) add("sick", 1, "It's cold and flu season.");
   if (c.has("sick") || f.has("sickish")) add("sick", 4, c.has("sick") ? "You're fighting a bug, or just were." : "Achy and run down, like you're getting sick.");
   if (c.has("mood")) add("mood", 5, "Down or hopeless most days lately.");
   if (f.has("flat")) add("mood", 3, "Flat, with no interest in things.");
@@ -430,6 +458,10 @@ function escalate(x) {
   if ((s.has("nose") || s.has("sneeze")) && M.dur === "3w" && M.dir !== "better") out.push("Cold symptoms not improving after 3 weeks: see your doctor.");
   if (M.dir === "worse" && long(["4d", "1w", "3w"])) out.push("Getting worse after several days: call your doctor.");
   if (s.has("const") && M.dur === "3w") out.push("Constipation lasting more than 3 weeks: see your doctor.");
+  const fev = s.has("fever") || ["f1", "f2", "f3"].includes(M.fev);
+  if (s.has("pee") && fev) out.push("Burning when you pee plus a fever or chills can mean a kidney infection. Call your doctor today.");
+  if (s.has("itch") && fev) out.push("A rash with a fever: call your doctor today.");
+  if (s.has("throat") && fev && !s.has("cough") && !s.has("nose")) out.push("Sore throat and fever without a cough: ask your doctor about a strep test.");
   return out;
 }
 
@@ -546,12 +578,18 @@ function vPlan() {
   const sum = tired ? [d.feel.filter((x) => x !== "dunno").map((x) => lc(TFL[x])).join(", "), d.b != null ? `Energy: ${BAT[d.b][1].toLowerCase()}` : ""].filter(Boolean).join(" · ")
     : [d.sym.map((x) => lc(SL[x])).join(", "), lbl(DUR, d.more.dur), d.more.fev && d.more.fev !== "none" ? lbl(FEV, d.more.fev) : ""].filter(Boolean).join(" · ");
   const hb = helpedBefore(k);
-  const extra = !tired && others.length && d.sym.length > 1 ? `<p class="muted sm">You picked more than one thing. This plan covers ${esc(K.n.toLowerCase())}. The others are under "Also going on" below.</p>` : "";
-  return `<section class="list-h pf-h"><div><p class="eyebrow">${NAME()} · your nurse plan</p><h1>${k === "general" ? "Here's what to try" : `Most likely: ${esc(K.n)}`}</h1>${sum ? `<p class="muted sm">${esc(sum)}</p>` : ""}</div></section>
+  const NN = { cold: "a cold", flu: "flu or COVID", allergy: "allergies", throat: "a sore throat", cough: "a cough", sinus: "sinus congestion", stomach: "a stomach bug", reflux: "reflux", uti: "a bladder infection", dizzy: "dizziness", itch: "a rash" };
+  const nn = (x) => NN[Object.keys(KK).find((q) => KK[q] === x)] || lc(x.n.replace(/ \(.*\)/, ""));
+  const close = !tired && !d.alt && R.close && KK[R.close] ? KK[R.close] : null;
+  const closeBox = close ? `<section class="pf-wrap sf-close"><p><b>Too close to call yet.</b> It could be ${esc(nn(K))} or ${esc(nn(close))}. This plan covers ${esc(nn(K))}, since that's the one to keep an eye on. If new symptoms show up, run this again.</p><div class="cta-row"><button class="btn ghost sm" data-sfk="${R.close}">See the ${esc(nn(close))} plan</button></div></section>` : "";
+  const sset = new Set(d.sym), testTip = !tired && ["cold", "flu"].includes(k) && coldSeason() && (sset.has("wiped") || sset.has("fog") || sset.has("aches")) ? `<p class="sm sf-tip"><b>Cold and flu season tip:</b> feeling wiped out with it? A home COVID test, or a flu-and-COVID test from the pharmacy, can tell you more. Flu medicine works best in the first day or two, so a positive is worth a call.</p>` : "";
+  const extra = !tired && others.length && d.sym.length > 1 && !close ? `<p class="muted sm">You picked more than one thing. This plan covers ${esc(K.n.toLowerCase())}. The others are under "Also going on" below.</p>` : "";
+  return `<section class="list-h pf-h"><div><p class="eyebrow">${NAME()} · your nurse plan</p><h1>${k === "general" ? "Here's what to try" : close ? `${esc(K.n)}, or maybe ${esc(nn(close))}` : d.alt ? esc(K.n) : `Most likely: ${esc(K.n)}`}</h1>${sum ? `<p class="muted sm">${esc(sum)}</p>` : ""}</div></section>
     ${esc8.length ? `<section class="pf-warn"><b>Call your doctor</b><ul>${esc8.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>` : ""}
     ${tired && d.clue.includes("mood") ? `<p class="pf-warn"><b>If you've had thoughts of not wanting to be here,</b> call or text 988 any time. <a href="tel:988">Call 988</a></p>` : ""}
     ${hb ? `<section class="pf-wrap pf-hb"><h2>What helped last time</h2><p>${esc(fmtAgo(hb.e.at))}: ${esc(hb.steps.join("; "))}.</p></section>` : ""}
-    <section class="pf-wrap"><p>${esc(K.what)}</p>${extra}${k !== "general" ? `<details class="pf-why"><summary>Why I think so</summary><ul>${top.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></details>` : ""}</section>
+    ${closeBox}
+    <section class="pf-wrap"><p>${esc(K.what)}</p>${testTip}${extra}${k !== "general" ? `<details class="pf-why"><summary>Why I think so</summary><ul>${top.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></details>` : ""}</section>
     ${tired ? `<section class="pf-wrap sf-budget"><h2>Today's energy budget</h2><p>${esc(BUDGET[d.b == null ? 1 : d.b])}</p></section>` : ""}
     <section class="pf-wrap"><h2>Do these, in order</h2><p class="muted sm">One at a time. Tap each one when it's done. Just the first one counts.</p>
       <ol class="pf-steps">${K.steps.map(([t, s, a], i) => `<li class="${d.tried.includes(i) ? "done" : ""}"><button type="button" class="pf-step" role="checkbox" aria-checked="${d.tried.includes(i)}" data-sfd="${i}"><span class="pf-box" aria-hidden="true"></span><span><b>${esc(t)}</b>${s ? `<span class="sm">${esc(s)}</span>` : ""}</span></button>${actBtn(a)}</li>`).join("")}</ol></section>
@@ -639,8 +677,8 @@ function followCard() {
     const x = log().find((y) => y.id === fu.id), KK = x?.m === "tired" ? TKIND : KIND, K = KK[x?.k] || KK.general;
     if (fu.ans === "better") return `<section class="share-box pf-fu"><div><h2>Good. Noted what helped</h2><p class="muted sm">${x?.tried?.length ? `Next time, I'll remind you: ${esc(x.tried.map((i) => K.steps[i]?.[0]).filter(Boolean).join("; "))}.` : "Next time, tap the steps you tried so I can remind you what worked."} ${x?.m === "tired" ? "Feeling better is when crashes get set up. Go easy." : "Keep drinking and resting for another day; relapses of a bug are common when people jump back in."}</p></div><button class="btn ghost" data-sfu="ok">Got it</button></section>`;
     if (fu.ans === "same") { const left = K.steps.map((s, i) => [s, i]).filter(([, i]) => !(x?.tried || []).includes(i));
-      return `<section class="share-box pf-fu"><div><h2>About the same. Next thing to try</h2>${left.length ? `<p><b>${esc(left[0][0][0])}.</b> ${esc(left[0][0][1] || "")}</p>` : `<p>You've done the whole list. Run the finder again, or call the nurse line if it's dragging on.</p>`}</div><div class="cta-row"><button class="btn primary" data-go-sf="${x?.m || ""}">Run it again</button><button class="btn ghost" data-sfu="ok">OK</button></div></section>`; }
-    return `<section class="share-box pf-fu worse"><div><h2>Getting worse</h2><p>${esc(K.call)}</p><p class="muted sm">Worse and can't explain why? Call your doctor's office or the nurse line today. Trouble breathing, chest pain, confusion, or one-sided weakness: call 911.</p></div><div class="cta-row"><a class="btn sos sm" href="tel:911">Call 911</a><button class="btn ghost" data-go-sf="${x?.m || ""}">Run it again</button><button class="btn ghost" data-sfu="ok">OK</button></div></section>`;
+      return `<section class="share-box pf-fu"><div><h2>About the same. Next thing to try</h2>${left.length ? `<p><b>${esc(left[0][0][0])}.</b> ${esc(left[0][0][1] || "")}</p>` : `<p>You've done the whole list. Run the finder again, or call the nurse line if it's dragging on.</p>`}</div><div class="cta-row"><button class="btn primary" data-sfre="${x?.id || ""}">Run it again</button><button class="btn ghost" data-sfu="ok">OK</button></div></section>`; }
+    return `<section class="share-box pf-fu worse"><div><h2>Getting worse</h2><p><b>Anything new?</b> Run it again with your earlier answers filled in, and add what's changed. A new symptom can change the plan.</p><p>${esc(K.call)}</p><p class="muted sm">Worse and can't explain why? Call your doctor's office or the nurse line today. Trouble breathing, chest pain, confusion, or one-sided weakness: call 911.</p></div><div class="cta-row"><a class="btn sos sm" href="tel:911">Call 911</a><button class="btn primary" data-sfre="${x?.id || ""}">Run it again</button><button class="btn ghost" data-sfu="ok">OK</button></div></section>`;
   }
   const e = pending();
   if (e) { const KK = e.m === "tired" ? TKIND : KIND, K = KK[e.k] || KK.general;
@@ -659,6 +697,8 @@ function bindFollow(m) {
     if (a === "skip") { e.skip = 1; save(); fu = null; return H.render(); }
     e.res = a; e.resAt = Date.now(); save(); fu = { id: e.id, ans: a }; H.render();
   });
+  $$("[data-sfre]", m).forEach((b) => b.onclick = () => { const e = log().find((x) => x.id === b.dataset.sfre); fu = null; H.open(() => { if (!e) return start("sick");
+    start(e.m, { step: "safe", sym: (e.sym || []).slice(), feel: (e.feel || []).slice(), clue: (e.clue || []).slice(), more: { ...(e.more || {}), dir: e.m === "tired" ? undefined : "worse" }, b: e.b }); }); });
   $$("[data-sfopen]", m).forEach((b) => b.onclick = () => { const e = log().find((x) => x.id === b.dataset.sfopen); if (!e) return; H.open(() => { start(e.m, { step: "plan", sym: e.sym || [], feel: e.feel || [], clue: e.clue || [], more: { ...(e.more || {}) }, b: e.b, alt: e.k, tried: (e.tried || []).slice(), saved: true, doc: !!e.doc, note: e.note || "" }); lastId = e.id; }); });
   bindTracker(m);
 }
