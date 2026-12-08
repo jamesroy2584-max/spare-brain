@@ -88,6 +88,9 @@ const EX = [
   ["carms", "cardio", "Arm circles", "h", 2, 30, "seat", "Arms out to the sides. Small circles forward, then backward.", "Smaller circles.", ""],
   // v187: common PT home-program moves. Slow, small, controlled. Bed is fine.
   ["pbreath", "pt", "Belly breathing", "h", 1, 180, "bed", "On your back, knees bent. One hand on your chest, one on your belly. Breathe in slowly and let your belly and lower ribs rise. Breathe out slowly. Chest hand stays still.", "Prop your head and knees on pillows, or do it sitting.", "Slow and easy. Stop if you get lightheaded."],
+  ["reach", "yoga", "Full-body reach", "r", 1, 3, "bed", "On your back. Sweep both arms up overhead along the bed. Reach long through your fingers and toes while you breathe in, then relax.", "Arms only partway up.", "Stop short of any shoulder pinch."],
+  ["kneechest", "yoga", "Knee to chest", "hs", 1, 15, "bed", "On your back, knees bent. Hug one knee gently toward your chest. The other leg rests long, or bent if that is comfier. Breathe slowly.", "Hold behind the thigh, or use a towel around it.", "Gentle. Ease off if your back or hip pinches."],
+  ["kneerock", "yoga", "Knee rocks", "r", 1, 10, "bed", "On your back, knees bent and together, feet flat, arms out. Let both knees tip slowly to one side, then the other. Shoulders stay down.", "Smaller rocks.", "Only as far as feels easy."],
   ["clam", "pt", "Clamshell", "rs", 3, 10, "bed", "Lie on your side, hips and knees a little bent, feet together. Squeeze your seat to lift your top knee, pause, lower slowly.", "Lift the knee only partway.", "Hips stay stacked. Don't roll backward."],
   ["sideer", "pt", "Side-lying hip rotation", "rs", 3, 10, "bed", "Lie on your side, bottom leg bent to waist height. Keep that knee bent and thigh down, squeeze your seat, and lift the foot toward the ceiling. Pause, lower slowly.", "Smaller lift.", "Thigh stays on the bed. Move slowly."],
   ["sideab", "pt", "Side-lying leg lift", "rs", 2, 8, "bed", "Lie on your side, bottom knee bent for balance, top leg straight. Lift the top leg a little, toes pointing forward, then lower slowly.", "Lift only a few inches.", "Don't roll back or let the toes turn up."],
@@ -139,6 +142,7 @@ function pMoves(track, n) {
 }
 const prog = () => fit().prog || null;
 const daily = (t) => t === "yoga" || t === "pt"; // light enough to do every day
+let fDay = null; // v196: daily stretch player {k, short, i, done}
 let fSess = null; // {id, sets, amt} when an exercise is opened from the plan
 
 const fit = () => { const s = H.S(); s.fit ||= {}; const f = s.fit; f.log ||= []; f.fav ||= []; f.set ||= {}; f.rest ??= 60; f.snd ??= true; f.buzz ??= true; return f; };
@@ -201,7 +205,7 @@ function begin(e) { // start (or restart) a set
 }
 
 // Views
-function vFit() { return fChk ? vCheck() : fEx ? vEx(exBy(fEx)) : vHome(); }
+function vFit() { return fDay ? vDay() : fChk ? vCheck() : fEx ? vEx(exBy(fEx)) : vHome(); }
 function weekDays() { const L = fit().log, s = new Set(); for (let i = 0; i < 7; i++) { const d = isoOff(-i); if (L.some((l) => l.d === d)) s.add(d); } return s.size; }
 function vHome() {
   const f = fit(), L = f.log, tN = L.filter((l) => l.d === today()).length;
@@ -210,7 +214,7 @@ function vHome() {
   const row = (e) => { const last = [...L].reverse().find((l) => l.ex === e.id); return `<li><button class="fx-row fx-hasth" data-fx="${e.id}">${window.NMFig ? `<span class="fx-th" aria-hidden="true">${NMFig.thumb(e.id)}</span>` : ""}<span class="fx-n">${esc(e.name)}</span><span class="fx-m">${esc(planLbl(e))} · ${POS[e.pos]}${last ? ` · last ${esc(dayLbl(last.d).toLowerCase())}` : ""}</span></button><button class="fx-fav" data-fxfav="${e.id}" aria-pressed="${f.fav.includes(e.id)}" aria-label="${f.fav.includes(e.id) ? "Remove from" : "Add to"} favorites: ${esc(e.name)}">${f.fav.includes(e.id) ? "★" : "☆"}</button></li>`; };
   const groups = FCAT.filter(([k]) => !fCat || k === fCat).map(([k, h, d]) => { const G = list.filter((e) => e.cat === k); return G.length ? `<section class="fx-sec"><h2>${h}</h2><p class="muted sm">${d}</p><ul class="fx-list">${G.map(row).join("")}</ul></section>` : ""; }).join("");
   const days = [...new Set([...L].reverse().map((l) => l.d))].slice(0, 7);
-  const hist = days.length ? `<details class="fx-hist"><summary>Recent workouts</summary>${days.map((d) => { const D = L.filter((l) => l.d === d), by = {}; D.forEach((l) => (by[l.ex] ||= []).push(l)); return `<h3>${esc(dayLbl(d))}</h3><ul>${Object.entries(by).map(([id, A]) => { const e = exBy(id); return e ? `<li><b>${esc(e.name)}</b> ${A.length} set${A.length === 1 ? "" : "s"}: ${A.map((l) => esc(logLbl(l, e))).join(", ")}</li>` : ""; }).join("")}</ul>`; }).join("")}</details>` : "";
+  const hist = days.length ? `<details class="fx-hist"><summary>Recent workouts</summary>${days.map((d) => { const D = L.filter((l) => l.d === d), by = {}; D.forEach((l) => (by[l.ex] ||= []).push(l)); return `<h3>${esc(dayLbl(d))}</h3><ul>${Object.entries(by).map(([id, A]) => { const e = exBy(id); if (!e && DAY[id.slice(4)]) return `<li><b>${esc(DAY[id.slice(4)].name)}</b>${A.some((l) => l.short) ? " (bad day version)" : ""}</li>`; return e ? `<li><b>${esc(e.name)}</b> ${A.length} set${A.length === 1 ? "" : "s"}: ${A.map((l) => esc(logLbl(l, e))).join(", ")}</li>` : ""; }).join("")}</ul>`; }).join("")}</details>` : "";
   const CATS = `<div class="chips fx-cats" role="radiogroup" aria-label="Category"><button role="radio" aria-checked="${!fCat}" data-fxcat="">All</button>${FCAT.map(([k, h]) => `<button role="radio" aria-checked="${fCat === k}" data-fxcat="${k}">${h}</button>`).join("")}</div>
     <div class="chips fx-flt" aria-label="Filters"><button aria-pressed="${fNoFloor}" data-fxf="floor">No getting on the floor</button><button aria-pressed="${fSeat}" data-fxf="seat">Sitting or lying only</button></div>`;
   return `<section class="fx">
@@ -221,6 +225,7 @@ function vHome() {
     <details class="fx-safe sm"${fit().log.length ? "" : " open"}><summary><b>Go easy.</b> Stop for chest pain, dizziness, or new numbness.</summary><p>Mild effort is the goal. Heat-sensitive? Fan on, cold water, cool room. If symptoms flare from heat, stop and cool down. Not medical advice; your doctor or PT can tailor it.</p></details>
     ${wkOnly && checks().length ? wkForm() : dueCard()}
     ${todayMove()}
+    ${dayCard()}
     ${prog() ? vProg() : ""}
     ${L.length || prog()?.hist?.length ? calH() : ""}
     ${bodyBox()}
@@ -326,6 +331,7 @@ function vProg() {
   </section>`;
 }
 function bFit(m) {
+  if (fDay) return bDay(m);
   if (fChk) return bCheck(m);
   $$("[data-fxcheck]", m).forEach((b) => b.onclick = () => { fChk = { i: -1, a: {} }; render(); scrollTo(0, 0); });
   bWeek(m);
@@ -333,6 +339,7 @@ function bFit(m) {
   $("#fx-back", m) && ($("#fx-back", m).onclick = () => { leave(); H.back(); });
   const all = $("#fx-all", m); if (all) all.ontoggle = () => { fAll = all.open; };
   $$("[data-fxci]", m).forEach((b) => b.onclick = () => { leave(); H.checkin?.(); });
+  $$("[data-day]", m).forEach((b) => b.onclick = () => { leave(); fDay = { k: b.dataset.day, short: false, i: -1 }; render(); scrollTo(0, 0); });
   $$("[data-fxcat]", m).forEach((b) => b.onclick = () => { fCat = b.dataset.fxcat; render(); });
   $$("[data-fxf]", m).forEach((b) => b.onclick = () => { if (b.dataset.fxf === "floor") fNoFloor = !fNoFloor; else fSeat = !fSeat; render(); });
   $$("[data-fxfav]", m).forEach((b) => b.onclick = () => { const f = fit(), id = b.dataset.fxfav, i = f.fav.indexOf(id); i < 0 ? f.fav.push(id) : f.fav.splice(i, 1); save(); paint(); });
@@ -653,10 +660,81 @@ function checkLine() { // small line on the Exercise home
   const days = Math.round((new Date(today() + "T12:00") - new Date(c.d + "T12:00")) / 864e5);
   return `<p class="muted sm fx-chkl">Last fitness check: ${esc(dayLbl(c.d))}${days > 6 ? ` (${days} days ago)` : ""}. ${Object.keys(CLBL).filter((k) => c.lv[k] != null).map((k) => `${CLBL[k]} ${LVW[c.lv[k]].toLowerCase()}`).join(", ")}. <button class="linkish" data-fxcheck>${days >= 7 * every() - 3 ? "Time to recheck" : "Recheck"}</button></p>`;
 }
+/* v196: daily stretch. A morning and a night routine, one move at a time, inspired by the
+   stretch-in-bed-first habit. Next when you're ready, no countdown, no streak. The bad day version
+   is only the in-bed part. Finishing logs one entry and checks off the matching list task. */
+const DAY = {
+  am: { name: "Morning stretch", sub: "Wake up and warm up. Starts in bed.", short: "In bed", steps: [
+    ["pbreath", "In bed", "5 slow breaths", "On your back. One hand on your belly. Breathe in slowly and let it rise. Breathe out slowly."],
+    ["reach", "In bed", "3 long reaches", "Arms up overhead along the bed. Reach long, point your toes, breathe in. Then relax."],
+    ["sankle", "In bed", "5 circles each way, each foot", "Lying down is fine. Slow circles with your toes, then the other way."],
+    ["heelslide", "In bed", "5 each leg", "Slide one heel toward your seat, then back out."],
+    ["kneechest", "In bed", "3 breaths each leg", "Hug one knee in gently. The other leg rests long."],
+    ["kneerock", "In bed", "5 slow rocks each way", "Knees together. Let them tip side to side. Shoulders stay down."],
+    ["bridge", "In bed", "5", "Feet flat. Squeeze your seat, lift your hips a little, lower slowly."],
+    ["sroll", "Edge of bed", "5 rolls", "Sit up slowly and sit on the edge, feet flat. Shoulders up, back, and down."],
+    ["neck", "Edge of bed", "3 breaths each side", "Tip your ear toward your shoulder. Don't lift the shoulder."],
+    ["scatcow", "Edge of bed", "5", "Hands on knees. Breathe in and arch. Breathe out and round your back."],
+    ["twist", "Edge of bed", "3 breaths each side", "Sit tall. Turn gently to one side, a hand on the bed behind you."],
+    ["sarm", "Edge of bed", "5", "Raise both arms up overhead, then lower slowly."],
+    ["smarch", "Edge of bed", "10", "Lift one knee, then the other."],
+    ["sit2stand", "Standing, if you want", "3", "A hand on something steady. Lean forward, stand up, sit back down slowly."],
+    ["calf", "Standing, if you want", "5", "Hold a counter or dresser. Up on your toes, down slowly."],
+  ] },
+  pm: { name: "Night stretch", sub: "Unwind before bed. Slower, with holds. Ends lying down.", short: "Lying down", steps: [
+    ["sroll", "Edge of bed", "5 slow rolls", "Sit on the edge of the bed, feet flat. Shoulders up, back, and down."],
+    ["neck", "Edge of bed", "3 breaths each side", "Tip your ear toward your shoulder. Let it be heavy."],
+    ["sbend", "Edge of bed", "3 breaths each side", "One arm up and over. Lean gently the other way."],
+    ["ham", "Edge of bed", "3 breaths each leg", "One leg out straight, heel down. Lean forward with a flat back."],
+    ["fig4", "Edge of bed", "3 breaths each side", "Ankle over the other knee. Sit tall, lean forward a little."],
+    ["sfold", "Edge of bed", "3 breaths", "Let your chest fold slowly toward your knees. Hands slide down your shins."],
+    ["kneechest", "Lying down", "3 breaths each leg", "Lie back. Hug one knee in gently. The other leg rests long."],
+    ["kneerock", "Lying down", "5 slow rocks each way", "Knees together. Let them tip side to side. Slower than the morning."],
+    ["pbreath", "Lying down", "10 slow breaths", "Hand on your belly. Breathe out longer than you breathe in. Then sleep, if it comes."],
+  ] },
+};
+const daySteps = (D) => fDay.short ? DAY[D].steps.filter((s) => s[1] === DAY[D].short) : DAY[D].steps;
+function dayCard() {
+  const did = (k) => fit().log.some((l) => l.ex === "day:" + k && l.d === today());
+  const btn = (k, lbl) => `<button class="btn ${new Date().getHours() < 15 === (k === "am") ? "primary" : "ghost"}" data-day="${k}">${lbl}${did(k) ? " ✓" : ""}</button>`;
+  return `<section class="fx-sec fx-day"><p class="eyebrow">Daily stretch</p><h2>Morning and night, about 10 minutes</h2><p class="muted sm">One move at a time, starting in bed. Bad day? There's a short version that never leaves the bed.</p><div class="cta-row">${btn("am", "Morning")}${btn("pm", "Night")}</div></section>`;
+}
+function vDay() {
+  const D = DAY[fDay.k], L = daySteps(fDay.k), n = L.length, linked = H.hasLinked("day:" + fDay.k);
+  const top = `<div class="g-toprow"><button class="btn ghost sm" id="dy-x">← Exercise</button><span class="fx-tr">${linked ? `<span class="muted sm">On your list</span>` : `<button class="btn ghost sm" id="dy-list">Add to my list, daily</button>`}</span></div>`;
+  if (fDay.i < 0) return `<section class="fx dy">${top}<p class="eyebrow">Daily stretch</p><h1>${esc(D.name)}</h1><p class="muted">${esc(D.sub)}</p>
+    <div class="chips dy-len" role="radiogroup" aria-label="Which version"><button role="radio" aria-checked="${!fDay.short}" data-dylen="0">Full, about 10 min</button><button role="radio" aria-checked="${fDay.short}" data-dylen="1">Bad day, ${esc(D.short.toLowerCase())} only</button></div>
+    <ol class="dy-ol">${L.map((s) => `<li><b>${esc(exBy(s[0]).name)}</b> <span class="muted sm">${esc(s[1])} · ${esc(s[2])}</span></li>`).join("")}</ol>
+    <p class="muted sm">Slow and easy. Mild stretch, never sharp pain. Skip anything that hurts today. Not medical advice.</p>
+    <div class="cta-row"><button class="btn primary lg" id="dy-go">Start</button></div></section>`;
+  if (fDay.i >= n) return `<section class="fx dy">${top}<p class="eyebrow">${esc(D.name)}</p><h1>Done.</h1><p>${fDay.k === "am" ? "Body's awake. Water next, if you haven't yet." : "That's it for today. Lights down, phone away."}</p><p class="muted sm">Logged on Exercise${linked ? " and checked off your list" : ""}. Doing part of it counts too.</p><div class="cta-row"><button class="btn primary lg" id="dy-x2">Back to Exercise</button></div></section>`;
+  const s = L[fDay.i], e = exBy(s[0]), opt = /if you want/.test(s[1]);
+  return `<section class="fx dy">${top}<p class="eyebrow">${esc(D.name)} · ${fDay.i + 1} of ${n}</p><p class="dy-sec">${esc(s[1])}</p><h1>${esc(e.name)}</h1>
+    ${window.NMFig ? NMFig.html(e.id, "How to do " + e.name) : ""}
+    <p class="dy-dose"><b>${esc(s[2])}</b></p><p>${esc(s[3])}</p>${e.easy ? `<p class="muted sm">Easier: ${esc(e.easy)}</p>` : ""}
+    <div class="cta-row dy-nav">${fDay.i ? `<button class="btn ghost lg" id="dy-prev">Back</button>` : ""}<button class="btn primary lg" id="dy-next">${fDay.i === n - 1 ? "Done" : "Next"}</button></div>
+    <p class="muted sm dy-stop">${opt ? `Standing is optional. <button class="lnk" id="dy-end">Finish here</button>` : `Had enough? <button class="lnk" id="dy-end">Stop here, it still counts</button>`}</p></section>`;
+}
+function dayFinish() {
+  const k = fDay.k; fDay.i = daySteps(k).length;
+  if (!fit().log.some((l) => l.ex === "day:" + k && l.d === today())) { H.moved?.(); fit().log.push({ id: uid(), ex: "day:" + k, d: today(), t: Date.now(), ...(fDay.short ? { short: 1 } : {}) }); }
+  H.linkDone?.("day:" + k); save();
+}
+function bDay(m) {
+  const go = () => { render(); scrollTo(0, 0); };
+  const x = () => { fDay = null; go(); };
+  $("#dy-x", m).onclick = x; const x2 = $("#dy-x2", m); if (x2) x2.onclick = x;
+  const li = $("#dy-list", m); if (li) li.onclick = () => { const D = DAY[fDay.k]; H.addLinked({ fit: "day:" + fDay.k, title: `${D.name} (10 min)`, rep: 1, mins: 10, eff: 1, notes: fDay.k === "am" ? "Starts in bed. Opens the stretch on Exercise, one move at a time." : "Ends lying down. Opens the stretch on Exercise, one move at a time." }); paint(); };
+  $$("[data-dylen]", m).forEach((b) => b.onclick = () => { fDay.short = b.dataset.dylen === "1"; paint(); });
+  const g = $("#dy-go", m); if (g) g.onclick = () => { fDay.i = 0; go(); };
+  const nx = $("#dy-next", m); if (nx) nx.onclick = () => { if (fDay.i >= daySteps(fDay.k).length - 1) dayFinish(); else fDay.i++; go(); };
+  const pv = $("#dy-prev", m); if (pv) pv.onclick = () => { fDay.i--; go(); };
+  const en = $("#dy-end", m); if (en) en.onclick = () => { dayFinish(); go(); };
+}
 let scrollTo_ = null;
-function open(o = {}) { cStop(); wkOnly = !!o.week; if (o.week) delete fit().later; fChk = o.check ? { i: -1, a: {} } : null; fEx = o.ex && exBy(o.ex) ? o.ex : null; fSess = null; R = null; if (o.cat != null) fCat = o.cat; if (o.cat || (o.plan && !prog()) || o.check) fAll = true; scrollTo_ = o.week ? ".fx-due" : o.plan ? ".fx-plan" : o.cat ? ".fx-sec" : null; }
+function open(o = {}) { fDay = o.day && DAY[o.day] ? { k: o.day, short: false, i: -1 } : null; cStop(); wkOnly = !!o.week; if (o.week) delete fit().later; fChk = o.check ? { i: -1, a: {} } : null; fEx = o.ex && exBy(o.ex) ? o.ex : null; fSess = null; R = null; if (o.cat != null) fCat = o.cat; if (o.cat || (o.plan && !prog()) || o.check) fAll = true; scrollTo_ = o.week ? ".fx-due" : o.plan ? ".fx-plan" : o.cat ? ".fx-sec" : null; }
 // Called when a linked list task is marked done from the list. Plan tasks advance the plan.
-function taskDone(key) { if (key === "plan") pFinish(true); if (key === "week") { wks().push({ d: today(), skip: true }); save(); } }
+function taskDone(key) { if (key.startsWith("day:") && !fit().log.some((l) => l.ex === key && l.d === today())) { fit().log.push({ id: uid(), ex: key, d: today(), t: Date.now() }); save(); } if (key === "plan") pFinish(true); if (key === "week") { wks().push({ d: today(), skip: true }); save(); } }
 const QUICK = { car: ["shand", "sankle", "sroll"], waiting: ["shand", "sankle", "stoe", "sroll"], work: ["sroll", "sblade", "neck", "sankle"], school: ["sroll", "sblade", "neck", "sankle"], bed: ["heelslide", "sankle", "shand"] };
 // v157: one pick at the top of Exercise, from today's check-in. Same rules as the plan screen's suggestion.
 function todayMove() {
@@ -701,6 +779,6 @@ function fitCard() { // small Today card once there's history
   const n = L.filter((l) => l.d === today()).length;
   return `<section class="also fx-card"><h2>Exercise</h2><p>${n ? `${n} set${n === 1 ? "" : "s"} done today. Nice.` : `Active ${weekDays()} of the last 7 days.`}</p><div class="cta-row"><button class="btn ghost" data-fit>Open Exercise</button></div></section>`;
 }
-function back() { const x = document.querySelector(fChk ? "#fc-x" : fEx ? "#fx-list" : "#none"); if (x) { x.click(); return true; } return false; }
+function back() { const x = document.querySelector(fDay ? "#dy-x" : fChk ? "#fc-x" : fEx ? "#fx-list" : "#none"); if (x) { x.click(); return true; } return false; }
 return { vFit, bFit, fitCard, leave, back, open, suggest, prompt, taskDone, EX, FCAT };
 };

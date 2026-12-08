@@ -337,5 +337,12 @@ function hrow() { // v157: one row inside the Health tab's "Your record" card
   const t = T(), n = t.log.filter((e) => e.d === today()).length;
   return `<div class="hb-row"><div><b>Trackers</b><p class="muted sm">${t.on ? `On. ${used().length} tracked${n ? `, ${n} logged today` : ""}.` : "Off. One-tap logs for sleep, meals, meds, and bathroom trips."}</p></div><button class="btn ghost" data-go-trk>${t.on ? "Open" : "Set up"}</button></div>`;
 }
-return { log, fromTask, auto, offFrom, unauto, kindOf, todayRow, bind, planCard, bindPlan, view, bView, card, hrow, lines, on, hidePop };
+function quick(k, v, src = "dc") { // v196: daily health check answers. Only for trackers you use; one per check, not doubled.
+  if (!on() || !T().use[k] || !def(k)) return null; const now = Date.now(), L = T().log;
+  if (L.some((e) => e.k === k && e.auto === src && now - e.at < 36e5)) return null;
+  const e = { k, at: now, d: today(), a: {}, auto: src }; if (v != null) e.v = v; L.push(e); if (L.length > LOG_MAX) L.splice(0, L.length - LOG_MAX);
+  const tk = H.taskFor("trk:" + k); if (tk) H.doneTask(tk); save(); return e;
+}
+const uses = (k) => on() && !!T().use[k];
+return { quick, uses, log, fromTask, auto, offFrom, unauto, kindOf, todayRow, bind, planCard, bindPlan, view, bView, card, hrow, lines, on, hidePop };
 };

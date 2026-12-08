@@ -41,8 +41,9 @@ window.NMCoach = function (C) {
       <p class="co-meta">${esc(C.fmtMins(C.effMins(t)))}${why ? " · " + esc(why.txt.replace(/\. Clears.*$/, "")) : ""}</p>
       ${steps.length ? `<ol class="co-steps">${steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>` : ""}
       <p class="co-why muted">${esc(line())}</p>
-      <div class="co-acts"><button class="btn primary xl" id="co-done" data-id="${t.id}">Done</button>
-        <button class="btn ghost lg" id="co-start" data-id="${t.id}">Start a timer</button>
+      ${C.hc?.(t) && !steps.length ? `<p class="co-why">One question at a time: meds, food, pain, anything new, skin, mood. About 2 minutes.</p>` : ""}
+      <div class="co-acts">${C.hc?.(t) ? `<button class="btn primary xl" data-dc>Walk me through it</button><button class="btn ghost lg" id="co-done" data-id="${t.id}">Already did it</button>` : `<button class="btn primary xl" id="co-done" data-id="${t.id}">Done</button>`}
+        ${C.hc?.(t) ? "" : `<button class="btn ghost lg" id="co-start" data-id="${t.id}">Start a timer</button>`}
         ${g ? `<button class="btn ghost lg" data-guide="${esc(g.id)}">How to: ${esc(g.title)}</button>` : ""}
         <button class="btn ghost lg" id="co-skip" data-id="${t.id}">Not this one</button>
         <button class="btn ghost lg" id="co-brk">I need a break</button></div></section>`;

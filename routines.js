@@ -32,6 +32,7 @@ const CAT = [
   ["toilet", "body", "Bathroom break", "14:00", 5, 1, "selfcare", "caretoilet", null, null, "Go even if you don't feel it\nFeet on a stool"],
   ["shave", "body", "Shave or trim", "08:20", 10, 2, "selfcare", "beardeasy", null, [0, 3], "Sit down\nWarm water first"],
   ["nails", "body", "Check nails, trim if needed", "19:30", 10, 1, "selfcare", "caregroom", null, [0], "After a shower, when they're soft\nStraight across"],
+  ["hcheck", "meds", "Daily health check", "09:00", 2, 1, "medical", "nursecheck", null, null, "Meds, food, pain, anything new, skin, mood\nAbout 2 minutes, one question at a time"],
   ["medsmid", "meds", "Midday meds", "13:00", 2, 1, "medical", "caremeds", "meds", null, "Check the pillbox slot", 3],
   ["medspm", "meds", "Evening meds", "20:00", 2, 1, "medical", "caremeds", "meds", null, "Check the pillbox slot", 3],
   ["pillbox", "meds", "Fill the pillbox", "19:00", 10, 1, "medical", "caremeds", null, [0], "Fill the empty days\nUnder a week left? Call in the refill", 3],

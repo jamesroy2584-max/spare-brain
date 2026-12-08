@@ -91,6 +91,7 @@ function summary(sinceDays) {
     c1 ? `Fitness check: ${c0 && c0 !== c1 ? `${fmt(c0.d)}: ${chk(c0)}. Latest ${fmt(c1.d)}: ${chk(c1)}.` : `${fmt(c1.d)}: ${chk(c1)}.`}` : "",
     ...(H.trkLines?.(from) || []),
     ...(H.perLines?.(from) || []),
+    ...(H.dcLines?.(from) || []),
     ...(patterns(D).length ? ["", "Patterns (from my own check-ins, not proof):", ...patterns(D).map((p) => "- " + p)] : []),
     ...(notes.length ? ["", "Notes I wrote that mention symptoms:", ...notes] : []),
     ...((S().hxQ || "").trim() ? ["", "Questions for this visit:", ...S().hxQ.trim().split(/\n+/).map((q) => "- " + q.trim())] : []),
@@ -251,6 +252,7 @@ function vHx() {
       <ul class="hx-stats"><li><b>${D.filter((d) => d.body === 3).length}</b><span>bad days</span></li><li><b>${D.filter((d) => d.fuel === 1).length}</b><span>low-energy days</span></li><li><b>${P.length ? (P.reduce((s, x) => s + x, 0) / P.length).toFixed(1) : "–"}</b><span>average pain</span></li><li><b>${[...fitDays()].filter((d) => d >= isoOff(-29)).length}</b><span>days you moved</span></li></ul></section>
     <section class="fx-sec"><h2>Patterns</h2>${!pats.length && early.length ? `<p class="eyebrow">Early look</p><ul class="hx-pat">${early.map((p) => `<li>${esc(p)}</li>`).join("")}</ul><p class="muted fine">Based on only a few check-ins, so these could flip. They turn into real patterns with numbers once there's more data. Left out of the doctor summary until then.</p>` : pats.length ? `<ul class="hx-pat">${pats.map((p) => `<li>${esc(p)}</li>`).join("")}</ul><p class="muted fine">From your own check-ins and quick logs. A hint worth mentioning to your doctor, not proof.</p>` : `<p class="muted sm">Needs about two weeks of check-ins with sleep or heat info before anything shows up. Patterns only appear when the difference is real-sized.</p>`}</section>
     <section class="fx-sec"><h2>Recent check-ins</h2><ul class="hx-list">${last.map((d) => `<li><b>${esc(fmt(d.d).replace(/, \d{4}$/, ""))}</b><span>${[d.body ? "Body " + BODYW[d.body].toLowerCase() : "", d.pain != null ? "pain " + d.pain : "", d.fuel ? "energy " + FUELW[d.fuel].toLowerCase() : "", d.sleep ? "sleep " + SLEEPW[d.sleep].toLowerCase() + (d.s5 ? ` (${d.s5}/5)` : "") : "", d.feels != null ? `felt like ${d.feels}°F` : ""].filter(Boolean).join(" · ")}</span>${d.notes.length ? `<em>${esc(d.notes.join("; "))}</em>` : ""}</li>`).join("")}</ul></section>` : ""}
+    ${H.dcHist?.() || ""}
     <section class="fx-sec hx-doc"><h2>For your doctor</h2><p class="muted sm">A one-page summary of your check-ins, exercise, and fitness checks. Copy it into a patient portal message or print it.</p>
       <div class="chips" role="radiogroup" aria-label="How far back">${[[30, "30 days"], [90, "3 months"], [180, "6 months"]].map(([v, l]) => `<button role="radio" aria-checked="${hxRange === v}" data-hxr="${v}">${l}</button>`).join("")}</div>
       <label class="fld"><span>Questions for the visit <em>(optional)</em></span><textarea id="hx-q" rows="3" placeholder="One per line">${esc(S().hxQ || "")}</textarea></label>

@@ -2377,3 +2377,47 @@ body[data-view="night"] { --bg: #06070A; --s1: #0D0F14; --s2: #141720; --s3: #1C
 .g-list .gtile .gt-t { font-size: .98rem; margin: 0; padding: 0; align-self: end; }
 .g-list .gtile .gt-s { font-size: .82rem; line-height: 1.3; margin: 0; padding: 0; align-self: start; }
 .g-list .gtile[aria-pressed="true"] { background: color-mix(in srgb, var(--acc) 16%, var(--s1)); }
+/* v196: daily stretch */
+.fx-day .cta-row .btn { flex: 1; }
+.dy-len { margin: 12px 0 6px; }
+.dy-ol { margin: 10px 0 14px; padding-left: 22px; }
+.dy-ol li { margin: 6px 0; }
+.dy-sec { margin: 2px 0 0; color: var(--acc, #F2C94C); font-weight: 600; font-size: .95rem; }
+.dy h1 { margin-top: 2px; }
+.dy-dose { font-size: 1.15rem; margin: 12px 0 4px; }
+.dy-nav { margin-top: 16px; }
+.dy-nav .btn { flex: 1; }
+.dy-stop { margin-top: 14px; }
+/* v196: daily health check */
+.dc .dy-top { margin-bottom: 12px; }
+.dc h1 { margin: 2px 0 6px; }
+.dc .lead { font-size: 1.05rem; }
+.dc-ans { display: flex; flex-direction: column; gap: 10px; margin: 16px 0 6px; }
+.dc-ans .btn { width: 100%; }
+.dc-a[aria-pressed="true"] { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 22%, var(--s2)); }
+.dc-q { margin: 10px 0 14px; }
+.dc-q .dc-ans { margin-top: 8px; }
+.dc-tip { background: var(--s1); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 14px 0 4px; }
+.dc-tip p { margin: 4px 0; }
+.dc-tip .btn { margin-top: 8px; }
+.dc-tip.warn { border-color: #f2b81f; }
+.dc-911 { background: var(--s1); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 16px 0 4px; }
+.dc-911 .btn { margin-top: 8px; display: flex; width: max-content; }
+.dc-chips { margin: 14px 0 4px; }
+.dc-nav { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.dc-nav .btn { flex: 1 1 100%; }
+.dc-skip { margin-top: 12px; }
+.dc-list li { margin: 6px 0; }
+.dc-sum { list-style: none; padding: 0; margin: 12px 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.dc-sum li { padding: 9px 12px; border-bottom: 1px solid var(--line); }
+.dc-sum li:last-child { border-bottom: 0; }
+.dc-sum b { display: inline-block; min-width: 8.5em; }
+.dc-mood { margin: 16px 0 6px; }
+.dc-h2 { font-size: 1.1rem; margin: 18px 0 4px; }
+.dc-sum li { display: grid; grid-template-columns: 8em 1fr; gap: 10px; }
+.dc-sum b { min-width: 0; }
+.dc .cta-row { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+.dc .cta-row .btn { width: 100%; flex: none; }
+/* v197: health checks in How you've been */
+.dc-hx .hx-list em { color: #f5c542; font-style: normal; }
+.dc-hx .cta-row { margin-top: 12px; }

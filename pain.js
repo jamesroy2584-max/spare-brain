@@ -131,5 +131,6 @@ function inter(from) { const E = pc().filter((e) => e.d >= from); return SUP.map
 // Folded into the day-by-day history
 const days = (from) => pc().filter((e) => !from || e.d >= from);
 
-return { SCALE, COL, band, BAND_W, desc, word, dot, scale, bindScale, todayPain, adjust, energyCap, planNote, fitLine, vPain, bPain, reset, card, row, lines, inter, days };
+function add(p, src) { const e = { d: today(), at: Date.now(), p }; if (src) e.src = src; const L = pc(); L.push(e); if (L.length > PC_MAX) L.splice(0, L.length - PC_MAX); save(); return e; }
+return { add, SCALE, COL, band, BAND_W, desc, word, dot, scale, bindScale, todayPain, adjust, energyCap, planNote, fitLine, vPain, bPain, reset, card, row, lines, inter, days };
 };

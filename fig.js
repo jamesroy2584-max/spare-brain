@@ -125,6 +125,9 @@ const CAP = {
 "spunch": "Fists start at the chest. Punch forward, one arm at a time.",
 "scatcow": "Arch with chest forward, then round your back, head down.",
 "sankle": "One foot lifted. Toes trace slow circles.",
+"reach": "Lying down, arms sweep overhead. Reach long, then relax.",
+"kneechest": "Lying down, hug one knee gently to your chest.",
+"kneerock": "Lying down, knees together tip side to side.",
 "shand": "Arm out, squeeze the ball, then open your hand.",
 "sroll": "Follow the dot: shoulders roll up, back, then down, in a slow circle.",
 "slean": "Arms crossed. Lean back a few inches and hold.",
@@ -245,6 +248,10 @@ const FLIP = {
   bshift: [480, 480, [0, 1, 2, 3], [600, 1000, 600, 1000]],
   cmarch: [480, 480, [0, 1, 2, 3], [500, 700, 500, 700]],
   bheel: [480, 355, [0, 1, 2, 3], [900, 600, 600, 1100]],
+  // v196: daily stretch, in bed
+  reach: [480, 313, [0, 1, 2, 1], [1000, 500, 1400, 500]],
+  kneechest: [480, 313, [0, 1, 2, 1], [900, 500, 1400, 500], "kneechest2"],
+  kneerock: [480, 313, [0, 1, 2, 3], [700, 1000, 700, 1000]],
 };
 const fbSrc = (id, n) => `img/x-${FLIP[id][4] || id}-${n}.webp`; // [4] = file name when redrawn
 const fbSeq = (id) => { const f = FLIP[id]; return f[2] ? [f[2], f[3]] : FB_PP; };
