@@ -2421,3 +2421,66 @@ body[data-view="night"] { --bg: #06070A; --s1: #0D0F14; --s2: #141720; --s3: #1C
 /* v197: health checks in How you've been */
 .dc-hx .hx-list em { color: #f5c542; font-style: normal; }
 .dc-hx .cta-row { margin-top: 12px; }
+/* v198: food tracker */
+.fd .fd-h2 { font-size: 1.05rem; margin: 20px 0 6px; }
+.fd .dc-ans .fd-mode { flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; padding: 12px 16px; height: auto; white-space: normal; }
+.fd .fd-mode span { font-weight: 400; font-size: .88rem; opacity: .85; }
+.fd-card { background: var(--s1); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 14px 0; }
+.fd-card h2 { font-size: 1.05rem; margin: 0 0 6px; }
+.fd-card p { margin: 6px 0; }
+.fd-bar { margin: 4px 0 12px; }
+.fd-bar:last-child { margin-bottom: 4px; }
+.fd-bl { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.fd-bl span { color: var(--mu); }
+.fd-bl span b { color: var(--tx); font: 800 1.15rem var(--f-d); }
+.fd-tr { height: 12px; border-radius: 999px; background: var(--s2); border: 1px solid var(--line); overflow: hidden; margin-top: 6px; }
+.fd-tr i { display: block; height: 100%; background: var(--acc); border-radius: 999px; }
+.fd-day { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0 0; }
+.fd-day .btn { min-width: 48px; font-size: 1.2rem; }
+.fd-day .btn[disabled] { opacity: .35; }
+.fd-add { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 6px; }
+.fd-add .btn { min-height: 52px; white-space: normal; }
+.fd-add .btn:first-child { grid-column: 1 / -1; }
+.fd-us button { max-width: 100%; text-align: left; }
+.fd-log { list-style: none; padding: 0; margin: 6px 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.fd-log li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--line); }
+.fd-log li:first-child { border-top: 0; }
+.fd-log li > div { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.fd-log .btn { flex: none; }
+.fd-wtc { padding-top: 2px; }
+.fd-wtr { border-top: 0; margin-top: 0; }
+.fd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 8px 0; }
+.fd-grid .fd-wide { grid-column: 1 / -1; }
+.fd-grid .fld > span { font-size: .88rem; }
+.fd-grid .fld em, .fd .fld em { font-style: normal; color: var(--mu); font-weight: 400; }
+.fd-chk { display: flex; gap: 10px; align-items: center; margin: 16px 0 4px; min-height: 44px; }
+.fd-chk input { width: 22px; height: 22px; flex: none; }
+.fd-ul { margin: 6px 0; padding-left: 20px; }
+.fd-ul li { margin: 8px 0; line-height: 1.45; }
+.fd-nm { background: var(--s1); border: 1px solid var(--line); border-left: 4px solid #f2b81f; border-radius: 10px; padding: 10px 12px; margin: 18px 0 6px; }
+.fd-note { background: var(--s1); border: 1px solid #f2b81f; border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
+.fd-src { margin-top: 12px; }
+.fd-list .nd-s { white-space: normal; }
+.fd-mx { margin-top: 12px; max-width: 200px; }
+.fd-will { font: 700 1.1rem var(--f-d); margin: 12px 0 0; }
+.fd-cam { position: relative; border-radius: 14px; overflow: hidden; background: #000; aspect-ratio: 4 / 3; margin: 10px 0; }
+.fd-cam video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fd-cam i { position: absolute; left: 12%; right: 12%; top: 38%; bottom: 38%; border: 3px solid var(--acc); border-radius: 10px; }
+.fd-bc { display: flex; gap: 10px; align-items: flex-end; }
+.fd-bc .fld { flex: 1 1 auto; }
+.fd-bc .btn { min-height: 46px; flex: none; }
+.fd-ch { width: 100%; height: auto; display: block; margin: 6px 0; }
+.fd-cht { fill: var(--mu); font-size: 11px; }
+.fd-dcl { margin-top: 8px; }
+.fd a { color: var(--acc); }
+.fd-chk input { accent-color: var(--acc); }
+/* v199: caffeine and stimulants */
+.st .st-ch button { white-space: normal; text-align: left; }
+.st-today p { margin: 4px 0; }
+.st-pend .fld { margin: 8px 0; }
+.st-pend .st-when { margin: 4px 0 8px; }
+.st-links .st-f, .st-hx .st-f { border-left: 3px solid var(--acc); padding-left: 10px; }
+.st-std ul { padding-left: 18px; margin: 6px 0; }
+.st-std li { margin: 6px 0; line-height: 1.45; }
+.st-nn { margin-top: 8px; border-left: 3px solid var(--acc); padding-left: 10px; }
+.st-hx .cta-row { margin-top: 12px; }

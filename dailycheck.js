@@ -51,7 +51,7 @@ function view() {
       ${tip === "meds" ? tipBox(`<p><b>Take them now if it's time.</b></p><p>Missed one? Check the label or call your pharmacist. Don't double up unless they say to.</p><button type="button" class="btn ghost" data-dca="meds" data-v="yes">I took them just now</button>`)
       : `<div class="dc-ans">${ans("meds", "yes", "Yes, taken", "primary")}${ans("meds", "no", "Not yet")}${ans("meds", "none", "No meds today")}</div>${skip()}`}`;
   } else if (k === "food") {
-    b = `${head("Food and water")}<h1>Had a drink and something to eat?</h1><p class="muted">In the last few hours.</p>
+    b = `${head("Food and water")}<h1>Had a drink and something to eat?</h1><p class="muted">In the last few hours.</p>${H.foodLine?.() || ""}
       ${tip === "food" ? tipBox(`<p><b>${d.food === "drink" ? "Grab a small snack." : d.food === "food" ? "Grab a glass of water." : "Grab a glass of water and a small snack."}</b> Crackers, fruit, toast, anything easy.</p><p class="muted sm">Dark pee means drink more.</p>`)
       : `<div class="dc-ans">${ans("food", "both", "Both", "primary")}${ans("food", "drink", "Just a drink")}${ans("food", "food", "Just food")}${ans("food", "neither", "Neither yet")}</div>${skip()}`}`;
   } else if (k === "pain") {
@@ -112,6 +112,7 @@ function done() {
   if (nw.includes("fever")) A.push(`<button class="btn primary" data-go-sf="sick">Feeling sick check</button>`);
   if (nw.some((x) => NEURO.includes(x)) && H.meOn("ms")) A.push(`<button class="btn ${A.length ? "ghost" : "primary"}" data-guide="msrelapse">Flare or relapse?</button>`);
   if (worse || (d.pain != null && d.pain >= 6)) A.push(`<button class="btn ${A.length ? "ghost" : "primary"}" data-go-pf>Pain finder</button>`);
+  if (H.wtDue?.()) A.push(`<button class="btn ${A.length ? "ghost" : "primary"}" data-food-wt>Weekly weigh-in</button>`);
   if (d.mood && d.mood <= 2) A.push(`<a class="btn ${A.length ? "ghost" : "primary"}" href="#breathe" data-clk="breathe">Breathe with me</a>`);
   const call = nw.length ? `<div class="dc-tip warn"><p><b>New or clearly worse for 24 hours or more?</b> Call your doctor today. If you have a fever or burning when you pee, say so; infections can make old symptoms flare.</p><p class="sm">${esc(SAFE)}</p></div>` : "";
   const fix = d.mood && d.mood <= 2 ? `<p><b>One small fix:</b> rest 15 minutes, eat something, breathe, or text someone. Pick one, not all.</p>` : "";

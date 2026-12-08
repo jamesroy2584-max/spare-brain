@@ -60,7 +60,7 @@ function view() {
   if (!e) { // daytime visit from Health: the record, plus a manual log
     const ln = line(14), R = [...N().L].reverse().slice(0, 8);
     return `<section class="list-h"><div><p class="eyebrow">Health</p><h1>Can't sleep</h1><p class="muted">At night, one tap logs that you're up and walks you back toward sleep. Between 9 PM and 6 AM a "Can't sleep?" button shows on Today and Health.</p></div></section>
-      <section class="fx-sec"><h2>Last 14 nights</h2><p class="sm">${ln ? esc(ln) : "Nothing logged yet."}</p>
+      <section class="fx-sec"><h2>Last 14 nights</h2><p class="sm">${ln ? esc(ln) : "Nothing logged yet."}</p>${H.stimNote?.() || ""}
       ${R.length ? `<ul class="trk-recent">${R.map((x) => `<li><span><b>Night of ${esc(new Date(x.n + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }))}</b> <span class="muted sm">${nightNow ? "" : esc(new Date(x.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }))}${x.why?.length ? (nightNow ? "" : " · ") + x.why.map((w) => WL[w]).join(", ") : ""}${x.up ? " · got up" : ""}</span></span><button class="btn ghost sm" data-nt-del="${x.at}" aria-label="Delete this one">Delete</button></li>`).join("")}</ul>` : ""}
       </section>
       <div class="cta-row"><button class="btn primary" data-nt="log">I'm up now</button><button class="btn ghost" data-guide="sleep">Sleep guide</button></div>
