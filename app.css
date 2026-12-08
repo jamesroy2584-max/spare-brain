@@ -984,6 +984,12 @@ body[data-view="money"] .also { margin-top: 18px; }
 .fx-hasth .fx-th { grid-row: 1 / span 2; width: 60px; height: 48px; border-radius: 8px; background: var(--s2); display: block; overflow: hidden; }
 .fx-hasth .fx-n { align-self: end; } .fx-hasth .fx-m { align-self: start; }
 .fig-th { width: 60px; height: 48px; display: block; }
+.fb-th { object-fit: cover; }
+.fb-st { position: relative; display: block; width: 100%; border-radius: var(--r-sm); overflow: hidden; background: #222; }
+.fb-f { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .28s ease; }
+.fb-f.on { opacity: 1; }
+.fb-one { display: block; width: 100%; height: auto; border-radius: var(--r-sm); background: #222; }
+@media (prefers-reduced-motion: reduce) { .fb-f { transition: none; } }
 .fg { stroke: var(--line); stroke-width: 1.5; }
 .fp { fill: none; stroke: var(--mu); stroke-width: 4; stroke-linecap: round; opacity: .75; }
 .fp.fb { opacity: .4; }

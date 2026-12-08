@@ -29,7 +29,7 @@ const rail = (o) => F(Object.assign({ A: [122, 96], B: [78, 96] }, o));
 // Exercise specs: [view props, key poses [pose, hold ms], moving props]. Hold "H" = long hold for timed holds.
 const H = 1800;
 const SPEC = {
-  smarch: ["chair", [[C({ l: [118, 14, 0] }), 150], [C({ m: [118, 14, 0] }), 150]]],
+  smarch: ["chair", [[C({A: [97, 122], B: [95, 122], L: 0, M: 0, t: 0.8, h: 1.5, a: [6.8, 61.9], b: [2.4, 54.4], l: [85.1, -4.6, 0], m: [83.2, -3.6, -5.4], p: [86, 120]}), 150], [C({A: [97, 122], B: [95, 122], L: 0, M: 0, t: -2.2, h: 4.2, a: [-5, 8.7], b: [-6.8, 12.9], l: [111.6, 2, -8.2], m: [83.2, -3.6, -5.4], p: [86, 120]}), 150], [C({A: [97, 122], B: [95, 122], L: 0, M: 0, t: 0.8, h: 1.5, a: [6.8, 61.9], b: [2.4, 54.4], l: [85.1, -4.6, 0], m: [83.2, -3.6, -5.4], p: [86, 120]}), 150], [C({A: [97, 122], B: [95, 122], L: 0, M: 0, t: -2.2, h: 4.2, a: [-5, 8.7], b: [-6.8, 12.9], l: [83.2, -3.6, -5.4], m: [111.6, 2, -8.2], p: [86, 120]}), 150]]],
   slegext: ["chair", [[C({}), 400], [C({ l: [88, 86, 0] }), 900]]],
   sarm: ["chair", [[C({}), 300], [C({ a: [92, 92], b: [90, 90], A: 0, B: 0 }), 100], [C({ a: [174, 178], b: [170, 176], A: 0, B: 0 }), 700], [C({ a: [92, 92], b: [90, 90], A: 0, B: 0 }), 100]]],
   spunch: ["chair", [[C({ a: [90, 90], A: 0, B: [96, 92] }), 150], [C({ b: [90, 90], B: 0, A: [98, 92] }), 150]]],
@@ -37,8 +37,8 @@ const SPEC = {
   sankle: ["chair", [[C({ l: [100, 22, -10] }), 0], [C({ l: [100, 22, 30] }), 0], [C({ l: [100, 18, 10] }), 0], [C({ l: [100, 22, -30] }), 0]]],
   shand: ["chair", [[C({ A: [118, 98], q: 1 }), 500], [C({ A: [118, 98], q: 0.55 }), 900]], ["ball"]],
   sroll: ["chair", [[C({ sh: [0, -6] }), 0], [C({ sh: [-4, -3] }), 0], [C({ sh: [-3, 2] }), 0], [C({ sh: [1, 0] }), 300]]],
-  slean: ["chair", [[C({ t: -2, A: [98, 93], B: [96, 95], ae: -1, be: -1 }), 400], [C({ t: -22, A: [86, 95], B: [84, 97], ae: -1, be: -1 }), H]]],
-  sdip: ["chairA", [[C({ A: [86, 111], B: [84, 111] }), 400], [C({ p: [86, 113], A: [86, 111], B: [84, 111], l: [80, 2, 0], m: [78, 2, 0] }), 700]]],
+  slean: ["chair", [[C({A: 0, B: 0, L: 0, M: 0, t: 2.5, h: -6.1, a: [53.2, -148.1], b: [51.7, -135.1], l: [83.7, -7.3, 2.6], m: [83, -5.7, -3.1], p: [92, 120]}), 400], [C({A: 0, B: 0, L: 0, M: 0, t: -14, h: 7.7, a: [61.5, -142.8], b: [60.2, -128.6], l: [81.2, -7.3, -1.3], m: [76.4, -4.8, -6.8], p: [92, 120]}), H]]],
+  sdip: ["chairA", [[C({A: [95, 110], B: [93, 110], L: 0, M: 0, t: 2.8, h: 4.1, a: [-21.7, 64.9], b: [-16.4, 55.2], l: [85.9, -1.4, -2], m: [91.1, 5.3, -17.4], p: [83, 120]}), 400], [C({A: [95, 110], B: [93, 110], L: [113.2, 150], M: [111, 150], t: -6, h: 11.7, a: [-10.9, -3.4], b: [-7.7, 1.8], l: [72, -7.7, -1.6], m: [69.8, -5.4, -6.2], p: [82, 110], l3: 0, m3: 0}), 700]]],
   shover: ["chair", [[C({ p: [86, 120], t: 30, a: [60, 70], b: [58, 66], A: 0, B: 0, L: [110, 149], M: [108, 149] }), 400], [C({ p: [89, 115], t: 36, a: [62, 72], b: [60, 68], A: 0, B: 0, L: [110, 149], M: [108, 149] }), 900]]],
   stoe: ["chair", [[C({}), 400], [C({ l: [88, 0, 32], m: [86, 0, 32] }), 700]]],
   sheel: ["chair", [[C({}), 400], [C({ l: [97, 0, -42], m: [95, 0, -42] }), 700]]],
@@ -60,9 +60,9 @@ const SPEC = {
   cpush: ["counterL", [[S({ p: [96, 99], t: 34, l: [-26, -26, 0], m: [-26, -26, 0], A: [134, 90], B: [132, 90] }), 300], [S({ p: [102, 99], t: 46, l: [-31, -31, 0], m: [-31, -31, 0], A: [134, 90], B: [132, 90] }), 500]]],
   pushup: ["mat", [[S({ p: [92, 124], t: 76, h: 14, l: [-104, -104, 60], m: [-104, -104, 60], A: [132, 149], B: [130, 149] }), 300], [S({ p: [92, 136], t: 82, h: 12, l: [-98, -98, 60], m: [-98, -98, 60], A: [132, 149], B: [130, 149], ae: -1 }), 500]]],
   sit2stand: ["chairW", [[C({ t: 6, a: [10, 20], b: [8, 18], A: 0, B: 0, l: [80, -6, 0], m: [78, -6, 0] }), 300], [C({ p: [92, 116], t: 40, a: [50, 60], b: [48, 58], A: 0, B: 0, L: [108, 149], M: [106, 149] }), 0], [S({ p: [104, 94], a: [6, 8], b: [4, 6] }), 600], [C({ p: [92, 116], t: 40, a: [50, 60], b: [48, 58], A: 0, B: 0, L: [108, 149], M: [106, 149] }), 0]]],
-  squat: ["counter", [[ctr({}), 300], [ctr({ p: [84, 114], t: 34, h: -20, L: [100, 150], M: [98, 150] }), 600]]],
+  squat: ["counter", [[ctr({A: [124, 90], B: [122, 90], L: 0, M: 0, t: 0, h: 4.3, a: [7.6, 42.2], b: [8.8, 42.2], l: [-6.1, -4, 0.7], m: [-6.8, -5.1, -1.1], p: [100, 94]}), 300], [ctr({A: [124, 90], B: [122, 90], L: 0, M: 0, t: 27.8, h: -26.3, a: [67, 87.5], b: [66.3, 84.5], l: [80.9, -20.6, 17.3], m: [77.7, -18.5, 10.5], p: [77.3, 119.1]}), 600]]],
   split: ["balS", [[S({ p: [98, 96], A: [126, 90], B: [124, 90], L: [114, 150], M: [78, 148], m3: -25, me: 1 }), 300], [S({ p: [96, 110], A: [126, 92], B: [124, 92], L: [116, 150], M: [76, 146], m3: -50, me: 1 }), 600]]],
-  bridge: ["bed", [[LB({}), 400], [LB({ p: [104, 100], t: -112, a: [100, 90], b: [100, 90], L: [140, 117], M: [138, 117], l3: -42 }), 900]]],
+  bridge: ["bed", [[LB({A: 0, B: 0, L: 0, M: 0, t: -92.7, h: 5.1, a: [73.5, 88.4], b: [78.7, 87.6], l: [150, 17.4, -21], m: [146.3, 18.2, -29.3], p: [104, 116]}), 400], [LB({A: 0, B: 0, L: 0, M: 0, t: -115.8, h: 24.2, a: [77.5, 87.4], b: [78.7, 79.7], l: [114.1, 9.1, -15.1], m: [112.2, 8.7, -16.3], p: [96.4, 102.3]}), 900]]],
   calf: ["counter", [[ctr({}), 300], [ctr({ p: [100, 87], l: [0, 0, -52], m: [0, 0, -52] }), 700]]],
   stepup: ["stair", [[S({ p: [92, 94], A: [120, 92], L: [120, 131], M: [92, 150] }), 300], [S({ p: [120, 76], t: 4, A: [128, 92], L: [124, 131], M: [118, 131] }), 600]]],
   plank: ["mat", [[AF({}), 400], [S({ p: [92, 128], t: 82, h: 12, l: [-100, -100, 64], m: [-100, -100, 64], a: [0, 90], b: [0, 90], A: 0, B: 0 }), H]]],
@@ -78,14 +78,14 @@ const SPEC = {
   kbhold: ["floor", [[S({ a: [1, 1], l: [8, 4, 0], m: [-6, -2, 0] }), 200], [S({ a: [1, 1], l: [-6, -2, 0], m: [8, 4, 0] }), 200]], ["kba"]],
   kbhalo: ["chairF", [[SF({ A: [120, 44], B: [114, 44] }), 0], [SF({ A: [103, 24], B: [97, 24] }), 0], [SF({ A: [86, 44], B: [80, 44] }), 0], [SF({ A: [103, 58], B: [97, 58] }), 0]], ["kbm"]],
 
-  bdrow: ["chair", [[C({ l: [86, 84, 0], m: [84, 82, 0], A: [128, 108], B: [126, 108] }), 300], [C({ l: [86, 84, 0], m: [84, 82, 0], A: [98, 100], B: [96, 100], sh: [-3, 0] }), 600]], ["bandF"]],
+  bdrow: ["chair", [[C({A: 0, B: 0, L: 0, M: 0, t: -2.7, h: -3.4, a: [72.8, 87.3], b: [69.7, 86.4], l: [60, 59, 30], m: [58, 57, 30], p: [86, 120]}), 300], [C({A: 0, B: 0, L: 0, M: 0, t: -2.6, h: 5.6, a: [-36.4, 86.2], b: [-29.5, 72.7], l: [60, 59, 30], m: [58, 57, 30], p: [86, 120]}), 600]], ["bandF"]],
   bdpull: ["chairF", [[SF({ A: [108, 72], B: [92, 72] }), 300], [SF({ a: [90, 90], b: [90, 90], A: 0, B: 0, sh: [0, 0] }), 600]], ["band2"]],
   bdpress: ["chair", [[C({ A: [96, 90], B: [94, 90] }), 300], [C({ a: [86, 88], b: [84, 86], A: 0, B: 0 }), 600]], ["bandB"]],
   bdcurl: ["chair", [[C({ A: [104, 116], B: [102, 116] }), 300], [C({ a: [4, 162], b: [2, 160], A: 0, B: 0 }), 500]], ["bandF"]],
   bdleg: ["chair", [[C({ l: [128, 12, 0], A: [102, 96], B: [100, 96] }), 300], [C({ l: [92, 90, 0], A: [102, 96], B: [100, 96] }), 600]], ["bandF"]],
   bdside: ["railF", [[rail({ l: [3, 3, 0], m: [3, 3, 0] }), 300], [rail({ p: [104, 94], l: [14, 14, 0], m: [-2, -2, 0] }), 300], [rail({ p: [108, 94], l: [3, 3, 0], m: [3, 3, 0] }), 300], [rail({ p: [104, 94], l: [3, 3, 0], m: [3, 3, 0] }), 0]], ["bandK"]],
 
-  catcow: ["mat", [[AF({ c: -7, h: -10 }), 700], [AF({ c: 9, h: 40 }), 700]]],
+  catcow: ["mat", [[AF({A: 0, B: 0, L: 0, M: 0, t: 73.3, h: -51.7, a: [-3.3, 2.7], b: [-2.3, 1.9], l: [0.4, -90, 90], m: [-2.1, -90, 90], c: -12, p: [94, 122]}), 700], [AF({A: 0, B: 0, L: 0, M: 0, t: 74.2, h: 33.6, a: [-0.5, 5.7], b: [-0.5, 9], l: [-1.7, -90, 90], m: [-2, -90, 90], c: 12, p: [95, 122]}), 700]]],
   child: ["mat", [[AF({}), 400], [AF({ p: [78, 132], t: 100, h: 6, A: [162, 148], B: [160, 148], ae: 1, be: 1, l: [56, -90, 90], m: [54, -90, 90] }), H]]],
   downdog: ["mat", [[AF({}), 400], [S({ p: [100, 86], t: 135, h: 10, A: [140, 149], B: [138, 149], L: [66, 148], M: [64, 148], l3: 30, le: -1, me: -1 }), H]]],
   mountain: ["floorF", [[F({}), 800], [F({ a: [12, 12], b: [12, 12], sh: [0, -1] }), H]]],
@@ -106,12 +106,12 @@ const SPEC = {
   pbreath: ["bed", [[LB({ a: [75, 130], af: 0.7, b: [60, 170], bf: 0.45 }), 900], [LB({ c: -5, a: [72, 140], af: 0.7, b: [60, 172], bf: 0.45 }), 1800]]],
   clam: ["mat", [[SL({}), 400], [SL({ l: [129.5, 53.1, -60] }), 900]]],
   sideer: ["mat", [[SL({ l: [80, 92, 0], lf: 0.3 }), 400], [SL({ l: [80, 140, 0], lf: 0.3 }), 900]]],
-  sideab: ["mat", [[SL({ l: [91, 91, 0], lf: 1, m: [96.8, 69.4, -60] }), 400], [SL({ l: [114, 114, 0], lf: 1, m: [96.8, 69.4, -60] }), 900]]],
+  sideab: ["mat", [[SL({A: 0, B: 0, L: 0, M: 0, t: -88.3, h: -5.9, a: [92, 92], b: [-79.6, 144], l: [91, 91, -90], m: [96.8, 69.4, -60], lf: 1, mf: 1, p: [112, 142.5]}), 400], [SL({A: 0, B: 0, L: 0, M: 0, t: -86.1, h: 6, a: [92, 92], b: [-72.5, 156.8], l: [105.6, 111.8, -90.3], m: [96.8, 69.4, -60], lf: 0.97, mf: 1, p: [112, 142.5]}), 900]]],
   pretract: ["mat", [[PR({ a: [-90, -90], b: [-90, -90], A: 0, B: 0 }), 500], [PR({ a: [-90, -90], b: [-90, -90], A: 0, B: 0, sh: [-4, -1] }), 900]], ["blade"]],
   proneY: ["mat", [[PR({ a: [90, 90], b: [90, 90], A: 0, B: 0 }), 400], [PR({ a: [103, 103], b: [103, 103], A: 0, B: 0 }), 900]]],
   proneT: ["mat", [[PR({ a: [0, 0], b: [0, 0], A: 0, B: 0, af: 0.22, bf: 0.22 }), 400], [PR({ a: [180, 180], b: [180, 180], A: 0, B: 0, af: 0.4, bf: 0.4 }), 900]]],
   proneI: ["mat", [[PR({ a: [-90, -90], b: [-90, -90], A: 0, B: 0 }), 400], [PR({ a: [-100, -100], b: [-100, -100], A: 0, B: 0, sh: [-2, 0] }), 900]]],
-  curlup: ["bed", [[LB({ A: [114, 106], B: [112, 107] }), 400], [LB({ t: -62, h: 8, A: [122, 97], B: [120, 98] }), 700]]],
+  curlup: ["bed", [[LB({A: [111.4, 105.8], B: [109.4, 106.8], L: 0, M: 0, t: -92.6, h: 2.3, a: [107.3, 123.4], b: [102.2, 120.6], l: [143.9, 11.1, -15.3], m: [141.9, 11.4, -19.8], p: [104, 116]}), 400], [LB({A: [118.9, 97.5], B: [116.9, 98.5], L: 0, M: 0, t: -75.8, h: 36.6, a: [101.5, 114.5], b: [98.1, 111], l: [141.2, 20.6, -25.9], m: [140.5, 19.9, -31], p: [104, 116]}), 700]]],
   lunge: ["floor", [[S({}), 300], [S({ p: [96, 110], L: [116, 150], M: [76, 146], m3: -50, me: 1 }), 600]]],
   sideplank: ["mat", [[S({ p: [92, 128], t: 82, h: 12, l: [-100, -100, 64], m: [-100, -100, 64], a: [0, 90], b: [0, 90], A: 0, B: 0 }), 400], [S({ p: [92, 122], t: 76, h: 10, l: [-104, -104, 60], m: [-104, -104, 60], a: [0, 90], A: 0, b: [176, 178], B: 0 }), H]]],
   brisk: ["floor", [[S({ a: [26, 70], b: [-24, 40], l: [22, 6, 0], m: [-20, -6, 0] }), 0], [S({ a: [-24, 40], b: [26, 70], l: [-20, -6, 0], m: [22, 6, 0] }), 0]]],
@@ -126,7 +126,7 @@ const CAP = {
 "scatcow": "Arch with chest forward, then round your back, head down.",
 "sankle": "One foot lifted. Toes trace slow circles.",
 "shand": "Arm out, squeeze the ball, then open your hand.",
-"sroll": "Shoulders go up, back, and down in a slow circle.",
+"sroll": "Follow the dot: shoulders roll up, back, then down, in a slow circle.",
 "slean": "Arms crossed. Lean back a few inches and hold.",
 "sdip": "Hands on the armrests. Press down to lift your seat a little.",
 "shover": "Lean forward and lift your seat an inch off the chair.",
@@ -228,6 +228,35 @@ Object.assign(CAP, {
 "sit2stand@front": "From the front: knees stay over your feet as you stand.",
 });
 const VSEL = {}; // picked angle per move, for this visit
+// v195: drawn flip-book pictures. 4 frames each in img/x-<id>-<n>.webp. [width, height, frame order, ms per step]
+const FB_PP = [[0, 1, 2, 3, 2, 1], [1100, 420, 420, 1100, 420, 420]];
+const FLIP = {
+  clam: [480, 314], sideab: [480, 314], slean: [480, 480], sdip: [480, 437], curlup: [480, 315],
+  squat: [480, 430, null, null, "squat4"], bridge: [480, 313], bdrow: [480, 314], catcow: [480, 314],
+  smarch: [480, 480, [0, 1, 2, 3], [600, 800, 600, 800], "smarch2"],
+  // batch 2
+  slegext: [480, 480], sarm: [480, 568, null, null, "sarm2"], scatcow: [480, 479], sit2stand: [480, 480, null, null, "sit2stand2"], wallpush: [480, 480],
+  calf: [480, 447], bside: [480, 479], heelslide: [480, 354],
+  spunch: [480, 480, [0, 1, 2, 3], [500, 700, 500, 700]],
+  sroll: [480, 480, [0, 1, 2, 3], [800, 800, 800, 800], "sroll2"],
+  // batch 3
+  shand: [480, 479, null, null, "shand2"], ham: [480, 479], stoe: [480, 480], sheel: [480, 480], bback: [480, 480], shover: [480, 480],
+  sankle: [480, 479, [0, 1, 2, 3], [800, 800, 800, 800]],
+  bshift: [480, 480, [0, 1, 2, 3], [600, 1000, 600, 1000]],
+  cmarch: [480, 480, [0, 1, 2, 3], [500, 700, 500, 700]],
+  bheel: [480, 355, [0, 1, 2, 3], [900, 600, 600, 1100]],
+};
+const fbSrc = (id, n) => `img/x-${FLIP[id][4] || id}-${n}.webp`; // [4] = file name when redrawn
+const fbSeq = (id) => { const f = FLIP[id]; return f[2] ? [f[2], f[3]] : FB_PP; };
+function fbAt(id, ms) { const [q, d] = fbSeq(id), tot = d.reduce((a, b) => a + b, 0); let t = ms % tot, i = 0; while (t >= d[i]) { t -= d[i]; i++; } return q[i]; }
+function fbHtml(id, fl, vw) {
+  const f = FLIP[id], ar = `aspect-ratio:${f[0]} / ${f[1]}`;
+  if (reduce()) {
+    const pick = f[2] ? [0, 1, 3] : [0, 3];
+    return `<figure class="fig fig-steps" data-figl="${fl}" aria-label="${fl}">${pick.map((n, i) => `<div><img class="fb-one" src="${fbSrc(id, n)}" alt="" style="${ar}" decoding="async"><span>${i + 1}</span></div>`).join("")}<figcaption>${vw}${CAP[id] ? `<span class="fig-cap">${CAP[id]}</span> ` : ""}Steps 1 to ${pick.length}, then repeat.</figcaption></figure>`;
+  }
+  return `<figure class="fig" data-fb="${id}" data-figl="${fl}"><button type="button" class="fig-btn" aria-label="${fl ? fl + ". " : ""}Pause or play the how-to picture"><span class="fb-st" style="${ar}">${[0, 1, 2, 3].map((n) => `<img class="fb-f${n === 0 ? " on" : ""}" data-n="${n}" src="${fbSrc(id, n)}" alt="" decoding="async">`).join("")}</span><span class="fig-st">Tap to pause</span></button>${vw}${CAP[id] ? `<figcaption class="fig-cap">${CAP[id]}</figcaption>` : ""}</figure>`;
+}
 
 const PROPS = {
   floor: "", floorF: "",
@@ -355,9 +384,10 @@ function svg(id, P, cls) {
 }
 // Big animated figure for the exercise screen. Reduced motion shows the key poses side by side instead.
 function html(base, label) {
-  const al = ALT[base], id = (al && VSEL[base]) || base, B = build(id); if (!B) return "";
+  const al = ALT[base], id = (al && VSEL[base]) || base, B = build(id); if (!B && !FLIP[id]) return "";
   const fl = String(label || "").replace(/"/g, "&quot;");
   const vw = al ? `<div class="chips fig-vw" role="group" aria-label="Picture angle">${[[base, al[0]], [al[1], al[2]]].map(([v, l]) => `<button type="button" class="chip" data-figv="${v}" data-figb="${base}" aria-pressed="${v === id}">${l}</button>`).join("")}</div>` : "";
+  if (FLIP[id]) return fbHtml(id, fl, vw);
   if (reduce()) {
     return `<figure class="fig fig-steps" data-figl="${fl}" aria-label="${fl}">${B.keys.slice(0, 4).map(([k], i) => `<div>${svg(id, k, "fig-svg")}<span>${i + 1}</span></div>`).join("")}<figcaption>${vw}${CAP[id] ? `<span class="fig-cap">${CAP[id]}</span> ` : ""}Steps 1 to ${Math.min(4, B.keys.length)}, then repeat.</figcaption></figure>`;
   }
@@ -370,7 +400,7 @@ if (typeof document !== "undefined" && document.addEventListener) document.addEv
   const w = document.createElement("div"); w.innerHTML = html(base, fg.dataset.figl || ""); const nf = w.firstElementChild;
   fg.replaceWith(nf); const nb = nf.querySelector(`[data-figv="${b.dataset.figv}"]`); if (nb) nb.focus();
 });
-function thumb(id) { const B = build(id); return B ? svg(id, B.keys[B.keys.length > 1 ? 1 : 0][0], "fig-th").replace('viewBox="0 0 200 160"', 'viewBox="20 14 164 140"') : ""; }
+function thumb(id) { if (FLIP[id]) return `<img class="fig-th fb-th" src="${fbSrc(id, 3)}" alt="" loading="lazy" decoding="async">`; const B = build(id); return B ? svg(id, B.keys[B.keys.length > 1 ? 1 : 0][0], "fig-th").replace('viewBox="0 0 200 160"', 'viewBox="20 14 164 140"') : ""; }
 const live = {}; let raf = 0; // one clock per exercise, so a re-render doesn't restart the picture
 function tick(now) {
   raf = 0; let any = false;
@@ -382,6 +412,15 @@ function tick(now) {
     if (!st.paused) st.at = now - st.t0;
     const g = fg.querySelector(".fbody"); if (g) g.innerHTML = bodySvg(poseAt(B, st.at), B.dyn);
   });
+  document.querySelectorAll("figure[data-fb]").forEach((fg) => {
+    const id = fg.dataset.fb; if (!FLIP[id]) return;
+    const st = live["fb:" + id] || (live["fb:" + id] = { t0: now, paused: false, at: 0 });
+    const fresh = !fg._w; if (fresh) { fg._w = 1; wire(fg, st); }
+    any = true; if (st.paused && !fresh) return;
+    if (!st.paused) st.at = now - st.t0;
+    const n = String(fbAt(id, st.at));
+    if (fg._n !== n) { fg._n = n; fg.querySelectorAll(".fb-f").forEach((im) => im.classList.toggle("on", im.dataset.n === n)); }
+  });
   if (any) raf = requestAnimationFrame(tick);
 }
 function wire(fg, st) {
@@ -390,8 +429,8 @@ function wire(fg, st) {
   show();
   b.onclick = () => { st.paused = !st.paused; if (!st.paused) st.t0 = performance.now() - st.at; show(); };
 }
-function start() { if (!raf && document.querySelector("figure[data-fig]")) raf = requestAnimationFrame(tick); }
+function start() { if (!raf && document.querySelector("figure[data-fig],figure[data-fb]")) raf = requestAnimationFrame(tick); }
 if (typeof MutationObserver !== "undefined") new MutationObserver(() => start()).observe(document.documentElement, { childList: true, subtree: true });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) start(); });
-return { html, thumb, start, cap: (id) => CAP[id] || "", has: (id) => !!SPEC[id], chk: (k) => CHKFIG[k], ids: () => Object.keys(SPEC).filter((k) => !k.includes("@")), alts: () => Object.keys(SPEC).filter((k) => k.includes("@")), build, poseAt, svg };
+return { html, thumb, start, cap: (id) => CAP[id] || "", has: (id) => !!SPEC[id] || !!FLIP[id], flips: () => Object.keys(FLIP), fbSrc, chk: (k) => CHKFIG[k], ids: () => Object.keys(SPEC).filter((k) => !k.includes("@")), alts: () => Object.keys(SPEC).filter((k) => k.includes("@")), build, poseAt, svg };
 })();
