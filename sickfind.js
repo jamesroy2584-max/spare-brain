@@ -582,7 +582,15 @@ function vPlan() {
   const nn = (x) => NN[Object.keys(KK).find((q) => KK[q] === x)] || lc(x.n.replace(/ \(.*\)/, ""));
   const close = !tired && !d.alt && R.close && KK[R.close] ? KK[R.close] : null;
   const closeBox = close ? `<section class="pf-wrap sf-close"><p><b>Too close to call yet.</b> It could be ${esc(nn(K))} or ${esc(nn(close))}. This plan covers ${esc(nn(K))}, since that's the one to keep an eye on. If new symptoms show up, run this again.</p><div class="cta-row"><button class="btn ghost sm" data-sfk="${R.close}">See the ${esc(nn(close))} plan</button></div></section>` : "";
-  const sset = new Set(d.sym), testTip = !tired && ["cold", "flu"].includes(k) && coldSeason() && (sset.has("wiped") || sset.has("fog") || sset.has("aches")) ? `<p class="sm sf-tip"><b>Cold and flu season tip:</b> feeling wiped out with it? A home COVID test, or a flu-and-COVID test from the pharmacy, can tell you more. Flu medicine works best in the first day or two, so a positive is worth a call.</p>` : "";
+  const sset = new Set(d.sym), bugK = ["cold", "flu", "throat", "cough", "sinus", "general"].includes(k), bugS = RESP.some((q) => sset.has(q)) || ["fever", "aches"].some((q) => sset.has(q)) || ["f1", "f2", "f3"].includes(d.more.fev);
+  const hot = ["wiped", "fog", "aches", "fever"].some((q) => sset.has(q)) || ["f1", "f2", "f3"].includes(d.more.fev);
+  const testTip = !tired && bugK && bugS ? `<details class="sf-tip"${hot ? " open" : ""}><summary><b>When to test for COVID or flu</b></summary><ul>
+      <li><b>Test as soon as symptoms start.</b> Don't wait to see if it gets worse. Any cold or flu symptoms count, fever or not.</li>
+      <li><b>Negative home test? Test again in 48 hours.</b> One negative doesn't rule COVID out, especially early on.</li>
+      <li><b>Flu-and-COVID home tests</b> from the pharmacy check both at once. Follow the box for timing.</li>
+      <li><b>MS or another health condition?</b> Call your doctor the day symptoms start, even before you test. Flu medicine works best within 2 days and doctors can start it without a test. COVID medicine also needs to start in the first few days.</li>
+      <li><b>Around someone sick, but you feel fine?</b> Wait 5 full days, then test.</li>
+    </ul><p class="muted sm">From the <a href="https://www.cdc.gov/covid/testing/self-testing.html" target="_blank" rel="noopener">CDC on home testing</a> and <a href="https://www.cdc.gov/flu/treatment/antiviral-drugs.html" target="_blank" rel="noopener">CDC on flu medicine</a>. Not medical advice.</p></details>` : "";
   const extra = !tired && others.length && d.sym.length > 1 && !close ? `<p class="muted sm">You picked more than one thing. This plan covers ${esc(K.n.toLowerCase())}. The others are under "Also going on" below.</p>` : "";
   return `<section class="list-h pf-h"><div><p class="eyebrow">${NAME()} · your nurse plan</p><h1>${k === "general" ? "Here's what to try" : close ? `${esc(K.n)}, or maybe ${esc(nn(close))}` : d.alt ? esc(K.n) : `Most likely: ${esc(K.n)}`}</h1>${sum ? `<p class="muted sm">${esc(sum)}</p>` : ""}</div></section>
     ${esc8.length ? `<section class="pf-warn"><b>Call your doctor</b><ul>${esc8.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>` : ""}
