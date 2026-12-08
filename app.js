@@ -2282,6 +2282,7 @@ function vMore() {
     <div class="share-box"><div><h2>Share Spare Brain</h2><p class="muted sm">Sends the link only. Your tasks stay on your phone. For a therapist, doctor, or group, the one-page overview explains it and prints with a QR code.</p></div><div class="cta-row"><button class="btn primary" id="m-share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share the app</button><button class="btn ghost" id="m-share-ov">Share the overview</button><a class="btn ghost" href="about/index.html" target="_blank" rel="noopener">See the overview</a></div></div>
     ${pickBox()}
     ${fbBox()}
+    ${supBox()}
     <h1>Works offline</h1>
     <div class="off-box" id="m-off">${offStatus()}</div>
     <h2>How it decides</h2>
@@ -3312,7 +3313,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 8, 2026 (207)";
+const APP_VER = "Dec 8, 2026 (208)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -3494,6 +3495,11 @@ function fbHref() {
 function fbBox() {
   if (!FEEDBACK_TO) return "";
   return `<section class="share-box fb-box"><div><h2>Something confusing or broken?</h2><p class="muted sm">Tell the person who makes this. Opens your email app with a short form. Only what you type gets sent.</p></div><a class="btn ghost" href="${fbHref()}">Send feedback</a></section>`;
+}
+const SUPPORT_URL = "https://ko-fi.com/sparebrainapp";
+function supBox() {
+  if (!SUPPORT_URL) return "";
+  return `<section class="share-box sup-box"><div><h2>Support Spare Brain</h2><p class="muted sm">Spare Brain is free and stays free. If it helps and you want to, you can chip in on Ko-fi. Totally optional.</p></div><a class="btn ghost" href="${SUPPORT_URL}" target="_blank" rel="noopener">Support</a></section>`;
 }
 takeShared();
 applyPick();
