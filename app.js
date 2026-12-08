@@ -2279,7 +2279,7 @@ function bList(m) {
 function vMore() {
   return `<section class="more">
     <h1>Settings and backup</h1>
-    <div class="share-box"><div><h2>Share Spare Brain</h2><p class="muted sm">Sends the link only. Your tasks stay on your phone.</p></div><button class="btn primary" id="m-share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share the app</button></div>
+    <div class="share-box"><div><h2>Share Spare Brain</h2><p class="muted sm">Sends the link only. Your tasks stay on your phone. For a therapist, doctor, or group, the one-page overview explains it and prints with a QR code.</p></div><div class="cta-row"><button class="btn primary" id="m-share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share the app</button><button class="btn ghost" id="m-share-ov">Share the overview</button><a class="btn ghost" href="about/index.html" target="_blank" rel="noopener">See the overview</a></div></div>
     ${pickBox()}
     ${fbBox()}
     <h1>Works offline</h1>
@@ -2341,6 +2341,7 @@ function vMore() {
 function bMore(m) {
   bindPick(m); CARE.bind(m); bindMe(m); bindLook(m);
   $$("[data-act=\"cal\"]", m).forEach((b) => b.onclick = () => openCal());
+  const mov = $("#m-share-ov", m); if (mov) mov.onclick = () => shareLink("What is Spare Brain?", "A one-page overview of Spare Brain: what it does, who it's for, and how private it is. Free, no account, works offline. Printable, with a QR code.", SHARE_URL + "about/");
   const msh = $("#m-share", m); if (msh) msh.onclick = () => shareLink("Spare Brain: for days when your brain needs backup", `Spare Brain is backup for your brain. It keeps track of your tasks, health, sleep, meds, and money, and on rough days it picks the one thing you can actually do right now.\n\nPlus ${GUIDES.length} plain-language field guides, including answers doctors often don't volunteer, and emergency help for the bad days. They work with no signal.\n\nFree. No account. Works offline. Your list stays on your phone.`, SHARE_URL);
   const sv = $("#m-save", m); if (sv) sv.onclick = () => { navigator.serviceWorker?.controller?.postMessage("save"); OFF.busy = true; $("#m-off").innerHTML = offStatus(); };
   const ins = $("#m-install", m); if (ins) ins.onclick = async () => { OFF.prompt.prompt(); await OFF.prompt.userChoice; OFF.prompt = null; $("#m-off").innerHTML = offStatus(); bMore(m); };
@@ -3311,7 +3312,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 8, 2026 (201)";
+const APP_VER = "Dec 8, 2026 (202)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
