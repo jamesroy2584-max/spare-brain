@@ -2314,7 +2314,7 @@ function vMore() {
     <p class="muted">Open any task, add a photo, then tap <b>Mark up photo</b>. Arrow: drag tail to tip. Circle and Box: drag across. Step #: tap. Label: type, then tap. Good for "which filter," "which bottle," "which breaker."</p>
 
     <h2>Your data</h2>
-    <p class="muted">Saved on this device only. No account. Two exceptions: if you turn on heat warnings, your town's map coordinates go to a weather service, and if you use a shared list, that one list is stored online so the people you invite can see it. Back up if you switch phones or clear your browser. The backup file has everything: tasks, trackers, settings, photos, and your Bubble Crawl game. For just the game, use Bag > Game save code inside Bubble Crawl.</p>
+    <p class="muted">Saved on this device only. No account. A few exceptions: if you turn on heat warnings, your town's map coordinates go to a weather service, if you use a shared list, that one list is stored online so the people you invite can see it, and if you search foods online, only the search words go to two public food databases. Back up if you switch phones or clear your browser. The backup file has everything: tasks, trackers, settings, photos, and your Bubble Crawl game. For just the game, use Bag > Game save code inside Bubble Crawl.</p>
     <p class="keep-line muted sm" id="m-keep">${keepLine()}</p>
     <p class="bak-line">Last backup: <b>${esc(bakAgo())}</b></p>
     <label class="bak-tog"><input type="checkbox" id="m-bak-on" ${S.bak.on ? "checked" : ""}> Remind me to back up once a month</label>
@@ -2332,7 +2332,7 @@ function vMore() {
     <ul class="muted terms">
       <li><b>Not a substitute for help.</b> Guides are general information, not medical, legal, or financial advice. In danger, call 911. In a mental health crisis, call or text 988.</li>
       <li><b>As is.</b> Spare Brain is free and comes with no guarantees. Use your own judgment.</li>
-      <li><b>Your stuff stays yours.</b> Tasks, notes, and check-ins are saved only on this device. Nothing is collected or sold. Heat warnings, if you turn them on, send only your town's coordinates to Open-Meteo for the forecast. A shared list, if you make or join one, is stored with Supabase so everyone with the invite link can see and edit it. Leave it anytime.</li>
+      <li><b>Your stuff stays yours.</b> Tasks, notes, and check-ins are saved only on this device. Nothing is collected or sold. Heat warnings, if you turn them on, send only your town's coordinates to Open-Meteo for the forecast. A shared list, if you make or join one, is stored with Supabase so everyone with the invite link can see and edit it. Leave it anytime. Food search online sends only the words you type to USDA FoodData Central and Open Food Facts; what you eat stays on this phone.</li>
       <li><b>Sharing is welcome.</b> Send people the link. Please don't copy, resell, or republish the app or its guides without permission.</li>
       <li><b>Outside links</b> go to other sites with their own rules.</li>
     </ul>
@@ -3314,7 +3314,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 8, 2026 (216)";
+const APP_VER = "Dec 9, 2026 (217)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);

@@ -1,6 +1,7 @@
 /* v198: Food tracker. Protein only, calories + protein, or full macros.
    Built-in foods use USDA FoodData Central (SR Legacy, public domain) values.
-   Barcodes look up Open Food Facts (open data, no key). Everything you log stays on this phone.
+   Barcodes look up Open Food Facts (open data, no key). v217: Search online asks USDA FoodData Central
+   and Open Food Facts by name; only the search words leave the phone. Everything you log stays on this phone.
    Guidance uses accepted adult standards, adjusted with what you tell it. Not medical advice. */
 window.NMFood = function (H) {
 "use strict";
@@ -206,6 +207,7 @@ function calc() {
 function goals() { const G = calc(), o = F().goals || {}; const s = G ? G.sug : { p: 60, kcal: 2000, c: 250, f: 65 }; return { p: +o.p || s.p, kcal: +o.kcal || s.kcal, c: +o.c || s.c, f: +o.f || s.f }; }
 
 /* ---------- state ---------- */
+let onl = null, lastOnl = 0;
 let sub = "home", from = "health", dOff = 0, q = "", pick = null, mult = 1, found = null, lastLook = 0, scanSt = "", stream = null, det = null, scanT = 0, sd = null, lb = null;
 function open(f, s) { from = f || "health"; sub = s || (F().prof ? "home" : "intro"); dOff = 0; pick = null; found = null; q = ""; sd = null; lb = null; }
 function leave() { camStop(); }
@@ -262,7 +264,7 @@ function vIntro() {
   return `${topBar(backLbl())}<p class="eyebrow">Health</p><h1>Food</h1>
     <p class="lead">Track what you eat, as much or as little as you want. Pick a way to start. You can change it any time.</p>
     <div class="dc-ans">${MODES.map(([k, t, d], i) => `<button type="button" class="btn ${i ? "ghost" : "primary"} lg fd-mode" data-fdmode="${k}"><b>${esc(t)}</b><span>${esc(d)}</span></button>`).join("")}</div>
-    <p class="muted sm">Scan barcodes, pick from ${FOODS.length} everyday foods, or type numbers from a label. It stays on this phone. No streaks, no red numbers.</p>${NOTMED}`;
+    <p class="muted sm">Scan barcodes, pick from ${FOODS.length} everyday foods, search restaurant and brand foods online, or type numbers from a label. It stays on this phone. No streaks, no red numbers.</p>${NOTMED}`;
 }
 
 function vSetup() {
@@ -356,7 +358,7 @@ function vHome() {
     ${L.length ? `<ul class="fd-log">${L.map((e) => `<li><div><b>${esc(e.name)}</b><span class="muted sm">${e.n !== 1 ? `${e.n} × ` : ""}${esc(e.por || "")} · ${esc(amt(e))}</span></div><button type="button" class="btn ghost sm" data-fddel="${e.at}" aria-label="Remove ${esc(e.name)}">Remove</button></li>`).join("")}</ul>` : `<p class="muted sm">Nothing logged ${dOff === 0 ? "yet today" : "that day"}. Anything counts; a rough guess beats nothing.</p>`}
     ${noCal() ? "" : wtCard()}
     <div class="dc-nav"><button type="button" class="btn ghost lg" data-fdgo="guide">Your numbers and why</button><button type="button" class="btn ghost lg" data-fdgo="setup">Change what I track</button><button type="button" class="btn ghost lg" data-stim>Caffeine and stimulants</button></div>
-    <p class="muted fine">Built-in foods: ${a("usda")}. Barcodes: ${a("off")}, a free shared database, so check the numbers against the label.</p>${NOTMED}`;
+    <p class="muted fine">Built-in foods: ${a("usda")}. Barcodes and online search: ${a("off")}, a free shared database, so check the numbers against the label. Online search also uses ${a("usda")}.</p>${NOTMED}`;
 }
 
 function wtCard() {
@@ -408,18 +410,93 @@ function vFind() {
   return `${topBar("Food")}<p class="eyebrow">Food</p><h1>Find a food</h1>
     <label class="fld"><span>Search</span><input id="fd-q" type="search" autocomplete="off" value="${esc(q)}" placeholder="egg, chicken, yogurt…"></label>
     <div id="fd-res">${resHtml(M, B, s)}</div>
+    <div id="fd-onl">${onlHtml()}</div>
     <div class="dc-nav"><button type="button" class="btn ghost lg" data-fdgo="label">Not here? Type it from the label</button></div>`;
 }
 function resHtml(M, B, s) {
   return `${M.length ? `<h2 class="fd-h2">${s ? "Your foods" : "Your recent foods"}</h2><ul class="hc-list fd-list">${M.slice(0, 20).map((it) => foodBtn(it, F().my.indexOf(it), "m")).join("")}</ul>` : ""}
-    ${s ? (B.length ? `<h2 class="fd-h2">Everyday foods</h2><ul class="hc-list fd-list">${B.slice(0, 30).map((it) => foodBtn(it, FOODS.indexOf(it), "b")).join("")}</ul>` : M.length ? "" : `<p class="muted sm">No match in the built-in list. Try one word, scan the barcode, or type it from the label.</p>`)
+    ${s ? (B.length ? `<h2 class="fd-h2">Everyday foods</h2><ul class="hc-list fd-list">${B.slice(0, 30).map((it) => foodBtn(it, FOODS.indexOf(it), "b")).join("")}</ul>` : M.length ? "" : `<p class="muted sm">No match in the built-in list. Search online below, try one word, or type it from the label.</p>`)
       : `<p class="muted sm">Type a word. ${FOODS.length} everyday foods with USDA values, and anything you've scanned or typed before.</p>`}`;
+}
+
+/* ---------- v217: search online (USDA FoodData Central + Open Food Facts) ---------- */
+const FDC_KEY = "mk9Qbg7TktRDzJKWTMRtqBwJJQLqfhTc9N8RfCdB"; // free public api.data.gov key, rate-limited, no billing
+const FDC = "https://api.nal.usda.gov/fdc/v1/";
+const tc1 = (t) => t.toLowerCase().replace(/(^|[\s(/-])([a-z])/g, (m, p, c) => p + c.toUpperCase());
+const tcase = (t) => t === t.toUpperCase() ? tc1(t) : t.split(",").map((x) => /[a-z]/.test(x) || !/[A-Z]{2}/.test(x) ? x : tc1(x)).join(",");
+function onlHtml() {
+  const s = q.trim();
+  if (!onl || onl.q !== s) return s.length >= 2 ? `<div class="cta-row"><button type="button" class="btn ghost" data-fdon>Search online for “${esc(s.slice(0, 40))}”</button></div><p class="muted fine">Restaurant and brand-name foods. Only the search words are sent, to ${a("usda")} and ${a("off")}.</p>` : "";
+  const web = `<p class="muted sm">Not right? <a href="https://www.google.com/search?q=${encodeURIComponent(s + " nutrition facts")}" target="_blank" rel="noopener">Search the web for its nutrition</a>, then type it from the label.</p>`;
+  if (onl.st === "busy") return `<p class="fd-note" role="status">Searching online…</p>`;
+  if (onl.st === "off") return `<p class="fd-note" role="status">You're offline, so online search can't run right now.</p>`;
+  if (onl.st === "err") return `<p class="fd-note" role="status">Couldn't reach the food databases. Try again in a minute.</p><div class="cta-row"><button type="button" class="btn ghost" data-fdon>Try again</button></div>${web}`;
+  const R = onl.items;
+  return `<h2 class="fd-h2">Online</h2>${R.length ? `<ul class="hc-list fd-list">${R.map((it, i) => `<li><button type="button" class="nd" data-fdonp="${i}"><span class="nd-t">${esc(it.name)}</span><span class="nd-s">${it.fdc ? "Per 100 g (tap for a serving)" : esc(it.por)} · ${esc(amt(it))} · ${it.src === "off" ? "Open Food Facts" : "USDA"}</span></button></li>`).join("")}</ul>` : `<p class="muted sm">Nothing found online. Try fewer words, like just the restaurant and the item.</p>`}${web}`;
+}
+const fdcNum = (f, id) => { const n = (f.foodNutrients || []).find((x) => String(x.nutrientNumber) === id); return n ? +n.value || 0 : null; };
+function fromFdc(f) {
+  const br = f.dataType === "Branded", ss = br && /^(g|grm|ml|mlt)$/i.test(f.servingSizeUnit || "") ? +f.servingSize : 0, x = ss ? ss / 100 : 1;
+  const k = fdcNum(f, "208"), p = fdcNum(f, "203"); if (k == null && p == null) return null;
+  let name = tcase(String(f.description || "").trim()); const bn = tcase(String(f.brandName || f.brandOwner || "").trim());
+  if (br && bn && !name.toLowerCase().includes(bn.toLowerCase())) name = `${bn} ${name}`;
+  const hh = String(f.householdServingFullText || "").trim();
+  return { name: name.slice(0, 60), por: (ss ? (hh ? `${hh} (${r0(ss)} g)` : `${r0(ss)} g`) : "100 g").slice(0, 40), k: r0((k || 0) * x), p: +((p || 0) * x).toFixed(1), c: +((fdcNum(f, "205") || 0) * x).toFixed(1), f: +((fdcNum(f, "204") || 0) * x).toFixed(1), fi: +((fdcNum(f, "291") || 0) * x).toFixed(1), src: "fdc", fdc: ss ? 0 : f.fdcId };
+}
+function fromOff(P) {
+  const n = P.nutriments || {}, sq = nv(P.serving_quantity);
+  const hasServ = nv(n["energy-kcal_serving"]) != null || nv(n.proteins_serving) != null || (sq && nv(n.proteins_100g) != null);
+  const per = (k) => { const v = nv(n[k + "_serving"]); if (v != null) return v; const h = nv(n[k + "_100g"]); if (h == null) return null; return hasServ && sq ? h * sq / 100 : h; };
+  let kcal = per("energy-kcal"); if (kcal == null) { const kj = per("energy"); if (kj != null) kcal = kj / 4.184; }
+  if (kcal == null && per("proteins") == null) return null;
+  const brand = String(P.brands || "").split(",")[0].trim(), pn = String(P.product_name || "").trim();
+  const name = (pn && brand && !pn.toLowerCase().includes(brand.toLowerCase()) ? `${brand} ${pn}` : pn || brand).slice(0, 60); if (!name) return null;
+  return { name, por: hasServ ? String(P.serving_size || (sq ? sq + " g" : "1 serving")).slice(0, 40) : "100 g", k: r0(kcal), p: +(per("proteins") || 0).toFixed(1), c: +(per("carbohydrates") || 0).toFixed(1), f: +(per("fat") || 0).toFixed(1), fi: +(per("fiber") || 0).toFixed(1), src: "off", ...(P.code ? { bc: String(P.code) } : {}) };
+}
+const fdcGet = async (u) => { for (let i = 0; i < 2; i++) { const r = await fetch(u); if (r.ok) return r.json(); if (r.status === 429) break; } throw 0; };
+async function searchOnl(m) {
+  const s = q.trim(); if (s.length < 2) return;
+  if (navigator.onLine === false) { onl = { q: s, st: "off" }; drawOnl(m); return; }
+  if (Date.now() - lastOnl < 3000) { toast("One second, then try again."); return; }
+  lastOnl = Date.now(); onl = { q: s, st: "busy" }; drawOnl(m);
+  const qq = encodeURIComponent(s);
+  const tm = (p) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error("t")), 12000))]);
+  const [u, o] = await Promise.allSettled([
+    tm(fdcGet(`${FDC}foods/search?api_key=${FDC_KEY}&query=${qq}&pageSize=15&dataType=Branded,SR%20Legacy`)),
+    tm(fetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${qq}&json=1&page_size=10&fields=code,product_name,brands,nutriments,serving_size,serving_quantity`).then((r) => { if (!r.ok) throw 0; return r.json(); })),
+  ]);
+  if (onl.q !== s) return;
+  if (u.status === "rejected" && o.status === "rejected") { onl = { q: s, st: "err" }; drawOnl(m); return; }
+  const A = u.status === "fulfilled" ? (u.value.foods || []).map(fromFdc).filter(Boolean) : [];
+  const B = o.status === "fulfilled" ? (o.value.products || []).map(fromOff).filter(Boolean) : [];
+  const seen = new Set(), items = [];
+  for (const it of [...A.slice(0, 12), ...B.slice(0, 8)]) { const k = it.name.toLowerCase() + "|" + it.k; if (!seen.has(k)) { seen.add(k); items.push(it); } }
+  onl = { q: s, st: "ok", items }; drawOnl(m);
+}
+function drawOnl(m) { const d = $("#fd-onl", m); if (!d) return; d.innerHTML = onlHtml(); bindOnl(m); }
+function bindOnl(m) {
+  $$("[data-fdon]", m).forEach((b) => b.onclick = () => searchOnl(m));
+  $$("[data-fdonp]", m).forEach((b) => b.onclick = async () => {
+    const it0 = onl?.items?.[+b.dataset.fdonp]; if (!it0) return;
+    let it = { ...it0 };
+    if (it.fdc) { // per 100 g: try to get a real portion (1 sandwich, 1 cup...)
+      b.disabled = true;
+      try {
+        const r = await fetch(`${FDC}food/${it.fdc}?api_key=${FDC_KEY}`); const j = await r.json();
+        const P = (j.foodPortions || []).find((x) => +x.gramWeight > 0);
+        if (P) { const g = +P.gramWeight, x = g / 100, lab = String(P.portionDescription && !/^quantity not/i.test(P.portionDescription) ? P.portionDescription : `${P.amount || 1} ${P.modifier || (P.measureUnit && P.measureUnit.name !== "undetermined" ? P.measureUnit.name : "serving")}`).trim();
+          it = { ...it, por: `${lab} (${r0(g)} g)`.slice(0, 40), k: r0(it.k * x), p: +(it.p * x).toFixed(1), c: +(it.c * x).toFixed(1), f: +(it.f * x).toFixed(1), fi: +(it.fi * x).toFixed(1) }; }
+      } catch (_) {}
+      b.disabled = false;
+    }
+    delete it.fdc; saveMy(it); setPick(it);
+  });
 }
 
 function vPick() {
   const it = pick, m = mult;
   return `<div class="dy-top"><button type="button" class="btn ghost sm" data-fdunpick>← Back</button></div><p class="eyebrow">Food</p><h1>${esc(it.name)}</h1>
-    <p class="muted">Per ${esc(it.por)}: ${esc(amt(it))}.${it.src === "off" ? " From Open Food Facts; check it against the label." : ""}</p>
+    <p class="muted">Per ${esc(it.por)}: ${esc(amt(it))}.${it.src === "off" ? " From Open Food Facts; check it against the label." : it.src === "fdc" ? " From USDA FoodData Central. Restaurant and brand numbers can be a few years old." : ""}</p>
     <h2 class="fd-h2">How much?</h2>
     <div class="chips" role="radiogroup" aria-label="Servings">${[0.5, 1, 1.5, 2, 3].map((v) => `<button type="button" role="radio" aria-checked="${m === v}" data-fdm="${v}">${v === 0.5 ? "½" : v === 1.5 ? "1½" : v}</button>`).join("")}</div>
     <label class="fld fd-mx"><span>Or servings</span><input id="fd-mx" type="number" inputmode="decimal" min="0.1" max="20" step="0.1" value="${m}"></label>
@@ -527,14 +604,14 @@ function bind(m) {
   $$("[data-fddel]", m).forEach((b) => b.onclick = () => { const L = F().log, j = L.findIndex((e) => String(e.at) === b.dataset.fddel); if (j < 0) return; const [e] = L.splice(j, 1); save(); H.render(); toast(`Removed ${e.name}.`, () => { L.push(e); L.sort((x, y) => x.at - y.at); save(); H.render(); }); });
   // find
   const qi = $("#fd-q", m);
-  if (qi) { qi.oninput = () => { q = qi.value; const s = q.trim().toLowerCase(), words = s.split(/\s+/).filter(Boolean), hit = (it) => words.every((w) => it.name.toLowerCase().includes(w)); const my = F().my; $("#fd-res", m).innerHTML = resHtml(s ? my.filter(hit) : my.slice(0, 8), s ? FOODS.filter(hit) : [], s); bindPicks(m); }; if (sub === "find" && !pick) setTimeout(() => qi.focus(), 30); }
-  bindPicks(m);
+  if (qi) { qi.oninput = () => { q = qi.value; const s = q.trim().toLowerCase(), words = s.split(/\s+/).filter(Boolean), hit = (it) => words.every((w) => it.name.toLowerCase().includes(w)); const my = F().my; $("#fd-res", m).innerHTML = resHtml(s ? my.filter(hit) : my.slice(0, 8), s ? FOODS.filter(hit) : [], s); bindPicks(m); if (!onl || onl.q !== q.trim()) drawOnl(m); }; if (sub === "find" && !pick) setTimeout(() => qi.focus(), 30); }
+  bindPicks(m); bindOnl(m);
   // pick
   $$("[data-fdunpick]", m).forEach((b) => b.onclick = () => { pick = null; H.render(); });
   const will = () => { const w = $("#fd-will", m); if (w && pick) w.textContent = amt(scale(pick, mult)); };
   $$("[data-fdm]", m).forEach((b) => b.onclick = () => { mult = +b.dataset.fdm; $$("[data-fdm]", m).forEach((x) => x.setAttribute("aria-checked", String(+x.dataset.fdm === mult))); const mx = $("#fd-mx", m); if (mx) mx.value = mult; will(); });
   const mx = $("#fd-mx", m); if (mx) mx.oninput = () => { const v = +mx.value; if (v > 0 && v <= 20) { mult = v; $$("[data-fdm]", m).forEach((x) => x.setAttribute("aria-checked", String(+x.dataset.fdm === mult))); will(); } };
-  $$("[data-fdadd]", m).forEach((b) => b.onclick = () => { const it = pick; pick = null; if (it.src === "me" || it.src === "off") saveMy(it); add(it, mult); found = null; lb = null; sub = "home"; H.render(); window.scrollTo(0, 0); });
+  $$("[data-fdadd]", m).forEach((b) => b.onclick = () => { const it = pick; pick = null; if (it.src === "me" || it.src === "off" || it.src === "fdc") saveMy(it); add(it, mult); found = null; lb = null; sub = "home"; H.render(); window.scrollTo(0, 0); });
   // label
   $$("[data-fdlsave]", m).forEach((b) => b.onclick = () => {
     const v = (id) => ($(id, m)?.value || "").trim(), n = (id) => { const x = v(id); return x === "" ? 0 : Math.max(0, +x || 0); };
