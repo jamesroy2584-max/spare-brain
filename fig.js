@@ -259,6 +259,29 @@ const FLIP = {
   fig4: [480, 480, [0, 1, 2, 3], [900, 800, 1400, 800], "fig4b"],
   sfold: [480, 480, [0, 1, 2, 3], [900, 800, 1600, 800]],
   pbreath: [480, 313, [0, 1, 2, 1], [1400, 1000, 1600, 1000], "pbreath5"],
+  // v211: standing balance, body weight, kettlebell
+  mountain: [480, 480], bstand: [480, 480], bone: [480, 480], btandem: [480, 480], lunge: [480, 480],
+  pushup: [480, 313], plank: [480, 313], kbdead: [480, 480], kbgob: [480, 480],
+  // v212: seated, split squat, more kettlebell, warrior
+  spalm: [480, 480], sblade: [480, 480], spress: [480, 480], split: [480, 480], kbspress: [480, 480], warrior: [480, 480],
+  kbrow: [480, 480, [0, 2, 3, 2], [900, 500, 900, 500]],
+  kbcurl: [480, 480, [0, 2, 1, 3, 1, 2], [900, 420, 420, 900, 420, 420]],
+  kbhold: [480, 480, [1, 2, 3, 2], [1200, 1200, 1200, 1200]],
+  // v213: floor and bed core, counter push-up, step-up, swing, press, halo, band
+  pretract: [480, 317], sideplank: [480, 317], cpush: [480, 480], kbpress: [480, 480], bdpull: [480, 480],
+  deadbug: [480, 317, [0, 1], [1200, 1400], "deadbug3"],
+  kbswing: [480, 480, [0, 1, 2, 3], [600, 400, 700, 400]],
+  kbhalo: [480, 480, [0, 1, 2, 3], [800, 800, 800, 800]],
+  // v215: band, yoga floor poses, seated cardio
+  bdpress: [480, 480], bdcurl: [480, 480], bdleg: [480, 479], bdside: [480, 480],
+  child: [480, 317], downdog: [480, 317], cobra: [480, 317],
+  cside: [480, 479, [0, 1], [900, 900]],
+  cbox: [480, 480, [0, 1, 2, 3], [700, 500, 700, 500]],
+  carms: [480, 480, [0, 1, 2, 3], [600, 600, 600, 600]],
+  // v216: walks
+  cwalk: [480, 479, [0, 1, 2, 3], [550, 550, 550, 550]],
+  brisk: [480, 480, [0, 1, 2, 3], [420, 420, 420, 420]],
+  runwalk: [480, 479, [0, 1, 2, 3], [360, 360, 360, 360]],
 };
 const fbSrc = (id, n) => `img/x-${FLIP[id][4] || id}-${n}.webp`; // [4] = file name when redrawn
 const fbSeq = (id) => { const f = FLIP[id]; return f[2] ? [f[2], f[3]] : FB_PP; };
