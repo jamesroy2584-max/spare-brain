@@ -2505,3 +2505,8 @@ body[data-view="setup"] .tabs, body[data-view="setup"] #b-back { display: none; 
 .sf-tip ul { margin: 8px 0 6px; padding-left: 18px; }
 .sf-tip li { margin: 6px 0; }
 .sf-tip a { color: var(--acc); }
+
+.g-sec.handy h2 { color: #E0B25C; }
+:root[data-theme="light"] .g-sec.handy h2:not(dialog.full *) { color: #8A5E00; }
+.g-sec.grid h2 { color: #7FC4B0; }
+:root[data-theme="light"] .g-sec.grid h2:not(dialog.full *) { color: #1F6B57; }
