@@ -2283,6 +2283,7 @@ function vMore() {
     ${pickBox()}
     ${fbBox()}
     ${supBox()}
+    <p class="muted sm">Visits are counted anonymously: no cookies, and nothing you type or track. Your data stays on this phone.</p>
     <h1>Works offline</h1>
     <div class="off-box" id="m-off">${offStatus()}</div>
     <h2>How it decides</h2>
@@ -3313,7 +3314,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 8, 2026 (208)";
+const APP_VER = "Dec 8, 2026 (210)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
