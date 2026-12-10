@@ -244,7 +244,7 @@ function modeV() {
   if (mode === "hug") return `<section class="pt">${top}<p class="eyebrow">Hug</p><h1>Heavy blanket hug</h1>
     <div class="pt-stage pt-hug">${draw(lk, "calm", 2, "", w)}<div class="pt-blk" aria-hidden="true"></div></div>
     <p class="pt-say">“Settle in. Stay as long as you like.”</p>
-    <p class="pt-hugtip"><b>Hold your phone against your chest</b>, like you're hugging ${nm()}.${canBuzz() ? " Turn on the slow buzz below to feel it." : ""}</p>
+    <p class="pt-hugtip"><b>Hug ${nm()} close to your chest.</b> Wrap your hands around the phone and squeeze gently.${canBuzz() ? ` Turn on the slow buzz below to feel ${nm()} hug you back.` : ""}</p>
     <label class="pt-chk"><input type="checkbox" id="pt-hum" ${HG().hum ? "checked" : ""}> Low hum</label>
     ${canBuzz() ? `<label class="pt-chk"><input type="checkbox" id="pt-bz" ${HG().bz ? "checked" : ""}> Slow buzz</label>
     <label class="pt-chk pt-sub"><input type="checkbox" id="pt-bzk" ${HG().keep ? "checked" : ""}> Keep buzzing until I turn it off</label>
