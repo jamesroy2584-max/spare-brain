@@ -344,6 +344,7 @@ function navBack() {
   if (view === "nf" && NMNF.back()) return true;
   if (view === "meds" && MEDS.back()) return true;
   if (view === "hx" && $("#hx-back") && NAV.length === 0) { go("health", { back: 1 }); return true; }
+  if (petWith && petWith.ext && view !== "pet") petWith = null; // v238: started from Today or Coach, so Back goes straight back there
   if (petWith && view !== "pet") { const w = petWith; petWith = null; const t = NAV[NAV.length - 1]; if (t && t.v === "pet") NAV.pop(); if (w.ext) PET.setStay(w); else PET.openStay(); go("pet", { back: 1 }); window.scrollTo(0, 0); return true; } // v230: Back after a task with the bot returns to side by side
   if (view === "task" && taskPet) { const w = taskPet, t = NAV[NAV.length - 1]; taskPet = null; if (t && t.v === "pet") NAV.pop(); PET.openStay(); go("pet", { back: 1 }); window.scrollTo(0, 0); return true; } // v237: back to "What are you working on?" // v236: back to side by side
   const e = NAV.pop();
@@ -3356,7 +3357,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 10, 2026 (237)";
+const APP_VER = "Dec 10, 2026 (238)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);

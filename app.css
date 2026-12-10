@@ -2643,3 +2643,5 @@ p.pt-sub { margin-top: -4px; }
 .tk-sz { font-size: .9rem; padding: 8px 4px; }
 .tk-g.same .guide > h1 { display: none; }
 .tk-g .g-toprow:not(:has(:not([hidden]))) { display: none; }
+.pt h1.pt-tt { font-size: 1.9rem; line-height: 1.15; overflow-wrap: anywhere; }
+.pt h1.pt-tt + .pt-meta { justify-content: flex-start; font-size: .95rem; }
