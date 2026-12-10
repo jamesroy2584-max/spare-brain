@@ -33,7 +33,7 @@ const tipBox = (html) => `<div class="dc-tip" role="status">${html}</div><div cl
 
 function head(eyebrow) {
   const n = STEPS[i] === "intro" || STEPS[i] === "done" ? "" : ` · ${i} of ${QN}`;
-  return `<div class="dy-top"><button type="button" class="btn ghost sm" data-dcback>← ${i > 0 && STEPS[i] !== "done" ? "Back" : esc(from === "brief" ? "Today" : "Health")}</button></div><p class="eyebrow">Daily health check${n}</p>${eyebrow ? `<p class="dy-sec">${esc(eyebrow)}</p>` : ""}`;
+  return `<div class="dy-top"><button type="button" class="btn ghost sm" data-dcback>← ${i > 0 && STEPS[i] !== "done" ? "Back" : esc(from === "brief" ? "Today" : from === "pet" ? (H.petName && H.petName()) || "Back" : "Health")}</button></div><p class="eyebrow">Daily health check${n}</p>${eyebrow ? `<p class="dy-sec">${esc(eyebrow)}</p>` : ""}`;
 }
 
 function view() {
@@ -122,7 +122,7 @@ function done() {
     ${call}${fix}
     ${A.length ? `<div class="cta-row">${A.join("")}</div>` : ""}
     <p class="muted sm">${saved.length ? `Logged: ${saved.join(", ")}. ` : ""}Same time tomorrow works best. Not medical advice.</p>
-    <div class="dc-nav"><button type="button" class="btn primary lg" data-dcend>Back to ${from === "brief" ? "Today" : from === "hx" ? "history" : "Health"}</button>${H.hasTask() ? "" : `<button type="button" class="btn ghost lg" data-dcadd>Add to my list, daily</button>`}</div>`;
+    <div class="dc-nav"><button type="button" class="btn primary lg" data-dcend>${from === "pet" ? `Back to ${esc((H.petName && H.petName()) || "your helper bot")} to check it off` : `Back to ${from === "brief" ? "Today" : from === "hx" ? "history" : "Health"}`}</button>${H.hasTask() ? "" : `<button type="button" class="btn ghost lg" data-dcadd>Add to my list, daily</button>`}</div>`;
 }
 
 function finish() {

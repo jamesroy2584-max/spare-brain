@@ -2601,3 +2601,20 @@ body[data-view="setup"] .tabs, body[data-view="setup"] #b-back { display: none; 
 @keyframes ptHop { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-10px); } }
 @media (prefers-reduced-motion: reduce) { .pt-pop, .pt-pop.out { transition: opacity .3s; transform: translate(-50%, 0); } .pt-pop .pt-bot { animation: none; } }
 .pt-pop-n { display: block; margin-bottom: 2px; font-size: .8rem; letter-spacing: .02em; color: var(--acc, #FFB547); }
+.pt-float { position: fixed; right: 10px; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); z-index: 40; display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 6px; border: 2px solid var(--acc, #FFB547); border-radius: 999px; background: var(--s1, #1d2230); color: var(--tx, #fff); font: inherit; font-size: .85rem; font-weight: 700; text-align: left; box-shadow: 0 4px 16px rgba(0,0,0,.35); cursor: pointer; }
+.pt-float .pt-bot { width: 34px; height: 43px; flex: none; }
+.pt-float small { display: block; font-size: .72rem; font-weight: 400; opacity: .8; }
+.pt-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 4px 0 0; color: var(--mu, #aab); font-size: .9rem; }
+.co-meta2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pt-edtag { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 6px 10px; border: 1px solid var(--acc, #FFB547); border-radius: 12px; font-size: .88rem; }
+.pt-edtag { margin: 10px 16px 0; } .co-meta2 { color: var(--mu, #aab); font-weight: 600; } .co-why2 { font-size: .9rem; }
+/* v227: helper bot docked on every screen */
+.pt-dock { position: fixed; right: 0; bottom: calc(var(--nav-h, 64px) + 110px + env(safe-area-inset-bottom, 0px)); z-index: 51; display: flex; align-items: center; background: var(--s1, #1d2230); border: 2px solid var(--acc, #FFB547); border-right: 0; border-radius: 14px 0 0 14px; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
+.pt-dock button { background: none; border: 0; color: var(--tx, #fff); font: inherit; cursor: pointer; }
+.pt-dk-b { padding: 4px 2px 4px 8px; display: flex; }
+.pt-dk-b .pt-bot { width: 34px; height: 43px; }
+.pt-dk-x { align-self: stretch; min-width: 40px; font-size: 2rem !important; color: var(--acc, #FFB547) !important; font-weight: 800; line-height: 1; border-left: 1px solid var(--line, #333) !important; }
+.pt-dock.tk { flex-direction: column; gap: 0; padding: 6px 4px 4px 6px; min-width: 34px; color: var(--tx, #fff); font: inherit; cursor: pointer; }
+.pt-dock.tk .pt-bot { width: 24px; height: 30px; }
+.pt-dk-a { font-size: 1.6rem; font-weight: 800; line-height: 1; color: var(--acc, #FFB547); }
+body.has-dock main { padding-bottom: 120px; }

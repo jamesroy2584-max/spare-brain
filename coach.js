@@ -1,6 +1,6 @@
 /* Coach and nurse (v107). Two jobs, both about making the choice for you:
-   1. "Tell me what to do": one task on screen, picked for you. Done, Not this one, or Break.
-      Paces you: after 2 done on a low-energy day (3 otherwise) it calls a break before you crash.
+   1. "Tell me what to do": one task on screen, picked for you. Done, Not now, Edit details, or Break.
+      Paces you, only on a rough day: after 2 done on a low-energy day (3 on other rough days) it suggests a break before you crash. Good days: no break screen.
    2. "Checking on you": 90 minutes to 10 hours after a rough check-in, one question: better, same, or worse?
       Better clears the matching care tasks. Same gives the next thing to try. Worse shows when to call.
    Not medical advice. */
@@ -9,6 +9,8 @@ window.NMCoach = function (C) {
   let skip = new Set(), brk = 0, nDone = 0, paceAsk = false;
   const low = () => (C.S().ctx?.energy || 2) === 1;
   const paceAt = () => (low() ? 2 : 3);
+  // v225: only on a rough day (low energy, high pain, anxious, overwhelmed, or tired at the latest check-in today). On a good run it stays out of the way.
+  const rough = () => { if (low()) return true; const S = C.S(), sr = S.sitrep || S.lastSitrep; if (!sr || !sr.at || Date.now() - sr.at > 16 * 36e5) return false; return !!(sr.pain >= 6 || sr.body === 3 || (sr.head || []).includes("anxious") || (sr.head || []).includes("overwhelmed") || sr.fuel === 1); };
   const LINES = ["One thing. That's the whole job right now.", "Small counts. Start it badly if you have to.", "You don't have to want to. Just start.", "This one's picked. No deciding needed."];
   const line = () => LINES[(nDone + skip.size) % LINES.length];
   // v151: a task with a set time today waits until 15 minutes before it. "Just tell me what to do" means now, not soon.
@@ -38,14 +40,14 @@ window.NMCoach = function (C) {
     const why = r.why.find((w) => w.up && w.k === "care") || r.why.find((w) => w.up && w.k === "due") || r.why.find((w) => w.up);
     return `<section class="coach">${head}<p class="eyebrow">Do this one</p>
       <h1 class="co-t">${esc(t.title)}</h1>
-      <p class="co-meta">${esc(C.fmtMins(C.effMins(t)))}${why ? " · " + esc(why.txt.replace(/\. Clears.*$/, "")) : ""}</p>
+      ${C.meta ? `<p class="co-meta co-meta2">${C.meta(t)}</p>${why && why.k !== "due" ? `<p class="co-meta co-why2">${esc(why.txt.replace(/\. Clears.*$/, ""))}</p>` : ""}` : `<p class="co-meta">${esc(C.fmtMins(C.effMins(t)))}${why ? " · " + esc(why.txt.replace(/\. Clears.*$/, "")) : ""}</p>`}
       ${steps.length ? `<ol class="co-steps">${steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>` : ""}
       <p class="co-why muted">${esc(line())}</p>
       ${C.hc?.(t) && !steps.length ? `<p class="co-why">One question at a time: meds, food, pain, anything new, skin, mood. About 2 minutes.</p>` : ""}
       <div class="co-acts">${C.hc?.(t) ? `<button class="btn primary xl" data-dc>Walk me through it</button><button class="btn ghost lg" id="co-done" data-id="${t.id}">Already did it</button>` : `<button class="btn primary xl" id="co-done" data-id="${t.id}">Done</button>`}
         ${C.hc?.(t) ? "" : `<button class="btn ghost lg" id="co-start" data-id="${t.id}">Start a timer</button>`}
         ${g ? `<button class="btn ghost lg" data-guide="${esc(g.id)}">How to: ${esc(g.title)}</button>` : ""}
-        <button class="btn ghost lg" id="co-skip" data-id="${t.id}">Not this one</button>
+        <button class="btn ghost lg" id="co-skip" data-id="${t.id}">Not now</button>${C.edit ? `<button class="btn ghost lg" id="co-edit" data-id="${t.id}">Edit details</button>` : ""}
         <button class="btn ghost lg" id="co-brk">I need a break</button></div></section>`;
   }
   function bind(m) {
@@ -57,8 +59,9 @@ window.NMCoach = function (C) {
     on("co-brk", () => { paceAsk = false; brk = Date.now() + 15 * 6e4; C.render(); });
     on("co-more", () => { paceAsk = false; C.render(); });
     on("co-skip", (b) => { skip.add(b.dataset.id); C.render(); });
+    on("co-edit", (b) => { const t = C.task(b.dataset.id); if (t && C.edit) C.edit(t); });
     on("co-start", (b) => C.focus(C.task(b.dataset.id)));
-    on("co-done", (b) => { const t = C.task(b.dataset.id); if (!t) return; nDone++; if (nDone % paceAt() === 0) paceAsk = true; C.complete(t); });
+    on("co-done", (b) => { const t = C.task(b.dataset.id); if (!t) return; nDone++; if (rough() && nDone % paceAt() === 0) paceAsk = true; C.complete(t); });
     C.bindGuides(m);
   }
   function open() { skip = new Set(); paceAsk = false; if (brk && brk < Date.now()) brk = 0; C.go("coach"); }
