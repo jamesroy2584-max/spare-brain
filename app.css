@@ -2655,3 +2655,13 @@ p.pt-sub { margin-top: -4px; }
 .wit-d { max-width: 520px; padding: 20px; } .wit-d h2 { margin-top: 0; }
 .dt-lb { margin-bottom: 14px; } .dt-lb-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; } .dt-lb-h h2 { margin: 0; }
 .dt-lb-td { margin: 8px 0; }
+
+.trk-today .t3-h { gap: 8px; } .trk-today .t3-h .wit-l { margin-left: auto; }
+.trk-leg { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 8px; }
+.trk-leg li { display: flex; gap: 10px; align-items: flex-start; }
+.trk-li { flex: none; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 10px; display: grid; place-items: center; background: var(--s2); }
+.trk-li svg { width: 20px; height: 20px; fill: none; stroke: var(--acc); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.trk-lh { margin: 12px 0 4px; font-size: 1.02rem; }
+.wit-d { max-height: 86vh; overflow-y: auto; }
+.wit-b ul.trk-leg { padding-left: 0; }
+.wit-d h2:focus { outline: none; }

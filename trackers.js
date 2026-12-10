@@ -142,6 +142,17 @@ function offFrom(syms, src) { // v179: check-in "Sick"/"Dizzy" and Feeling sick 
 function unauto(src, at) { const L = T().log, j = L.findIndex((e) => e.auto === src && Math.abs(e.at - at) < 5000); if (j >= 0) { L.splice(j, 1); save(); } }
 function fromTask(key) { const k = key.replace(/^trk:/, ""); if (def(k)) { const e = { k, at: Date.now(), d: today(), a: {} }; T().log.push(e); save(); } }
 
+// v241: what each button means, for the Quick log legend
+const MEAN = { bed: "Tap when you go to bed.", up: "Tap when you get up for the day.", sleep: "Rate how you slept.", meds: "Tap when you take your meds.", eat: "Tap when you eat.", bath: "Tap after a bathroom trip.", water: "Tap after a glass of water.", teeth: "Tap after you brush.", wash: "Tap after a shower or wash.", move: "Tap after a walk, stretch, or exercise.", tidy: "Tap after cleaning or chores.", flare: "Tap when pain spikes.", crash: "Tap when your energy suddenly drops.", off: "Tap when you feel sick or off, then pick what's wrong.", mood: "Rate your mood.", stress: "Rate your stress." };
+const legend = (L) => `<ul class="trk-leg">${L.map((p) => `<li><span class="trk-li"><svg viewBox="0 0 24 24" aria-hidden="true">${I[p[0]] || I.dot}</svg></span><span><b>${esc(p[1])}</b> <span class="muted">${esc(MEAN[p[0]] || "Tap when it happens.")}</span></span></li>`).join("")}</ul>`;
+const witTop = `<p>Tap a button when something happens. It saves the time. That's all.</p><ul><li>Some buttons ask a quick yes-or-no question or two after. You can skip them.</li><li>A small number on a button is how many times you logged it today.</li><li>Patterns shows what lines up over days, like sleep and pain. A clue, not proof.</li></ul>`;
+function witPop() {
+  let d = document.getElementById("trk-wit"); if (!d) { d = document.createElement("dialog"); d.id = "trk-wit"; d.className = "mini wit-d"; d.setAttribute("aria-label", "What is Quick log?"); document.body.appendChild(d); }
+  d.innerHTML = `<h2 tabindex="-1">What is Quick log?</h2><div class="wit-b">${witTop}<h3 class="trk-lh">What the buttons mean</h3>${legend(used())}</div><div class="cta-row"><button class="btn ghost" data-tw-go>See patterns</button><button class="btn ghost" data-tw-x>Close</button></div>`;
+  d.querySelector("[data-tw-x]").onclick = () => d.close(); d.querySelector("[data-tw-go]").onclick = () => { d.close(); H.go ? H.go("trk") : document.querySelector("[data-go-trk]")?.click(); };
+  d.showModal(); d.querySelector("h2").focus(); d.scrollTop = 0;
+}
+
 // ---- buttons ----
 function row(cls) {
   const U = used(); if (!U.length) return "";
@@ -150,9 +161,9 @@ function row(cls) {
 }
 function todayRow() {
   if (!on() || !T().today || !used().length) return "";
-  return `<section class="trk-today" aria-label="Quick log"><div class="t3-h"><h2>Quick log</h2><button class="btn ghost sm" data-go-trk>Patterns</button></div>${row()}</section>`;
+  return `<section class="trk-today" aria-label="Quick log"><div class="t3-h"><h2>Quick log</h2><button class="lnk wit-l" data-trk-wit>What is this?</button><button class="btn ghost sm" data-go-trk>Patterns</button></div>${row()}</section>`;
 }
-function bind(m) { $$("[data-trk]", m).forEach((b) => b.onclick = () => log(b.dataset.trk)); $$("[data-tfix]", m).forEach((b) => b.onclick = () => { const k = b.dataset.tfix; bump(k, +b.dataset.by); toast(+b.dataset.by > 0 ? "Added one." : "Took one off."); if (m.querySelector(".trk-fixf")) { H.render(); document.querySelector(`[data-tfix="${k}"][data-by="${b.dataset.by}"]:not([disabled])`)?.focus({ preventScroll: true }); } }); $$(".trk-fixf", m).forEach((d) => d.ontoggle = () => { fixOpen = d.open; }); }
+function bind(m) { $$("[data-trk-wit]", m).forEach((b) => b.onclick = () => witPop()); $$("[data-trk]", m).forEach((b) => b.onclick = () => log(b.dataset.trk)); $$("[data-tfix]", m).forEach((b) => b.onclick = () => { const k = b.dataset.tfix; bump(k, +b.dataset.by); toast(+b.dataset.by > 0 ? "Added one." : "Took one off."); if (m.querySelector(".trk-fixf")) { H.render(); document.querySelector(`[data-tfix="${k}"][data-by="${b.dataset.by}"]:not([disabled])`)?.focus({ preventScroll: true }); } }); $$(".trk-fixf", m).forEach((d) => d.ontoggle = () => { fixOpen = d.open; }); }
 
 // ---- yes/no questions after a rough check-in ----
 const SETS = {
@@ -306,6 +317,7 @@ function view() {
   if (!t.on) return head + `<p class="muted sm">Off. Nothing is tracked and nothing shows up anywhere else.${t.log.length ? ` Your ${t.log.length} earlier logs are kept until you delete them.` : ""}</p>${t.log.length ? `<button class="btn ghost sm" id="trk-del">Delete tracker data</button>` : ""}`;
   const U = used(), recent = t.log.slice(-8).reverse();
   return head + `
+    ${U.length ? `<details class="wit trk-wit"><summary>What the buttons mean</summary><div class="wit-b">${witTop}${legend(U)}</div></details>` : ""}
     <section class="pn-wrap"><h2>What to track</h2><p class="muted sm">Pick only what helps. Fewer is better. Felt off is for sick days, headaches, nausea, and other small stuff; a check-in that says sick or dizzy logs it for you. Move and Tidy also log themselves when you check off a walk, exercise, or chore on your list, a routine like the 10-minute reset, or a set on the Exercise screen.</p>
       <div class="trk-pick">${all().map((p) => `<button class="trk-b sm" aria-pressed="${!!t.use[p[0]]}" data-tuse="${p[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[p[0]] || I.dot}</svg><span>${esc(p[1])}</span></button>`).join("")}<button class="trk-b sm add" id="trk-add" aria-expanded="${addOpen}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Your own</span></button></div>
       ${addOpen ? `<form class="mic-row trk-addf" id="trk-addf"><input id="trk-name" maxlength="20" placeholder="Like: Headache, Spasm, Pregabalin" autocomplete="off"><button class="btn primary">Add</button></form>` : ""}
