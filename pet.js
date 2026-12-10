@@ -182,9 +182,9 @@ const canBuzz = () => typeof navigator.vibrate === "function";
 function buzzOn() { if (!canBuzz() || bz) return; const t0 = Date.now(), go = () => { if (Date.now() - t0 > 120e3) { buzzOff(); const c = document.getElementById("pt-bz"); if (c) c.checked = false; return; } try { navigator.vibrate(1200); } catch (e) {} }; go(); bz = setInterval(go, 3200); }
 function buzzOff() { if (bz) { clearInterval(bz); bz = 0; try { navigator.vibrate(0); } catch (e) {} } }
 // doodle: Tobi adds small shapes now and then. Nothing is saved.
-function dood(ctx, w, h) {
-  const x = 50 + Math.random() * (w - 100), y = 50 + Math.random() * (h - 100), k = Math.floor(Math.random() * 4), col = ["#9DB08A", "#E3B341", "#E07A5F", "#A58FC4"][Math.floor(Math.random() * 4)];
-  ctx.save(); ctx.translate(x, y); ctx.scale(2.4, 2.4); ctx.translate(-x, -y); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath();
+function dood(ctx, w, h, at) {
+  const x = at ? at[0] : 50 + Math.random() * (w - 100), y = at ? at[1] : 50 + Math.random() * (h - 100), k = Math.floor(Math.random() * 4), col = ["#9DB08A", "#E3B341", "#E07A5F", "#A58FC4"][Math.floor(Math.random() * 4)];
+  ctx.save(); ctx.translate(x, y); ctx.scale(1.7, 1.7); ctx.translate(-x, -y); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath();
   if (k === 0) { for (let i = 0; i < 10; i++) { const r = i % 2 ? 5 : 12, t = Math.PI / 5 * i - Math.PI / 2; ctx[i ? "lineTo" : "moveTo"](x + r * Math.cos(t), y + r * Math.sin(t)); } ctx.closePath(); ctx.fill(); }
   else if (k === 1) { ctx.moveTo(x, y + 8); ctx.bezierCurveTo(x - 16, y - 4, x - 6, y - 14, x, y - 5); ctx.bezierCurveTo(x + 6, y - 14, x + 16, y - 4, x, y + 8); ctx.fill(); }
   else if (k === 2) { for (let t = 0; t < 14; t += .2) ctx[t ? "lineTo" : "moveTo"](x + Math.cos(t) * t * 1.1, y + Math.sin(t) * t * 1.1); ctx.stroke(); }
@@ -218,9 +218,10 @@ function modeV() {
       <div class="pt-acts">${stayT && stayT.care ? `<button class="btn primary" data-pt-done="care">Done, log it</button>` : stayT ? `<button class="btn primary" data-pt-done="list">Done, check it off</button><button class="btn ghost" data-pt-edit>Edit details</button>` : `<button class="btn primary" data-pt-done>I'm done</button>`}<button class="btn ghost" data-pt-brk>Taking a break</button></div>`
     : `${L.length ? `<h2 class="pt-h2">From your Top 3</h2><div class="pt-t3">${L.map((x) => `<button class="btn ghost" data-pt-lt="${esc(x.id)}">${esc(x.title)}</button>`).join("")}</div>` : ""}${RL.length ? `<h2 class="pt-h2">Today's routines</h2><div class="pt-t3">${RL.map((x) => `<button class="btn ghost" data-pt-lt="${esc(x.id)}">${esc(x.title)}</button>`).join("")}</div>` : ""}${stayT ? "" : `<h2 class="pt-h2">Daily care</h2>${CL.length ? `<div class="chips pt-tasks">${CL.map(([k, n]) => gotC.has(k) ? `<button class="chip pt-cdone" disabled aria-label="${n}, done today">✓ ${n}</button>` : `<button class="chip" data-pt-ct="${k}">${n}</button>`).join("")}</div><p class="muted fine">✓ means it's already logged today. Choose which ones show up in ${nm()}'s Settings, under Daily care nudges.</p>` : `<p class="muted sm">All turned off. Turn them on in ${nm()}'s Settings, under Daily care nudges.</p>`}`}<h2 class="pt-h2">Or pick a kind of task</h2><p class="muted">Pick one. ${nm()} does a little chore of its own next to you.</p><div class="chips pt-tasks">${TASKS.map(([k, n]) => `<button class="chip" data-pt-tk="${k}">${n}</button>`).join("")}</div>`}</section>`; }
   if (mode === "doodle") return `<section class="pt">${top}<p class="eyebrow">Doodle together</p><h1>Doodle together</h1>
-    <div class="pt-drow">${draw(lk, "happy", 2, "sm", w)}<p class="pt-say sm" id="pt-dl" aria-live="polite">“Draw anything. I'll add little bits now and then.”</p></div>
-    <canvas id="pt-cv" class="pt-cv" width="680" height="760" aria-label="Drawing space"></canvas>
-    <div class="pt-acts"><button class="btn ghost sm" data-pt-clr>Clear</button><button class="btn ghost sm" data-pt-mx hidden>Done</button></div>
+    <div class="pt-drow">${draw(lk, "happy", 2, "sm", w)}<p class="pt-say sm" id="pt-dl" aria-live="polite">“Draw anything. Once you get going, I'll add a little bit in the empty spots.”</p></div>
+    <div class="chips pt-dlv" role="radiogroup" aria-label="How much ${nm()} draws"><span class="muted sm">${nm()} draws:</span>${[["little", "A little"], ["more", "More"], ["watch", "Just watch"]].map(([k, n]) => `<button class="chip${(p.dl || "little") === k ? " on" : ""}" role="radio" aria-checked="${(p.dl || "little") === k}" data-pt-dlv="${k}">${n}</button>`).join("")}</div>
+    <div class="pt-cvw"><canvas id="pt-cvb" class="pt-cvl" width="680" height="760" aria-hidden="true"></canvas><canvas id="pt-cv" class="pt-cvl" width="680" height="760" aria-label="Drawing space"></canvas></div>
+    <div class="pt-acts"><button class="btn ghost sm" data-pt-clr>Clear</button><button class="btn ghost sm" data-pt-mx>Done</button></div>
     <p class="muted fine">Nothing here is saved. It's just for now.</p></section>`;
   if (mode === "tell") { const D = p.dump || [];
     return `<section class="pt">${top}<p class="eyebrow">Tell ${nm()}</p><h1>Tell me about it</h1>
@@ -267,9 +268,21 @@ function modeBind(m) {
     const pt = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
     cv.onpointerdown = (e) => { dr = true; [lx, ly] = pt(e); cv.setPointerCapture?.(e.pointerId); e.preventDefault(); };
     cv.onpointermove = (e) => { if (!dr) return; const [x, y] = pt(e); ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(x, y); ctx.stroke(); lx = x; ly = y; };
-    cv.onpointerup = cv.onpointercancel = () => { dr = false; };
-    clearInterval(mt); mt = setInterval(() => { if (!document.getElementById("pt-cv")) { stopMode(); return; } const w = dood(ctx, cv.width, cv.height), el = document.getElementById("pt-dl"); if (el) el.textContent = `“I added ${w}.”`; }, 9000);
-    const cl = $("[data-pt-clr]", m); if (cl) cl.onclick = () => ctx.clearRect(0, 0, cv.width, cv.height); }
+    // v232: the bot follows your lead, draws underneath your lines, in empty space, at a calm pace
+    const cb = $("#pt-cvb", m), bx = cb.getContext("2d"), spots = []; let nS = 0, lastUp = 0, lastAdd = Date.now(), nAdd = 0;
+    const PACE = { little: [3, 4000, 20000, 15], more: [1, 2500, 10000, 30] };
+    const empty = () => { let best = null, bs = 1e9; let img; try { img = ctx.getImageData(0, 0, cv.width, cv.height).data; } catch (e) { img = null; }
+      for (let i = 0; i < 30; i++) { const x = 50 + Math.random() * (cv.width - 100), y = 50 + Math.random() * (cv.height - 100); let sc = 0;
+        if (img) for (let dy = -40; dy <= 40; dy += 8) for (let dx = -40; dx <= 40; dx += 8) { const px = Math.round(x + dx), py = Math.round(y + dy); if (img[(py * cv.width + px) * 4 + 3] > 0) sc++; }
+        for (const [sx, sy] of spots) if (Math.hypot(sx - x, sy - y) < 70) sc += 50;
+        if (sc < bs) { bs = sc; best = [x, y]; } if (sc === 0) break; }
+      return bs < 6 ? best : null; };
+    cv.onpointerup = cv.onpointercancel = () => { if (dr) { nS++; lastUp = Date.now(); } dr = false; };
+    clearInterval(mt); mt = setInterval(() => { if (!document.getElementById("pt-cv")) { stopMode(); return; } const P2 = PACE[P().dl || "little"]; if (!P2 || dr) return;
+      const now = Date.now(); if (nS < P2[0] || now - lastUp < P2[1] || now - lastAdd < P2[2] || nAdd >= P2[3]) return;
+      const at = empty(); if (!at) return; spots.push(at); nS = 0; lastAdd = now; nAdd++; const w = dood(bx, cb.width, cb.height, at), el = document.getElementById("pt-dl"); if (el) el.textContent = `“I added ${w}.”`; }, 1000);
+    $$("[data-pt-dlv]", m).forEach((b) => b.onclick = () => { P().dl = b.dataset.ptDlv; save(); $$("[data-pt-dlv]", m).forEach((c) => { const on = c === b; c.classList.toggle("on", on); c.setAttribute("aria-checked", on); }); const el = document.getElementById("pt-dl"); if (el) el.textContent = b.dataset.ptDlv === "watch" ? "“I'll just watch. This is all yours.”" : b.dataset.ptDlv === "more" ? "“Ooh, okay. I'll join in more.”" : "“I'll add a little bit now and then.”"; });
+    const cl = $("[data-pt-clr]", m); if (cl) cl.onclick = () => { ctx.clearRect(0, 0, cv.width, cv.height); bx.clearRect(0, 0, cb.width, cb.height); spots.length = 0; nAdd = 0; nS = 0; lastAdd = Date.now(); }; }
   const tl = $("[data-pt-tell]", m); if (tl) tl.onclick = () => { const t = $("#pt-tx", m).value.trim(), tp = $("#pt-tp", m).value.trim(); if (!t) return; p.dump ||= []; p.dump.unshift({ at: Date.now(), tp: tp.slice(0, 40), t: t.slice(0, 4000) }); if (p.dump.length > 50) p.dump.length = 50;
     crisis = CRISIS.test(t + " " + tp); said = crisis ? "I'm really glad you told me. Please reach a person too." : HEARD[Math.floor(Math.random() * HEARD.length)]; mark("tell"); H.render(); window.scrollTo(0, 0); };
   const tx = $("#pt-tx", m); if (tx) tx.oninput = () => { if (CRISIS.test(tx.value) && !crisis) { crisis = true; said = "I'm here. Please reach a person too."; const v = tx.value, tp = $("#pt-tp", m).value; H.render(); const t2 = $("#pt-tx"); if (t2) { t2.value = v; t2.focus(); } const p2 = $("#pt-tp"); if (p2) p2.value = tp; } };

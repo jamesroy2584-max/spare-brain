@@ -2612,14 +2612,18 @@ body[data-view="setup"] .tabs, body[data-view="setup"] #b-back { display: none; 
 .pt-dock { position: fixed; right: 0; bottom: calc(var(--nav-h, 64px) + 96px + env(safe-area-inset-bottom, 0px)); z-index: 51; display: flex; align-items: center; background: var(--s1, #1d2230); border: 2px solid var(--acc, #FFB547); border-right: 0; border-radius: 14px 0 0 14px; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
 .pt-dock button { background: none; border: 0; color: var(--tx, #fff); font: inherit; cursor: pointer; }
 .pt-dk-b { padding: 3px 1px 3px 6px; display: flex; }
-.pt-dk-b .pt-bot { width: 27px; height: 34px; }
-.pt-dk-x { align-self: stretch; min-width: 34px; font-size: 1.7rem !important; color: var(--acc, #FFB547) !important; font-weight: 800; line-height: 1; border-left: 1px solid var(--line, #333) !important; }
-.pt-dock.tk { flex-direction: column; gap: 0; padding: 6px 4px 4px 6px; min-width: 34px; color: var(--tx, #fff); font: inherit; cursor: pointer; }
-.pt-dock.tk .pt-bot { width: 22px; height: 28px; }
-.pt-dk-a { font-size: 1.6rem; font-weight: 800; line-height: 1; color: var(--acc, #FFB547); }
+.pt-dk-b .pt-bot { width: 30px; height: 38px; }
+.pt-dk-x { align-self: stretch; min-width: 48px; min-height: 48px; font-size: 2rem !important; color: var(--acc, #FFB547) !important; font-weight: 800; line-height: 1; border-left: 1px solid var(--line, #333) !important; }
+.pt-dock.tk { flex-direction: column; justify-content: center; gap: 2px; padding: 6px 4px 6px 6px; min-width: 50px; min-height: 76px; color: var(--tx, #fff); font: inherit; cursor: pointer; }
+.pt-dock.tk .pt-bot { width: 32px; height: 40px; }
+.pt-dk-a { font-size: 2rem; font-weight: 800; line-height: 1; color: var(--acc, #FFB547); }
 body.has-dock main { padding-bottom: 120px; }
 .pt-fobot { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px 0 8px; font-size: .9rem; color: var(--mu, #aaa); }
 .pt-fobot .pt-bot { width: 42px; height: 53px; }
 /* v230: the top Back is the only back; hide rows left empty */
 .g-toprow:not(:has(> :not([hidden]))), .dy-top:not(:has(> :not([hidden]))) { display: none; }
 .pt-pop-x { display: block; margin-top: 6px; font-size: .78rem; font-weight: 600; opacity: .75; }
+.pt-dlv { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; }
+.pt-cvw { position: relative; width: 100%; aspect-ratio: 680 / 760; max-height: 60vh; background: #FBF7EC; border: 2px dashed #cfc5ad; border-radius: 14px; overflow: hidden; }
+.pt-cvl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#pt-cv { touch-action: none; }
