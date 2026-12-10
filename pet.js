@@ -201,7 +201,7 @@ function radioV() {
     <div class="pt-rrow"><button class="btn ${on ? "ghost" : "primary"} sm" data-pt-play>${on ? "Stop" : "Play"}</button><label class="pt-vol">Volume <input type="range" id="pt-vol" min="0" max="100" value="${Math.round((p.vol ?? .5) * 100)}" aria-label="Radio volume"></label></div></section>`;
 }
 function modeV() {
-  const p = P(), lk = p.look || "g", w = wear(), top = `<div class="g-toprow"><button class="btn ghost sm" data-pt-mx>← ${nm()}</button></div>`;
+  const p = P(), lk = p.look || "g", w = wear(), top = `<div class="g-toprow"><button class="btn ghost sm" data-pt-mx hidden>← ${nm()}</button></div>`;
   if (mode === "hang") return `<section class="pt">${top}<p class="eyebrow">Hang out</p><h1>Just hanging out</h1>
     <div class="pt-stage">${draw(lk, "calm", 2, "", w)}</div><p class="pt-say" id="pt-hl" aria-live="polite">“${esc(mLine)}”</p>
     <p class="mv-how">Keep this screen open. It counts as hanging out after about 5 minutes. No timer, nothing to do, leave whenever.</p>
@@ -220,7 +220,7 @@ function modeV() {
   if (mode === "doodle") return `<section class="pt">${top}<p class="eyebrow">Doodle together</p><h1>Doodle together</h1>
     <div class="pt-drow">${draw(lk, "happy", 2, "sm", w)}<p class="pt-say sm" id="pt-dl" aria-live="polite">“Draw anything. I'll add little bits now and then.”</p></div>
     <canvas id="pt-cv" class="pt-cv" width="680" height="760" aria-label="Drawing space"></canvas>
-    <div class="pt-acts"><button class="btn ghost sm" data-pt-clr>Clear</button><button class="btn ghost sm" data-pt-mx>Done</button></div>
+    <div class="pt-acts"><button class="btn ghost sm" data-pt-clr>Clear</button><button class="btn ghost sm" data-pt-mx hidden>Done</button></div>
     <p class="muted fine">Nothing here is saved. It's just for now.</p></section>`;
   if (mode === "tell") { const D = p.dump || [];
     return `<section class="pt">${top}<p class="eyebrow">Tell ${nm()}</p><h1>Tell me about it</h1>
@@ -335,7 +335,8 @@ function strip() {
   return `<button class="pt-strip" data-pet>${draw(p.look || "g", mood(st), st.lv, "xxs", wear())}<span><b>${nm()}</b> is here if you want company.</span><span class="pt-tgo">Open</span></button>`;
 }
 function t3btn() { const p = P(); return hb() === "around" && p.name ? `<button class="btn ghost sm pt-t3b" data-pet-stay>Do one with ${nm()}</button>` : ""; }
-function setStay(x) { stopBr(); stopMode(); mode = "stay"; stayK = ""; stayT = x; crisis = false; said = ""; mT0 = Date.now(); }
+let stayExt = false;
+function setStay(x) { stopBr(); stopMode(); mode = "stay"; stayK = ""; stayT = x; stayExt = !!(x && x.ext); crisis = false; said = ""; mT0 = Date.now(); }
 function floatBtn(title) { const p = P(); if (hb() === "off" || !p.name) return "";
   return `<button class="pt-float" data-pt-float aria-label="Back to ${nm()} to check off ${esc(title)}">${draw(p.look || "g", "happy", state().lv, "xs", wear())}<span>With ${nm()}<small>Tap when done</small></span></button>`; }
 function edTag() { const p = P(); if (hb() === "off" || !p.name) return ""; return `<div class="pt-edtag">${draw(p.look || "g", "happy", state().lv, "xxs", wear())}<span>${nm()} is waiting right here. Save and you're back together.</span></div>`; }
@@ -354,7 +355,7 @@ function hbBind(m) { $$("[data-hb]", m).forEach((c) => c.onchange = () => { if (
 let brk = null, brN = 0;
 function setupV() {
   const p = P(), pick = p.draftName || "", look = p.draftLook || "g";
-  return `<section class="pt pt-set"><div class="g-toprow"><button class="btn ghost sm" data-pt-x>← Toys</button></div>
+  return `<section class="pt pt-set"><div class="g-toprow"><button class="btn ghost sm" data-pt-x hidden>← Toys</button></div>
     <p class="eyebrow">New friend</p><h1>Meet your pocket radio</h1>
     <div class="pt-stage">${draw(look, "happy", 2)}</div>
     <p class="muted">A little buddy that glows when you take care of yourself, in whatever way you can today. It never gets sick, never runs out, and rest counts.</p>
@@ -370,7 +371,7 @@ function view() {
   const p = P(); if (!p.name) return setupV();
   if (mode) return modeV();
   const st = state(), nw = award(st), f = mood(st, brk), N = nudges(st), g = [...st.got];
-  return `<section class="pt"><div class="g-toprow"><button class="btn ghost sm" data-pt-x>← Back</button></div>
+  return `<section class="pt"><div class="g-toprow"><button class="btn ghost sm" data-pt-x hidden>← Back</button></div>
     <p class="eyebrow">Your pocket radio</p><h1>${nm()}</h1>
     <div class="pt-stage${brk ? " br" : ""}">${draw(p.look || "g", f, brk ? 2 : st.lv, "", wear())}</div>
     ${brk ? `<p class="pt-say pt-br" id="pt-br" aria-live="polite">Breathe in…</p><button class="btn ghost pt-go" data-pt-brx>Done</button>` : `<p class="pt-say" aria-live="polite">“${esc(line(st))}”</p>`}
@@ -440,5 +441,5 @@ function tile() {
   const p = P(), st = p.name ? state() : null;
   return `<button class="pt-tile" data-pet>${draw(p.look || "g", st ? mood(st) : "happy", st ? st.lv : 2, "xs", p.name ? wear() : "")}<span><b>${p.name ? nm() : "Pocket radio buddy"}</b><span class="muted sm">${p.name ? esc(line(st)) : "A little friend that glows when you take care of yourself. Rest counts."}</span></span><span class="pt-tgo">${p.name ? "Visit" : "Meet"}</span></button>`;
 }
-return { view, bind, leave, dock, tuck, timerBot, corner, tile, crawlVisit, pop, strip, setStay, floatBtn, rawName, edTag, t3btn, openStay, hbBox, hbBind, hb, back: () => { if (brk) { stopBr(); H.render(); return true; } if (mode) { stopMode(); mode = null; H.render(); return true; } return false; }, qa: { state, doneOn, usual, draw, P, season, accSvg, crisis: (t) => CRISIS.test(t) } };
+return { view, bind, leave, dock, tuck, timerBot, corner, tile, crawlVisit, pop, strip, setStay, floatBtn, rawName, edTag, t3btn, openStay, hbBox, hbBind, hb, back: () => { if (brk) { stopBr(); H.render(); return true; } if (mode) { const ext = mode === "stay" && stayExt; stopMode(); mode = null; stayExt = false; if (ext) return false; H.render(); return true; } return false; }, qa: { state, doneOn, usual, draw, P, season, accSvg, crisis: (t) => CRISIS.test(t) } };
 };

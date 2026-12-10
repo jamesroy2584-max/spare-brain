@@ -235,7 +235,7 @@ function usual() { return Object.values(F().use).filter((u) => u.n > 0 && u.it).
 function saveMy(it) { const my = F().my, j = my.findIndex((x) => (it.bc && x.bc === it.bc) || x.name === it.name); if (j >= 0) my.splice(j, 1); my.unshift(it); if (my.length > 200) my.length = 200; save(); }
 
 /* ---------- pieces ---------- */
-const topBar = (lbl) => `<div class="dy-top"><button type="button" class="btn ghost sm" data-fdback>← ${esc(lbl)}</button></div>`;
+const topBar = (lbl) => `<div class="dy-top"><button type="button" class="btn ghost sm" data-fdback hidden>← ${esc(lbl)}</button></div>`;
 const NOTMED = `<p class="fd-nm sm"><b>Not medical advice.</b> General standards for adults, adjusted with what you told the app. Check with your doctor or a registered dietitian before changing how you eat.</p>`;
 function bar(label, v, goal, unit, range) {
   const pct = goal ? Math.min(100, (v / goal) * 100) : 0;

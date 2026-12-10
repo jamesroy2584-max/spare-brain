@@ -2620,3 +2620,5 @@ body[data-view="setup"] .tabs, body[data-view="setup"] #b-back { display: none; 
 body.has-dock main { padding-bottom: 120px; }
 .pt-fobot { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px 0 8px; font-size: .9rem; color: var(--mu, #aaa); }
 .pt-fobot .pt-bot { width: 42px; height: 53px; }
+/* v230: the top Back is the only back; hide rows left empty */
+.g-toprow:not(:has(> :not([hidden]))), .dy-top:not(:has(> :not([hidden]))) { display: none; }

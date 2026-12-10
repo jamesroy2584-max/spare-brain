@@ -270,7 +270,7 @@ function vEx(e) {
   const busy = !["idle", "done", "ready"].includes(R.phase);
   const num = (id, lbl, v, min, max, step = 1) => `<label class="fx-num"><span>${lbl}</span><span class="fx-step"><button type="button" data-fxstep="${id}" data-d="-${step}" aria-label="Less">−</button><input id="fx-${id}" inputmode="numeric" value="${v}" data-min="${min}" data-max="${max}" ${busy ? "disabled" : ""}><button type="button" data-fxstep="${id}" data-d="${step}" aria-label="More">+</button></span></label>`;
   return `<section class="fx fx-ex">
-    <div class="g-toprow"><button class="btn ghost sm" id="fx-list">← ${fSess && fSess.id === e.id ? "Starter plan" : "Exercise"}</button><span class="fx-tr">${H.hasLinked("ex:" + e.id) ? `<span class="muted sm">On your list</span>` : `<button class="btn ghost sm" data-fxlist="ex:${e.id}">Add to my list</button>`}<button class="btn ghost sm fx-fav2" data-fxfav="${e.id}" aria-pressed="${f.fav.includes(e.id)}">${f.fav.includes(e.id) ? "★ Favorite" : "☆ Favorite"}</button></span></div>
+    <div class="g-toprow"><button class="btn ghost sm" id="fx-list" hidden>← ${fSess && fSess.id === e.id ? "Starter plan" : "Exercise"}</button><span class="fx-tr">${H.hasLinked("ex:" + e.id) ? `<span class="muted sm">On your list</span>` : `<button class="btn ghost sm" data-fxlist="ex:${e.id}">Add to my list</button>`}<button class="btn ghost sm fx-fav2" data-fxfav="${e.id}" aria-pressed="${f.fav.includes(e.id)}">${f.fav.includes(e.id) ? "★ Favorite" : "☆ Favorite"}</button></span></div>
     <p class="eyebrow">${esc(FCAT.find(([k]) => k === e.cat)[1])} · ${POS[e.pos]}</p><h1>${esc(e.name)}</h1>
     ${window.NMFig ? NMFig.html(e.id, "How to do " + e.name) : ""}
     <p class="fx-how">${esc(e.how)}</p>
@@ -468,7 +468,7 @@ function rawLbl(k, a) {
 const CLBL = { legs: "Legs", push: "Upper body", core: "Core", bal: "Balance", reach: "Flexibility", end: "Stamina" };
 const bpm = (v) => { const n = Math.round(+v); return n >= 30 && n <= 230 ? n : null; };
 function vCheck() {
-  const C = fChk, top = `<div class="g-toprow"><button class="btn ghost sm" id="fc-x">← Exercise</button></div>`;
+  const C = fChk, top = `<div class="g-toprow"><button class="btn ghost sm" id="fc-x" hidden>← Exercise</button></div>`;
   if (C.i < 0) return `<section class="fx fx-chkv">${top}<p class="eyebrow">Move</p><h1>Fitness check</h1>
     <p class="muted">Short tests for legs, upper body, core, balance, flexibility, and stamina, plus optional body measurements and pulse. 5 to 10 minutes. Max out a test and it offers a harder version, so it works whether you're starting from a chair or already training. It's your own starting line, not a grade.</p>
     <p class="fx-safe sm"><b>Safety first.</b> Do it on an OK day, not mid-flare. Cool room, water nearby, chair behind you for anything standing. Skip any test that feels unsafe. Stop for chest pain, dizziness, new numbness, or legs going heavy. Not medical advice; a PT or trainer can do a fuller version.</p>
@@ -519,7 +519,7 @@ function vResult() {
   const rows = Object.keys(CLBL).map((k) => L[k] == null ? `<li><span>${CLBL[k]}</span><span class="muted">Skipped</span></li>` : `<li><span>${CLBL[k]}</span><span class="fc-lv"><i style="--lv:${L[k]}"></i></span><span><b>${LVW[L[k]]}</b> · ${esc(rawLbl(k, a))}${prev && prev.a[k] != null ? `<em class="muted"> was ${esc(rawLbl(k, prev.a))}</em>` : ""}</span></li>`).join("");
   const B = a.body || {}, pb = prev && prev.body || {}, hr = { ...(a.hr0 || {}), ...(a.hr1 || {}) }, ph = prev && prev.hr || {};
   const extra = [...BODYF.filter(([k]) => B[k]).map(([k, l, u]) => `${l} ${B[k]} ${u}${pb[k] ? ` (was ${pb[k]})` : ""}`), hr.rest ? `Resting pulse ${hr.rest}${ph.rest ? ` (was ${ph.rest})` : ""}` : "", hr.post && hr.rec ? `Recovery: dropped ${hr.post - hr.rec} beats in 1 minute${ph.post && ph.rec ? ` (was ${ph.post - ph.rec})` : ""}` : ""].filter(Boolean);
-  return `<section class="fx fx-chkv"><div class="g-toprow"><button class="btn ghost sm" id="fc-x">← Exercise</button></div><p class="eyebrow">Fitness check · results</p><h1>${prev ? "Since last time" : "Your starting line"}</h1>
+  return `<section class="fx fx-chkv"><div class="g-toprow"><button class="btn ghost sm" id="fc-x" hidden>← Exercise</button></div><p class="eyebrow">Fitness check · results</p><h1>${prev ? "Since last time" : "Your starting line"}</h1>
     <ul class="fc-res">${rows}</ul>
     ${extra.length ? `<p class="sm fc-extra">${extra.map(esc).join(" · ")}</p>` : ""}
     <div class="fx-plan fx-sec"><p class="eyebrow">Recommended</p><h2>${esc(T.name)}${r.n ? ", starting week 2" : ""}</h2><p class="muted sm">Because ${esc(r.why)}.${r.n ? " Your scores say week 1 would bore you." : ""} ${T.desc ? esc(T.desc) : ""}</p>${r.alt ? `<p class="muted sm">${r.alt === "kb" ? "Kettlebell plan once your scores are solid." : `Your scores also point to ${esc(PROG[r.alt].name.toLowerCase().replace("pt-", "PT-"))}. Try it after this one, or pick it below.`}</p>` : ""}
@@ -702,7 +702,7 @@ function dayCard() {
 }
 function vDay() {
   const D = DAY[fDay.k], L = daySteps(fDay.k), n = L.length, linked = H.hasLinked("day:" + fDay.k);
-  const top = `<div class="g-toprow"><button class="btn ghost sm" id="dy-x">← Exercise</button><span class="fx-tr">${linked ? `<span class="muted sm">On your list</span>` : `<button class="btn ghost sm" id="dy-list">Add to my list, daily</button>`}</span></div>`;
+  const top = `<div class="g-toprow"><button class="btn ghost sm" id="dy-x" hidden>← Exercise</button><span class="fx-tr">${linked ? `<span class="muted sm">On your list</span>` : `<button class="btn ghost sm" id="dy-list">Add to my list, daily</button>`}</span></div>`;
   if (fDay.i < 0) return `<section class="fx dy">${top}<p class="eyebrow">Daily stretch</p><h1>${esc(D.name)}</h1><p class="muted">${esc(D.sub)}</p>
     <div class="chips dy-len" role="radiogroup" aria-label="Which version"><button role="radio" aria-checked="${!fDay.short}" data-dylen="0">Full, about 10 min</button><button role="radio" aria-checked="${fDay.short}" data-dylen="1">Bad day, ${esc(D.short.toLowerCase())} only</button></div>
     <ol class="dy-ol">${L.map((s) => `<li><b>${esc(exBy(s[0]).name)}</b> <span class="muted sm">${esc(s[1])} · ${esc(s[2])}</span></li>`).join("")}</ol>

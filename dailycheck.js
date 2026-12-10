@@ -33,7 +33,7 @@ const tipBox = (html) => `<div class="dc-tip" role="status">${html}</div><div cl
 
 function head(eyebrow) {
   const n = STEPS[i] === "intro" || STEPS[i] === "done" ? "" : ` · ${i} of ${QN}`;
-  return `<div class="dy-top"><button type="button" class="btn ghost sm" data-dcback>← ${i > 0 && STEPS[i] !== "done" ? "Back" : esc(from === "brief" ? "Today" : from === "pet" ? (H.petName && H.petName()) || "Back" : "Health")}</button></div><p class="eyebrow">Daily health check${n}</p>${eyebrow ? `<p class="dy-sec">${esc(eyebrow)}</p>` : ""}`;
+  return `<div class="dy-top"><button type="button" class="btn ghost sm" data-dcback${i > 0 && STEPS[i] !== "done" ? "" : " hidden"}>← ${i > 0 && STEPS[i] !== "done" ? "Back" : esc(from === "brief" ? "Today" : from === "pet" ? (H.petName && H.petName()) || "Back" : "Health")}</button></div><p class="eyebrow">Daily health check${n}</p>${eyebrow ? `<p class="dy-sec">${esc(eyebrow)}</p>` : ""}`;
 }
 
 function view() {

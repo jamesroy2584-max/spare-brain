@@ -343,6 +343,7 @@ function navBack() {
   if (view === "nf" && NMNF.back()) return true;
   if (view === "meds" && MEDS.back()) return true;
   if (view === "hx" && $("#hx-back") && NAV.length === 0) { go("health", { back: 1 }); return true; }
+  if (petWith && view !== "pet") { const w = petWith; petWith = null; const t = NAV[NAV.length - 1]; if (t && t.v === "pet") NAV.pop(); PET.setStay(w); go("pet", { back: 1 }); window.scrollTo(0, 0); return true; } // v230: Back after a task with the bot returns to side by side
   const e = NAV.pop();
   if (e) { if (e.v === "guide") guideId = e.g; if (e.v === "guides") gOnly = e.o || ""; go(e.v, { back: 1 }); return true; }
   if (!ROOTV.has(view)) { go(S.sitrep && planFresh() ? "brief" : "sitrep", { back: 1 }); return true; }
@@ -1955,7 +1956,7 @@ function vGset() {
   const c = gSet; if (!c) return vGuides();
   const saved = c.id && S.cols.some((x) => x.id === c.id);
   const G = c.ids.map((id) => GUIDES.find((g) => g.id === id)).filter(Boolean);
-  return `<div class="g-toprow"><button class="btn ghost sm" id="gs-back">← All guides</button></div>
+  return `<div class="g-toprow"><button class="btn ghost sm" id="gs-back" hidden>← All guides</button></div>
     <section class="list-h"><div><p class="eyebrow">${c.incoming ? "Shared with you" : "Your collection"} · ${G.length} ${G.length === 1 ? "guide" : "guides"}</p><h1>${esc(c.name || "Guides picked for you")}</h1>${c.note ? `<p class="gs-note">${esc(c.note)}</p>` : ""}</div></section>
     <div class="cta-row">${saved ? `<button class="btn ghost" id="gs-edit">Edit</button>` : `<button class="btn primary" id="gs-keep">Save to my collections</button>`}<button class="btn ${saved ? "primary" : "ghost"}" id="gs-sh">Share</button></div>
     <div class="g-grid gs-grid${S.gView === "list" ? " g-list" : ""}">${G.map(gTile).join("")}</div>`;
@@ -2110,7 +2111,7 @@ function vGuide() {
   const g = GUIDES.find((x) => x.id === guideId) || GUIDES[0], n = GUIDES.indexOf(g) + 1;
   const ctx = S.sitrep ? " My situation: " + readLine(S.sitrep) + (S.sitrep.note ? " " + S.sitrep.note : "") : "";
   return `<article class="guide ${URGENT(g) ? "sos" : ""}">${URGENT(g) && !["trapped", "water", "lost"].includes(g.id) ? SOS_BANNER : ""}
-    <div class="g-toprow"><button class="btn ghost sm" id="g-back">← ${guideFrom === "pet" && petWith ? `${esc(PET.rawName() || "Back")}, to check it off` : guideFrom === "health" ? "Health" : guideFrom === "pf" ? "Pain finder" : guideFrom === "sf" ? "Back to my plan" : guideFrom === "nf" ? "Nerve and skin check" : guideFrom === "brief" ? "Your plan" : guideFrom === "sitrep" ? "Back" : guideFrom === "list" ? "My list" : guideFrom === "dates" ? "Dates" : guideFrom === "money" ? "Money" : guideFrom === "gset" && gSet ? esc((gSet.name || "Collection").slice(0, 28)) : "All guides"}</button><button class="btn ghost sm share" id="g-share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share this guide</button></div>
+    <div class="g-toprow"><button class="btn ghost sm" id="g-back" hidden>← ${guideFrom === "pet" && petWith ? `${esc(PET.rawName() || "Back")}, to check it off` : guideFrom === "health" ? "Health" : guideFrom === "pf" ? "Pain finder" : guideFrom === "sf" ? "Back to my plan" : guideFrom === "nf" ? "Nerve and skin check" : guideFrom === "brief" ? "Your plan" : guideFrom === "sitrep" ? "Back" : guideFrom === "list" ? "My list" : guideFrom === "dates" ? "Dates" : guideFrom === "money" ? "Money" : guideFrom === "gset" && gSet ? esc((gSet.name || "Collection").slice(0, 28)) : "All guides"}</button><button class="btn ghost sm share" id="g-share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share this guide</button></div>
     <p class="eyebrow">Field guide ${String(n).padStart(2, "0")} · ${esc(g.short)}</p>
     <h1>${esc(g.title)}</h1>
     <p class="voice big">"${esc(g.voice)}"</p>
@@ -3323,7 +3324,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 10, 2026 (229)";
+const APP_VER = "Dec 10, 2026 (230)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -3420,7 +3421,7 @@ const petStart = (id, title) => { const t = S.tasks.find((x) => x.id === id); if
     else { guideFrom = "pet"; guideId = t.guide; go("guide"); }
     window.scrollTo(0, 0); return true; };
 function walkIn(t) { // v228: open a health check or exercise task; the bot follows if it's set to With me
-  if (!t) return; if (PET.hb() === "around" && PET.rawName()) { const f = view; if (petStart(t.id, t.title)) { petFrom = f; return; } }
+  if (!t) return; if (PET.hb() === "around" && PET.rawName()) { const f = view; if (petStart(t.id, t.title)) { petFrom = f; petWith.ext = true; return; } }
   if (DC.isHc(t)) openDC(); else if (t.fit) openFitAt(t.fit.startsWith("day:") ? { day: t.fit.slice(4) } : t.fit === "plan" ? { plan: true, cat: "" } : t.fit === "check" ? { check: true } : t.fit === "week" ? { week: true } : { ex: t.fit.slice(3) }); }
 const petCan = (t) => !!t && (DC.isHc(t) || !!t.fit || !!gOf(t));
 var PET = window.NMPet({ $, $$, esc, isoOff, save, toast, S: () => S,

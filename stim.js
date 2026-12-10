@@ -126,7 +126,7 @@ function view() {
   const caf = x.C.length ? `<p><b>${x.mg} mg</b> caffeine${x.mg > 400 ? `, over the 400 mg the FDA cites for most adults` : ""}. Last at ${esc(fmtT(x.last))}${x.last >= co ? `, within 6 hours of your usual bedtime` : ""}.</p>` : x.E.some((e) => e.k === "none") ? `<p>No caffeine.</p>` : `<p class="muted">No caffeine logged${dOff === 0 ? " yet" : ""}.</p>`;
   const med = x.M.length ? `<p>${x.M.map((e) => `${esc(e.name)} at ${esc(fmtT(minsOf(e.at)))}`).join(", ")}.</p>` : "";
   const MC = medChips();
-  return `<section class="fx-day fd st"><div class="dy-top"><button type="button" class="btn ghost sm" data-stback>← ${esc(backLbl())}</button></div>
+  return `<section class="fx-day fd st"><div class="dy-top"><button type="button" class="btn ghost sm" data-stback hidden>← ${esc(backLbl())}</button></div>
     <p class="eyebrow">Health</p><h1>Caffeine and stimulants</h1>
     <p class="muted sm">Log what you have and when. The app checks it against your sleep and points out possible links.</p>
     <div class="fd-day"><button type="button" class="btn ghost sm" data-stday="-1" aria-label="Day before"${dOff <= -6 ? " disabled" : ""}>‹</button><b>${esc(dl)}</b><button type="button" class="btn ghost sm" data-stday="1" aria-label="Day after"${dOff >= 0 ? " disabled" : ""}>›</button></div>

@@ -108,7 +108,7 @@ function view() {
     : dOff === 0 ? `<section class="fd-card mv-walk"><p class="eyebrow">Walk mode</p><p class="muted sm">Only counts while this screen is open. Good for one walk, like around the block or the store.</p>
       <div class="cta-row"><button type="button" class="btn ghost lg" data-mvwalk>Start a walk</button></div>
       <p class="sm">Counting for: <span class="chips mv-sens">${SENS.map(([l], i) => `<button type="button" aria-pressed="${MV().sens === i}" data-mvsens="${i}">${esc(l)}</button>`).join("")}</span></p></section>` : "";
-  return `<section class="fx-day fd mv"><div class="dy-top"><button type="button" class="btn ghost sm" data-mvback>← ${esc(backLbl())}</button></div>
+  return `<section class="fx-day fd mv"><div class="dy-top"><button type="button" class="btn ghost sm" data-mvback hidden>← ${esc(backLbl())}</button></div>
     <p class="eyebrow">Health</p><h1>Movement</h1>
     <div class="mv-how"><p><b>Your phone already counts your steps all day.</b> Type that number in below.</p><p><b>Walk mode only counts while this screen is open.</b> If the screen locks or you leave, it stops.</p></div>
     <div class="fd-day"><button type="button" class="btn ghost sm" data-mvday="-1" aria-label="Day before"${dOff <= -6 || walk ? " disabled" : ""}>‹</button><b>${esc(dl)}</b><button type="button" class="btn ghost sm" data-mvday="1" aria-label="Day after"${dOff >= 0 || walk ? " disabled" : ""}>›</button></div>

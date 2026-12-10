@@ -245,7 +245,7 @@ function vHx() {
   const D = days(isoOff(-29)), all = days(), pats = patterns(all), early = pats.length ? [] : patterns(all, true), w = wx(), last = all.slice(-7).reverse();
   const P = D.filter((d) => d.pain != null).map((d) => d.pain);
   return `<section class="hx">
-    <div class="g-toprow"><button class="btn ghost sm" id="hx-back">← Back</button></div>
+    <div class="g-toprow"><button class="btn ghost sm" id="hx-back" hidden>← Back</button></div>
     <p class="eyebrow">You</p><h1>How you've been</h1>
     <p class="muted">Every check-in is saved here, on this phone only. ${all.length ? "" : "Nothing yet. Do a check-in and it starts filling in."}</p>
     ${all.length ? `<section class="fx-sec"><h2>Last 30 days</h2>${grid()}
