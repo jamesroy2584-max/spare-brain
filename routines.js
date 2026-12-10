@@ -279,7 +279,8 @@ function view() {
       <label class="fld" id="rt-po-w" ${petKind === "other" ? "" : "hidden"}><span>What animal?</span><input id="rt-po" maxlength="24" autocomplete="off" placeholder="Like: goat, chickens, hermit crab"></label>
       <div class="cta-row"><button class="btn primary" type="submit">Add pet</button><button class="btn ghost" type="button" id="rt-petx">Cancel</button></div></form>` : `<button class="btn ghost" id="rt-petadd">Add a pet</button>`;
   const old = T.filter((t) => calState(t) === "old"), onCal = T.filter((t) => calState(t) === "on").length;
-  return `<section class="list-h"><div><p class="eyebrow">Daily care</p><h1>Daily routines</h1><p class="muted">Turn on what you need. Each one lands on your list at its time, with the guide attached. Miss one and it just comes back next time. No streaks, no guilt.</p></div></section>
+  return `<section class="list-h"><div><p class="eyebrow">Daily care</p><h1>Daily routines</h1><p class="muted">Turn on what you need. No streaks, no guilt.</p></div></section>
+    ${H.wit ? H.wit("rt") : ""}
     ${L.length ? `<section class="pn-wrap rt-tw"><h2>Today <span class="muted sm">${dn} of ${L.length} done</span>${roughBtn()}</h2>${todayList(L)}</section>` : ""}
     ${packs}
     ${GRP.map(([g, h]) => `<section class="rt-g"><h3>${h}</h3><ul class="rt-es">${CAT.filter((x) => x.g === g).map(entry).join("")}</ul></section>`).join("")}

@@ -2645,3 +2645,13 @@ p.pt-sub { margin-top: -4px; }
 .tk-g .g-toprow:not(:has(:not([hidden]))) { display: none; }
 .pt h1.pt-tt { font-size: 1.9rem; line-height: 1.15; overflow-wrap: anywhere; }
 .pt h1.pt-tt + .pt-meta { justify-content: flex-start; font-size: .95rem; }
+
+/* v241: What is this? explainers, dates on List */
+.wit { margin: 4px 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--s2); padding: 10px 14px; }
+.wit > summary { cursor: pointer; font-weight: 700; color: var(--acc); min-height: 32px; display: flex; align-items: center; }
+.wit-b p { margin: 6px 0; } .wit-b ul { margin: 6px 0 8px; padding-left: 20px; } .wit-b li { margin: 4px 0; }
+.tool-w { display: flex; flex-direction: column; gap: 2px; } .tool-w .tool { flex: 1; }
+.wit-l { align-self: flex-start; padding: 6px 4px; min-height: 36px; font-size: .95rem; }
+.wit-d { max-width: 520px; padding: 20px; } .wit-d h2 { margin-top: 0; }
+.dt-lb { margin-bottom: 14px; } .dt-lb-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; } .dt-lb-h h2 { margin: 0; }
+.dt-lb-td { margin: 8px 0; }

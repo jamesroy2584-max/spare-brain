@@ -253,7 +253,7 @@ function render() {
   $$(".tabs button").forEach((b) => b.dataset.view === tabOf(view) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   const m = $("#main");
   scrSave(m);
-  const V = { setup: [vSetup, bSetup], shared: [NMSH.view, NMSH.bind], rt: [RT.view, RT.bView], sitrep: [vSitrep, bSitrep], brief: [vBrief, bBrief], list: [vList, bList], task: [vTask, bTask], guides: [vGuides, bGuides], guide: [vGuide, bGuide], gset: [vGset, bGset], dates: [vDates, bDates], money: [vMoney, bMoney], fit: [vFit, bFit], hx: [NMHX.vHx, NMHX.bHx], more: [vMore, bMore], toys: [vToys, bToys], health: [vHealth, bHealth], tools: [vTools, bTools], sf: [NMSF.view, NMSF.bind], pain: [NMP.vPain, NMP.bPain], dc: [DC.view, DC.bind], food: [FOOD.view, (m) => FOOD.bind(m)], stim: [STIM.view, (m) => STIM.bind(m)], pf: [NMPF.view, NMPF.bind], nf: [NMNF.view, NMNF.bind], meds: [MEDS.view, MEDS.bind], night: [NIGHT.view, (m) => { NIGHT.bind(m); bindGuideLinks(m); }], per: [PER.view, PER.bind], coach: [vCoachG, (m) => { COACH.bind(m); if ($(".co-g", m)) { bGuide(m); $$("[data-co-end]", m).forEach((b) => b.onclick = () => $("#co-done", m)?.click()); } }], trk: [NMT.view, NMT.bView], mv: [MVT.view, MVT.bind], pet: [PET.view, PET.bind] }[view];
+  const V = { setup: [vSetup, bSetup], shared: [NMSH.view, NMSH.bind], rt: [RT.view, (m) => { RT.bView(m); bWit(m); }], sitrep: [vSitrep, bSitrep], brief: [vBrief, bBrief], list: [vList, bList], task: [vTask, bTask], guides: [vGuides, bGuides], guide: [vGuide, bGuide], gset: [vGset, bGset], dates: [vDates, bDates], money: [vMoney, bMoney], fit: [vFit, bFit], hx: [NMHX.vHx, NMHX.bHx], more: [vMore, bMore], toys: [vToys, bToys], health: [vHealth, bHealth], tools: [vTools, bTools], sf: [NMSF.view, NMSF.bind], pain: [NMP.vPain, NMP.bPain], dc: [DC.view, DC.bind], food: [FOOD.view, (m) => FOOD.bind(m)], stim: [STIM.view, (m) => STIM.bind(m)], pf: [NMPF.view, NMPF.bind], nf: [NMNF.view, NMNF.bind], meds: [MEDS.view, MEDS.bind], night: [NIGHT.view, (m) => { NIGHT.bind(m); bindGuideLinks(m); }], per: [PER.view, PER.bind], coach: [vCoachG, (m) => { COACH.bind(m); if ($(".co-g", m)) { bGuide(m); $$("[data-co-end]", m).forEach((b) => b.onclick = () => $("#co-done", m)?.click()); } }], trk: [NMT.view, NMT.bView], mv: [MVT.view, MVT.bind], pet: [PET.view, PET.bind] }[view];
   document.body.dataset.view = view;
   m.innerHTML = V[0]();
   if (/^(sitrep|brief|health)$/.test(view)) { const ns = NIGHT.strip(); if (ns) { m.insertAdjacentHTML("afterbegin", ns); NIGHT.bindStrip(m); } } // v185
@@ -264,6 +264,7 @@ function render() {
   V[1](m);
   $$("[data-go-dates]", m).forEach((b) => b.onclick = () => go("dates"));
   $$("[data-go-money]", m).forEach((b) => b.onclick = () => go("money"));
+  $$("[data-go-guides]", m).forEach((b) => b.onclick = () => { gOnly = ""; gPick = null; go("guides"); });
   $$("[data-sh-open]", m).forEach((b) => b.onclick = () => go("shared"));
   $$("[data-go-hx]", m).forEach((b) => b.onclick = () => openHx());
   $$("[data-go-meds]", m).forEach((b) => b.onclick = () => { MEDS.start(); go("meds"); });
@@ -511,6 +512,8 @@ function coachNote() {
   }[t.tier];
   return `<section class="also cn-card cn-${t.tier}"><p class="eyebrow">${C[0]}</p><p>${esc(t.text)}</p><p class="muted sm">${C[1]}</p><div class="cta-row"><button class="btn ghost" data-cnote-ok="${t.tier}">Got it</button><button class="btn ghost" data-go-hx>${C[2]}</button></div></section>`;
 }
+// v241: quick links on Check in and the plan. Pain and sick checks come up from the check-in itself and live on Health.
+const qBtns = () => `<button class="btn ghost" data-go-guides>Field guides</button>${pickOn("money") ? `<button class="btn ghost" data-go-money>Budget</button>` : ""}`;
 function vSitrep() {
   if (!draftSR) {
     if (sosView || triKey) return `<div class="sos-top"><button class="btn ghost sm" id="sos-back">← Back</button></div>` + vTriage();
@@ -521,8 +524,7 @@ function vSitrep() {
       <div class="cta-row stack">
         <button class="btn primary xl" id="sr-new">Check in</button>
         ${active().length ? COACH.btn("ghost") : ""}
-        ${NMPF.btn("ghost")}
-        ${NMSF.btn("ghost")}
+        ${qBtns()}
       </div>
       <p class="muted sm">Everything stays on this device. No account.</p>
     </section>`;
@@ -957,7 +959,7 @@ function vBrief() {
       <p class="read-t">${esc(readLine(sr))}</p>
       <p class="read-call"><b>Next:</b> ${esc(call)}</p>${multi ? `<ol class="needs">${NL.map((x) => `<li><button class="nd" data-guide="${x.id}"><span class="nd-t">${esc(x.title)}</span><span class="nd-s">${esc(x.short)} · ${fmtMins(x.mins)}</span></button></li>`).join("")}</ol>` : ""}${noMatch}
     </section>
-    <div class="co-row">${active().length ? COACH.btn() : ""}${NMPF.btn("ghost")}${NMSF.btn("ghost")}</div>
+    <div class="co-row">${active().length ? COACH.btn() : ""}${qBtns()}</div>
     ${NMPF.followCard()}${NMSF.followCard()}
     ${COACH.card()}
     ${CARE.card(sr)}
@@ -1035,6 +1037,44 @@ function dtPrepRow(r) {
   return `<li class="dt-prep${r.done ? " done" : ""}"><p><b>${esc(r.p.t)}</b><span class="muted sm">${esc(r.ev.name)} ${n > 0 ? "in " + dtIn(n).toLowerCase() : n === 0 ? "is today" : "was " + dtIn(n).toLowerCase()}</span></p>
     <div class="cta-row">${g ? `<button class="btn ghost sm" data-guide="${g.id}">Open guide</button>` : ""}<button class="btn ghost sm" data-dt-add="${esc(r.k)}">Add to list</button><button class="btn ghost sm" data-dt-done="${esc(r.k)}">${r.done ? "Undo" : "Done"}</button></div></li>`;
 }
+function bDtRows(m) {
+  const P = () => dtPreps(dtEvents()), find = (k) => P().find((r) => r.k === k);
+  $$("[data-dt-done]", m).forEach((b) => b.onclick = () => { const k = b.dataset.dtDone; if (S.dt.done[k]) delete S.dt.done[k]; else S.dt.done[k] = Date.now(); save(); render(); });
+  $$("[data-dt-add]", m).forEach((b) => b.onclick = () => { const r = find(b.dataset.dtAdd); if (!r) return; dtTask(r); S.dt.done[r.k] = Date.now(); save(); render(); toast("On your list."); });
+  $$("[data-go-dates]", m).forEach((b) => b.onclick = () => go("dates"));
+}
+// List tab: live get-ready reminders and today's dates. Shown only when something is due.
+function dtListBox() {
+  const E = dtEvents(), t = isoOff(0), now = dtPreps(E).filter((r) => r.live && !r.done), td = E.filter((e) => e.date <= t && e.end >= t);
+  if (!now.length && !td.length) return "";
+  return `<section class="also dt-lb"><div class="dt-lb-h"><h2>From your dates</h2><button class="lnk" data-go-dates>All dates</button></div>
+    ${td.length ? `<p class="dt-lb-td">Today: <b>${td.map((e) => esc(e.name)).join(", ")}</b></p>` : ""}
+    ${now.length ? `<ul class="dt-preps">${now.slice(0, 6).map(dtPrepRow).join("")}</ul>` : ""}</section>`;
+}
+// "What is this?" explainers for tools people miss
+const WIT = {
+  rt: ["Daily routines", "A checklist for the basics that slip on hard days.", ["Teeth, meds, meals, water, shower, pets, and chores. Turn on only the ones you need.", "Each one shows up on your List at its time, with a how-to guide attached.", "Check it off and it comes back on its next day. Miss one and it just comes back. No streaks."], "Example: turn on Morning meds at 8:00. Every morning at 8, it's on your List."],
+  dates: ["Dates", "Birthdays, trips, appointments, and holidays, with get-ready reminders.", ["Add your own dates, and pick which holidays to show. All optional.", "Before each date, a get-ready reminder shows at the top of your List, like getting a card two weeks before a birthday.", "Tap Add to list to make a reminder a task, or Done to clear it. Tasks with a due date show here too."], "Example: add a birthday. Two weeks before, your List says Get a card or gift."],
+};
+const witBody = (k) => { const [, lead, pts, ex] = WIT[k]; return `<p>${esc(lead)}</p><ul>${pts.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><p class="muted sm">${esc(ex)}</p>`; };
+function witBox(k) { return `<details class="wit" data-wit="${k}" ${S.wit && S.wit[k] ? "" : "open"}><summary>What is this?</summary><div class="wit-b">${witBody(k)}</div></details>`; }
+function bWit(m) {
+  $$("details[data-wit]", m).forEach((d) => d.ontoggle = () => { if (!d.open) { S.wit = S.wit || {}; S.wit[d.dataset.wit] = 1; save(); } });
+  $$("[data-wit-pop]", m).forEach((b) => b.onclick = (ev) => { ev.stopPropagation(); witPop(b.dataset.witPop); });
+}
+function witPop(k) {
+  if (k === "both") return witBoth();
+  let d = $("#wit-d"); if (!d) { d = document.createElement("dialog"); d.id = "wit-d"; d.className = "mini wit-d"; d.setAttribute("aria-label", "What is this?"); document.body.appendChild(d); }
+  d.innerHTML = `<h2>${esc(WIT[k][0])}</h2><div class="wit-b">${witBody(k)}</div><div class="cta-row"><button class="btn primary" data-wo>Open ${esc(WIT[k][0])}</button><button class="btn ghost" data-wx>Close</button></div>`;
+  $("[data-wx]", d).onclick = () => d.close(); $("[data-wo]", d).onclick = () => { d.close(); go(k); };
+  d.showModal();
+}
+function witBoth() {
+  let d = $("#wit-d"); if (!d) { d = document.createElement("dialog"); d.id = "wit-d"; d.className = "mini wit-d"; d.setAttribute("aria-label", "What is this?"); document.body.appendChild(d); }
+  d.innerHTML = `<h2>What are these?</h2><div class="wit-b"><p><b>Routines</b> are everyday basics, like meds, meals, and teeth. Each one shows up on your List at its time.</p><p><b>Dates</b> are birthdays, trips, and holidays. A reminder to get ready shows up at the top of your List.</p><p class="muted sm">Both are optional.</p></div><div class="cta-row"><button class="btn ghost" data-wo="rt">Open Routines</button><button class="btn ghost" data-wo="dates">Open Dates</button><button class="btn ghost" data-wx>Close</button></div>`;
+  $("[data-wx]", d).onclick = () => d.close(); $$("[data-wo]", d).forEach((b) => b.onclick = () => { d.close(); go(b.dataset.wo); });
+  d.showModal();
+}
 // Tasks with a due date, as Dates entries (one-time tasks only; repeats live in Daily routines and the list)
 const dtTasks = () => S.tasks.filter((x) => !x.done && !x.rt && !x.rep && x.due && x.due >= isoOff(0)).map((x) => ({ id: "t:" + x.id, key: "task", task: x, name: x.title, cat: "task", date: x.due, end: x.due, days: 1, note: (x.at ? fmtAt(x.at) + " · " : "") + "On your list" }));
 function dtAgenda() {
@@ -1061,6 +1101,7 @@ function vDates() {
   const byM = []; for (const e of L) { const k = e.date.slice(0, 7); if (!byM.length || byM[byM.length - 1][0] !== k) byM.push([k, []]); byM[byM.length - 1][1].push(e); }
   const mName = (k) => new Date(k + "-15T12:00").toLocaleDateString(undefined, { month: "long", year: "numeric" });
   return `<div class="dt-top"><h1 class="h-sec">Dates</h1><button class="btn primary" id="dt-new">Add a date</button></div>
+    ${witBox("dates")}
     ${dtAgenda()}
     ${heroH}
     ${now.length ? `<section class="also"><h2>Prep now</h2><ul class="dt-preps">${now.map(dtPrepRow).join("")}</ul></section>` : ""}
@@ -1069,8 +1110,8 @@ function vDates() {
       <div class="chips" role="radiogroup" aria-label="Show">${[["all", "All"], ["us", "US holidays"], ["rel", "Religious & cultural"], ["mine", "Mine"], ["task", "Tasks"]].map(([k, n]) => `<button role="radio" aria-checked="${dtF === k}" data-dt-f="${k}">${n}</button>`).join("")}</div>
       ${byM.length ? byM.map(([k, es]) => `<h3 class="dt-m">${esc(mName(k))}</h3><ul class="dt-list">${es.map(dtRow).join("")}</ul>`).join("") : `<p class="muted">Nothing here yet.</p>`}
     </section>
-    <section class="also"><h2>Settings</h2><div class="cta-row"><button class="btn ghost" id="dt-pick">Choose holidays</button><a class="btn ghost" id="dt-ics" href="#" download="spare-brain-dates.ics">Put it all on my calendar</a></div>
-      <p class="muted fine">Spare Brain can't buzz you. The calendar file puts every prep reminder for the next year, your own dates, tasks with due dates, and your daily routines in your calendar app, and your calendar does the alerting. Importing it again updates entries instead of doubling them. Jewish holidays start at sundown the night before. Moon-based dates (Islamic, Lunar New Year, Diwali) can shift by a day locally. Diwali shows the India date.</p></section>`;
+    <section class="also"><h2>Settings</h2><div class="cta-row"><button class="btn ghost" id="dt-pick">Choose holidays</button></div>
+      <p class="muted fine">Spare Brain can't buzz your phone. Get-ready reminders show at the top of your List on the right day, so you see them when you open the app. Jewish holidays start at sundown the night before. Moon-based dates (Islamic, Lunar New Year, Diwali) can shift by a day locally. Diwali shows the India date.</p></section>`;
 }
 function dtDue(r) { // next prep step for this event after today, else the event itself
   const t = isoOff(0), nx = (r.ev.prep || []).map((p) => NMD.addD(r.ev.date, -p.d)).filter((d) => d > t && d <= r.ev.date).sort()[0];
@@ -1088,11 +1129,10 @@ function bDates(m) {
   $$("[data-dt-ed]", m).forEach((b) => b.onclick = () => dtEdit(S.dt.mine.find((e) => e.id === b.dataset.dtEd)));
   $$("[data-dt-f]", m).forEach((b) => b.onclick = () => { dtF = b.dataset.dtF; render(); });
   $$("[data-dt-open]", m).forEach((b) => b.onclick = () => { const t = S.tasks.find((x) => x.id === b.dataset.dtOpen); if (t) openEditor(t); });
-  $$("[data-dt-done]", m).forEach((b) => b.onclick = () => { const k = b.dataset.dtDone; if (S.dt.done[k]) delete S.dt.done[k]; else S.dt.done[k] = Date.now(); save(); render(); });
-  $$("[data-dt-add]", m).forEach((b) => b.onclick = () => { const r = find(b.dataset.dtAdd); if (!r) return; dtTask(r); S.dt.done[r.k] = Date.now(); save(); render(); toast("On your list."); });
+  bDtRows(m);
   $("#dt-pick", m).onclick = dtPick;
   $$("[data-dt-tdone]", m).forEach((b) => b.onclick = () => { const x = S.tasks.find((y) => y.id === b.dataset.dtTdone); if (x) complete(x); });
-  const a = $("#dt-ics", m); a.onclick = () => { const url = URL.createObjectURL(new Blob([dtIcs()], { type: "text/calendar" })); a.href = url; setTimeout(() => URL.revokeObjectURL(url), 60000); toast("Calendar file ready. Open it to add the reminders."); };
+  bWit(m);
 }
 function dtIcs() {
   const E = dtEvents(), t = isoOff(0), d8 = (s) => s.replace(/-/g, ""), stamp = icsDate(new Date());
@@ -1125,7 +1165,7 @@ function dtEdBind() {
     if (!name || !/^\d{4}-\d\d-\d\d$/.test(date)) { toast(!name ? "Give it a name." : "Pick a date."); return; }
     const rec = { id: DTE.id || uid(), name, date, kind: DTE.kind, yearly: $("#dt-yearly").checked, note: $("#dt-note").value.trim(), prep: DTE.prep };
     const i = S.dt.mine.findIndex((x) => x.id === rec.id); if (i >= 0) S.dt.mine[i] = rec; else S.dt.mine.push(rec);
-    save(); $("#dt-ed").close(); if (view === "dates") render(); toast(i >= 0 ? "Saved." : "Added.");
+    save(); $("#dt-ed").close(); if (view === "dates" || view === "list") render(); toast(i >= 0 ? "Saved." : "Added.");
   };
   $("#dt-del").onclick = async () => { if (!(await confirmBox(`Delete ${DTE.name}?`, "Delete"))) return; S.dt.mine = S.dt.mine.filter((x) => x.id !== DTE.id); save(); $("#dt-ed").close(); render(); toast("Deleted."); };
 }
@@ -2239,7 +2279,7 @@ function bindActs(m) {
   $$("[data-act]", m).forEach((b) => b.onclick = () => {
     const t = find(b.dataset.id), a = b.dataset.act;
     if (a === "add") openEditor();
-    if (a === "cal") openCal();
+    if (a === "adddate") dtEdit(null);
     else if (a === "edit") openEditor(t);
     else if (a === "open") openTask(t);
     else if (a === "done") complete(t);
@@ -2265,10 +2305,10 @@ function vList() {
   const doneToday = done.filter((t) => t.done >= today0()).length + S.tasks.filter((t) => !t.done && t.rep > 0 && (t.lastDone || 0) >= today0()).length;
   return `<section class="list-h">
       <div><h1>Your list</h1><p class="muted">${R.length} to do${doneToday ? ` · ${doneToday} done today` : ""}. Ranked for your last check-in.</p></div>
-      <div class="cta-row"><button class="btn ghost" data-go-rt>Routines</button><button class="btn ghost" data-act="cal">From calendar</button><button class="btn primary" data-act="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add task</button></div>
+      <div class="cta-row"><button class="btn ghost" data-go-rt>Routines</button><button class="btn ghost" data-act="adddate">Add a date</button><button class="lnk wit-l" data-wit-pop="both">What are these?</button><button class="btn primary" data-act="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add task</button></div>
     </section>
+    ${dtListBox()}
     ${vTop3(true)}
-    ${NMSH.card()}
     <div class="chips filt" role="group" aria-label="Filter by category">
       <button aria-pressed="${listCat === "all"}" data-lc="all">All <b>${R.length}</b></button>
       ${Object.entries(CATS).filter(([k]) => counts[k]).map(([k, v]) => `<button aria-pressed="${listCat === k}" data-lc="${k}" style="--cc:${v.color}"><i></i>${v.label} <b>${counts[k]}</b></button>`).join("")}
@@ -2299,7 +2339,7 @@ function taskRow(t, rank, r, state = "") {
 }
 function bList(m) {
   const dm3 = $("#t3-demo", m); if (dm3) dm3.onclick = () => { loadDemo(); save(); render(); toast("Example tasks added."); };
-  bindActs(m); bindGuideLinks(m);
+  bindActs(m); bindGuideLinks(m); bDtRows(m); bWit(m);
   $$("[data-lc]", m).forEach((b) => b.onclick = () => { listCat = b.dataset.lc; render(); });
   $$("[data-done]", m).forEach((b) => b.onclick = () => complete(S.tasks.find((t) => t.id === b.dataset.done)));
   $$("[data-undone]", m).forEach((b) => b.onclick = () => { const t = S.tasks.find((x) => x.id === b.dataset.undone); t.done = null; save(); render(); });
@@ -2360,7 +2400,7 @@ function vMore() {
     <p class="muted">Open any task, add a photo, then tap <b>Mark up photo</b>. Arrow: drag tail to tip. Circle and Box: drag across. Step #: tap. Label: type, then tap. Good for "which filter," "which bottle," "which breaker."</p>
 
     <h2>Your data</h2>
-    <p class="muted">Saved on this device only. No account. A few exceptions: if you turn on heat warnings, your town's map coordinates go to a weather service, if you use a shared list, that one list is stored online so the people you invite can see it, and if you search foods online, only the search words go to two public food databases. Back up if you switch phones or clear your browser. The backup file has everything: tasks, trackers, settings, photos, and your Bubble Crawl game. For just the game, use Bag > Game save code inside Bubble Crawl.</p>
+    <p class="muted">Saved on this device only. No account. A few exceptions: if you turn on heat warnings, your town's map coordinates go to a weather service, and if you search foods online, only the search words go to two public food databases. Back up if you switch phones or clear your browser. The backup file has everything: tasks, trackers, settings, photos, and your Bubble Crawl game. For just the game, use Bag > Game save code inside Bubble Crawl.</p>
     <p class="keep-line muted sm" id="m-keep">${keepLine()}</p>
     <p class="bak-line">Last backup: <b>${esc(bakAgo())}</b></p>
     <label class="bak-tog"><input type="checkbox" id="m-bak-on" ${S.bak.on ? "checked" : ""}> Remind me to back up once a month</label>
@@ -2368,7 +2408,6 @@ function vMore() {
       <button class="btn ghost" id="m-export" data-bak="now">Download backup</button>
       <a class="btn ghost" id="m-bak-cal" target="_blank" rel="noopener">Monthly backup on my calendar</a>
       <label class="btn ghost"><input type="file" accept="application/json,.json" id="m-import" hidden>Restore backup</label>
-      <button class="btn ghost" data-act="cal">Add from calendar</button>
       <a class="btn ghost" id="m-allcal" href="#" download="spare-brain-timed-tasks.ics">Timed tasks to my calendar</a>
       <button class="btn ghost" id="m-demo">Add example tasks</button>
       <button class="btn ghost danger" id="m-reset">Erase everything</button>
@@ -2378,7 +2417,7 @@ function vMore() {
     <ul class="muted terms">
       <li><b>Not a substitute for help.</b> Guides are general information, not medical, legal, or financial advice. In danger, call 911. In a mental health crisis, call or text 988.</li>
       <li><b>As is.</b> Spare Brain is free and comes with no guarantees. Use your own judgment.</li>
-      <li><b>Your stuff stays yours.</b> Tasks, notes, and check-ins are saved only on this device. Nothing is collected or sold. Heat warnings, if you turn them on, send only your town's coordinates to Open-Meteo for the forecast. A shared list, if you make or join one, is stored with Supabase so everyone with the invite link can see and edit it. Leave it anytime. Food search online sends only the words you type to USDA FoodData Central and Open Food Facts; what you eat stays on this phone.</li>
+      <li><b>Your stuff stays yours.</b> Tasks, notes, and check-ins are saved only on this device. Nothing is collected or sold. Heat warnings, if you turn them on, send only your town's coordinates to Open-Meteo for the forecast. Food search online sends only the words you type to USDA FoodData Central and Open Food Facts; what you eat stays on this phone.</li>
       <li><b>Sharing is welcome.</b> Send people the link. Please don't copy, resell, or republish the app or its guides without permission.</li>
       <li><b>Outside links</b> go to other sites with their own rules.</li>
     </ul>
@@ -2388,7 +2427,6 @@ function vMore() {
 }
 function bMore(m) {
   bindPick(m); PET.hbBind(m); CARE.bind(m); bindMe(m); bindLook(m);
-  $$("[data-act=\"cal\"]", m).forEach((b) => b.onclick = () => openCal());
   const mov = $("#m-share-ov", m); if (mov) mov.onclick = () => shareLink("What is Spare Brain?", "A one-page overview of Spare Brain: what it does, who it's for, the optional helper bot, and how private it is. Free, no account, works offline. Printable, with a QR code.", SHARE_URL + "about/index.html");
   const msh = $("#m-share", m); if (msh) msh.onclick = () => shareLink("Spare Brain: for days when your brain needs backup", `Spare Brain is backup for your brain. It keeps track of your tasks, health, sleep, meds, and money, and on rough days it picks the one thing you can actually do right now.\n\nPlus ${GUIDES.length} plain-language field guides, including answers doctors often don't volunteer, and emergency help for the bad days. They work with no signal.\n\nThere's also an optional helper bot you name yourself. It keeps you company through tasks, plays a soft radio, and gives hugs you can feel.\n\nFree. No account. Works offline. Your list stays on your phone.`, SHARE_URL);
   const sv = $("#m-save", m); if (sv) sv.onclick = () => { navigator.serviceWorker?.controller?.postMessage("save"); OFF.busy = true; $("#m-off").innerHTML = offStatus(); };
@@ -3276,8 +3314,8 @@ function vHealth() {
 function bHealth(m) { bindGuideLinks(m); $$(".hc-fold", m).forEach((d) => d.ontoggle = () => { hFold[d.id] = d.open; }); }
 function vTools() {
   const T = [["guides", "Field guides", `${GUIDES.length} situations, with steps and sources.`, '<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 5v16M8 7h6"/>'],
-    ["rt", "Daily routines", "Teeth, meds, meals, pets, chores. Switch on what you need.", '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5 2.5-2.5"/>'],
-    ["dates", "Dates", "Holidays, your dates, and today's agenda.", '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
+    ["rt", "Daily routines", "Teeth, meds, meals, pets. Each one lands on your List at its time.", '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5 2.5-2.5"/>'],
+    ["dates", "Dates", "Birthdays and holidays, with get-ready reminders on your List.", '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
     ["money", "Money", "Bills, budgets, and money guides. Rules of thumb, not financial advice.", '<path d="M12 3v18M16.5 7.5C16 6 14.3 5 12 5 9.2 5 7.5 6.4 7.5 8.3c0 4.4 9 2.6 9 7.2 0 2-1.9 3.5-4.5 3.5-2.4 0-4.2-1-4.8-2.7"/>'],
     ["soc", "Pocket Socrates", "Talk a looping thought through, one question at a time.", '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>'],
     ["more", "Settings and backup", "Back up, restore, offline, sharing, and how it picks.", '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>']];
@@ -3285,13 +3323,13 @@ function vTools() {
     <h2 class="toy-gh">Phone tools</h2>${NMK.tiles()}
     <section class="share-box light-box"><div><h2>Flashlight on your home screen</h2><p class="muted sm">Its own red icon. Opens straight to red light, with White and Strobe one tap away. Open it in ${/iPhone|iPad|iPod/.test(navigator.userAgent) ? "Safari, tap Share, then Add to Home Screen" : "Chrome, tap the ⋮ menu, then Add to Home screen"}.</p></div><div class="cta-row"><a class="btn primary" href="light/index.html" target="_blank" rel="noopener">Open it</a><button class="btn ghost" id="light-copy">Copy link</button></div></section>
     <h2 class="toy-gh">The rest</h2>
-    <div class="tool-grid">${T.filter(([k]) => k !== "money" || pickOn("money")).map(([k, h, d, ic]) => `<button class="tool" ${k === "soc" ? "data-soc" : `data-tool="${k}"`}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span><b>${h}</b><span class="muted sm">${d}</span></span></button>`).join("")}</div>
+    <div class="tool-grid">${T.filter(([k]) => k !== "money" || pickOn("money")).map(([k, h, d, ic]) => { const b = `<button class="tool" ${k === "soc" ? "data-soc" : `data-tool="${k}"`}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span><b>${h}</b><span class="muted sm">${d}</span></span></button>`; return WIT[k] ? `<div class="tool-w">${b}<button class="lnk wit-l" data-wit-pop="${k}">What is this?</button></div>` : b; }).join("")}</div>
     ${lookBox()}
     ${tsBox()}
     ${fbBox()}`;
 }
 function bTools(m) {
-  bindLook(m);
+  bindLook(m); bWit(m);
   $$("[data-tool]", m).forEach((b) => b.onclick = () => { const k = b.dataset.tool; if (k === "guides") { gOnly = ""; gPick = null; } go(k); });
   $$("[data-ts]", m).forEach((b) => b.onclick = () => { S.ts = +b.dataset.ts; save(); applyTs(); render(); });
   NMK.bindTiles(m);
@@ -3323,7 +3361,7 @@ async function shareLink(title, textMsg, url) {
 let pfInit = false, pfReady = false, sfInit = null;
 const KIT_H = { nightlight: "night", redlight: "night", flashlight: "flash", torch: "flash", level: "level", plumb: "plumb", plumbbob: "plumb", ruler: "ruler", magnifier: "mag", magnify: "mag", compass: "comp", sound: "snd", decibel: "snd", decibels: "snd", shopmath: "shop", tapemath: "shop", concrete: "shop" };
 function openFromHash() {
-  if (/^#join=/.test(location.hash)) { const ok = NMSH.fromHash(); history.replaceState(null, "", location.pathname + location.search); if (ok) view = "shared"; return ok; }
+  if (/^#join=/.test(location.hash)) { history.replaceState(null, "", location.pathname + location.search); return false; } // shared lists retired in v241
   const th = location.hash.toLowerCase().replace(/^#\/?/, "");
   if (TOY_H[th]) { history.replaceState(null, "", location.pathname + location.search); setTimeout(() => openClk(TOY_H[th]), 0); return false; }
   if (window.NMKit && /^[a-z]+$/.test(th) && KIT_H[th]) { history.replaceState(null, "", location.pathname + location.search); setTimeout(() => NMK.open(KIT_H[th]), 0); return false; }
@@ -3363,7 +3401,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 10, 2026 (240)";
+const APP_VER = "Dec 10, 2026 (241)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -3486,7 +3524,7 @@ const NMT = window.NMTrack({ $, $$, esc, isoOff, save, toast, render: () => rend
     return L.sort((a, b) => dist(a) - dist(b))[0] || S.tasks.find((t) => !t.done && t.trk === k); },
   doneTask: (t) => { if (!repResting(t) && !(t.due && dueDays(t.due) > 0)) complete(t, 0, true); },
   addTask: (o) => { const t = newTask({ imp: 2, due: isoOff(0), ...o }); S.tasks.push(t); save(); toast("Added to your list, every day.", () => { S.tasks = S.tasks.filter((x) => x !== t); save(); render(); }); } });
-const RT = window.NMRoutines({ $, $$, esc, isoOff, save, toast, render: () => render(), go: (v) => go(v), S: () => S, GUIDES, newTask: (o) => newTask(o), complete: (t) => complete(t), fmtAt, confirmBox, trkOn: () => NMT.on(), unauto: (id, at) => NMT.unauto(id, at),
+const RT = window.NMRoutines({ wit: (k) => witBox(k), $, $$, esc, isoOff, save, toast, render: () => render(), go: (v) => go(v), S: () => S, GUIDES, newTask: (o) => newTask(o), complete: (t) => complete(t), fmtAt, confirmBox, trkOn: () => NMT.on(), unauto: (id, at) => NMT.unauto(id, at),
   bindGuideLinks: (m) => bindGuideLinks(m), openGuide: (id) => { guideFrom = view; guideId = id; go("guide"); }, openRemind: (t) => openRemind(t), cal: (t, st) => calPieces(t, st), icsEvent, icsFold, IS_ANDROID });
 const { vFit, bFit, fitCard, leave: fitLeave } = NMF, fitTaskDone = (k) => NMF.taskDone(k);
 function openFitAt(o) { NMF.open(o); openFit(); }
