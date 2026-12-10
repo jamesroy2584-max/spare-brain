@@ -344,8 +344,8 @@ function navBack() {
   if (view === "nf" && NMNF.back()) return true;
   if (view === "meds" && MEDS.back()) return true;
   if (view === "hx" && $("#hx-back") && NAV.length === 0) { go("health", { back: 1 }); return true; }
-  if (petWith && view !== "pet") { const w = petWith; petWith = null; const t = NAV[NAV.length - 1]; if (t && t.v === "pet") NAV.pop(); PET.setStay(w); go("pet", { back: 1 }); window.scrollTo(0, 0); return true; } // v230: Back after a task with the bot returns to side by side
-  if (view === "task" && taskPet) { const w = taskPet, t = NAV[NAV.length - 1]; taskPet = null; if (t && t.v === "pet") NAV.pop(); PET.setStay(w); go("pet", { back: 1 }); window.scrollTo(0, 0); return true; } // v236: back to side by side
+  if (petWith && view !== "pet") { const w = petWith; petWith = null; const t = NAV[NAV.length - 1]; if (t && t.v === "pet") NAV.pop(); if (w.ext) PET.setStay(w); else PET.openStay(); go("pet", { back: 1 }); window.scrollTo(0, 0); return true; } // v230: Back after a task with the bot returns to side by side
+  if (view === "task" && taskPet) { const w = taskPet, t = NAV[NAV.length - 1]; taskPet = null; if (t && t.v === "pet") NAV.pop(); PET.openStay(); go("pet", { back: 1 }); window.scrollTo(0, 0); return true; } // v237: back to "What are you working on?" // v236: back to side by side
   const e = NAV.pop();
   if (e) { if (e.v === "guide") guideId = e.g; if (e.v === "task" && e.k) taskId = e.k; if (e.v === "guides") gOnly = e.o || ""; go(e.v, { back: 1 }); return true; }
   if (!ROOTV.has(view)) { go(S.sitrep && planFresh() ? "brief" : "sitrep", { back: 1 }); return true; }
@@ -2181,8 +2181,8 @@ function bTask(m) {
   const t = S.tasks.find((x) => x.id === taskId);
   if (t && gOf(t)) bGuide(m);
   bindActs(m);
-  $$("[data-tk-done]", m).forEach((b) => b.onclick = () => { if (!t) return; complete(t); navBack(); });
-  $$("[data-tk-brk]", m).forEach((b) => b.onclick = () => { toast("Breaks count too. It's still on your list."); navBack(); });
+  $$("[data-tk-done]", m).forEach((b) => b.onclick = () => { if (!t) return; complete(t); if (taskPet) { const w = taskPet, n = NAV[NAV.length - 1]; taskPet = null; if (n && n.v === "pet") NAV.pop(); PET.setStay(w); go("pet", { back: 1 }); window.scrollTo(0, 0); return; } navBack(); });
+  $$("[data-tk-brk]", m).forEach((b) => b.onclick = () => { taskPet = null; petWith = null; toast("Breaks count too. It's still on your list."); go("toys", { root: 1 }); }); // v237: a break lands on Toys
   const sz = $("#tk-sz", m); if (sz) sz.onclick = () => { S.tkMin = !S.tkMin; save(); render(); };
 }
 
@@ -3356,7 +3356,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 10, 2026 (236)";
+const APP_VER = "Dec 10, 2026 (237)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
