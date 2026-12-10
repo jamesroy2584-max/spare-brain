@@ -166,8 +166,11 @@ const HEARD = ["Tell me everything. I've got all day.", "I could listen to this 
 const CRISIS = /suicid|kill(ing)? myself|want(ed)? to die|wanna die|end (my|it) (life|all)|self[- ]?harm|hurt(ing)? myself|cut(ting)? myself|no reason to live|better off dead/i;
 const ASKS = [["water", "My battery's low. Drink some water with me?"], ["stand", "Stand up and stretch with me? Sitting up tall counts too."], ["window", "Look out a window with me for a minute?"], ["tidy", "Help me tidy one tiny thing? Anything at all."], ["breath", "Three slow breaths with me?"]];
 const askNow = () => ASKS[Math.floor(Date.now() / 864e5) % ASKS.length];
-function stopMode() { clearInterval(mt); clearInterval(mt2); mt = mt2 = 0; unwake(); humOff(); buzzOff(); }
-function openMode(m) { stopMode(); mode = m; mT0 = Date.now(); crisis = false; said = ""; stayK = ""; stayT = null; if (m === "hang") { mLine = HOBBY[Math.floor(Math.random() * HOBBY.length)]; wake(); mt = setInterval(hangTick, 20000); } H.render(); window.scrollTo(0, 0); }
+function stopMode() { clearInterval(mt); clearInterval(mt2); mt = mt2 = 0; unwake(); humOff(); buzzOff(); if (hugRad) { hugRad = false; radResume(); } }
+let hugRad = false; // v233: radio paused for the hug
+const HG = () => (P().hg ||= { hum: false, bz: false, keep: false, rad: "keep" });
+function hugStart() { const g = HG(); if (g.hum) humOn(); if (g.bz) buzzOn(); const r = rad(); if (g.rad === "pause" && r && r.on()) { r.stop(); hugRad = true; } }
+function openMode(m) { stopMode(); mode = m; mT0 = Date.now(); crisis = false; said = ""; stayK = ""; stayT = null; if (m === "hug") { H.render(); hugStart(); window.scrollTo(0, 0); return; } if (m === "hang") { mLine = HOBBY[Math.floor(Math.random() * HOBBY.length)]; wake(); mt = setInterval(hangTick, 20000); } H.render(); window.scrollTo(0, 0); }
 function hangTick() {
   const el = document.getElementById("pt-hl"); if (!el) { stopMode(); return; }
   if (Math.random() < .5) { mLine = HOBBY[Math.floor(Math.random() * HOBBY.length)]; el.textContent = "“" + mLine + "”"; }
@@ -179,7 +182,7 @@ function humOn() { const ac = H.ac && H.ac(); if (!ac || hum) return; const n = 
   const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; s.loop = true; f.type = "lowpass"; f.frequency.value = 220; g.gain.value = 0.0001; g.gain.linearRampToValueAtTime(0.5, ac.currentTime + 2.5); s.connect(f).connect(g).connect(ac.destination); s.start(); hum = { s, g, ac }; }
 function humOff() { if (!hum) return; const { s, g, ac } = hum; hum = null; try { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setValueAtTime(g.gain.value, ac.currentTime); g.gain.linearRampToValueAtTime(0.0001, ac.currentTime + 1); setTimeout(() => { try { s.stop(); } catch (e) {} }, 1200); } catch (e) {} }
 const canBuzz = () => typeof navigator.vibrate === "function";
-function buzzOn() { if (!canBuzz() || bz) return; const t0 = Date.now(), go = () => { if (Date.now() - t0 > 120e3) { buzzOff(); const c = document.getElementById("pt-bz"); if (c) c.checked = false; return; } try { navigator.vibrate(1200); } catch (e) {} }; go(); bz = setInterval(go, 3200); }
+function buzzOn() { if (!canBuzz() || bz) return; const t0 = Date.now(), go = () => { if (!HG().keep && Date.now() - t0 > 120e3) { HG().bz = false; save(); buzzOff(); const c = document.getElementById("pt-bz"); if (c) c.checked = false; return; } try { navigator.vibrate(1200); } catch (e) {} }; go(); bz = setInterval(go, 3200); }
 function buzzOff() { if (bz) { clearInterval(bz); bz = 0; try { navigator.vibrate(0); } catch (e) {} } }
 // doodle: Tobi adds small shapes now and then. Nothing is saved.
 function dood(ctx, w, h, at) {
@@ -194,9 +197,14 @@ function dood(ctx, w, h, at) {
 // radio
 let RAD = null; const STN = [["hop", "Lo-fi beats"], ["vapor", "Vapor wave"], ["rock", "Soft rock"], ["jazz", "Late jazz"]];
 const rad = () => RAD || (RAD = window.NMRadio && H.ac ? window.NMRadio(H.ac) : null);
+function radResume() { const p = P(), r = rad(); if (!r || !p.ron || hb() === "off" || r.on() || hugRad || toyRad) return; r.setVol(p.vol ?? .5); r.play(p.st || "hop"); }
+let toyRad = false; // v233: radio paused while a toy is open
+function radBoot() { // resume after reopening, at the first tap (phones block sound before that)
+  const once = () => { document.removeEventListener("pointerdown", once, true); setTimeout(radResume, 50); }; if (P().ron) document.addEventListener("pointerdown", once, true);
+  setInterval(() => { const r = rad(); if (!r) return; const toy = !!document.querySelector("dialog.clk[open]"); if (toy && r.on()) { r.stop(); toyRad = true; } else if (!toy && toyRad) { toyRad = false; radResume(); } }, 800); }
 function radioV() {
   const p = P(), r = rad(); if (!r) return ""; const on = r.on(), cur = r.st() || p.st || "hop";
-  return `<section class="pt-rad"><h2 class="pt-h2">Radio</h2><p class="muted sm">Soft music ${nm()} makes up as it goes. Keeps playing while you use the app. It stops if you close the app.</p>
+  return `<section class="pt-rad"><h2 class="pt-h2">Radio</h2><p class="muted sm">Soft music ${nm()} makes up as it goes. Once it's on, it plays all through the app and stays on next time, until you press Stop. After you reopen the app, it starts again at your first tap. It pauses while a toy is open.</p>
     <div class="chips pt-dial" role="radiogroup" aria-label="Station">${STN.map(([k, n]) => `<button class="chip${cur === k ? " on" : ""}" role="radio" aria-checked="${cur === k}" data-pt-st="${k}">${n}</button>`).join("")}</div>
     <div class="pt-rrow"><button class="btn ${on ? "ghost" : "primary"} sm" data-pt-play>${on ? "Stop" : "Play"}</button><label class="pt-vol">Volume <input type="range" id="pt-vol" min="0" max="100" value="${Math.round((p.vol ?? .5) * 100)}" aria-label="Radio volume"></label></div></section>`;
 }
@@ -236,8 +244,13 @@ function modeV() {
   if (mode === "hug") return `<section class="pt">${top}<p class="eyebrow">Hug</p><h1>Heavy blanket hug</h1>
     <div class="pt-stage pt-hug">${draw(lk, "calm", 2, "", w)}<div class="pt-blk" aria-hidden="true"></div></div>
     <p class="pt-say">“Settle in. Stay as long as you like.”</p>
-    <label class="pt-chk"><input type="checkbox" id="pt-hum"> Low hum</label>
-    ${canBuzz() ? `<label class="pt-chk"><input type="checkbox" id="pt-bz"> Slow buzz (stops on its own after 2 minutes)</label>` : ""}
+    <p class="pt-hugtip"><b>Hold your phone against your chest</b>, like you're hugging ${nm()}.${canBuzz() ? " Turn on the slow buzz below to feel it." : ""}</p>
+    <label class="pt-chk"><input type="checkbox" id="pt-hum" ${HG().hum ? "checked" : ""}> Low hum</label>
+    ${canBuzz() ? `<label class="pt-chk"><input type="checkbox" id="pt-bz" ${HG().bz ? "checked" : ""}> Slow buzz</label>
+    <label class="pt-chk pt-sub"><input type="checkbox" id="pt-bzk" ${HG().keep ? "checked" : ""}> Keep buzzing until I turn it off</label>
+    <p class="muted fine pt-sub">${HG().keep ? "Buzzing nonstop uses more battery." : "Stops on its own after 2 minutes. Keeping it on uses more battery."}</p>` : ""}
+    ${(rad() && (rad().on() || hugRad)) || HG().rad === "pause" ? `<div class="chips pt-hgr" role="radiogroup" aria-label="Radio during the hug"><span class="muted sm">Radio during the hug:</span>${[["keep", "Keep playing"], ["pause", "Pause"]].map(([k, n]) => `<button class="chip${HG().rad === k ? " on" : ""}" role="radio" aria-checked="${HG().rad === k}" data-pt-hgr="${k}">${n}</button>`).join("")}</div>` : ""}
+    <p class="muted fine pt-hgsv">These choices are saved until you change them.</p>
     <p class="muted sm"><b>Real pressure helps more than a picture.</b> Try a heavy blanket, a pillow on your lap, wrapping your arms around yourself and squeezing, or leaning your back against a wall.</p>
     <button class="btn ghost pt-go" data-pt-hugd>Done</button></section>`;
   if (mode === "shop") { const own = p.acc || [], s = season();
@@ -288,8 +301,10 @@ function modeBind(m) {
   const tx = $("#pt-tx", m); if (tx) tx.oninput = () => { if (CRISIS.test(tx.value) && !crisis) { crisis = true; said = "I'm here. Please reach a person too."; const v = tx.value, tp = $("#pt-tp", m).value; H.render(); const t2 = $("#pt-tx"); if (t2) { t2.value = v; t2.focus(); } const p2 = $("#pt-tp"); if (p2) p2.value = tp; } };
   $$("[data-pt-del]", m).forEach((b) => b.onclick = () => { if (!confirm("Delete this one?")) return; p.dump.splice(+b.dataset.ptDel, 1); save(); H.render(); });
   const so = $("[data-pt-sos]", m); if (so) so.onclick = () => { stopMode(); mode = null; H.nav("sos"); };
-  const hm = $("#pt-hum", m); if (hm) hm.onchange = () => hm.checked ? humOn() : humOff();
-  const bzc = $("#pt-bz", m); if (bzc) bzc.onchange = () => bzc.checked ? buzzOn() : buzzOff();
+  const hm = $("#pt-hum", m); if (hm) hm.onchange = () => { HG().hum = hm.checked; save(); hm.checked ? humOn() : humOff(); };
+  const bzc = $("#pt-bz", m); if (bzc) bzc.onchange = () => { HG().bz = bzc.checked; save(); bzc.checked ? buzzOn() : buzzOff(); };
+  const bzk = $("#pt-bzk", m); if (bzk) bzk.onchange = () => { HG().keep = bzk.checked; save(); if (bzk.checked && HG().bz) { buzzOff(); buzzOn(); } const n = bzk.closest("label").nextElementSibling; if (n) n.textContent = bzk.checked ? "Buzzing nonstop uses more battery." : "Stops on its own after 2 minutes. Keeping it on uses more battery."; };
+  $$("[data-pt-hgr]", m).forEach((b) => b.onclick = () => { const v = b.dataset.ptHgr; HG().rad = v; save(); const r = rad(); if (v === "pause" && r && r.on()) { r.stop(); hugRad = true; } else if (v === "keep" && hugRad) { hugRad = false; radResume(); } $$("[data-pt-hgr]", m).forEach((c) => { const on = c === b; c.classList.toggle("on", on); c.setAttribute("aria-checked", on); }); });
   const hd = $("[data-pt-hugd]", m); if (hd) hd.onclick = () => { mark("hug"); stopMode(); mode = null; H.render(); };
   $$("[data-pt-wr]", m).forEach((b) => b.onclick = () => { const k = b.dataset.ptWr; p.wear = k || undefined; if (!k) p.season = true; save(); H.render(); });
   const se = $("#pt-sea", m); if (se) se.onchange = () => { p.season = se.checked; save(); H.render(); };
@@ -363,7 +378,7 @@ function rawName() { return P().name || ""; }
 function openStay() { stopBr(); stopMode(); mode = "stay"; stayK = ""; stayT = null; crisis = false; said = ""; mT0 = Date.now(); }
 function hbBox() { const v = hb(), O = [["around", "With me", "On every screen, parked at the right edge, and it follows you into tasks. Tap › to tuck it away. Tap the little tab to bring it right back."], ["quiet", "Quiet", "Only in Toys. There if you go looking."], ["off", "Off", "Completely hidden everywhere, including Bubble Crawl."]];
   return `<h2>Helper bot</h2><p class="muted sm">The little pocket radio that keeps you company. Pick how much you want to see it.</p><div class="pk-set" role="radiogroup" aria-label="Helper bot">${O.map(([k, n, d]) => `<label class="pk-row"><input type="radio" name="hb-mode" data-hb="${k}" ${v === k ? "checked" : ""}><span><b>${n}</b><span class="muted sm">${d}</span></span></label>`).join("")}</div>`; }
-function hbBind(m) { $$("[data-hb]", m).forEach((c) => c.onchange = () => { if (!c.checked) return; P().hb = c.dataset.hb; if (c.dataset.hb === "off") stopMode(); save(); toast(c.dataset.hb === "off" ? "Helper bot hidden. Turn it back on here anytime." : "Saved."); H.render(); }); }
+function hbBind(m) { $$("[data-hb]", m).forEach((c) => c.onchange = () => { if (!c.checked) return; P().hb = c.dataset.hb; if (c.dataset.hb === "off") { stopMode(); const r = rad(); if (r && r.on()) r.stop(); } save(); toast(c.dataset.hb === "off" ? "Helper bot hidden. Turn it back on here anytime." : "Saved."); H.render(); }); }
 
 let brk = null, brN = 0;
 function setupV() {
@@ -432,7 +447,7 @@ function bind(m) {
     if (k === "breath") { save(); stopBr(); brN = 0; brT = 0; brk = setInterval(tick, 1000); H.render(); window.scrollTo(0, 0); return; } save(); toast("Thanks. I feel better. You helped me out."); H.render(); };
   const an = $("[data-pt-askno]", m); if (an) an.onclick = () => { p.ask = today(); save(); toast("No problem. Maybe another day."); H.render(); };
   $$("[data-pt-st]", m).forEach((b) => b.onclick = () => { p.st = b.dataset.ptSt; save(); const r = rad(); if (r && r.on()) { r.setVol(p.vol ?? .5); r.play(p.st); } H.render(); });
-  const pl = $("[data-pt-play]", m); if (pl) pl.onclick = () => { const r = rad(); if (!r) return; if (r.on()) r.stop(); else { r.setVol(p.vol ?? .5); r.play(p.st || "hop"); } H.render(); };
+  const pl = $("[data-pt-play]", m); if (pl) pl.onclick = () => { const r = rad(); if (!r) return; if (r.on()) { r.stop(); p.ron = false; } else { r.setVol(p.vol ?? .5); r.play(p.st || "hop"); p.ron = true; } save(); H.render(); };
   const vo = $("#pt-vol", m); if (vo) vo.oninput = () => { p.vol = vo.value / 100; const r = rad(); if (r) r.setVol(p.vol); }; if (vo) vo.onchange = () => save();
   const bx = $("[data-pt-brx]", m); if (bx) bx.onclick = () => { stopBr(); H.render(); };
 }
@@ -454,5 +469,6 @@ function tile() {
   const p = P(), st = p.name ? state() : null;
   return `<button class="pt-tile" data-pet>${draw(p.look || "g", st ? mood(st) : "happy", st ? st.lv : 2, "xs", p.name ? wear() : "")}<span><b>${p.name ? nm() : "Pocket radio buddy"}</b><span class="muted sm">${p.name ? esc(line(st)) : "A little friend that glows when you take care of yourself. Rest counts."}</span></span><span class="pt-tgo">${p.name ? "Visit" : "Meet"}</span></button>`;
 }
-return { view, bind, leave, dock, tuck, timerBot, corner, tile, crawlVisit, pop, strip, setStay, floatBtn, rawName, edTag, t3btn, openStay, hbBox, hbBind, hb, back: () => { if (brk) { stopBr(); H.render(); return true; } if (mode) { const ext = mode === "stay" && stayExt; stopMode(); mode = null; stayExt = false; if (ext) return false; H.render(); return true; } return false; }, qa: { state, doneOn, usual, draw, P, season, accSvg, crisis: (t) => CRISIS.test(t) } };
+radBoot();
+return { view, bind, leave, dock, tuck, timerBot, corner, tile, crawlVisit, pop, strip, setStay, floatBtn, rawName, edTag, t3btn, openStay, hbBox, hbBind, hb, back: () => { if (brk) { stopBr(); H.render(); return true; } if (mode) { const ext = mode === "stay" && stayExt; stopMode(); mode = null; stayExt = false; if (ext) return false; H.render(); return true; } return false; }, qa: { radOn: () => !!(rad() && rad().on()), state, doneOn, usual, draw, P, season, accSvg, crisis: (t) => CRISIS.test(t) } };
 };
