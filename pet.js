@@ -207,12 +207,12 @@ function modeV() {
     <p class="mv-how">Keep this screen open. It counts as hanging out after about 5 minutes. No timer, nothing to do, leave whenever.</p>
     <p class="muted sm" id="pt-hn">${doneOn(today()).has("hang") ? "You already hung out today. Stay as long as you like." : "Do your own thing nearby. Phone face-up is fine."}</p>
     <button class="btn ghost pt-go" data-pt-mx>Done</button></section>`;
-  if (mode === "stay") { const t = stayT ? [stayT.id, stayT.title, stayT.care ? CARE_CH[stayT.care] : choreFor(stayT.title)] : TASKS.find((x) => x[0] === stayK), L = stayT ? [] : (H.top3 ? H.top3() : []), ids = new Set(L.map((x) => x.id)), RL = stayT ? [] : (H.routines ? H.routines() : []).filter((x) => !ids.has(x.id)).slice(0, 6), gotC = doneOn(today()), CL = stayT ? [] : CARE_ST.filter(([k]) => p.nd[k] !== false && !gotC.has(k));
+  if (mode === "stay") { const t = stayT ? [stayT.id, stayT.title, stayT.care ? CARE_CH[stayT.care] : choreFor(stayT.title)] : TASKS.find((x) => x[0] === stayK), L = stayT ? [] : (H.top3 ? H.top3() : []), ids = new Set(L.map((x) => x.id)), RL = stayT ? [] : (H.routines ? H.routines() : []).filter((x) => !ids.has(x.id)).slice(0, 6), gotC = doneOn(today()), CL = stayT ? [] : CARE_ST.filter(([k]) => p.nd[k] !== false);
     return `<section class="pt">${top}<p class="eyebrow">Do a task together</p><h1>${t ? "Side by side" : "What are you working on?"}</h1>
     <div class="pt-stage">${draw(lk, t ? "happy" : "listen", 2, "", w)}</div>
     ${t ? `<p class="pt-say" aria-live="polite">“You: ${esc(t[1].toLowerCase())}. Me: ${t[2]}. Side by side.”</p><p class="mv-how">Keep this screen open while you work. ${stayT && stayT.care ? "Tap “Done, log it” when you finish. It logs it for today." : stayT ? "Tap “Done, check it off” when you finish. It checks it off your List." : "Tap “I'm done” when you're done."} Or take a break. No timer.</p>
       <div class="pt-acts">${stayT && stayT.care ? `<button class="btn primary" data-pt-done="care">Done, log it</button>` : stayT ? `<button class="btn primary" data-pt-done="list">Done, check it off</button>` : `<button class="btn primary" data-pt-done>I'm done</button>`}<button class="btn ghost" data-pt-brk>Taking a break</button></div>`
-    : `${L.length ? `<h2 class="pt-h2">From your Top 3</h2><div class="pt-t3">${L.map((x) => `<button class="btn ghost" data-pt-lt="${esc(x.id)}">${esc(x.title)}</button>`).join("")}</div>` : ""}${RL.length ? `<h2 class="pt-h2">Today's routines</h2><div class="pt-t3">${RL.map((x) => `<button class="btn ghost" data-pt-lt="${esc(x.id)}">${esc(x.title)}</button>`).join("")}</div>` : ""}${CL.length ? `<h2 class="pt-h2">Daily care</h2><div class="chips pt-tasks">${CL.map(([k, n]) => `<button class="chip" data-pt-ct="${k}">${n}</button>`).join("")}</div>` : ""}${L.length || RL.length || CL.length ? `<h2 class="pt-h2">Or pick a kind of task</h2>` : ""}<p class="muted">Pick one. ${nm()} does a little chore of its own next to you.</p><div class="chips pt-tasks">${TASKS.map(([k, n]) => `<button class="chip" data-pt-tk="${k}">${n}</button>`).join("")}</div>`}</section>`; }
+    : `${L.length ? `<h2 class="pt-h2">From your Top 3</h2><div class="pt-t3">${L.map((x) => `<button class="btn ghost" data-pt-lt="${esc(x.id)}">${esc(x.title)}</button>`).join("")}</div>` : ""}${RL.length ? `<h2 class="pt-h2">Today's routines</h2><div class="pt-t3">${RL.map((x) => `<button class="btn ghost" data-pt-lt="${esc(x.id)}">${esc(x.title)}</button>`).join("")}</div>` : ""}${stayT ? "" : `<h2 class="pt-h2">Daily care</h2>${CL.length ? `<div class="chips pt-tasks">${CL.map(([k, n]) => gotC.has(k) ? `<button class="chip pt-cdone" disabled aria-label="${n}, done today">✓ ${n}</button>` : `<button class="chip" data-pt-ct="${k}">${n}</button>`).join("")}</div><p class="muted fine">✓ means it's already logged today. Choose which ones show up in ${nm()}'s Settings, under Daily care nudges.</p>` : `<p class="muted sm">All turned off. Turn them on in ${nm()}'s Settings, under Daily care nudges.</p>`}`}<h2 class="pt-h2">Or pick a kind of task</h2><p class="muted">Pick one. ${nm()} does a little chore of its own next to you.</p><div class="chips pt-tasks">${TASKS.map(([k, n]) => `<button class="chip" data-pt-tk="${k}">${n}</button>`).join("")}</div>`}</section>`; }
   if (mode === "doodle") return `<section class="pt">${top}<p class="eyebrow">Doodle together</p><h1>Doodle together</h1>
     <div class="pt-drow">${draw(lk, "happy", 2, "sm", w)}<p class="pt-say sm" id="pt-dl" aria-live="polite">“Draw anything. I'll add little bits now and then.”</p></div>
     <canvas id="pt-cv" class="pt-cv" width="680" height="760" aria-label="Drawing space"></canvas>
@@ -275,25 +275,62 @@ function modeBind(m) {
   const se = $("#pt-sea", m); if (se) se.onchange = () => { p.season = se.checked; save(); H.render(); };
   $$("[data-pt-buy]", m).forEach((b) => b.onclick = () => { const it = SHOP.find((x) => x[0] === b.dataset.ptBuy); if (!it || p.pb < it[2]) return; p.pb -= it[2]; p.acc ||= []; p.acc.push(it[0]); p.wear = it[0]; save(); toast(`${it[1]}: yours to keep.`); H.render(); });
 }
-// ---- Bubble Crawl visits: at most 2 a day, small, never required ----
+// ---- Helper bot mode: off (gone everywhere), quiet (Toys only), around (small spots on main screens) ----
+const hb = () => (P().hb || "around");
+// ---- Bubble Crawl visits: small perks now and then, a rare big one, care perks once each a day, and a welcome-back treat after a break ----
 function crawlVisit(r, mx) {
-  const p = P(); if (!p.name || p.crawl === false || !r) return ""; const d = today(); if (!p.cv || p.cv.d !== d) p.cv = { d, n: 0 };
-  if (p.cv.n >= 2 || Math.random() > (P().__qaVisit ? 1 : .3)) return "";
-  const st = state(), g = st.got; let why, k;
-  if (st.low) [why, k] = ["Low battery day. Here's a cozy blanket.", "blanket"];
-  else if (g.has("water") && (r.hp ?? mx) < mx) [why, k] = ["You drank water today. Here's a sip for you.", "heal"];
-  else if (g.has("meds")) [why, k] = ["You took your meds today. I'll keep the goblins calm.", "calm"];
-  else if (g.has("move")) [why, k] = ["You moved today. Borrow some of my energy.", "dmg"];
-  else if (g.has("eat")) [why, k] = ["You ate today. Lucky snack.", "gold"];
-  else if (g.size) [why, k] = ["You took care of yourself today. Sharp eyes.", "weak"];
-  else [why, k] = ["Just stopping by to say hi.", "hi"];
-  const bfBusy = r.bf && r.bf.fl === r.fl;
-  if (["calm", "dmg", "gold", "weak"].includes(k) && bfBusy) k = "heal";
-  const REW = { heal: "Health refilled.", calm: "Goblins won't swing this floor.", dmg: "+50% damage this floor.", gold: "+50% gold this floor.", weak: "More weak spots this floor.", hi: "+2 health.", blanket: "Health refilled, and goblins won't swing this floor." };
-  if (k === "heal") r.hp = mx; else if (k === "hi") r.hp = Math.min(mx, (r.hp ?? mx) + 2); else if (k === "blanket") { r.hp = mx; if (!bfBusy) r.bf = { k: "calm", fl: r.fl }; } else r.bf = { k, fl: r.fl };
-  p.cv.n++; save();
-  return `${P().name} beeps in: “${why}” ${REW[k]}`;
+  const p = P(); if (!p.name || p.crawl === false || hb() === "off" || !r) return "";
+  const now = Date.now(), d = today(), G = 20 * Math.pow(1.12, Math.max(0, (r.fl || 1) - 1)), fmt = (n) => Math.round(n).toLocaleString(), nmx = P().name;
+  if (!p.cv || p.cv.d !== d) p.cv = { d, n: 0, care: [], f: 0 };
+  p.cv.care ||= []; const gap = p.cl ? now - p.cl : 0; p.cl = now;
+  bigV = false; lastV = null;
+  const say = (why, rew) => { lastV = { why, rew }; return `${nmx} beeps in: “${why}” ${rew}`; };
+  if (gap >= 30 * 60e3 && gap < 8 * 36e5) { // breaks of 8+ hours already get the welcome-back chest
+    const h = gap / 36e5, g = Math.round(G * (1.5 + Math.min(h, 8) * 1.5)); r.gold = (r.gold || 0) + g; r.hp = mx; p.ses = now; p.brk = 0; bigV = true; save();
+    return say("Welcome back. While you were away I went exploring on my own, and look what I saved for you.", `+${fmt(g)} gold, health refilled.`); }
+  if (!p.ses || gap >= 30 * 60e3) { p.ses = now; p.brk = 0; }
+  if (!p.brk && now - p.ses > 45 * 60e3) { p.brk = 1; save(); return say("We've been at it a while. If you take a break, I'll save up a treat for when you're back. No rush.", ""); }
+  if (p.cv.f > 0) { p.cv.f--; save(); return ""; }
+  if (Math.random() > (p.__qaVisit ? 1 : .25)) return "";
+  p.cv.f = 2; p.cv.n++;
+  const st = state(), bfBusy = r.bf && r.bf.fl === r.fl;
+  let out;
+  if (Math.random() < .06) { const g = Math.round(G * 5); r.gold = (r.gold || 0) + g; r.hp = mx; const bf = !bfBusy; if (bf) r.bf = { k: "dmg", fl: r.fl };
+    bigV = true; out = say("Ooh, I found something shiny!", `+${fmt(g)} gold, health refilled${bf ? ", and +50% damage this floor" : ""}.`); }
+  else {
+    const order = st.low ? ["rest"] : ["water", "meds", "move", "eat", "checkin", "task", "clean", "calm", "stay", "hang", "tell", "hug", "swap"];
+    const k = order.find((x) => st.got.has(x) && !p.cv.care.includes(x)) || (st.low && !p.cv.care.includes("rest") ? "rest" : "");
+    if (k) { p.cv.care.push(k);
+      const P2 = { rest: ["Low battery day. Here's a cozy blanket.", "blanket"], water: ["You drank water today. Here's a sip for you.", "heal"], meds: ["You took your meds today. I'll keep the goblins calm.", "calm"], move: ["You moved today. Borrow some of my energy.", "dmg"], eat: ["You ate today. Lucky snack.", "gold"] }[k] || ["You took care of yourself today. Sharp eyes.", "weak"];
+      let [why, kk] = P2; if (["calm", "dmg", "gold", "weak"].includes(kk) && bfBusy) kk = "heal";
+      const REW = { heal: "Health refilled.", calm: "Goblins won't swing this floor.", dmg: "+50% damage this floor.", gold: "+50% gold this floor.", weak: "More weak spots this floor.", blanket: "Health refilled, and goblins won't swing this floor." };
+      if (kk === "heal") r.hp = mx; else if (kk === "blanket") { r.hp = mx; if (!bfBusy) r.bf = { k: "calm", fl: r.fl }; } else r.bf = { k: kk, fl: r.fl };
+      out = say(why, REW[kk]); }
+    else { const g = Math.max(2, Math.round(G * (.3 + Math.random() * .3))); r.gold = (r.gold || 0) + g; out = say(["I went poking around on my own and scrounged up a few coins.", "Found these behind a loose brick while I was exploring.", "I wandered down a side tunnel. Came back with pocket change.", "Look what I dug out of a bubble while you weren't looking.", "Just stopping by. Oh, and I found these."][Math.floor(Math.random() * 5)], `+${fmt(g)} gold.`); }
+  }
+  save(); return out;
 }
+// small spots used in Around mode
+let lastV = null, bigV = false;
+function pop(anchor) { // v223: the helper bot pops in during Bubble Crawl
+  const v = lastV; lastV = null; const big = bigV; bigV = false; if (!v || hb() === "off") return;
+  const host = (anchor && (anchor.closest(".bw-stage") || anchor.closest("dialog"))) || document.body; host.querySelector(".pt-pop")?.remove();
+  const el = document.createElement("button"); el.type = "button"; el.className = "pt-pop" + (big ? " big" : ""); el.setAttribute("aria-label", `${nm()} visit. Tap to close.`);
+  el.innerHTML = `${big ? '<span class="pt-pop-sp" aria-hidden="true">✦ ✧ ✦</span>' : ""}${draw(P().look || "g", "happy", state().lv, "sm", wear())}<span class="pt-pop-b"><b>${nm()}</b> ${esc(v.why)}<span class="pt-pop-r">${esc(v.rew)}</span></span>`;
+  host.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("in")));
+  const bye = () => { el.classList.remove("in"); el.classList.add("out"); setTimeout(() => el.remove(), 450); };
+  el.onclick = bye; setTimeout(() => el.isConnected && bye(), big ? 9000 : 6500); }
+function strip() {
+  const p = P(); if (hb() !== "around") return "";
+  if (!p.name) return `<button class="pt-strip" data-pet>${draw("g", "happy", 2, "xxs")}<span>Want company? <b>Meet your helper bot.</b></span><span class="pt-tgo">Meet</span></button>`;
+  const st = state();
+  return `<button class="pt-strip" data-pet>${draw(p.look || "g", mood(st), st.lv, "xxs", wear())}<span><b>${nm()}</b> is here if you want company.</span><span class="pt-tgo">Open</span></button>`;
+}
+function t3btn() { const p = P(); return hb() === "around" && p.name ? `<button class="btn ghost sm pt-t3b" data-pet-stay>Do one with ${nm()}</button>` : ""; }
+function openStay() { stopBr(); stopMode(); mode = "stay"; stayK = ""; stayT = null; crisis = false; said = ""; mT0 = Date.now(); }
+function hbBox() { const v = hb(), O = [["around", "Around", "Small spots on the main screens, like the check-in screen and Top 3."], ["quiet", "Quiet", "Only in Toys. There if you go looking."], ["off", "Off", "Completely hidden everywhere, including Bubble Crawl."]];
+  return `<h2>Helper bot</h2><p class="muted sm">The little pocket radio that keeps you company. Pick how much you want to see it.</p><div class="pk-set" role="radiogroup" aria-label="Helper bot">${O.map(([k, n, d]) => `<label class="pk-row"><input type="radio" name="hb-mode" data-hb="${k}" ${v === k ? "checked" : ""}><span><b>${n}</b><span class="muted sm">${d}</span></span></label>`).join("")}</div>`; }
+function hbBind(m) { $$("[data-hb]", m).forEach((c) => c.onchange = () => { if (!c.checked) return; P().hb = c.dataset.hb; if (c.dataset.hb === "off") stopMode(); save(); toast(c.dataset.hb === "off" ? "Helper bot hidden. Turn it back on here anytime." : "Saved."); H.render(); }); }
 
 let brk = null, brN = 0;
 function setupV() {
@@ -315,7 +352,7 @@ function view() {
   const p = P(); if (!p.name) return setupV();
   if (mode) return modeV();
   const st = state(), nw = award(st), f = mood(st, brk), N = nudges(st), g = [...st.got];
-  return `<section class="pt"><div class="g-toprow"><button class="btn ghost sm" data-pt-x>← Toys</button></div>
+  return `<section class="pt"><div class="g-toprow"><button class="btn ghost sm" data-pt-x>← Back</button></div>
     <p class="eyebrow">Your pocket radio</p><h1>${nm()}</h1>
     <div class="pt-stage${brk ? " br" : ""}">${draw(p.look || "g", f, brk ? 2 : st.lv, "", wear())}</div>
     ${brk ? `<p class="pt-say pt-br" id="pt-br" aria-live="polite">Breathe in…</p><button class="btn ghost pt-go" data-pt-brx>Done</button>` : `<p class="pt-say" aria-live="polite">“${esc(line(st))}”</p>`}
@@ -334,8 +371,9 @@ function view() {
       <label class="pt-own">Or your own: <input id="pt-own2" maxlength="16" autocomplete="off" value="${NAMES.includes(p.name) ? "" : esc(p.name)}" aria-label="Your own name"> <button class="btn ghost sm" data-pt-rn2>Save</button></label>
       <h2 class="pt-h2">Look</h2><div class="pt-looks">${LOOKS.map(([k, n]) => `<button class="pt-look${(p.look || "g") === k ? " on" : ""}" data-pt-lk2="${k}" aria-pressed="${(p.look || "g") === k}">${draw(k, "happy", 2, "sm")}<span>${n}</span></button>`).join("")}</div>
       <label class="pt-chk"><input type="checkbox" id="pt-c2" ${p.corner ? "checked" : ""}> Say hi on the Today screen</label>
-      <label class="pt-chk"><input type="checkbox" id="pt-cw" ${p.crawl === false ? "" : "checked"}> Visit me in Bubble Crawl (up to 2 small perks a day)</label>
-      <h2 class="pt-h2">Gentle nudges</h2><p class="muted sm">Shown only here, and only while the app is open. Never on low days.</p>
+      <label class="pt-chk"><input type="checkbox" id="pt-cw" ${p.crawl === false ? "" : "checked"}> Visit me in Bubble Crawl (small perks now and then, a rare big one, and a welcome-back treat after a break)</label>
+      <div class="pt-hb">${hbBox()}</div>
+      <h2 class="pt-h2">Daily care nudges</h2><p class="muted sm">Checked items show up in two places: as gentle reminders on this screen, under ${nm()}\'s message (never on low days), and as choices in Do a task together. Only while the app is open.</p>
       ${[["checkin", "Check-in"], ["meds", "Meds"], ["water", "Water"], ["eat", "Food"], ["move", "Movement"]].map(([k, n]) => `<label class="pt-chk"><input type="checkbox" data-pt-nd="${k}" ${p.nd[k] === false ? "" : "checked"}> ${n}</label>`).join("")}
       <p class="muted fine">${nm()} reads what you've already logged in this app, on this phone. Your own normal sets the glow, so a quiet day can still be a full one. Not medical advice.</p>
     </details>`}</section>`;
@@ -353,6 +391,7 @@ function bind(m) {
   const rn2 = $("[data-pt-rn2]", m); if (rn2) rn2.onclick = () => { const v = $("#pt-own2", m).value.trim(); if (!v) return; p.name = v.slice(0, 16); save(); toast("Name saved."); H.render(); };
   $$("[data-pt-lk2]", m).forEach((b) => b.onclick = () => { p.look = b.dataset.ptLk2; save(); H.render(); });
   const c2 = $("#pt-c2", m); if (c2) c2.onchange = () => { p.corner = c2.checked; save(); };
+  hbBind(m);
   $$("[data-pt-nd]", m).forEach((b) => b.onchange = () => { p.nd[b.dataset.ptNd] = b.checked; save(); });
   $$("[data-pt-do]", m).forEach((b) => b.onclick = () => { const a = b.dataset.ptDo; if (a.startsWith("trk:")) { const k = a.slice(4), d = today(); H.logTrk(k); p.own ||= {}; (p.own[d] ||= []).includes(k) || p.own[d].push(k); Object.keys(p.own).sort().slice(0, -21).forEach((x) => delete p.own[x]); save(); toast("Logged. Thanks for telling me."); H.render(); } else H.nav(a); });
   const br = $("[data-pt-br]", m); if (br) br.onclick = () => { stopBr(); brN = 0; brk = setInterval(tick, 1000); brT = 0; H.render(); window.scrollTo(0, 0); };
@@ -374,13 +413,14 @@ function tick() { // 4 seconds in, 6 out. Gentle, no count shown.
 }
 function leave() { stopBr(); stopMode(); mode = null; }
 function corner() { // small hello on the Today screen
-  const p = P(); if (!p.name || !p.corner) return "";
+  const p = P(); if (!p.name || !p.corner || hb() !== "around") return "";
   const st = state(); award(st);
   return `<section class="pt-corner"><button class="pt-cbtn" data-pet aria-label="Visit ${nm()}">${draw(p.look || "g", mood(st), st.lv, "xs", wear())}<span><b>${nm()}</b><span class="muted sm">${esc(line(st))}</span></span></button></section>`;
 }
 function tile() {
+  if (hb() === "off") return "";
   const p = P(), st = p.name ? state() : null;
   return `<button class="pt-tile" data-pet>${draw(p.look || "g", st ? mood(st) : "happy", st ? st.lv : 2, "xs", p.name ? wear() : "")}<span><b>${p.name ? nm() : "Pocket radio buddy"}</b><span class="muted sm">${p.name ? esc(line(st)) : "A little friend that glows when you take care of yourself. Rest counts."}</span></span><span class="pt-tgo">${p.name ? "Visit" : "Meet"}</span></button>`;
 }
-return { view, bind, leave, corner, tile, crawlVisit, back: () => { if (brk) { stopBr(); H.render(); return true; } if (mode) { stopMode(); mode = null; H.render(); return true; } return false; }, qa: { state, doneOn, usual, draw, P, season, accSvg, crisis: (t) => CRISIS.test(t) } };
+return { view, bind, leave, corner, tile, crawlVisit, pop, strip, t3btn, openStay, hbBox, hbBind, hb, back: () => { if (brk) { stopBr(); H.render(); return true; } if (mode) { stopMode(); mode = null; H.render(); return true; } return false; }, qa: { state, doneOn, usual, draw, P, season, accSvg, crisis: (t) => CRISIS.test(t) } };
 };

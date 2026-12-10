@@ -419,7 +419,7 @@ function vTop3(onList) {
   if (!top.length) { const nx = R.filter((r) => r.later).sort((a, b) => (a.t.due || "").localeCompare(b.t.due || ""))[0];
     return `<section class="top3 empty3"><div><h2>Top 3 right now</h2><p class="muted sm">Nothing on your list can be done right now.${nx ? ` Next up: ${esc(nx.t.title)}, ${esc(whenLabel(nx.t.due, nx.t.at))}.` : ""} Rest counts.</p>${soonL}</div><div class="cta-row"><button class="btn ghost sm" data-act="add">Add a task</button>${FL}</div></section>`; }
   return `<section class="top3" aria-label="Top 3 tasks">
-    <div class="t3-h"><h2>Top 3 right now</h2>${FL}</div>
+    <div class="t3-h"><h2>Top 3 right now</h2>${FL}</div>${PET.t3btn()}
     <ol class="t3">${top.map((r) => { const t = r.t, dt = dueTag(t);
       return `<li><button class="t3-main" data-act="edit" data-id="${t.id}"><span class="t3-t">${esc(t.title)}</span><span class="t3-m">${fmtMins(effMins(t))} · ${EFF[(t.eff || 2) - 1][1]}${dt ? " · " + dt : ""}</span></button>
         <button class="btn ghost sm t3-b" data-act="start" data-id="${t.id}" aria-label="Start timer for ${esc(t.title)}">Start</button>
@@ -521,7 +521,7 @@ function vSitrep() {
       <p class="muted sm">Everything stays on this device. No account.</p>
     </section>`;
     const sosLine = `<section class="sos-line" aria-label="Emergency"><p><b>Emergency?</b> Call 911, or get quick steps.</p><div class="cta-row"><a class="btn sos sm" href="tel:911">Call 911</a><button class="btn ghost sm" id="sos-open">Quick steps</button></div></section>`;
-    return NMPF.followCard() + NMSF.followCard() + COACH.card() + intro + NMT.todayRow() + RT.todayCard() + NMHX.heatCard() + dtCard() + coachNote() + sosLine;
+    return NMPF.followCard() + NMSF.followCard() + COACH.card() + intro + PET.strip() + NMT.todayRow() + RT.todayCard() + NMHX.heatCard() + dtCard() + coachNote() + sosLine;
   }
   const top = (n) => `<div class="sr-top"><button class="btn ghost sm" id="sr-back">${sq ? "Back" : "Cancel"}</button><span class="muted sm">Step ${sq + 1} of ${SR_N}${sq >= SRQ.length ? " · optional" : ""}</span><button class="btn ghost sm" id="sr-skip">${sq < SRQ.length ? "Skip" : "Done"}</button></div>
     <div class="bar" aria-hidden="true"><i style="width:${Math.round((sq / SR_N) * 100)}%"></i></div>`;
@@ -1458,7 +1458,7 @@ window.NMWing?.(GOB);
 window.NMWings2?.(GOB);
 window.NMWings3?.(GOB);
 let bwGob = {};
-const CR = window.NMCrawl({ petVisit: (r, mx) => (typeof PET !== "undefined" && PET && PET.crawlVisit ? PET.crawlVisit(r, mx) : ""), lay: () => bwgLay(), S: () => S, save: () => save(), esc, $, $$, GOB, audio: () => clkAudio(), sheet: () => bwSheet(), left: () => bwLeft(), done: (ms) => bwDone(ms), popAt: (b, from) => bwPop(b, from), auto: () => bwAutoIv > 0, autoOff: () => { S.clk.bwa = "off"; save(); bwAutoSync(); } });
+const CR = window.NMCrawl({ petPop: (el) => { if (typeof PET !== "undefined" && PET && PET.pop) PET.pop(el); }, petVisit: (r, mx) => (typeof PET !== "undefined" && PET && PET.crawlVisit ? PET.crawlVisit(r, mx) : ""), lay: () => bwgLay(), S: () => S, save: () => save(), esc, $, $$, GOB, audio: () => clkAudio(), sheet: () => bwSheet(), left: () => bwLeft(), done: (ms) => bwDone(ms), popAt: (b, from) => bwPop(b, from), auto: () => bwAutoIv > 0, autoOff: () => { S.clk.bwa = "off"; save(); bwAutoSync(); } });
 if (/[?&]qa\b/.test(location.search)) { window.__wx = () => CR.wxQa?.(); window.__wxF = (v, f) => CR.wxForce?.(v, f); }
 const gobSt = () => (S.clk.gob ??= { odds: "rare", n: {} });
 function bwSheet() {
@@ -2284,6 +2284,7 @@ function vMore() {
     <h1>Settings and backup</h1>
     <div class="share-box"><div><h2>Share Spare Brain</h2><p class="muted sm">Sends the link only. Your tasks stay on your phone. For a therapist, doctor, or group, the one-page overview explains it and prints with a QR code.</p></div><div class="cta-row"><button class="btn primary" id="m-share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share the app</button><button class="btn ghost" id="m-share-ov">Share the overview</button><a class="btn ghost" href="about/index.html" target="_blank" rel="noopener">See the overview</a></div></div>
     ${pickBox()}
+    ${PET.hbBox()}
     ${fbBox()}
     ${supBox()}
     <p class="muted sm">Visits are counted anonymously: no cookies, and nothing you type or track. Your data stays on this phone.</p>
@@ -2344,7 +2345,7 @@ function vMore() {
   </section>`;
 }
 function bMore(m) {
-  bindPick(m); CARE.bind(m); bindMe(m); bindLook(m);
+  bindPick(m); PET.hbBind(m); CARE.bind(m); bindMe(m); bindLook(m);
   $$("[data-act=\"cal\"]", m).forEach((b) => b.onclick = () => openCal());
   const mov = $("#m-share-ov", m); if (mov) mov.onclick = () => shareLink("What is Spare Brain?", "A one-page overview of Spare Brain: what it does, who it's for, and how private it is. Free, no account, works offline. Printable, with a QR code.", SHARE_URL + "about/index.html");
   const msh = $("#m-share", m); if (msh) msh.onclick = () => shareLink("Spare Brain: for days when your brain needs backup", `Spare Brain is backup for your brain. It keeps track of your tasks, health, sleep, meds, and money, and on rough days it picks the one thing you can actually do right now.\n\nPlus ${GUIDES.length} plain-language field guides, including answers doctors often don't volunteer, and emergency help for the bad days. They work with no signal.\n\nFree. No account. Works offline. Your list stays on your phone.`, SHARE_URL);
@@ -3319,7 +3320,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 10, 2026 (221)";
+const APP_VER = "Dec 10, 2026 (223)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -3408,9 +3409,10 @@ var MVT = window.NMSteps({ $, $$, esc, isoOff, save, toast, S: () => S, render: 
 if (/[?&]qa\b/.test(location.search)) window.__mv = MVT.qa;
 // v220: pocket radio buddy (phase 1)
 let petFrom = "toys";
-var PET = window.NMPet({ $, $$, esc, isoOff, save, toast, S: () => S, render: () => render(), exit: () => go(petFrom === "brief" ? "brief" : "toys"), logTrk: (k) => NMT.auto(k, "pet"), ac: () => clkAudio(), routines: () => { const d = isoOff(0); return RT.todays().filter((t) => !RT.doneOn(t, d) && !RT.restOn(t, d)).map((t) => ({ id: t.id, title: t.title })); }, top3: () => todayRanked().slice(0, 3).map((r) => ({ id: r.t.id, title: r.t.title })), doneTask: (id) => { const t = S.tasks.find((x) => x.id === id); if (t) complete(t); }, nav: (a) => { if (a === "sos") { draftSR = null; triKey = null; sosView = true; go("sitrep"); window.scrollTo(0, 0); } else if (a === "checkin") { draftSR = {}; sq = 0; go("sitrep"); } else if (a === "mv") openMv(); } });
-if (/[?&]qa\b/.test(location.search)) { window.__pet = PET.qa; window.__petcv = PET.crawlVisit; }
-document.addEventListener("click", (e) => { const b = e.target.closest("[data-pet]"); if (b) { e.preventDefault(); petFrom = view === "brief" ? "brief" : "toys"; go("pet"); window.scrollTo(0, 0); } });
+var PET = window.NMPet({ $, $$, esc, isoOff, save, toast, S: () => S, render: () => render(), exit: () => go(petFrom || "toys"), logTrk: (k) => NMT.auto(k, "pet"), ac: () => clkAudio(), routines: () => { const d = isoOff(0); return RT.todays().filter((t) => !RT.doneOn(t, d) && !RT.restOn(t, d)).map((t) => ({ id: t.id, title: t.title })); }, top3: () => todayRanked().slice(0, 3).map((r) => ({ id: r.t.id, title: r.t.title })), doneTask: (id) => { const t = S.tasks.find((x) => x.id === id); if (t) complete(t); }, nav: (a) => { if (a === "sos") { draftSR = null; triKey = null; sosView = true; go("sitrep"); window.scrollTo(0, 0); } else if (a === "checkin") { draftSR = {}; sq = 0; go("sitrep"); } else if (a === "mv") openMv(); } });
+if (/[?&]qa\b/.test(location.search)) { window.__pet = PET.qa; window.__petcv = PET.crawlVisit; window.__petpop = PET.pop; }
+document.addEventListener("click", (e) => { const s = e.target.closest("[data-pet-stay]"); if (s) { e.preventDefault(); petFrom = view === "pet" ? petFrom : view; PET.openStay(); go("pet"); window.scrollTo(0, 0); } });
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-pet]"); if (b) { e.preventDefault(); petFrom = view === "pet" ? petFrom : view; go("pet"); window.scrollTo(0, 0); } });
 function openMv() { const f = /^(coach|brief|sitrep)$/.test(view) ? "brief" : /^(hx|fit)$/.test(view) ? view : "health"; MVT.open(f); go("mv"); window.scrollTo(0, 0); }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-mv]"); if (b) { e.preventDefault(); openMv(); } });
 const NMT = window.NMTrack({ $, $$, esc, isoOff, save, toast, render: () => render(), S: () => S, medPick: () => MEDS.pick(), sick: () => openSF("sick"), hxDays: (f) => NMHX.days(f), nightLine: (n) => NIGHT.line(n), nightN: () => NIGHT.lastN(), nightWhy: () => NIGHT.lastWhy(),
@@ -3488,12 +3490,15 @@ function vSetup() {
     <p class="muted">For days when your brain needs backup. Pick any, or none. You can change this anytime in Settings.</p>
     <fieldset class="pk-set"><legend class="sr">Parts of the app to show</legend>${pickRows(() => false)}</fieldset>
     <p class="muted sm">Always on: your list, the daily check-in, field guides, and the SOS button.</p>
+    <h2 class="pk-h">Want a little helper bot?</h2>
+    <p class="muted sm">A small pocket radio that keeps you company while you do things and glows when you take care of yourself. You can change this anytime in Settings.</p>
+    <div class="pk-set" role="radiogroup" aria-label="Helper bot"><label class="pk-row"><input type="radio" name="pk-hb" value="around" checked><span><b>Yes, show me around</b></span></label><label class="pk-row"><input type="radio" name="pk-hb" value="off"><span><b>No thanks</b><span class="muted sm">It stays completely hidden.</span></span></label></div>
     <div class="cta-row pk-go"><button class="btn primary" id="pk-done">Start</button><button class="btn ghost" id="pk-all">Show me everything</button></div>
     <p class="muted fine">Everything stays on this phone. No account.</p>
   </section>`;
 }
 function bSetup(m) {
-  const fin = (all) => { S.pick = {}; for (const [k] of PICKS) S.pick[k] = all || $(`[data-pk="${k}"]`, m)?.checked ? 1 : 0; save(); applyPick(); go("sitrep"); window.scrollTo(0, 0); };
+  const fin = (all) => { S.pet = S.pet || {}; S.pet.hb = ($('input[name="pk-hb"]:checked', m) || {}).value || "around"; S.pick = {}; for (const [k] of PICKS) S.pick[k] = all || $(`[data-pk="${k}"]`, m)?.checked ? 1 : 0; save(); applyPick(); go("sitrep"); window.scrollTo(0, 0); };
   $("#pk-done", m).onclick = () => fin(false);
   $("#pk-all", m).onclick = () => fin(true);
 }

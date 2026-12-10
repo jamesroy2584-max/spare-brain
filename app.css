@@ -2583,3 +2583,20 @@ body[data-view="setup"] .tabs, body[data-view="setup"] #b-back { display: none; 
 .pt-main .pt-big { width: 100%; min-height: 56px; font-size: 1.1rem; }
 .pt-main p { margin: 6px 0 0; }
 .pt-grid .btn:only-child, .pt-grid .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.chips button.pt-cdone { opacity: .6; text-decoration: none; cursor: default; }
+.pt-strip { display: flex; align-items: center; gap: 10px; width: 100%; margin: 10px 0; padding: 6px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--s1); color: var(--tx); text-align: left; font: inherit; cursor: pointer; }
+.pt-strip > span:nth-child(2) { flex: 1; font-size: .92rem; }
+.pt-bot.xxs { width: 30px; height: 38px; flex: none; }
+.pt-t3b { margin: 0 0 8px; }
+.pk-h { margin-top: 18px; }
+.pt-hb h2 { font-size: 1rem; margin: 14px 0 4px; }
+.pt-pop { position: fixed; left: 50%; bottom: 84px; z-index: 50; display: flex; align-items: flex-end; gap: 8px; width: min(92vw, 380px); padding: 8px 12px 10px; border: 2px solid var(--acc, #FFB547); border-radius: 18px; background: var(--s1, #1d2230); color: var(--tx, #fff); font: inherit; text-align: left; box-shadow: 0 6px 24px rgba(0,0,0,.35); transform: translate(-50%, 140%); opacity: 0; transition: transform .45s cubic-bezier(.3,1.5,.6,1), opacity .3s; cursor: pointer; }
+.pt-pop.in { transform: translate(-50%, 0); opacity: 1; }
+.pt-pop.out { transform: translate(-50%, 140%); opacity: 0; transition: transform .4s ease-in, opacity .4s; }
+.pt-pop .pt-bot { animation: ptHop .6s .35s ease-out 2; }
+.pt-pop-b { flex: 1; font-size: .92rem; line-height: 1.3; }
+.pt-pop-r { display: block; margin-top: 4px; font-weight: 700; color: var(--acc, #FFB547); }
+.pt-pop-sp { position: absolute; top: -14px; left: 18px; color: var(--acc, #FFB547); letter-spacing: 6px; }
+.pt-pop.big { border-width: 3px; }
+@keyframes ptHop { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) { .pt-pop, .pt-pop.out { transition: opacity .3s; transform: translate(-50%, 0); } .pt-pop .pt-bot { animation: none; } }
