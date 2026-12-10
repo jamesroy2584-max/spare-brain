@@ -253,7 +253,7 @@ function render() {
   $$(".tabs button").forEach((b) => b.dataset.view === tabOf(view) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   const m = $("#main");
   scrSave(m);
-  const V = { setup: [vSetup, bSetup], shared: [NMSH.view, NMSH.bind], rt: [RT.view, RT.bView], sitrep: [vSitrep, bSitrep], brief: [vBrief, bBrief], list: [vList, bList], task: [vTask, bTask], guides: [vGuides, bGuides], guide: [vGuide, bGuide], gset: [vGset, bGset], dates: [vDates, bDates], money: [vMoney, bMoney], fit: [vFit, bFit], hx: [NMHX.vHx, NMHX.bHx], more: [vMore, bMore], toys: [vToys, bToys], health: [vHealth, bHealth], tools: [vTools, bTools], sf: [NMSF.view, NMSF.bind], pain: [NMP.vPain, NMP.bPain], dc: [DC.view, DC.bind], food: [FOOD.view, (m) => FOOD.bind(m)], stim: [STIM.view, (m) => STIM.bind(m)], pf: [NMPF.view, NMPF.bind], nf: [NMNF.view, NMNF.bind], meds: [MEDS.view, MEDS.bind], night: [NIGHT.view, (m) => { NIGHT.bind(m); bindGuideLinks(m); }], per: [PER.view, PER.bind], coach: [() => COACH.view(), (m) => COACH.bind(m)], trk: [NMT.view, NMT.bView], mv: [MVT.view, MVT.bind], pet: [PET.view, PET.bind] }[view];
+  const V = { setup: [vSetup, bSetup], shared: [NMSH.view, NMSH.bind], rt: [RT.view, RT.bView], sitrep: [vSitrep, bSitrep], brief: [vBrief, bBrief], list: [vList, bList], task: [vTask, bTask], guides: [vGuides, bGuides], guide: [vGuide, bGuide], gset: [vGset, bGset], dates: [vDates, bDates], money: [vMoney, bMoney], fit: [vFit, bFit], hx: [NMHX.vHx, NMHX.bHx], more: [vMore, bMore], toys: [vToys, bToys], health: [vHealth, bHealth], tools: [vTools, bTools], sf: [NMSF.view, NMSF.bind], pain: [NMP.vPain, NMP.bPain], dc: [DC.view, DC.bind], food: [FOOD.view, (m) => FOOD.bind(m)], stim: [STIM.view, (m) => STIM.bind(m)], pf: [NMPF.view, NMPF.bind], nf: [NMNF.view, NMNF.bind], meds: [MEDS.view, MEDS.bind], night: [NIGHT.view, (m) => { NIGHT.bind(m); bindGuideLinks(m); }], per: [PER.view, PER.bind], coach: [vCoachG, (m) => { COACH.bind(m); if ($(".co-g", m)) { bGuide(m); $$("[data-co-end]", m).forEach((b) => b.onclick = () => $("#co-done", m)?.click()); } }], trk: [NMT.view, NMT.bView], mv: [MVT.view, MVT.bind], pet: [PET.view, PET.bind] }[view];
   document.body.dataset.view = view;
   m.innerHTML = V[0]();
   if (/^(sitrep|brief|health)$/.test(view)) { const ns = NIGHT.strip(); if (ns) { m.insertAdjacentHTML("afterbegin", ns); NIGHT.bindStrip(m); } } // v185
@@ -589,7 +589,12 @@ function tiredCard(sr) {
 }
 function timeAgo(at) { const m = Math.round((Date.now() - at) / 6e4); return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} hr ago` : `${Math.round(m / 1440)} days ago`; }
 const CARE = window.NMCare({ covered: (k) => RT.covers(k), S: () => S, save: () => save(), newTask: (o) => newTask(o), today: () => isoOff(0), esc: (s) => esc(s), rerender: () => render() });
-const COACH = window.NMCoach({ fit: (t) => !!t.fit, meta: (t) => taskMeta(t), edit: (t) => openEditor(t), hc: (t) => DC.isHc(t), S: () => S, save: () => save(), render: () => render(), go: (v) => go(v), esc: (s) => esc(s), ranked: () => todayRanked(), left: (t) => atLeft(t), at: (t) => fmtAt(t.at), inMins: (n) => inMins(n), complete: (t) => complete(t), focus: (t) => t && openFocus(t),
+function vCoachG() { // v239: the Coach shows the task's guide right under its buttons, like the task screen
+  const h = COACH.view(), id = (h.match(/id="co-done" data-id="([^"]+)"/) || [])[1], t = id && S.tasks.find((x) => x.id === id), g = t && gOf(t);
+  if (!g) return h; guideId = g.id; guideFrom = "coach";
+  return h + `<div class="tk-g co-g ${g.title.trim().toLowerCase() === t.title.trim().toLowerCase() ? "same" : ""}">${vGuide()}</div><div class="tk-acts tk-end"><button class="btn good lg" data-co-end>Done, check it off</button></div>`;
+}
+const COACH = window.NMCoach({ inlineGuide: true, fit: (t) => !!t.fit, meta: (t) => taskMeta(t), edit: (t) => openEditor(t), hc: (t) => DC.isHc(t), S: () => S, save: () => save(), render: () => render(), go: (v) => go(v), esc: (s) => esc(s), ranked: () => todayRanked(), left: (t) => atLeft(t), at: (t) => fmtAt(t.at), inMins: (n) => inMins(n), complete: (t) => complete(t), focus: (t) => t && openFocus(t),
   task: (id) => S.tasks.find((t) => t.id === id), toy: (k) => openClk(k), guide: (id) => GUIDES.find((g) => g.id === id), fmtMins: (n) => fmtMins(n), effMins: (t) => effMins(t),
   bindGuides: (m) => $$("[data-guide]", m).forEach((b) => b.onclick = () => { guideFrom = view === "coach" || view === "sitrep" ? "brief" : view; guideId = b.dataset.guide; go("guide"); }) });
 function finishSR(sr) {
@@ -972,7 +977,7 @@ function vBrief() {
 }
 function bBrief(m) {
   bNight(m);
-  bindActs(m); bindGuideLinks(m); bindBak(m); NMT.bindPlan(m, S.sitrep); COACH.bindCard(m);
+  bindActs(m); bindGuideLinks(m); bindBak(m); NMT.bindPlan(m, S.sitrep); COACH.bindCard(m); if ($(".nx-g", m)) bGuide(m);
   const tk = $("[data-tt-ok]", m); if (tk) tk.onclick = () => { S.ttSeen = 1; save(); render(); };
   $$("#b-resit, #b-resit2", m).forEach((b) => b.onclick = () => { draftSR = {}; sq = 0; go("sitrep"); });
   const d = $("#b-demo", m); if (d) d.onclick = () => { loadDemo(); save(); render(); toast("Example tasks added."); };
@@ -2189,15 +2194,15 @@ function bTask(m) {
 
 /* Task card */
 function card(r, label = "Your next move") {
-  const t = r.t, steps = (t.notes || "").split("\n").map((s) => s.trim()).filter(Boolean);
+  const t = r.t, G = gOf(t), steps = (t.notes || "").split("\n").map((s) => s.trim()).filter(Boolean).filter(() => !G || (t.notes || "").trim() !== G.steps.join("\n").trim()); // v240: the guide sits in the card, so skip steps it already shows
   const nag = (t.skips || 0) >= 3 ? `<div class="nag"><b>You've passed on this ${t.skips} times.</b> Make it smaller, snooze it, or delete it. All fine answers. <button class="linkish" data-act="edit" data-id="${t.id}">Edit it</button></div>` : "";
   return `<article class="next" aria-live="polite" aria-labelledby="nx-t">
     <div class="next-h"><p class="eyebrow">${esc(label)}</p>${catChip(t.cat)}</div>
     <h1 id="nx-t">${esc(t.title)}</h1>
     <p class="meta">${[dueLabel(t.due, t.at), (stats(t).avg ? "Usually " : "") + fmtMins(effMins(t)), EFF[t.eff - 1][1] + " effort", t.rep ? "Repeats" : ""].filter(Boolean).map(esc).join(" · ")}</p>
     ${nag}
-    <div class="next-grid ${t.photo ? "" : "nophoto"}">
-      ${t.photo ? `<div class="next-photo">${annoHTML(t, { btn: true })}${gOf(t) ? `<button class="btn ghost sm" data-guide="${t.guide}">Open the full guide</button>` : ""}</div>` : gOf(t) ? `<div class="next-photo"><button class="btn ghost sm" data-guide="${t.guide}">Open the full guide</button></div>` : ""}
+    <div class="next-grid ${t.photo && !G ? "" : "nophoto"}">
+      ${G ? "" : t.photo ? `<div class="next-photo">${annoHTML(t, { btn: true })}${gOf(t) ? `<button class="btn ghost sm" data-guide="${t.guide}">Open the full guide</button>` : ""}</div>` : gOf(t) ? `<div class="next-photo"><button class="btn ghost sm" data-guide="${t.guide}">Open the full guide</button></div>` : ""}
       <div class="next-side">
         ${steps.length ? `<h2>Steps</h2><ol class="steps">${steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>` : ""}
         <h2>Why this one</h2>
@@ -2220,6 +2225,7 @@ function card(r, label = "Your next move") {
       <button class="btn ghost sm" data-sn="tomorrow" data-id="${t.id}">Tomorrow</button>
       <button class="btn ghost sm" data-sn="week" data-id="${t.id}">Next week</button>
     </div>
+  ${G ? (guideId = G.id, guideFrom = "brief", `<div class="tk-g nx-g ${G.title.trim().toLowerCase() === t.title.trim().toLowerCase() ? "same" : ""}">${vGuide()}</div><div class="tk-acts tk-end"><button class="btn good lg" data-act="done" data-id="${t.id}">Done, check it off</button></div>`) : ""}
   </article>`;
 }
 function after(list) {
@@ -3357,7 +3363,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 10, 2026 (238)";
+const APP_VER = "Dec 10, 2026 (240)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
