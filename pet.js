@@ -330,6 +330,7 @@ function pop(anchor) { // v223: the helper bot pops in during Bubble Crawl
 function strip() {
   const p = P(); if (hb() !== "around") return "";
   if (!p.name) return `<button class="pt-strip" data-pet>${draw("g", "happy", 2, "xxs")}<span>Want company? <b>Meet your helper bot.</b></span><span class="pt-tgo">Meet</span></button>`;
+  return ""; // v229: the docked bot already shows; only new users get the strip
   const st = state();
   return `<button class="pt-strip" data-pet>${draw(p.look || "g", mood(st), st.lv, "xxs", wear())}<span><b>${nm()}</b> is here if you want company.</span><span class="pt-tgo">Open</span></button>`;
 }
@@ -362,7 +363,6 @@ function setupV() {
     <label class="pt-own">Or your own: <input id="pt-own" maxlength="16" autocomplete="off" value="${NAMES.includes(pick) ? "" : esc(pick)}" aria-label="Your own name"></label>
     <h2 class="pt-h2">Pick a look</h2>
     <div class="pt-looks">${LOOKS.map(([k, n]) => `<button class="pt-look${look === k ? " on" : ""}" data-pt-lk="${k}" aria-pressed="${look === k}">${draw(k, "happy", 2, "sm")}<span>${n}</span></button>`).join("")}</div>
-    <label class="pt-chk"><input type="checkbox" id="pt-corner" ${p.corner ? "checked" : ""}> Say hi on the Today screen</label>
     <button class="btn primary pt-go" data-pt-start ${pick ? "" : "disabled"}>Say hello</button>
     <p class="muted fine">You can change the name or look any time. Saved on this phone only.</p></section>`;
 }
@@ -388,7 +388,6 @@ function view() {
       <h2 class="pt-h2">Name</h2><div class="chips">${NAMES.map((n) => `<button class="chip${p.name === n ? " on" : ""}" data-pt-rn="${n}" aria-pressed="${p.name === n}">${n}</button>`).join("")}</div>
       <label class="pt-own">Or your own: <input id="pt-own2" maxlength="16" autocomplete="off" value="${NAMES.includes(p.name) ? "" : esc(p.name)}" aria-label="Your own name"> <button class="btn ghost sm" data-pt-rn2>Save</button></label>
       <h2 class="pt-h2">Look</h2><div class="pt-looks">${LOOKS.map(([k, n]) => `<button class="pt-look${(p.look || "g") === k ? " on" : ""}" data-pt-lk2="${k}" aria-pressed="${(p.look || "g") === k}">${draw(k, "happy", 2, "sm")}<span>${n}</span></button>`).join("")}</div>
-      <label class="pt-chk"><input type="checkbox" id="pt-c2" ${p.corner ? "checked" : ""}> Say hi on the Today screen</label>
       <label class="pt-chk"><input type="checkbox" id="pt-cw" ${p.crawl === false ? "" : "checked"}> Visit me in Bubble Crawl (small perks now and then, a rare big one, and a welcome-back treat after a break)</label>
       <div class="pt-hb">${hbBox()}</div>
       <h2 class="pt-h2">Daily care nudges</h2><p class="muted sm">Checked items show up in two places: as gentle reminders on this screen, under ${nm()}\'s message (never on low days), and as choices in Do a task together. Only while the app is open.</p>
@@ -431,12 +430,13 @@ function tick() { // 4 seconds in, 6 out. Gentle, no count shown.
 }
 function leave() { stopBr(); stopMode(); mode = null; }
 function corner() { // small hello on the Today screen
+  return ""; // v229: the docked bot on every screen replaces this hello
   const p = P(); if (!p.name || !p.corner || hb() !== "around") return "";
   const st = state(); award(st);
   return `<section class="pt-corner"><button class="pt-cbtn" data-pet aria-label="Visit ${nm()}">${draw(p.look || "g", mood(st), st.lv, "xs", wear())}<span><b>${nm()}</b><span class="muted sm">${esc(line(st))}</span></span></button></section>`;
 }
 function tile() {
-  if (hb() === "off") return "";
+  if (hb() === "off" || (hb() === "around" && P().name)) return ""; // v229: docked bot covers this
   const p = P(), st = p.name ? state() : null;
   return `<button class="pt-tile" data-pet>${draw(p.look || "g", st ? mood(st) : "happy", st ? st.lv : 2, "xs", p.name ? wear() : "")}<span><b>${p.name ? nm() : "Pocket radio buddy"}</b><span class="muted sm">${p.name ? esc(line(st)) : "A little friend that glows when you take care of yourself. Rest counts."}</span></span><span class="pt-tgo">${p.name ? "Visit" : "Meet"}</span></button>`;
 }

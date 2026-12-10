@@ -2609,13 +2609,13 @@ body[data-view="setup"] .tabs, body[data-view="setup"] #b-back { display: none; 
 .pt-edtag { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 6px 10px; border: 1px solid var(--acc, #FFB547); border-radius: 12px; font-size: .88rem; }
 .pt-edtag { margin: 10px 16px 0; } .co-meta2 { color: var(--mu, #aab); font-weight: 600; } .co-why2 { font-size: .9rem; }
 /* v227: helper bot docked on every screen */
-.pt-dock { position: fixed; right: 0; bottom: calc(var(--nav-h, 64px) + 110px + env(safe-area-inset-bottom, 0px)); z-index: 51; display: flex; align-items: center; background: var(--s1, #1d2230); border: 2px solid var(--acc, #FFB547); border-right: 0; border-radius: 14px 0 0 14px; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
+.pt-dock { position: fixed; right: 0; bottom: calc(var(--nav-h, 64px) + 96px + env(safe-area-inset-bottom, 0px)); z-index: 51; display: flex; align-items: center; background: var(--s1, #1d2230); border: 2px solid var(--acc, #FFB547); border-right: 0; border-radius: 14px 0 0 14px; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
 .pt-dock button { background: none; border: 0; color: var(--tx, #fff); font: inherit; cursor: pointer; }
-.pt-dk-b { padding: 4px 2px 4px 8px; display: flex; }
-.pt-dk-b .pt-bot { width: 34px; height: 43px; }
-.pt-dk-x { align-self: stretch; min-width: 40px; font-size: 2rem !important; color: var(--acc, #FFB547) !important; font-weight: 800; line-height: 1; border-left: 1px solid var(--line, #333) !important; }
+.pt-dk-b { padding: 3px 1px 3px 6px; display: flex; }
+.pt-dk-b .pt-bot { width: 27px; height: 34px; }
+.pt-dk-x { align-self: stretch; min-width: 34px; font-size: 1.7rem !important; color: var(--acc, #FFB547) !important; font-weight: 800; line-height: 1; border-left: 1px solid var(--line, #333) !important; }
 .pt-dock.tk { flex-direction: column; gap: 0; padding: 6px 4px 4px 6px; min-width: 34px; color: var(--tx, #fff); font: inherit; cursor: pointer; }
-.pt-dock.tk .pt-bot { width: 24px; height: 30px; }
+.pt-dock.tk .pt-bot { width: 22px; height: 28px; }
 .pt-dk-a { font-size: 1.6rem; font-weight: 800; line-height: 1; color: var(--acc, #FFB547); }
 body.has-dock main { padding-bottom: 120px; }
 .pt-fobot { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px 0 8px; font-size: .9rem; color: var(--mu, #aaa); }
