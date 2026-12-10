@@ -2665,3 +2665,5 @@ p.pt-sub { margin-top: -4px; }
 .wit-d { max-height: 86vh; overflow-y: auto; }
 .wit-b ul.trk-leg { padding-left: 0; }
 .wit-d h2:focus { outline: none; }
+.pt-t3 .btn.pt-lt { flex-direction: column; align-items: flex-start; gap: 2px; padding-top: 8px; padding-bottom: 8px; }
+.pt-lt small { font: 500 .9rem var(--f-b, inherit); color: var(--mu); }
