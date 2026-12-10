@@ -252,7 +252,7 @@ function render() {
   $$(".tabs button").forEach((b) => b.dataset.view === tabOf(view) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   const m = $("#main");
   scrSave(m);
-  const V = { setup: [vSetup, bSetup], shared: [NMSH.view, NMSH.bind], rt: [RT.view, RT.bView], sitrep: [vSitrep, bSitrep], brief: [vBrief, bBrief], list: [vList, bList], guides: [vGuides, bGuides], guide: [vGuide, bGuide], gset: [vGset, bGset], dates: [vDates, bDates], money: [vMoney, bMoney], fit: [vFit, bFit], hx: [NMHX.vHx, NMHX.bHx], more: [vMore, bMore], toys: [vToys, bToys], health: [vHealth, bHealth], tools: [vTools, bTools], sf: [NMSF.view, NMSF.bind], pain: [NMP.vPain, NMP.bPain], dc: [DC.view, DC.bind], food: [FOOD.view, (m) => FOOD.bind(m)], stim: [STIM.view, (m) => STIM.bind(m)], pf: [NMPF.view, NMPF.bind], nf: [NMNF.view, NMNF.bind], meds: [MEDS.view, MEDS.bind], night: [NIGHT.view, (m) => { NIGHT.bind(m); bindGuideLinks(m); }], per: [PER.view, PER.bind], coach: [() => COACH.view(), (m) => COACH.bind(m)], trk: [NMT.view, NMT.bView] }[view];
+  const V = { setup: [vSetup, bSetup], shared: [NMSH.view, NMSH.bind], rt: [RT.view, RT.bView], sitrep: [vSitrep, bSitrep], brief: [vBrief, bBrief], list: [vList, bList], guides: [vGuides, bGuides], guide: [vGuide, bGuide], gset: [vGset, bGset], dates: [vDates, bDates], money: [vMoney, bMoney], fit: [vFit, bFit], hx: [NMHX.vHx, NMHX.bHx], more: [vMore, bMore], toys: [vToys, bToys], health: [vHealth, bHealth], tools: [vTools, bTools], sf: [NMSF.view, NMSF.bind], pain: [NMP.vPain, NMP.bPain], dc: [DC.view, DC.bind], food: [FOOD.view, (m) => FOOD.bind(m)], stim: [STIM.view, (m) => STIM.bind(m)], pf: [NMPF.view, NMPF.bind], nf: [NMNF.view, NMNF.bind], meds: [MEDS.view, MEDS.bind], night: [NIGHT.view, (m) => { NIGHT.bind(m); bindGuideLinks(m); }], per: [PER.view, PER.bind], coach: [() => COACH.view(), (m) => COACH.bind(m)], trk: [NMT.view, NMT.bView], mv: [MVT.view, MVT.bind] }[view];
   document.body.dataset.view = view;
   m.innerHTML = V[0]();
   if (/^(sitrep|brief|health)$/.test(view)) { const ns = NIGHT.strip(); if (ns) { m.insertAdjacentHTML("afterbegin", ns); NIGHT.bindStrip(m); } } // v185
@@ -319,7 +319,7 @@ function openHx() { if (view !== "hx") hxFrom = view === "sitrep" ? "brief" : vi
 function openFit() { if (view !== "fit") fitFrom = view === "guide" ? "guides" : view; go("fit"); }
 /* Navigation: an in-app back stack, one browser-history guard so a swipe-back steps back instead of closing the app, and a header Back button. */
 const ROOTV = new Set(["sitrep", "brief"]);
-const TAB_OF = { shared: "list", sitrep: "brief", brief: "brief", coach: "brief", list: "list", toys: "toys", fit: "fit", health: "health", hx: "health", pain: "health", dc: "health", food: "health", stim: "health", pf: "health", sf: "health", nf: "health", meds: "health", per: "health", night: "health", trk: "health", rt: "list", tools: "tools", guides: "tools", gset: "tools", dates: "tools", money: "tools", more: "tools" };
+const TAB_OF = { shared: "list", sitrep: "brief", brief: "brief", coach: "brief", list: "list", toys: "toys", fit: "fit", health: "health", hx: "health", pain: "health", dc: "health", food: "health", stim: "health", pf: "health", sf: "health", nf: "health", meds: "health", per: "health", night: "health", trk: "health", mv: "health", rt: "list", tools: "tools", guides: "tools", gset: "tools", dates: "tools", money: "tools", more: "tools" };
 function tabOf(v) { if (v === "guide") return { health: "health", pf: "health", sf: "health", nf: "health", brief: "brief", sitrep: "brief", list: "list" }[guideFrom] || "tools"; return TAB_OF[v] || v; }
 let NAV = [], shownGuide = null, navArmed = false, navExitT = 0;
 function navArm() { if (navArmed) return; try { history.pushState({ nm: 1 }, ""); navArmed = true; } catch {} }
@@ -333,6 +333,7 @@ function navBack() {
   if (view === "dc" && DC.back()) return true;
   if (view === "food" && FOOD.back()) return true;
   if (view === "stim" && STIM.back()) return true;
+  if (view === "mv" && MVT.back()) return true;
   if (view === "pf" && NMPF.back()) return true;
   if (view === "sf" && NMSF.back()) return true;
   if (view === "nf" && NMNF.back()) return true;
@@ -349,7 +350,7 @@ addEventListener("popstate", () => {
   toast("Swipe back again to close the app."); clearTimeout(navExitT); navExitT = setTimeout(navArm, 3500);
 });
 function navBtn() { const b = $("#b-back"); if (b) b.hidden = ROOTV.has(view) && !NAV.length && !sosView && !triKey || (view === "sitrep" && !!draftSR); }
-function go(v, o = {}) { if (v === "brief" && !S.sitrep) v = "sitrep"; if (view === "fit" && v !== "fit") fitLeave(); if (view === "food" && v !== "food") FOOD.leave();
+function go(v, o = {}) { if (v === "brief" && !S.sitrep) v = "sitrep"; if (view === "fit" && v !== "fit") fitLeave(); if (view === "food" && v !== "food") FOOD.leave(); if (view === "mv" && v !== "mv") MVT.leave();
   if (o.root) NAV = [];
   else if (!o.back && v !== view) { const t = NAV[NAV.length - 1]; if (t && t.v === v && (v !== "guide" || t.g === guideId)) { NAV.pop(); scrMarkBack(); } else { NAV.push({ v: view, g: shownGuide, o: gOnly }); if (NAV.length > 40) NAV.shift(); } }
   else if (!o.back && v === "guide" && shownGuide && shownGuide !== guideId) NAV.push({ v: "guide", g: shownGuide });
@@ -3217,6 +3218,7 @@ function vHealth() {
       ${PER.row()}
       ${NIGHT.row()}
       ${STIM.row()}
+      ${MVT.row()}
       <div class="hb-row"><div><b>Daily routines</b><p class="muted sm">Teeth, meds, meals, water, shower, pets. Checking off logs your trackers.</p></div><button class="btn ghost" data-go-rt>Open</button></div>
       <div class="hb-row"><div><b>How you've been</b><p class="muted sm">Check-in history, patterns, and a summary for your doctor.</p></div><button class="btn ghost" data-go-hx>Open</button></div>
     </section>
@@ -3314,7 +3316,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 9, 2026 (218)";
+const APP_VER = "Dec 10, 2026 (219)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -3377,7 +3379,7 @@ const NIGHT = window.NMNight({ $, $$, esc, isoOff, save, toast, S: () => S, rend
 if (/[?&]qa\b/.test(location.search)) window.__nt = NIGHT.qa;
 if (/[?&]qa\b/.test(location.search)) window.__fin = (sr) => finishSR(sr); // v179 test hook
 const NMK = window.NMKit({ $, $$, esc, save, toast, S: () => S });
-const NMHX = window.NMHealth({ $, $$, esc, isoOff, save, render, toast, S: () => S, dcHist: () => DC.hist() + FOOD.hist() + STIM.hist(), dcLines: (f) => [...DC.lines(f), ...FOOD.lines(f), ...STIM.lines(f)], back: () => go(hxFrom), painInter: (f) => NMP.inter(f), painAreas: (f) => NMPF.areas(f), painHeat: (c) => NMPF.heatFig(c), painRL: () => NMPF.RNAME, painLines: (f) => [...NMP.lines(f), ...NMPF.lines(f), ...NMSF.lines(f), ...NMNF.lines(f)], pfPick: (f) => NMPF.docPick(f) + NMSF.docPick(f) + MEDS.docPick() + PER.docPick(), pfBind: (m, c) => { NMPF.bindPick(m, c); NMSF.bindPick(m, c); MEDS.bindPick(m, c); PER.bindPick(m, c); }, perLines: () => PER.lines(), medLines: (f) => MEDS.lines(f), trkLines: (f) => [...NMT.lines(f), ...RT.lines(f)], painDays: (f) => NMP.days(f) });
+const NMHX = window.NMHealth({ $, $$, esc, isoOff, save, render, toast, S: () => S, dcHist: () => DC.hist() + FOOD.hist() + STIM.hist(), dcLines: (f) => [...DC.lines(f), ...FOOD.lines(f), ...STIM.lines(f), ...MVT.lines(f)], back: () => go(hxFrom), painInter: (f) => NMP.inter(f), painAreas: (f) => NMPF.areas(f), painHeat: (c) => NMPF.heatFig(c), painRL: () => NMPF.RNAME, painLines: (f) => [...NMP.lines(f), ...NMPF.lines(f), ...NMSF.lines(f), ...NMNF.lines(f)], pfPick: (f) => NMPF.docPick(f) + NMSF.docPick(f) + MEDS.docPick() + PER.docPick(), pfBind: (m, c) => { NMPF.bindPick(m, c); NMSF.bindPick(m, c); MEDS.bindPick(m, c); PER.bindPick(m, c); }, perLines: () => PER.lines(), medLines: (f) => MEDS.lines(f), trkLines: (f) => [...NMT.lines(f), ...RT.lines(f)], painDays: (f) => NMP.days(f) });
 const NMF = window.NMFit({ checkin: () => { draftSR = {}; sq = 0; go("sitrep"); }, heat: () => NMHX.heatLine(), pain: () => NMP.fitLine(), $, $$, esc, uid, isoOff, save, render, toast, S: () => S, back: () => go(fitFrom), addLinked, hasLinked: (k) => !!fitTask(k), linkDone, moved: () => NMT.auto("move", "fx") });
 // v196: guided daily health check
 const DC = window.NMDaily({ $, $$, esc, isoOff, save, toast, S: () => S, render: () => render(), meOn: (k) => meOn(k), foodLine: () => FOOD.dcLine() + STIM.dcLine(), wtDue: () => FOOD.wtDue(),
@@ -3398,6 +3400,11 @@ var STIM = window.NMStim({ $, $$, esc, isoOff, save, toast, S: () => S, render: 
 if (/[?&]qa\b/.test(location.search)) window.__stim = STIM.qa;
 function openStim() { const f = view === "dc" ? "dc" : /^(coach|brief|sitrep)$/.test(view) ? "brief" : /^(hx|food|night)$/.test(view) ? view : "health"; STIM.open(f); go("stim"); window.scrollTo(0, 0); }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-stim]"); if (b) { e.preventDefault(); openStim(); } });
+// v219: Movement (steps typed in, walk mode while open, stand-ups, active minutes)
+var MVT = window.NMSteps({ $, $$, esc, isoOff, save, toast, S: () => S, render: () => render(), exit: (f) => go(/^(brief|hx|fit)$/.test(f) ? f : "health"), goFit: () => openFit(), moved: () => NMT.auto("move", "fx") });
+if (/[?&]qa\b/.test(location.search)) window.__mv = MVT.qa;
+function openMv() { const f = /^(coach|brief|sitrep)$/.test(view) ? "brief" : /^(hx|fit)$/.test(view) ? view : "health"; MVT.open(f); go("mv"); window.scrollTo(0, 0); }
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-mv]"); if (b) { e.preventDefault(); openMv(); } });
 const NMT = window.NMTrack({ $, $$, esc, isoOff, save, toast, render: () => render(), S: () => S, medPick: () => MEDS.pick(), sick: () => openSF("sick"), hxDays: (f) => NMHX.days(f), nightLine: (n) => NIGHT.line(n), nightN: () => NIGHT.lastN(), nightWhy: () => NIGHT.lastWhy(),
   taskFor: (k) => { // the open one due now: today's, closest to this time (morning vs evening meds)
     const L = S.tasks.filter((t) => !t.done && t.trk === k && !repResting(t) && !(t.due && dueDays(t.due) > 0)), nm = new Date().getHours() * 60 + new Date().getMinutes();

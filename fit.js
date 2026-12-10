@@ -228,6 +228,7 @@ function vHome() {
     ${dayCard()}
     ${prog() ? vProg() : ""}
     ${L.length || prog()?.hist?.length ? calH() : ""}
+    <section class="fx-sec fx-mv"><div class="hb-row"><div><b>Movement</b><p class="muted sm">Steps from your phone, a walk counter, stand-ups, and active minutes.</p></div><button class="btn ghost" data-mv>Open</button></div></section>
     ${bodyBox()}
     ${favs.length ? `<section class="fx-sec"><h2>Favorites</h2><ul class="fx-list">${favs.map(row).join("")}</ul></section>` : ""}
     <details class="fx-all fold" id="fx-all"${fAll || fCat || fNoFloor || fSeat ? " open" : ""}><summary><b>Browse all moves</b> <span class="muted sm">${EX.length} moves, filters${prog() ? "" : ", starter plans"}, fitness check</span></summary>
