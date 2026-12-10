@@ -29,6 +29,7 @@ const bakDue = () => S.bak.on && S.tasks.length > 0 && Date.now() - (S.bak.last 
 const bakAgo = () => { if (!S.bak.last) return "never"; const d = Math.floor((Date.now() - S.bak.last) / 864e5); return d === 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`; };
 const sessionSkip = new Set();
 if (S.sitrep && Date.now() - (S.sitrep.at || 0) > 3 * 3600e3) S.sitrep = null; // a plan lasts 3 hours, then the next open starts fresh
+let taskId = null, taskFrom = "list", taskPet = null; // v236: one task screen
 let view = "sitrep", guideId = null, guideFrom = "guides", sq = 0, draftSR = null, lastUndo = null, stuckCat = null, stuckSeed = 0, snoozeOpen = false;
 if (!store.persistent) $("#preview-note").hidden = false;
 
@@ -252,7 +253,7 @@ function render() {
   $$(".tabs button").forEach((b) => b.dataset.view === tabOf(view) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   const m = $("#main");
   scrSave(m);
-  const V = { setup: [vSetup, bSetup], shared: [NMSH.view, NMSH.bind], rt: [RT.view, RT.bView], sitrep: [vSitrep, bSitrep], brief: [vBrief, bBrief], list: [vList, bList], guides: [vGuides, bGuides], guide: [vGuide, bGuide], gset: [vGset, bGset], dates: [vDates, bDates], money: [vMoney, bMoney], fit: [vFit, bFit], hx: [NMHX.vHx, NMHX.bHx], more: [vMore, bMore], toys: [vToys, bToys], health: [vHealth, bHealth], tools: [vTools, bTools], sf: [NMSF.view, NMSF.bind], pain: [NMP.vPain, NMP.bPain], dc: [DC.view, DC.bind], food: [FOOD.view, (m) => FOOD.bind(m)], stim: [STIM.view, (m) => STIM.bind(m)], pf: [NMPF.view, NMPF.bind], nf: [NMNF.view, NMNF.bind], meds: [MEDS.view, MEDS.bind], night: [NIGHT.view, (m) => { NIGHT.bind(m); bindGuideLinks(m); }], per: [PER.view, PER.bind], coach: [() => COACH.view(), (m) => COACH.bind(m)], trk: [NMT.view, NMT.bView], mv: [MVT.view, MVT.bind], pet: [PET.view, PET.bind] }[view];
+  const V = { setup: [vSetup, bSetup], shared: [NMSH.view, NMSH.bind], rt: [RT.view, RT.bView], sitrep: [vSitrep, bSitrep], brief: [vBrief, bBrief], list: [vList, bList], task: [vTask, bTask], guides: [vGuides, bGuides], guide: [vGuide, bGuide], gset: [vGset, bGset], dates: [vDates, bDates], money: [vMoney, bMoney], fit: [vFit, bFit], hx: [NMHX.vHx, NMHX.bHx], more: [vMore, bMore], toys: [vToys, bToys], health: [vHealth, bHealth], tools: [vTools, bTools], sf: [NMSF.view, NMSF.bind], pain: [NMP.vPain, NMP.bPain], dc: [DC.view, DC.bind], food: [FOOD.view, (m) => FOOD.bind(m)], stim: [STIM.view, (m) => STIM.bind(m)], pf: [NMPF.view, NMPF.bind], nf: [NMNF.view, NMNF.bind], meds: [MEDS.view, MEDS.bind], night: [NIGHT.view, (m) => { NIGHT.bind(m); bindGuideLinks(m); }], per: [PER.view, PER.bind], coach: [() => COACH.view(), (m) => COACH.bind(m)], trk: [NMT.view, NMT.bView], mv: [MVT.view, MVT.bind], pet: [PET.view, PET.bind] }[view];
   document.body.dataset.view = view;
   m.innerHTML = V[0]();
   if (/^(sitrep|brief|health)$/.test(view)) { const ns = NIGHT.strip(); if (ns) { m.insertAdjacentHTML("afterbegin", ns); NIGHT.bindStrip(m); } } // v185
@@ -323,7 +324,7 @@ function openFit() { if (view !== "fit") fitFrom = view === "guide" ? "guides" :
 /* Navigation: an in-app back stack, one browser-history guard so a swipe-back steps back instead of closing the app, and a header Back button. */
 const ROOTV = new Set(["sitrep", "brief"]);
 const TAB_OF = { shared: "list", sitrep: "brief", brief: "brief", coach: "brief", list: "list", toys: "toys", fit: "fit", health: "health", hx: "health", pain: "health", dc: "health", food: "health", stim: "health", pf: "health", sf: "health", nf: "health", meds: "health", per: "health", night: "health", trk: "health", mv: "health", pet: "toys", rt: "list", tools: "tools", guides: "tools", gset: "tools", dates: "tools", money: "tools", more: "tools" };
-function tabOf(v) { if (v === "guide") return { health: "health", pf: "health", sf: "health", nf: "health", brief: "brief", sitrep: "brief", list: "list" }[guideFrom] || "tools"; return TAB_OF[v] || v; }
+function tabOf(v) { if (v === "task") return taskFrom === "task" ? "list" : tabOf(taskFrom); if (v === "guide") return { health: "health", pf: "health", sf: "health", nf: "health", brief: "brief", sitrep: "brief", list: "list" }[guideFrom] || "tools"; return TAB_OF[v] || v; }
 let NAV = [], shownGuide = null, navArmed = false, navExitT = 0;
 function navArm() { if (navArmed) return; try { history.pushState({ nm: 1 }, ""); navArmed = true; } catch {} }
 function navBack() {
@@ -344,8 +345,9 @@ function navBack() {
   if (view === "meds" && MEDS.back()) return true;
   if (view === "hx" && $("#hx-back") && NAV.length === 0) { go("health", { back: 1 }); return true; }
   if (petWith && view !== "pet") { const w = petWith; petWith = null; const t = NAV[NAV.length - 1]; if (t && t.v === "pet") NAV.pop(); PET.setStay(w); go("pet", { back: 1 }); window.scrollTo(0, 0); return true; } // v230: Back after a task with the bot returns to side by side
+  if (view === "task" && taskPet) { const w = taskPet, t = NAV[NAV.length - 1]; taskPet = null; if (t && t.v === "pet") NAV.pop(); PET.setStay(w); go("pet", { back: 1 }); window.scrollTo(0, 0); return true; } // v236: back to side by side
   const e = NAV.pop();
-  if (e) { if (e.v === "guide") guideId = e.g; if (e.v === "guides") gOnly = e.o || ""; go(e.v, { back: 1 }); return true; }
+  if (e) { if (e.v === "guide") guideId = e.g; if (e.v === "task" && e.k) taskId = e.k; if (e.v === "guides") gOnly = e.o || ""; go(e.v, { back: 1 }); return true; }
   if (!ROOTV.has(view)) { go(S.sitrep && planFresh() ? "brief" : "sitrep", { back: 1 }); return true; }
   return false;
 }
@@ -357,7 +359,7 @@ addEventListener("popstate", () => {
 function navBtn() { const b = $("#b-back"); if (b) b.hidden = ROOTV.has(view) && !NAV.length && !sosView && !triKey || (view === "sitrep" && !!draftSR); }
 function go(v, o = {}) { if (v === "brief" && !S.sitrep) v = "sitrep"; if (view === "fit" && v !== "fit") fitLeave(); if (view === "food" && v !== "food") FOOD.leave(); if (view === "mv" && v !== "mv") MVT.leave(); if (view === "pet" && v !== "pet") PET.leave();
   if (o.root) NAV = [];
-  else if (!o.back && v !== view) { const t = NAV[NAV.length - 1]; if (t && t.v === v && (v !== "guide" || t.g === guideId)) { NAV.pop(); scrMarkBack(); } else { NAV.push({ v: view, g: shownGuide, o: gOnly }); if (NAV.length > 40) NAV.shift(); } }
+  else if (!o.back && v !== view) { const t = NAV[NAV.length - 1]; if (t && t.v === v && (v !== "guide" || t.g === guideId)) { NAV.pop(); scrMarkBack(); } else { NAV.push({ v: view, g: shownGuide, o: gOnly, k: taskId }); if (NAV.length > 40) NAV.shift(); } }
   else if (!o.back && v === "guide" && shownGuide && shownGuide !== guideId) NAV.push({ v: "guide", g: shownGuide });
   navArm(); view = v; snoozeOpen = false; render(); $("#main").focus({ preventScroll: true }); window.scrollTo({ top: 0 }); }
 
@@ -424,7 +426,7 @@ function vTop3(onList) {
   return `<section class="top3" aria-label="Top 3 tasks">
     <div class="t3-h"><h2>Top 3 right now</h2>${FL}</div>${PET.t3btn()}
     <ol class="t3">${top.map((r) => { const t = r.t, dt = dueTag(t);
-      return `<li><button class="t3-main" data-act="edit" data-id="${t.id}"><span class="t3-t">${esc(t.title)}</span><span class="t3-m">${fmtMins(effMins(t))} · ${EFF[(t.eff || 2) - 1][1]}${dt ? " · " + dt : ""}</span></button>
+      return `<li><button class="t3-main" data-act="open" data-id="${t.id}"><span class="t3-t">${esc(t.title)}</span><span class="t3-m">${fmtMins(effMins(t))} · ${EFF[(t.eff || 2) - 1][1]}${dt ? " · " + dt : ""}</span></button>
         <button class="btn ghost sm t3-b" data-act="start" data-id="${t.id}" aria-label="Start timer for ${esc(t.title)}">Start</button>
         <button class="btn ghost sm t3-b" data-act="done" data-id="${t.id}" aria-label="Mark ${esc(t.title)} done">Done</button></li>`; }).join("")}</ol>${soonL}${resting && !onList ? `<p class="muted sm t3-rest">${resting} repeating task${resting === 1 ? "" : "s"} done for now. <button class="linkish" data-go="list">See them</button></p>` : ""}
   </section>`;
@@ -2155,6 +2157,35 @@ function bGuide(m) {
   };
 }
 
+/* v236: one task screen. Tapping a task anywhere opens this: details and Done / Edit / Break up top, the guide or steps below. */
+function openTask(t) { if (!t) return; if (view !== "pet") taskPet = null; if (view !== "task") taskFrom = view; taskId = t.id; go("task"); }
+function vTask() {
+  const t = S.tasks.find((x) => x.id === taskId); if (!t) return `<p class="muted">That task isn't on your list anymore.</p>`;
+  const g = gOf(t), steps = (t.notes || "").split("\n").map((x) => x.trim()).filter(Boolean), mini = !!S.tkMin, bn = PET.hb() === "around" && PET.rawName();
+  const start = DC.isHc(t) ? "Walk me through it" : t.fit ? "Open the exercise" : t.toy ? "Open a toy" : `Start (${fmtMins(effMins(t))} timer)`;
+  let body = "";
+  if (g) { guideId = g.id; guideFrom = "task"; body = `<div class="tk-g ${g.title.trim().toLowerCase() === t.title.trim().toLowerCase() ? "same" : ""}">${vGuide()}</div>`; }
+  else body = `${t.photo ? `<div class="next-photo">${annoHTML(t, { btn: true })}</div>` : ""}${steps.length ? `<h2>Steps</h2><ol class="steps big">${steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}`;
+  return `<article class="next tk ${mini ? "mini" : ""}" aria-labelledby="tk-t">
+    <div class="next-h"><p class="eyebrow">Your task</p><button class="linkish tk-sz" id="tk-sz" aria-expanded="${!mini}">${mini ? "Show details" : "Fewer details"}</button></div>
+    <h1 id="tk-t">${esc(t.title)}</h1>
+    ${mini ? "" : `<p class="meta tk-m">${taskMeta(t)}</p>${bn ? `<p class="muted sm">${esc(PET.rawName())} is right here with you.</p>` : ""}`}
+    <div class="tk-acts"><button class="btn good lg" data-tk-done><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-11"/></svg>Done</button><button class="btn ghost lg" data-act="edit" data-id="${t.id}">Edit details</button><button class="btn ghost lg" data-tk-brk>Taking a break</button></div>
+    ${mini ? "" : `<div class="tk-acts2">${g && !DC.isHc(t) && !t.fit && !t.toy ? "" : `<button class="btn primary" data-act="start" data-id="${t.id}">${esc(start)}</button>`}<button class="btn ghost sm" data-act="snooze" data-id="${t.id}" aria-expanded="${snoozeOpen}">Snooze</button><button class="btn ghost sm" data-act="remind" data-id="${t.id}">Remind me</button></div>
+    <div class="snooze" ${snoozeOpen ? "" : "hidden"}><button class="btn ghost sm" data-sn="rest" data-id="${t.id}">Not today</button><span class="lbl">Snooze until</span><button class="btn ghost sm" data-sn="hour" data-id="${t.id}">1 hour</button><button class="btn ghost sm" data-sn="tonight" data-id="${t.id}">Tonight</button><button class="btn ghost sm" data-sn="tomorrow" data-id="${t.id}">Tomorrow</button><button class="btn ghost sm" data-sn="week" data-id="${t.id}">Next week</button></div>`}
+  </article>
+  ${body}
+  ${g || steps.length > 3 ? `<div class="tk-acts tk-end"><button class="btn good lg" data-tk-done>Done, check it off</button><button class="btn ghost lg" data-tk-brk>Taking a break</button></div>` : ""}`;
+}
+function bTask(m) {
+  const t = S.tasks.find((x) => x.id === taskId);
+  if (t && gOf(t)) bGuide(m);
+  bindActs(m);
+  $$("[data-tk-done]", m).forEach((b) => b.onclick = () => { if (!t) return; complete(t); navBack(); });
+  $$("[data-tk-brk]", m).forEach((b) => b.onclick = () => { toast("Breaks count too. It's still on your list."); navBack(); });
+  const sz = $("#tk-sz", m); if (sz) sz.onclick = () => { S.tkMin = !S.tkMin; save(); render(); };
+}
+
 /* Task card */
 function card(r, label = "Your next move") {
   const t = r.t, steps = (t.notes || "").split("\n").map((s) => s.trim()).filter(Boolean);
@@ -2193,7 +2224,7 @@ function card(r, label = "Your next move") {
 function after(list) {
   if (!list.length) return "";
   return `<section class="after"><h2>After that</h2><ol class="rank">${list.map((r) => `<li class="${r.fits ? "" : "nofit"}">
-    <button class="row" data-act="edit" data-id="${r.t.id}"><span class="r-t">${esc(r.t.title)}</span><span class="r-m">${catChip(r.t.cat)}<span>${esc([dueLabel(r.t.due, r.t.at), fmtMins(r.t.mins)].filter(Boolean).join(" · "))}</span>${r.fits ? "" : `<span class="tag">${r.why.find((w) => !w.up && w.k !== "cat")?.txt.split(",")[0] || "Not now"}</span>`}</span></button></li>`).join("")}</ol>
+    <button class="row" data-act="open" data-id="${r.t.id}"><span class="r-t">${esc(r.t.title)}</span><span class="r-m">${catChip(r.t.cat)}<span>${esc([dueLabel(r.t.due, r.t.at), fmtMins(r.t.mins)].filter(Boolean).join(" · "))}</span>${r.fits ? "" : `<span class="tag">${r.why.find((w) => !w.up && w.k !== "cat")?.txt.split(",")[0] || "Not now"}</span>`}</span></button></li>`).join("")}</ol>
     <p class="muted sm">Ranked by due date, importance, how long it's waited, and whether it fits your time and energy. <button class="linkish" data-go="more">How it decides</button></p></section>`;
 }
 function bindActs(m) {
@@ -2203,6 +2234,7 @@ function bindActs(m) {
     if (a === "add") openEditor();
     if (a === "cal") openCal();
     else if (a === "edit") openEditor(t);
+    else if (a === "open") openTask(t);
     else if (a === "done") complete(t);
     else if (a === "skip") skip(t);
     else if (a === "start" && (DC.isHc(t) || t.fit)) walkIn(t);
@@ -2248,7 +2280,7 @@ function taskRow(t, rank, r, state = "") {
     ${state === "resting" ? `<button class="chk on" data-repundo="${t.id}" aria-label="Undo: mark ${esc(t.title)} not done"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-11"/></svg></button>`
       : state === "done" ? `<button class="chk on" data-undone="${t.id}" aria-label="Mark ${esc(t.title)} not done"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-11"/></svg></button>`
       : `<button class="chk" data-done="${t.id}" aria-label="Mark ${esc(t.title)} done"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-11"/></svg></button>`}
-    <button class="task-b" data-act="edit" data-id="${t.id}">
+    <button class="task-b" data-act="open" data-id="${t.id}">
       <span class="task-t">${rank ? `<span class="rk">${rank}</span>` : ""}${esc(t.title)}</span>
       <span class="task-m">${catChip(t.cat)}${meta.map((x) => `<span>${esc(x)}</span>`).join("")}${state === "snoozed" ? `<span>Back ${esc(new Date(t.snooze).toLocaleString(undefined, { weekday: "short", hour: "numeric" }))}</span>` : ""}${r && !r.fits ? `<span class="tag">${r.later ? "Not yet" : "Doesn't fit now"}</span>` : ""}</span>
     </button>
@@ -3324,7 +3356,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 10, 2026 (235)";
+const APP_VER = "Dec 10, 2026 (236)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -3418,7 +3450,7 @@ let petWith = null; // v225: doing a list task "with" the helper bot on its own 
 const petStart = (id, title) => { const t = S.tasks.find((x) => x.id === id); if (!petCan(t)) return false; petWith = { id, title: title || t.title };
     if (DC.isHc(t)) { DC.start("pet"); go("dc"); }
     else if (t.fit) openFitAt(t.fit.startsWith("day:") ? { day: t.fit.slice(4) } : t.fit === "plan" ? { plan: true, cat: "" } : t.fit === "check" ? { check: true } : t.fit === "week" ? { week: true } : { ex: t.fit.slice(3) });
-    else { guideFrom = "pet"; guideId = t.guide; go("guide"); }
+    else { taskPet = petWith; petWith = null; openTask(t); }
     window.scrollTo(0, 0); return true; };
 function walkIn(t) { // v228: open a health check or exercise task; the bot follows if it's set to With me
   if (!t) return; if (PET.hb() === "around" && PET.rawName()) { const f = view; if (petStart(t.id, t.title)) { petFrom = f; petWith.ext = true; return; } }
@@ -3433,7 +3465,7 @@ var PET = window.NMPet({ $, $$, esc, isoOff, save, toast, S: () => S,
   isDone: (id) => { const t = S.tasks.find((x) => x.id === id); return !t || !!t.done || (t.lastDone || 0) >= today0(); }, // done today, not just moved later
   canOpen: (id) => petCan(S.tasks.find((x) => x.id === id)),
   startWith: (id, title) => petStart(id, title), render: () => render(), exit: () => go(petFrom || "toys"), logTrk: (k) => NMT.auto(k, "pet"), ac: () => clkAudio(), routines: () => { const d = isoOff(0); return RT.todays().filter((t) => !RT.doneOn(t, d) && !RT.restOn(t, d)).map((t) => ({ id: t.id, title: t.title })); }, top3: () => todayRanked().slice(0, 3).map((r) => ({ id: r.t.id, title: r.t.title })), doneTask: (id) => { const t = S.tasks.find((x) => x.id === id); if (t) complete(t); }, nav: (a) => { if (a === "sos") { draftSR = null; triKey = null; sosView = true; go("sitrep"); window.scrollTo(0, 0); } else if (a === "checkin") { draftSR = {}; sq = 0; go("sitrep"); } else if (a === "mv") openMv(); } });
-if (/[?&]qa\b/.test(location.search)) { window.__pet = PET.qa; window.__petcv = PET.crawlVisit; window.__petpop = PET.pop; window.__top = () => todayRanked().slice(0, 3).map((r) => r.t.id); }
+if (/[?&]qa\b/.test(location.search)) { window.__nav = () => [NAV.map((e) => e.v), !!taskPet, taskFrom]; window.__pet = PET.qa; window.__petcv = PET.crawlVisit; window.__petpop = PET.pop; window.__top = () => todayRanked().slice(0, 3).map((r) => r.t.id); }
 document.addEventListener("click", (e) => { const f = e.target.closest("[data-pt-float]"); if (f) { e.preventDefault(); const w = petWith; petWith = null; if (w) PET.setStay(w); go("pet"); window.scrollTo(0, 0); } });
 document.addEventListener("click", (e) => { const d = e.target.closest("[data-pt-dock]"); if (!d) return; e.preventDefault(); const k = d.dataset.ptDock; if (k === "go") { petFrom = view === "pet" ? petFrom : view; go("pet"); window.scrollTo(0, 0); } else { PET.tuck(k === "in"); render(); if (k === "in") toast(`Tucked away. Tap the little tab on the right to bring ${PET.rawName()} back.`); } }); // v227
 document.addEventListener("click", (e) => { const s = e.target.closest("[data-pet-stay]"); if (s) { e.preventDefault(); petFrom = view === "pet" ? petFrom : view; PET.openStay(); go("pet"); window.scrollTo(0, 0); } });

@@ -2632,3 +2632,14 @@ body.has-dock main { padding-bottom: 120px; }
 p.pt-sub { margin-top: -4px; }
 .pt-hgr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 6px; }
 .pt-hgsv { margin-bottom: 12px !important; }
+/* v236: task screen */
+.tk { gap: 10px; margin-bottom: 18px; }
+.tk h1 { font-size: 1.6rem; }
+.tk .tk-m { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tk-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.tk-acts .btn { flex: 1 1 140px; min-height: 52px; }
+.tk-acts2 { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tk-end { margin: 22px 0 8px; }
+.tk-sz { font-size: .9rem; padding: 8px 4px; }
+.tk-g.same .guide > h1 { display: none; }
+.tk-g .g-toprow:not(:has(:not([hidden]))) { display: none; }
