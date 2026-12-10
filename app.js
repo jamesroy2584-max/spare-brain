@@ -3401,7 +3401,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 10, 2026 (242)";
+const APP_VER = "Dec 10, 2026 (243)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -3517,7 +3517,7 @@ document.addEventListener("click", (e) => { const s = e.target.closest("[data-pe
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-pet]"); if (b) { e.preventDefault(); petFrom = view === "pet" ? petFrom : view; go("pet"); window.scrollTo(0, 0); } });
 function openMv() { const f = /^(coach|brief|sitrep)$/.test(view) ? "brief" : /^(hx|fit)$/.test(view) ? view : "health"; MVT.open(f); go("mv"); window.scrollTo(0, 0); }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-mv]"); if (b) { e.preventDefault(); openMv(); } });
-const NMT = window.NMTrack({ go: (v) => go(v), $, $$, esc, isoOff, save, toast, render: () => render(), S: () => S, medPick: () => MEDS.pick(), sick: () => openSF("sick"), hxDays: (f) => NMHX.days(f), nightLine: (n) => NIGHT.line(n), nightN: () => NIGHT.lastN(), nightWhy: () => NIGHT.lastWhy(),
+const NMT = window.NMTrack({ go: (v) => go(v), hOn: () => pickOn("health"), $, $$, esc, isoOff, save, toast, render: () => render(), S: () => S, medPick: () => MEDS.pick(), sick: () => openSF("sick"), hxDays: (f) => NMHX.days(f), nightLine: (n) => NIGHT.line(n), nightN: () => NIGHT.lastN(), nightWhy: () => NIGHT.lastWhy(),
   taskFor: (k) => { // the open one due now: today's, closest to this time (morning vs evening meds)
     const L = S.tasks.filter((t) => !t.done && t.trk === k && !repResting(t) && !(t.due && dueDays(t.due) > 0)), nm = new Date().getHours() * 60 + new Date().getMinutes();
     const dist = (t) => { if (!t.at) return 720; const [h, mm] = t.at.split(":").map(Number); return Math.abs(h * 60 + mm - nm); };

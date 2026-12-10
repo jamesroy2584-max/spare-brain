@@ -160,10 +160,12 @@ function row(cls) {
   return `<div class="trk-row ${cls || ""}">${U.map((p) => `<button class="trk-b" data-trk="${p[0]}" aria-label="Log: ${esc(p[2])}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[p[0]] || I.dot}</svg><span>${esc(p[1])}</span>${n(p[0]) ? `<i>${n(p[0])}</i>` : ""}</button>`).join("")}</div>`;
 }
 function todayRow() {
-  if (!on() || !T().today || !used().length) return "";
+  const t0 = T();
+  if (!t0.on) return t0.offerNo || t0.log.length || !S().started || (H.hOn && !H.hOn()) ? "" : `<section class="share-box rt-offer trk-offer"><div><h2>Quick log</h2><p class="muted sm">One tap when you sleep, eat, take meds, or use the bathroom. Over time it shows patterns. Stays on this phone.</p></div><div class="cta-row"><button class="btn primary" data-trk-on>Turn on</button><button class="btn ghost sm" data-trk-offno>No thanks</button></div></section>`;
+  if (!t0.today || !used().length) return "";
   return `<section class="trk-today" aria-label="Quick log"><div class="t3-h"><h2>Quick log</h2><button class="lnk wit-l" data-trk-wit>What is this?</button><button class="btn ghost sm" data-go-trk>Patterns</button></div>${row()}</section>`;
 }
-function bind(m) { $$("[data-trk-wit]", m).forEach((b) => b.onclick = () => witPop()); $$("[data-trk]", m).forEach((b) => b.onclick = () => log(b.dataset.trk)); $$("[data-tfix]", m).forEach((b) => b.onclick = () => { const k = b.dataset.tfix; bump(k, +b.dataset.by); toast(+b.dataset.by > 0 ? "Added one." : "Took one off."); if (m.querySelector(".trk-fixf")) { H.render(); document.querySelector(`[data-tfix="${k}"][data-by="${b.dataset.by}"]:not([disabled])`)?.focus({ preventScroll: true }); } }); $$(".trk-fixf", m).forEach((d) => d.ontoggle = () => { fixOpen = d.open; }); }
+function bind(m) { $$("[data-trk-on]", m).forEach((b) => b.onclick = () => { const t = T(); t.on = true; t.offerNo = 1; if (!used().length) DEF_ON.forEach((k) => t.use[k] = true); save(); H.render(); toast("Quick log is on. Change it anytime in Health, Trackers."); }); $$("[data-trk-offno]", m).forEach((b) => b.onclick = () => { T().offerNo = 1; save(); H.render(); toast("OK. You can turn it on later in Health, Trackers."); }); $$("[data-trk-wit]", m).forEach((b) => b.onclick = () => witPop()); $$("[data-trk]", m).forEach((b) => b.onclick = () => log(b.dataset.trk)); $$("[data-tfix]", m).forEach((b) => b.onclick = () => { const k = b.dataset.tfix; bump(k, +b.dataset.by); toast(+b.dataset.by > 0 ? "Added one." : "Took one off."); if (m.querySelector(".trk-fixf")) { H.render(); document.querySelector(`[data-tfix="${k}"][data-by="${b.dataset.by}"]:not([disabled])`)?.focus({ preventScroll: true }); } }); $$(".trk-fixf", m).forEach((d) => d.ontoggle = () => { fixOpen = d.open; }); }
 
 // ---- yes/no questions after a rough check-in ----
 const SETS = {
@@ -333,7 +335,7 @@ function view() {
 }
 function bView(m) {
   const t = T(); bind(m);
-  $$("[data-tset]", m).forEach((b) => b.onclick = () => { const v = b.dataset.tset; if (v === "on") { t.on = true; if (!used().length) DEF_ON.forEach((k) => t.use[k] = true); } else if (v === "off") { t.on = false; hidePop(); } else if (v.startsWith("today")) t.today = v === "today1"; else if (v.startsWith("ask")) t.ask = v === "ask1"; save(); H.render(); });
+  $$("[data-tset]", m).forEach((b) => b.onclick = () => { const v = b.dataset.tset; t.offerNo = 1; if (v === "on") { t.on = true; if (!used().length) DEF_ON.forEach((k) => t.use[k] = true); } else if (v === "off") { t.on = false; hidePop(); } else if (v.startsWith("today")) t.today = v === "today1"; else if (v.startsWith("ask")) t.ask = v === "ask1"; save(); H.render(); });
   $$("[data-tuse]", m).forEach((b) => b.onclick = () => { const k = b.dataset.tuse; t.use[k] = !t.use[k]; save(); H.render(); });
   const a = $("#trk-add", m); if (a) a.onclick = () => { addOpen = !addOpen; H.render(); if (addOpen) $("#trk-name")?.focus(); };
   const f = $("#trk-addf", m); if (f) f.onsubmit = (e) => { e.preventDefault(); const n = $("#trk-name", m).value.trim(); if (!n) return; const k = "c" + Date.now().toString(36); t.custom.push({ k, name: n.slice(0, 20) }); t.use[k] = true; addOpen = false; save(); H.render(); toast(`Tracking ${n}.`); };
