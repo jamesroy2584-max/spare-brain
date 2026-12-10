@@ -2577,3 +2577,9 @@ body[data-view="setup"] .tabs, body[data-view="setup"] #b-back { display: none; 
 .pt-tasks { margin: 8px 0; }
 .pt-peb .btn { margin-top: 6px; }
 .pt-acts { gap: 8px; flex-wrap: wrap; }
+.pt-t3 { display: grid; gap: 8px; margin: 6px 0 12px; }
+.pt-t3 .btn { justify-content: flex-start; text-align: left; min-height: 48px; white-space: normal; }
+.pt-main { margin: 12px 0 16px; text-align: center; }
+.pt-main .pt-big { width: 100%; min-height: 56px; font-size: 1.1rem; }
+.pt-main p { margin: 6px 0 0; }
+.pt-grid .btn:only-child, .pt-grid .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
