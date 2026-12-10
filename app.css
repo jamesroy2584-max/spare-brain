@@ -2600,3 +2600,4 @@ body[data-view="setup"] .tabs, body[data-view="setup"] #b-back { display: none; 
 .pt-pop.big { border-width: 3px; }
 @keyframes ptHop { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-10px); } }
 @media (prefers-reduced-motion: reduce) { .pt-pop, .pt-pop.out { transition: opacity .3s; transform: translate(-50%, 0); } .pt-pop .pt-bot { animation: none; } }
+.pt-pop-n { display: block; margin-bottom: 2px; font-size: .8rem; letter-spacing: .02em; color: var(--acc, #FFB547); }
