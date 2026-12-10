@@ -270,7 +270,7 @@ window.NMCrawl = function (A) {
   function spawn(N, odds) {
     foes = []; wisp = null; hauntK = null; const m = {}; curM = m; curN = N;
     if (isBossFl()) { m[Math.floor(N / 2 - 3 + Math.random() * 6)] = "boss"; return m; }
-    setTimeout(() => { placeExtras(N, m); PK?.onSheet(); }, 0);
+    setTimeout(() => { placeExtras(N, m); PK?.onSheet(); const pv = A.petVisit ? A.petVisit(st(), maxHp()) : ""; if (pv) setTimeout(() => { say(pv); hud(); A.save(); }, 900); }, 0);
     const wing = inW() && GOB.wingPick, n = wing ? 3 + Math.floor(Math.random() * 3) : odds === "lots" ? 5 + Math.floor(Math.random() * 4) : 2 + (Math.random() < 0.5 ? 1 : 0);
     while (Object.keys(m).length < n) m[Math.floor(Math.random() * N)] = wing ? (wDef() ? W2().pickIn(wDef()) : GOB.wingPick()) : GOB.pick();
     return m;

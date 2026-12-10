@@ -1,0 +1,377 @@
+/* v220: Pocket radio buddy (Toby, Tori, Tobi, or your own name). Phases 1-3: care glow, together modes, outfits, radio, crawl visits.
+   Glows from what you've already logged today, measured against your own normal. Never dies, never drains,
+   never guilts. Resting counts on low days. Everything stays on this phone. Not medical advice. */
+window.NMPet = function (H) {
+"use strict";
+const { $, $$, esc, isoOff, save, toast } = H;
+const S = () => H.S();
+const P = () => { const s = S(); s.pet ||= {}; const p = s.pet; p.pb ||= 0; p.nd ||= {}; p.got ||= {}; p.notes ||= []; if (p.corner == null) p.corner = true; return p; };
+const today = () => isoOff(0);
+const dOf = (at) => new Date(at).toLocaleDateString("en-CA");
+const NAMES = ["Toby", "Tori", "Tobi"];
+const LOOKS = [["g", "Sage"], ["y", "Sunny"], ["c", "Coral"], ["l", "Lavender"]];
+const nm = () => esc(P().name || "Tobi");
+
+// ---- drawing: one body per look, a screen face, and a light that glows warmer with care ----
+const SCR = { g: [100, 106], y: [100, 112], c: [100, 138], l: [100, 124] };
+function face(f, cx, cy) {
+  const c = 'stroke="#4a3b2f" stroke-width="3" stroke-linecap="round" fill="none"', d = 'fill="#4a3b2f"';
+  if (f === "sleepy") return `<path ${c} d="M${cx - 15} ${cy - 3}h8M${cx + 7} ${cy - 3}h8"/><circle ${d} cx="${cx}" cy="${cy + 8}" r="2.4"/>`;
+  if (f === "proud") return `<path ${c} d="M${cx - 15} ${cy}l4-5 4 5M${cx + 7} ${cy}l4-5 4 5"/><path ${d} d="M${cx - 9} ${cy + 4}Q${cx} ${cy + 15} ${cx + 9} ${cy + 4}z"/>`;
+  if (f === "calm") return `<path ${c} d="M${cx - 15} ${cy - 4}q4 4 8 0M${cx + 7} ${cy - 4}q4 4 8 0M${cx - 5} ${cy + 6}q5 3 10 0"/>`;
+  if (f === "listen") return `<circle ${d} cx="${cx - 11}" cy="${cy - 3}" r="4"/><circle ${d} cx="${cx + 11}" cy="${cy - 3}" r="4"/><circle ${c} cx="${cx}" cy="${cy + 8}" r="3"/>`;
+  return `<circle ${d} cx="${cx - 11}" cy="${cy - 3}" r="3.4"/><circle ${d} cx="${cx + 11}" cy="${cy - 3}" r="3.4"/><path ${c} d="M${cx - 7} ${cy + 5}Q${cx} ${cy + 11} ${cx + 7} ${cy + 5}"/>`;
+}
+function grille(x0, y0, cols, rows, gap) { let o = ""; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) o += `<circle cx="${x0 + c * gap}" cy="${y0 + r * gap}" r="2.3"/>`; return `<g fill="#3d3a33" opacity=".75">${o}</g>`; }
+const knob = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#CDBB92" stroke="#7d6c4c" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r * .55}" fill="none" stroke="#a8956d" stroke-width="1.5"/>`;
+function glow(x, y, lv, id) {
+  const op = [0, .35, .65, 1][lv] || .35, rr = [0, 14, 20, 27][lv] || 14;
+  return `<circle cx="${x}" cy="${y}" r="${rr}" fill="url(#${id})" opacity="${op}"/><circle cx="${x}" cy="${y}" r="6.5" fill="#FFD27A" stroke="#c99a3a" stroke-width="1.5" opacity="${.55 + op * .45}"/>`;
+}
+function draw(look, f, lv, cls = "", w = "") {
+  const id = "pg" + Math.random().toString(36).slice(2, 7), [cx, cy] = SCR[look] || SCR.g;
+  const defs = `<defs><radialGradient id="${id}"><stop offset="0" stop-color="#FFE3A0"/><stop offset=".45" stop-color="#FFD27A" stop-opacity=".7"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient><linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE7A3"/><stop offset=".55" stop-color="#FFB547"/><stop offset="1" stop-color="#F07B3F" stop-opacity=".15"/></linearGradient></defs>`;
+  const ln = 'stroke="#5a5448" stroke-width="2.5"';
+  let b = "";
+  if (look === "y") b = `<ellipse cx="100" cy="222" rx="48" ry="6" fill="#000" opacity=".18"/><circle cx="76" cy="210" r="10" fill="#8a6a3a"/><circle cx="124" cy="210" r="10" fill="#8a6a3a"/>
+    <line x1="124" y1="84" x2="124" y2="54" ${ln}/>${glow(124, 50, lv, id)}
+    <rect x="55" y="82" width="90" height="124" rx="20" fill="#E3B341" stroke="#9c7a26" stroke-width="2.5"/><rect x="70" y="92" width="60" height="42" rx="9" fill="#F7EDCF" stroke="#9c7a26" stroke-width="2"/>${grille(72, 152, 5, 5, 8)}${knob(124, 168, 12)}`;
+  else if (look === "c") b = `<ellipse cx="100" cy="212" rx="62" ry="6" fill="#000" opacity=".18"/>
+    <path d="M62 108Q100 52 138 108" fill="none" stroke="#7c5236" stroke-width="7" stroke-linecap="round"/><circle cx="62" cy="107" r="4" fill="#b08a4c"/><circle cx="138" cy="107" r="4" fill="#b08a4c"/>
+    <rect x="38" y="104" width="124" height="102" rx="42" fill="#E07A5F" stroke="#9b4a35" stroke-width="2.5"/><rect x="62" y="118" width="76" height="40" rx="9" fill="#F7EDCF" stroke="#9b4a35" stroke-width="2"/>${grille(62, 172, 7, 3, 8)}${knob(136, 180, 11)}${glow(148, 140, lv, id).replace(/r="6.5"/, 'r="5"')}`;
+  else if (look === "l") { const wh = (x) => { let t = ""; for (let k = 0; k < 10; k++) { const a = k * 36; t += `<rect x="${x - 3.5}" y="193" width="7" height="8" rx="1.5" fill="#3a3632" transform="rotate(${a} ${x} 214)"/>`; } return `${t}<circle cx="${x}" cy="214" r="18" fill="#4a4540" stroke="#2e2b28" stroke-width="2"/><circle cx="${x}" cy="214" r="8" fill="#B98552" stroke="#7a5432" stroke-width="2"/><circle cx="${x}" cy="214" r="2.5" fill="#7a5432"/>`; };
+    b = `<ellipse cx="100" cy="236" rx="62" ry="6" fill="#000" opacity=".18"/>
+    <rect x="48" y="90" width="104" height="112" rx="36" fill="#A58FC4" stroke="#6c5a8a" stroke-width="2.5"/><rect x="68" y="104" width="64" height="40" rx="9" fill="#F7EDCF" stroke="#6c5a8a" stroke-width="2"/>${grille(70, 160, 4, 4, 8)}
+    ${wh(68)}${wh(132)}
+    ${knob(122, 172, 12)}${glow(122, 172, lv, id).replace(/<circle cx="122" cy="172" r="6.5"[^>]*\/>/, "")}<circle cx="122" cy="172" r="5.5" fill="#FFE08F" opacity="${[0, .6, .8, 1][lv] || .6}"/>`; }
+  else b = `<ellipse cx="100" cy="250" rx="18" ry="2" fill="#000" opacity=".15"/><g class="pt-jet"><path d="M91 218Q100 278 109 218Z" fill="url(#${id}f)"/><path d="M95 218Q100 252 105 218Z" fill="#FFF1C4" opacity=".9"/></g><path d="M84 204h32l-6 15h-20z" fill="#6b7a5e" stroke="#4d5a43" stroke-width="2" stroke-linejoin="round"/>
+    <line x1="100" y1="72" x2="100" y2="30" ${ln}/>${glow(100, 26, lv, id)}
+    <rect x="62" y="70" width="76" height="138" rx="22" fill="#9DB08A" stroke="#5f7350" stroke-width="2.5"/><rect x="72" y="84" width="56" height="44" rx="9" fill="#F7EDCF" stroke="#5f7350" stroke-width="2"/>${grille(76, 150, 4, 6, 8)}${knob(120, 168, 11)}`;
+  return `<svg class="pt-bot ${cls}" viewBox="0 0 200 252" role="img" aria-label="${nm()}, a small pocket radio with a screen face">${defs}${b}${face(f, cx, cy)}${w ? accSvg(w, look) : ""}</svg>`;
+}
+
+// ---- care: things already logged today. Nothing ever drains. ----
+const CARE = [
+  ["checkin", "did a check-in", "Check in"], ["meds", "took your meds", "Took them"], ["water", "drank water", "Had some"], ["eat", "ate something", "I ate"],
+  ["move", "moved", "Moved a bit"], ["clean", "did a care thing", ""], ["task", "got something done", ""], ["calm", "breathed with me", ""], ["rest", "rested", ""],
+  ["hang", "hung out with me", ""], ["stay", "did a task with me", ""], ["swap", "helped me out", ""], ["tell", "told me about something", ""], ["hug", "took a hug", ""]];
+const CN = Object.fromEntries(CARE.map(([k, t]) => [k, t]));
+function lowDay() {
+  const sr = S().lastSitrep, d = today();
+  if (sr && sr.fuel === 1 && Date.now() - (sr.at || 0) < 16 * 3600e3) return true;
+  return ((S().trk || {}).log || []).some((e) => e.d === d && (e.k === "flare" || e.k === "crash"));
+}
+function doneOn(d) {
+  const s = S(), out = new Set(), L = ((s.trk || {}).log || []).filter((e) => e.d === d), has = (k) => L.some((e) => e.k === k);
+  if (s.lastSitrep && s.lastSitrep.at && dOf(s.lastSitrep.at) === d) out.add("checkin");
+  const own = (P().own || {})[d] || []; own.forEach((k) => out.add(k));
+  if (has("meds")) out.add("meds");
+  if (has("water")) out.add("water");
+  if (has("eat") || ((s.food || {}).log || []).some((e) => e.d === d)) out.add("eat");
+  const mv = ((s.mv || {}).d || {})[d];
+  if (has("move") || (mv && (mv.n || mv.w || mv.su || mv.am))) out.add("move");
+  if (has("teeth") || has("bath") || has("tidy")) out.add("clean");
+  if ((s.tasks || []).some((t) => t.done && dOf(t.done) === d)) out.add("task");
+  if ((P().calm || "") === d) out.add("calm");
+  return out;
+}
+function usual() { // your own normal: average over days you used the app in the last two weeks
+  const n = []; for (let i = 1; i <= 14; i++) { const c = doneOn(isoOff(-i)).size; if (c) n.push(c); }
+  if (n.length < 3) return 2;
+  return Math.max(1, Math.min(4, Math.round(n.reduce((a, b) => a + b, 0) / n.length)));
+}
+function state() {
+  const low = lowDay(), got = doneOn(today()); if (low) got.add("rest");
+  const aim = low ? 1 : usual(), n = got.size, lv = n >= aim ? 3 : n * 2 >= aim ? 2 : 1;
+  return { low, got, aim, n, lv };
+}
+const NOTES = ["A smooth gray one. Reminded me of you.", "This one has a tiny white stripe.", "Found it by the bubble wrap.", "It's warm from my little light.",
+  "Flat enough to skip, but I kept it for you.", "A little speckled one.", "It's shaped kind of like a heart if you squint.", "Round and boring, in a good way.",
+  "This one fits right in a pocket.", "Picked it up on a slow day. Still counts.", "It hums if you hold it close. Or that's me.", "Sparkly in the light."];
+function award(st) { // one pebble per new care thing, up to 3 a day
+  const p = P(), d = today(); if (p.got.d !== d) p.got = { d, k: [] };
+  let n = 0;
+  for (const k of st.got) { if (p.got.k.includes(k) || p.got.k.length >= 3) continue; p.got.k.push(k); p.pb++; n++; p.notes.unshift({ d, t: NOTES[(p.pb * 7) % NOTES.length], k }); }
+  if (p.notes.length > 30) p.notes.length = 30;
+  if (n) { p.fresh = Date.now(); save(); }
+  return n;
+}
+function mood(st, brk) {
+  if (brk) return "calm";
+  const h = new Date().getHours();
+  if (P().fresh && Date.now() - P().fresh < 8000) return "proud";
+  if (h >= 22 || h < 6) return "sleepy";
+  if (st.low && st.n <= 1) return "sleepy";
+  return "happy";
+}
+function line(st) {
+  const h = new Date().getHours(), g = [...st.got].filter((k) => k !== "rest");
+  if (h >= 22 || h < 6) return "It's late. I'll keep a soft light on.";
+  if (st.low) return g.length ? `Low battery day, and you still ${CN[g[0]]}. I'm proud of you.` : "Low battery day? Same. Resting counts. My light's on anyway.";
+  if (st.lv === 3) return g.length > 1 ? "That's a good day for you. I'm all lit up." : `You ${CN[g[0]]}. That's your kind of day. Full signal.`;
+  if (g.length) { const x = CN[g[g.length - 1]]; return [`Picked up a signal: you ${x}.`, `Coming in loud and clear: you ${x}.`, `My light came on. You ${x}.`][(g.length + new Date().getDate()) % 3]; }
+  return "Hi. I'm here whenever. No rush.";
+}
+function nudges(st) {
+  if (st.low) return [];
+  const p = P(), h = new Date().getHours(), L = [];
+  const want = [["checkin", "No check-in yet today. Want to?", "Check in", "checkin"], ["meds", "Meds aren't logged yet. Took them already?", "Took them", "trk:meds"],
+    ["water", "Had some water lately?", "Had some", "trk:water"], ["eat", "Eaten anything yet?", h < 11 ? "Not yet" : "I ate", h < 11 ? "" : "trk:eat"], ["move", "Want to log some movement?", "Open Movement", "mv"]];
+  for (const [k, q, b, act] of want) { if (p.nd[k] === false || st.got.has(k)) continue; if (k === "eat" && h < 11) continue; L.push({ k, q, b, act }); if (L.length >= 2) break; }
+  return L;
+}
+
+// ---- views ----
+// ---- v220 phase 2/3: outfits. Hats sit beside the antenna; nothing covers the light. ----
+const AN = { g: { h: [80, 71, 1], b: [100, 136], s: [126, 194] }, y: { h: [82, 83, 1], b: [100, 141], s: [130, 192] }, c: { h: [100, 104, .55], b: [100, 163, .72], s: [53, 153, .75] }, l: { h: [100, 91, 1], b: [100, 151], s: [58, 156] } };
+function accSvg(k, look) {
+  const a = AN[look] || AN.g, [hx, hy, sc] = a.h, [cx, cy] = SCR[look] || SCR.g, ln = 'stroke="#4a3b2f" stroke-width="1.6"';
+  const hat = (inner) => `<g transform="translate(${hx} ${hy}) scale(${sc}) rotate(${look === "c" || look === "l" ? 0 : -10})">${inner}</g>`;
+  if (k === "beanie") return hat(`<path d="M-17 0Q-17-22 0-23Q17-22 17 0Z" fill="#5B7DB1" ${ln}/><rect x="-18" y="-4" width="36" height="8" rx="3" fill="#EDE6D3" ${ln}/><circle cx="0" cy="-25" r="5" fill="#EDE6D3" ${ln}/>`);
+  if (k === "party") return hat(`<path d="M-13 0L0-32L13 0Z" fill="#E58FB0" ${ln}/><path d="M-8-11L8-11M-4.5-21L4.5-21" stroke="#FFF1C4" stroke-width="3"/><circle cx="0" cy="-33" r="4" fill="#FFD27A" ${ln}/>`);
+  if (k === "crown") return hat(`<path d="M-15 0V-17L-7.5-8L0-20L7.5-8L15-17V0Z" fill="#F2C14E" ${ln}/><circle cx="0" cy="-6" r="2.6" fill="#D9534F"/>`);
+  if (k === "pumpkin") return hat(`<ellipse cx="0" cy="-9" rx="13" ry="10" fill="#E8833A" ${ln}/><path d="M-4-17Q0-4 4-17M0-18V-9" stroke="#b8601f" stroke-width="1.4" fill="none"/><path d="M0-19q1-6 5-7" stroke="#5c7a3a" stroke-width="3" fill="none" stroke-linecap="round"/>`);
+  if (k === "flower") return hat(`<g transform="translate(0 -8)">${[0, 72, 144, 216, 288].map((r) => `<ellipse cx="0" cy="-6.5" rx="4.2" ry="6.2" fill="#F6A6C1" ${ln} transform="rotate(${r})"/>`).join("")}<circle r="4" fill="#FFD27A" ${ln}/></g>`);
+  if (k === "glasses" || k === "shades") { const f = k === "shades" ? 'fill="#2b2b2b" fill-opacity=".88"' : 'fill="#fff" fill-opacity=".15"'; return `<g ${ln.replace("1.6", "2.2")}><circle cx="${cx - 11}" cy="${cy - 3}" r="8.5" ${f}/><circle cx="${cx + 11}" cy="${cy - 3}" r="8.5" ${f}/><path d="M${cx - 2.5} ${cy - 4}q2.5-2 5 0" fill="none"/></g>`; }
+  if (k === "bow") { const [x, y, bs = 1] = a.b; return `<g ${ln} transform="translate(${x} ${y}) scale(${bs}) translate(${-x} ${-y})"><path d="M${x} ${y}l-13-7v14z" fill="#D9534F"/><path d="M${x} ${y}l13-7v14z" fill="#D9534F"/><circle cx="${x}" cy="${y}" r="3.6" fill="#b63c38"/></g>`; }
+  if (k === "star" || k === "leaf") { const [x, y, ss = 1] = a.s, inner = accSt(k, x, y); return ss === 1 ? inner : `<g transform="translate(${x} ${y}) scale(${ss}) translate(${-x} ${-y})">${inner}</g>`; }
+  return "";
+}
+function accSt(k, x, y) { const ln = 'stroke="#4a3b2f" stroke-width="1.6"';
+  if (k === "star") { let d = ""; for (let i = 0; i < 10; i++) { const r = i % 2 ? 3.4 : 8, t = Math.PI / 5 * i - Math.PI / 2; d += (i ? "L" : "M") + (x + r * Math.cos(t)).toFixed(1) + " " + (y + r * Math.sin(t)).toFixed(1); } return `<path d="${d}Z" fill="#FFD27A" ${ln}/>`; }
+  return `<g transform="rotate(-25 ${x} ${y})"><path d="M${x} ${y - 9}Q${x + 9} ${y} ${x} ${y + 9}Q${x - 9} ${y} ${x} ${y - 9}Z" fill="#D9822B" ${ln}/><path d="M${x} ${y - 8}V${y + 11}" stroke="#8a4f17" stroke-width="1.3"/></g>`;
+  return "";
+}
+const SHOP = [["bow", "Bow tie", 4], ["star", "Star sticker", 4], ["glasses", "Round glasses", 6], ["flower", "Flower", 6], ["party", "Party hat", 8], ["crown", "Little crown", 12]];
+const SEAS_N = { beanie: "Winter beanie", pumpkin: "Tiny pumpkin", flower: "Spring flower", shades: "Summer shades", leaf: "Autumn leaf" };
+function season() { const n = new Date(), m = n.getMonth(), d = n.getDate(); if (m === 9 && d >= 20) return "pumpkin"; if (m === 11 || m < 2) return "beanie"; if (m < 5) return "flower"; if (m < 8) return "shades"; return "leaf"; }
+function wear() { const p = P(); if (p.wear === "none") return ""; if (p.wear && (p.acc || []).includes(p.wear)) return p.wear; return p.season === false ? "" : season(); }
+
+// ---- care helpers ----
+function mark(k) { const p = P(), d = today(); p.own ||= {}; (p.own[d] ||= []).includes(k) || p.own[d].push(k); Object.keys(p.own).sort().slice(0, -21).forEach((x) => delete p.own[x]); save(); }
+let wl = null;
+async function wake() { try { if (navigator.wakeLock && !wl) { wl = await navigator.wakeLock.request("screen"); wl.addEventListener?.("release", () => { wl = null; }); } } catch (e) { wl = null; } }
+function unwake() { try { wl && wl.release(); } catch (e) {} wl = null; }
+
+// ---- modes: hang out, stay with me, doodle, tell, hug, shop ----
+let mode = null, mt = 0, mt2 = 0, mT0 = 0, mLine = "", stayK = "", crisis = false, said = "";
+const HOBBY = ["I'm reading a tiny book. You do your thing.", "Tuning my dial to a quiet station.", "Counting the stripes on a pebble.", "Humming along to nothing in particular.", "Watching dust float in my light.", "Organizing my pebbles by color. Again."];
+const TASKS = [["dishes", "Dishes", "washing my tiny cup"], ["laundry", "Laundry", "folding my little cloth"], ["paper", "Paperwork", "sorting my sticky notes"], ["tidy", "Tidying", "dusting my dial"], ["email", "Email", "clearing static off my screen"], ["ready", "Getting ready", "polishing my antenna"], ["study", "Studying", "reading my manual"], ["other", "Something else", "doing a small chore of my own"]];
+const HEARD = ["Tell me everything. I've got all day.", "I could listen to this forever.", "Static-free reception. I got all of it.", "That's interesting. Thank you for telling me.", "I love when you tell me about stuff."];
+const CRISIS = /suicid|kill(ing)? myself|want(ed)? to die|wanna die|end (my|it) (life|all)|self[- ]?harm|hurt(ing)? myself|cut(ting)? myself|no reason to live|better off dead/i;
+const ASKS = [["water", "My battery's low. Drink some water with me?"], ["stand", "Stand up and stretch with me? Sitting up tall counts too."], ["window", "Look out a window with me for a minute?"], ["tidy", "Help me tidy one tiny thing? Anything at all."], ["breath", "Three slow breaths with me?"]];
+const askNow = () => ASKS[Math.floor(Date.now() / 864e5) % ASKS.length];
+function stopMode() { clearInterval(mt); clearInterval(mt2); mt = mt2 = 0; unwake(); humOff(); buzzOff(); }
+function openMode(m) { stopMode(); mode = m; mT0 = Date.now(); crisis = false; said = ""; stayK = ""; if (m === "hang") { mLine = HOBBY[Math.floor(Math.random() * HOBBY.length)]; wake(); mt = setInterval(hangTick, 20000); } H.render(); window.scrollTo(0, 0); }
+function hangTick() {
+  const el = document.getElementById("pt-hl"); if (!el) { stopMode(); return; }
+  if (Math.random() < .5) { mLine = HOBBY[Math.floor(Math.random() * HOBBY.length)]; el.textContent = "“" + mLine + "”"; }
+  if (Date.now() - mT0 >= 5 * 60e3 && !doneOn(today()).has("hang")) { mark("hang"); const n = document.getElementById("pt-hn"); if (n) n.textContent = "That counts as hanging out today. Stay as long as you like."; }
+}
+// hug: low hum and Android-only slow buzz
+let hum = null, bz = 0;
+function humOn() { const ac = H.ac && H.ac(); if (!ac || hum) return; const n = ac.sampleRate * 3, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < n; i++) { l = (l + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = l * 3.5; }
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; s.loop = true; f.type = "lowpass"; f.frequency.value = 220; g.gain.value = 0.0001; g.gain.linearRampToValueAtTime(0.5, ac.currentTime + 2.5); s.connect(f).connect(g).connect(ac.destination); s.start(); hum = { s, g, ac }; }
+function humOff() { if (!hum) return; const { s, g, ac } = hum; hum = null; try { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setValueAtTime(g.gain.value, ac.currentTime); g.gain.linearRampToValueAtTime(0.0001, ac.currentTime + 1); setTimeout(() => { try { s.stop(); } catch (e) {} }, 1200); } catch (e) {} }
+const canBuzz = () => typeof navigator.vibrate === "function";
+function buzzOn() { if (!canBuzz() || bz) return; const t0 = Date.now(), go = () => { if (Date.now() - t0 > 120e3) { buzzOff(); const c = document.getElementById("pt-bz"); if (c) c.checked = false; return; } try { navigator.vibrate(1200); } catch (e) {} }; go(); bz = setInterval(go, 3200); }
+function buzzOff() { if (bz) { clearInterval(bz); bz = 0; try { navigator.vibrate(0); } catch (e) {} } }
+// doodle: Tobi adds small shapes now and then. Nothing is saved.
+function dood(ctx, w, h) {
+  const x = 50 + Math.random() * (w - 100), y = 50 + Math.random() * (h - 100), k = Math.floor(Math.random() * 4), col = ["#9DB08A", "#E3B341", "#E07A5F", "#A58FC4"][Math.floor(Math.random() * 4)];
+  ctx.save(); ctx.translate(x, y); ctx.scale(2.4, 2.4); ctx.translate(-x, -y); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath();
+  if (k === 0) { for (let i = 0; i < 10; i++) { const r = i % 2 ? 5 : 12, t = Math.PI / 5 * i - Math.PI / 2; ctx[i ? "lineTo" : "moveTo"](x + r * Math.cos(t), y + r * Math.sin(t)); } ctx.closePath(); ctx.fill(); }
+  else if (k === 1) { ctx.moveTo(x, y + 8); ctx.bezierCurveTo(x - 16, y - 4, x - 6, y - 14, x, y - 5); ctx.bezierCurveTo(x + 6, y - 14, x + 16, y - 4, x, y + 8); ctx.fill(); }
+  else if (k === 2) { for (let t = 0; t < 14; t += .2) ctx[t ? "lineTo" : "moveTo"](x + Math.cos(t) * t * 1.1, y + Math.sin(t) * t * 1.1); ctx.stroke(); }
+  else { ctx.arc(x, y, 7, 0, 7); ctx.fill(); for (let i = 0; i < 8; i++) { const t = i * Math.PI / 4; ctx.moveTo(x + Math.cos(t) * 10, y + Math.sin(t) * 10); ctx.lineTo(x + Math.cos(t) * 15, y + Math.sin(t) * 15); } ctx.stroke(); }
+  ctx.restore(); return ["a little star", "a heart", "a swirl", "a tiny sun"][k];
+}
+// radio
+let RAD = null; const STN = [["hop", "Lo-fi beats"], ["vapor", "Vapor wave"], ["rock", "Soft rock"], ["jazz", "Late jazz"]];
+const rad = () => RAD || (RAD = window.NMRadio && H.ac ? window.NMRadio(H.ac) : null);
+function radioV() {
+  const p = P(), r = rad(); if (!r) return ""; const on = r.on(), cur = r.st() || p.st || "hop";
+  return `<section class="pt-rad"><h2 class="pt-h2">Radio</h2><p class="muted sm">Soft music ${nm()} makes up as it goes. Keeps playing while you use the app. It stops if you close the app.</p>
+    <div class="chips pt-dial" role="radiogroup" aria-label="Station">${STN.map(([k, n]) => `<button class="chip${cur === k ? " on" : ""}" role="radio" aria-checked="${cur === k}" data-pt-st="${k}">${n}</button>`).join("")}</div>
+    <div class="pt-rrow"><button class="btn ${on ? "ghost" : "primary"} sm" data-pt-play>${on ? "Stop" : "Play"}</button><label class="pt-vol">Volume <input type="range" id="pt-vol" min="0" max="100" value="${Math.round((p.vol ?? .5) * 100)}" aria-label="Radio volume"></label></div></section>`;
+}
+function modeV() {
+  const p = P(), lk = p.look || "g", w = wear(), top = `<div class="g-toprow"><button class="btn ghost sm" data-pt-mx>← ${nm()}</button></div>`;
+  if (mode === "hang") return `<section class="pt">${top}<p class="eyebrow">Hang out</p><h1>Just hanging out</h1>
+    <div class="pt-stage">${draw(lk, "calm", 2, "", w)}</div><p class="pt-say" id="pt-hl" aria-live="polite">“${esc(mLine)}”</p>
+    <p class="mv-how">Keep this screen open. It counts as hanging out after about 5 minutes. No timer, nothing to do, leave whenever.</p>
+    <p class="muted sm" id="pt-hn">${doneOn(today()).has("hang") ? "You already hung out today. Stay as long as you like." : "Do your own thing nearby. Phone face-up is fine."}</p>
+    <button class="btn ghost pt-go" data-pt-mx>Done</button></section>`;
+  if (mode === "stay") { const t = TASKS.find((x) => x[0] === stayK);
+    return `<section class="pt">${top}<p class="eyebrow">Stay with me</p><h1>${t ? "Side by side" : "What are you working on?"}</h1>
+    <div class="pt-stage">${draw(lk, t ? "happy" : "listen", 2, "", w)}</div>
+    ${t ? `<p class="pt-say" aria-live="polite">“You: ${esc(t[1].toLowerCase())}. Me: ${t[2]}. Side by side.”</p><p class="mv-how">Keep this screen open while you work. Tap “I'm done” when you're done, or take a break. No timer.</p>
+      <div class="pt-acts"><button class="btn primary" data-pt-done>I'm done</button><button class="btn ghost" data-pt-brk>Taking a break</button></div>`
+    : `<p class="muted">Pick one. ${nm()} does a little chore of its own next to you.</p><div class="chips pt-tasks">${TASKS.map(([k, n]) => `<button class="chip" data-pt-tk="${k}">${n}</button>`).join("")}</div>`}</section>`; }
+  if (mode === "doodle") return `<section class="pt">${top}<p class="eyebrow">Doodle together</p><h1>Doodle together</h1>
+    <div class="pt-drow">${draw(lk, "happy", 2, "sm", w)}<p class="pt-say sm" id="pt-dl" aria-live="polite">“Draw anything. I'll add little bits now and then.”</p></div>
+    <canvas id="pt-cv" class="pt-cv" width="680" height="760" aria-label="Drawing space"></canvas>
+    <div class="pt-acts"><button class="btn ghost sm" data-pt-clr>Clear</button><button class="btn ghost sm" data-pt-mx>Done</button></div>
+    <p class="muted fine">Nothing here is saved. It's just for now.</p></section>`;
+  if (mode === "tell") { const D = p.dump || [];
+    return `<section class="pt">${top}<p class="eyebrow">Tell ${nm()}</p><h1>Tell me about it</h1>
+    <div class="pt-drow">${draw(lk, said ? "happy" : "listen", 2, "sm", w)}<p class="pt-say sm" aria-live="polite">“${esc(said || "Your favorite thing, a big idea, a bad day. Go as long as you want.")}”</p></div>
+    ${crisis ? `<div class="pt-cri" role="alert"><p><b>That sounds really heavy. You deserve a real person right now.</b></p><p>Call your local emergency number. In the US, you can call or text 988 any time, free.</p>
+      <div class="pt-acts"><a class="btn primary sm" href="tel:988">Call 988</a><a class="btn ghost sm" href="sms:988">Text 988</a><button class="btn ghost sm" data-pt-sos>Open SOS</button></div></div>` : ""}
+    <label class="pt-own">Topic (optional) <input id="pt-tp" maxlength="40" autocomplete="off"></label>
+    <textarea id="pt-tx" class="pt-tx" rows="7" maxlength="4000" aria-label="What's on your mind" placeholder="Type away..."></textarea>
+    <button class="btn primary pt-go" data-pt-tell>Tell ${nm()}</button>
+    <p class="muted fine">Saved on this phone only. Nobody else sees it. ${nm()} doesn't judge and doesn't give advice.</p>
+    ${D.length ? `<details class="fold"><summary><b>Things you told me</b> <span class="muted sm">(${D.length})</span></summary>${D.map((e, i) => `<div class="pt-dump"><p class="sm"><b>${esc(e.tp || "No topic")}</b> <span class="muted">${new Date(e.at).toLocaleDateString()}</span></p><p class="sm">${esc(e.t)}</p><button class="btn ghost sm" data-pt-del="${i}">Delete</button></div>`).join("")}</details>` : ""}</section>`; }
+  if (mode === "hug") return `<section class="pt">${top}<p class="eyebrow">Hug</p><h1>Heavy blanket hug</h1>
+    <div class="pt-stage pt-hug">${draw(lk, "calm", 2, "", w)}<div class="pt-blk" aria-hidden="true"></div></div>
+    <p class="pt-say">“Settle in. Stay as long as you like.”</p>
+    <label class="pt-chk"><input type="checkbox" id="pt-hum"> Low hum</label>
+    ${canBuzz() ? `<label class="pt-chk"><input type="checkbox" id="pt-bz"> Slow buzz (stops on its own after 2 minutes)</label>` : ""}
+    <p class="muted sm"><b>Real pressure helps more than a picture.</b> Try a heavy blanket, a pillow on your lap, wrapping your arms around yourself and squeezing, or leaning your back against a wall.</p>
+    <button class="btn ghost pt-go" data-pt-hugd>Done</button></section>`;
+  if (mode === "shop") { const own = p.acc || [], s = season();
+    return `<section class="pt">${top}<p class="eyebrow">Closet</p><h1>Pebble shop</h1>
+    <div class="pt-stage">${draw(lk, "happy", 2, "", w)}</div><p class="muted">You have <b>${p.pb}</b> pebbles. Everything is yours to keep. Nothing ever goes away.</p>
+    <h2 class="pt-h2">Wear</h2><div class="chips">
+      <button class="chip" aria-pressed="${!p.wear && p.season !== false}" data-pt-wr="">Season: ${SEAS_N[s]}</button>
+      ${own.map((k) => `<button class="chip" aria-pressed="${p.wear === k}" data-pt-wr="${k}">${SHOP.find((x) => x[0] === k)[1]}</button>`).join("")}
+      <button class="chip" aria-pressed="${p.wear === "none" || (!p.wear && p.season === false)}" data-pt-wr="none">Nothing</button></div>
+    <label class="pt-chk"><input type="checkbox" id="pt-sea" ${p.season === false ? "" : "checked"}> Change with the seasons on its own</label>
+    <h2 class="pt-h2">Shop</h2><div class="pt-shop">${SHOP.filter(([k]) => !own.includes(k)).map(([k, n, c]) => `<div class="pt-item"><svg viewBox="0 0 200 252" class="pt-bot sm" aria-hidden="true">${accPreview(k)}</svg><span><b>${n}</b><span class="muted sm">${c} pebbles</span></span><button class="btn ghost sm" data-pt-buy="${k}" ${p.pb < c ? "disabled" : ""}>${p.pb < c ? `${c - p.pb} more` : "Get it"}</button></div>`).join("") || `<p class="muted sm">You have everything. Nice closet.</p>`}</div></section>`; }
+  return "";
+}
+function accPreview(k) { return draw(P().look || "g", "happy", 2, "", k).replace(/^<svg[^>]*>|<\/svg>$/g, ""); }
+function modeBind(m) {
+  const p = P();
+  $$("[data-pt-mx]", m).forEach((b) => b.onclick = () => { stopMode(); mode = null; H.render(); window.scrollTo(0, 0); });
+  $$("[data-pt-tk]", m).forEach((b) => b.onclick = () => { stayK = b.dataset.ptTk; wake(); H.render(); });
+  const dn = $("[data-pt-done]", m); if (dn) dn.onclick = () => { mark("stay"); stopMode(); mode = null; toast("Nice work. That counts."); H.render(); };
+  const bk = $("[data-pt-brk]", m); if (bk) bk.onclick = () => { stopMode(); mode = null; toast("Breaks count too. I'll be here."); H.render(); };
+  const cv = $("#pt-cv", m); if (cv) { const ctx = cv.getContext("2d"); let dr = false, lx = 0, ly = 0; ctx.lineWidth = 6; ctx.lineCap = ctx.lineJoin = "round"; ctx.strokeStyle = "#4a3b2f";
+    const pt = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+    cv.onpointerdown = (e) => { dr = true; [lx, ly] = pt(e); cv.setPointerCapture?.(e.pointerId); e.preventDefault(); };
+    cv.onpointermove = (e) => { if (!dr) return; const [x, y] = pt(e); ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(x, y); ctx.stroke(); lx = x; ly = y; };
+    cv.onpointerup = cv.onpointercancel = () => { dr = false; };
+    clearInterval(mt); mt = setInterval(() => { if (!document.getElementById("pt-cv")) { stopMode(); return; } const w = dood(ctx, cv.width, cv.height), el = document.getElementById("pt-dl"); if (el) el.textContent = `“I added ${w}.”`; }, 9000);
+    const cl = $("[data-pt-clr]", m); if (cl) cl.onclick = () => ctx.clearRect(0, 0, cv.width, cv.height); }
+  const tl = $("[data-pt-tell]", m); if (tl) tl.onclick = () => { const t = $("#pt-tx", m).value.trim(), tp = $("#pt-tp", m).value.trim(); if (!t) return; p.dump ||= []; p.dump.unshift({ at: Date.now(), tp: tp.slice(0, 40), t: t.slice(0, 4000) }); if (p.dump.length > 50) p.dump.length = 50;
+    crisis = CRISIS.test(t + " " + tp); said = crisis ? "I'm really glad you told me. Please reach a person too." : HEARD[Math.floor(Math.random() * HEARD.length)]; mark("tell"); H.render(); window.scrollTo(0, 0); };
+  const tx = $("#pt-tx", m); if (tx) tx.oninput = () => { if (CRISIS.test(tx.value) && !crisis) { crisis = true; said = "I'm here. Please reach a person too."; const v = tx.value, tp = $("#pt-tp", m).value; H.render(); const t2 = $("#pt-tx"); if (t2) { t2.value = v; t2.focus(); } const p2 = $("#pt-tp"); if (p2) p2.value = tp; } };
+  $$("[data-pt-del]", m).forEach((b) => b.onclick = () => { if (!confirm("Delete this one?")) return; p.dump.splice(+b.dataset.ptDel, 1); save(); H.render(); });
+  const so = $("[data-pt-sos]", m); if (so) so.onclick = () => { stopMode(); mode = null; H.nav("sos"); };
+  const hm = $("#pt-hum", m); if (hm) hm.onchange = () => hm.checked ? humOn() : humOff();
+  const bzc = $("#pt-bz", m); if (bzc) bzc.onchange = () => bzc.checked ? buzzOn() : buzzOff();
+  const hd = $("[data-pt-hugd]", m); if (hd) hd.onclick = () => { mark("hug"); stopMode(); mode = null; H.render(); };
+  $$("[data-pt-wr]", m).forEach((b) => b.onclick = () => { const k = b.dataset.ptWr; p.wear = k || undefined; if (!k) p.season = true; save(); H.render(); });
+  const se = $("#pt-sea", m); if (se) se.onchange = () => { p.season = se.checked; save(); H.render(); };
+  $$("[data-pt-buy]", m).forEach((b) => b.onclick = () => { const it = SHOP.find((x) => x[0] === b.dataset.ptBuy); if (!it || p.pb < it[2]) return; p.pb -= it[2]; p.acc ||= []; p.acc.push(it[0]); p.wear = it[0]; save(); toast(`${it[1]}: yours to keep.`); H.render(); });
+}
+// ---- Bubble Crawl visits: at most 2 a day, small, never required ----
+function crawlVisit(r, mx) {
+  const p = P(); if (!p.name || p.crawl === false || !r) return ""; const d = today(); if (!p.cv || p.cv.d !== d) p.cv = { d, n: 0 };
+  if (p.cv.n >= 2 || Math.random() > (P().__qaVisit ? 1 : .3)) return "";
+  const st = state(), g = st.got; let why, k;
+  if (st.low) [why, k] = ["Low battery day. Here's a cozy blanket.", "blanket"];
+  else if (g.has("water") && (r.hp ?? mx) < mx) [why, k] = ["You drank water today. Here's a sip for you.", "heal"];
+  else if (g.has("meds")) [why, k] = ["You took your meds today. I'll keep the goblins calm.", "calm"];
+  else if (g.has("move")) [why, k] = ["You moved today. Borrow some of my energy.", "dmg"];
+  else if (g.has("eat")) [why, k] = ["You ate today. Lucky snack.", "gold"];
+  else if (g.size) [why, k] = ["You took care of yourself today. Sharp eyes.", "weak"];
+  else [why, k] = ["Just stopping by to say hi.", "hi"];
+  const bfBusy = r.bf && r.bf.fl === r.fl;
+  if (["calm", "dmg", "gold", "weak"].includes(k) && bfBusy) k = "heal";
+  const REW = { heal: "Health refilled.", calm: "Goblins won't swing this floor.", dmg: "+50% damage this floor.", gold: "+50% gold this floor.", weak: "More weak spots this floor.", hi: "+2 health.", blanket: "Health refilled, and goblins won't swing this floor." };
+  if (k === "heal") r.hp = mx; else if (k === "hi") r.hp = Math.min(mx, (r.hp ?? mx) + 2); else if (k === "blanket") { r.hp = mx; if (!bfBusy) r.bf = { k: "calm", fl: r.fl }; } else r.bf = { k, fl: r.fl };
+  p.cv.n++; save();
+  return `${P().name} beeps in: “${why}” ${REW[k]}`;
+}
+
+let brk = null, brN = 0;
+function setupV() {
+  const p = P(), pick = p.draftName || "", look = p.draftLook || "g";
+  return `<section class="pt pt-set"><div class="g-toprow"><button class="btn ghost sm" data-pt-x>← Toys</button></div>
+    <p class="eyebrow">New friend</p><h1>Meet your pocket radio</h1>
+    <div class="pt-stage">${draw(look, "happy", 2)}</div>
+    <p class="muted">A little buddy that glows when you take care of yourself, in whatever way you can today. It never gets sick, never runs out, and rest counts.</p>
+    <h2 class="pt-h2">Pick a name</h2>
+    <div class="chips pt-names">${NAMES.map((n) => `<button class="chip${pick === n ? " on" : ""}" data-pt-nm="${n}" aria-pressed="${pick === n}">${n}</button>`).join("")}</div>
+    <label class="pt-own">Or your own: <input id="pt-own" maxlength="16" autocomplete="off" value="${NAMES.includes(pick) ? "" : esc(pick)}" aria-label="Your own name"></label>
+    <h2 class="pt-h2">Pick a look</h2>
+    <div class="pt-looks">${LOOKS.map(([k, n]) => `<button class="pt-look${look === k ? " on" : ""}" data-pt-lk="${k}" aria-pressed="${look === k}">${draw(k, "happy", 2, "sm")}<span>${n}</span></button>`).join("")}</div>
+    <label class="pt-chk"><input type="checkbox" id="pt-corner" ${p.corner ? "checked" : ""}> Say hi on the Today screen</label>
+    <button class="btn primary pt-go" data-pt-start ${pick ? "" : "disabled"}>Say hello</button>
+    <p class="muted fine">You can change the name or look any time. Saved on this phone only.</p></section>`;
+}
+function view() {
+  const p = P(); if (!p.name) return setupV();
+  if (mode) return modeV();
+  const st = state(), nw = award(st), f = mood(st, brk), N = nudges(st), g = [...st.got];
+  return `<section class="pt"><div class="g-toprow"><button class="btn ghost sm" data-pt-x>← Toys</button></div>
+    <p class="eyebrow">Your pocket radio</p><h1>${nm()}</h1>
+    <div class="pt-stage${brk ? " br" : ""}">${draw(p.look || "g", f, brk ? 2 : st.lv, "", wear())}</div>
+    ${brk ? `<p class="pt-say pt-br" id="pt-br" aria-live="polite">Breathe in…</p><button class="btn ghost pt-go" data-pt-brx>Done</button>` : `<p class="pt-say" aria-live="polite">“${esc(line(st))}”</p>`}
+    ${brk ? "" : `
+    ${g.length ? `<p class="muted sm pt-got">Today: ${g.map((k) => CN[k]).join(", ")}.</p>` : ""}
+    ${N.length ? `<div class="pt-nd">${N.map((x) => `<div class="hb-row"><p>${esc(x.q)}</p>${x.act ? `<button class="btn ghost sm" data-pt-do="${x.act}">${esc(x.b)}</button>` : ""}</div>`).join("")}</div>` : ""}
+    ${!st.low && P().ask !== today() ? `<div class="pt-ask"><p><b>${nm()} could use a hand</b></p><p>“${esc(askNow()[1])}”</p><div class="pt-acts"><button class="btn primary sm" data-pt-ask>Let's do it</button><button class="btn ghost sm" data-pt-askno>Not today</button></div></div>` : ""}
+    <h2 class="pt-h2">Do something together</h2>
+    <div class="pt-grid"><button class="btn ghost" data-pt-br>Breathe with me</button><button class="btn ghost" data-pt-m="hang">Hang out</button><button class="btn ghost" data-pt-m="stay">Stay with me</button><button class="btn ghost" data-pt-m="doodle">Doodle together</button><button class="btn ghost" data-pt-m="tell">Tell me about it</button><button class="btn ghost" data-pt-m="hug">Hug</button></div>
+    ${radioV()}
+    <section class="pt-peb"><h2 class="pt-h2">Pebbles <span class="pt-pbn">${p.pb}</span></h2>
+      ${p.notes.length ? `<p class="sm">“${esc(p.notes[0].t)}”${nw ? " <b>New.</b>" : ""}</p>` : `<p class="muted sm">${nm()} brings you a pebble when you take care of yourself. Up to 3 a day.</p>`}<button class="btn ghost sm" data-pt-m="shop">Pebble shop</button></section>
+    <details class="fold pt-set2"><summary><b>Settings</b></summary>
+      <h2 class="pt-h2">Name</h2><div class="chips">${NAMES.map((n) => `<button class="chip${p.name === n ? " on" : ""}" data-pt-rn="${n}" aria-pressed="${p.name === n}">${n}</button>`).join("")}</div>
+      <label class="pt-own">Or your own: <input id="pt-own2" maxlength="16" autocomplete="off" value="${NAMES.includes(p.name) ? "" : esc(p.name)}" aria-label="Your own name"> <button class="btn ghost sm" data-pt-rn2>Save</button></label>
+      <h2 class="pt-h2">Look</h2><div class="pt-looks">${LOOKS.map(([k, n]) => `<button class="pt-look${(p.look || "g") === k ? " on" : ""}" data-pt-lk2="${k}" aria-pressed="${(p.look || "g") === k}">${draw(k, "happy", 2, "sm")}<span>${n}</span></button>`).join("")}</div>
+      <label class="pt-chk"><input type="checkbox" id="pt-c2" ${p.corner ? "checked" : ""}> Say hi on the Today screen</label>
+      <label class="pt-chk"><input type="checkbox" id="pt-cw" ${p.crawl === false ? "" : "checked"}> Visit me in Bubble Crawl (up to 2 small perks a day)</label>
+      <h2 class="pt-h2">Gentle nudges</h2><p class="muted sm">Shown only here, and only while the app is open. Never on low days.</p>
+      ${[["checkin", "Check-in"], ["meds", "Meds"], ["water", "Water"], ["eat", "Food"], ["move", "Movement"]].map(([k, n]) => `<label class="pt-chk"><input type="checkbox" data-pt-nd="${k}" ${p.nd[k] === false ? "" : "checked"}> ${n}</label>`).join("")}
+      <p class="muted fine">${nm()} reads what you've already logged in this app, on this phone. Your own normal sets the glow, so a quiet day can still be a full one. Not medical advice.</p>
+    </details>`}</section>`;
+}
+function stopBr() { if (brk) { clearInterval(brk); brk = null; } }
+function bind(m) {
+  const p = P();
+  if (mode) { modeBind(m); return; }
+  $$("[data-pt-x]", m).forEach((b) => b.onclick = () => { stopBr(); H.exit(); });
+  $$("[data-pt-nm]", m).forEach((b) => b.onclick = () => { p.draftName = b.dataset.ptNm; H.render(); });
+  const own = $("#pt-own", m); if (own) own.oninput = () => { const v = own.value.trim(); p.draftName = v; $$("[data-pt-nm]", m).forEach((b) => { b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); }); const g = $("[data-pt-start]", m); if (g) g.disabled = !v; };
+  $$("[data-pt-lk]", m).forEach((b) => b.onclick = () => { const v = own && own.value.trim(); if (v) p.draftName = v; p.draftLook = b.dataset.ptLk; H.render(); });
+  const go = $("[data-pt-start]", m); if (go) go.onclick = () => { const v = (own && own.value.trim()) || p.draftName; if (!v) return; p.name = v.slice(0, 16); p.look = p.draftLook || "g"; p.corner = !!($("#pt-corner", m) || {}).checked; p.born = Date.now(); delete p.draftName; delete p.draftLook; save(); H.render(); window.scrollTo(0, 0); };
+  $$("[data-pt-rn]", m).forEach((b) => b.onclick = () => { p.name = b.dataset.ptRn; save(); H.render(); });
+  const rn2 = $("[data-pt-rn2]", m); if (rn2) rn2.onclick = () => { const v = $("#pt-own2", m).value.trim(); if (!v) return; p.name = v.slice(0, 16); save(); toast("Name saved."); H.render(); };
+  $$("[data-pt-lk2]", m).forEach((b) => b.onclick = () => { p.look = b.dataset.ptLk2; save(); H.render(); });
+  const c2 = $("#pt-c2", m); if (c2) c2.onchange = () => { p.corner = c2.checked; save(); };
+  $$("[data-pt-nd]", m).forEach((b) => b.onchange = () => { p.nd[b.dataset.ptNd] = b.checked; save(); });
+  $$("[data-pt-do]", m).forEach((b) => b.onclick = () => { const a = b.dataset.ptDo; if (a.startsWith("trk:")) { const k = a.slice(4), d = today(); H.logTrk(k); p.own ||= {}; (p.own[d] ||= []).includes(k) || p.own[d].push(k); Object.keys(p.own).sort().slice(0, -21).forEach((x) => delete p.own[x]); save(); toast("Logged. Thanks for telling me."); H.render(); } else H.nav(a); });
+  const br = $("[data-pt-br]", m); if (br) br.onclick = () => { stopBr(); brN = 0; brk = setInterval(tick, 1000); brT = 0; H.render(); window.scrollTo(0, 0); };
+  $$("[data-pt-m]", m).forEach((b) => b.onclick = () => openMode(b.dataset.ptM));
+  const cw = $("#pt-cw", m); if (cw) cw.onchange = () => { p.crawl = cw.checked; save(); };
+  const ak = $("[data-pt-ask]", m); if (ak) ak.onclick = () => { const k = askNow()[0]; p.ask = today(); mark("swap"); if (k === "water" || k === "tidy") { H.logTrk(k); mark(k === "water" ? "water" : "clean"); } if (k === "stand") mark("move"); if (k === "window") mark("calm");
+    if (k === "breath") { save(); stopBr(); brN = 0; brT = 0; brk = setInterval(tick, 1000); H.render(); window.scrollTo(0, 0); return; } save(); toast("Thanks. I feel better. You helped me out."); H.render(); };
+  const an = $("[data-pt-askno]", m); if (an) an.onclick = () => { p.ask = today(); save(); toast("No problem. Maybe another day."); H.render(); };
+  $$("[data-pt-st]", m).forEach((b) => b.onclick = () => { p.st = b.dataset.ptSt; save(); const r = rad(); if (r && r.on()) { r.setVol(p.vol ?? .5); r.play(p.st); } H.render(); });
+  const pl = $("[data-pt-play]", m); if (pl) pl.onclick = () => { const r = rad(); if (!r) return; if (r.on()) r.stop(); else { r.setVol(p.vol ?? .5); r.play(p.st || "hop"); } H.render(); };
+  const vo = $("#pt-vol", m); if (vo) vo.oninput = () => { p.vol = vo.value / 100; const r = rad(); if (r) r.setVol(p.vol); }; if (vo) vo.onchange = () => save();
+  const bx = $("[data-pt-brx]", m); if (bx) bx.onclick = () => { stopBr(); H.render(); };
+}
+let brT = 0;
+function tick() { // 4 seconds in, 6 out. Gentle, no count shown.
+  const el = document.getElementById("pt-br"); if (!el) { stopBr(); return; }
+  brT = (brT + 1) % 10; if (brT === 0) { brN++; if (brN === 3) { P().calm = today(); save(); } }
+  el.textContent = brT < 4 ? "Breathe in…" : "Breathe out…";
+}
+function leave() { stopBr(); stopMode(); mode = null; }
+function corner() { // small hello on the Today screen
+  const p = P(); if (!p.name || !p.corner) return "";
+  const st = state(); award(st);
+  return `<section class="pt-corner"><button class="pt-cbtn" data-pet aria-label="Visit ${nm()}">${draw(p.look || "g", mood(st), st.lv, "xs", wear())}<span><b>${nm()}</b><span class="muted sm">${esc(line(st))}</span></span></button></section>`;
+}
+function tile() {
+  const p = P(), st = p.name ? state() : null;
+  return `<button class="pt-tile" data-pet>${draw(p.look || "g", st ? mood(st) : "happy", st ? st.lv : 2, "xs", p.name ? wear() : "")}<span><b>${p.name ? nm() : "Pocket radio buddy"}</b><span class="muted sm">${p.name ? esc(line(st)) : "A little friend that glows when you take care of yourself. Rest counts."}</span></span><span class="pt-tgo">${p.name ? "Visit" : "Meet"}</span></button>`;
+}
+return { view, bind, leave, corner, tile, crawlVisit, back: () => { if (brk) { stopBr(); H.render(); return true; } if (mode) { stopMode(); mode = null; H.render(); return true; } return false; }, qa: { state, doneOn, usual, draw, P, season, accSvg, crisis: (t) => CRISIS.test(t) } };
+};
