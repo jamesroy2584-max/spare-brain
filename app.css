@@ -2622,3 +2622,4 @@ body.has-dock main { padding-bottom: 120px; }
 .pt-fobot .pt-bot { width: 42px; height: 53px; }
 /* v230: the top Back is the only back; hide rows left empty */
 .g-toprow:not(:has(> :not([hidden]))), .dy-top:not(:has(> :not([hidden]))) { display: none; }
+.pt-pop-x { display: block; margin-top: 6px; font-size: .78rem; font-weight: 600; opacity: .75; }

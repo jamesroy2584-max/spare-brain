@@ -323,10 +323,10 @@ function pop(anchor) { // v223: the helper bot pops in during Bubble Crawl
   const v = lastV; lastV = null; const big = bigV; bigV = false; if (!v || hb() === "off") return;
   const host = (anchor && (anchor.closest(".bw-stage") || anchor.closest("dialog"))) || document.body; host.querySelector(".pt-pop")?.remove();
   const el = document.createElement("button"); el.type = "button"; el.className = "pt-pop" + (big ? " big" : ""); el.setAttribute("aria-label", `${nm()} visit. Tap to close.`);
-  el.innerHTML = `${big ? '<span class="pt-pop-sp" aria-hidden="true">✦ ✧ ✦</span>' : ""}${draw(P().look || "g", "happy", state().lv, "sm", wear())}<span class="pt-pop-b"><b class="pt-pop-n">${nm()} says:</b>“${esc(v.why)}”<span class="pt-pop-r">${esc(v.rew)}</span></span>`;
+  el.innerHTML = `${big ? '<span class="pt-pop-sp" aria-hidden="true">✦ ✧ ✦</span>' : ""}${draw(P().look || "g", "happy", state().lv, "sm", wear())}<span class="pt-pop-b"><b class="pt-pop-n">${nm()} says:</b>“${esc(v.why)}”<span class="pt-pop-r">${esc(v.rew)}</span><span class="pt-pop-x">Tap to close</span></span>`;
   host.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("in")));
   const bye = () => { el.classList.remove("in"); el.classList.add("out"); setTimeout(() => el.remove(), 450); };
-  el.onclick = bye; setTimeout(() => el.isConnected && bye(), big ? 9000 : 6500); }
+  el.onclick = bye; } // v231: stays until tapped, so slow readers can finish
 function strip() {
   const p = P(); if (hb() !== "around") return "";
   if (!p.name) return `<button class="pt-strip" data-pet>${draw("g", "happy", 2, "xxs")}<span>Want company? <b>Meet your helper bot.</b></span><span class="pt-tgo">Meet</span></button>`;
