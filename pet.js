@@ -10,7 +10,7 @@ const today = () => isoOff(0);
 const dOf = (at) => new Date(at).toLocaleDateString("en-CA");
 const NAMES = ["Toby", "Tori", "Tobi"];
 const LOOKS = [["g", "Sage"], ["y", "Sunny"], ["c", "Coral"], ["l", "Lavender"]];
-const nm = () => esc(P().name || "Tobi");
+const nm = () => esc(P().name || "Your bot");
 
 // ---- drawing: one body per look, a screen face, and a light that glows warmer with care ----
 const SCR = { g: [100, 106], y: [100, 112], c: [100, 138], l: [100, 124] };
@@ -341,6 +341,8 @@ function edTag() { const p = P(); if (hb() === "off" || !p.name) return ""; retu
 function dock() { const p = P(); if (hb() !== "around" || !p.name) return ""; // v227: with you on every screen
   if (p.tk) return `<button class="pt-dock tk" data-pt-dock="out" aria-label="Bring ${nm()} back">${draw(p.look || "g", "happy", state().lv, "xxs", wear())}<span class="pt-dk-a" aria-hidden="true">‹</span></button>`;
   return `<div class="pt-dock"><button class="pt-dk-b" data-pt-dock="go" aria-label="Open ${nm()}">${draw(p.look || "g", "happy", state().lv, "xs", wear())}</button><button class="pt-dk-x" data-pt-dock="in" aria-label="Tuck ${nm()} away">›</button></div>`; }
+function timerBot() { const p = P(); if (hb() !== "around" || !p.name) return ""; // v228: keeps you company in the timer window
+  return `<div class="pt-fobot">${draw(p.look || "g", "happy", state().lv, "xs", wear())}<span>${nm()} is right here with you.</span></div>`; }
 function tuck(v) { P().tk = !!v; save(); }
 function rawName() { return P().name || ""; }
 function openStay() { stopBr(); stopMode(); mode = "stay"; stayK = ""; stayT = null; crisis = false; said = ""; mT0 = Date.now(); }
@@ -438,5 +440,5 @@ function tile() {
   const p = P(), st = p.name ? state() : null;
   return `<button class="pt-tile" data-pet>${draw(p.look || "g", st ? mood(st) : "happy", st ? st.lv : 2, "xs", p.name ? wear() : "")}<span><b>${p.name ? nm() : "Pocket radio buddy"}</b><span class="muted sm">${p.name ? esc(line(st)) : "A little friend that glows when you take care of yourself. Rest counts."}</span></span><span class="pt-tgo">${p.name ? "Visit" : "Meet"}</span></button>`;
 }
-return { view, bind, leave, dock, tuck, corner, tile, crawlVisit, pop, strip, setStay, floatBtn, rawName, edTag, t3btn, openStay, hbBox, hbBind, hb, back: () => { if (brk) { stopBr(); H.render(); return true; } if (mode) { stopMode(); mode = null; H.render(); return true; } return false; }, qa: { state, doneOn, usual, draw, P, season, accSvg, crisis: (t) => CRISIS.test(t) } };
+return { view, bind, leave, dock, tuck, timerBot, corner, tile, crawlVisit, pop, strip, setStay, floatBtn, rawName, edTag, t3btn, openStay, hbBox, hbBind, hb, back: () => { if (brk) { stopBr(); H.render(); return true; } if (mode) { stopMode(); mode = null; H.render(); return true; } return false; }, qa: { state, doneOn, usual, draw, P, season, accSvg, crisis: (t) => CRISIS.test(t) } };
 };

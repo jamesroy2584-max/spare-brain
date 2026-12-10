@@ -585,7 +585,7 @@ function tiredCard(sr) {
 }
 function timeAgo(at) { const m = Math.round((Date.now() - at) / 6e4); return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} hr ago` : `${Math.round(m / 1440)} days ago`; }
 const CARE = window.NMCare({ covered: (k) => RT.covers(k), S: () => S, save: () => save(), newTask: (o) => newTask(o), today: () => isoOff(0), esc: (s) => esc(s), rerender: () => render() });
-const COACH = window.NMCoach({ meta: (t) => taskMeta(t), edit: (t) => openEditor(t), hc: (t) => DC.isHc(t), S: () => S, save: () => save(), render: () => render(), go: (v) => go(v), esc: (s) => esc(s), ranked: () => todayRanked(), left: (t) => atLeft(t), at: (t) => fmtAt(t.at), inMins: (n) => inMins(n), complete: (t) => complete(t), focus: (t) => t && openFocus(t),
+const COACH = window.NMCoach({ fit: (t) => !!t.fit, meta: (t) => taskMeta(t), edit: (t) => openEditor(t), hc: (t) => DC.isHc(t), S: () => S, save: () => save(), render: () => render(), go: (v) => go(v), esc: (s) => esc(s), ranked: () => todayRanked(), left: (t) => atLeft(t), at: (t) => fmtAt(t.at), inMins: (n) => inMins(n), complete: (t) => complete(t), focus: (t) => t && openFocus(t),
   task: (id) => S.tasks.find((t) => t.id === id), toy: (k) => openClk(k), guide: (id) => GUIDES.find((g) => g.id === id), fmtMins: (n) => fmtMins(n), effMins: (t) => effMins(t),
   bindGuides: (m) => $$("[data-guide]", m).forEach((b) => b.onclick = () => { guideFrom = view === "coach" || view === "sitrep" ? "brief" : view; guideId = b.dataset.guide; go("guide"); }) });
 function finishSR(sr) {
@@ -2204,9 +2204,7 @@ function bindActs(m) {
     else if (a === "edit") openEditor(t);
     else if (a === "done") complete(t);
     else if (a === "skip") skip(t);
-    else if (a === "start" && (DC.isHc(t) || t.fit) && PET.hb() === "around" && PET.rawName() && (petFrom = view, petStart(t.id, t.title))) {} // v227: helper bot follows you in
-    else if (a === "start" && DC.isHc(t)) openDC();
-    else if (a === "start" && t.fit) openFitAt(t.fit.startsWith("day:") ? { day: t.fit.slice(4) } : t.fit === "plan" ? { plan: true, cat: "" } : t.fit === "check" ? { check: true } : t.fit === "week" ? { week: true } : { ex: t.fit.slice(3) });
+    else if (a === "start" && (DC.isHc(t) || t.fit)) walkIn(t);
     else if (a === "start" && t.toy) toyStart(t);
     else if (a === "start") openFocus(t);
     else if (a === "remind") openRemind(t);
@@ -2557,6 +2555,7 @@ function openFocus(t) {
   foTask = t; foTotal = foLeft = effMins(t) * 60; foPaused = false;
   $("#fo-title").textContent = t.title; $("#fo-pause").textContent = "Pause";
   tick(); clearInterval(foT); foT = setInterval(() => { if (!foPaused) { foLeft--; tick(); } }, 1000);
+  fo.querySelector(".pt-fobot")?.remove(); const tb = PET.timerBot(); if (tb) $("#fo-sub").insertAdjacentHTML("afterend", tb);
   fo.showModal();
 }
 function tick() {
@@ -3324,7 +3323,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 10, 2026 (227)";
+const APP_VER = "Dec 10, 2026 (228)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -3398,7 +3397,7 @@ const DC = window.NMDaily({ $, $$, esc, isoOff, save, toast, S: () => S, render:
   taskDone: () => { const t = S.tasks.find((x) => !x.done && DC.isHc(x) && !repResting(x) && !(x.due && dueDays(x.due) > 0)); if (t) complete(t, 0, true); },
   petName: () => PET.rawName(), exit: (f) => { if (f === "pet") { const w = petWith; petWith = null; if (w) PET.setStay(w); } go(f === "brief" ? "brief" : f || "health"); } });
 function openDC() { DC.start(/^(coach|brief|sitrep)$/.test(view) ? "brief" : view === "hx" ? "hx" : "health"); go("dc"); window.scrollTo(0, 0); }
-document.addEventListener("click", (e) => { const b = e.target.closest("[data-dc]"); if (b) { e.preventDefault(); openDC(); } });
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-dc]"); if (b) { e.preventDefault(); const t = b.dataset.id && S.tasks.find((x) => x.id === b.dataset.id); if (t) walkIn(t); else openDC(); } });
 // v198: food tracker and weekly weigh-in
 var FOOD = window.NMFood({ $, $$, esc, isoOff, save, toast, S: () => S, render: () => render(), exit: (f) => go(f === "brief" ? "brief" : f === "hx" ? "hx" : f === "dc" ? "dc" : "health") });
 function openFood(sub) { const f = view === "dc" ? "dc" : /^(coach|brief|sitrep)$/.test(view) ? "brief" : view === "hx" ? "hx" : "health"; FOOD.open(f, sub); go("food"); window.scrollTo(0, 0); }
@@ -3420,6 +3419,9 @@ const petStart = (id, title) => { const t = S.tasks.find((x) => x.id === id); if
     else if (t.fit) openFitAt(t.fit.startsWith("day:") ? { day: t.fit.slice(4) } : t.fit === "plan" ? { plan: true, cat: "" } : t.fit === "check" ? { check: true } : t.fit === "week" ? { week: true } : { ex: t.fit.slice(3) });
     else { guideFrom = "pet"; guideId = t.guide; go("guide"); }
     window.scrollTo(0, 0); return true; };
+function walkIn(t) { // v228: open a health check or exercise task; the bot follows if it's set to With me
+  if (!t) return; if (PET.hb() === "around" && PET.rawName()) { const f = view; if (petStart(t.id, t.title)) { petFrom = f; return; } }
+  if (DC.isHc(t)) openDC(); else if (t.fit) openFitAt(t.fit.startsWith("day:") ? { day: t.fit.slice(4) } : t.fit === "plan" ? { plan: true, cat: "" } : t.fit === "check" ? { check: true } : t.fit === "week" ? { week: true } : { ex: t.fit.slice(3) }); }
 const petCan = (t) => !!t && (DC.isHc(t) || !!t.fit || !!gOf(t));
 var PET = window.NMPet({ $, $$, esc, isoOff, save, toast, S: () => S,
   toys: () => { petWith = null; go("toys"); window.scrollTo(0, 0); },

@@ -2618,3 +2618,5 @@ body[data-view="setup"] .tabs, body[data-view="setup"] #b-back { display: none; 
 .pt-dock.tk .pt-bot { width: 24px; height: 30px; }
 .pt-dk-a { font-size: 1.6rem; font-weight: 800; line-height: 1; color: var(--acc, #FFB547); }
 body.has-dock main { padding-bottom: 120px; }
+.pt-fobot { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px 0 8px; font-size: .9rem; color: var(--mu, #aaa); }
+.pt-fobot .pt-bot { width: 42px; height: 53px; }

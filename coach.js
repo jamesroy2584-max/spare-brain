@@ -44,8 +44,8 @@ window.NMCoach = function (C) {
       ${steps.length ? `<ol class="co-steps">${steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>` : ""}
       <p class="co-why muted">${esc(line())}</p>
       ${C.hc?.(t) && !steps.length ? `<p class="co-why">One question at a time: meds, food, pain, anything new, skin, mood. About 2 minutes.</p>` : ""}
-      <div class="co-acts">${C.hc?.(t) ? `<button class="btn primary xl" data-dc>Walk me through it</button><button class="btn ghost lg" id="co-done" data-id="${t.id}">Already did it</button>` : `<button class="btn primary xl" id="co-done" data-id="${t.id}">Done</button>`}
-        ${C.hc?.(t) ? "" : `<button class="btn ghost lg" id="co-start" data-id="${t.id}">Start a timer</button>`}
+      <div class="co-acts">${C.hc?.(t) ? `<button class="btn primary xl" data-dc data-id="${t.id}">Walk me through it</button><button class="btn ghost lg" id="co-done" data-id="${t.id}">Already did it</button>` : `<button class="btn primary xl" id="co-done" data-id="${t.id}">Done</button>`}
+        ${C.fit?.(t) ? `<button class="btn ghost lg" data-dc data-id="${t.id}">Open the exercise</button>` : ""}${C.hc?.(t) ? "" : `<button class="btn ghost lg" id="co-start" data-id="${t.id}">Start a timer</button>`}
         ${g ? `<button class="btn ghost lg" data-guide="${esc(g.id)}">How to: ${esc(g.title)}</button>` : ""}
         <button class="btn ghost lg" id="co-skip" data-id="${t.id}">Not now</button>${C.edit ? `<button class="btn ghost lg" id="co-edit" data-id="${t.id}">Edit details</button>` : ""}
         <button class="btn ghost lg" id="co-brk">I need a break</button></div></section>`;
