@@ -52,7 +52,7 @@ window.GUIDES.push(
   voice: "Far things are lighter, bluer, and softer. Learn that and you can paint distance.",
   callouts: ["Distant hills: lighter, bluer, softer.", "Middle ground: medium value and detail.", "Foreground: darkest darks, sharpest edges.", "Sky first, then work forward."],
   steps: ["Use a photo or a window view. Simplify the scene to 3 or 4 zones.", "Paint the sky first, lighter near the horizon.", "Distant shapes: mix in white and a bit of blue. Soft edges.", "Middle ground: more color, a little more detail.", "Foreground: strongest darks and sharpest edges.", "Blend some edges, leave others sharp. That contrast is what draws the eye.", "Do small studies, 20 minutes each. Ten small beats one big."],
-  shortcut: "Leonardo painted this effect behind the Mona Lisa: the far landscape fades into blue haze. Practicing it here sets up level 7.",
+  shortcut: "Leonardo painted this effect behind the Mona Lisa: the far landscape fades into blue haze. Practicing it here sets up Painting 7.",
   avoid: ["Don't paint every leaf. Suggest them with shapes.", "Don't make the sky one flat color."],
   sources: [LOUVRE, VAL],
   m: { ...P, kw: ["landscape", "paint", "painting", "sky", "trees"] }
@@ -92,7 +92,7 @@ window.GUIDES.push(
   voice: "Fifteen minutes a month beats a weekend of disaster.",
   callouts: ["Smoke alarm: press test monthly.", "HVAC filter: check monthly, change at least every 3 months.", "GFCI outlet: press Test, then Reset, monthly.", "Dryer: clean the lint screen every load; check the outside vent flap."],
   steps: ["Monthly: test every smoke alarm.", "Monthly: check the heating and cooling (HVAC) filter. Dirty? Put in a new filter. Change the filter at least every 3 months.", "Monthly: press Test then Reset on each GFCI outlet (kitchen, bath, outside).", "Every load: clean the dryer lint screen.", "Every few months: run the dryer and check the outside flap opens and air blows out.", "Yearly: have the furnace or heat pump serviced.", "Yearly: clean the dryer vent duct, sooner if loads take longer to dry.", "Every 10 years: replace smoke alarms."],
-  shortcut: "Add \"Monthly home check\" to your list as a repeating task. Set the time of day you actually have energy.",
+  shortcut: "Add \"Monthly home check\" to the List tab as a repeating task. Set the time of day you actually have energy.",
   avoid: ["Don't ignore a GFCI that won't reset. Call an electrician.", "Don't use plastic or foil accordion dryer duct. Metal duct is safer."],
   sources: [["USFA: Smoke Alarms", "https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/smoke-alarms/"], ["ENERGY STAR: Heat & Cool Efficiently", "https://www.energystar.gov/saveathome/heating-cooling"], ["CPSC: GFCI Fact Sheet", "https://www.cpsc.gov/s3fs-public/099_0.pdf"], ["CPSC: Overheated Clothes Dryers", "https://www.cpsc.gov/s3fs-public/5022.pdf"]],
   m: { loc: ["home"], kw: ["maintenance", "filter", "smoke alarm", "gfci", "dryer vent", "house"] }
@@ -128,7 +128,7 @@ window.GUIDES.push(
   voice: "Eggs are cheap and they tell on you instantly. Perfect teacher.",
   callouts: ["Nonstick pan on medium-low.", "A little butter or oil. It shimmers when hot.", "Spatula: push slowly for soft scrambled eggs.", "Done: whites and yolks firm, no liquid egg left. Safest."],
   steps: ["Crack eggs into a bowl first, not the pan. Fish out shell.", "Add a pinch of salt and whisk with a fork.", "Pan on medium-low. Add a little butter or oil.", "Pour in eggs. Wait 10 seconds.", "Push slowly from the edges to the middle with a spatula.", "Pull the pan off the heat as soon as no liquid egg is left. Overcooked eggs go rubbery.", "Next time try fried: same heat, lid on for a minute to set the top."],
-  shortcut: "Heat control is the whole skill. Too fast and things burn outside, raw inside. When in doubt, turn it down.",
+  shortcut: "Heat control is the whole skill. Too fast and things burn outside, raw inside. When in doubt, turn the heat down.",
   avoid: ["Don't crank the heat to save time.", "Don't use metal tools on a nonstick pan."],
   sources: [FST, FS4],
   m: { ...CK, kw: ["eggs", "breakfast", "cooking", "cook", "scrambled"] }
@@ -164,7 +164,7 @@ window.GUIDES.push(
   voice: "Most running toilets are a tired rubber flap. Cheap part, ten-minute fix.",
   callouts: ["Tank lid off: look inside.", "Flapper: the rubber seal at the bottom.", "Chain: a little slack, not tangled.", "Shutoff valve behind the toilet."],
   steps: ["Take the tank lid off. Set it somewhere it can't fall.", "Dye test: a few drops of food coloring in the tank. Wait 10 minutes without flushing.", "Color in the bowl? The flapper is leaking.", "Check the chain first: tangled or too tight keeps the flapper open. Leave a little slack.", "Still leaking: turn the shutoff behind the toilet clockwise, flush to empty the tank.", "Unhook the old flapper and take it to the store to match it.", "Clip the new one on, hook the chain, turn the water back on, and test again."],
-  shortcut: "Flush after the dye test so the color doesn't stain. Then put \"Toilet dye test\" on your list once a year.",
+  shortcut: "Flush after the dye test so the color doesn't stain. Then put \"Toilet dye test\" on the List tab once a year.",
   avoid: ["Don't force a stuck shutoff valve. If it won't turn, use the main shutoff.", "Don't put cleaning tablets in the tank. Some wear out the flapper faster."],
   sources: [["EPA WaterSense: Home Maintenance", "https://www.epa.gov/watersense/home-maintenance"], ["EPA WaterSense: Fix a Leak Week", "https://www.epa.gov/watersense/fix-leak-week"]],
   m: { ...H, kw: ["running toilet", "toilet running", "toilet", "flapper", "plumbing", "leak"] }
@@ -184,7 +184,7 @@ window.GUIDES.push(
   voice: "First skill of plumbing: turning the water off. Everything else comes after.",
   callouts: ["Shutoff valves under the sink: hot and cold.", "Rag and towel to catch drips and small parts.", "Cartridge or stem: the part that wears out.", "Washers and screws laid out in order. Take the worn one to the store."],
   steps: ["Find the two shutoff valves under the sink. Turn both clockwise until they stop.", "Open the faucet to drain the pressure.", "Cover the drain with a rag or stopper.", "Pop the cap, remove the handle screw, lift off the handle.", "Pull the cartridge or stem. Lay the parts out in order on a towel.", "Take the worn part to a hardware store and get an exact match.", "Reassemble in reverse order. Turn water back on slowly and check for leaks."],
-  shortcut: "Take a phone photo at every step of taking it apart. Reassembly becomes a slideshow in reverse.",
+  shortcut: "Take a phone photo at every step of taking the faucet apart. Reassembly becomes a slideshow in reverse.",
   avoid: ["Don't take apart anything that still has water pressure.", "Water coming from the wall, not the faucet? Call a plumber."],
   sources: [TOH("How to Fix a Leaky Shut-Off Valve", "plumbing/how-to-fix-a-leaky-shut-off-valve"), ["Tualatin Valley Water District: Fix a Leaky Faucet", "https://www.tvwd.org/DocumentCenter/View/614/Even-You-Can-Fix-a-Leaky-Faucet-Brochure"]],
   m: { ...H, kw: ["leaky faucet", "faucet", "drip", "shutoff", "plumbing", "valve"] }
@@ -204,7 +204,7 @@ window.GUIDES.push(
   voice: "Thin coats, light sanding, patience. Walls forgive you if you let them dry.",
   callouts: ["Spackle and a putty knife for small holes.", "Mesh patch for holes up to a few inches.", "Feather the edges wide and thin.", "Sanding sponge, then paint."],
   steps: ["Small nail holes: press spackle in with a putty knife. Scrape flush.", "Bigger holes (up to a few inches): stick a self-adhesive mesh patch over the hole.", "Spread a thin coat of compound over the patch, wider than the hole.", "Let the compound dry completely. Check the label for time.", "Sand lightly. Add a second thin coat, wider still. Dry and sand again.", "Wipe the dust, prime, then paint.", "Big holes need a new piece of drywall screwed to wood backing. That's a bigger job."],
-  shortcut: "Shine a flashlight sideways across the patch. Every bump shows. Sand those, and it'll vanish once painted.",
+  shortcut: "Shine a flashlight sideways across the patch. Every bump shows. Sand those, and the patch will vanish once painted.",
   avoid: ["Don't glob on one thick coat. It cracks and takes forever to dry.", "Don't skip primer. Patches show through paint without it."],
   sources: [TOH("How to Patch Holes in Drywall", "walls/how-to-patch-holes-in-drywall"), TOH("How To Fix a Hole in a Wall", "walls/how-to-fix-a-hole-in-the-wall")],
   m: { ...H, kw: ["drywall", "hole in wall", "patch", "spackle", "wall"] }
@@ -214,7 +214,7 @@ window.GUIDES.push(
   voice: "Prep is most of the job. The painting part is the victory lap.",
   callouts: ["Drop cloth and painter's tape.", "Angled brush: cut in a 2 to 3 inch band at edges.", "Roller: W pattern, then smooth.", "Keep a wet edge. Roll into fresh paint."],
   steps: ["Move furniture out or to the middle. Cover with a drop cloth.", "Fill holes, sand, and wipe the walls.", "Tape trim if you need to. Take off outlet covers.", "Cut in: angled brush, 2 to 3 inch band along the ceiling, corners, and trim.", "Roll while the cut-in edge is still wet. W or M shape, then fill in with straight passes.", "Work top to bottom, one section at a time, always rolling back into wet paint.", "Let the first coat dry, then add a second coat. Pull tape while the last coat is still a little soft."],
-  shortcut: "Do one wall at a time, cut in then roll. Split it across days on low-energy weeks; nobody's timing you.",
+  shortcut: "Do one wall at a time, cut in then roll. Split the job across days on low-energy weeks; nobody's timing you.",
   avoid: ["Don't let the roller go dry and keep pushing. Reload.", "Don't skip ventilation. Open a window."],
   sources: [["Consumer Reports: How to Paint a Room", "https://www.consumerreports.org/home-garden/paints/how-to-paint-a-room-a2623621728/"], ["Sherwin-Williams: How to Paint a Room", "https://www.sherwin-williams.com/homeowners/education/JustforStarters/sw-video-jfs-paint-room"]],
   m: { ...H, kw: ["paint a room", "paint walls", "painting walls", "roller", "repaint"] }
@@ -234,7 +234,7 @@ window.GUIDES.push(
   voice: "Mow high, mow often enough, and the grass does half the work.",
   callouts: ["Never cut more than one-third of the blade.", "Sharp blade: clean cut, not torn tips.", "Leave clippings. Free fertilizer.", "Mow dry grass. Wet is slippery."],
   steps: ["Walk the yard first. Pick up sticks, toys, rocks.", "Set the height so you remove no more than one-third of the grass blade.", "Mow when the grass is dry.", "Leave clippings on the lawn unless they clump.", "Change direction each time so the grass doesn't lean one way.", "Stop the engine before clearing a clog. Disconnect the spark plug wire before touching the blade.", "Sharpen the blade once or twice a season."],
-  shortcut: "The one-third rule means taller grass needs mowing less often per inch, and shades out weeds. Raise the deck.",
+  shortcut: "The one-third rule means taller grass needs mowing less often per inch, and shades out weeds. Raise the mower deck.",
   avoid: ["Don't scalp it short to mow less. It backfires.", "Don't mow slopes up and down with a riding mower. Go across, or use a push mower per the manual."],
   sources: [["Iowa State Extension: Mowing Height and Frequency", "https://yardandgarden.extension.iastate.edu/faq/it-true-i-can-mow-less-often-if-i-cut-grass-really-short"], ["Illinois Extension: Mowing Your Lawn", "https://extension.illinois.edu/lawns/mowing-your-lawn"], ["Arkansas Extension: Mowing Your Lawn", "https://uaex.uada.edu/publications/PDF/FSA-6023.pdf"]],
   m: { ...H, kw: ["mow", "mowing", "lawn", "grass", "yard"] }

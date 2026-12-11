@@ -179,7 +179,7 @@ window.GUIDES.push(
     "Use a cue, not willpower: \"After coffee, I brush.\" Same place, same time, every day.",
     "Done? Mark the task done in the app. Seeing it checked off is a small reward, and small rewards add up."
   ],
-  shortcut: "Make it tiny, get company, remove one step.",
+  shortcut: "Make the task tiny, get company, remove one step.",
   avoid: ["Don't call it laziness. It isn't.", "Don't wait to feel motivated. Start first and the motivation tends to follow.", "Don't turn one missed day into a missed week."],
   sources: [CHEF, CHHAB, CCBD],
   m: M({ head: ["cantstart", "overwhelmed", "scattered"], kw: ["no motivation", "unmotivated", "cant make myself", "cant get started", "executive function", "executive dysfunction", "avoiding", "putting it off", "body doubling", "lazy"] })
@@ -197,7 +197,7 @@ window.GUIDES.push(
     "Sit whenever you can. Sitting saves a lot of energy over standing.",
     "Plan extra rest before and after a big day, like an appointment or a holiday. " + NOTE
   ],
-  shortcut: "Log it, split it, sit down, rest before the crash.",
+  shortcut: "Log your energy use, split big tasks, sit down, rest before the crash.",
   avoid: ["Don't spend a good day doing everything. You'll pay for it tomorrow.", "Don't wait until you're wiped out to stop.", "Don't stack two big tasks on one day."],
   sources: [CDCPACE, CDCPEM, AMMES, LEEDS],
   m: M({ fuel: [1], body: [2, 3], head: ["overwhelmed", "fine"], kw: ["pacing", "pace", "energy", "fatigue", "tired", "exhausted", "crash", "burnout", "spoons", "wiped out", "no energy", "energy budget"] })
@@ -251,7 +251,7 @@ window.GUIDES.push(
     "Let family help with the parts that cost the most energy, like washing your hair or filling the pillbox. Save your energy for the parts you want to do yourself.",
     NOTE
   ],
-  shortcut: "Get an OT referral and call 855-937-2372.",
+  shortcut: "Ask your doctor for an occupational therapy (OT) referral and call 855-937-2372.",
   avoid: ["Don't wait for a fall before adding grab bars.", "Don't use towel racks as grab bars.", "Don't buy expensive equipment before an OT or your plan weighs in."],
   sources: [AOTA, MDME, MCOM, ELDER, H211],
   m: M({ who: ["alone", "family"], kw: ["help at home", "equipment", "shower chair", "grab bar", "reacher", "occupational therapy", "ot", "home health", "aide", "caregiver", "disability services", "adrc", "medicare equipment"] })

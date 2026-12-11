@@ -46,7 +46,7 @@ window.GUIDES = [
   voice: "Fuel's low. Today we spend energy like it's cash, only on what matters.",
   callouts: ["Sit to do standing jobs. A stool at the counter saves real energy.", "Put the stuff you use within arm's reach.", "Outsource it: delivery, pickup, or ask someone.", "Rest before you crash, not after. Set a timer."],
   steps: ["Pick the one or two things that actually matter today. Drop, delegate, or move the rest.", "Do the hardest thing when you're strongest (often morning).", "Break big tasks into pieces with rests between.", "Sit when you can. Gather everything before you start so you don't walk back and forth.", "Schedule a rest break before you feel wiped."],
-  cheese: "Order it online. A delivery fee is cheaper than a lost afternoon.",
+  cheese: "Order groceries and supplies online. A delivery fee is cheaper than a lost afternoon.",
   avoid: ["Don't spend a good-energy hour on low-value chores.", "Don't push through until you crash. That costs tomorrow too."],
   sources: [["National MS Society: Tips to Conserve Energy", "https://www.nationalmssociety.org/news-and-magazine/momentum-magazine/living-well/tips-to-conserve-energy"], ["VA MS Centers: Energy Management and Daily Living", "https://www.va.gov/MS/LEARN_ABOUT_MULTIPLE_SCLEROSIS/Energy_Management_and_Daily_Living_in_Multiple_Sclerosis.asp"]],
   m: { fuel: [1], loc: ["home", "bed", "work"] }
@@ -66,7 +66,7 @@ window.GUIDES = [
   voice: "Your head's running a scenario that hasn't happened. We bring it back to the room.",
   callouts: ["Five things you can see.", "Four things you can feel.", "Three things you can hear.", "Two you can smell, one you can taste."],
   steps: ["Name 5 things you can see.", "Name 4 things you can feel (chair, feet, blanket, air).", "Name 3 things you can hear.", "Name 2 things you can smell.", "Name 1 thing you can taste. Then pick one small task from your list."],
-  cheese: "Say them out loud, even under your breath. It works faster than thinking them.",
+  cheese: "Say the things you notice out loud, even under your breath. Saying them works faster than thinking them.",
   avoid: ["Don't make big decisions while spinning. Ground first, decide after."],
   sources: [["Cleveland Clinic: 5-4-3-2-1 Grounding", "https://health.clevelandclinic.org/54321-grounding-technique"], ["Cleveland Clinic: Grounding Techniques", "https://health.clevelandclinic.org/grounding-techniques"]],
   m: { head: ["anxious"], loc: ["home", "work", "school", "car", "waiting", "out", "bed"] }
@@ -96,7 +96,7 @@ window.GUIDES = [
   voice: "Two minutes of prep and the call's a script, not an ambush.",
   callouts: ["Three bullets: your goal, the key info, one question.", "Account number, ID, dates. Have them out.", "Stand up or pace while it rings.", "Pen ready. Write down names and what they promised."],
   steps: ["Write 3 short notes: what you want, key info, and the one question you'd forget.", "Write your first sentence word for word.", "Put your cards, account numbers, and important dates in front of you.", "Stand up and dial.", "Write down who you talked to and what happens next."],
-  cheese: "Check if it can be done online or by chat first. Sometimes the call isn't needed.",
+  cheese: "Check if the task can be done online or by chat first. Sometimes the call isn't needed.",
   avoid: ["Don't write a full essay script. You'll freeze when they go off-script."],
   sources: [["Anxiety Aid Tools: Phone Anxiety Cheat Sheet", "https://anxietyaidtools.com/cheatsheets/phone-anxiety"], ["Conquer Social Anxiety: Phone Call Anxiety", "https://www.conquersocialanxiety.com/phone-call-anxiety/"]],
   m: { kw: ["call", "phone", "appointment", "schedule"], loc: ["home", "work"] }
@@ -156,7 +156,7 @@ window.GUIDES = [
   voice: "Thirty minutes once a week, and the other six days stop ambushing you.",
   callouts: ["Gather loose papers, receipts, notes.", "Look at last week and next week.", "Mark off what's done; add what's new.", "Pick your top 3 for the week."],
   steps: ["Collect loose papers, notes, and receipts into one pile. Go through the pile: toss, file, or add a task.", "Empty your head: add anything new to your list.", "Review last week's calendar for loose ends.", "Review next week's calendar. Add prep tasks.", "Pick three things that matter most this week."],
-  cheese: "Do it at the same time every week, with coffee. Habit beats willpower.",
+  cheese: "Do the weekly reset at the same time every week, with coffee. Habit beats willpower.",
   avoid: ["Don't skip it on busy weeks. Those are the weeks you need it most."],
   sources: [["GTD: Key Steps for a Weekly Review", "https://gettingthingsdone.com/wp-content/uploads/2014/10/2016-GTD-Weekly-Review-.pdf"], ["Timely: Weekly Review", "https://www.timely.com/blog/weekly-review/"]],
   m: { head: ["fine", "scattered"], loc: ["home", "work"] }
@@ -166,7 +166,7 @@ window.GUIDES = [
   voice: "Four small checks that prevent big problems.",
   callouts: ["Smoke alarms: press test monthly. Replace at 10 years.", "Furnace filter: check it; swap if gray.", "Dryer lint screen: clean every load.", "Fire extinguisher: know where it is; gauge in the green."],
   steps: ["Press the test button on each smoke alarm.", "Check the date printed on the back of each smoke alarm. If an alarm is more than 10 years old, replace that alarm.", "Check the furnace filter. Gray and dusty? Put in a new filter.", "Clean the dryer lint screen.", "Check that the needle on the fire extinguisher's gauge is in the green. Make sure everyone in the home knows where the extinguisher is kept."],
-  cheese: "Do all four on the first of the month and set it as a repeating task here.",
+  cheese: "Do all of these checks on the first of the month, and add them as a repeating task on the List tab.",
   avoid: ["Don't pull the smoke alarm battery to stop chirping. Replace it."],
   sources: [["USFA (FEMA): Fire Safety Checklist", "https://www.usfa.fema.gov/downloads/fief/up_in_smoke_home_checklist.pdf"], ["NFPA: Steps to Safety Checklist", "https://www.nfpa.org/-/media/Project/Storefront/Catalog/Files/Home-Fire-Safety/Steps-to-Safety/S2S_Checklist20FallsDE.pdf?rev=307e262923064732b7f684f7122c22b4&hash=91C4242793DB74B1701A67D536DAFE06"]],
   m: { head: ["fine", "bored"], loc: ["home"] }
@@ -176,7 +176,7 @@ window.GUIDES = [
   voice: "Clock's running. We stop reading the case file and start making the arrest.",
   callouts: ["Check the clock. How many real hours left?", "Break the job into 3 pieces.", "Timebox each piece.", "Ship it. Good enough and on time wins."],
   steps: ["Write down exactly what \"done\" means. Smallest version that counts.", "Break the task into 3 pieces and guess how long each piece takes.", "Set a timer and work on piece 1. Phone away.", "Short break, then piece 2, then 3.", "Turn the task in. Polish only if time's left."],
-  cheese: "If it can't be done, tell the person now and offer a partial plus a time. Early beats a surprise.",
+  cheese: "If the work can't be done in time, tell the person now and offer a partial plus a time. Early beats a surprise.",
   avoid: ["Don't start with the easy, low-value parts to feel busy.", "Don't polish piece 1 while pieces 2 and 3 don't exist."],
   sources: [["Rumie: Use Timeboxing to Meet Your Deadlines", "https://learn.rumie.org/jR/bytes/use-timeboxing-to-meet-your-deadlines-in-4-steps/"], ["Asana: What Is Timeboxing", "https://asana.com/resources/what-is-timeboxing"]],
   m: { fire: ["today"], loc: ["work", "school", "home"] }
@@ -186,7 +186,7 @@ window.GUIDES = [
   voice: "Re-reading feels like work and isn't. Testing yourself is.",
   callouts: ["Close the book.", "Blurt: write everything you remember.", "Flashcards: got it pile, missed it pile.", "Space it: today, tomorrow, 3 days, a week."],
   steps: ["Read a section once.", "Close the book. Write down everything you remember.", "Check what you missed. Make flashcards for what you missed.", "Test yourself again tomorrow, then in 3 days, then in a week.", "Spend more time on the flashcards you got wrong."],
-  cheese: "Explain it out loud like you're teaching someone. If you can't, that's the part to study.",
+  cheese: "Explain the material out loud like you're teaching someone. If you can't, that's the part to study.",
   avoid: ["Don't highlight the whole chapter and call it studying."],
   sources: [["Birmingham City University: Active Recall", "https://www.bcu.ac.uk/exams-and-revision/best-ways-to-revise/active-recall"], ["Birmingham City University: Spaced Repetition", "https://www.bcu.ac.uk/exams-and-revision/best-ways-to-revise/spaced-repetition"]],
   m: { loc: ["school"], kw: ["study", "exam", "test", "class", "homework"] }

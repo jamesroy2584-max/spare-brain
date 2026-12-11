@@ -36,7 +36,7 @@ window.GUIDES.push(
   voice: "Forget the movies. Nobody's sucking anything out. Still, calm, hospital.",
   callouts: ["Back away. Don't try to catch or kill it.", "Keep the bitten limb still. Stay calm and stay put.", "Photo from a safe distance, if it's easy. Helps doctors choose treatment.", "Rings, watch, tight clothes off now, before swelling."],
   steps: ["Move away from the snake.", "Call 911.", "Keep still and calm. Movement spreads venom faster.", "Remove rings, watches, and tight clothing near the bite.", "Keep the bite at or below heart level if you can.", "Wait for help, or have someone else drive you. Don't drive yourself."],
-  shortcut: "Remember its color and shape. That's enough; you don't need to identify the species.",
+  shortcut: "Remember the snake's color and shape. That's enough; you don't need to identify the species.",
   avoid: ["Don't cut the wound, suck it, ice it, or use a tourniquet.", "Don't drive yourself. You could get dizzy or pass out."],
   sources: [["CDC: Venomous snakes, first aid", "https://www.cdc.gov/niosh/outdoor-workers/about/venomous-snakes.html"], ["Mayo Clinic: Snakebites first aid", "https://www.mayoclinic.org/first-aid/first-aid-snake-bites/basics/art-20056681"]],
   m: { loc: ["out"], kw: ["snake", "rattlesnake", "snakebite"] }
@@ -147,7 +147,7 @@ window.GUIDES.push(
   voice: "A budget is just telling your money where to go instead of asking where it went.",
   callouts: ["Money in: list every paycheck and benefit, per month.", "Money out: rent, bills, debts, groceries, gas.", "Two columns: needs and wants. Check off as you pay.", "Something to savings, even $10. Habit first, amount later."],
   steps: ["Write down monthly income from every source.", "List fixed bills: rent, utilities, phone, insurance, loan payments.", "Look at last month's bank statement for the rest: groceries, gas, eating out, subscriptions.", "Subtract out from in. That's your gap or your cushion.", "Pick one or two goals: an emergency fund, one debt.", "Check the budget once a week for a month. Adjust the guesses."],
-  shortcut: "Use your bank's spending view instead of tracking by hand. It sorts most of it for you.",
+  shortcut: "Use your bank's spending view instead of tracking by hand. The spending view sorts most purchases for you.",
   avoid: ["Don't aim for perfect on the first try.", "Don't forget once-a-year costs like car registration. Divide by 12."],
   sources: [["CFPB: Create a budget and stick with it", "https://www.consumerfinance.gov/archive/blog/budgeting-how-to-create-a-budget-and-stick-with-it/"], ["CFPB: Your Money, Your Goals toolkit (PDF)", "https://files.consumerfinance.gov/f/documents/cfpb_your-money-your-goals_financial-empowerment_toolkit.pdf"]],
   m: { loc: ["home"], kw: ["budget", "money", "spending", "broke", "paycheck"] }
@@ -157,7 +157,7 @@ window.GUIDES.push(
   voice: "Free means free. You never need a paid service just to see your report.",
   callouts: ["Go to AnnualCreditReport.com. That's the official free site.", "Pull all three bureaus: Equifax, Experian, TransUnion.", "Look for accounts you don't recognize or wrong balances.", "Not applying for credit soon? A free freeze blocks new accounts."],
   steps: ["Go to AnnualCreditReport.com (type it yourself; skip ads and look-alikes).", "Request reports from all three bureaus. Free weekly.", "Check names, addresses, and every account.", "Something wrong? Dispute the error online with the bureau that shows it.", "Consider a free credit freeze at each bureau. Lift the freeze when you need credit."],
-  shortcut: "Put \"Check credit\" on your list as a repeating task every 3 months.",
+  shortcut: "Put \"Check credit\" on the List tab as a repeating task every 3 months.",
   avoid: ["Don't pay for a report. The official one is free.", "Don't click credit-report links in emails or texts."],
   sources: [["FTC: Free credit reports", "https://consumer.ftc.gov/articles/free-credit-reports"], ["AnnualCreditReport.com", "https://annualcreditreport.com/"]],
   m: { kw: ["credit", "credit score", "credit report", "identity"] }
@@ -167,7 +167,7 @@ window.GUIDES.push(
   voice: "The first bill is an opening offer, not a verdict. Ask questions.",
   callouts: ["Ask for an itemized bill. Look for duplicates and things you didn't get.", "Call the billing office. Calm, specific, and take notes.", "Compare to your insurer's Explanation of Benefits.", "Ask about payment plans and financial assistance."],
   steps: ["Don't pay yet. Ask the provider for an itemized bill.", "Compare the itemized bill to the Explanation of Benefits from your insurer.", "Circle duplicates, wrong dates, or services you didn't get.", "Call billing. Write down the date, the name, and what they said.", "Disagree? Ask how to dispute the bill, and ask your insurer to review.", "Can't pay? Ask about financial assistance, discounts, or a payment plan."],
-  shortcut: "Uninsured or self-pay and the bill is $400+ over your good faith estimate? You may be able to dispute it through CMS.",
+  shortcut: "Uninsured or self-pay and the bill is $400+ over your good faith estimate? You may be able to dispute the bill through CMS, the federal agency that runs Medicare.",
   avoid: ["Don't ignore it. Ask for a hold while it's disputed.", "Don't put it on a credit card before you've checked it."],
   sources: [["CFPB: If you can't pay a medical bill", "https://www.consumerfinance.gov/ask-cfpb/what-should-i-do-if-i-cant-pay-a-medical-bill-en-2125/"], ["CMS: Dispute a medical bill", "https://www.cms.gov/initiatives/your-patient-rights/medical-bill-rights/get-help/dispute-bill"]],
   m: { kw: ["medical bill", "hospital bill", "bill", "insurance", "eob"] }

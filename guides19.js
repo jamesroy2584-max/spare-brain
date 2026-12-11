@@ -34,7 +34,7 @@ window.GUIDES.push(
     "Bigger choices (money, doctors, plans): write the two options down and decide tomorrow morning after you eat. Tired brains make worse calls.",
     "Take choices off the table for good: same breakfast, same meds time, same few outfits. Every fixed thing is one less decision."
   ],
-  shortcut: "Tap \"Just tell me what to do,\" then do what it says or tap Not this one. Big decisions wait until you've slept and eaten.",
+  shortcut: "Tap \"Just tell me what to do,\" then do the task the app shows or tap Not this one. Big decisions wait until you've slept and eaten.",
   avoid: ["Don't scroll your whole list looking for the perfect task.", "Don't make big decisions when you're wiped.", "Don't argue with the pick. Pass or do it."],
   sources: [CCDF, CCDT, MCC],
   m: M({ head: ["cantstart", "overwhelmed", "scattered"], fuel: [1, 2], kw: ["cant decide", "can't decide", "decision fatigue", "too many choices", "what should i do", "dont know what to do", "don't know where to start", "pick for me", "paralyzed", "stuck"] })
@@ -93,7 +93,7 @@ window.GUIDES.push(
     "Fog not lifting after an hour, or worse than usual for days? Note it for your neurologist. Bad sleep, heat, infection, and some meds can all add to fog.",
     NOTE
   ],
-  shortcut: "Breathe, sit a minute, meds and water, easy breakfast, wash, then check in and let it pick.",
+  shortcut: "Breathe, sit a minute, meds and water, easy breakfast, wash, then check in and let the app pick a task.",
   avoid: ["Don't open email or news first.", "Don't stand up fast.", "Don't decide your whole day before you've eaten."],
   sources: [CHHAB, CHEF, MSTF],
   m: M({ head: ["cantstart", "scattered"], fuel: [1, 2], sleep: [1, 2], kw: ["morning", "foggy", "brain fog", "cant get going", "can't get up", "wake up", "first thing", "morning routine", "groggy"] })

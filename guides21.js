@@ -43,7 +43,7 @@ window.GUIDES.push(
     "Wash your hands after feeding, scooping, and cleaning up.",
     "Low-energy setup: an automatic feeder or water fountain, a scoop stored in the bin, and a long-handled litter scoop so you can sit."
   ],
-  shortcut: "Scoop in the bin, bowls at a set time, check it off so you know it's done.",
+  shortcut: "Scoop in the bin, bowls at a set time, check the task off so you know it's done.",
   avoid: ["Don't feed from memory. If you're not sure, check the time you logged.", "Don't skip the morning water. Heat makes it urgent fast.", "Don't share people food without checking it's safe. Grapes, onions, chocolate, and xylitol are common dangers."],
   sources: [ASPD, ASPC, AVMA, CDCP],
   m: M({ kw: ["feed the dog", "feed dog", "feed the cat", "feed cat", "pet", "pets", "dog", "cat", "litter", "litter box", "walk the dog", "pet food", "did i feed", "fish", "bird", "rabbit", "hamster", "reptile"] })

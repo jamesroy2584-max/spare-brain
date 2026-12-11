@@ -40,7 +40,7 @@ window.GUIDES.push(
     "Check in on a schedule, not on the news: a weekly money minute, a monthly money date, raise the rate each quarter, a yearly check in January. Turn these check-ins on from the Money workout card on the Money tab.",
     NOTE
   ],
-  shortcut: "Track net worth monthly. Save a rate. Match, HSA, IRA, 15%. Cheap index funds. Don't touch it.",
+  shortcut: "Track net worth monthly. Save a set percentage of pay. Get the full work match, then an HSA, then an IRA, aiming for 15% total. Cheap index funds. Don't touch the money.",
   avoid: ["Don't invest money you'll need in the next 5 years. That's what the cushion is for.", "Don't chase hot tips, crypto pumps, or anything promising guaranteed high returns.", "Don't check balances daily. Monthly is plenty and much calmer.", "Don't cash out a 401(k) when changing jobs. Roll it over instead."],
   sources: [LIM27, HSA27, SPIRA, IDX, FEES, CI],
   bud: ["Start a money date", "date"],
@@ -85,7 +85,7 @@ window.GUIDES.push(
     "Report changes Social Security asks about, on time. Late reports cause overpayments that get clawed back.",
     NOTE
   ],
-  shortcut: "SSDI only: save freely. SSI or Medicare help programs: check the limits, use an ABLE account, call WIPA.",
+  shortcut: "SSDI only: save freely. SSI or Medicare help programs: check the limits, use an ABLE account, and call a WIPA benefits counselor.",
   avoid: ["Don't hide money or put it in someone else's name. That can count anyway and causes bigger trouble.", "Don't assume SSI rules apply to SSDI. They're different programs.", "Don't turn down a spouse's raise or retirement match over benefits worries. SSDI doesn't count their pay.", "Don't take on work without checking the earnings limit first."],
   sources: [SSDI, SSIR, ABLE, SGA, COLA27, WIPA, MSP, XHM],
   bud: ["See my next money step", "open"],

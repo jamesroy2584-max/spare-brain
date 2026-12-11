@@ -345,7 +345,7 @@ window.GUIDES.push(
     "So keep away. A sick wild animal is a real danger. Keep pets in, never touch it, and call animal control or your state wildlife agency.",
     "Chickens or goats missing? Secure the coop and pen at night. Coyotes are the most likely suspects, mange or not."
   ],
-  shortcut: "Strange light: stay on the trail. Strange dog: stay inside and call it in.",
+  shortcut: "Strange light: stay on the trail. Strange dog: stay inside and call animal control.",
   avoid: ["Don't approach, feed, or corner a mangy animal. Mange can spread to pets.", "Don't follow lights over a marsh. Wet ground at night is the real monster."],
   sources: [WISP, WISP2, CHUPA, CHUPA2],
   m: B({ loc: ["home", "out"], kw: ["will o the wisp", "swamp lights", "ghost lights", "chupacabra", "goat sucker", "monster", "mange", "coyote"] })

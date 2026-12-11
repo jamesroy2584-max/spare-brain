@@ -116,7 +116,7 @@ window.GUIDES.push(
     "Take a photo of anything you're watching, with a coin or ruler next to it, same light each time. Changes are easier to see side by side.",
     NOTE
   ],
-  shortcut: "Mismatched, ragged, multicolor, bigger than an eraser, or changing? Book a skin check. Monthly look, photo with a coin.",
+  shortcut: "Mismatched, ragged, multicolor, bigger than a pencil eraser, or changing? Book a skin check. Monthly look, photo with a coin.",
   cheese: "Set a monthly repeating task here: \"Skin check after shower.\" Five minutes, one photo of anything you're watching.",
   avoid: ["Don't trust a photo or an app to clear a mole. A dermatologist uses a lighted scope.", "Don't pick at, shave, or try to remove it yourself.", "Don't skip the spots the sun never sees."],
   sources: [AADABC, AADCHK, SCF, CCSKIN],

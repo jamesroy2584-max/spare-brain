@@ -150,7 +150,7 @@ window.GUIDES.push(
     "See a dermatologist if it isn't better after a few weeks, or for pain, pus, spreading redness, broken skin, or patches of hair falling out.",
     NOTE
   ],
-  shortcut: "Flakes: brush, then dandruff shampoo weekly. Razor bumps: grow it out or shave with the grain. Breakouts: gel cleanser and conditioner. Not better in weeks: dermatologist.",
+  shortcut: "Flakes: brush, then dandruff shampoo weekly. Razor bumps: grow the beard out or shave with the grain. Breakouts: gel cleanser and conditioner. Not better in weeks: dermatologist.",
   avoid: ["Don't pick or pluck bumps.", "Don't scrub hard; gentle wins.", "Don't keep piling on new products. Change one thing at a time."],
   sources: [AADDIY, AADSD, AADRB, YALE],
   m: M({ head: ["fine", "scattered", "sore"], kw: ["beard dandruff", "flaky beard", "razor bumps", "ingrown hair", "beard itch", "beard rash", "beard acne", "seborrheic"] })

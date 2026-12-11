@@ -99,7 +99,7 @@ window.GUIDES.push(
     "Denied? It's an appeal now. Open the 'Insurance Said No' guide.",
     "Some states have gold-card laws: doctors with a strong approval record can skip prior auth for some services. They usually cover only state-regulated plans. Your state insurance department knows if yours has one."
   ],
-  shortcut: "Who handles it, reference number, check in 3 to 5 days, renewal reminder 30 days early.",
+  shortcut: "Who handles the prior authorization, the reference number, check in 3 to 5 days, renewal reminder 30 days early.",
   cheese: "Add a repeating task: 'Prior auth renewal for [med]' 30 days before it ends. It's the most common reason infusions get bumped.",
   avoid: ["Don't assume the pharmacy or office will tell you it lapsed.", "Don't start a pricey treatment before approval unless you're OK with the bill."],
   sources: [HCAPP, NAIC],
@@ -119,7 +119,7 @@ window.GUIDES.push(
     "Low income? Extra Help and Medicare Savings Programs cut drug and premium costs. See the Medicare guide.",
     "Rules of thumb, not financial advice."
   ],
-  shortcut: "Job insurance: maker's copay card. Medicare: foundations. Ask if help counts toward your max.",
+  shortcut: "Job insurance: maker's copay card. Medicare: foundations. Ask if the help counts toward your yearly out-of-pocket maximum.",
   cheese: "Foundation funds open and close. Ask to be on the wait list, and set a monthly reminder to check.",
   avoid: ["Don't skip doses to stretch a bill. Call the office first; they field this every day.", "Don't pay a company to sign you up for free programs."],
   sources: [PAF, NMSSFIN, KFFACC, MCD, CRSB],
@@ -138,7 +138,7 @@ window.GUIDES.push(
     "Tight budget? Medicare Savings Programs can pay your Part B premium, and that automatically gets you Extra Help with drug costs.",
     "SHIP gives free, unbiased Medicare counseling in every state: 1-877-839-2675 connects you to yours. No sales pitch. 1-800-MEDICARE also helps."
   ],
-  shortcut: "A hospital, B doctors and infusions, D drugs, C bundles them. Call SHIP before you switch.",
+  shortcut: "Part A is hospital, Part B is doctors and infusions, Part D is drugs, and Part C bundles them. Call SHIP, your state's free Medicare counselors, before you switch.",
   cheese: "Every October, add a task: 'Check my drug list against next year's plan.' Plans change formularies yearly.",
   avoid: ["Don't pick a plan from a TV ad or a cold call.", "Don't switch to Advantage without checking your infusion center and neurologist are in network."],
   sources: [SHIP, MSP, MCD, CRS24],
@@ -158,7 +158,7 @@ window.GUIDES.push(
     "A disability lawyer or advocate's fee is capped by law and usually comes out of back pay only if you win.",
     "Not legal advice."
   ],
-  shortcut: "Apply, send function records, describe bad days, appeal within 60 days.",
+  shortcut: "Apply, send records of what you can and can't do, describe bad days, appeal within 60 days.",
   cheese: "Keep a one-line daily note for a month: 'Couldn't stand to cook. Napped 3 hours. Dropped a cup.' That's evidence.",
   avoid: ["Don't downplay. 'I'm fine' on a form costs claims.", "Don't miss the 60-day appeal window. Starting over costs months."],
   sources: [SGA, SSA1109, SSARECON, CRS24],
@@ -341,7 +341,7 @@ window.GUIDES.push(
     "Ask for one specific thing: text instead of call, a heads-up before plans change, lights down.",
     "Have a longer talk on a good day, not mid-overload."
   ],
-  shortcut: "What's happening, not about you, what I need. Done.",
+  shortcut: "Say what's happening, that it's not about them, and what you need. Done.",
   cheese: "Save 3 scripts as phone text shortcuts so you don't have to come up with words when words are hard.",
   avoid: ["Don't apologize for having needs.", "Don't explain at length mid-shutdown."],
   sources: [NASF, MELT],
@@ -460,7 +460,7 @@ window.GUIDES.push(
     "Look away and blink every 20 minutes or so. Long screen sessions dry out eyes, and Sjogren's makes it worse.",
     "Pick games that pause anywhere for bad-hand days."
   ],
-  shortcut: "Accessibility menu, system remap, arms supported, cool room, breaks.",
+  shortcut: "Accessibility menu, button remapping in system settings, arms supported, cool room, breaks.",
   cheese: "Set a 45-minute timer when you start. When it goes off, stand, stretch your hands, drink water. Then keep playing if you want.",
   avoid: ["Don't push through hand pain for one more boss try.", "Don't play in a hot room in summer."],
   sources: [ABLE, REMAP, HOPEYE],
@@ -546,7 +546,7 @@ window.GUIDES.push(
     "Report serious side effects to the FDA through MedWatch. Patients can file too.",
     MED
   ],
-  shortcut: "Log it, look it up, ask the pharmacist, call the prescriber if it's new and getting worse.",
+  shortcut: "Log the new symptom, look it up, ask the pharmacist, call the prescriber if it's new and getting worse.",
   cheese: "Keep one note called 'Med changes' with dates. It answers the first question every doctor asks.",
   avoid: ["Don't add an over-the-counter fix without asking about interactions.", "Don't wait for your next appointment if it's getting worse."],
   sources: [MLPREG, MEDWATCH],

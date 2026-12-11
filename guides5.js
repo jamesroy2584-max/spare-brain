@@ -82,7 +82,7 @@ window.GUIDES.push(
   voice: "In the U.S., more people die from lightning than snakebite. Respect, not panic.",
   callouts: ["Rattlesnakes: rattle, blocky head, many patterns.", "Copperhead: tan with hourglass bands.", "Cottonmouth: dark, heavy, near water, white mouth.", "Coral snake: red, yellow, black rings. Red touches yellow."],
   steps: ["Find out which venomous snakes live near you: your state wildlife agency's website lists them. Most states have one to a few kinds.", "Rattlesnakes: found in most of the lower 48. Blocky head, and usually a rattle.", "Copperheads: tan or pinkish with darker hourglass bands, mostly in the East and South. Bites are rarely fatal.", "Cottonmouths: dark and heavy-bodied, near swamps, ponds, and slow water in the Southeast.", "Coral snakes: red, yellow, and black rings all the way around, in the far South. Red touching yellow means coral snake.", "Watch where you put hands and feet. Look over logs before stepping across. Use a light at night, even in your yard.", "See a snake? Freeze, find where the snake is, then back away slowly. Let the snake leave."],
-  shortcut: "You don't have to identify it. Treat every snake as venomous and give it a big space. If bitten, call 911 and open the Snakebite guide.",
+  shortcut: "You don't have to identify the snake. Treat every snake as venomous and give it a big space. If bitten, call 911 and open the Snakebite guide.",
   avoid: ["Don't try to kill or catch it. That's when most bites happen.", "Don't trust the rhyme alone. Just leave all snakes alone."],
   sources: [SNK],
   m: { ...O, kw: ["snake", "rattlesnake", "copperhead", "cottonmouth", "water moccasin", "coral snake", "venomous"] }
@@ -92,7 +92,7 @@ window.GUIDES.push(
   voice: "The small stuff causes more misery than anything with teeth.",
   callouts: ["Long pants tucked into boots.", "Repellent on skin, permethrin on clothes.", "Fire ant mound: walk around it.", "Tick check after: hairline, waist, behind knees."],
   steps: ["Wear long, loose, tightly woven pants tucked into boots.", "Use EPA-registered repellent on skin, like DEET or picaridin.", "Treat clothes and boots with permethrin. It lasts through several washes.", "Walk the center of the trail. Don't sit on the ground.", "Fire ant mounds: step around. If they get on you, brush them off fast with your hand or a cloth. Water doesn't work.", "At home: clothes in the dryer on high for 10 minutes. Warm soapy shower and scrub.", "Tick check: hair, ears, armpits, waist, behind knees.", "Tick attached? Grab the tick close to the skin with tweezers and pull with steady pressure. No twisting."],
-  shortcut: "Shower within a few hours and scrub with a washcloth. It knocks off chiggers before they bite down.",
+  shortcut: "Shower within a few hours and scrub with a washcloth. Scrubbing knocks off chiggers before they bite down.",
   avoid: ["Don't burn ticks or smother them in petroleum jelly or nail polish.", "Fire ant stings plus trouble breathing or face swelling: call 911."],
   sources: [TICK, TICK2, CHIG, ANT],
   m: { ...O, kw: ["tick", "chigger", "fire ant", "bugs", "bites", "mosquito", "repellent", "itch"] }
@@ -162,7 +162,7 @@ window.GUIDES.push(
   voice: "Car camping is camping on easy mode. That's the right mode to start with.",
   callouts: ["Campsite booked online, near restrooms.", "Tent set up in daylight.", "Food locked in the car at night.", "Headlamp, chair, layers."],
   steps: ["Book a developed campsite with water and electric, near the restrooms.", "Practice setting up the tent in your yard first.", "Arrive with 2 hours of daylight left.", "Set up the tent on flat ground, away from low spots that flood.", "Ask at headquarters about burn bans before any fire.", "Fires only in the ring or grill. Never leave one unattended.", "Lock food and trash in the car at night. Raccoons are smart.", "Bring more layers than you think. Nights can get a lot colder than the afternoon."],
-  shortcut: "New to it? Many state park systems run beginner camping workshops with gear provided. Search your state parks site for \"learn to camp.\"",
+  shortcut: "New to camping? Many state park systems run beginner camping workshops with gear provided. Search your state parks site for \"learn to camp.\"",
   avoid: ["Don't leave food out, even for a minute.", "Don't pitch the tent under dead branches."],
   sources: [PARKS, CAMP, FIRE],
   m: { ...O, kw: ["camping", "camp", "tent", "state park", "campfire", "overnight"] }

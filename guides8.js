@@ -41,7 +41,7 @@ window.GUIDES.push(
     "Day before: charge everything, lay out the costume, fill the cooler. Day after: nothing scheduled.",
     "Dates, in the Toolbox, can remind you of each of these steps on the right day."
   ],
-  shortcut: "Put the whole plan on your calendar once from the Dates tab. Then just do whatever today's reminder says.",
+  shortcut: "Put the whole plan in once using Dates, in the Toolbox. Then just do whatever today's reminder says.",
   avoid: ["Don't start the costume the week of. Glue and paint cure on their own schedule, not yours.", "Don't plan the party for the night after a big event. You'll be running on fumes."],
   sources: [NFPA, CPSC],
   m: HAL({ head: ["overwhelmed", "scattered", "fine", "cantstart"], kw: ["plan", "timeline", "schedule", "countdown", "checklist", "halloween plan"] })

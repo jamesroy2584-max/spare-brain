@@ -160,7 +160,7 @@ window.GUIDES.push(
     "Skip the old tricks: no ice, no tourniquet, no cutting, no suction. The Merck Veterinary Manual lists them as useless or harmful.",
     "Prevention: clear tall grass, brush, and woodpiles, turn on lights and make some noise before letting pets out at night, and leash on trails."
   ],
-  shortcut: "Collar off, carry them, drive. Don't treat it at home.",
+  shortcut: "Collar off, carry your pet, drive to the vet. Don't treat the bite at home.",
   avoid: ["Don't try to catch or kill the snake. A photo from a distance is plenty.", "Don't give human pain meds."],
   sources: [TAMS, WDJ],
   m: P({ loc: ["home", "out"], kw: ["snake bite", "rattlesnake", "copperhead", "dog bitten by snake", "cottonmouth", "venomous snake"] })

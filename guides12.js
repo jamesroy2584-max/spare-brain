@@ -244,7 +244,7 @@ window.GUIDES.push(
     "Accidents happen. Keep a small kit: wipes, pads, a change of underwear, a plastic bag.",
     "Find restrooms ahead of time when you go out. Many apps list public restrooms."
   ],
-  shortcut: "Keep drinking water, cut caffeine, watch for UTI signs, and say it out loud to your doctor.",
+  shortcut: "Keep drinking water, cut caffeine, watch for UTI signs, and tell your doctor about bladder problems out loud.",
   avoid: ["Don't drink less to avoid bathroom trips.", "Don't ignore UTI signs; they can fake a relapse.", "Don't stay quiet. Treatments work."],
   sources: [BLAD, BLADM, BOW, TB, TBW, UBL, UBW, VAB, FOD],
   m: M({ head: ["anxious", "fine", "tired"], loc: ["home", "out", "work"], kw: ["bladder", "pee", "urgency", "incontinence", "leaks", "uti", "bowel", "constipation", "bathroom", "catheter", "nocturia"] })

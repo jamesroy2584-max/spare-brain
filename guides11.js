@@ -69,7 +69,7 @@ window.GUIDES.push(
     "Use the loop against an attacker. Anyone planning to hurt you is running the same loop. Leaving, changing direction, crossing the street, getting loud, or walking toward other people all force them to start over. Every reset buys you time.",
     "Pre-load your loops. Decide now what you'll do if someone follows you, grabs you, or blocks your car. A decision you already made takes no time when you need it."
   ],
-  shortcut: "See it, ask \"does this fit?\", pick one move early, do it all the way. Make them start over.",
+  shortcut: "See it, ask \"does this fit?\", pick one move early, do it all the way. Each move you make forces the other person to start their own loop over.",
   avoid: ["Don't wait for certainty. By the time you're sure, you're late.", "Don't freeze trying to find the perfect move. A good move now beats a perfect one later.", "Don't let politeness slow your loop down."],
   sources: [BOYD, BOYD2],
   m: S({ kw: ["ooda", "ooda loop", "decision loop", "boyd", "observe orient decide act", "reaction time", "decide fast"] })
@@ -414,7 +414,7 @@ window.GUIDES.push(
     "If you hear someone inside: don't go looking. Get to a room that locks, call 911, and stay on the line. See the Someone Broke In guide.",
     "Know your neighbors. They notice strange cars and know when you're away. A neighborhood text group works better than any gadget."
   ],
-  shortcut: "Lock it, even when home. Lights on timers. Talk through the door. Phone and car keys by the bed.",
+  shortcut: "Lock the doors, even when home. Lights on timers. Talk through the door. Phone and car keys by the bed.",
   avoid: ["Don't hide a key outside.", "Don't open the door just because someone knocked.", "Don't go investigate a noise yourself. Lock in and call."],
   sources: [NCPC, READY],
   m: S({ head: ["fine", "anxious", "bored"], loc: ["home", "bed"], who: ["alone", "family"], kw: ["home security", "home safety", "burglary", "break in", "lock doors", "doorbell camera", "living alone", "night routine", "package theft"] })

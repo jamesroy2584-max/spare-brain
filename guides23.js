@@ -360,7 +360,7 @@ window.GUIDES.push(
     "Down most days for 2 weeks or more, with no interest in things: that can be depression, which is common with long-term illness and treatable. Tell your doctor. Thoughts of not wanting to be here: call or text 988.",
     "Tired for a few weeks with no clear reason, or the tiredness is getting in the way of daily life, or it comes with weight loss, heavy thirst, mood changes, or a racing heart: see your doctor. Simple blood tests check for things like anemia, thyroid, and diabetes, and many causes are treatable. On a low-energy check-in, pick the kind of tired, and your answer shows up in the doctor summary on the Health tab.",
   ],
-  shortcut: "Does rest fix it? Yes: rest. No: note when it hits and tell your doctor, \"fatigue that rest doesn't fix.\" The Wiped out check sorts it in a few taps.",
+  shortcut: "Does rest fix the tiredness? Yes: rest. No: note when it hits and tell your doctor, \"fatigue that rest doesn't fix.\" The Wiped out check on the Health tab sorts the kind of tired in a few taps.",
   avoid: ["Don't push through fatigue that rest doesn't fix to prove something. It usually means a longer crash.", "Don't spend a good day all at once.", "Don't let anyone call it laziness."],
   sources: [NHSTIRED, CDCPEM, VAFAT, NMSSFAT, SJOFAT, AUTBURN, NMSSENERGY, L988],
   m: M({ head: ["tired", "cantstart", "overwhelmed"], kw: ["fatigue", "tired", "exhausted", "wiped out", "no energy", "ms fatigue", "lassitude", "drained", "crash", "brain fog", "sleepy", "pem", "post-exertional malaise", "payback", "burnout", "autistic burnout", "rest doesn't help", "kinds of tired", "types of fatigue", "wired"] })

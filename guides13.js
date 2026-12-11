@@ -77,7 +77,7 @@ window.GUIDES.push(
     "If they retaliate after a safety complaint, file with OSHA within 30 days. For the other protected activity, contact the NLRB.",
     "Not legal advice. Government workers, supervisors, and some industries have different rules. " + RULES
   ],
-  shortcut: "Talk to coworkers, sign it together, write it down. Skip the slowdown; it's the one thing they can fire you for.",
+  shortcut: "Talk to coworkers, sign requests together, write everything down. Skip the slowdown; it's the one thing they can fire you for.",
   avoid: ["Don't slow down on purpose or do half your job as protest. That's unprotected.", "Don't take company files or passwords home. Your own notes are fine.", "Don't vent on social media alone. Bring it to coworkers first."],
   sources: [NLRB, NLRBS, OSHA, OSHAR],
   m: R({ head: ["anxious", "overwhelmed"], loc: ["work"], kw: ["boss", "job", "workplace", "coworkers", "underpaid", "wages", "unsafe", "union", "retaliation", "fired", "manager", "bad boss", "hostile workplace"] })

@@ -218,7 +218,7 @@ window.GUIDES.push(
     "Retirement accounts (IRA, 401(k)) are usually the best place to start, because of the tax breaks. See Retirement Accounts.",
     "Before trusting anyone with your money, look them up on Investor.gov. Real advisers show up there. " + NOTE
   ],
-  shortcut: "One low-fee, broad index fund, automatic monthly deposit, don't look at it every day.",
+  shortcut: "One low-fee, broad index fund, automatic monthly deposit, and don't check the balance every day.",
   avoid: ["Don't chase hot tips, crypto hype, or anything that \"can't lose.\"", "Don't pay high fees or sales loads for a fund you could get cheaper.", "Don't sell in a panic when the market drops."],
   sources: [IDX, FEES, ALLOC, CI, SMALL],
   bud: ["See my next money step", "open"],

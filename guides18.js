@@ -123,7 +123,7 @@ window.GUIDES.push(
     "Gaming lag is usually latency (ping) and Wi-Fi, not plan speed. A cable to the console helps more than a bigger plan.",
     "If your use is light, ask the provider for a cheaper tier. The 'Lower Your Bills' guide has the call script."
   ],
-  shortcut: "Test by the router and in the bad room. Low by the router: call them. Low only far away: fix Wi-Fi.",
+  shortcut: "Test by the router and in the bad room. Low by the router: call your internet provider. Low only far away: fix Wi-Fi.",
   cheese: "Run the test three times at different times of day and keep the middle number. Evenings are slower on busy lines.",
   avoid: ["Don't upgrade your plan to fix a Wi-Fi reach problem.", "Don't test while a game or update is downloading."],
   sources: [FCCSPD, FCCHH, FCCHOME],
@@ -163,7 +163,7 @@ window.GUIDES.push(
     "Do five more accounts whenever you log in to one anyway. No marathon needed.",
     "Share access with your partner or a trusted person through the manager's sharing feature, not by text."
   ],
-  shortcut: "Manager plus one passphrase. MFA on email first, then bank.",
+  shortcut: "A password manager plus one long passphrase. Two-step login (MFA) on email first, then your bank.",
   cheese: "Use the 'when I log in anyway' rule. Every time you sign in to an old account, let the manager swap in a new password. It's done in a year without trying.",
   avoid: ["Don't reuse passwords. One leak opens every account.", "Don't keep passwords in a phone note or a file called passwords.", "Don't read a login code to anyone who calls you. That's a scam every time."],
   sources: [CISAPW, CISAMFA],
@@ -223,7 +223,7 @@ window.GUIDES.push(
     "Run the maker's own app or diagnostic tool; most have a 'diagnose and fix' button.",
     "Rarely print? Run a test page once a month so the ink doesn't dry out."
   ],
-  shortcut: "Restart all three, same network, clear the queue, uncheck offline.",
+  shortcut: "Restart the printer, computer, and router, same network, clear the queue, uncheck offline.",
   cheese: "Need one page now? Email it to the library or a store copy center, or plug in by USB cable. Fix the Wi-Fi printer tomorrow.",
   avoid: ["Don't download printer 'support' software from ads. Use the maker's site.", "Don't call a 'printer help' number from a search ad. Many are scams."],
   sources: [HPOFF, HPFAQ],
@@ -243,7 +243,7 @@ window.GUIDES.push(
     "Move the gadget to where you'll use it. Drops offline later? That's signal reach; see the placement guide.",
     "Put smart gadgets on the guest network when the app allows it. They don't need to see your computer."
   ],
-  shortcut: "Pairing mode, next to the router, phone on 2.4 GHz, then move it.",
+  shortcut: "Pairing mode, next to the router, phone on 2.4 GHz, then move the plug where you want it.",
   cheese: "Set up gadgets one at a time. Powering five at once and pairing them in a row is how you end up with two named 'Plug 3.'",
   avoid: ["Don't keep buying new plugs. It's the network setting, not the plug.", "Don't leave 5 GHz turned off afterward; everything else slows down."],
   sources: [FTCIOT, CISAWIFI],

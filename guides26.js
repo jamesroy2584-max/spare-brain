@@ -180,7 +180,7 @@ window.GUIDES.push(
     "Look over the folder once a year, and after any big change. Add the review to the yearly money check.",
     LEGAL
   ],
-  shortcut: "Folder with the one-page list. Health agent, directive, records release, money agent, will. Check beneficiary forms. Two people know where it is.",
+  shortcut: "Folder with the one-page list. Health agent, directive, records release, money agent, will. Check beneficiary forms. Two people know where the folder is.",
   avoid: ["Don't name someone just to avoid hurt feelings. Name who will actually carry out your wishes.", "Don't assume your spouse can automatically decide everything. Often they can't without papers.", "Don't sign a power of attorney someone else wrote for you without reading it, or under pressure.", "Don't forget the beneficiary forms. They override the will."],
   sources: [NIA_PAP, NIA_AD, CARING, CFPB, LAWHELP, READYFIN, WP_AD],
   m: H({ head: ["anxious", "overwhelmed", "fine"], kw: ["will", "last will", "testament", "power of attorney", "poa", "durable power of attorney", "health care proxy", "healthcare proxy", "advance directive", "living will", "hipaa", "beneficiary", "beneficiaries", "executor", "estate", "estate planning", "important papers", "documents", "paperwork", "end of life", "affairs in order"] })
@@ -225,7 +225,7 @@ window.GUIDES.push(
     "End of season: either add stabilizer and run the engine 5 minutes so the treated gas reaches the carburetor, or run the tank dry. Change the oil, clean the deck, and store the tool dry.",
     "Low-energy version: do one thing per day. Monday the filter, Tuesday the plug. Pulling a starter cord is hard on bad days; a battery or electric model may be worth it for the next one."
   ],
-  shortcut: "Plug wire off. Fresh fuel with stabilizer. Clean air filter, good plug, oil checked. Run it dry or stabilized for winter. Outdoors only.",
+  shortcut: "Plug wire off. Fresh fuel with stabilizer. Clean air filter, good plug, oil checked. Run the engine dry or add stabilizer for winter. Outdoors only.",
   avoid: ["Never run an engine in a garage, shed, or near an open window, even briefly. The exhaust is carbon monoxide and can kill without any smell.", "Don't refuel a hot engine. Let it cool; spilled gas on a hot muffler can catch fire.", "Don't tip a mower with the air filter or carburetor side down. Oil and gas run where they shouldn't.", "Don't put straight gas in a 2-stroke. It can wreck the engine in minutes."],
   sources: [CO, WP_SE, WP_SP, WP_2T],
   m: H({ head: ["fine", "bored"], loc: ["home"], kw: ["mower", "lawn mower", "lawnmower", "trimmer", "weed eater", "weed whacker", "string trimmer", "chainsaw", "small engine", "engine", "spark plug", "carburetor", "two stroke", "2 stroke", "4 stroke", "won't start", "yard", "leaf blower", "generator"] })
@@ -363,7 +363,7 @@ window.GUIDES.push(
     "Garlic or herbs in oil must stay in the fridge and be used within a few days. At room temperature they're a botulism risk.",
     "Low-energy version: drying and fermenting can be done seated and in small batches. Canning means a heavy pot of boiling water, so have a helper lift the pot, or stick to small jars and batches."
   ],
-  shortcut: "Tested recipes only. Water bath for high-acid, pressure canner for low-acid. Check seals. Bulging or spurting means toss it, no tasting. Dry low and slow. Keep ferments under the brine.",
+  shortcut: "Tested recipes only. Water bath for high-acid, pressure canner for low-acid. Check seals. Bulging or spurting means toss the jar, no tasting. Dry low and slow. Keep ferments under the brine.",
   avoid: ["Don't water-bath vegetables, beans, meat, or soup.", "Don't use old or untested recipes, or oven or dishwasher 'canning'.", "Don't taste a suspect jar. Throw it out.", "Don't keep garlic in oil at room temperature.", "Don't reuse flat lids for canning."],
   sources: [NCHFP, BOT, WP_CAN, WP_SK],
   m: G({ head: ["hungry", "fine", "bored"], kw: ["canning", "can food", "preserving", "preserve food", "pressure canner", "water bath", "jars", "botulism", "dehydrate", "dehydrator", "drying food", "jerky", "ferment", "fermenting", "sauerkraut", "pickles", "jam", "food storage"] })
@@ -385,7 +385,7 @@ window.GUIDES.push(
     "Grease fire: put a lid on the pan and turn off the fuel. Never throw water on burning grease. Keep an extinguisher or a bucket of water nearby for anything else.",
     "Seated option: set the stove on a table at a height you can reach from a chair, with everything you need on the table before you light the stove."
   ],
-  shortcut: "Flames outside only, never in the garage. Grill 10 feet from the house. Boil, then box it in blankets to finish. No-cook meals count. Lid on a grease fire, no water.",
+  shortcut: "Flames outside only, never in the garage. Grill 10 feet from the house. Boil, then box the pot in blankets to finish. No-cook meals count. Lid on a grease fire, no water.",
   avoid: ["Don't use a grill, charcoal, or camp stove indoors or in the garage.", "Don't heat the house with the oven or stove.", "Don't store propane cylinders indoors.", "Don't put water on a grease fire.", "Don't eat retained-heat food that has cooled to lukewarm without reboiling it."],
   sources: [READYPO, CO, WP_TC, WP_CS],
   m: G({ head: ["hungry", "fine"], kw: ["cook", "cooking", "no power", "power outage", "camp stove", "grill", "charcoal", "propane", "butane", "hay box", "retained heat", "thermal cooking", "no-cook", "outage meals", "carbon monoxide"] })
@@ -479,7 +479,7 @@ window.GUIDES.push(
     "Compost is done when it's dark, crumbly, and smells like soil. Spread it on beds or mix it into potting soil.",
     "No yard: a worm bin under the sink, a sealed countertop bin for a community drop-off, or burying scraps a foot deep in a bed. Check what your city collects, since some take food scraps."
   ],
-  shortcut: "Save seed from heirloom beans, peas, lettuce, and tomatoes. Dry them completely and store them in envelopes in a sealed jar. Compost: 1 part greens to 2–3 parts browns, damp like a sponge. Turn it, or just wait a year.",
+  shortcut: "Save seed from heirloom beans, peas, lettuce, and tomatoes. Dry them completely and store them in envelopes in a sealed jar. Compost: 1 part greens to 2–3 parts browns, damp like a sponge. Turn the pile, or just wait a year.",
   avoid: ["Don't save seed from hybrid (F1) plants and expect the same plant.", "Don't store seeds damp or in the heat.", "Don't compost meat, dairy, oil, or pet waste.", "Don't let the pile get soggy. Add browns."],
   sources: [SSE, WP_SS, EPAC, WP_COMP],
   m: G({ head: ["bored", "fine"], kw: ["seeds", "seed saving", "save seeds", "heirloom", "open pollinated", "compost", "composting", "compost bin", "worm bin", "food scraps", "greens and browns", "soil", "germination"] })
@@ -1036,7 +1036,7 @@ window.GUIDES.push(
     "Grow a small cushion slowly: grab one extra of a staple you use each week it's on sale. In a few months you have a pantry that also covers bad weeks and power outages.",
     "Low on energy: online ordering shows the sale prices and keeps you on your list. Stocking up also means fewer trips."
   ],
-  shortcut: "Sales repeat every 6–12 weeks. Track your usual items' lowest unit price. When one hits it, buy enough to reach the next sale. Check dates and space, write the month on it, and use the oldest first.",
+  shortcut: "Sales repeat every 6–12 weeks. Track your usual items' lowest unit price. When one hits it, buy enough to reach the next sale. Check dates and space, write the month on each item, and use the oldest first.",
   avoid: ["Don't buy a sale item you don't normally use.", "Don't stock more fresh food than your freezer holds.", "Don't trust the sign over the unit price.", "Don't overbuy so much it strains this month's budget; build up slowly."],
   sources: [WP_PBOOK, WP_LOSS, FKEEP],
   m: H({ head: ["anxious", "fine", "hungry"], kw: ["stock up", "stockpile", "sales cycle", "sale", "price book", "unit price", "loss leader", "weekly ad", "bulk", "warehouse", "pantry", "rotate", "first in first out", "save money", "budget"] })

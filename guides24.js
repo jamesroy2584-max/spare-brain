@@ -51,7 +51,7 @@ window.GUIDES.push(
     "Easier way: let the spray soak while you sit down. Long-handled scrubbers and brushes mean less bending, and a shower stool works for the tub.",
     "Easier way: one thing a day. Toilet today, shower another day. It all counts."
   ],
-  shortcut: "Fan on. Spray it all, let it sit. Mirror, sink, toilet, shower, floor.",
+  shortcut: "Fan on. Spray every surface, let the spray sit. Mirror, sink, toilet, shower, floor.",
   avoid: ["Never mix bleach with ammonia, vinegar, toilet bowl cleaner, or other cleaners. It makes toxic gas.", "Don't use strong cleaners with the door shut. Fan on, door open.", "Don't stand on the tub edge to reach high spots."],
   sources: [WABLEACH, EPAMOLD, WAYNE],
   m: M({ kw: ["bathroom", "clean bathroom", "toilet", "clean toilet", "shower", "clean shower", "tub", "mirror", "mildew", "bathroom sink"] })
