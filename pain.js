@@ -65,11 +65,11 @@ function energyCap(p) { return p == null ? 3 : p >= 7 ? 1 : p >= 5 ? 2 : 3; }
 function planNote(sr) {
   const p = sr.pain; if (p == null || p < 5) return "";
   const did = todayPc();
-  const bump = sr.bodySaid ? `You said your body's ${sr.bodySaid === 1 ? "OK" : "so-so"}, but a ${p} means ${p >= 7 ? "pain is running the show" : "pain is getting in the way"}. I planned for that. ` : "";
+  const bump = sr.bodySaid ? `You said your body's ${sr.bodySaid === 1 ? "OK" : "so-so"}, but a ${p} means ${p >= 7 ? "a lot of pain" : "pain that gets in the way"}. Today's plan is set for that. ` : "";
   const msg = p >= 9 ? `${bump}Pain at ${p} is serious. If it's new, sudden, the worst you've had, or comes with chest pain, weakness, numbness, fever, or a head injury, call 911 or get seen now.`
-    : p >= 7 ? `${bump}Severe range. The plan is set for a bad day: pain help first, small easy tasks only. If it's new or keeps climbing, call your doctor.`
-    : `${bump}Moderate range. Tasks are capped at medium effort today.`;
-  return `<section class="pn-note ${band(p)}" style="--pc:${COL[p]}"><p>${dot(p)}<span><b>${esc(SCALE[p][1])}.</b> ${esc(msg)}</span></p>
+    : p >= 7 ? `${bump}A ${p} is high on the 0 to 10 pain scale. Today's plan puts pain help first and suggests only small, easy tasks. If it's new or keeps climbing, call your doctor.`
+    : `${bump}A ${p} is in the middle of the 0 to 10 pain scale. Today's suggested tasks are easy or medium effort only.`;
+  return `<section class="pn-note ${band(p)}" style="--pc:${COL[p]}"><p>${dot(p)}<span><b>Pain ${p}: ${esc(SCALE[p][1])}.</b> ${esc(msg)}</span></p>
     <div class="cta-row">${did ? `<span class="muted sm">Pain check logged today.</span>` : `<button class="btn ghost" data-go-pain>Log a pain check</button>`}${p >= 9 ? `<a class="btn sos sm" href="tel:911">Call 911</a>` : ""}</div><p class="muted fine">Not medical advice.</p></section>`;
 }
 

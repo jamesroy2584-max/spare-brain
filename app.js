@@ -426,13 +426,13 @@ const SR = [
   { k: "fuel", q: "How's your energy?", opts: [[1, "Low"], [2, "Some"], [3, "Good"]] },
   { k: "loc", q: "Where are you?", opts: [["home", "Home"], ["work", "Work"], ["school", "School"], ["car", "In the car"], ["waiting", "Waiting room or line"], ["out", "Out and about"], ["bed", "In bed"]] },
   { k: "body", q: "How's your body?", opts: [[1, "Feeling OK"], [2, "Some pain or symptoms"], [3, "Bad day"]] },
-  { k: "head", q: "How are you feeling? Up to two.", multi: 2, opts: [["overwhelmed", "Overwhelmed"], ["cantstart", "Can't get started"], ["anxious", "Anxious"], ["bored", "Bored"], ["lonely", "Lonely"], ["scattered", "Scattered"], ["hungry", "Hungry"], ["sleep", "Can't sleep"], ["fine", "Fine, actually"]] },
+  { k: "head", q: "How are you feeling? Pick up to two.", multi: 2, opts: [["overwhelmed", "Overwhelmed"], ["cantstart", "Can't get started"], ["anxious", "Anxious"], ["bored", "Bored"], ["lonely", "Lonely"], ["scattered", "Scattered"], ["hungry", "Hungry"], ["sleep", "Can't sleep"], ["fine", "Fine"]] },
   { k: "fire", auto: true, q: "Anything urgent?", opts: [["today", "Something's due today"], ["overdue", "Something's overdue"], ["none", "Nothing urgent"]] },
-  { k: "note", q: "Anything else?", text: true },
+  { k: "note", q: "Anything else you want to add? Optional.", text: true },
   { k: "pain", q: "Pain right now, 0 to 10", opts: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => [n, String(n)]) },
   { k: "sleep", q: "Sleep last night", opts: [[1, "Bad"], [2, "OK"], [3, "Good"]] },
   // v137: what kind of symptoms, so the plan can hand you to the right nurse check. Only asked on a pain-or-symptoms day.
-  { k: "sym", q: "What kind? Tap any.", multi: 3, opts: [["pain", "Pain"], ["sick", "Sick: cold, flu, fever, stomach"], ["tired", "Wiped out"], ["dizzy", "Dizzy or woozy"], ["skin", "Cut, burn, bite, or rash"], ["flare", "Old symptoms flaring (like MS)"]] },
+  { k: "sym", q: "What kind of symptoms? Tap any that fit.", multi: 3, opts: [["pain", "Pain"], ["sick", "Sick: cold, flu, fever, stomach"], ["tired", "Wiped out"], ["dizzy", "Dizzy or woozy"], ["skin", "Cut, burn, bite, or rash"], ["flare", "Old symptoms flaring (like MS)"]] },
   // v173: what kind of tired. Only asked on a low-energy day, on the optional last screen.
   { k: "tt", q: "What kind of tired? Tap any.", multi: 3, opts: [["body", "Body tired: heavy, weak"], ["brain", "Brain tired: foggy, slow"], ["sleepy", "Sleepy: could nod off"], ["drained", "Drained by people or noise"], ["wired", "Wired but tired"], ["nowhere", "Out of nowhere, rest doesn't fix it"]] }
 ];
@@ -573,7 +573,7 @@ function vSitrep() {
   if (!draftSR) {
     if (sosView || triKey) return `<div class="sos-top"><button class="btn ghost sm" id="sos-back">← Back</button></div>` + vTriage();
     const intro = `<section class="sr-intro card-next">
-      <p class="eyebrow">Your next move</p>
+      <p class="eyebrow">Start here</p>
       <h1>Check in</h1>
       <p class="muted">Four quick taps: time, energy, where you are, and how your body's doing. A fifth step for anything on your mind is optional. Then you get your plan.</p>
       <div class="cta-row stack">
@@ -631,7 +631,7 @@ function nurseCard(sr) {
   if (tired) add(`<button class="btn ${B.length ? "ghost" : "primary"}" data-go-sf="tired">Wiped out check</button>`, sym.includes("tired") || tags.includes("Wiped out") ? "wiped out" : sr.sleep === 1 ? "low energy after a bad night" : "low energy");
   if (!B.length) return "";
   const lst = why.length > 1 ? why.slice(0, -1).join(", ") + " and " + why[why.length - 1] : why[0];
-  return `<section class="share-box nurse-card" aria-label="Nurse check"><div><p class="eyebrow">Nurse check</p><h2>You mentioned ${esc(lst)}</h2><p class="muted sm">A few easy questions, starting with a safety check, then a step-by-step plan. Not medical advice.</p></div><div class="cta-row">${B.join("")}</div></section>`;
+  return `<section class="share-box nurse-card" aria-label="Nurse check"><div><p class="eyebrow">Nurse check</p><h2>You checked in with ${esc(lst)}</h2><p class="muted sm">A few easy questions, starting with a safety check, then a step-by-step plan. Not medical advice.</p></div><div class="cta-row">${B.join("")}</div></section>`;
 }
 /* v173: kind of tired. One small tip per kind picked, a link to the Kinds of tired guide, and a one-time
    "there's a name for this" note once out-of-nowhere fatigue has come up on 3 or more days. */
@@ -716,10 +716,10 @@ const DRN = (() => {
 function tiredCard(sr) {
   if (!sr || sr.fuel !== 1 || !(sr.tt || []).length || sr.loc === "trapped") return "";
   const nd = sr.tt.includes("nowhere") ? NMHX.ttDays("nowhere") : 0, name = nd >= 3 && !S.ttSeen;
-  return `<section class="share-box tt-card" aria-label="Kind of tired"><div><p class="eyebrow">Low battery</p><h2>${name ? "There's a name for this" : "For this kind of tired"}</h2>
+  return `<section class="share-box tt-card" aria-label="Kind of tired"><div><p class="eyebrow">Low energy</p><h2>${name ? "There's a name for this" : "Tips for the kind of tired you picked"}</h2>
     ${name ? `<p>Tiredness that comes out of nowhere and isn't fixed by rest is a known symptom of some illnesses, like MS, Sjögren's, and lupus. It isn't laziness. You've picked it on ${nd} days. Worth telling a doctor in those words: "fatigue that rest doesn't fix." Not medical advice.</p>` : ""}
     <ul class="tt-tips">${sr.tt.map((k) => TT_TIP[k] ? `<li>${esc(TT_TIP[k])}</li>` : "").join("")}${sr.tt.includes("sleepy") ? `<li>${SLP.sleepyLine()}</li>` : ""}</ul></div>
-    <div class="cta-row"><button class="btn ghost" data-guide="homefatigue">Kinds of tired</button>${name ? `<button class="btn ghost" data-tt-ok>Got it</button>` : ""}</div></section>`;
+    <div class="cta-row"><button class="btn ghost" data-guide="homefatigue">Guide: kinds of tired</button>${name ? `<button class="btn ghost" data-tt-ok>Got it</button>` : ""}</div></section>`;
 }
 /* ---------- v252: sleep window. One bed and wake time that the rest of the app reads. Phone-only. Not medical advice. ---------- */
 const fmtAt0 = (at) => fmtAt(at);
@@ -1047,10 +1047,10 @@ function secondOpinion(sr) {
   const miss = srMissing(sr).filter((x) => x !== "Notes");
   const q = fullPrompt(sr);
   return `<section class="second" aria-label="Second opinion">
-    <p class="eyebrow">Last option</p>
-    <h2>Still not sure? Get a second opinion.</h2>
-    <p class="muted">Sends everything you told me, plus your top tasks, to Perplexity as one ready-made question. You get a short plan back.</p>
-    ${miss.length ? `<p class="muted sm">You skipped: ${esc(miss.join(", "))}. It still works; more answers give a better plan.</p>` : `<p class="muted sm">All answers in. This is the full picture.</p>`}
+    <p class="eyebrow">Optional</p>
+    <h2>Want another opinion? Ask Perplexity.</h2>
+    <p class="muted">Sends your check-in answers and your top 3 tasks to Perplexity as one ready-made question. You get a short plan back.</p>
+    ${miss.length ? `<p class="muted sm">You skipped: ${esc(miss.join(", "))}. It still works. More answers give Perplexity more to go on.</p>` : `<p class="muted sm">You answered every check-in question.</p>`}
     <div class="cta-row">${askBtn(q, "Ask Perplexity with all of this")}</div>
     <details class="sent"><summary>See exactly what gets sent</summary><pre>${esc(q)}</pre></details>
     <p class="muted fine">Your answers and task names go to Perplexity only if you tap. Needs internet.</p>
@@ -1147,19 +1147,38 @@ function rankGuides(sr) {
     return { g, s };
   }).sort((a, b) => b.s - a.s);
 }
-function readLine(sr) {
-  const bits = [];
-  const where = { home: "at home", work: "at work", school: "at school", car: "in the car", waiting: "stuck waiting", out: "out and about", bed: "in bed", }[sr.loc];
-  if (where) bits.push(`You're ${where}`);
-  if (sr.time) bits.push(sr.time >= 999 ? "the whole day's open" : `about ${fmtMins(sr.time)} free`);
-  if (sr.fuel) bits.push(["", "low energy", "some energy", "good energy"][sr.fuel]);
-  if (sr.body) bits.push(["", "body's OK", "some pain or symptoms", "a bad body day"][sr.body]);
-  const h = (sr.head || []).map((x) => ({ overwhelmed: "overwhelmed", cantstart: "can't get started", anxious: "anxious", bored: "bored", lonely: "lonely", scattered: "scattered", hungry: "hungry", sleep: "can't sleep", fine: "head's fine" }[x]));
-  if (h.length) bits.push(h[0] === "head's fine" ? "head's fine" : "feeling " + h.join(" and "));
-  let s = !bits.length ? "Not much to go on, but that's fine." : (bits.length === 1 ? bits[0] : bits.slice(0, -1).join(", ") + ", and " + bits[bits.length - 1]) + ".";
-  const nt = (sr.note || "").trim(); if (nt) s += ` You added: "${nt.length > 90 ? nt.slice(0, 88) + "…" : nt}".`;
-  if (sr.fire === "today") s += " Something's due today."; else if (sr.fire === "overdue") s += " Something's overdue."; else if (sr.fire === "none") s += " Nothing urgent."; else if (sr.fire === "emergency") s += " This is an emergency.";
-  return s;
+// v263: the recap repeats the person's own check-in answers, word for word, then names what's actually due.
+function readPairs(sr) {
+  const lab = (k) => { const q = SR.find((x) => x.k === k), o = q && q.opts.find((x) => x[0] === sr[k]); return o ? o[1] : ""; };
+  const P = [], wl = lab("loc") || { trapped: "Trapped or stuck" }[sr.loc];
+  if (wl) P.push(["Where", wl]);
+  if (sr.time) P.push(["Time free", lab("time") || fmtMins(sr.time)]);
+  if (sr.fuel) P.push(["Energy", lab("fuel")]);
+  if (sr.body) P.push(["Body", lab("body")]);
+  const hq = SR.find((x) => x.k === "head"), h = (sr.head || []).map((x) => (hq.opts.find((o) => o[0] === x) || [0, ""])[1]).filter(Boolean);
+  if (h.length) P.push(["Feeling", h.join(" and ")]);
+  const nt = (sr.note || "").trim(); if (nt) P.push(["Your note", `"${nt.length > 90 ? nt.slice(0, 88) + "…" : nt}"`]);
+  return P;
+}
+function readLine(sr) { const P = readPairs(sr); return P.length ? "You checked in. " + P.map(([k, v]) => `${k}: ${v}.`).join(" ") : "You skipped the check-in questions."; }
+// v263: on the plan card each answer gets a light shaded chip so it stands out
+function readHTML(sr) { const P = readPairs(sr); return P.length ? P.map(([k, v]) => `<span class="rc"><span class="rc-k">${esc(k)}:</span> <span class="rc-v">${esc(v)}</span></span>`).join(" ") : "You skipped the check-in questions."; }
+// v263: real task names instead of "Something's due today"
+function dueLine(sr) {
+  if (sr.fire === "emergency") return "You picked Emergency.";
+  const open = S.tasks.filter((t) => !t.done && t.due), od = open.filter((t) => dueDays(t.due) < 0).sort((a, b) => a.due.localeCompare(b.due)), td = open.filter((t) => dueDays(t.due) === 0).sort((a, b) => (a.at || "99").localeCompare(b.at || "99"));
+  const nm = (t, late) => `${t.title} (${late ? (-dueDays(t.due) === 1 ? "1 day late" : -dueDays(t.due) + " days late") : t.at ? fmtClock(t.at) : "any time today"})`;
+  const lst = (L, late) => L.slice(0, 2).map((t) => nm(t, late)).join(", ") + (L.length > 2 ? `, and ${L.length - 2} more` : "");
+  const out = [];
+  if (od.length) out.push(`Overdue: ${lst(od, 1)}.`);
+  if (td.length) out.push(`Due today: ${lst(td)}.`);
+  return out.length ? out.join("\n") : "Nothing on your list is due today.";
+}
+const fmtClock = (hm) => { const [H, M] = hm.split(":").map(Number); return `${H % 12 || 12}${M ? ":" + String(M).padStart(2, "0") : ""} ${H < 12 ? "AM" : "PM"}`; };
+// v263: why a guide was picked, in the person's own answer words
+function whyGuide(sr) {
+  const hq = SR.find((x) => x.k === "head"), h = (sr.head || []).filter((x) => x !== "fine").map((x) => (hq.opts.find((o) => o[0] === x) || [0, ""])[1]).filter(Boolean);
+  if (sr.body === 3) return "Body: Bad day"; if (sr.fuel === 1) return "Energy: Low"; if (h.length) return "Feeling: " + h[0]; return "";
 }
 function guideFirst(sr, top) {
   if (!top) return true;
@@ -1171,7 +1190,7 @@ function guideCard(g, big) {
   return `<article class="gcard ${big ? "big" : ""}">
     <div class="gc-img"><img src="img/g-${g.id}.webp" alt="Illustrated plate for ${esc(g.title)}" loading="lazy" decoding="async"></div>
     <div class="gc-b">
-      <p class="eyebrow">${big ? "Your next move: field guide" : "Field guide for this"}</p>
+      <p class="eyebrow">${big ? "Start with this guide" : "Guide picked from your check-in"}</p>
       <h${big ? 1 : 2} class="gc-t">${esc(g.title)}</h${big ? 1 : 2}>
       <p class="voice">"${esc(g.voice)}"</p>
       <p class="meta">${fmtMins(g.mins)} · ${EFF[g.e - 1][1]} effort · ${g.steps.length} steps</p>
@@ -1208,7 +1227,7 @@ function vBrief() {
     top = { ...top, why: [{ k: "due", up: true, txt: dueLabel(top.t.due, top.t.at) + ". Fine to do early." }, ...top.why.filter((w) => w.k !== "due")] };
     const wt = T3.find((r) => !r.fits && (dueDays(r.t.due) ?? 1) <= 0);
     // v259: what's next today gets its own full-size box above the head start, not small print
-    nxNote = wt ? "" : `<p class="nx-note">Nothing else for today fits right now.</p>`;
+    nxNote = wt ? "" : `<p class="nx-note">Nothing else due today fits your time and energy right now.</p>`;
     if (wt) nxToday = `<section class="nx-today" aria-labelledby="nxt-t"><div class="next-h"><p class="eyebrow">Next for today</p>${catChip(wt.t.cat)}</div>
       <h2 id="nxt-t">${esc(wt.t.title)}</h2><p class="meta">${esc([t3Why(wt), /^Takes /.test(t3Why(wt)) ? "" : fmtMins(effMins(wt.t))].filter(Boolean).join(" · "))}</p>
       <div class="acts"><button class="btn good lg" data-act="done" data-id="${wt.t.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-11"/></svg>Done</button><button class="btn ghost lg" data-act="open" data-id="${wt.t.id}">Open it</button></div></section>`;
@@ -1220,19 +1239,21 @@ function vBrief() {
   if (both && g.id !== "intruder") g2 = [GUIDES.find((x) => x.id === "intruder"), ...g2.filter((x) => x.id !== "intruder")].slice(0, 3);
   const multi = NL.length >= 2;
   const gf = guideFirst(sr, top) || noteHit || multi;
-  const said = hasNote && noteHit ? (URGENT(g) ? `You mentioned something that could be dangerous. If anyone is in danger, call 911 first. Then open "${g.title}".` : `Going by your note, start with "${g.title}".`) : "";
+  const said = hasNote && noteHit ? (URGENT(g) ? `Your note mentions something that could be dangerous. If anyone is in danger, call 911 first. Then open the "${g.title}" guide, just below.` : `Your note matches the "${g.title}" guide. Start there. It's in the "Help based on your check-in" box below.`) : "";
   const emerg = sr.fire === "emergency";
   const urg = NL.some(URGENT) || (noteHit && URGENT(g)) || both;
-  const call = emerg ? "Safety first. Everything else waits." : sr.loc === "trapped" ? "Your list can wait. Getting out comes first."
-    : multi ? (NL.some(URGENT) ? "If anyone is in danger, call 911 first. " : "") + `You've got ${NL.length} things going on. Take them one at a time, in this order${top ? ", then your top task" : ""}.`
-    : said ? said + (both ? " If a real person might be in the house, get out and call 911." : "") + (top && !URGENT(g) ? " Then your top task." : "")
-    : gf && top ? `Run the ${g.title.toLowerCase()} guide first${urg ? "" : " (under Help for how you're doing)"}, then your top task.`
-    : gf ? `Nothing on your list fits right now, so try the ${g.title.toLowerCase()} guide${urg ? "" : " under Help for how you're doing"}.`
-    : `Your list has a good one. Do it, and the guide's there if you need it.`;
+  const HB = `"Help based on your check-in"`, where1 = urg ? "It's the first card below." : `It's in the ${HB} box below.`, wy = whyGuide(sr);
+  const thenT = top ? ` After that, do the task "${top.t.title}".` : "";
+  const call = emerg ? "Pick what's happening from the emergency guides below. Everything else can wait." : sr.loc === "trapped" ? "Getting out comes first. Your list can wait."
+    : multi ? (NL.some(URGENT) ? "If anyone is in danger, call 911 first. " : "") + `Your check-in matches ${NL.length} guides. Do them in this order: ${NL.map((x) => `"${x.title}"`).join(", then ")}. ${urg ? "They're listed just below." : `They're at the top of the ${HB} box below.`}${thenT}`
+    : said ? said + (both ? " If a real person might be in the house, get out and call 911." : "") + (top && !URGENT(g) ? thenT : "")
+    : gf && top ? `Start with the "${g.title}" guide${wy ? `, because you checked in with ${wy}` : ""}. ${where1}${thenT}`
+    : gf ? `Nothing on your list fits your time and energy right now. Try the "${g.title}" guide${wy ? `, picked because you checked in with ${wy}` : ""}. ${where1}`
+    : "";
   const listPart = sr.loc === "trapped" || emerg ? "" : !R.length
     ? `<section class="empty"><h2>${active().some(repResting) ? "All caught up. Your repeating tasks are done for now." : S.tasks.some((t) => !t.done) ? "Everything on your list is snoozed." : "Your list is empty."}</h2><p class="muted">Add what's on your plate and I'll rank it next time.</p><div class="cta-row"><button class="btn primary" data-act="add">Add a task</button><button class="btn ghost" id="b-demo">Load example tasks</button></div></section>`
     : top && top.early && S.hsMin === top.t.id ? nxToday + `<section class="nx-min"><p class="eyebrow">Head start on tomorrow</p><p class="nx-min-t">${esc(top.t.title)}</p><button class="btn ghost" data-hs="show" data-id="${top.t.id}">Show it</button></section>`
-    : top ? nxToday + card(top, top.early ? "Head start on tomorrow" : gf ? "Then do this" : "Your next move", nxNote, top.early ? `<button class="btn ghost sm nx-hide" data-hs="min" data-id="${top.t.id}">Minimize</button>` : "")
+    : top ? nxToday + card(top, top.early ? "Head start on tomorrow" : multi ? "After the guides: your task" : gf ? "After the guide: your task" : "Suggested task", nxNote, top.early ? `<button class="btn ghost sm nx-hide" data-hs="min" data-id="${top.t.id}">Minimize</button>` : "")
     : `<section class="empty"><h2>Nothing on your list fits right now.</h2><p class="muted">Closest is <b>${esc(R[0].t.title)}</b> (${R[0].why.filter((w) => !w.up).map((w) => esc(w.txt.toLowerCase())).join("; ") || "can't do it from here"}).</p></section>`;
   const guidePart = guideCard(g, gf);
   const noMatch = hasNote && !noteHit && !NS.size ? `<p class="muted sm">Nothing in the guides matches your note exactly. Ask Perplexity below; your note is included.</p>` : "";
@@ -1241,19 +1262,19 @@ function vBrief() {
   // "Hide for now" lasts until the next check-in. Anything urgent stays up top and can't be hidden.
   const needsL = multi ? `<ol class="needs">${NL.map((x) => `<li><button class="nd" data-guide="${x.id}"><span class="nd-t">${esc(x.title)}</span><span class="nd-s">${esc(x.short)} · ${fmtMins(x.mins)}</span></button></li>`).join("")}</ol>` : "";
   const HP = [urg ? "" : needsL, NMP.planNote(sr), nurseCard(sr), tiredCard(sr), DRN.card(), NMT.planCard(sr), urg ? "" : guidePart,
-    loop ? `<section class="also soc-loop"><h2>Thought on repeat?</h2>${SOC_CARD}${toyRow("Or give your hands something to do")}</section>` : "",
-    sr.loc === "trapped" || !g2.length ? "" : `<section class="also"><h2>Other guides that fit</h2><div class="g-grid sm">${g2.map(gTile).join("")}</div></section>`].filter((x) => x && x.trim());
+    loop ? `<section class="also soc-loop"><h2>Stuck on the same worry?</h2>${SOC_CARD}${toyRow("Or give your hands something to do")}</section>` : "",
+    sr.loc === "trapped" || !g2.length ? "" : `<section class="also"><h2>More guides that match your check-in</h2><div class="g-grid sm">${g2.map(gTile).join("")}</div></section>`].filter((x) => x && x.trim());
   const hid = !urg && S.ckHide === sr.at;
-  const helpBox = !HP.length ? "" : urg ? HP.join("") : `<details class="ck-help" id="ck-help"${hid ? "" : " open"}><summary><span class="ck-h">Help for how you're doing <b>(${HP.length})</b></span><span class="ck-s">${hid ? "Show" : "Hide for now"}</span></summary><div class="ck-b">${HP.join("")}</div></details>`;
+  const helpBox = !HP.length ? "" : urg ? HP.join("") : `<details class="ck-help" id="ck-help"${hid ? "" : " open"}><summary><span class="ck-h">Help based on your check-in <b>(${HP.length} ${HP.length === 1 ? "item" : "items"})</b></span><span class="ck-s">${hid ? "Show" : "Hide for now"}</span></summary><div class="ck-b">${HP.join("")}</div></details>`;
   if (emerg) return `${SOS_BANNER}<section class="read" aria-label="Your plan">
       <p class="eyebrow">Emergency mode</p><button class="btn resit" id="b-resit">Check in again</button>
-      <p class="read-call"><b>Next:</b> ${esc(call)} Pick what's happening.</p>
+      <p class="read-call">${esc(call)}</p>
     </section>
     <section class="also"><h2>Emergency guides</h2><div class="g-grid sm">${G.filter((x) => URGENT(x.g) && x.g.id !== "trapped").slice(0, 12).map((x) => gTile(x.g)).join("")}</div></section>`;
   return `<section class="read" aria-label="Your plan">
       <p class="eyebrow">Your plan · checked in ${esc(timeAgo(sr.at))}</p><button class="btn resit" id="b-resit">Check in again</button>
-      <p class="read-t">${esc(readLine(sr))}</p>
-      <p class="read-call"><b>Next:</b> ${esc(call)}</p>${urg ? needsL : ""}${noMatch}
+      <p class="read-t rc-row">${readHTML(sr)}</p>
+      ${urg ? `<p class="read-call read-911">If anyone is in danger, call 911 first.</p>` : ""}${urg ? needsL : ""}${noMatch}
     </section>
     <div class="co-row">${active().length ? COACH.btn() : ""}${qBtns()}</div>
     ${NMPF.followCard()}${NMSF.followCard()}
@@ -1500,7 +1521,7 @@ function dtCard() {
   const s = dtSoon(); if (!s) return "";
   const n = s.next && dtTo(s.next.date);
   const line = s.next ? `${s.next.name} ${n <= 0 ? (s.next.days > 1 ? "is on now" : "is today") : n === 1 ? "is tomorrow" : `in ${n} days`}.` : "";
-  const prep = s.due.length ? `${s.due.length} prep ${s.due.length === 1 ? "step is" : "steps are"} ready: ${s.due[0].p.t}${s.due.length > 1 ? ", and more" : ""}.` : "";
+  const prep = s.due.length ? `Prep to do now: ${s.due[0].p.t}${s.due.length > 1 ? `, and ${s.due.length - 1} more` : ""}.` : "";
   return `<section class="also dt-card"><h2>Coming up</h2><p>${esc([line, prep].filter(Boolean).join(" "))}</p><div class="cta-row"><button class="btn ghost" data-go-dates>Open Dates</button></div></section>`;
 }
 
@@ -2592,7 +2613,7 @@ function card(r, label = "Your next move", note = "", hdr = "") {
 }
 function after(list) {
   if (!list.length) return "";
-  return `<section class="after"><h2>After that</h2><ol class="rank">${list.map((r) => `<li class="${r.fits ? "" : "nofit"}">
+  return `<section class="after"><h2>Also on your list, in order</h2><ol class="rank">${list.map((r) => `<li class="${r.fits ? "" : "nofit"}">
     <button class="row" data-act="open" data-id="${r.t.id}"><span class="r-t">${esc(r.t.title)}</span><span class="r-m">${catChip(r.t.cat)}<span>${esc([dueLabel(r.t.due, r.t.at), fmtMins(r.t.mins)].filter(Boolean).join(" · "))}</span>${r.fits ? "" : `<span class="tag">${r.why.find((w) => !w.up && w.k !== "cat")?.txt.split(",")[0] || "Not now"}</span>`}</span></button></li>`).join("")}</ol>
     <p class="muted sm">Ranked by due date, importance, how long it's waited, and whether it fits your time and energy. <button class="linkish" data-go="more">How it decides</button></p></section>`;
 }
@@ -3851,7 +3872,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 11, 2026 (262)";
+const APP_VER = "Dec 11, 2026 (263)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);

@@ -199,7 +199,7 @@ function planCard(sr) {
   const ks = setsFor(sr); if (!ks.length) return "";
   if (!on()) {
     if (T().offerNo) return "";
-    return `<section class="also trk-offer"><h2>Want to dig into why?</h2><p class="muted sm">Turn on Trackers for a few yes/no questions when pain or energy is off, plus one-tap logs for sleep, meals, meds, and bathroom trips. Off until you say so. You can shut it off anytime.</p><div class="cta-row"><button class="btn primary" data-trk-yes>Turn on</button><button class="btn ghost" data-trk-no>No thanks</button></div></section>`;
+    return `<section class="also trk-offer"><h2>Track what might be causing pain or low energy</h2><p class="muted sm">Turn on Trackers for a few yes/no questions when pain or energy is off, plus one-tap logs for sleep, meals, meds, and bathroom trips. Off until you say so. You can shut it off anytime.</p><div class="cta-row"><button class="btn primary" data-trk-yes>Turn on</button><button class="btn ghost" data-trk-no>No thanks</button></div></section>`;
   }
   if (!T().ask) return "";
   const A = ansFor(sr)?.a || {};

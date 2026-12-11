@@ -2812,3 +2812,8 @@ main { gap: 14px; }
 .hx-pics li { display: grid; gap: 4px; width: 140px; }
 @media print { body.print-hx .hx-pics { break-before: page; color: #000; } body.print-hx .hx-pics p { display: none; } body.print-hx .hx-pics .pic-th { width: 220px; height: 165px; border-color: #999; } body.print-hx .hx-pics li { width: 220px; } }
 .hx-pics { margin: 4px 0 14px; }
+/* v263: check-in recap: labels in normal text, answers in amber */
+.rc-row { font-size: 1.05rem; line-height: 1.5; font-weight: 500; }
+.rc { white-space: nowrap; margin-right: 10px; }
+.rc-v { color: var(--acc); font-weight: 700; white-space: normal; }
+.read-911 { color: var(--tx, inherit); font-weight: 700; }
