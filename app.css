@@ -2667,3 +2667,7 @@ p.pt-sub { margin-top: -4px; }
 .wit-d h2:focus { outline: none; }
 .pt-t3 .btn.pt-lt { flex-direction: column; align-items: flex-start; gap: 2px; padding-top: 8px; padding-bottom: 8px; }
 .pt-lt small { font: 500 .9rem var(--f-b, inherit); color: var(--mu); }
+/* v245: List screen spacing, one 20px gap between sections */
+body[data-view="list"] main > .dt-lb { margin: 0; }
+body[data-view="list"] main > .dt-lb .dt-lb-td { margin: 4px 0 0; }
+body[data-view="list"] main > .top3 { margin: 0 auto; }
