@@ -45,8 +45,8 @@ window.GUIDES.push(
     "Still weak in one far room or the shop? Open the 'Dead Zones' guide."
   ],
   shortcut: "Middle of the house, up high, out in the open, away from the kitchen.",
-  cheese: "A longer coax or fiber jumper cable from the internet company, or a long network cable, lets you move the router without moving the wall jack. Ask them for one; some don't charge for it.",
-  avoid: ["Don't hide it in a cabinet because it's ugly. It costs you half the signal.", "Don't put it on the floor in a corner.", "Don't buy new gear before trying a new spot."],
+  cheese: "A longer coax or fiber jumper cable from the internet company, or a long network cable, lets you move the router without moving the wall jack. Ask the internet company for one; some don't charge for it.",
+  avoid: ["Don't hide the router in a cabinet because it's ugly. It costs you half the signal.", "Don't put the router on the floor in a corner.", "Don't buy new gear before trying a new spot."],
   sources: [NGPLACE, TPPLACE, EPBPLACE],
   m: P({ kw: ["wifi", "wi-fi", "weak wifi", "slow wifi", "wifi signal", "router placement", "move the router", "wifi range", "boost wifi"] })
 },
@@ -65,7 +65,7 @@ window.GUIDES.push(
     "Test speed in the weak spot before and after. Keep whatever actually wins."
   ],
   shortcut: "Cable, then coax, then mesh, then powerline, then an extender.",
-  cheese: "If you have an old router, many can switch to 'access point mode.' Run a cable to it and it becomes a free second hotspot.",
+  cheese: "If you have an old router, many can switch to 'access point mode.' Run a network cable from your main router to the old one, and the old one becomes a free second Wi-Fi hotspot.",
   avoid: ["Don't put the extender or mesh unit in the dead zone itself. Put it halfway, where signal is still good.", "Don't plug powerline adapters into surge strips or battery backups.", "Don't mix brands of mesh units and expect them to cooperate."],
   sources: [RHEXT, RHMOCA, TPPLACE],
   m: P({ kw: ["dead zone", "wifi dead zone", "mesh", "mesh wifi", "extender", "wifi extender", "powerline", "moca", "wifi in the shop", "wifi in the garage", "wifi on the porch"] })
@@ -86,7 +86,7 @@ window.GUIDES.push(
   ],
   shortcut: "Unplug both, 30 seconds, modem first, router second, then check the outage map.",
   cheese: "Label the modem and router with masking tape: 'MODEM: plug in FIRST' and 'ROUTER: second.' Future you, foggy at 9 PM, will be grateful.",
-  avoid: ["Don't press the tiny reset hole. That erases your settings and Wi-Fi name. Restarting means unplugging.", "Don't keep cycling power every minute. Give it the full wait.", "Don't unplug during a firmware update (blinking lights after an update notice)."],
+  avoid: ["Don't press the tiny reset hole. That erases your settings and Wi-Fi name. Restarting means unplugging.", "Don't keep cycling power every minute. Give the modem the full wait.", "Don't unplug during a firmware update (blinking lights after an update notice)."],
   sources: [FCCHOME, CISAHOME],
   m: P({ kw: ["internet down", "internet is down", "internet out", "no internet", "wifi not working", "wifi down", "restart router", "reboot router", "restart modem", "power cycle"] })
 },
@@ -164,7 +164,7 @@ window.GUIDES.push(
     "Share access with your partner or a trusted person through the manager's sharing feature, not by text."
   ],
   shortcut: "A password manager plus one long passphrase. Two-step login (MFA) on email first, then your bank.",
-  cheese: "Use the 'when I log in anyway' rule. Every time you sign in to an old account, let the manager swap in a new password. It's done in a year without trying.",
+  cheese: "Use the 'when I log in anyway' rule. Every time you sign in to an old account, let your password manager swap in a new password. Within a year, most of your passwords get replaced without extra work.",
   avoid: ["Don't reuse passwords. One leak opens every account.", "Don't keep passwords in a phone note or a file called passwords.", "Don't read a login code to anyone who calls you. That's a scam every time."],
   sources: [CISAPW, CISAMFA],
   m: P({ kw: ["password manager", "passwords", "strong password", "two factor", "2fa", "mfa", "two-step", "hacked account", "recovery codes", "passkey"] })
@@ -184,7 +184,7 @@ window.GUIDES.push(
     "Spare Brain's own list: use its Back up button, which saves a file. Put that file in the same cloud folder."
   ],
   shortcut: "Phone photos to the cloud, computer to an external drive, test one restore.",
-  cheese: "Put a sticky note on the drive with the date of the last backup. A glance tells you if it's been too long.",
+  cheese: "Put a sticky note on the backup drive with the date of the last backup. A glance tells you if it's been too long.",
   avoid: ["Don't count a synced folder as your only backup. Delete on one, delete on all.", "Don't keep the only backup drive plugged into the same power strip as the computer.", "Don't wait for the drive to start clicking."],
   sources: [CISABK],
   m: P({ kw: ["back up photos", "photo backup", "back up computer", "back up files", "external drive", "cloud backup", "3-2-1", "lost photos"] })

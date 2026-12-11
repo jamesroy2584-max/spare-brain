@@ -29,8 +29,8 @@ window.GUIDES.push(
     "Easier way: sit and sort. Bring the basket to the couch instead of walking the room five times.",
     "Not today is allowed. In Daily routines, tap Not today on one routine, or Rough day to rest all of today's chores. Meds, food, and pets stay on."
   ],
-  shortcut: "Trash, dishes, laundry, things with a home, things without. One at a time. Stop when you want.",
-  avoid: ["Don't sort and clean at the same time. One category over the whole space, then the next.", "Don't treat it as a moral test. A messy room means you've had a lot going on.", "Don't push through a crash to finish. Half today and half tomorrow is still done."],
+  shortcut: "Trash, then dishes, then laundry, then things that have a set spot, then things that don't. One at a time. Stop when you want.",
+  avoid: ["Don't sort and clean at the same time. One category over the whole space, then the next.", "Don't treat cleaning as a moral test. A messy room means you've had a lot going on.", "Don't push through a crash to finish. Half today and half tomorrow is still done."],
   sources: [NPR5, RS5, WAYNE, CMAMA],
   m: M({ kw: ["messy", "mess", "tidy", "tidying", "five things", "5 things", "declutter", "low energy cleaning", "too tired to clean", "overwhelmed by mess", "rough day"] })
 },
@@ -94,7 +94,7 @@ window.GUIDES.push(
     "The storage pile needs a spot and a day, or it becomes furniture.",
     "Easier way: a rolling cart for supplies, and a grabber for under the bed."
   ],
-  shortcut: "One home for everything, one in one out, walls not floors, one caddy, fans on.",
+  shortcut: "One set spot for everything. When something new comes in, something old goes out. Store things on walls, not floors. One cleaning caddy. Fans on.",
   avoid: ["Don't buy storage before you declutter. Bins full of things you don't use are still clutter.", "Don't ignore window condensation or a musty smell. Dry damp spots within a day or two.", "Don't block the door or the path to the bed with storage."],
   sources: [PSTINY, EPAMOLD, EPAAIR],
   m: M({ kw: ["tiny house", "tiny home", "small space", "small apartment", "studio", "rv", "camper", "dorm", "storage", "organize", "one in one out", "condensation", "humidity"] })

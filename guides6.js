@@ -24,8 +24,8 @@ window.GUIDES.push(
     "Save to journal. For a claim about the world, tap Ask Perplexity to check the facts. That needs signal.",
     "Look at the journal now and then. If the same claim keeps coming back, that's a pattern worth noticing."
   ],
-  shortcut: "Mind looping at 2 a.m.? Quick, Me, and three short answers. About two minutes, and you can go back to bed with a smaller thought.",
-  avoid: ["Don't use it to win an argument with someone else. It's for testing your own beliefs.", "Don't expect it to fact-check offline. It asks the questions. Ask Perplexity checks the facts.", "Not for a crisis. If thoughts turn to hurting yourself, call or text 988."],
+  shortcut: "Mind looping at 2 a.m.? In Pocket Socrates, pick Me, then Quick, and give three short answers. About two minutes, and you can go back to bed with a smaller thought.",
+  avoid: ["Don't use Pocket Socrates to win an argument with someone else. It's for testing your own beliefs.", "Don't expect Pocket Socrates to fact-check offline. It asks the questions. Ask Perplexity checks the facts.", "Not for a crisis. If thoughts turn to hurting yourself, call or text 988."],
   sources: [APO, ENC, MED, SEN, CAM, L988],
   m: { head: ["anxious", "overwhelmed", "scattered", "fine"], loc: ["home", "work", "school", "car", "waiting", "out", "bed"], kw: ["socrates", "pocket socrates", "claim", "logic", "argument", "stoic", "stoicism", "philosophy", "think", "thought", "belief", "true", "fact check", "rumination", "looping", "overthinking", "reason"] }
 }

@@ -26,7 +26,7 @@ window.GUIDES.push(
   callouts: ["Face: ask them to smile. Does one side droop?", "Arms: raise both. Does one drift down?", "Speech: say a simple sentence. Slurred or strange?", "Time: note when it started, and call 911 now."],
   steps: ["B, Balance: sudden trouble walking, dizziness, loss of coordination?", "E, Eyes: sudden blurry, double, or lost vision?", "F, Face: smile. One side droops or goes numb?", "A, Arms: raise both. One weak or drifting?", "S, Speech: slurred, confused, can't find words?", "T, Time: any of these, call 911. Note the time symptoms started and tell the paramedics."],
   cheese: "Say the time out loud and text it to yourself. \"Last seen normal at 2:40.\" That one detail changes what treatment they can get.",
-  avoid: ["Don't drive them yourself. The ambulance starts care on the way and calls ahead.", "Don't give food, drinks, or pills. Swallowing may be affected."],
+  avoid: ["Don't drive the person yourself. The ambulance starts care on the way and calls ahead.", "Don't give food, drinks, or pills. Swallowing may be affected."],
   sources: [["American Stroke Association: BE FAST warning signs", "https://www.stroke.org/en/about-stroke/stroke-symptoms"], ["Cleveland Clinic: BE FAST", "https://health.clevelandclinic.org/be-fast-stroke"]],
   m: { kw: ["stroke", "slurring", "slurred", "face droop", "drooping face", "face drooping", "cant speak", "cant talk", "cant get words out"] }
 },
@@ -56,7 +56,7 @@ window.GUIDES.push(
   callouts: ["Don't touch light switches, appliances, or anything that sparks.", "Leave on foot now. Leave the door open behind you.", "Call 911 and the gas company once you're well away from the house.", "Don't go back in until they say it's clear."],
   steps: ["Rotten-egg or sulfur smell, or a hissing sound? Leave now, on foot, with people and pets.", "Don't use switches, phones, lighters, or start a car in an attached garage on the way out.", "From a safe distance (or a neighbor's), call 911 and your gas company.", "Warn neighbors.", "CO alarm going off? Same move: get outside to fresh air, call 911. Don't hunt for the source.", "Stay out until firefighters or the gas company say the house is safe."],
   cheese: "Save your gas company's emergency number in your phone now, labeled \"GAS LEAK.\" Future you won't have to search.",
-  avoid: ["Don't try to find or fix the leak yourself.", "Don't assume someone else already reported it."],
+  avoid: ["Don't try to find or fix the leak yourself.", "Don't assume someone else already reported the leak."],
   sources: [["CenterPoint Energy: What to do if you smell gas", "https://www.centerpointenergy.com/en-us/business/safety/natural-gas-leaks/what-to-do-if-you-smell-gas?sa=mn"], ["NC DHHS: What to do if the CO alarm sounds", "https://www.dph.ncdhhs.gov/blog/2026/11/17/stay-safe-carbon-monoxide-simple-steps-save-lives"]],
   m: { kw: ["gas", "smell", "rotten egg", "carbon monoxide", "co alarm"] }
 },
@@ -156,7 +156,7 @@ window.GUIDES.push(
   callouts: ["Water: a gallon per person per day, several days.", "First aid kit, plus a week of your meds and copies of prescriptions.", "Flashlight, battery or hand-crank radio, spare batteries, charger.", "Documents in a waterproof bag, plus some cash."],
   steps: ["Pick one bin or duffel. Label it.", "Water and a few days of no-cook food, plus a manual can opener.", "Flashlight, radio, batteries, phone charger or power bank.", "First aid kit, meds, spare glasses, and a list of your doctors and medications.", "Copies of ID, insurance, and bank info in a waterproof bag. Small bills.", "Whistle, dust masks, wipes, trash bags, a wrench for shutoffs. Change of clothes and sturdy shoes."],
   cheese: "Build it in three trips: water and food this week, gear next week, papers and meds the week after. Each trip is a single task on your list.",
-  avoid: ["Don't let it expire. Check food, water, and meds every 6 months. Tie it to changing the clocks.", "Don't forget pets and medical devices."],
+  avoid: ["Don't let the kit expire. Check food, water, and meds every 6 months. Tie it to changing the clocks.", "Don't forget pets and medical devices."],
   sources: [["Ready.gov: Build a kit", "https://www.ready.gov/kit"], ["Ready.gov: Emergency supply list (PDF)", "https://www.ready.gov/sites/default/files/2024-05/ready_supply-kit-checklist.pdf"]],
   m: { kw: ["kit", "prepare", "emergency kit", "hurricane", "prep"] }
 }

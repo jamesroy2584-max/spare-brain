@@ -88,7 +88,7 @@ window.GUIDES.push(
     "Cats: true lilies and daylilies are deadly. A little pollen licked off fur or a sip of the vase water can cause kidney failure. Keep lilies out of the house entirely.",
     "Also on the list: antifreeze, rodent bait, human medications, and household cleaners."
   ],
-  shortcut: "Package in hand, call (888) 426-4435. Don't induce vomiting on your own.",
+  shortcut: "Grab the package and call Animal Poison Control at (888) 426-4435 (they charge a fee). Don't make your pet throw up unless a vet tells you to.",
   avoid: ["Don't wait for symptoms. Many poisons look fine for hours.", "Don't give hydrogen peroxide, salt, or milk unless a vet tells you to.", "Don't bring lily bouquets into a home with cats."],
   sources: [ASPC, PPH, ASPF, FDAX, FDAL, AVT],
   m: P({ head: ["anxious", "overwhelmed", "fine"], kw: ["poison", "ate chocolate", "xylitol", "grapes", "lily", "toxic", "dog ate", "cat ate", "poison control"] })
@@ -120,7 +120,7 @@ window.GUIDES.push(
     "Bloat, or GDV, is when the stomach fills with gas and twists. It can kill in hours. There is no home treatment.",
     "Classic signs: trying to vomit with nothing coming up (maybe some foam), drooling, pacing and unable to lie down, looking back at their belly.",
     "Later signs: a swollen, drum-tight belly behind the ribs, pale gums, fast breathing, weakness, collapse.",
-    "If you suspect it, go to the emergency vet now. Don't wait to see if it passes. " + CALLVET,
+    "If you suspect bloat, go to the emergency vet now. Don't wait to see if the bloating passes. " + CALLVET,
     "Highest risk: large, deep-chested dogs like Great Danes, German Shepherds, Standard Poodles, Weimaraners, Dobermans, Boxers, setters, and Saint Bernards, especially from age 7.",
     "Lower the risk: two or three smaller meals a day instead of one big one, slow-feeder bowls for gulpers, and calm time after meals.",
     "High-risk breed? Ask your vet about a preventive stomach-tacking surgery (gastropexy), often done during a spay or neuter."
@@ -142,8 +142,8 @@ window.GUIDES.push(
     "Don't press on the belly. A full bladder can rupture.",
     "After treatment, the vet may suggest wet food, more water (fountains help), less stress, and a clean box for every cat plus one, because these blockages often come back."
   ],
-  shortcut: "Male cat straining and nothing coming out = ER vet today.",
-  avoid: ["Don't wait to see if it passes overnight.", "Don't squeeze the belly to check."],
+  shortcut: "A male cat straining to pee with nothing coming out needs an emergency vet today.",
+  avoid: ["Don't wait to see if the problem passes overnight.", "Don't squeeze the belly to check."],
   sources: [ACVS, MSDU],
   m: P({ head: ["anxious", "fine"], loc: ["home"], kw: ["cat can't pee", "blocked cat", "urinary blockage", "straining litter box", "cat peeing blood"] })
 },
@@ -179,8 +179,8 @@ window.GUIDES.push(
     "Emergency now if: it lasts more than 3 to 4 minutes, another one starts soon after, or they aren't recovering. " + CALLVET,
     "Call the vet the same day after a first-ever seizure. Keep a log with date, time, length, and what happened before."
   ],
-  shortcut: "Timer on, room clear, hands off. Over 4 minutes means ER.",
-  avoid: ["Don't put anything in their mouth.", "Don't try to hold them still."],
+  shortcut: "Start a timer on your phone, move things away from your pet, and keep your hands off. A seizure over 4 minutes means go to the emergency vet.",
+  avoid: ["Don't put anything in their mouth.", "Don't try to hold your pet still."],
   sources: [RCS, AVB, CORS],
   m: P({ head: ["anxious", "overwhelmed"], loc: ["home"], kw: ["seizure", "dog seizure", "cat seizure", "epilepsy", "convulsing", "shaking"] })
 },
@@ -198,7 +198,7 @@ window.GUIDES.push(
     "Moving them: small pets go in a carrier or box. For big dogs, use a board, blanket, or sled as a stretcher with two people. " + CALLVET,
     "Burns: flush with room-temperature water, cover with a damp towel, and go."
   ],
-  shortcut: "Pressure for 3 full minutes, add layers, never peel. Then go.",
+  shortcut: "Press on the wound for 3 full minutes. If blood soaks through, add more layers on top and never peel the soaked ones off. Then go to the vet.",
   avoid: ["Don't use a tourniquet unless a vet tells you to.", "Don't pull out anything stuck in the wound.", "Don't leave a muzzled pet alone."],
   sources: [AVT, MSDE, RCB],
   m: P({ head: ["anxious", "overwhelmed"], kw: ["dog bleeding", "cat bleeding", "pet injury", "cut paw", "hit by car", "wound", "muzzle"] })
@@ -235,7 +235,7 @@ window.GUIDES.push(
     "Check the kit when you change smoke alarm batteries."
   ],
   shortcut: "Gauze, towel, muzzle, and a card of phone numbers. That's 80 percent of the kit.",
-  avoid: ["Don't stock human pain relievers for pets.", "Don't stock hydrogen peroxide to make them vomit unless your vet says to."],
+  avoid: ["Don't stock human pain relievers for pets.", "Don't stock hydrogen peroxide to make a pet vomit unless your vet says to."],
   sources: [AVB, AVT, RCAPP],
   m: P({ head: ["bored", "fine", "anxious"], loc: ["home"], kw: ["pet first aid kit", "dog first aid kit", "pet emergency kit", "prepare", "pet supplies"] })
 },
@@ -274,7 +274,7 @@ window.GUIDES.push(
     "Cats: follow with a little water from a syringe or a bit of wet food so the pill doesn't stick in the throat.",
     "Praise and a treat. You're doing this again tomorrow."
   ],
-  shortcut: "Plain treat, pill treat, plain treat. Fastest pill ever.",
+  shortcut: "Give a plain treat, then a treat with the pill hidden inside, then another plain treat. Fastest pill ever.",
   avoid: ["Don't give a dry pill to a cat with nothing after it.", "Don't tilt the head back for liquid medicine. Squirt it into the cheek pouch instead."],
   sources: [VCAP, CORP],
   m: P({ head: ["fine", "cantstart", "bored"], loc: ["home"], kw: ["give pill", "pill cat", "pill dog", "medicine", "medication", "pill pocket"] })

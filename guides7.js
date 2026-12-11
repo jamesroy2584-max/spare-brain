@@ -84,7 +84,7 @@ window.GUIDES.push(
     "Afterward, put the name in your phone: name plus one detail."
   ],
   shortcut: "\"Remind me your name?\" said with a smile is socially fine, even the second time. The third time, make it a joke.",
-  avoid: ["Don't fake it for months. The longer you wait, the more awkward it gets.", "Don't guess. A wrong name is worse than asking."],
+  avoid: ["Don't fake knowing a name for months. The longer you wait, the more awkward it gets.", "Don't guess. A wrong name is worse than asking."],
   sources: [PROD],
   m: SOC({ kw: ["name", "names", "forgot", "forget", "remember names", "memory", "introductions"] })
 },
@@ -102,7 +102,7 @@ window.GUIDES.push(
     "Need to leave suddenly? \"I'm running out of steam, so I'm heading out. Thanks for having me.\" It's true, and nobody argues with it."
   ],
   shortcut: "Plan your exit time before you arrive and set a quiet phone alarm. When it buzzes, the alarm decided, not you.",
-  avoid: ["Don't over-explain. One reason is plenty. Three reasons sounds like a hostage note.", "Don't wait for the other person to end it. They're waiting for you."],
+  avoid: ["Don't over-explain. One reason is plenty. Three reasons sounds like a hostage note.", "Don't wait for the other person to end the conversation. They're waiting for you."],
   sources: [END],
   m: SOC({ head: ["anxious", "overwhelmed", "fine"], kw: ["leave", "exit", "trapped", "talker", "end conversation", "go home", "irish goodbye", "party"] })
 },
@@ -118,7 +118,7 @@ window.GUIDES.push(
     "Caught replaying it at 2 a.m.? Try Pocket Socrates on \"Everyone thinks I'm an idiot.\" See how sure you are by the end.",
     "Remember the last time someone else was awkward. Do you still think about it? Exactly."
   ],
-  shortcut: "Make it a joke the next time you see them: \"Sorry about my weird toast. I'm a better guest than speaker.\" Everyone laughs, and it's over.",
+  shortcut: "Make it a joke the next time you see the people who were there: \"Sorry about my weird toast. I'm a better guest than speaker.\" Everyone laughs, and it's over.",
   avoid: ["Don't send three follow-up texts apologizing. One is plenty, and zero is often fine.", "Don't avoid the person for months. That turns a tiny thing into a big one."],
   sources: [HARSH, SPOT],
   m: SOC({ head: ["anxious", "sleep", "scattered"], loc: ["home", "bed", "car", "out", "work"], kw: ["cringe", "embarrassed", "embarrassing", "awkward", "said something", "replay", "rumination", "regret"] })
@@ -175,7 +175,7 @@ window.GUIDES.push(
     "Same day, send a short email: \"Thanks for meeting. To confirm, we agreed...\" That's your record."
   ],
   shortcut: "Put the ask in writing first, then say, \"I sent you a note, can we talk about it?\" You get to think on paper, not on the spot.",
-  avoid: ["Don't bring it up when you're angry. Cool down a day if you can.", "Don't skip the follow-up email. If it isn't written down, it didn't happen."],
+  avoid: ["Don't bring up the problem when you're angry. Cool down a day if you can.", "Don't skip the follow-up email. If it isn't written down, it didn't happen."],
   sources: [JAN, JANL, UNO],
   m: SOC({ head: ["anxious", "overwhelmed", "fine"], loc: ["work", "home"], who: ["coworkers"], kw: ["boss", "manager", "supervisor", "work", "job", "raise", "workload", "accommodation", "ada", "hr", "push back"] })
 },
@@ -193,7 +193,7 @@ window.GUIDES.push(
     "Leave when you can: \"I need to go. Talk later.\"",
     "Gray rock is a short-term tool, not a lifestyle. For someone you see often, a boundary or some distance may be the real fix."
   ],
-  shortcut: "Before you see them, decide the one thing you need from the visit. Get it, then leave. Everything else is optional.",
+  shortcut: "Before you see the difficult person, decide the one thing you need from the visit. Get it, then leave. Everything else is optional.",
   avoid: ["Don't use gray rock with someone who might get violent. Get help and a safety plan instead.", "Don't announce that you're gray rocking. It turns into a new game for them."],
   sources: [ROCK, ROCK2, DV],
   m: SOC({ head: ["anxious", "overwhelmed"], loc: ["home", "work", "out"], who: ["family", "coworkers", "strangers"], kw: ["difficult person", "toxic", "narcissist", "manipulative", "gray rock", "grey rock", "bully", "argument", "drama", "provoke"] })

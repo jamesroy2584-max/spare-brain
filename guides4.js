@@ -13,7 +13,7 @@ window.GUIDES.push(
   callouts: ["Kit panel: each shape has a number.", "Paint pot with the matching number.", "Small round brush. Tip only, light pressure.", "Water cup and paper towel. Rinse between colors."],
   steps: ["Work in good light. Prop the panel at a slight angle.", "Start with the darkest or largest number.", "Load the tip only. Paint the edges of a shape first, then fill the middle.", "Thin coat. If the number shows through, do a second coat after it dries.", "Rinse and blot the brush before switching colors.", "Close each pot as you finish. They dry out fast.", "Stop while it's still fun. Finish one area per session."],
   shortcut: "Squint at the finished panel. That blurry version is what real painters look for, and you just practiced it.",
-  avoid: ["Don't soak the brush up to the metal. Paint dries in there and ruins it.", "Don't fix wet mistakes. Let it dry, then paint over."],
+  avoid: ["Don't soak the brush up to the metal. Paint dries in there and ruins it.", "Don't fix wet mistakes. Let the paint dry, then paint over."],
   sources: [["Smithsonian: Paint by Number exhibition", "https://www.si.edu/exhibitions/paint-number-accounting-taste-1950s:event-exhib-2662"], GOLDC],
   m: { ...P, kw: ["paint", "painting", "color by numbers", "paint by number", "art", "hobby"] }
 },
@@ -23,7 +23,7 @@ window.GUIDES.push(
   callouts: ["Simple object: a mug or an apple, one light from the side.", "Pencil and cheap paper.", "Light lines first: big shapes only.", "Shade three values: light, middle, dark."],
   steps: ["Set one object on a table with one lamp from the side.", "Look for big shapes: circle, box, cylinder. Sketch them lightly.", "Measure: hold your pencil at arm's length to compare height and width.", "Fix the outline. Erase the guide lines you don't need.", "Squint. Find the darkest dark and the lightest light.", "Shade three values only: light, middle, dark.", "Do one 10-minute drawing a day for a week. Keep them all."],
   shortcut: "Grid method: draw a grid over a photo and a matching grid on paper. Copy one square at a time. Painters have used it for centuries.",
-  avoid: ["Don't draw what you think it looks like. Look up more than down.", "Don't press hard early. Light lines are easy to fix."],
+  avoid: ["Don't draw what you think the object looks like. Look up more than down.", "Don't press hard early. Light lines are easy to fix."],
   sources: [VAL, GOLD],
   m: { ...P, kw: ["drawing", "draw", "sketch", "paint", "painting", "art"] }
 },
@@ -52,7 +52,7 @@ window.GUIDES.push(
   voice: "Far things are lighter, bluer, and softer. Learn that and you can paint distance.",
   callouts: ["Distant hills: lighter, bluer, softer.", "Middle ground: medium value and detail.", "Foreground: darkest darks, sharpest edges.", "Sky first, then work forward."],
   steps: ["Use a photo or a window view. Simplify the scene to 3 or 4 zones.", "Paint the sky first, lighter near the horizon.", "Distant shapes: mix in white and a bit of blue. Soft edges.", "Middle ground: more color, a little more detail.", "Foreground: strongest darks and sharpest edges.", "Blend some edges, leave others sharp. That contrast is what draws the eye.", "Do small studies, 20 minutes each. Ten small beats one big."],
-  shortcut: "Leonardo painted this effect behind the Mona Lisa: the far landscape fades into blue haze. Practicing it here sets up Painting 7.",
+  shortcut: "Leonardo painted the far landscape behind the Mona Lisa fading into blue haze. Practicing that haze here sets up Painting 7.",
   avoid: ["Don't paint every leaf. Suggest them with shapes.", "Don't make the sky one flat color."],
   sources: [LOUVRE, VAL],
   m: { ...P, kw: ["landscape", "paint", "painting", "sky", "trees"] }
@@ -73,7 +73,7 @@ window.GUIDES.push(
   callouts: ["Panel with smooth white ground (gesso).", "Transfer the drawing with a grid or tracing.", "Monochrome underpainting: all the values in one brown.", "Thin transparent glazes, each left to dry, for soft sfumato."],
   steps: ["Get a high-resolution image from the Louvre's collection site. The painting is public domain.", "Prepare a rigid panel with several thin coats of gesso. Sand smooth.", "Grid and transfer the drawing. Check the face proportions twice.", "Underpaint in one warm brown: the whole picture in values only.", "Switch to oil for the color layers. Thin glazes: color plus medium, very transparent.", "Let each layer dry before the next. Days, sometimes a week.", "Build the soft smoky edges (sfumato) slowly, layer on layer. No hard lines on the face.", "Landscape last: blue haze in the distance, like in Painting 5.", "Sign the back as a copy, with the date. Museum copyist programs often require copies to be a different size and clearly marked."],
   shortcut: "Want to copy in a real museum? Big museums run copyist programs. Search your nearest major museum's copyist rules.",
-  avoid: ["Don't rush drying. Thick, fast layers crack.", "Don't sell it as the original. Obviously. But label it."],
+  avoid: ["Don't rush drying. Thick, fast layers crack.", "Don't sell your copy as the original. Obviously. But label it."],
   sources: [LOUVRE, ["Britannica: Mona Lisa", "https://www.britannica.com/topic/Mona-Lisa-painting"], ["The Met: Copyist Program", "https://www.metmuseum.org/hubs/copyist-program"]],
   m: { ...P, kw: ["mona lisa", "master copy", "oil painting", "glazing", "paint", "painting"] }
 },
@@ -194,7 +194,7 @@ window.GUIDES.push(
   voice: "Reset, don't repair. Anything past flipping a switch is an electrician's job.",
   callouts: ["Breaker panel: open the door, not the cover.", "Tripped breaker sits in the middle or off.", "Push fully off, then on.", "Check nearby GFCI outlets: press Reset."],
   steps: ["Unplug or turn off things in the dead room.", "Check GFCI outlets nearby (kitchen, bath, garage, outside). Press Reset.", "Open the breaker panel door. Look for a switch in the middle or off position.", "Push that switch fully off, then back on.", "Plug things back in one at a time.", "Trips again right away? Leave the breaker off and call an electrician.", "Label the breakers while you're there. Future you will thank you."],
-  shortcut: "Trips when the microwave and hair dryer run together? That's an overloaded circuit. Move one to another room.",
+  shortcut: "Trips when the microwave and hair dryer run together? That's an overloaded circuit. Plug one of them into an outlet in another room.",
   avoid: ["Don't remove the panel cover. Ever.", "Burning smell, scorch marks, or a warm outlet: stop and call an electrician."],
   sources: [["ESFI: Home Electrical System Guide (via NJ DCA)", "https://www.nj.gov/dca/dhcr/offices/docs/wap/Electrical_Safety_Foundation_International_ESFi_Electrical_Safety_Workbook.pdf"], ["CPSC: GFCI Fact Sheet", "https://www.cpsc.gov/s3fs-public/099_0.pdf"]],
   m: { ...H, kw: ["breaker", "tripped", "outlet", "no power", "electrical", "power out room"] }
@@ -204,7 +204,7 @@ window.GUIDES.push(
   voice: "Thin coats, light sanding, patience. Walls forgive you if you let them dry.",
   callouts: ["Spackle and a putty knife for small holes.", "Mesh patch for holes up to a few inches.", "Feather the edges wide and thin.", "Sanding sponge, then paint."],
   steps: ["Small nail holes: press spackle in with a putty knife. Scrape flush.", "Bigger holes (up to a few inches): stick a self-adhesive mesh patch over the hole.", "Spread a thin coat of compound over the patch, wider than the hole.", "Let the compound dry completely. Check the label for time.", "Sand lightly. Add a second thin coat, wider still. Dry and sand again.", "Wipe the dust, prime, then paint.", "Big holes need a new piece of drywall screwed to wood backing. That's a bigger job."],
-  shortcut: "Shine a flashlight sideways across the patch. Every bump shows. Sand those, and the patch will vanish once painted.",
+  shortcut: "Shine a flashlight sideways across the patch. Every bump shows. Sand the bumps, and the patch will vanish once painted.",
   avoid: ["Don't glob on one thick coat. It cracks and takes forever to dry.", "Don't skip primer. Patches show through paint without it."],
   sources: [TOH("How to Patch Holes in Drywall", "walls/how-to-patch-holes-in-drywall"), TOH("How To Fix a Hole in a Wall", "walls/how-to-fix-a-hole-in-the-wall")],
   m: { ...H, kw: ["drywall", "hole in wall", "patch", "spackle", "wall"] }
@@ -224,7 +224,7 @@ window.GUIDES.push(
   voice: "Cars warn you quietly before they fail loudly. Listen to the quiet part.",
   callouts: ["Tire gauge: check cold, including the spare.", "Door sticker: the right tire pressure.", "Oil dipstick: between the two marks.", "Washer fluid and lights."],
   steps: ["Monthly, before driving (tires cold): check all tire pressures with a gauge.", "Match the number on the driver's door sticker, not the tire sidewall.", "Oil: park level, engine off a few minutes. Pull the dipstick, wipe, push it in, pull again.", "Oil should sit between the low and full marks. Low? Add a little at a time and recheck.", "Top off washer fluid.", "Walk around with lights on: headlights, brake lights, turn signals.", "Dashboard warning light on? Look the light up in the owner's manual today, not next month."],
-  shortcut: "Keep a cheap tire gauge in the glove box. Gas stations have air; you bring the truth.",
+  shortcut: "Keep a cheap tire gauge in the glove box. Gas stations have air; your own gauge tells you the real pressure.",
   avoid: ["Don't check tire pressure right after a long drive. Warm tires read high.", "Don't open a hot radiator cap."],
   sources: [["NHTSA: Tire Safety", "https://www.nhtsa.gov/vehicle-safety/tires"], ["Consumer Reports: Check Engine Oil", "https://www.consumerreports.org/cars/car-repair-maintenance/how-to-check-car-engine-oil-a7618306432/"]],
   m: { kw: ["car", "tire pressure", "oil", "car check", "car maintenance", "dipstick"] }
@@ -234,8 +234,8 @@ window.GUIDES.push(
   voice: "Mow high, mow often enough, and the grass does half the work.",
   callouts: ["Never cut more than one-third of the blade.", "Sharp blade: clean cut, not torn tips.", "Leave clippings. Free fertilizer.", "Mow dry grass. Wet is slippery."],
   steps: ["Walk the yard first. Pick up sticks, toys, rocks.", "Set the height so you remove no more than one-third of the grass blade.", "Mow when the grass is dry.", "Leave clippings on the lawn unless they clump.", "Change direction each time so the grass doesn't lean one way.", "Stop the engine before clearing a clog. Disconnect the spark plug wire before touching the blade.", "Sharpen the blade once or twice a season."],
-  shortcut: "The one-third rule means taller grass needs mowing less often per inch, and shades out weeds. Raise the mower deck.",
-  avoid: ["Don't scalp it short to mow less. It backfires.", "Don't mow slopes up and down with a riding mower. Go across, or use a push mower per the manual."],
+  shortcut: "Follow the one-third rule: never cut off more than a third of the grass height at once. Taller grass shades out weeds. Raise the mower deck.",
+  avoid: ["Don't scalp the lawn short to mow less. It backfires.", "Don't mow slopes up and down with a riding mower. Go across, or use a push mower per the manual."],
   sources: [["Iowa State Extension: Mowing Height and Frequency", "https://yardandgarden.extension.iastate.edu/faq/it-true-i-can-mow-less-often-if-i-cut-grass-really-short"], ["Illinois Extension: Mowing Your Lawn", "https://extension.illinois.edu/lawns/mowing-your-lawn"], ["Arkansas Extension: Mowing Your Lawn", "https://uaex.uada.edu/publications/PDF/FSA-6023.pdf"]],
   m: { ...H, kw: ["mow", "mowing", "lawn", "grass", "yard"] }
 },
@@ -245,7 +245,7 @@ window.GUIDES.push(
   callouts: ["Needle and about 18 inches of thread, knotted.", "Toothpick under the stitches for slack.", "X pattern on four-hole buttons.", "Wrap the stitches, then knot on the inside."],
   steps: ["Thread the needle, pull the ends even, knot them together.", "From the inside of the fabric, push up where the button goes.", "Go up through one hole and down through the opposite one.", "Lay a toothpick across the button and stitch over it. That leaves room for the buttonhole.", "Repeat 4 to 6 times. Four holes: make an X.", "Remove the toothpick. Bring the needle up under the button and wrap the thread around the stitches a few times.", "Push the needle to the inside and knot the thread twice. Snip."],
   shortcut: "Same needle, same idea for a small seam rip: tiny stitches just inside the original line, on the inside of the garment.",
-  avoid: ["Don't sew it flat and tight. It won't fit through the buttonhole.", "Don't use a single thread for coats. Double it."],
+  avoid: ["Don't sew the button flat and tight. It won't fit through the buttonhole.", "Don't use a single thread for coats. Double it."],
   sources: [["UF/IFAS: Sewing on a Button", "https://ask.ifas.ufl.edu/publication/4H414/pdf"], ["Arkansas Extension: Sewing on a Button", "https://uaex.uada.edu/publications/pdf/FSFCS241.pdf"]],
   m: { ...H, kw: ["button", "sew", "sewing", "mend", "rip", "clothes"] }
 },

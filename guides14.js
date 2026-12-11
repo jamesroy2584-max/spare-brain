@@ -60,7 +60,7 @@ window.GUIDES.push(
     "Along the way: fun money. A plan with zero fun gets abandoned. A small, guilt-free amount keeps the rest on track.",
     "The Money tab shows your current rung under \"Your next money step.\" " + NOTE
   ],
-  shortcut: "Find your rung. Do only that rung. Ignore the rest until it's done.",
+  shortcut: "Find which rung of the money ladder in this guide you're on. Work only on that rung. Ignore the other rungs until it's done.",
   avoid: ["Don't invest money you'll need in the next 5 years.", "Don't skip the cushion to pay debt faster. One surprise bill puts it right back on the card.", "Don't compare your rung to anyone else's."],
   sources: [EF, EF500, DEBT, B503],
   bud: ["See my next money step", "open"],
@@ -81,7 +81,7 @@ window.GUIDES.push(
     "In Money: tap \"Add my emergency cushion.\" The app suggests a target and a monthly amount from your real bills. " + NOTE
   ],
   shortcut: "Automatic transfer on payday into a separate account. Then forget about it.",
-  avoid: ["Don't keep it in investments that can drop right when you need it.", "Don't wait for a big amount to start. $10 counts.", "Don't feel guilty using it for a real emergency."],
+  avoid: ["Don't keep the cushion in investments that can drop right when you need it.", "Don't wait for a big amount to start. $10 counts.", "Don't feel guilty using the cushion for a real emergency."],
   sources: [EF, EF500, FDIC],
   bud: ["Add my emergency cushion", "cushion"],
   m: M({ kw: ["emergency fund", "emergency savings", "cushion", "rainy day", "save money", "savings account", "nest egg", "safety net", "unexpected expense"] })
@@ -159,7 +159,7 @@ window.GUIDES.push(
     "Medical and prescriptions: ask about generics, 90-day supplies, and the hospital's financial assistance policy.",
     "Each win: update the bill amount in Money and watch \"Left over each month\" go up. " + NOTE
   ],
-  shortcut: "Statements, circle the repeats, one call a day until they're all done.",
+  shortcut: "Open your bank statements, circle the charges that repeat every month, and make one call a day to lower or cancel them until you've called about all of them.",
   avoid: ["Don't cancel insurance to save money. One bad day costs more than years of premiums.", "Don't accept the first \"no.\" Ask for retention or loyalty.", "Don't do all the calls in one day. One a day is plenty."],
   sources: [SUBS, LIFE, CEAP],
   bud: ["Open my bills", "open"],
@@ -238,7 +238,7 @@ window.GUIDES.push(
     "Can't work because of health? Look into Social Security disability. The benefit matches a full, unreduced retirement benefit.",
     "Not working and no retirement savings? Your rungs are the cushion and benefits. That's not falling behind, that's the right order. " + NOTE
   ],
-  shortcut: "Get the full match, then an IRA with a low-fee target-date fund.",
+  shortcut: "Put in enough at work to get your employer's full match, then open an IRA with a low-fee target-date fund.",
   avoid: ["Don't cash out a 401(k) when you change jobs. Roll it over instead.", "Don't claim Social Security early just because you can. Run the numbers first.", "Don't buy products you don't understand because someone said \"guaranteed.\""],
   sources: [LIM26, LIM27, IRA, SSAGE, CLAIM, SSRET],
   bud: ["Add a retirement goal", "retire"],
@@ -258,7 +258,7 @@ window.GUIDES.push(
     "Owe and can't pay? File on time anyway and ask the IRS for a payment plan. Penalties for not filing are steeper than penalties for paying late.",
     "In Money: add expected tax payments as bills so they're not a surprise. " + NOTE
   ],
-  shortcut: "Find a VITA site on IRS.gov, book a slot, and bring your papers.",
+  shortcut: "Find a free tax help site (called VITA) on IRS.gov, book an appointment, and bring your tax papers.",
   avoid: ["Don't pay for refund advance loans. Direct deposit is fast and free.", "Don't trust calls, texts, or emails claiming to be the IRS. The IRS starts with mail.", "Don't skip filing just because you can't pay."],
   sources: [FREE, VITA, EITC, CTAX],
   bud: ["Add a tax bill", "bill"],
@@ -278,7 +278,7 @@ window.GUIDES.push(
     "Paper pile? One folder, \"Money to-do.\" Everything goes in it. Empty it during the weekly check.",
     "Partner willing? Share the weekly check. Two people catch what one tired brain misses. " + NOTE
   ],
-  shortcut: "Autopay minimums, alerts on, 10 minutes once a week.",
+  shortcut: "Set up autopay for minimum payments, turn on bank alerts, and look at your money for 10 minutes once a week.",
   avoid: ["Don't let autopay run unchecked on an account that's often low. Overdraft fees add up.", "Don't do money tasks when you're exhausted or upset. Wait for a good day.", "Don't shame yourself for a late fee. Fix the system instead."],
   sources: [BANK, SUBS, WIC],
   bud: ["Open Money", "open"],

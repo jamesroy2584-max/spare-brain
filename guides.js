@@ -77,7 +77,7 @@ window.GUIDES = [
   callouts: ["Phone charges outside the bedroom.", "Cool room: about 65–68°F.", "Dark. Blackout curtains or an eye mask.", "Dim lights for the last hour."],
   steps: ["Phone out of the bedroom, or across the room face-down.", "Room cool, dark, and quiet.", "Dim the lights and skip screens for the last hour.", "No caffeine late in the day; no big meals or alcohol near bed.", "Awake 20+ minutes? Get up, do something quiet in dim light, come back when sleepy."],
   cheese: "Set an alarm for when to START winding down, not just for waking up.",
-  avoid: ["Don't lie there watching the clock. Cover it.", "Don't nap after 3 p.m. if nights are rough."],
+  avoid: ["Don't lie there watching the clock. Cover the clock.", "Don't nap after 3 p.m. if nights are rough."],
   sources: [["CDC NIOSH: Tips to Improve Your Sleep", "https://www.cdc.gov/niosh/bulletin/2020/sleep.html"], ["MedlinePlus: Healthy Sleep", "https://www.medlineplus.gov/healthysleep.html"]],
   m: { head: ["sleep"], loc: ["bed", "home"] }
 },
@@ -87,7 +87,7 @@ window.GUIDES = [
   callouts: ["Delete or archive it. Most of it.", "Any email that takes under 2 minutes to handle: handle that email now.", "Delegate it if it's someone else's job.", "Defer it: give it a date on your list."],
   steps: ["Start a 20-minute timer.", "Newest first. For each email pick: Delete, Do, Delegate (pass to someone else), or Defer (do later).", "Takes under 2 minutes? Handle that email now.", "Defer: add the email's task to the List tab with a due date, then archive the email.", "Stop when the timer rings. Done beats perfect."],
   cheese: "Search by sender for newsletters and archive the whole batch at once.",
-  avoid: ["Don't re-read and leave it. Touching it twice is the trap."],
+  avoid: ["Don't re-read an email and leave it. Touching an email twice is the trap."],
   sources: [["Kanmail: Email Triage Methods Compared", "https://kanmail.io/blog/email-triage-methods-compared/"], ["Seattle Times: Get Your Inbox Under Control", "https://www.seattletimes.com/explore/careers/overwhelmed-by-email-heres-how-to-get-that-inbox-under-control/"]],
   m: { loc: ["work"], kw: ["email", "inbox", "messages"] }
 },
@@ -117,7 +117,7 @@ window.GUIDES = [
   callouts: ["Check the balance. Just look.", "Gather the bills that are waiting.", "Put due dates on the calendar.", "Move a little to savings if you can."],
   steps: ["Open the bank app. Look at the balance.", "List bills due in the next two weeks with dates.", "Pay anything due soon, or set the bill to pay on the due date.", "Glance at last week's spending. One thing to cut?", "If you can, put aside a small amount."],
   cheese: "Turn on autopay for fixed bills so they stop showing up in your head.",
-  avoid: ["Don't skip it because it's stressful. Late fees are worse."],
+  avoid: ["Don't skip the bill check because it's stressful. Late fees are worse."],
   sources: [["CFPB: Your Money, Your Goals Toolkit", "https://files.consumerfinance.gov/f/documents/cfpb_ymyg_a-financial-empowerment-toolkit_large-print.pdf"], ["CFPB: Behind on Bills Booklet", "https://files.consumerfinance.gov/f/documents/cfpb_your-money-your-goals_behind-on-bills_booklet_cobrand.pdf"]],
   m: { kw: ["money", "bill", "bills", "bank", "budget", "broke", "pay"], loc: ["home"] }
 },
@@ -157,7 +157,7 @@ window.GUIDES = [
   callouts: ["Gather loose papers, receipts, notes.", "Look at last week and next week.", "Mark off what's done; add what's new.", "Pick your top 3 for the week."],
   steps: ["Collect loose papers, notes, and receipts into one pile. Go through the pile: toss, file, or add a task.", "Empty your head: add anything new to your list.", "Review last week's calendar for loose ends.", "Review next week's calendar. Add prep tasks.", "Pick three things that matter most this week."],
   cheese: "Do the weekly reset at the same time every week, with coffee. Habit beats willpower.",
-  avoid: ["Don't skip it on busy weeks. Those are the weeks you need it most."],
+  avoid: ["Don't skip the weekly reset on busy weeks. Those are the weeks you need it most."],
   sources: [["GTD: Key Steps for a Weekly Review", "https://gettingthingsdone.com/wp-content/uploads/2014/10/2016-GTD-Weekly-Review-.pdf"], ["Timely: Weekly Review", "https://www.timely.com/blog/weekly-review/"]],
   m: { head: ["fine", "scattered"], loc: ["home", "work"] }
 },

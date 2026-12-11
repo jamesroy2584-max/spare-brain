@@ -132,7 +132,7 @@ window.GUIDES.push(
     "Low-energy version: rinse in the shower, three drops of oil, comb. That's enough."
   ],
   shortcut: "Gentle cleanser to the skin, lukewarm rinse, pat almost dry, moisturizer or a few drops of oil, comb. Hands off.",
-  avoid: ["Don't wash with harsh bar soap or very hot water.", "Don't skip moisturizer because your skin is oily.", "Don't drown it in oil."],
+  avoid: ["Don't wash with harsh bar soap or very hot water.", "Don't skip moisturizer because your skin is oily.", "Don't drown the beard in oil."],
   sources: [AADBD, AADFH],
   m: M({ kw: ["wash beard", "beard oil", "beard balm", "beard conditioner", "beard routine", "beard care", "soft beard"] })
 },
@@ -170,7 +170,7 @@ window.GUIDES.push(
     "Outsource the hard part: a barber shape every 4 to 6 weeks, or ask someone you trust to clean up the back of your neck.",
     "Skipped a week? Nothing bad happened. Pick grooming back up on the next good day."
   ],
-  shortcut: "Sit, elbows down, electric with one guard that stays on, one basket, lukewarm not hot, weekly repeat task on your good day.",
+  shortcut: "Sit, elbows down, electric with one guard that stays on, keep everything in one basket, use lukewarm water not hot, and set a weekly repeating task on the List tab for your good day.",
   avoid: ["Don't stand at the sink if your balance is off.", "Don't use a blade on numb skin.", "Don't groom right after a hot shower on a heat-sensitive day."],
   sources: [STROKE, IOWAAT, ALSG],
   m: M({ head: ["cantstart", "overwhelmed", "fine"], fuel: [1, 2], kw: ["tired shave", "electric razor", "shaving with ms", "shaky hands", "numb face", "easy grooming", "disability shaving"] })

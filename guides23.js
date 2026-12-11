@@ -178,7 +178,7 @@ window.GUIDES.push(
     "Still coughing after 3 weeks, or losing weight without trying: see your doctor.",
   ],
   shortcut: "Fluids, hot lemon and honey, head up at night. 3 weeks: see the doctor.",
-  avoid: ["Don't ignore coughing blood or breathlessness.", "Don't smoke or vape through it. It drags the cough out."],
+  avoid: ["Don't ignore coughing blood or breathlessness.", "Don't smoke or vape through a cough. It drags the cough out."],
   sources: [NHSCOUGH, CDCRESP],
   m: M({ kw: ["cough", "coughing", "chest cold", "bronchitis", "mucus", "phlegm", "night cough", "dry cough"] })
 },
@@ -196,8 +196,8 @@ window.GUIDES.push(
     "Call 911 for vomiting blood or what looks like coffee grounds, a stiff neck, a sudden severe headache or belly pain, or confusion.",
     "A stomach bug spreads easily. Wash hands every time, clean the bathroom with bleach spray, don't cook for others, and stay away from people for 2 days after it stops.",
   ],
-  shortcut: "Tiny sips every few minutes, rehydration drink, watch your pee.",
-  avoid: ["Don't chug water after throwing up. Sips.", "Don't assume it's just an IBS flare if you have a fever or blood. Call."],
+  shortcut: "Tiny sips every few minutes, a rehydration drink, and check that your pee stays light colored.",
+  avoid: ["Don't chug water after throwing up. Sips.", "Don't assume stomach trouble is just an IBS flare if you have a fever or blood. Call."],
   sources: [NHSDV, NIDDKGE, MLDEH, NHSDEH],
   m: M({ kw: ["stomach bug", "stomach flu", "vomiting", "throwing up", "diarrhea", "food poisoning", "dehydration", "norovirus", "gastroenteritis", "nausea"] })
 },
@@ -361,7 +361,7 @@ window.GUIDES.push(
     "Tired for a few weeks with no clear reason, or the tiredness is getting in the way of daily life, or it comes with weight loss, heavy thirst, mood changes, or a racing heart: see your doctor. Simple blood tests check for things like anemia, thyroid, and diabetes, and many causes are treatable. On a low-energy check-in, pick the kind of tired, and your answer shows up in the doctor summary on the Health tab.",
   ],
   shortcut: "Does rest fix the tiredness? Yes: rest. No: note when it hits and tell your doctor, \"fatigue that rest doesn't fix.\" The Wiped out check on the Health tab sorts the kind of tired in a few taps.",
-  avoid: ["Don't push through fatigue that rest doesn't fix to prove something. It usually means a longer crash.", "Don't spend a good day all at once.", "Don't let anyone call it laziness."],
+  avoid: ["Don't push through fatigue that rest doesn't fix to prove something. It usually means a longer crash.", "Don't spend a good day all at once.", "Don't let anyone call fatigue laziness."],
   sources: [NHSTIRED, CDCPEM, VAFAT, NMSSFAT, SJOFAT, AUTBURN, NMSSENERGY, L988],
   m: M({ head: ["tired", "cantstart", "overwhelmed"], kw: ["fatigue", "tired", "exhausted", "wiped out", "no energy", "ms fatigue", "lassitude", "drained", "crash", "brain fog", "sleepy", "pem", "post-exertional malaise", "payback", "burnout", "autistic burnout", "rest doesn't help", "kinds of tired", "types of fatigue", "wired"] })
 }

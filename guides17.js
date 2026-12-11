@@ -82,7 +82,7 @@ window.GUIDES.push(
   ],
   shortcut: "Get the reason, get a doctor's letter, file within 180 days, then ask for outside review.",
   cheese: "Every call: write the date, the person's name, and a reference number. Saying 'per my call on the 3rd with Dana, ref 4471' changes the tone fast.",
-  avoid: ["Don't just pay it and give up. A lot of denials are paperwork errors.", "Don't miss the deadline. Put it on the calendar today.", "Don't send your only copy of anything."],
+  avoid: ["Don't just pay the bill and give up. A lot of denials are paperwork errors.", "Don't miss the appeal deadline. Put the deadline on the calendar today.", "Don't send your only copy of anything."],
   sources: [HCAPP, HCEXT, NAIC, CMSRED],
   m: P({ kw: ["denied", "denial", "claim denied", "appeal", "insurance appeal", "insurance said no", "not covered", "coverage denied", "medical necessity", "peer to peer", "external review"] })
 },
@@ -100,8 +100,8 @@ window.GUIDES.push(
     "Some states have gold-card laws: doctors with a strong approval record can skip prior auth for some services. They usually cover only state-regulated plans. Your state insurance department knows if yours has one."
   ],
   shortcut: "Who handles the prior authorization, the reference number, check in 3 to 5 days, renewal reminder 30 days early.",
-  cheese: "Add a repeating task: 'Prior auth renewal for [med]' 30 days before it ends. It's the most common reason infusions get bumped.",
-  avoid: ["Don't assume the pharmacy or office will tell you it lapsed.", "Don't start a pricey treatment before approval unless you're OK with the bill."],
+  cheese: "Add a repeating task on the List tab: 'Prior auth renewal for [med]' 30 days before it ends. It's the most common reason infusions get bumped.",
+  avoid: ["Don't assume the pharmacy or office will tell you the prior authorization lapsed.", "Don't start a pricey treatment before approval unless you're OK with the bill."],
   sources: [HCAPP, NAIC],
   m: P({ kw: ["prior auth", "prior authorization", "preauthorization", "pre-auth", "preauth", "authorization", "step therapy", "infusion approval", "refill denied"] })
 },
@@ -139,7 +139,7 @@ window.GUIDES.push(
     "SHIP gives free, unbiased Medicare counseling in every state: 1-877-839-2675 connects you to yours. No sales pitch. 1-800-MEDICARE also helps."
   ],
   shortcut: "Part A is hospital, Part B is doctors and infusions, Part D is drugs, and Part C bundles them. Call SHIP, your state's free Medicare counselors, before you switch.",
-  cheese: "Every October, add a task: 'Check my drug list against next year's plan.' Plans change formularies yearly.",
+  cheese: "Every October, add a task on the List tab: 'Check my drug list against next year's plan.' Plans change formularies yearly.",
   avoid: ["Don't pick a plan from a TV ad or a cold call.", "Don't switch to Advantage without checking your infusion center and neurologist are in network."],
   sources: [SHIP, MSP, MCD, CRS24],
   m: P({ kw: ["medicare", "part b", "part d", "medicare advantage", "medigap", "open enrollment", "extra help", "medicare savings", "ship", "hicap", "supplement plan"] })
@@ -181,7 +181,7 @@ window.GUIDES.push(
     "Not medical advice."
   ],
   shortcut: "Swap for 2 to 6 weeks, test one group at a time, keep only the triggers out.",
-  cheese: "Start on a calm week. Holidays and flares make the test useless.",
+  cheese: "Start on a calm week. Holidays and flares make the elimination test useless.",
   avoid: ["Don't stay on step 1 for months.", "Don't cut whole food groups without a plan. Protein and fiber still matter."],
   sources: [MON3, MONSTART, MLFOD],
   m: P({ kw: ["fodmap", "low fodmap", "ibs diet", "ibs food", "bloating", "elimination diet"] })
@@ -224,7 +224,7 @@ window.GUIDES.push(
     "Snack plate: cheddar, rice crackers, grapes, cucumber, peanut butter."
   ],
   shortcut: "Protein plus rice or potato plus a safe veg plus garlic oil.",
-  cheese: "Cook the sheet pan once, eat it twice. Leftovers become a rice bowl the next day.",
+  cheese: "Cook one sheet-pan meal and eat it twice. Leftovers become a rice bowl the next day.",
   avoid: ["Don't use store broth without checking for onion and garlic. Look for low-FODMAP labels.", "Don't overdo portions on a test week."],
   sources: [MLFOD, MONSTART],
   m: P({ kw: ["fodmap meals", "fodmap dinner", "ibs meals", "what to eat ibs", "fodmap recipes"] })
@@ -244,7 +244,7 @@ window.GUIDES.push(
     "One slip isn't a disaster. Note what happened and move on."
   ],
   shortcut: "Plan ahead, ask for no garlic or onion, sauce on the side, plain protein plus rice or potato.",
-  cheese: "Save a note on your phone with your 'ask' line so you don't have to think of it at the table.",
+  cheese: "Save a note on your phone with the line you'll say to the server, like 'No garlic or onion, please,' so you don't have to think of it at the table.",
   avoid: ["Don't skip eating all day to 'save up'. You'll overdo it.", "Don't feel bad asking. Kitchens handle requests all night."],
   sources: [MONOUT, MLFOD],
   m: P({ kw: ["eating out", "fodmap restaurant", "ibs restaurant"] })
@@ -284,8 +284,8 @@ window.GUIDES.push(
     "Tell one person what you're seeing. Burnout is easier to spot from the outside."
   ],
   shortcut: "Exhausted, skills slipping, senses louder: cut demands now, not later.",
-  cheese: "Pick three early-warning signs that are yours, like 'stop answering texts' or 'eat the same thing daily.' Write them here and share them with someone you trust.",
-  avoid: ["Don't push harder to 'get through it.' That's how it gets longer.", "Don't call it a character flaw. It's load versus capacity."],
+  cheese: "Pick three early-warning signs that are yours, like 'stop answering texts' or 'eat the same thing daily.' Write them in a phone note and share them with someone you trust.",
+  avoid: ["Don't push harder to 'get through' burnout. That's how burnout gets longer.", "Don't call burnout a character flaw. Burnout is load versus capacity."],
   sources: [RAY, NASB, NASF],
   m: P({ kw: ["burnout", "autistic burnout", "burned out", "burnt out", "losing skills", "audhd", "autism"] })
 },
@@ -303,7 +303,7 @@ window.GUIDES.push(
     "If anyone's in danger, safety first. Call for help if needed."
   ],
   shortcut: "Less input, fewer words, space. Water and rest after. Talk tomorrow.",
-  cheese: "A text you can send with one tap: 'Overloaded. Not mad at you. Need quiet for an hour.' Save it as a favorite.",
+  cheese: "A text you can send with one tap: 'Overloaded. Not mad at you. Need quiet for an hour.' Save it somewhere you can send it fast, like a pinned note you can copy.",
   avoid: ["Don't ask 'what's wrong?' over and over.", "Don't touch without asking.", "Don't make a plan mid-meltdown."],
   sources: [MELT, NASF],
   m: P({ kw: ["meltdown", "shutdown", "overload", "sensory overload", "can't talk", "nonverbal"] })
@@ -361,7 +361,7 @@ window.GUIDES.push(
     "No more than one or two high-mask events a day."
   ],
   shortcut: "Count masking as spending energy. Plan recovery after every big spend.",
-  cheese: "Add a 30-minute 'decompress' task right after appointments. The app ranks it, so it actually happens.",
+  cheese: "Add a 30-minute 'decompress' task right after appointments. The app can then pick it for your Top 3 on the Today tab.",
   avoid: ["Don't stack three social things in one day.", "Don't spend the recovery time doing chores."],
   sources: [BURNREC, RAY, NASB],
   m: P({ kw: ["masking", "social energy", "people tired", "after socializing"] })
@@ -402,7 +402,7 @@ window.GUIDES.push(
   ],
   shortcut: "Your state's form, a provider's signature, back to the DMV.",
   cheese: "Bring the form to your next doctor visit and ask them to sign it then. One less trip.",
-  avoid: ["Don't drive with it hanging from the mirror.", "Don't let others use it without you. Fines are steep."],
+  avoid: ["Don't drive with the placard hanging from the mirror.", "Don't let others use the placard without you. Fines are steep."],
   sources: [DMV, ADAPK],
   m: P({ kw: ["placard", "handicap placard", "disabled parking", "handicap parking", "parking permit", "disability plate", "handicap tag"] })
 },
@@ -441,7 +441,7 @@ window.GUIDES.push(
     "Balance and strength exercise lowers fall risk. The Exercise tab has a seated balance track."
   ],
   shortcut: "Clear the path, light the stairs, rails both sides, everyday stuff at waist height.",
-  cheese: "Split it up: one room a day for a week. Each one is a task here, and they all count.",
+  cheese: "Split it up: one room a day for a week. Add each room as a task on the List tab, and they all count.",
   avoid: ["Don't stand on chairs to reach high shelves.", "Don't rush to the phone or door. Let it ring."],
   sources: [STEADI, STEADI4, NIAROOM],
   m: P({ kw: ["fall proof", "fall prevention", "trip hazard", "home safety", "handrail", "night light"] })
@@ -484,7 +484,7 @@ window.GUIDES.push(
   ],
   shortcut: "Foggy or swollen: tell your doctor. With opioids: watch breathing. Never stop cold.",
   cheese: "Rate your fog 0 to 10 each morning for two weeks and bring the numbers. It makes the 'is it the med?' talk much shorter.",
-  avoid: ["Don't drive until you know how it hits you.", "Don't double up after a missed dose."],
+  avoid: ["Don't drive until you know how pregabalin hits you.", "Don't double up after a missed dose."],
   sources: [MLPREG, FDAGABA],
   m: P({ kw: ["pregabalin", "lyrica", "gabapentin", "neurontin", "nerve pain med"] })
 },
@@ -548,7 +548,7 @@ window.GUIDES.push(
   ],
   shortcut: "Log the new symptom, look it up, ask the pharmacist, call the prescriber if it's new and getting worse.",
   cheese: "Keep one note called 'Med changes' with dates. It answers the first question every doctor asks.",
-  avoid: ["Don't add an over-the-counter fix without asking about interactions.", "Don't wait for your next appointment if it's getting worse."],
+  avoid: ["Don't add an over-the-counter fix without asking about interactions.", "Don't wait for your next appointment if the side effect is getting worse."],
   sources: [MLPREG, MEDWATCH],
   m: P({ kw: ["side effect", "new symptom", "new medication", "new med", "drug interaction", "is it my meds"] })
 },
@@ -570,7 +570,7 @@ window.GUIDES.push(
   ],
   shortcut: "Two panels, join them, check diagonals, add a floor with drain holes.",
   cheese: "Build it on a sawhorse table at sitting height. Same box, half the back pain.",
-  avoid: ["Don't use pressure-treated wood for food plants unless you line it.", "Don't skip pilot holes in cedar. It splits."],
+  avoid: ["Don't use pressure-treated wood for food plants unless you line the box.", "Don't skip pilot holes in cedar. Cedar splits."],
   sources: [CEDAR, OSHA],
   m: P({ kw: ["woodworking", "planter", "planter box", "cedar", "garden box", "raised bed"] })
 },
@@ -591,7 +591,7 @@ window.GUIDES.push(
   ],
   shortcut: "Grease the mold, oatmeal-thick mix, mesh in the middle, cover and wait.",
   cheese: "Make a few at once. Mix one bag, fill 3 or 4 molds, done. They're also good gifts.",
-  avoid: ["Don't mix bare-handed.", "Don't pour in full sun on a hot afternoon. It cracks."],
+  avoid: ["Don't mix bare-handed.", "Don't pour in full sun on a hot afternoon. The concrete cracks."],
   sources: [SPRUCEST, LOWESST],
   m: P({ kw: ["concrete", "cement", "stepping stone", "stepping stones", "garden path"] })
 }

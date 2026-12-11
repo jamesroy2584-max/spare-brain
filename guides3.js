@@ -27,7 +27,7 @@ window.GUIDES.push(
   callouts: ["Read it: stiff body, hackles up, growling, staring.", "Be still. Arms in, turn sideways, eyes down. Calm, firm voice.", "Give it something else to bite: jacket, bag, anything.", "Knocked down? Curl into a ball, hands over the back of your neck."],
   steps: ["Don't scream and don't run.", "Stand still, sideways, arms close. Avoid direct eye contact.", "Say \"No\" or \"Go home\" in a calm, low voice.", "When it loses interest, back away slowly until it's out of sight.", "If it attacks, \"feed\" it your jacket, bag, or anything between you and the dog.", "If you go down: curl into a ball, protect your face and neck.", "Bitten: wash the wound with soap and water, get medical care, and report the dog."],
   shortcut: "Walking a route with a known problem dog? Change the route. Not fair, but effective.",
-  avoid: ["Don't throw things at it unless it's already attacking.", "Don't turn your back and run."],
+  avoid: ["Don't throw things at the dog unless it's already attacking.", "Don't turn your back and run."],
   sources: [["LA County: Preventing dog bites", "https://file.lacounty.gov/SDSInter/ceo/rmo/1204042_SafetyBulletin-PreventingDogBites-2026.pdf"], ["AVMA: Dog bite prevention", "https://www.avma.org/resources-tools/pet-owners/dog-bite-prevention"]],
   m: { kw: ["dog", "dog bite", "pit bull", "growling"] }
 },
@@ -87,7 +87,7 @@ window.GUIDES.push(
   callouts: ["Alerts on. Follow official instructions, not rumors.", "Car backed in, facing out, gas tank up.", "Go-bag in the car early.", "N95 mask for smoke. Cloth masks don't stop it."],
   steps: ["Turn on emergency alerts and local news.", "Told to evacuate? Leave immediately. Take pets.", "Back the car in facing the road so you can leave fast.", "Pack the go-bag, meds, documents, and chargers.", "Smoky air: stay inside with windows shut, or wear an N95 outside.", "See a fire or get trapped: call 911."],
   shortcut: "Know two ways out of your neighborhood. Fires close roads.",
-  avoid: ["Don't wait to see how close it gets.", "Don't go back until officials say it's safe."],
+  avoid: ["Don't wait to see how close the fire gets.", "Don't go back until officials say it's safe."],
   sources: [["Ready.gov: Wildfires", "https://www.ready.gov/wildfires"], ["Ready.gov: Evacuation", "https://www.ready.gov/evacuation"]],
   m: { kw: ["wildfire", "smoke", "evacuate", "evacuation", "brush fire"] }
 },
@@ -97,7 +97,7 @@ window.GUIDES.push(
   callouts: ["Same car after three or four turns? Treat it as real.", "Test it: make several turns down busy streets.", "Drive to a police or fire station, or a busy open business. Honk.", "Get the plate and description if it's safe. Call 911."],
   steps: ["On foot: cross the street and head for a well-lit, busy place.", "Walk into an open business and tell the staff. Call 911.", "Really scared? Yell for help. Loud is good.", "In a car: make several turns. Same car still behind you? That car is following you on purpose.", "Don't go home. Drive to a police station, fire station, or busy store, and honk.", "Note the plate, make, and color. Stay on with 911."],
   shortcut: "Save the address of your nearest 24-hour police or fire station in your maps now.",
-  avoid: ["Don't confront them.", "Don't pull over somewhere empty to \"see what they do.\""],
+  avoid: ["Don't confront the person following you.", "Don't pull over somewhere empty to \"see what they do.\""],
   sources: [["Palo Alto Police: Personal safety", "https://www.paloalto.gov/Departments/Police/Crime-Prevention-Tips/Personal-Safety"], ["NYPD: Driving and parking safety (PDF)", "https://www.nyc.gov/assets/nypd/downloads/pdf/crime_prevention/NYPDcptips_DrivingParking.pdf"]],
   m: { kw: ["followed", "following me", "stalked", "stalker", "hunted"] }
 },
@@ -117,7 +117,7 @@ window.GUIDES.push(
   callouts: ["Get inside the nearest solid building. Brick or concrete is best.", "Go to the basement or middle of the building, away from walls and roof.", "Stay tuned: battery radio, alerts, official instructions.", "Were you outside? Bag your outer clothes and shower."],
   steps: ["Warning or flash: get inside the nearest sturdy building right away.", "Go to the basement or the center of the building. Stay away from outer walls and the roof.", "Stay inside for at least 24 hours unless officials say otherwise. Stay where you are; don't go collect family.", "If you were outside, take off outer clothes, bag them, and shower or wipe down. Don't use conditioner.", "Listen for official instructions on a radio or phone.", "Eat and drink only packaged food and water."],
   shortcut: "The basement of a big brick or concrete building beats driving away. Fallout is most dangerous in the first hours.",
-  avoid: ["Don't get in the car to outrun it.", "Don't go outside to look."],
+  avoid: ["Don't get in the car to outrun fallout.", "Don't go outside to look."],
   sources: [["Ready.gov: Radiation emergencies", "https://www.ready.gov/radiation"], ["Ready.gov: Nuclear explosion info sheet (PDF)", "https://www.ready.gov/sites/default/files/2020-03/nuclear-explosion-information-sheet.pdf"]],
   m: { kw: ["nuclear", "radiation", "fallout", "nuke"] }
 },
@@ -168,7 +168,7 @@ window.GUIDES.push(
   callouts: ["Ask for an itemized bill. Look for duplicates and things you didn't get.", "Call the billing office. Calm, specific, and take notes.", "Compare to your insurer's Explanation of Benefits.", "Ask about payment plans and financial assistance."],
   steps: ["Don't pay yet. Ask the provider for an itemized bill.", "Compare the itemized bill to the Explanation of Benefits from your insurer.", "Circle duplicates, wrong dates, or services you didn't get.", "Call billing. Write down the date, the name, and what they said.", "Disagree? Ask how to dispute the bill, and ask your insurer to review.", "Can't pay? Ask about financial assistance, discounts, or a payment plan."],
   shortcut: "Uninsured or self-pay and the bill is $400+ over your good faith estimate? You may be able to dispute the bill through CMS, the federal agency that runs Medicare.",
-  avoid: ["Don't ignore it. Ask for a hold while it's disputed.", "Don't put it on a credit card before you've checked it."],
+  avoid: ["Don't ignore the bill. Ask for a hold while it's disputed.", "Don't put the bill on a credit card before you've checked it."],
   sources: [["CFPB: If you can't pay a medical bill", "https://www.consumerfinance.gov/ask-cfpb/what-should-i-do-if-i-cant-pay-a-medical-bill-en-2125/"], ["CMS: Dispute a medical bill", "https://www.cms.gov/initiatives/your-patient-rights/medical-bill-rights/get-help/dispute-bill"]],
   m: { kw: ["medical bill", "hospital bill", "bill", "insurance", "eob"] }
 },
@@ -177,7 +177,7 @@ window.GUIDES.push(
   voice: "Calm and specific beats loud and angry. Know what you want before you call.",
   callouts: ["Gather proof: receipt, order number, photos.", "Write down what happened and what you want: refund, repair, or replacement.", "Stay calm and polite. The rep isn't the problem.", "No luck? Go up the chain in writing."],
   steps: ["Decide what would fix the problem: refund, replacement, repair, or credit.", "Gather the receipt, order number, dates, and photos.", "Contact customer service. Say what happened in two sentences and what you want.", "Get the rep's name and a reference number.", "Not fixed? Ask for a supervisor, or email a manager or the company's executive office.", "Still stuck? Dispute the charge with your card company, or file with your state attorney general."],
-  shortcut: "End with: \"What can you do for me today?\" Then go quiet and let them answer.",
+  shortcut: "End with: \"What can you do for me today?\" Then go quiet and let the person answer.",
   avoid: ["Don't vent at the rep.", "Don't accept \"there's nothing we can do\" on the first call."],
   sources: [["Checkbook: How to complain", "https://www.checkbook.org/puget-sound-area/how-to-complain/"], ["Checkbook (Boston): Go to the top", "https://www.checkbook.org/boston-area/how-to-complain/"]],
   m: { kw: ["complain", "complaint", "refund", "customer service", "broken"] }
@@ -198,7 +198,7 @@ window.GUIDES.push(
   callouts: ["Flat ground, hazards on, parking brake on. Wedge a wheel.", "Loosen lug nuts a half turn while the tire is still on the ground.", "Jack at the frame point shown in your manual.", "Spare on, tighten in a star pattern."],
   steps: ["Get far off the road on flat ground. Hazards and parking brake on.", "Put a wedge or rock against the wheel diagonally opposite the flat.", "Remove the hubcap. Loosen the lug nuts about a half turn. Don't remove yet.", "Jack the car up at the frame point until the tire is off the ground.", "Remove nuts and flat. Put the spare on. Hand-tighten the nuts.", "Lower the car. Tighten nuts fully in a star pattern. Check spare pressure soon."],
   shortcut: "Small \"donut\" spares are for short, slow trips. Check the limits printed on the spare and get the real tire fixed soon.",
-  avoid: ["Don't change it on a busy shoulder. Call roadside instead.", "Don't put any part of your body under a car on a jack."],
+  avoid: ["Don't change a tire on a busy shoulder. Call roadside instead.", "Don't put any part of your body under a car on a jack."],
   sources: [["Allstate: Change a flat in 9 steps", "https://www.allstate.com/resources/car-insurance/how-to-change-a-flat-tire"], ["Car and Driver: How to change a tire", "https://www.caranddriver.com/features/a26012411/how-to-change-tire/"]],
   m: { loc: ["car", "out"], kw: ["flat", "tire", "flat tire"] }
 },
@@ -259,7 +259,7 @@ window.GUIDES.push(
   callouts: ["Write down three points. What happened, how it affects you, what you'd like.", "Sit side by side or at an angle, not face to face across a table.", "Lead with care: \"I'm bringing this up because this matters to me.\"", "Pick a good time. Not tired, not hungry, not in a rush."],
   steps: ["Write out what you want to say: the specific behavior, its effect on you, and what you'd like instead.", "Choose a private, calm time.", "Open: \"Can we talk about something? It's important to me.\"", "Use I-statements: \"When ___ happened, I felt ___. I'd like ___.\"", "Then listen. Ask: \"How do you see it?\"", "Agree on one next step. Check back in later."],
   shortcut: "Practice the first sentence out loud once. The opening is the hardest part.",
-  avoid: ["Don't say \"you always\" or \"you never.\"", "Don't do it over text if it can be done in person or on a call."],
+  avoid: ["Don't say \"you always\" or \"you never.\"", "Don't have the talk over text if it can be done in person or on a call."],
   sources: [["UN Ombudsman: Difficult conversation tips", "https://www.un.org/ombudsman/resources/tips/difficult-conversation"], ["Victoria Dept. of Education: Handling difficult conversations (PDF)", "https://www.education.vic.gov.au/hrweb/Documents/Handling-Difficult-Conversations-Tip-Sheet.pdf"]],
   m: { kw: ["talk to", "conversation", "confront", "tell them", "relationship"] }
 },
@@ -289,7 +289,7 @@ window.GUIDES.push(
   callouts: ["Breathe. Resist the first reaction.", "Write it down. Ask for a specific example.", "Thank them for taking the time.", "Sort it later: keep what's useful, toss what isn't."],
   steps: ["Pause before reacting. Breathe.", "Listen to the whole thing without defending yourself.", "Ask: \"Can you give me an example?\" or \"What would better look like?\"", "Thank them. It costs nothing and keeps the door open.", "Later, calm: what's true here? What's useful? What's just style or mood?", "Pick one thing to act on."],
   shortcut: "Say \"Let me think about that\" and leave the room with your dignity. Decide later.",
-  avoid: ["Don't argue in the moment.", "Don't replay it at 2 a.m. Write it down and close the notebook."],
+  avoid: ["Don't argue in the moment.", "Don't replay the criticism at 2 a.m. Write it down and close the notebook."],
   sources: [["UN Ombudsman: Dealing with criticism constructively", "https://www.un.org/ombudsman/resources/tips/dealing-with-criticism"], ["Greatist: How to handle criticism", "https://greatist.com/happiness/how-handle-criticism-pro"]],
   m: { head: ["anxious"], kw: ["criticism", "feedback", "criticized", "review", "boss said"] }
 },

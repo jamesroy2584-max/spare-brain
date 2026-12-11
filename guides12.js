@@ -111,7 +111,7 @@ window.GUIDES.push(
     "Call the MS Navigator at 1-800-344-4867. Free. They help with insurance, finding doctors, local programs, and just talking it through.",
     "Grief and fear are normal. Give yourself a few weeks before big life decisions. " + NOTE
   ],
-  shortcut: "MS is common and treatable. Start a treatment, keep a symptom log, call 1-800-344-4867.",
+  shortcut: "MS is common and treatable. Start a treatment, keep a symptom log, and call the National MS Society at 1-800-344-4867.",
   avoid: ["Don't trust random cure claims online.", "Don't skip treatment because you feel fine right now.", "Don't read every forum horror story in week one."],
   sources: [WHAT, TYPES, NEWDX, DXU, NAV, MSIF, ATLAS, NINDS, WHO],
   m: M({ head: ["anxious", "overwhelmed", "scattered"], kw: ["new diagnosis", "just diagnosed", "what is ms", "types of ms", "rrms", "relapsing remitting", "progressive", "cis", "first steps"] })
@@ -169,7 +169,7 @@ window.GUIDES.push(
     "Ask about an occupational therapist (saving energy is their specialty) and talk to your neurologist about medications. Cool your environment. " + NOTE
   ],
   shortcut: "Do the hard thing early, sit down for tasks, drop one thing, rest before you crash.",
-  avoid: ["Don't push through until you collapse. You pay for it for days.", "Don't feel guilty for resting. It's part of the treatment.", "Don't let anyone call it laziness."],
+  avoid: ["Don't push through until you collapse. You pay for it for days.", "Don't feel guilty for resting. It's part of the treatment.", "Don't let anyone call fatigue laziness."],
   sources: [FAT, FAT4, FATP, TF, UF, NICE],
   m: M({ head: ["tired", "overwhelmed", "cantstart"], kw: ["fatigue", "exhausted", "tired", "energy", "crash", "pacing", "spoons", "4 ps", "four ps", "lassitude", "energy conservation"] })
 },
@@ -187,7 +187,7 @@ window.GUIDES.push(
     "Pain feeds on poor sleep, low mood, and stress, and they feed on pain. Treating one helps the others.",
     "Keep a pain log: where, what it feels like, 0 to 10, what helps. Bring it to your appointment. " + NOTE
   ],
-  shortcut: "Burning or shocks? Nerve pain. Chest band? MS hug, but rule out the heart. Face stabbing? Trigeminal. Sore back? Muscles.",
+  shortcut: "Burning or shocks? Nerve pain. Tight band around your chest? Could be the MS hug, but get checked for a heart problem first. Stabbing face pain? Could be trigeminal neuralgia, a nerve pain. Sore back? Muscles.",
   avoid: ["Don't assume chest pain is the MS hug. Get it checked.", "Don't stop nerve pain meds suddenly. Taper with your doctor.", "Don't accept \"just live with it\" without trying options."],
   sources: [PAIN, PAINM, PAINB, HUG, HUGER, TP, UP, VAP, CCP],
   m: M({ head: ["pain", "anxious", "tired"], kw: ["pain", "nerve pain", "neuropathic", "burning", "ms hug", "hug", "chest squeeze", "lhermitte", "trigeminal", "face pain", "back pain", "electric shock", "dysesthesia", "pregabalin", "gabapentin", "allodynia", "numb", "numbness", "tingling", "pins and needles", "restless legs", "rls", "hypoesthesia", "paresthesia"] })
@@ -206,8 +206,8 @@ window.GUIDES.push(
     "Distract on purpose. A show, a game, an audiobook. Distraction is a real pain tool.",
     "Worse than usual, or new? Call your neurologist or primary doctor today."
   ],
-  shortcut: "Red flags? 911. Otherwise: meds on time, heat or cold, lie down, slow breaths, one task only.",
-  avoid: ["Don't take extra doses to catch up.", "Don't mix pain meds with alcohol.", "Don't spend the day fighting it. Ride it out."],
+  shortcut: "Emergency signs from this guide? Call 911. Otherwise: meds on time, heat or cold, lie down, slow breaths, one task only.",
+  avoid: ["Don't take extra doses to catch up.", "Don't mix pain meds with alcohol.", "Don't spend the day fighting the flare. Ride it out."],
   sources: [PAINM, PAINB, TP, UP, VAP],
   m: M({ head: ["pain", "overwhelmed", "tired"], loc: ["home", "bed"], kw: ["pain flare", "bad pain day", "hurts", "pain now", "flare", "chronic pain", "pain plan", "cant cope"] })
 },
@@ -264,7 +264,7 @@ window.GUIDES.push(
     "Exercise and staying socially and mentally active help protect thinking. Puzzles are fine; real-world activities you enjoy count more."
   ],
   shortcut: "Write everything down, one task at a time, same spot for keys. Ask for a cognitive screening.",
-  avoid: ["Don't rely on remembering it later.", "Don't multitask when you're tired.", "Don't hide it from your neurologist."],
+  avoid: ["Don't rely on remembering things later. Write them down.", "Don't multitask when you're tired.", "Don't hide memory or thinking problems from your neurologist."],
   sources: [COG, COGH, COGM, UMT, NHSS],
   m: M({ head: ["scattered", "overwhelmed", "cantstart"], kw: ["cog fog", "brain fog", "memory", "forgetful", "focus", "cognition", "thinking", "word finding", "concentration", "processing"] })
 },
@@ -283,7 +283,7 @@ window.GUIDES.push(
     "Thoughts of suicide or self-harm: call or text 988 now. If you're in immediate danger, call 911."
   ],
   shortcut: "Down 2 weeks or more? Tell your doctor. Therapy and meds work. Crisis: call or text 988.",
-  avoid: ["Don't blame yourself for depression. It can be the disease.", "Don't wait until it's unbearable.", "Don't stop antidepressants suddenly."],
+  avoid: ["Don't blame yourself for depression. It can be the disease.", "Don't wait until low mood is unbearable.", "Don't stop antidepressants suddenly."],
   sources: [DEP, EMO, EWB, MOOD, DEPB, TD, UMH, L988],
   m: M({ head: ["anxious", "lonely", "overwhelmed"], kw: ["depression", "depressed", "anxiety", "mood", "grief", "sad", "hopeless", "crying", "pseudobulbar", "988", "mental health", "therapy"] })
 },
@@ -320,7 +320,7 @@ window.GUIDES.push(
     "If you fall: stay still, check for injury, roll to your side, crawl to a sturdy chair, kneel, then push up. Can't get up or hit your head? Call for help. A phone or watch with fall detection helps.",
     "Ask about dalfampridine, a medication that can improve walking speed for some people. Not for everyone."
   ],
-  shortcut: "PT eval, right cane height, clear the floors, move most days, and practice getting up from the floor.",
+  shortcut: "Ask for a physical therapy (PT) evaluation, get your cane set to the right height, clear the floors, move most days, and practice getting up from the floor.",
   avoid: ["Don't skip the cane on tired days. That's when you fall.", "Don't rush. Most falls happen when hurrying.", "Don't hide falls from your doctor."],
   sources: [WALK, DIZ, MOB, EX, REHAB, UBD, NHSL],
   m: M({ head: ["tired", "pain", "fine"], loc: ["home", "out"], kw: ["walking", "balance", "falls", "fall", "cane", "walker", "foot drop", "exercise", "physical therapy", "dizziness", "gait", "mobility"] })
@@ -339,7 +339,7 @@ window.GUIDES.push(
     "Don't stop on your own. Stopping some DMTs suddenly can cause a rebound. Talk to your neurologist first, even if you feel great.",
     "Cost help: most drug makers have copay programs, and the MS Navigator can help with appeals and assistance. " + NOTE
   ],
-  shortcut: "DMTs slow MS. Shots, pills, or infusions. Ask about effect, side effects, monitoring, and cost. Never stop on your own.",
+  shortcut: "Disease-modifying treatments (DMTs) slow MS. They come as shots, pills, or IV infusions. Ask about effect, side effects, monitoring, and cost. Never stop a treatment without talking to your neurologist.",
   avoid: ["Don't stop a DMT without talking to your neurologist.", "Don't skip your labs.", "Don't choose based only on someone else's story."],
   sources: [DMT, TXM, UDMT, NHST, NICE, NAV],
   m: M({ head: ["anxious", "scattered", "fine"], kw: ["dmt", "treatment", "medication", "meds", "infusion", "disease modifying", "natalizumab", "ocrelizumab", "jc virus", "pml", "side effects", "copay"] })
@@ -358,7 +358,7 @@ window.GUIDES.push(
     "Use the patient portal for follow-ups and results. It's often faster than the phone.",
     "Ask whether the clinic has a care team, like nurses, therapists, and social workers who work together. MS is a team sport."
   ],
-  shortcut: "Weekly log, top 3 written down, med list, and repeat the plan back before you leave.",
+  shortcut: "Bring your weekly symptom log, your top 3 questions written down, and your med list. Repeat the plan back to the doctor before you leave.",
   avoid: ["Don't rely on memory in the exam room.", "Don't downplay symptoms to seem tough.", "Don't leave without knowing the next step."],
   sources: [VISIT, CC, NAV],
   m: M({ head: ["scattered", "anxious", "overwhelmed"], loc: ["home", "waiting"], kw: ["appointment", "neurologist", "doctor visit", "symptom log", "questions to ask", "prep", "checkup", "mri"] })
@@ -377,7 +377,7 @@ window.GUIDES.push(
     "The MS Navigator (1-800-344-4867) helps with insurance, financial assistance, and employment questions. Free.",
     "Home and community programs: the Eldercare Locator (1-800-677-1116) finds your local Area Agency on Aging or disability resource center."
   ],
-  shortcut: "Ask for accommodations at work. Can't work? SSDI, with your doctor's help. Call 1-800-344-4867.",
+  shortcut: "Ask for accommodations at work. Can't work? Apply for Social Security Disability (SSDI) with your doctor's help. The National MS Society can help: 1-800-344-4867.",
   avoid: ["Don't quit before checking long-term disability and SSDI rules.", "Don't give up after a first denial.", "Don't overshare medical details at work."],
   sources: [JOB, SSDI, SSDG, ADA, JAN, NAV],
   m: M({ head: ["anxious", "overwhelmed", "scattered"], loc: ["home", "work"], who: ["coworkers", "alone", "family"], kw: ["work", "job", "money", "ssdi", "disability", "social security", "ada", "accommodations", "insurance", "copay", "benefits", "ssi", "medicare"] })
@@ -397,7 +397,7 @@ window.GUIDES.push(
     "Low energy for cooking? Frozen vegetables, rotisserie chicken, pre-cut fruit, and a seat at the counter."
   ],
   shortcut: "Eat the boring basics, ask about vitamin D, and quit smoking. No miracle diet exists.",
-  avoid: ["Don't pay for a cure diet.", "Don't take high-dose vitamin D without testing.", "Don't skip meals on fatigue days. It makes it worse."],
+  avoid: ["Don't pay for a cure diet.", "Don't take high-dose vitamin D without testing.", "Don't skip meals on fatigue days. Skipping makes fatigue worse."],
   sources: [DIET, HB, TVD, TSM, INTEG, FOD],
   m: M({ head: ["hungry", "fine", "tired"], loc: ["home"], kw: ["diet", "food", "nutrition", "vitamin d", "smoking", "quit smoking", "supplements", "fodmap", "ibs", "weight", "alcohol", "ms diet"] })
 },
@@ -435,7 +435,7 @@ window.GUIDES.push(
     "The MS Navigator (1-800-344-4867) supports care partners too, including support groups and respite options."
   ],
   shortcut: "Ask before helping, believe invisible symptoms, share the load, and protect your own energy.",
-  avoid: ["Don't do everything for them without asking.", "Don't compare them to other people with MS.", "Don't burn yourself out quietly."],
+  avoid: ["Don't do everything for the person with MS without asking.", "Don't compare the person to other people with MS.", "Don't burn yourself out quietly."],
   sources: [CARE, OVER, NAV, MSIFL, DISA],
   m: M({ head: ["overwhelmed", "lonely", "fine"], who: ["family", "alone"], kw: ["caregiver", "care partner", "spouse", "family", "how to help", "partner with ms", "burnout", "support"] })
 }

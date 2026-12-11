@@ -60,7 +60,7 @@ window.GUIDES.push(
     "Comfort check before you commit: can you sit, walk with the cane, see your feet, drink, and use the bathroom?",
     "Write it down: a quick sketch, a parts list, and what you're buying versus making."
   ],
-  shortcut: "Thrift-store base outfit plus one great hat or prop. The hat does more for the costume than a $60 bag costume.",
+  shortcut: "Thrift-store base outfit plus one great hat or prop. The hat does more for the costume than a $60 store-bought costume in a bag.",
   avoid: ["Don't cover your whole face with a hard mask. Makeup or a hat sees better and breathes better.", "Don't pick a costume built around something trailing on the floor. Trip hazard, fire hazard, and it'll get stepped on."],
   sources: [FDA, NFPA],
   m: HAL({ kw: ["costume", "costume idea", "design", "what to be", "dress up", "cosplay", "outfit"] })
@@ -159,7 +159,7 @@ window.GUIDES.push(
     "Wash the blood off with warm soapy water. Pre-treat clothes with dish soap and wash in cold."
   ],
   shortcut: "Drip a few drops from a spoon held high. Splatter looks more real than a wide smear.",
-  avoid: ["Don't wear it to a friend's house with light carpet or a white couch.", "Don't use it near the eyes."],
+  avoid: ["Don't wear fake blood to a friend's house with light carpet or a white couch.", "Don't use fake blood near the eyes."],
   sources: [FDAM, SKIN2],
   m: HAL({ kw: ["fake blood", "blood", "gore", "zombie", "recipe", "corn syrup", "horror makeup", "splatter"] })
 },
@@ -234,7 +234,7 @@ window.GUIDES.push(
     "Have a closing sign ready: \"Out of candy, happy Halloween!\" Lights off when you're done.",
     "Bring water, a blanket or fan, and your phone. The night can run longer than planned."
   ],
-  shortcut: "Set up in the driveway instead of the door. No doorbell, no stairs, and you see them coming.",
+  shortcut: "Set up in the driveway instead of the door. No doorbell, no stairs, and you see trick-or-treaters coming.",
   avoid: ["Don't hand out homemade treats to strangers' kids. Parents usually toss them.", "Don't use candles in jack-o'-lanterns on a busy porch."],
   sources: [FARE, CPSC, NFPA, FDAF],
   m: HAL({ head: ["fine", "bored", "lonely"], kw: ["trick or treat", "trick-or-treat", "candy", "porch", "treats", "trick or treaters", "doorbell", "allergy", "non-food treats", "hand out candy"] })

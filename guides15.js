@@ -53,7 +53,7 @@ window.GUIDES.push(
     "Good day? Do the full versions. Bad day? Floor only, and that counts as a full win.",
     NOTE
   ],
-  shortcut: "Floor first: meds, water, food, teeth, quick clean. Everything else is extra credit.",
+  shortcut: "Do the bare minimum first: meds, water, food, teeth, quick clean. Everything else is extra credit.",
   avoid: ["Don't skip the whole thing because you can't do the full version.", "Don't measure yourself against a good-day you.", "Don't stack your floor so high it stops being a floor."],
   sources: [WAYNE, LEEDS, NIMHD],
   m: M({ head: ["overwhelmed", "cantstart", "scattered"], fuel: [1], body: [2, 3], kw: ["where do i start", "basic needs", "bare minimum", "taking care of myself", "cant take care of myself", "falling apart", "neglecting myself", "low energy day"] })
@@ -71,7 +71,7 @@ window.GUIDES.push(
     "Clean between teeth once a day when you can. Floss picks are easier one-handed.",
     "Keep a second kit where you crash: a brush, a tube, and a cup by the bed or couch."
   ],
-  shortcut: "Kit by the bed. Two-minute song. Rinse if that's all you've got.",
+  shortcut: "Keep a tooth kit by the bed. Brush for the length of one two-minute song. Rinse if that's all you've got.",
   avoid: ["Don't scrub hard. Soft and thorough beats hard and fast.", "Don't skip both brushings because you missed one.", "Don't brush right after something acidic. Rinse with water and wait a bit."],
   sources: [ADA, MH, NASH],
   m: M({ kw: ["teeth", "brush teeth", "brushing teeth", "toothbrush", "toothpaste", "floss", "dental", "teeth not brushed", "havent brushed"] })
@@ -180,7 +180,7 @@ window.GUIDES.push(
     "Done? Mark the task done in the app. Seeing it checked off is a small reward, and small rewards add up."
   ],
   shortcut: "Make the task tiny, get company, remove one step.",
-  avoid: ["Don't call it laziness. It isn't.", "Don't wait to feel motivated. Start first and the motivation tends to follow.", "Don't turn one missed day into a missed week."],
+  avoid: ["Don't call being stuck laziness. It isn't.", "Don't wait to feel motivated. Start first and the motivation tends to follow.", "Don't turn one missed day into a missed week."],
   sources: [CHEF, CHHAB, CCBD],
   m: M({ head: ["cantstart", "overwhelmed", "scattered"], kw: ["no motivation", "unmotivated", "cant make myself", "cant get started", "executive function", "executive dysfunction", "avoiding", "putting it off", "body doubling", "lazy"] })
 },
@@ -233,7 +233,7 @@ window.GUIDES.push(
     "Set phone alarms to start and to switch tasks. A timer per step helps if time slips away from you.",
     "Missed a day? Pick back up at the next cue. One missed day doesn't reset anything."
   ],
-  shortcut: "One cue, one checklist, three sizes. Pick the size that fits today.",
+  shortcut: "Tie the routine to one thing you already do, like coffee. Write one checklist in three sizes: tiny, normal, and full. Pick the size that fits today's energy.",
   avoid: ["Don't build a 15-step routine on day one.", "Don't make a missed day mean you failed.", "Don't hide the checklist in an app you never open."],
   sources: [CHHAB, LOTH, CHEF],
   m: M({ head: ["scattered", "cantstart", "fine"], kw: ["routine", "morning routine", "bedtime routine", "habit", "habits", "schedule", "checklist", "consistency", "every day"] })
@@ -251,7 +251,7 @@ window.GUIDES.push(
     "Let family help with the parts that cost the most energy, like washing your hair or filling the pillbox. Save your energy for the parts you want to do yourself.",
     NOTE
   ],
-  shortcut: "Ask your doctor for an occupational therapy (OT) referral and call 855-937-2372.",
+  shortcut: "Ask your doctor for an occupational therapy (OT) referral, and call the Eldercare Locator at 1-800-677-1116 for local help and equipment.",
   avoid: ["Don't wait for a fall before adding grab bars.", "Don't use towel racks as grab bars.", "Don't buy expensive equipment before an OT or your plan weighs in."],
   sources: [AOTA, MDME, MCOM, ELDER, H211],
   m: M({ who: ["alone", "family"], kw: ["help at home", "equipment", "shower chair", "grab bar", "reacher", "occupational therapy", "ot", "home health", "aide", "caregiver", "disability services", "adrc", "medicare equipment"] })
@@ -270,7 +270,7 @@ window.GUIDES.push(
     "Thoughts of death or suicide? Call or text 988 now. If you're in immediate danger, call 911. " + NOTE
   ],
   shortcut: "Two weeks of slipping? Tell your doctor. Dark thoughts? 988.",
-  avoid: ["Don't wait it out for months.", "Don't assume it's a character flaw.", "Don't stop or change meds on your own to fix it."],
+  avoid: ["Don't wait out a low stretch for months.", "Don't assume a low stretch is a character flaw.", "Don't stop or change meds on your own to fix a low stretch."],
   sources: [NIMHD, NIMHH, L988],
   m: M({ head: ["lonely", "overwhelmed", "cantstart"], fuel: [1], kw: ["depressed", "depression", "cant function", "not functioning", "given up", "dont care anymore", "weeks", "slipping", "falling apart", "hopeless", "numb"] })
 }

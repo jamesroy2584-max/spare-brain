@@ -63,8 +63,8 @@ window.GUIDES.push(
     "Every few months the date includes Raise the rate: raise automatic saving by 1%, drop a subscription, check fund fees. Once a year: free credit reports, insurance shopping, beneficiaries, IRA plans.",
     NOTE
   ],
-  shortcut: "Balance, own, owe, saved. Five questions. One step. Something nice after.",
-  avoid: ["Don't relitigate old purchases. Look forward.", "Don't do it hungry, in pain, or at 11 pm.", "Don't skip the fun part. People quit plans that feel like punishment.", "Don't aim for perfect numbers. Rough is fine; the trend is what matters."],
+  shortcut: "Check your bank balance, what you own, what you owe, and what you saved. Answer the five questions in this guide, pick one money step, then do something nice.",
+  avoid: ["Don't relitigate old purchases. Look forward.", "Don't do the money date hungry, in pain, or at 11 pm.", "Don't skip the fun part. People quit plans that feel like punishment.", "Don't aim for perfect numbers. Rough is fine; the trend is what matters."],
   sources: [OKC, WIC, PSU, ACR],
   bud: ["Start a money date", "date"],
   m: M({ who: ["family"], kw: ["money date", "money talk", "couple", "couples", "spouse", "partner", "marriage", "together", "check in", "monthly review", "weekly review", "money minute"] })
@@ -85,7 +85,7 @@ window.GUIDES.push(
     "Report changes Social Security asks about, on time. Late reports cause overpayments that get clawed back.",
     NOTE
   ],
-  shortcut: "SSDI only: save freely. SSI or Medicare help programs: check the limits, use an ABLE account, and call a WIPA benefits counselor.",
+  shortcut: "SSDI only: save freely. SSI or Medicare help programs: check the limits, use an ABLE account, and call a free benefits counselor through the WIPA program.",
   avoid: ["Don't hide money or put it in someone else's name. That can count anyway and causes bigger trouble.", "Don't assume SSI rules apply to SSDI. They're different programs.", "Don't turn down a spouse's raise or retirement match over benefits worries. SSDI doesn't count their pay.", "Don't take on work without checking the earnings limit first."],
   sources: [SSDI, SSIR, ABLE, SGA, COLA27, WIPA, MSP, XHM],
   bud: ["See my next money step", "open"],

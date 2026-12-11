@@ -56,7 +56,7 @@ window.GUIDES.push(
   ],
   shortcut: "Breathing, chest, stroke signs, passing out: 911. Getting worse: today. New and lingering: this week. Mild and fading: write it down.",
   cheese: "Start a note on your phone the moment something feels off: time it started, what you were doing, what it feels like. Doctors ask exactly those three things.",
-  avoid: ["Don't drive yourself if it might be heart, stroke, or you might pass out.", "Don't wait for it to get bad enough to feel sure.", "Don't search symptoms for an hour before calling. Call, then search."],
+  avoid: ["Don't drive yourself if the problem might be heart, stroke, or you might pass out.", "Don't wait for the problem to get bad enough to feel sure.", "Don't search symptoms for an hour before calling. Call, then search."],
   sources: [ACEP, AHAS, ASA],
   m: P({ kw: ["worried about a symptom", "health scare", "er or urgent care", "urgent care", "nurse line", "health check", "quick check", "screening"] })
 },
@@ -77,7 +77,7 @@ window.GUIDES.push(
   ],
   shortcut: "Chest pressure, or arm, jaw, or back pain with short breath or sweat: 911. Aspirin only if they say so.",
   cheese: "The ambulance can run an ECG on the way and call ahead, so the heart team is waiting at the door.",
-  avoid: ["Don't drive yourself or let someone drive you instead of calling 911.", "Don't wait to see if it passes.", "Don't take aspirin and wait for it to work. It doesn't treat the attack."],
+  avoid: ["Don't drive yourself or let someone drive you instead of calling 911.", "Don't wait to see if the chest pain passes.", "Don't take aspirin and wait for it to work. It doesn't treat the attack."],
   sources: [AHA, AHAS, VAHA, MAYOHA, ACEPHA],
   m: P({ head: ["anxious", "overwhelmed"], kw: ["heart attack", "chest pain", "chest pressure", "chest tight", "tight chest", "chest hurts", "left arm", "jaw pain", "cold sweat", "short of breath", "cant breathe", "angina", "panic attack", "elephant on my chest"] })
 },
@@ -95,7 +95,7 @@ window.GUIDES.push(
     NOTE
   ],
   shortcut: "Sudden face, arm, speech, vision, or balance change: 911. Slow over hours or days: relapse check and a call to your neurologist.",
-  avoid: ["Don't assume it's MS because you have MS.", "Don't wait for a sudden symptom to pass.", "Don't drive yourself to the ER with stroke signs."],
+  avoid: ["Don't assume sudden symptoms are MS because you have MS.", "Don't wait for a sudden symptom to pass.", "Don't drive yourself to the ER with stroke signs."],
   sources: [ASA, NMSREL],
   m: P({ head: ["anxious", "overwhelmed"], kw: ["stroke or ms", "is it a stroke", "stroke", "relapse or stroke", "sudden numbness", "one side", "face droop", "slurred", "vision loss", "sudden weakness", "tia", "mini stroke"] })
 },
@@ -117,8 +117,8 @@ window.GUIDES.push(
     NOTE
   ],
   shortcut: "Mismatched, ragged, multicolor, bigger than a pencil eraser, or changing? Book a skin check. Monthly look, photo with a coin.",
-  cheese: "Set a monthly repeating task here: \"Skin check after shower.\" Five minutes, one photo of anything you're watching.",
-  avoid: ["Don't trust a photo or an app to clear a mole. A dermatologist uses a lighted scope.", "Don't pick at, shave, or try to remove it yourself.", "Don't skip the spots the sun never sees."],
+  cheese: "Add a monthly repeating task on the List tab: \"Skin check after shower.\" Five minutes, one photo of anything you're watching.",
+  avoid: ["Don't trust a photo or an app to clear a mole. A dermatologist uses a lighted scope.", "Don't pick at, shave, or try to remove a mole yourself.", "Don't skip the spots the sun never sees."],
   sources: [AADABC, AADCHK, SCF, CCSKIN],
   m: P({ head: ["anxious", "fine"], kw: ["mole", "moles", "skin cancer", "melanoma", "spot on my skin", "dark spot", "freckle", "skin check", "birthmark", "growth on skin", "changing mole", "itchy mole", "bleeding mole"] })
 },
@@ -251,7 +251,7 @@ window.GUIDES.push(
     "Not medical advice. Your doctor may change these based on your history, like MS, family history, or meds."
   ],
   shortcut: "Blood pressure always. Hep C and HIV once. Colon 45 to 75. Diabetes 35 to 70 if overweight. Ask for a yearly wellness visit.",
-  cheese: "Add one task: \"Ask my doctor what screenings I'm due for.\" Bring this list. Done in one visit.",
+  cheese: "Add one task on the List tab: \"Ask my doctor what screenings I'm due for.\" Bring this list. Done in one visit.",
   avoid: ["Don't skip colon screening because the prep sounds bad. Ask about the at-home stool test.", "Don't assume your specialist is tracking general screenings. Usually that's your primary doctor.", "Don't stop screenings without asking when you get older. Some end at 75, some don't."],
   sources: [USPSTF, MHF, MCWELL],
   m: P({ head: ["fine"], kw: ["screening", "screenings", "checkup", "check up", "physical", "wellness visit", "colonoscopy", "colon cancer", "blood pressure", "cholesterol", "diabetes test", "what tests", "preventive", "health check"] })

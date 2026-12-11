@@ -39,8 +39,8 @@ window.GUIDES.push(
     "Pick your setting: Spot it (when it's done to you), At work, Follow the rules out loud, City hall and records, With your wallet, Landlord, Noisy neighbors, Protest safely, or From the couch.",
     "Low on energy? Start with From the couch. Small, steady, and signed beats big and burned out. " + RULES
   ],
-  shortcut: "Peaceful, legal, signed, and together. Pick one setting and do one thing this week.",
-  avoid: ["Don't damage anything or touch anyone's safety equipment. That's the line.", "Don't go it alone if you can help it. Find at least two others.", "Don't take it out on front-line workers. They're not the system."],
+  shortcut: "Peaceful, legal, signed, and together. Pick one place, like work, your building, or your town, and do one thing there this week.",
+  avoid: ["Don't damage anything or touch anyone's safety equipment. That's the line.", "Don't go it alone if you can help it. Find at least two others.", "Don't take your anger out on front-line workers. They're not the system."],
   sources: [OSS, NOR, NOR2],
   m: R({ head: ["anxious", "overwhelmed", "fine", "bored"], kw: ["start", "citizen saboteur", "simple sabotage", "field manual", "oss", "1944", "how to resist", "fight back", "what can i do", "stand up"] })
 },
@@ -58,7 +58,7 @@ window.GUIDES.push(
     "When something gets reopened: \"We decided that on the 12th. Is there new information, or should we keep moving?\" Calm voice, no blame.",
     "Usually the slowdown comes from fear or habit, not a plot. Treat it like a leaky pipe: fix the process, don't hunt for villains. " + RULES
   ],
-  shortcut: "One owner, one deadline, in writing. Then: \"Is there new information, or do we keep moving?\"",
+  shortcut: "Ask for one person in charge and one deadline, in writing. Then: \"Is there new information, or do we keep moving?\"",
   avoid: ["Don't accuse anyone of sabotage. You'll be wrong most of the time, and the meeting will be about you.", "Don't fight endless process with more process."],
   sources: [OSS],
   m: R({ head: ["overwhelmed", "anxious", "scattered"], kw: ["meetings", "committee", "red tape", "bureaucracy", "nothing gets done", "stalling", "too many meetings", "paperwork", "reopened", "dysfunction", "pointless meetings", "meetings at work", "wasted time", "pointless"] })
@@ -77,8 +77,8 @@ window.GUIDES.push(
     "If they retaliate after a safety complaint, file with OSHA within 30 days. For the other protected activity, contact the NLRB.",
     "Not legal advice. Government workers, supervisors, and some industries have different rules. " + RULES
   ],
-  shortcut: "Talk to coworkers, sign requests together, write everything down. Skip the slowdown; it's the one thing they can fire you for.",
-  avoid: ["Don't slow down on purpose or do half your job as protest. That's unprotected.", "Don't take company files or passwords home. Your own notes are fine.", "Don't vent on social media alone. Bring it to coworkers first."],
+  shortcut: "Talk to coworkers, sign requests together, write everything down. Don't slow down your own work on purpose; that's the one thing they can fire you for.",
+  avoid: ["Don't slow down on purpose or do half your job as protest. That's unprotected.", "Don't take company files or passwords home. Your own notes are fine.", "Don't vent on social media alone. Bring the problem to coworkers first."],
   sources: [NLRB, NLRBS, OSHA, OSHAR],
   m: R({ head: ["anxious", "overwhelmed"], loc: ["work"], kw: ["boss", "job", "workplace", "coworkers", "underpaid", "wages", "unsafe", "union", "retaliation", "fired", "manager", "bad boss", "hostile workplace"] })
 },
@@ -150,7 +150,7 @@ window.GUIDES.push(
     "If you're detained: say you want to stay silent and want a lawyer. Don't consent to searches. Don't sign anything without a lawyer.",
     "You can photograph things in plain view in public, including police. If you think your rights were violated, write down names, badge numbers, and witnesses later. " + RULES
   ],
-  shortcut: "Sidewalk, not doorway. Water, shade, buddy, passcode. \"Am I free to go?\"",
+  shortcut: "Stay on the sidewalk and don't block doorways. Bring water, a hat for shade, and a buddy. Lock your phone with a passcode. If police stop you, ask \"Am I free to go?\"",
   avoid: ["Don't block doors, roads, or other people.", "Don't touch, push, or argue with officers, even if you think they're wrong.", "Don't stay past your heat limit. Leaving early is fine."],
   sources: [ACLU, ACLUP],
   m: R({ head: ["anxious", "fine"], loc: ["out", "home"], kw: ["protest", "rally", "march", "demonstration", "picket", "rights", "arrested", "free speech", "first amendment"] })

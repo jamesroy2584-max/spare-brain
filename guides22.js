@@ -55,7 +55,7 @@ window.GUIDES.push(
     "Chronic illness note: ask on a good day for the bad days. \"If I text you 'flare,' could you bring soup?\" Pre-arranged help takes no energy when you need it."
   ],
   shortcut: "\"Could you [one thing] [when]? Totally fine if not.\"",
-  avoid: ["Don't apologize three times. One thank-you does more.", "Don't hint and hope. People can't read it, especially if they're autistic or ADHD too.", "Don't wait until it's an emergency. Small asks early keep things small."],
+  avoid: ["Don't apologize three times. One thank-you does more.", "Don't hint and hope. People can't read hints, especially if they're autistic or ADHD too.", "Don't wait until it's an emergency. Small asks early keep things small."],
   sources: [BDB, NIAS],
   m: M({ head: ["overwhelmed", "cantstart", "tired", "pain"], loc: ["home", "bed"], kw: ["ask for help", "asking for help", "need help", "can't do it alone", "hard to ask", "burden", "help me"] })
 },
@@ -93,7 +93,7 @@ window.GUIDES.push(
     "Ask yourself the other side too: whose map are you on? Who might call you?"
   ],
   shortcut: "Two names for emergencies, one name each for rides, food, and talking. That's a working map.",
-  avoid: ["Don't count followers or contacts. Count who'd show up.", "Don't put all your needs on one person, even a spouse. Spread it out so nobody burns out.", "Don't feel bad about a small map. Small and real beats big and imaginary."],
+  avoid: ["Don't count followers or contacts. Count who'd show up.", "Don't put all your needs on one person, even a spouse. Spread your needs out so nobody burns out.", "Don't feel bad about a small map. Small and real beats big and imaginary."],
   sources: [POD, NIAW],
   m: M({ head: ["anxious", "fine", "overwhelmed", "lonely"], loc: ["home", "bed"], who: ["alone", "family"], kw: ["pod", "pod map", "pod mapping", "support network", "who can i call", "lonely", "emergency contact", "support system"] })
 },
@@ -112,7 +112,7 @@ window.GUIDES.push(
     "Organizer: send one reminder the day before. Keep the group posted so the person doesn't have to."
   ],
   shortcut: "One calendar link, allergies at the top, drop-off only, labeled containers.",
-  avoid: ["Don't skip the allergy line. It's the most important line.", "Don't bring a meal and stay for two hours.", "Don't let it stop cold after week one if they still need it. Taper instead."],
+  avoid: ["Don't skip the allergy line. It's the most important line.", "Don't bring a meal and stay for two hours.", "Don't let the meals stop cold after week one if they still need it. Taper instead."],
   sources: [MEAL, LOTSA, FS4],
   m: M({ head: ["fine"], loc: ["home"], kw: ["meal train", "bring food", "casserole", "after surgery", "new baby", "funeral food", "food for a friend", "meal calendar"] })
 },
@@ -131,7 +131,7 @@ window.GUIDES.push(
     "If it's you who needs care, you can still run this meeting. You know best what helps."
   ],
   shortcut: "List the jobs, give each one a name, keep one shared list, schedule the caregiver's break.",
-  avoid: ["Don't let it default to whoever complains least. That's usually the person closest to breaking.", "Don't make decisions about someone without them if they can take part.", "Don't keep score between siblings in public. Talk it out privately."],
+  avoid: ["Don't let care jobs default to whoever complains least. That's usually the person closest to breaking.", "Don't make decisions about someone without them if they can take part.", "Don't keep score between siblings in public. Talk it out privately."],
   sources: [NIAS, NIAW],
   m: M({ head: ["overwhelmed", "anxious"], who: ["family"], kw: ["caregiving", "caregiver", "aging parent", "sick parent", "family care", "siblings", "care plan", "respite"] })
 },
@@ -149,7 +149,7 @@ window.GUIDES.push(
     "Introvert, autistic, or low-energy? A note in the mailbox with your name and number counts."
   ],
   shortcut: "One neighbor, one name, one phone number.",
-  avoid: ["Don't let the group chat turn into a complaint board. That kills it fast.", "Don't share someone's medical needs without their OK.", "Don't push. Some people want to be left alone, and that's fine."],
+  avoid: ["Don't let the group chat turn into a complaint board. That kills the group fast.", "Don't share someone's medical needs without their OK.", "Don't push. Some people want to be left alone, and that's fine."],
   sources: [PLAN, CERT],
   m: M({ head: ["fine", "bored", "lonely"], loc: ["home", "out"], who: ["strangers", "family"], kw: ["neighbors", "meet neighbors", "neighborhood", "street", "group chat", "know my neighbors"] })
 },
@@ -167,7 +167,7 @@ window.GUIDES.push(
     "Generator safety: outside only, far from windows and doors. Carbon monoxide kills, and it happens every big outage.",
     "Want more? FEMA's free CERT training teaches basic disaster response for neighbors."
   ],
-  shortcut: "Phone tree, needs list, who-has-what list, a meeting spot, all on paper.",
+  shortcut: "A call list where each person calls the next, a needs list, who-has-what list, a meeting spot, all on paper.",
   avoid: ["Don't run a generator or grill indoors or in a garage. Ever.", "Don't promise more than you can do in a crisis. Say what you can actually offer.", "Don't post the needs list publicly. Keep it in the group."],
   sources: [PLAN, CERT],
   m: M({ head: ["anxious", "fine"], loc: ["home"], kw: ["storm", "freeze", "winter storm", "power outage", "heat wave", "hurricane", "phone tree", "check on neighbors", "disaster plan", "generator"] })
@@ -185,7 +185,7 @@ window.GUIDES.push(
     "When you lend: lend what you can afford to lose, and say if something's fragile or quirky.",
     "Giving away? Post a clear photo, say pickup only, and put it on the porch so nobody has to meet."
   ],
-  shortcut: "Check Buy Nothing and the library before buying.",
+  shortcut: "Before buying, check local free-swap groups and the library.",
   avoid: ["Don't lend what you'd be heartbroken to lose.", "Don't borrow and ghost. Late is OK if you say so.", "Don't pass on recalled baby gear or car seats. Check first."],
   sources: [BUYN, TOOLS],
   m: M({ head: ["fine", "bored"], loc: ["home", "out"], kw: ["buy nothing", "free stuff", "swap", "borrow", "lend", "tool library", "library of things", "free group", "give away"] })
@@ -204,7 +204,7 @@ window.GUIDES.push(
     "Gift tax isn't an issue for normal help. In 2026 you can give up to $19,000 per person a year without filing anything, and paying someone's medical bills directly doesn't count.",
     "Red flags: someone rushing you, or asking for gift cards, wire transfers, crypto, or payment app transfers to a stranger. That's a scam."
   ],
-  shortcut: "Give, don't lend. Pay the bill directly. Only crowdfund people you know.",
+  shortcut: "Give, don't lend. Pay the bill directly. Only give to online fundraisers for people you know.",
   avoid: ["Don't give money you need for your own rent or meds.", "Don't send money to someone you've only met online.", "Don't bring up old loans at family dinners."],
   sources: [FTCC, FTCS, IRSG],
   m: M({ head: ["anxious", "fine"], kw: ["lend money", "loan to friend", "gofundme", "crowdfunding", "pay a bill for someone", "money help", "help with rent", "donate", "gift tax"] })
@@ -224,7 +224,7 @@ window.GUIDES.push(
     "Check in every couple of months: is this still working, and is anyone burning out?"
   ],
   shortcut: "Find what exists and join. Or start with five people and one job.",
-  avoid: ["Don't make it depend on one person. When they burn out, it dies.", "Don't collect more personal info than you need.", "Don't handle big money casually. If donations grow, get help setting it up properly."],
+  avoid: ["Don't make the group depend on one person. When that person burns out, the group dies.", "Don't collect more personal info than you need.", "Don't handle big money casually. If donations grow, get help setting up the money side properly."],
   sources: [BDB, SPADE, U211],
   m: M({ head: ["fine", "bored"], loc: ["home", "out"], who: ["strangers", "family"], kw: ["mutual aid group", "start a group", "community group", "volunteer", "food pantry", "little free pantry", "organize", "211"] })
 },
@@ -241,7 +241,7 @@ window.GUIDES.push(
     "Rest is part of mutual aid. Groups that last let people step back and come back.",
     "Letting others help you is part of it too. Being only the helper isn't mutual. See Receiving Help Without Guilt."
   ],
-  shortcut: "Set this week's yes in advance. Stop when it's used.",
+  shortcut: "Decide in advance how much help you'll give this week. Stop when you've given that much.",
   avoid: ["Don't say yes to escape the guilt of saying no.", "Don't make yourself the only person someone can call. Bring in others.", "Don't skip your own meds, meals, or rest to help someone else."],
   sources: [SPADE, NIAS],
   m: M({ head: ["tired", "overwhelmed", "pain"], loc: ["home", "bed"], who: ["alone", "family"], kw: ["burnout", "too much", "saying no", "boundaries", "compassion fatigue", "caregiver burnout", "overcommitted", "people pleasing"] })
@@ -260,7 +260,7 @@ window.GUIDES.push(
     "When you're up again, pass it on. To them, or to someone else. It all goes back in the pot."
   ],
   shortcut: "Say \"Thank you, this helped.\" Then let it be enough.",
-  avoid: ["Don't turn down help just to look fine. People can tell.", "Don't rush to pay it back. That can turn a gift into a debt.", "Don't hide that you're struggling from everyone. Pick one person."],
+  avoid: ["Don't turn down help just to look fine. People can tell.", "Don't rush to pay back help. That can turn a gift into a debt.", "Don't hide that you're struggling from everyone. Pick one person."],
   sources: [BDB, SPADE],
   m: M({ head: ["anxious", "overwhelmed", "tired", "pain"], loc: ["home", "bed"], who: ["alone", "family"], kw: ["burden", "guilt", "accept help", "receiving help", "shame", "feel like a burden", "owe them", "pride"] })
 }

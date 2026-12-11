@@ -180,7 +180,7 @@ window.GUIDES.push(
     "Look over the folder once a year, and after any big change. Add the review to the yearly money check.",
     LEGAL
   ],
-  shortcut: "Folder with the one-page list. Health agent, directive, records release, money agent, will. Check beneficiary forms. Two people know where the folder is.",
+  shortcut: "Keep one folder with the one-page list. Inside: health care agent form, advance directive, medical records release, financial power of attorney, and will. Check beneficiary forms. Two people know where the folder is.",
   avoid: ["Don't name someone just to avoid hurt feelings. Name who will actually carry out your wishes.", "Don't assume your spouse can automatically decide everything. Often they can't without papers.", "Don't sign a power of attorney someone else wrote for you without reading it, or under pressure.", "Don't forget the beneficiary forms. They override the will."],
   sources: [NIA_PAP, NIA_AD, CARING, CFPB, LAWHELP, READYFIN, WP_AD],
   m: H({ head: ["anxious", "overwhelmed", "fine"], kw: ["will", "last will", "testament", "power of attorney", "poa", "durable power of attorney", "health care proxy", "healthcare proxy", "advance directive", "living will", "hipaa", "beneficiary", "beneficiaries", "executor", "estate", "estate planning", "important papers", "documents", "paperwork", "end of life", "affairs in order"] })
@@ -203,7 +203,7 @@ window.GUIDES.push(
     "Low-energy version: a slow cooker does beans with no watching. Soak first, boil 10 minutes on the stove, then low for 6 to 8 hours.",
     "IBS or low-FODMAP: big bowls of beans are high-FODMAP. Small portions of canned, rinsed lentils or chickpeas are usually easier. The Low-FODMAP shelf has the details."
   ],
-  shortcut: "Beans: sort, soak, hard boil 10 minutes, simmer 1 to 2 hours, salt late. Rice 1 to 2, lid on, 18 minutes plus 5. Bread: flour, salt, yeast, water, wait overnight.",
+  shortcut: "Beans: sort, soak, hard boil 10 minutes, simmer 1 to 2 hours, salt late. Rice: 1 cup rice to 2 cups water, lid on, 18 minutes, then 5 minutes off the heat. Bread: flour, salt, yeast, water, wait overnight.",
   avoid: ["Don't cook red kidney beans only in a slow cooker. Raw or undercooked kidney beans can make you sick; boil them hard for 10 minutes first.", "Don't leave cooked rice out overnight. Fridge within 2 hours.", "Don't slice bread hot. It finishes cooking as it cools and goes gummy if cut early.", "Don't give up on old beans that won't soften. Very old dried beans stay hard; buy fresher next time."],
   sources: [FSIS, PHA, WP_BEAN, WP_NKB],
   m: H({ head: ["hungry", "fine", "bored"], kw: ["beans", "dried beans", "rice", "bread", "no knead", "soup", "pantry", "cheap food", "cheap meals", "budget meals", "cooking", "lentils", "staples", "from scratch", "bake", "baking", "leftovers"] })
@@ -225,7 +225,7 @@ window.GUIDES.push(
     "End of season: either add stabilizer and run the engine 5 minutes so the treated gas reaches the carburetor, or run the tank dry. Change the oil, clean the deck, and store the tool dry.",
     "Low-energy version: do one thing per day. Monday the filter, Tuesday the plug. Pulling a starter cord is hard on bad days; a battery or electric model may be worth it for the next one."
   ],
-  shortcut: "Plug wire off. Fresh fuel with stabilizer. Clean air filter, good plug, oil checked. Run the engine dry or add stabilizer for winter. Outdoors only.",
+  shortcut: "Pull the spark plug wire off first. Fresh fuel with stabilizer. Clean air filter, good spark plug, oil checked. Run the engine dry or add stabilizer for winter. Outdoors only.",
   avoid: ["Never run an engine in a garage, shed, or near an open window, even briefly. The exhaust is carbon monoxide and can kill without any smell.", "Don't refuel a hot engine. Let it cool; spilled gas on a hot muffler can catch fire.", "Don't tip a mower with the air filter or carburetor side down. Oil and gas run where they shouldn't.", "Don't put straight gas in a 2-stroke. It can wreck the engine in minutes."],
   sources: [CO, WP_SE, WP_SP, WP_2T],
   m: H({ head: ["fine", "bored"], loc: ["home"], kw: ["mower", "lawn mower", "lawnmower", "trimmer", "weed eater", "weed whacker", "string trimmer", "chainsaw", "small engine", "engine", "spark plug", "carburetor", "two stroke", "2 stroke", "4 stroke", "won't start", "yard", "leaf blower", "generator"] })
@@ -247,7 +247,7 @@ window.GUIDES.push(
     "Batteries last longer kept between about 20% and 80%, and away from heat and freezing. Don't leave a phone or bank on a hot dashboard.",
     "Make a short power plan for your household: which banks, where they live, who charges what, and the order you'd use them in. Write it in the folder or the Notes here."
   ],
-  shortcut: "Battery saver, dim, airplane mode with no signal, text don't call. 10,000 mAh is about 2 charges. Solar charges the bank by day. Car charging outdoors, engine running.",
+  shortcut: "Battery saver, dim, airplane mode when there's no signal, text instead of calling. 10,000 mAh is about 2 charges. Solar charges the bank by day. Charge from the car only outdoors with the engine running.",
   avoid: ["Never run a car or generator in a garage to charge things, even with the door open. Carbon monoxide can kill without any smell.", "Don't leave batteries in a hot car or in direct sun.", "Don't use swollen, puffy, or hot power banks. Take them to battery recycling.", "Don't buy tiny solar panels under about 10 watts. They rarely charge anything useful."],
   sources: [READYPO, CO, WP_PB, WP_SOL],
   m: G({ head: ["anxious", "fine"], kw: ["phone battery", "battery", "charge phone", "charging", "power bank", "battery pack", "portable charger", "solar", "solar panel", "solar charger", "watts", "mah", "power outage", "no power", "blackout", "car charger"] })
@@ -270,7 +270,7 @@ window.GUIDES.push(
     "Medical needs (CPAP, oxygen, powered wheelchair, fridge meds): tell your power company and local emergency office ahead of time. Many places keep a list and check on people.",
     "Battery power stations are a quieter, indoor-safe option for small loads like phones, lights, and a CPAP. They don't make exhaust."
   ],
-  shortcut: "20 feet out, exhaust away, CO alarms in. Cords or a transfer switch, never a wall outlet. Off and cool to refuel.",
+  shortcut: "Run the generator at least 20 feet from the house with the exhaust pointed away, and put carbon monoxide (CO) alarms inside. Connect with extension cords or a transfer switch, never by plugging into a wall outlet. Turn it off and let it cool before refueling.",
   avoid: ["Never run a generator, grill, or camp stove indoors or in a garage. Carbon monoxide has no smell and kills sleeping people first.", "Never backfeed through a wall outlet or dryer plug.", "Don't use thin indoor extension cords. They overheat.", "Don't store gas in the house or in milk jugs."],
   sources: [CO, READYPO, WP_TS, WP_GEN],
   m: G({ head: ["anxious", "fine"], kw: ["generator", "portable generator", "carbon monoxide", "co alarm", "backfeed", "transfer switch", "interlock", "extension cord", "power outage", "blackout", "storm", "hurricane", "ice storm", "fuel", "gas can", "cpap"] })
@@ -315,7 +315,7 @@ window.GUIDES.push(
     "Hot weather means faster spoilage. Shorten every time above by a lot, and keep food in the coolest room.",
     "Diet notes: if you're low-FODMAP, diabetic, or on a texture-modified diet, stock a few days of your safe foods specifically. Generic emergency kits rarely fit."
   ],
-  shortcut: "Doors shut. Fridge 4 hours, full freezer 48. Eat fridge, then freezer, then pantry. Toss perishables after 4 hours over 40°F. Never taste-test.",
+  shortcut: "Keep the fridge and freezer doors shut. The fridge stays cold about 4 hours, a full freezer about 48. Eat fridge, then freezer, then pantry. Toss perishables after 4 hours over 40°F. Never taste-test.",
   avoid: ["Don't taste food to check if it's safe.", "Don't refreeze food that's fully thawed and warm.", "Don't keep food outside in the snow; sun and animals make it unreliable. Use a cooler.", "Don't run a grill or camp stove indoors to cook. Cook outside."],
   sources: [FSPO, FSISE, WP_RC],
   m: G({ head: ["hungry", "anxious", "fine"], kw: ["fridge", "refrigerator", "freezer", "no fridge", "food safety", "power outage food", "cooler", "dry ice", "shelf stable", "pantry", "spoiled", "keep or toss", "food storage", "root cellar", "eggs"] })
@@ -338,8 +338,8 @@ window.GUIDES.push(
     "Update once or twice a year if you want, or never. An old copy still works fine.",
     "Bookmark the articles you use most inside the reader, and tell the household the library is there."
   ],
-  shortcut: "Optional. Free offline reader app. Start with the medical and best-of editions without pictures (about 3.6 GB). Wi-Fi, plugged in. Memory card for the full one.",
-  avoid: ["Don't fill your phone to the top. A nearly full phone gets slow and glitchy.", "Don't download big files on cell data; it can burn through a plan.", "Don't pay for offline Wikipedia apps. The good one is free.", "Don't trust it for current events or drug doses. It's a snapshot, and medical decisions need a pro."],
+  shortcut: "Optional. Free offline reader app. Start with the medical and best-of editions without pictures (about 3.6 GB). Wi-Fi, plugged in. Use a memory card for the full edition with pictures.",
+  avoid: ["Don't fill your phone to the top. A nearly full phone gets slow and glitchy.", "Don't download big files on cell data; it can burn through a plan.", "Don't pay for offline Wikipedia apps. The good one is free.", "Don't trust the offline library for current events or drug doses. It's a snapshot, and medical decisions need a pro."],
   sources: [KIWIX, WAY, AOK, WPDD],
   m: G({ head: ["bored", "fine"], kw: ["wikipedia", "offline wikipedia", "encyclopedia", "offline library", "offline", "no internet", "kiwix", "wikimed", "download", "memory card", "sd card", "storage", "reference", "research"] })
 },
@@ -385,7 +385,7 @@ window.GUIDES.push(
     "Grease fire: put a lid on the pan and turn off the fuel. Never throw water on burning grease. Keep an extinguisher or a bucket of water nearby for anything else.",
     "Seated option: set the stove on a table at a height you can reach from a chair, with everything you need on the table before you light the stove."
   ],
-  shortcut: "Flames outside only, never in the garage. Grill 10 feet from the house. Boil, then box the pot in blankets to finish. No-cook meals count. Lid on a grease fire, no water.",
+  shortcut: "Flames outside only, never in the garage. Grill 10 feet from the house. Boil, then wrap the pot in blankets to finish cooking. No-cook meals count. Lid on a grease fire, no water.",
   avoid: ["Don't use a grill, charcoal, or camp stove indoors or in the garage.", "Don't heat the house with the oven or stove.", "Don't store propane cylinders indoors.", "Don't put water on a grease fire.", "Don't eat retained-heat food that has cooled to lukewarm without reboiling it."],
   sources: [READYPO, CO, WP_TC, WP_CS],
   m: G({ head: ["hungry", "fine"], kw: ["cook", "cooking", "no power", "power outage", "camp stove", "grill", "charcoal", "propane", "butane", "hay box", "retained heat", "thermal cooking", "no-cook", "outage meals", "carbon monoxide"] })
@@ -407,7 +407,7 @@ window.GUIDES.push(
     "Dishes: paper plates and bowls save water. Otherwise, wash in one basin, rinse in a second, and let them air dry.",
     "Kit to keep in one bin: bucket and seat lid, a roll of heavy bags, a bag of litter or sawdust, gloves, wipes, sanitizer, and a few gallons of water just for washing."
   ],
-  shortcut: "Sewer working: flush with a gallon of wash water. Sewer broken: bucket or commode, double bag, cover each use, tie off at half full, lidded can outside. Wash hands 20 seconds.",
+  shortcut: "Sewer working: flush with a gallon of wash water. Sewer broken: bucket or commode, double bag it, cover the waste after each use, tie the bag off at half full, lidded can outside. Wash hands 20 seconds.",
   avoid: ["Don't flush if the sewer is backing up.", "Don't use a wobbly bucket if your balance is off. Use a commode.", "Don't mix bleach into the bags. It can react with urine and give off fumes.", "Don't use your drinking water for flushing."],
   sources: [HYG, WP_BT, READYW],
   m: G({ head: ["anxious", "fine"], kw: ["toilet", "bucket toilet", "no water", "sanitation", "sewer", "flush", "commode", "hygiene", "handwashing", "wash hands", "sponge bath", "camping toilet", "water outage", "boil notice", "wipes"] })
@@ -503,7 +503,7 @@ window.GUIDES.push(
     "Weather: shade and extra water in heat. In cold, keep the coop dry and draft-free but ventilated up high. A heated water base keeps water from freezing.",
     "Low-energy setup: a big feeder and waterer that last a week, an automatic coop door, and deep litter (keep adding shavings, then clean out twice a year)."
   ],
-  shortcut: "Check local rules first. 3–4 hens, no rooster needed. Hardware cloth and lock the coop every night. Layer feed, oyster shell, water always. Collect eggs daily. Wash hands after.",
+  shortcut: "Check local rules first. 3–4 hens, no rooster needed. Cover coop openings with hardware cloth (strong wire mesh) and lock the coop every night. Layer feed, oyster shell, water always. Collect eggs daily. Wash hands after.",
   avoid: ["Don't use chicken wire alone against predators.", "Don't keep just one hen.", "Don't bring chickens indoors or kiss them.", "Don't wash eggs and then leave them on the counter.", "Don't handle sick or dead birds barehanded."],
   sources: [CDCPOUL, WP_COOP],
   m: G({ head: ["bored", "fine"], kw: ["chickens", "backyard chickens", "hens", "coop", "chicken coop", "eggs", "fresh eggs", "poultry", "layer feed", "rooster", "salmonella", "bird flu", "homestead", "farm animals"] })
@@ -527,7 +527,7 @@ window.GUIDES.push(
     "Worth taking to a tailor or dry cleaner: zippers in jeans and coats, lined jackets, and taking things in or letting them out. It often costs less than you'd guess.",
     "Low-energy: mend one thing per sitting. Keep a pre-threaded needle stuck in a pincushion so the hard part is already done."
   ],
-  shortcut: "Good light and a threader. Hem: tiny bites of the outside fabric, or fusible hem tape. Seams: backstitch. Knees: iron on a patch, then stitch the edge. Socks: rows, then weave.",
+  shortcut: "Good light and a threader. Hem: tiny bites of the outside fabric, or fusible hem tape. Seams: backstitch. Knees: iron on a patch, then stitch the edge. Sock holes: sew rows of thread across the hole, then weave thread through them the other way.",
   avoid: ["Don't pull stitches tight; the fabric puckers.", "Don't iron fusible tape or patches on fabrics the label says not to iron.", "Don't use a long thread; it tangles.", "Don't throw out good clothes over a small hole."],
   sources: [WP_HEM, WP_DARN, WP_PW],
   m: G({ head: ["bored", "fine"], kw: ["mend", "mending", "sewing", "sew", "hem", "hemming", "patch", "darn", "darning", "sock hole", "torn jeans", "rip", "seam", "zipper", "needle", "thread", "visible mending"] })
@@ -573,7 +573,7 @@ window.GUIDES.push(
     "Wooden handles: sand rough spots smooth and rub in linseed oil once a year. Cracked handles get replaced, not taped.",
     "Store tools dry and hanging, with blades protected, out of reach of kids. Rags with linseed oil can catch fire on their own: lay them flat outside to dry before throwing them away."
   ],
-  shortcut: "Stone on a damp towel, steady low angle, coarse until a burr forms, then fine. File garden tools pushing away. Disconnect the mower first. Clean, dry, oil, hang.",
+  shortcut: "Stone on a damp towel, steady low angle, coarse until a burr forms, then fine. File garden tools with strokes pushing away from you. Pull the mower's spark plug wire off first. Clean, dry, oil, hang.",
   avoid: ["Don't sharpen toward your body or hand.", "Don't work on a mower blade without disconnecting the spark plug or battery.", "Don't bunch up oily linseed rags; they can self-ignite.", "Don't use a dull knife because it seems safer. It isn't."],
   sources: [WP_STONE, WP_SHARP, WP_FILE, WP_SE],
   m: G({ head: ["fine", "bored"], kw: ["sharpen", "sharpening", "knife", "dull knife", "whetstone", "honing", "file", "hoe", "shovel", "pruners", "mower blade", "rust", "tool care", "tools", "linseed oil"] })
@@ -809,7 +809,7 @@ window.GUIDES.push(
     "Lighting: a battery lantern or headlamp is safer than candles, especially with kids, pets, or drowsiness. If you use candles, keep them on a plate, away from anything that burns, and never leave them alone."
   ],
   shortcut: "Two decks, five dice, a pencil, paper, and a checkers board. Solitaire alone. War, crazy eights, rummy, or hearts with people. Pig with dice. Dots and boxes on paper. 20 questions with nothing at all. Lantern over candles.",
-  avoid: ["Don't leave candles burning unattended or near bedding.", "Don't run a generator indoors to power a game console. Cards are cheaper anyway.", "Don't make it competitive if someone's running on empty. Play for fun."],
+  avoid: ["Don't leave candles burning unattended or near bedding.", "Don't run a generator indoors to power a game console. Cards are cheaper anyway.", "Don't make the game competitive if someone's running on empty. Play for fun."],
   sources: [PAGAT, WP_DB, WP_PIG],
   m: G({ head: ["bored", "lonely", "fine", "anxious"], kw: ["games", "card games", "dice games", "board games", "no power", "power outage", "bored", "solitaire", "checkers", "chess", "pencil games", "family games", "kids games", "no screens", "rummy", "war", "go fish"] })
 },
@@ -853,7 +853,7 @@ window.GUIDES.push(
     "Kitchens, bathrooms, garages, and outdoor outlets often need ground-fault (GFCI) outlets, the ones with test and reset buttons. Press test once a month; it should click off.",
     "Outside North America, wire colors are different (often brown live, blue neutral, green-yellow earth) and rules are stricter. Use a local guide or an electrician."
   ],
-  shortcut: "Check you're allowed. Match the old part. Breaker off, test the tester, test the wires. Photo first. Black to brass, white to silver, ground to green, clockwise. Pro for aluminum, scorch marks, three-ways, or anything that doesn't match.",
+  shortcut: "Check that local rules let you do your own electrical work. Match the old part. Turn the breaker off, test your voltage tester on a working outlet, then test the wires. Photo first. Black to brass, white to silver, ground to green, clockwise. Call an electrician for aluminum wires, scorch marks, three-way switches, or anything that doesn't match.",
   avoid: ["Don't trust the switch being off. Turn off the breaker and test.", "Don't use the push-in holes on the back.", "Don't work on aluminum wiring or scorched boxes yourself.", "Don't put a three-prong outlet on a box with no ground unless it's a GFCI installed correctly.", "Don't work alone on a ladder or when you're fatigued or shaky."],
   sources: [ESFI, WP_LS, WP_GFCI],
   m: H({ head: ["fine", "bored"], kw: ["light switch", "outlet", "replace outlet", "replace switch", "electrical", "wiring", "breaker", "gfci", "voltage tester", "receptacle", "plug", "dead outlet", "electrician", "diy electrical"] })
@@ -876,7 +876,7 @@ window.GUIDES.push(
     "Take the bike to a bike shop for wobbly wheels, gears that won't shift cleanly, hydraulic brakes, or anything in the bottom bracket or headset.",
     "If balance or energy makes a regular bike hard, adult tricycles, recumbents, and electric-assist bikes are worth trying. Many bike shops have demo days."
   ],
-  shortcut: "Before rides: air to the number on the tire, squeeze both brakes, chain clean and oiled. Flat: wheel off, levers, find the hole and the thorn, patch or new tube, reinstall without pinching, pump up.",
+  shortcut: "Before rides: air to the number on the tire, squeeze both brakes, chain clean and oiled. Flat: wheel off, use tire levers to take the tire off, find the hole and the thorn, patch or new tube, reinstall without pinching, pump up.",
   avoid: ["Don't ride with brakes that touch the handlebar.", "Don't over-oil the chain; wipe off the extra.", "Don't skip checking inside the tire after a flat.", "Don't put oil on the rims or brake pads."],
   sources: [PARK, WP_BT2],
   m: H({ head: ["fine", "bored"], kw: ["bike", "bicycle", "flat tire", "bike tire", "patch tube", "inner tube", "bike chain", "chain oil", "brakes", "bike brakes", "tire pressure", "seat height", "trike", "ebike", "bike repair"] })
@@ -948,7 +948,7 @@ window.GUIDES.push(
     "Winning is step one. If they don't pay, the clerk can explain collection options, like wage garnishment or a bank levy, which depend on your state.",
     "Outside the U.S.: many countries have a small claims track, and some run it online. Search your country plus \"small claims\"."
   ],
-  shortcut: "Demand letter with a deadline first. File in the right county and ask about a fee waiver. Folder of proof, three copies. A two-minute facts-only story. Ask for accommodations. If they don't pay, ask the clerk about collection.",
+  shortcut: "Demand letter with a deadline first. File in the right county and ask about a fee waiver. Folder of proof, three copies. A two-minute facts-only story. Ask for accommodations. If the other side doesn't pay what the court orders, ask the clerk about collection.",
   avoid: ["Don't skip the demand letter.", "Don't miss the hearing date; you'll usually lose automatically.", "Don't argue with the other side in court. Talk to the judge.", "Don't sue for more than the limit, or you may give up the rest."],
   sources: [LAWHELP, WP_SCC],
   m: H({ head: ["anxious", "fine", "overwhelmed"], kw: ["small claims", "small claims court", "sue", "lawsuit", "court", "owed money", "deposit back", "security deposit", "demand letter", "judge", "file a claim", "contractor", "refund", "dispute", "legal"] })

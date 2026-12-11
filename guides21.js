@@ -64,7 +64,7 @@ window.GUIDES.push(
     "Sheets and towels: once a week is a common rhythm. Daily routines has an entry for it.",
     NOTE
   ],
-  shortcut: "One load. Pods. Chair by the dryer. Bins, not folding.",
+  shortcut: "One load. Pods. Chair by the dryer. Toss clean clothes into bins instead of folding.",
   avoid: ["Don't leave a wet load overnight in heat. Rewash it if it smells.", "Don't overfill the washer. Clothes need room to move to get clean.", "Don't carry a heavy basket on stairs if your balance is off. Use a smaller bag or a rolling cart."],
   sources: [ACIL, ACIC, WAYNE],
   m: M({ kw: ["laundry", "wash clothes", "washing clothes", "dryer", "washer", "clean clothes", "no clean clothes", "folding", "sheets", "towels"] })
@@ -85,8 +85,8 @@ window.GUIDES.push(
     "Bad day: paper plates are allowed. So is rinsing and stacking.",
     "Clean as you go, keep raw meat away from ready-to-eat food, and get leftovers in the fridge within two hours."
   ],
-  shortcut: "Timer, stool, soak the hard stuff, air-dry. Trash bags live in the can.",
-  avoid: ["Don't leave raw meat juices on the counter. Wipe with hot soapy water.", "Don't stand at the sink until you crash. Sit, or split it into two short rounds.", "Don't let leftovers sit out more than two hours."],
+  shortcut: "Set a 10-minute timer, sit on a stool, soak the hard stuff, and let dishes air-dry. Trash bags live in the can.",
+  avoid: ["Don't leave raw meat juices on the counter. Wipe with hot soapy water.", "Don't stand at the sink until you crash. Sit, or split the dishes into two short rounds.", "Don't let leftovers sit out more than two hours."],
   sources: [FS4, WAYNE],
   m: M({ kw: ["dishes", "wash dishes", "dishwasher", "kitchen", "clean kitchen", "trash", "garbage", "take out the trash", "trash day", "sink", "counters"] })
 },
@@ -106,7 +106,7 @@ window.GUIDES.push(
     NOTE
   ],
   shortcut: "Scheduled breaks, feet on a stool, water all day, wipes or a bidet.",
-  avoid: ["Don't hold it for hours.", "Don't strain hard. Change position, breathe out slowly, or try again later.", "Don't take laxatives every day without talking to your doctor."],
+  avoid: ["Don't put off bathroom trips for hours.", "Don't strain hard. Change position, breathe out slowly, or try again later.", "Don't take laxatives every day without talking to your doctor."],
   sources: [NIDDK, NIDDKT, MSBOW, NASH, NIABATH],
   m: M({ kw: ["bathroom", "toilet", "poop", "constipation", "constipated", "pee", "peeing", "wiping", "bidet", "regular", "bowel", "accident", "interoception", "forget to pee", "bathroom break"] })
 },
@@ -146,8 +146,8 @@ window.GUIDES.push(
     "Call your doctor about soaking a pad or tampon every hour for several hours, periods longer than 7 days, or pain that stops you from doing normal things.",
     NOTE
   ],
-  shortcut: "Kits everywhere, change on time, overnight backup, heat for cramps.",
-  avoid: ["Don't leave a tampon in overnight longer than 8 hours.", "Don't push through pain that stops your day. That's worth a doctor visit.", "Don't wait until it starts to buy supplies."],
+  shortcut: "Keep supply kits in your bag and each bathroom, change on time, overnight backup, heat for cramps.",
+  avoid: ["Don't leave a tampon in overnight longer than 8 hours.", "Don't push through pain that stops your day. That's worth a doctor visit.", "Don't wait until your period starts to buy supplies."],
   sources: [FDAT, OWH, ACOG],
   m: M({ kw: ["period", "periods", "menstrual", "menstruation", "pads", "tampon", "tampons", "cramps", "period underwear", "menstrual cup", "pms"] })
 }

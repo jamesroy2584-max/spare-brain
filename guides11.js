@@ -69,7 +69,7 @@ window.GUIDES.push(
     "Use the loop against an attacker. Anyone planning to hurt you is running the same loop. Leaving, changing direction, crossing the street, getting loud, or walking toward other people all force them to start over. Every reset buys you time.",
     "Pre-load your loops. Decide now what you'll do if someone follows you, grabs you, or blocks your car. A decision you already made takes no time when you need it."
   ],
-  shortcut: "See it, ask \"does this fit?\", pick one move early, do it all the way. Each move you make forces the other person to start their own loop over.",
+  shortcut: "Notice what's happening, ask \"does this fit?\", pick one move early, and do it all the way. Each move you make forces the other person to start their own loop over.",
   avoid: ["Don't wait for certainty. By the time you're sure, you're late.", "Don't freeze trying to find the perfect move. A good move now beats a perfect one later.", "Don't let politeness slow your loop down."],
   sources: [BOYD, BOYD2],
   m: S({ kw: ["ooda", "ooda loop", "decision loop", "boyd", "observe orient decide act", "reaction time", "decide fast"] })
@@ -129,7 +129,7 @@ window.GUIDES.push(
     "Car trouble near you? Stay in the car, doors locked, crack the window an inch, and say \"I'll call someone for you.\" Then do it.",
     "If they grab you anyway, see the Grabbed or Carjacked guide and the If You Have to Fight guide."
   ],
-  shortcut: "Face them, step back, palms up, \"STOP. Back up.\" Still coming? Leave toward people and light.",
+  shortcut: "Face the stranger, step back, hold your palms up, and say \"STOP. Back up.\" Still coming? Leave toward people and light.",
   avoid: ["Don't let a stranger close the gap to keep things polite.", "Don't stop to dig through your purse or wallet for change.", "Don't turn your back while they're still close."],
   sources: [GOF, BLAU, SA],
   m: S({ head: ["anxious", "overwhelmed"], loc: ["out", "car", "waiting"], kw: ["stranger", "approached", "interview", "fence", "distance", "asking for money", "panhandler", "personal space", "someone approaching"] })
@@ -149,7 +149,7 @@ window.GUIDES.push(
     "Leave a way out for yourself, too. Don't let them get between you and the door.",
     "Know when talking is over. Fists clenched, sudden quiet, a stare at your face or neck, closing the distance, or reaching for something: stop talking and get out. If you can't, see the Your Flinch Is a Tool guide."
   ],
-  shortcut: "Step back at an angle, hands open, voice low. \"You're frustrated. Let's both walk away.\" Fists or silence means leave.",
+  shortcut: "Step back at an angle, hands open, voice low. \"You're frustrated. Let's both walk away.\" If the person makes fists or goes silent, leave.",
   avoid: ["Don't say \"calm down.\" It has never worked once.", "Don't touch them, point at them, or block their way out.", "Don't argue facts with someone who's in a rage."],
   sources: [CPI, GOF],
   m: S({ head: ["anxious", "overwhelmed", "fine"], loc: ["out", "work", "home", "car"], who: ["strangers", "coworkers", "family"], kw: ["de-escalation", "deescalate", "angry person", "road rage", "argument", "calm someone down", "verbal judo", "confrontation"] })
@@ -167,8 +167,8 @@ window.GUIDES.push(
     "Freezing is normal too. If you lock up, do one small thing: breathe out, say one word, move one foot. Small moves break the freeze.",
     "Then go to the If You Have to Fight guide or get out."
   ],
-  shortcut: "Startled? Hands to your face, elbows in, chin down, yell, then move. Practice with a friend clapping.",
-  avoid: ["Don't drop your hands to look calm when someone's acting erratic.", "Don't stand still and absorb hits.", "Don't beat yourself up for freezing. Practice is how you shorten it."],
+  shortcut: "Startled? Hands to your face, elbows in, chin down, yell, then move. Practice by having a friend clap when you don't expect it.",
+  avoid: ["Don't drop your hands to look calm when someone's acting erratic.", "Don't stand still and absorb hits.", "Don't beat yourself up for freezing. Practice is how you shorten the freeze."],
   sources: [BLAU, NEJM],
   m: S({ head: ["anxious", "fine"], kw: ["flinch", "startle", "surprise attack", "freeze response", "fight or flight", "spear", "blauer", "cover", "sucker punch"] })
 },
@@ -210,7 +210,7 @@ window.GUIDES.push(
     "Get trained. Adaptive self-defense classes and veterans' cane programs exist, and many are free or low cost. Ask for instructors who work with mobility issues.",
     "Mind the law. A cane is legal to carry, but using it to defend yourself falls under the same use-of-force rules as anything else. Use it to stop the threat, then stop."
   ],
-  shortcut: "Back to a wall, feet planted, hand up, \"BACK UP.\" Jab the tip to the belly, then go low at the shins.",
+  shortcut: "Back to a wall, feet planted, hand up, \"BACK UP.\" Still coming? Jab the cane tip at their belly, then swing low at their shins.",
   avoid: ["Don't give up your stable stance to chase someone or swing big.", "Don't wave the cane around before you need it. That can look like you're the one threatening.", "Don't skip awareness. Seeing trouble early is your best advantage."],
   sources: [ARMY, BJS],
   m: S({ head: ["anxious", "pain", "tired", "fine"], kw: ["cane", "disability", "disabled", "wheelchair", "mobility aid", "walker", "cane self defense", "cane fu", "senior self defense", "ms", "chronic illness"] })
@@ -231,7 +231,7 @@ window.GUIDES.push(
     "Online: no photos, no addresses, and no moving to a different app with someone they met in a game. Tell a grown-up if anyone asks.",
     "Make it practice, not a lecture. Use \"what if\" games in the car. Short, often, and calm."
   ],
-  shortcut: "Grown-ups ask grown-ups for help. Check first. Code word. Yell \"You're not my parent!\" Secrets get told.",
+  shortcut: "Teach kids: grown-ups ask other grown-ups for help, not kids. Check with your grown-up before going anywhere. Use a family code word. Yell \"You're not my parent!\" Tell a safe adult about any secret an adult asks you to keep.",
   avoid: ["Don't rely on \"don't talk to strangers.\" Most abuse is by someone the child knows.", "Don't force hugs. It teaches kids that adults can override their no.", "Don't make telling scary. Calm reactions keep kids talking."],
   sources: [KIDS, NETS],
   m: S({ head: ["anxious", "fine"], loc: ["home", "out", "school"], who: ["family"], kw: ["kids", "children", "child safety", "stranger danger", "abduction", "code word", "body safety", "grooming", "parenting", "teach my kid"] })
@@ -252,7 +252,7 @@ window.GUIDES.push(
     "Buddy system. Arrive together, leave together. Nobody gets left behind with people they just met."
   ],
   shortcut: "Sextortion? Don't pay, screenshot, block, tell an adult, use Take It Down. Have a no-questions \"come get me\" text.",
-  avoid: ["Don't pay or send more images. It never stops it.", "Don't leave a drink alone, even for a minute.", "Parents: don't take the phone away as punishment. It teaches kids to hide things."],
+  avoid: ["Don't pay or send more images. Paying never stops the threats.", "Don't leave a drink alone, even for a minute.", "Parents: don't take the phone away as punishment. It teaches kids to hide things."],
   sources: [SEXT, TID, NETS, LIR, DFSA],
   m: S({ head: ["anxious", "overwhelmed", "fine"], loc: ["home", "school", "out"], who: ["family", "classmates"], kw: ["teen", "teenager", "sextortion", "nudes", "blackmail", "online safety", "party safety", "drink spiking", "dating abuse", "location sharing"] })
 },
@@ -272,7 +272,7 @@ window.GUIDES.push(
     "Training works. Resistance programs that mix awareness, verbal skills, and physical moves cut sexual assault risk by about half in one large study. It's worth one weekend.",
     "If something happens, RAINN's hotline is 800-656-4673. You can get a medical exam with or without making a police report."
   ],
-  shortcut: "Check the plate and driver. Share your trip. Meet in public, drive yourself. Drink in sight. Gut says leave, leave.",
+  shortcut: "For rides, check the license plate and driver photo before you get in. Share your trip with a friend. Meet in public, drive yourself. Drink in sight. If your gut says leave, leave.",
   avoid: ["Don't get in a rideshare before checking the plate and driver.", "Don't let a date control your ride home.", "Don't blame yourself if something happens. It's never the victim's fault."],
   sources: [UBER, DFSA, NEJM, GOF],
   m: S({ head: ["anxious", "fine"], loc: ["out", "car", "home"], kw: ["women", "woman", "female safety", "dating safety", "first date", "rideshare", "uber", "lyft", "drink spiking", "roofie", "walking alone at night", "rainn"] })
@@ -292,7 +292,7 @@ window.GUIDES.push(
     "Hate incident? Get to safety first. Then see the Hate Incidents guide for how to document and report.",
     "Support lines: Anti-Violence Project (LGBTQ+ survivors), Trevor Project (young people, 24/7), and Trans Lifeline (peer support by trans people)."
   ],
-  shortcut: "Video chat first. Friend gets a screenshot, the place, and a code word. Public meet, your own ride. Know the laws before you travel.",
+  shortcut: "Video chat before meeting. Send a friend a screenshot of the person's profile, the meeting place, and a code word. Public meet, your own ride. Know the laws before you travel.",
   avoid: ["Don't meet someone who refuses to video chat.", "Don't go somewhere private with more than one person you just met.", "Don't post where you are in real time while traveling somewhere hostile."],
   sources: [GRND, EFF, AVP, TREV, TLL],
   m: S({ head: ["anxious", "fine", "lonely"], loc: ["out", "home"], kw: ["lgbt", "lgbtq", "lgbtqia", "gay", "lesbian", "bisexual", "trans", "transgender", "nonbinary", "queer", "dating app", "grindr", "hate crime", "pride", "outing"] })
@@ -353,7 +353,7 @@ window.GUIDES.push(
     "Pets. Many shelters take pets now, or know who will. Ask.",
     "If you're the friend: believe them, don't push them to leave on your timeline, and offer something specific, like \"You can keep a bag here.\""
   ],
-  shortcut: "Call 800-799-7233 or text START to 88788. Plan quietly. Go-bag at a friend's. Code word. Check your phone and car for trackers.",
+  shortcut: "Call the National Domestic Violence Hotline at 800-799-7233 or text START to 88788. Plan quietly. Keep a packed bag at a friend's house. Code word. Check your phone and car for trackers.",
   avoid: ["Don't announce that you're leaving.", "Don't search for help on a device they can check.", "Friends: don't give ultimatums. They isolate people more."],
   sources: [HOT, TXSP, TECH, GOF],
   m: S({ head: ["anxious", "overwhelmed", "scattered"], loc: ["home"], who: ["family", "alone"], kw: ["domestic violence", "abuse", "abusive partner", "safety plan", "leaving", "protective order", "stalking", "stalkerware", "tracker", "airtag", "family violence", "coercive control"] })
@@ -372,7 +372,7 @@ window.GUIDES.push(
     "Report it. The Eldercare Locator at 800-677-1116 connects you to your local Adult Protective Services. In danger right now? Call 911.",
     "Stay independent and safe. Medical alert button, good lighting, a daily check-in call with someone, and keys with one trusted neighbor."
   ],
-  shortcut: "Rushed, secret, or paid in gift cards? Hang up and call back. Family code word. Report abuse: 800-677-1116.",
+  shortcut: "Rushed, secret, or paid in gift cards? Hang up and call back. Use a family code word. To report elder abuse, call the Eldercare Locator at 800-677-1116.",
   avoid: ["Don't confirm personal info to anyone who called you.", "Don't let a stranger rush you into paying.", "Don't brush off sudden money changes in an older relative."],
   sources: [NCOA, ELDC, FTC],
   m: S({ head: ["anxious", "fine"], loc: ["home"], who: ["family", "alone"], kw: ["elderly", "seniors", "older adult", "elder abuse", "grandparent scam", "elder fraud", "caregiver abuse", "adult protective services", "aging parent"] })
@@ -394,8 +394,8 @@ window.GUIDES.push(
     "Getting up from the floor (only if it's safe for your body). Practice getting from the ground to standing while keeping one hand up to protect your face. Use a couch for support. If falls are a risk, skip this and practice the seated drills instead.",
     "Log it. Put \"2 drills\" on your list three times a week. Small and boring is the whole point."
   ],
-  shortcut: "Two drills a day, 5 minutes: flinch to face, fence, one loud word, 4-4-6 breath, name two exits. Seated is fine.",
-  avoid: ["Don't drill at full speed on day one.", "Don't practice ground work if falls are a medical risk for you.", "Don't make it a big workout. Short and often beats long and rare."],
+  shortcut: "Two drills a day, 5 minutes: flinch with hands to your face, hands up in front of you, one loud word, breathe in for 4, hold for 4, out for 6, and name two exits. Seated is fine.",
+  avoid: ["Don't drill at full speed on day one.", "Don't practice ground work if falls are a medical risk for you.", "Don't make the drills a big workout. Short and often beats long and rare."],
   sources: [BLAU, NEJM, BOYD, SA],
   m: S({ head: ["bored", "fine", "anxious", "cantstart"], loc: ["home"], who: ["alone", "family"], kw: ["drills", "practice", "flinch drill", "startle drill", "training at home", "self defense practice", "freeze", "breathing", "fence drill", "exit game", "rehearse"] })
 },
@@ -435,7 +435,7 @@ window.GUIDES.push(
     "Carjacked with a weapon? Give up the car. A car can be replaced and you can't. See the Grabbed or Carjacked guide.",
     "Keep your house key on a separate ring from your car key, and don't leave anything with your home address in the car."
   ],
-  shortcut: "Park in the light. Keys out, look in, get in, lock, go. Leave room at stoplights. Followed? Police station, not home.",
+  shortcut: "Park in the light. Have your keys out, look in the back seat, get in, lock the doors, and drive off. Leave room at stoplights. Followed? Police station, not home.",
   avoid: ["Don't sit in a parked car on your phone.", "Don't get out after a suspicious bump in a dark spot.", "Don't fight over the car. Ever."],
   sources: [NCPC],
   m: S({ head: ["fine", "anxious", "bored"], loc: ["car", "out"], who: ["alone", "strangers"], kw: ["car safety", "carjacking", "parking lot", "parking garage", "driving alone", "road rage", "bump and rob", "followed while driving", "vehicle"] })
@@ -456,7 +456,7 @@ window.GUIDES.push(
     "If there's an active attacker, it's run, hide, then fight. See the Active Attacker guide.",
     "Your rights. Employers have a general duty to keep the workplace safe. Harassment based on race, sex, religion, disability, or other protected traits can also be reported to the EEOC."
   ],
-  shortcut: "See something specific? Write it down and tell a manager or security. Keep a counter between you and angry people. Two exits. Run, hide, fight.",
+  shortcut: "See something specific? Write it down and tell a manager or security. Keep a counter between you and angry people. Know two exits. If someone attacks: run first, hide if you can't run, fight only as a last choice.",
   avoid: ["Don't dismiss specific threats as just blowing off steam.", "Don't confront a threatening coworker alone.", "Don't let an angry person get between you and the door."],
   sources: [OSHA, NIOSH, CISA, EEOC, CPI],
   m: S({ head: ["anxious", "overwhelmed", "fine"], loc: ["work"], who: ["coworkers", "strangers"], kw: ["workplace violence", "threat at work", "coworker threat", "angry customer", "hostile coworker", "workplace safety", "active shooter", "osha", "work harassment"] })
@@ -478,7 +478,7 @@ window.GUIDES.push(
     "If anyone talks about hurting themselves, call or text 988 now. Bullying and depression feed each other."
   ],
   shortcut: "Flat voice, walk away, stay with friends. Write down dates. Tell an adult or HR in writing, and keep telling until something happens.",
-  avoid: ["Don't tell a kid to just ignore it and wait for it to stop.", "Don't fight back physically unless you're in danger. It often gets the victim punished.", "Parents: don't confront the other family yourself."],
+  avoid: ["Don't tell a kid to just ignore bullying and wait for it to stop.", "Don't fight back physically unless you're in danger. It often gets the victim punished.", "Parents: don't confront the other family yourself."],
   sources: [SBH, PACER, APAB, SBLAW, WBI, EEOC],
   m: S({ head: ["anxious", "lonely", "overwhelmed"], loc: ["school", "work", "home"], who: ["classmates", "coworkers", "family"], kw: ["bullying", "bullied", "bully", "school bullying", "workplace bullying", "picked on", "teased", "harassed at school", "davids law", "parent of bullied child"] })
 },
@@ -519,7 +519,7 @@ window.GUIDES.push(
     "Get support. VictimConnect at 855-484-2846 can find local help, including counseling and crime victim compensation, which can pay medical and counseling bills.",
     "Watch for reactions that don't fade. If nightmares, panic, or avoidance last more than a month, see a trauma therapist. Trauma reactions are very treatable. In crisis, call or text 988."
   ],
-  shortcut: "Safe, 911, doctor. Few words to police until you've talked to a lawyer. Write it down tonight. Shaky for weeks is normal. VictimConnect: 855-484-2846.",
+  shortcut: "Get somewhere safe, call 911, and see a doctor. Say little to police until you've talked to a lawyer. Write it down tonight. Shaky for weeks is normal. VictimConnect: 855-484-2846.",
   avoid: ["Don't skip the doctor because you feel okay.", "Don't give a long statement while you're still in shock.", "Don't tough out symptoms that last more than a month alone."],
   sources: [VCON, VAPT, NIMH, L988, DFSA],
   m: S({ head: ["anxious", "overwhelmed", "scattered", "pain"], loc: ["home", "out"], kw: ["after attack", "assaulted", "victim", "police report", "self defense law", "trauma", "ptsd", "aftermath", "what to do after", "lawyer", "crime victim"] })

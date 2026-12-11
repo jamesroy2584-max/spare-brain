@@ -24,18 +24,18 @@ window.GUIDES.push(
 {
   id: "coachpick", grp: "coach", title: "Can't Decide? Let the App Pick", short: "When every choice feels too hard to make", mins: 2, e: 1,
   voice: "Deciding costs energy too. On a low day, hand the choice to something else and spend what's left on doing.",
-  callouts: ["Tap \"Just tell me what to do\" on Today.", "Done, Not this one, or Break. That's all.", "No reasons needed to pass on one."],
+  callouts: ["Tap \"Just tell me what to do\" on Today.", "Done, Not now, or I need a break. That's all.", "No reasons needed to pass on one."],
   steps: [
     "Notice the stall: staring at the list, reopening the same app, or \"fries or salad\" feeling hard. That's decision fatigue, not laziness.",
     "Go to Today and tap \"Just tell me what to do.\" The app shows one task, picked from what fits your time, energy, and place right now.",
-    "Can't face that task? Tap \"Not this one.\" No guilt, no reason. The app picks another task.",
+    "Can't face that task? Tap \"Not now.\" No guilt, no reason. The app picks another task.",
     "Do the task badly if you have to. Starting counts.",
     "Tap Done. The app picks the next task, and suggests a break before you crash.",
     "Bigger choices (money, doctors, plans): write the two options down and decide tomorrow morning after you eat. Tired brains make worse calls.",
     "Take choices off the table for good: same breakfast, same meds time, same few outfits. Every fixed thing is one less decision."
   ],
-  shortcut: "Tap \"Just tell me what to do,\" then do the task the app shows or tap Not this one. Big decisions wait until you've slept and eaten.",
-  avoid: ["Don't scroll your whole list looking for the perfect task.", "Don't make big decisions when you're wiped.", "Don't argue with the pick. Pass or do it."],
+  shortcut: "Tap \"Just tell me what to do,\" then do the task the app shows or tap Not now. Big decisions wait until you've slept and eaten.",
+  avoid: ["Don't scroll your whole list looking for the perfect task.", "Don't make big decisions when you're wiped.", "Don't argue with the pick. Tap Not now, or do the task."],
   sources: [CCDF, CCDT, MCC],
   m: M({ head: ["cantstart", "overwhelmed", "scattered"], fuel: [1, 2], kw: ["cant decide", "can't decide", "decision fatigue", "too many choices", "what should i do", "dont know what to do", "don't know where to start", "pick for me", "paralyzed", "stuck"] })
 },
@@ -54,7 +54,7 @@ window.GUIDES.push(
     "If a crash comes with a new symptom, or an old one clearly worse for more than 24 hours, read the Relapse or Pseudo-Relapse guide and call your neurologist.",
     NOTE
   ],
-  shortcut: "Floor only, rest in 20-minute blocks, stay cool. Next good day, stop at 70%.",
+  shortcut: "Do only bare-minimum care, rest in 20-minute blocks, and stay cool. On your next good day, stop when you feel about 70 percent used up.",
   avoid: ["Don't try to catch up today.", "Don't push through to prove you're fine.", "Don't spend the next good day doing everything you missed."],
   sources: [MSTF, MSTP, CDCPACE, LEEDS],
   m: M({ head: ["overwhelmed", "cantstart"], fuel: [1], body: [2, 3], kw: ["crash", "crashed", "overdid it", "overdo", "paying for it", "boom and bust", "wiped", "wrecked", "exhausted", "day after", "push crash"] })
@@ -74,7 +74,7 @@ window.GUIDES.push(
     "When to call: 911 for sudden one-sided weakness, face drooping, trouble speaking, worst headache, chest pain, or trouble breathing. Neurologist today for new or clearly worse symptoms lasting 24 hours or more without a fever or infection. Fever or burning when you pee: call your doctor; infections can make MS symptoms flare.",
     NOTE
   ],
-  shortcut: "Meds, water, food, pain number, anything new, skin, mood. New or worse for 24 hours or more: call. Sudden one-sided stuff: 911.",
+  shortcut: "Meds, water, food, pain number, anything new, skin, mood. New or worse for 24 hours or more: call. Sudden weakness, numbness, or droop on one side: 911.",
   avoid: ["Don't compare to your best day; compare to your normal.", "Don't sit on a new symptom for a week to see.", "Don't double a missed dose without asking."],
   sources: [MLROUT, CDCW, MSTF],
   m: M({ head: ["fine", "overwhelmed"], body: [2, 3], kw: ["check on me", "body check", "how am i doing", "should i call", "call the doctor", "nurse check", "daily check", "symptom check", "body scan", "new symptom"] })
@@ -112,7 +112,7 @@ window.GUIDES.push(
     "Last thing: tell yourself one thing you got done today. Rest days count.",
     NOTE
   ],
-  shortcut: "Pick tomorrow's first task, set out meds, water, clothes, and cane, dump your head on paper, lights low.",
+  shortcut: "Pick tomorrow's first task, set out meds, water, clothes, and cane, write down everything on your mind, and turn the lights low.",
   avoid: ["Don't plan the whole week at 11 PM.", "Don't skip setting out meds; that's the one that saves you.", "Don't scroll in bed."],
   sources: [SFBR, SFHY, CHHAB],
   m: M({ head: ["sleep", "overwhelmed", "scattered"], kw: ["evening", "bedtime", "night routine", "tomorrow", "plan tomorrow", "wind down", "shut down", "before bed", "set up"] })
@@ -132,7 +132,7 @@ window.GUIDES.push(
     NOTE
   ],
   shortcut: "Sunday, sitting, fed. What went OK, when did I crash and why, one thing to make next week easier. Plan two or three small things.",
-  avoid: ["Don't grade yourself against a healthy person's week.", "Don't plan more than three new things.", "Don't skip it after a bad week; that's when it helps most."],
+  avoid: ["Don't grade yourself against a healthy person's week.", "Don't plan more than three new things.", "Don't skip the weekly talk after a bad week; that's when it helps most."],
   sources: [BHBA, GMBA, MSTF],
   m: M({ head: ["overwhelmed", "lonely", "fine"], kw: ["weekly", "week review", "review", "plan my week", "goals", "life coach", "coach", "progress", "how did i do", "reflection", "motivation"] })
 }

@@ -83,7 +83,7 @@ window.GUIDES.push(
   callouts: ["Rattlesnakes: rattle, blocky head, many patterns.", "Copperhead: tan with hourglass bands.", "Cottonmouth: dark, heavy, near water, white mouth.", "Coral snake: red, yellow, black rings. Red touches yellow."],
   steps: ["Find out which venomous snakes live near you: your state wildlife agency's website lists them. Most states have one to a few kinds.", "Rattlesnakes: found in most of the lower 48. Blocky head, and usually a rattle.", "Copperheads: tan or pinkish with darker hourglass bands, mostly in the East and South. Bites are rarely fatal.", "Cottonmouths: dark and heavy-bodied, near swamps, ponds, and slow water in the Southeast.", "Coral snakes: red, yellow, and black rings all the way around, in the far South. Red touching yellow means coral snake.", "Watch where you put hands and feet. Look over logs before stepping across. Use a light at night, even in your yard.", "See a snake? Freeze, find where the snake is, then back away slowly. Let the snake leave."],
   shortcut: "You don't have to identify the snake. Treat every snake as venomous and give it a big space. If bitten, call 911 and open the Snakebite guide.",
-  avoid: ["Don't try to kill or catch it. That's when most bites happen.", "Don't trust the rhyme alone. Just leave all snakes alone."],
+  avoid: ["Don't try to kill or catch the snake. That's when most bites happen.", "Don't trust the rhyme alone. Just leave all snakes alone."],
   sources: [SNK],
   m: { ...O, kw: ["snake", "rattlesnake", "copperhead", "cottonmouth", "water moccasin", "coral snake", "venomous"] }
 },
@@ -172,7 +172,7 @@ window.GUIDES.push(
   voice: "Birding is hiking with an excuse to stand still. Best hobby for a low-energy day.",
   callouts: ["8x42 binoculars: the standard starter size.", "Free bird ID app: by photo or by sound.", "Early morning: birds are busiest.", "Sit still near water or a tree line."],
   steps: ["Get 8x42 binoculars. That size is the most common recommendation for beginners.", "Practice: find a bird with your eyes first, then lift the binoculars without looking away.", "Get a free bird ID app (link below). It can identify birds by photo or by sound.", "Go in the first two hours after sunrise.", "Find edges: where woods meet a field, or near water.", "Sit or stand still for 10 minutes. Birds come back once you stop moving.", "Keep a simple list of what you see, and where."],
-  shortcut: "Use the app's sound ID first. You'll hear five birds for every one you see.",
+  shortcut: "Use your bird ID app's sound ID first. You'll hear five birds for every one you see.",
   avoid: ["Don't chase birds. Let them come to you.", "Don't play bird calls loudly in nesting season. It stresses them."],
   sources: [MERLIN, BINO],
   m: { ...O, head: ["fine", "bored", "tired"], kw: ["bird", "birds", "birding", "birdwatching", "binoculars", "hobby"] }
@@ -182,8 +182,8 @@ window.GUIDES.push(
   voice: "Don't stare at the color. Look at size, shape, and what it's doing.",
   callouts: ["Size: compare to a sparrow, robin, or crow.", "Shape: beak, tail, wings.", "Field marks: wing bars, eye lines, patches.", "Behavior and habitat: where and how it moves."],
   steps: ["Size first: sparrow-sized, robin-sized, or crow-sized?", "Shape: thick seed beak or thin bug beak? Long tail or short?", "Field marks: wing bars, eye rings, stripes, and color patches.", "Behavior: hopping, creeping up trees, hovering, flicking its tail?", "Habitat: water, grass, woods, or city?", "Sound: record the song with the app.", "Check the app's suggestions against what you saw. Rule out birds that don't live here this season."],
-  shortcut: "Snap a blurry phone photo through your binoculars. Even a bad photo is enough for the app to check.",
-  avoid: ["Don't assume a rare bird. A common bird looking odd is far more likely.", "Don't walk closer for a better look. You'll just flush it."],
+  shortcut: "Snap a blurry phone photo through your binoculars. Even a bad photo is enough for your bird ID app to check.",
+  avoid: ["Don't assume a rare bird. A common bird looking odd is far more likely.", "Don't walk closer for a better look. You'll just scare the bird off."],
   sources: [MERLIN],
   m: { ...O, kw: ["bird", "identify", "bird id", "what bird", "birding"] }
 },
