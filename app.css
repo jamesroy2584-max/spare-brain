@@ -2671,3 +2671,17 @@ p.pt-sub { margin-top: -4px; }
 body[data-view="list"] main > .dt-lb { margin: 0; }
 body[data-view="list"] main > .dt-lb .dt-lb-td { margin: 4px 0 0; }
 body[data-view="list"] main > .top3 { margin: 0 auto; }
+/* v246: List filters */
+.lf { display: flex; flex-direction: column; gap: 8px; }
+.lf-r { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.lf .chips { margin: 0; }
+.lf-clr { min-height: 40px; padding: 0 4px; font-weight: 600; }
+.lf-n { margin: 0; min-height: 0; }
+.lf-n:empty { display: none; }
+.chips.filt button[aria-pressed="true"] { border-width: 2px; font-weight: 700; }
+.chips.filt button[aria-pressed="true"]::after { content: "✓"; font-weight: 800; }
+.lf-empty p { margin: 0 0 10px; font-weight: 600; }
+.lf-r { flex-wrap: nowrap; }
+.lf-r .lf-av { flex: 0 1 auto; width: auto; flex-wrap: nowrap; }
+.lf-r .lf-clr { flex: none; white-space: nowrap; }
+.lf-av button { white-space: nowrap; padding: 0 12px; }

@@ -2295,25 +2295,47 @@ function bindActs(m) {
 }
 
 /* List */
-let listCat = "all";
+// v246: List filters. Availability (Any day / Can do today) AND categories (any of the picked ones).
+// Kept in memory only. Filtering never touches task data.
+let listAv = "any", listCats = new Set();
+// Can this task be done before its date? Set per task (t.early), or a careful guess when unset:
+// repeats, timed tasks, and medical tasks wait for their day (appointments, scheduled repeats). Other one-off tasks can be done early.
+const earlyGuess = (t) => !(t.rep > 0 || t.rt || t.at || t.cat === "medical");
+const canEarly = (t) => typeof t.early === "boolean" ? t.early : earlyGuess(t);
+// Can do today: whole-day view. Ignores the clock, energy, and place. Future-dated tasks only count if they can be done early.
+// Done, snoozed ("Not today"), and finished repeats are already off the main list.
+const avToday = (t) => { const d = dueDays(t.due); return d == null || d <= 0 || canEarly(t); };
 function vList() {
   const R0 = ranked({ ...S.ctx, cat: "any" }, false), rest = R0.filter((r) => repResting(r.t)).sort((a, b) => (a.t.due || "").localeCompare(b.t.due || "")), R = R0.filter((r) => !repResting(r.t));
-  const shown = R.filter((r) => listCat === "all" || r.t.cat === listCat);
-  const counts = {}; R.forEach((r) => counts[r.t.cat] = (counts[r.t.cat] || 0) + 1);
+  [...listCats].forEach((k) => { if (!CATS[k]) listCats.delete(k); });
+  const RA = listAv === "today" ? R.filter((r) => avToday(r.t)) : R;
+  const shown = RA.filter((r) => !listCats.size || listCats.has(r.t.cat));
+  const counts = {}; RA.forEach((r) => counts[r.t.cat] = (counts[r.t.cat] || 0) + 1);
+  const hasCat = {}; R.forEach((r) => hasCat[r.t.cat] = 1);
+  const nToday = R.filter((r) => avToday(r.t)).length, filt = listAv !== "any" || listCats.size > 0;
   const snoozed = S.tasks.filter((t) => !t.done && t.snooze && t.snooze > Date.now());
   const done = S.tasks.filter((t) => t.done).sort((a, b) => b.done - a.done);
   const doneToday = done.filter((t) => t.done >= today0()).length + S.tasks.filter((t) => !t.done && t.rep > 0 && (t.lastDone || 0) >= today0()).length;
+  const emptyF = listAv === "today" && !listCats.size ? "Nothing on your list is available to do today." : "No tasks match these filters.";
   return `<section class="list-h">
       <div><h1>Your list</h1><p class="muted">${R.length} to do${doneToday ? ` · ${doneToday} done today` : ""}. Ranked for your last check-in.</p></div>
       <div class="cta-row"><button class="btn ghost" data-go-rt>Routines</button><button class="btn ghost" data-act="adddate">Add a date</button><button class="lnk wit-l" data-wit-pop="both">What are these?</button><button class="btn primary" data-act="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add task</button></div>
     </section>
     ${dtListBox()}
     ${vTop3(true)}
-    <div class="chips filt" role="group" aria-label="Filter by category">
-      <button aria-pressed="${listCat === "all"}" data-lc="all">All <b>${R.length}</b></button>
-      ${Object.entries(CATS).filter(([k]) => counts[k]).map(([k, v]) => `<button aria-pressed="${listCat === k}" data-lc="${k}" style="--cc:${v.color}"><i></i>${v.label} <b>${counts[k]}</b></button>`).join("")}
+    ${R.length || filt ? `<div class="lf" role="group" aria-label="Filters">
+    <div class="lf-r"><div class="chips lf-av" role="radiogroup" aria-label="When">
+      <button role="radio" aria-checked="${listAv === "any"}" data-lav="any">Any day</button>
+      <button role="radio" aria-checked="${listAv === "today"}" data-lav="today">Can do today <b>${nToday}</b></button>
+    </div>${filt ? `<button class="lnk lf-clr" data-lf-clr>Clear filters</button>` : ""}</div>
+    <div class="chips filt" role="group" aria-label="Categories. Pick one or more.">
+      <button aria-pressed="${!listCats.size}" data-lc="all">All <b>${RA.length}</b></button>
+      ${Object.entries(CATS).filter(([k]) => hasCat[k] || listCats.has(k)).map(([k, v]) => `<button aria-pressed="${listCats.has(k)}" data-lc="${k}" style="--cc:${v.color}"><i></i>${v.label} <b>${counts[k] || 0}</b></button>`).join("")}
     </div>
-    ${shown.length ? `<ol class="tasks">${shown.map((r, i) => taskRow(r.t, i + 1, r)).join("")}</ol>` : `<div class="empty sm"><p class="muted">Nothing here.</p><div class="cta-row"><button class="btn ghost" data-act="add">Add one</button></div></div>`}
+    <p class="muted sm lf-n" aria-live="polite">${filt ? `Showing ${shown.length} of ${R.length}.` : ""}</p></div>` : ""}
+    ${shown.length ? `<ol class="tasks">${shown.map((r, i) => taskRow(r.t, i + 1, r)).join("")}</ol>`
+      : filt && R.length ? `<div class="empty sm lf-empty"><p>${emptyF}</p><div class="cta-row">${listAv === "today" ? `<button class="btn ghost" data-lav="any">Show any day</button>` : ""}<button class="btn ghost" data-lf-clr>Clear filters</button></div></div>`
+      : `<div class="empty sm"><p class="muted">Nothing here.</p><div class="cta-row"><button class="btn ghost" data-act="add">Add one</button></div></div>`}
     ${rest.length ? `<details class="grp" id="rep-rest"><summary>Done for now (${rest.length})</summary><p class="muted sm grp-n">Repeating tasks you finished. Each one comes back on its next date.</p><ol class="tasks">${rest.map((r) => taskRow(r.t, null, null, "resting")).join("")}</ol></details>` : ""}
     ${snoozed.length ? `<details class="grp"><summary>Snoozed (${snoozed.length})</summary><ol class="tasks">${snoozed.map((t) => taskRow(t, null, null, "snoozed")).join("")}</ol></details>` : ""}
     ${done.length ? `<details class="grp"><summary>Done (${done.length})</summary><ol class="tasks">${done.slice(0, 30).map((t) => taskRow(t, null, null, "done")).join("")}</ol><button class="btn ghost sm" id="clear-done">Clear done tasks</button></details>` : ""}`;
@@ -2321,7 +2343,7 @@ function vList() {
 const gOf = (t) => (t.guide && GUIDES.find((x) => x.id === t.guide)) || null;
 function taskRow(t, rank, r, state = "") {
   const st = stats(t);
-  const meta = [state === "resting" ? ((t.lastDone || 0) >= today0() ? "Done today · back " : "Back ") + whenLabel(t.due, t.at) : dueLabel(t.due, t.at), (st.avg ? "Usually " : "") + fmtMins(effMins(t)), t.where && t.where !== "any" ? WHERE.find((w) => w[0] === t.where)[1] : "", st.done ? `Done ${st.done}×` : "", t.imp === 3 ? "High importance" : "", t.rep === 1 && t.dow?.length ? RT.daysTxt(t.dow) : t.rep ? "Repeats" : "", RT.listTag(t)].filter(Boolean);
+  const meta = [state === "resting" ? ((t.lastDone || 0) >= today0() ? "Done today · back " : "Back ") + whenLabel(t.due, t.at) : dueLabel(t.due, t.at), (st.avg ? "Usually " : "") + fmtMins(effMins(t)), t.where && t.where !== "any" ? WHERE.find((w) => w[0] === t.where)[1] : "", st.done ? `Done ${st.done}×` : "", t.imp === 3 ? "High importance" : "", !state && (dueDays(t.due) ?? 0) > 0 ? (canEarly(t) ? "OK to do early" : "Waits for its date") : "", t.rep === 1 && t.dow?.length ? RT.daysTxt(t.dow) : t.rep ? "Repeats" : "", RT.listTag(t)].filter(Boolean);
   const overdue = dueDays(t.due) != null && dueDays(t.due) < 0 && !t.done;
   return `<li class="task ${state} ${overdue ? "overdue" : ""}">
     ${state === "resting" ? `<button class="chk on" data-repundo="${t.id}" aria-label="Undo: mark ${esc(t.title)} not done"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-11"/></svg></button>`
@@ -2329,7 +2351,7 @@ function taskRow(t, rank, r, state = "") {
       : `<button class="chk" data-done="${t.id}" aria-label="Mark ${esc(t.title)} done"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-11"/></svg></button>`}
     <button class="task-b" data-act="open" data-id="${t.id}">
       <span class="task-t">${rank ? `<span class="rk">${rank}</span>` : ""}${esc(t.title)}</span>
-      <span class="task-m">${catChip(t.cat)}${meta.map((x) => `<span>${esc(x)}</span>`).join("")}${state === "snoozed" ? `<span>Back ${esc(new Date(t.snooze).toLocaleString(undefined, { weekday: "short", hour: "numeric" }))}</span>` : ""}${r && !r.fits ? `<span class="tag">${r.later ? "Not yet" : "Doesn't fit now"}</span>` : ""}</span>
+      <span class="task-m">${catChip(t.cat)}${meta.map((x) => `<span>${esc(x)}</span>`).join("")}${state === "snoozed" ? `<span>Back ${esc(new Date(t.snooze).toLocaleString(undefined, { weekday: "short", hour: "numeric" }))}</span>` : ""}${r && !r.fits && !(r.later && canEarly(t)) ? `<span class="tag">${r.later ? "Not yet" : "Doesn't fit now"}</span>` : ""}</span>
     </button>
     ${gOf(t) ? `<button class="g-link" data-guide="${t.guide}" aria-label="Open the guide: ${esc(gOf(t).title)}">${t.photo ? `<span class="thumb">${annoHTML(t, { cls: "sm" })}</span>` : `<span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M9 4v12"/></svg></span>`}<span class="g-lt">Open guide</span></button>`
       : t.photo ? `<div class="thumb" aria-hidden="true">${annoHTML(t, { cls: "sm" })}</div>` : ""}
@@ -2340,7 +2362,10 @@ function taskRow(t, rank, r, state = "") {
 function bList(m) {
   const dm3 = $("#t3-demo", m); if (dm3) dm3.onclick = () => { loadDemo(); save(); render(); toast("Example tasks added."); };
   bindActs(m); bindGuideLinks(m); bDtRows(m); bWit(m);
-  $$("[data-lc]", m).forEach((b) => b.onclick = () => { listCat = b.dataset.lc; render(); });
+  const lfKeep = (sel) => { render(); requestAnimationFrame(() => document.querySelector(sel)?.focus({ preventScroll: true })); };
+  $$("[data-lc]", m).forEach((b) => b.onclick = () => { const k = b.dataset.lc; if (k === "all") listCats.clear(); else if (listCats.has(k)) listCats.delete(k); else listCats.add(k); lfKeep(`[data-lc="${k}"]`); });
+  $$("[data-lav]", m).forEach((b) => b.onclick = () => { listAv = b.dataset.lav; lfKeep(`.lf-av [data-lav="${listAv}"]`); });
+  $$("[data-lf-clr]", m).forEach((b) => b.onclick = () => { listAv = "any"; listCats.clear(); lfKeep('.lf-av [data-lav="any"]'); });
   $$("[data-done]", m).forEach((b) => b.onclick = () => complete(S.tasks.find((t) => t.id === b.dataset.done)));
   $$("[data-undone]", m).forEach((b) => b.onclick = () => { const t = S.tasks.find((x) => x.id === b.dataset.undone); t.done = null; save(); render(); });
   $$("[data-again]", m).forEach((b) => b.onclick = () => {
@@ -2520,6 +2545,7 @@ function openEditor(t, pre) {
   chipRadios($("#f-imp"), IMP.map(([v, l]) => [String(v), l]), String(E.imp), (v) => E.imp = +v);
   chipRadios($("#f-eff"), EFF.map(([v, l]) => [String(v), l]), String(E.eff), (v) => E.eff = +v);
   chipRadios($("#f-where"), WHERE, E.where || "any", (v) => E.where = v);
+  chipRadios($("#f-early"), [["1", "Yes, early is fine"], ["0", "No, only on that day"]], canEarly(E) ? "1" : "0", (v) => E.early = v === "1");
   chipRadios($("#f-tod"), TOD, E.win ? "" : E.tod || "any", (v) => { E.tod = v === "any" ? null : v; E.win = null; });
   const st = stats(E), h = $("#f-hist");
   h.hidden = !(st.done || st.skips);
@@ -3401,7 +3427,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 10, 2026 (245)";
+const APP_VER = "Dec 10, 2026 (246)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
