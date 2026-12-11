@@ -1345,7 +1345,14 @@ function witBoth() {
   d.showModal();
 }
 // Tasks with a due date, as Dates entries (one-time tasks only; repeats live in Daily routines and the list)
-const dtTasks = () => S.tasks.filter((x) => !x.done && !x.rt && !x.rep && x.due && x.due >= isoOff(0)).map((x) => ({ id: "t:" + x.id, key: "task", task: x, name: x.title, cat: "task", date: x.due, end: x.due, days: 1, note: (x.at ? fmtAt(x.at) + " · " : "") + "On your list" }));
+// v257: "Add to Dates" replaces "Remind me" (no phone calendar). Only one-off tasks get it; repeating ones already come back on the List.
+const dtOfTask = (t) => S.dt.mine.find((e) => e.tid === t.id);
+const dtBtn = (t, sz) => t.rep || t.rt || t.done ? "" : `<button class="btn ghost ${sz}" data-act="todates" data-id="${t.id}">${dtOfTask(t) ? "In Dates: edit" : "Add to Dates"}</button>`;
+function dtFromTask(t) {
+  const e = dtOfTask(t); if (e) return dtEdit(e);
+  dtEdit(null, { name: t.title.slice(0, 80), date: t.due && t.due >= isoOff(0) ? t.due : isoOff(1), kind: "event", yearly: false, prep: [1], tid: t.id });
+}
+const dtTasks = () => S.tasks.filter((x) => !x.done && !x.rt && !x.rep && !dtOfTask(x) && x.due && x.due >= isoOff(0)).map((x) => ({ id: "t:" + x.id, key: "task", task: x, name: x.title, cat: "task", date: x.due, end: x.due, days: 1, note: (x.at ? fmtAt(x.at) + " · " : "") + "On your list" }));
 function dtAgenda() {
   const td = isoOff(0), L = RT.todays(), dn = L.filter((x) => RT.doneOn(x, td)).length, nx = L.find((x) => !RT.doneOn(x, td) && !RT.missed(x));
   const T = S.tasks.filter((x) => !x.done && !x.rt && x.due && x.due <= td && !repResting(x) && !(x.snooze && x.snooze > Date.now())).sort((a, b) => (a.due || "").localeCompare(b.due || "") || (a.at || "99").localeCompare(b.at || "99"));
@@ -1415,8 +1422,8 @@ function dtIcs() {
   save(); L.push("END:VCALENDAR"); return L.join("\r\n");
 }
 let DTE = null;
-function dtEdit(e) {
-  DTE = e ? { ...e, prep: [...(e.prep || NMD.MINE_PREP[e.kind] || [1])] } : { id: "", name: "", date: isoOff(7), kind: "birthday", yearly: true, note: "", prep: [...NMD.MINE_PREP.birthday] };
+function dtEdit(e, pre) {
+  DTE = e ? { ...e, prep: [...(e.prep || NMD.MINE_PREP[e.kind] || [1])] } : pre ? { id: "", note: "", ...pre } : { id: "", name: "", date: isoOff(7), kind: "birthday", yearly: true, note: "", prep: [...NMD.MINE_PREP.birthday] };
   $("#dt-h").textContent = e ? "Edit date" : "Add a date";
   $("#dt-name").value = DTE.name; $("#dt-date").value = DTE.date; $("#dt-yearly").checked = DTE.yearly; $("#dt-note").value = DTE.note || "";
   $("#dt-del").hidden = !e; dtEdChips(); $("#dt-ed").showModal(); setTimeout(() => $("#dt-name").focus(), 50);
@@ -1432,9 +1439,9 @@ function dtEdBind() {
     ev.preventDefault();
     const name = $("#dt-name").value.trim(), date = $("#dt-date").value;
     if (!name || !/^\d{4}-\d\d-\d\d$/.test(date)) { toast(!name ? "Give it a name." : "Pick a date."); return; }
-    const rec = { id: DTE.id || uid(), name, date, kind: DTE.kind, yearly: $("#dt-yearly").checked, note: $("#dt-note").value.trim(), prep: DTE.prep };
+    const rec = { id: DTE.id || uid(), name, date, kind: DTE.kind, yearly: $("#dt-yearly").checked, note: $("#dt-note").value.trim(), prep: DTE.prep, ...(DTE.tid ? { tid: DTE.tid } : {}) };
     const i = S.dt.mine.findIndex((x) => x.id === rec.id); if (i >= 0) S.dt.mine[i] = rec; else S.dt.mine.push(rec);
-    save(); $("#dt-ed").close(); if (view === "dates" || view === "list") render(); toast(i >= 0 ? "Saved." : "Added.");
+    save(); $("#dt-ed").close(); if (view === "dates" || view === "list" || rec.tid) render(); toast(i >= 0 ? "Saved." : "Added.");
   };
   $("#dt-del").onclick = async () => { if (!(await confirmBox(`Delete ${DTE.name}?`, "Delete"))) return; S.dt.mine = S.dt.mine.filter((x) => x.id !== DTE.id); save(); $("#dt-ed").close(); render(); toast("Deleted."); };
 }
@@ -2486,7 +2493,7 @@ function vTask() {
     <h1 id="tk-t">${esc(t.title)}</h1>
     ${mini ? "" : `<p class="meta tk-m">${taskMeta(t)}</p>${bn ? `<p class="muted sm">${esc(PET.rawName())} is right here with you.</p>` : ""}`}
     <div class="tk-acts"><button class="btn good lg" data-tk-done><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-11"/></svg>Done</button><button class="btn ghost lg" data-act="edit" data-id="${t.id}">Edit details</button><button class="btn ghost lg" data-tk-brk>Taking a break</button></div>
-    ${mini ? "" : `<div class="tk-acts2">${g && !DC.isHc(t) && !t.fit && !t.toy ? "" : `<button class="btn primary" data-act="start" data-id="${t.id}">${esc(start)}</button>`}<button class="btn ghost sm" data-act="snooze" data-id="${t.id}" aria-expanded="${snoozeOpen}">Snooze</button><button class="btn ghost sm" data-act="remind" data-id="${t.id}">Remind me</button></div>
+    ${mini ? "" : `<div class="tk-acts2">${g && !DC.isHc(t) && !t.fit && !t.toy ? "" : `<button class="btn primary" data-act="start" data-id="${t.id}">${esc(start)}</button>`}<button class="btn ghost sm" data-act="snooze" data-id="${t.id}" aria-expanded="${snoozeOpen}">Snooze</button>${dtBtn(t, "sm")}</div>
     <div class="snooze" ${snoozeOpen ? "" : "hidden"}><button class="btn ghost sm" data-sn="rest" data-id="${t.id}">Not today</button><span class="lbl">Snooze until</span><button class="btn ghost sm" data-sn="hour" data-id="${t.id}">1 hour</button><button class="btn ghost sm" data-sn="tonight" data-id="${t.id}">Tonight</button><button class="btn ghost sm" data-sn="tomorrow" data-id="${t.id}">Tomorrow</button><button class="btn ghost sm" data-sn="week" data-id="${t.id}">Next week</button></div>`}
   </article>
   ${body}
@@ -2524,7 +2531,7 @@ function card(r, label = "Your next move", note = "") {
       <button class="btn ghost lg" data-act="skip" data-id="${t.id}">Not now</button>
       <button class="btn ghost lg" data-act="edit" data-id="${t.id}">Edit details</button>
       <button class="btn ghost lg" data-act="snooze" data-id="${t.id}" aria-expanded="${snoozeOpen}">Snooze</button>
-      <button class="btn ghost lg" data-act="remind" data-id="${t.id}">Remind me</button>
+      ${dtBtn(t, "lg")}
     </div>
     <div class="snooze" ${snoozeOpen ? "" : "hidden"}>
       <button class="btn ghost sm" data-sn="rest" data-id="${t.id}">Not today</button>
@@ -2557,6 +2564,7 @@ function bindActs(m) {
     else if (a === "start" && t.toy) toyStart(t);
     else if (a === "start") openFocus(t);
     else if (a === "remind") openRemind(t);
+    else if (a === "todates") dtFromTask(t);
     else if (a === "snooze") { snoozeOpen = !snoozeOpen; render(); }
       });
   $$("[data-sn]", m).forEach((b) => b.onclick = () => snooze(find(b.dataset.id), b.dataset.sn));
@@ -3701,7 +3709,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 11, 2026 (256)";
+const APP_VER = "Dec 11, 2026 (257)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
