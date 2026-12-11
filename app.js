@@ -956,7 +956,7 @@ function titleSugg() {
   } else {
     pool = ideas.filter((x) => x.c === E.cat).slice(0, 6).map((x) => [x.t, x.t, JSON.stringify({ c: x.c, m: x.m, e: x.e, tiny: x.tiny })]);
   }
-  $("#f-title-s").innerHTML = (q.length >= 2 ? "" : `<p class="sg-h">Ideas for ${esc(CATS[E.cat]?.label || "this")}. Tap one, or type your own.</p>`) + suggRow(pool.slice(0, 6), "f-title", "set");
+  $("#f-title-s").innerHTML = (q.length >= 2 ? (pool.length ? `<p class="sg-h">Similar ideas. Tap one to use it as the task name.</p>` : "") : `<p class="sg-h">Ideas for ${esc(CATS[E.cat]?.label || "this")}. Tap one, or type your own.</p>`) + suggRow(pool.slice(0, 6), "f-title", "set");
 }
 // v151: emergency and safety guides never offer their steps for an everyday task ("Feed dog lunch" was getting the loose-dog steps).
 const NO_STEP_GRP = new Set(["sos", "surv", "safe", "isit", "bump", "resist"]);
@@ -967,7 +967,7 @@ function stepSugg() {
   const g = GUIDES.find((x) => !NO_STEP_GRP.has(x.grp) && (x.m?.kw || []).some((k) => kwN()[k] <= 2 && new RegExp("\\b" + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b").test(title)));
   const guess = Object.entries(KEYWORDS).find(([, L]) => L.some((k) => new RegExp("\\b" + k + "\\b").test(title)))?.[0];
   const bank = [...(STEP_BANK[guess || E.cat] || []), ...GENERIC_STEPS].filter((x) => !have.includes(x.toLowerCase()));
-  $("#f-notes-s").innerHTML = `<p class="sg-h">Tap to add steps in order.</p>` + (g && !have ? `<div class="sugg"><button type="button" class="sg wide" data-st="f-notes" data-sm="set" data-sv="${esc(g.steps.join("\n"))}">Use the "${esc(g.title)}" guide steps</button></div>` : "") + suggRow([...new Set(bank)].slice(0, 7), "f-notes", "line");
+  $("#f-notes-s").innerHTML = `<p class="sg-h">Tap a suggestion below to add it as the next step.</p>` + (g && !have ? `<div class="sugg"><button type="button" class="sg wide" data-st="f-notes" data-sm="set" data-sv="${esc(g.steps.join("\n"))}">Use the "${esc(g.title)}" guide steps</button></div>` : "") + suggRow([...new Set(bank)].slice(0, 7), "f-notes", "line");
 }
 function sgMeta(m) {
   if (m.g) { const g = GUIDES.find((x) => x.id === m.g); m = { m: g.mins, e: g.e, steps: g.steps, gid: g.id }; }
@@ -985,7 +985,7 @@ function dueSugg() {
   $("#f-due-s").innerHTML = suggRow([["Today", d(0)], ["Tomorrow", d(1)], ["This weekend", d(toSat)], ["Next week", d(toMon)], ["In a month", d(30)], ["No date", ""]], "f-due", "set", "tight");
 }
 function atSugg() {
-  $("#f-at-s").innerHTML = suggRow([["9 AM", "09:00"], ["Noon", "12:00"], ["3 PM", "15:00"], ["6 PM", "18:00"], ["8 PM", "20:00"], ["Any time", ""]], "f-at", "set", "tight");
+  $("#f-at-s").innerHTML = suggRow([["9 AM", "09:00"], ["Noon", "12:00"], ["3 PM", "15:00"], ["6 PM", "18:00"], ["8 PM", "20:00"], ["No set time", ""]], "f-at", "set", "tight");
 }
 function nextAtDate(at) { const [h, m] = at.split(":").map(Number), x = new Date(); x.setHours(h, m, 0, 0); return isoOff(x > Date.now() ? 0 : 1); }
 function sitList(sr) {
@@ -1393,7 +1393,7 @@ function witBoth() {
 // Tasks with a due date, as Dates entries (one-time tasks only; repeats live in Daily routines and the list)
 // v257: "Add to Dates" replaces "Remind me" (no phone calendar). Only one-off tasks get it; repeating ones already come back on the List.
 const dtOfTask = (t) => S.dt.mine.find((e) => e.tid === t.id);
-const dtBtn = (t, sz) => t.rep || t.rt || t.done ? "" : `<button class="btn ghost ${sz}" data-act="todates" data-id="${t.id}">${dtOfTask(t) ? "In Dates: edit" : "Add to Dates"}</button>`;
+const dtBtn = (t, sz) => t.rep || t.rt || t.done ? "" : `<button class="btn ghost ${sz}" data-act="todates" data-id="${t.id}">${dtOfTask(t) ? "Edit in Dates" : "Add to Dates"}</button>`;
 function dtFromTask(t) {
   const e = dtOfTask(t); if (e) return dtEdit(e);
   dtEdit(null, { name: t.title.slice(0, 80), date: t.due && t.due >= isoOff(0) ? t.due : isoOff(1), kind: "event", yearly: false, prep: [1], tid: t.id });
@@ -2546,30 +2546,30 @@ function bGuide(m) {
 /* v236: one task screen. Tapping a task anywhere opens this: details and Done / Edit / Break up top, the guide or steps below. */
 function openTask(t) { if (!t) return; if (view !== "pet") taskPet = null; if (view !== "task") taskFrom = view; taskId = t.id; go("task"); }
 function vTask() {
-  const t = S.tasks.find((x) => x.id === taskId); if (!t) return `<p class="muted">That task isn't on your list anymore.</p>`;
+  const t = S.tasks.find((x) => x.id === taskId); if (!t) return `<p class="muted">That task isn't on your List anymore. It may have been deleted or finished.</p>`;
   const g = gOf(t), steps = (t.notes || "").split("\n").map((x) => x.trim()).filter(Boolean), mini = !!S.tkMin, bn = PET.hb() === "around" && PET.rawName();
-  const start = DC.isHc(t) ? "Walk me through it" : t.fit ? "Open the exercise" : t.toy ? "Open a toy" : `Start (${fmtMins(effMins(t))} timer)`;
+  const start = DC.isHc(t) ? "Walk me through it" : t.fit ? "Open the exercise" : t.toy ? "Open a toy" : `Start a ${fmtMins(effMins(t))} timer`;
   let body = "";
   if (g) { guideId = g.id; guideFrom = "task"; body = `<div class="tk-g ${g.title.trim().toLowerCase() === t.title.trim().toLowerCase() ? "same" : ""}">${vGuide()}</div>`; }
   else body = `${t.photo ? `<div class="next-photo">${annoHTML(t, { btn: true })}</div>` : ""}${steps.length ? `<h2>Steps</h2><ol class="steps big">${steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}`;
-  if (t.dpic) body = `<div class="dn-row tk-dn"><h2>Done looks like this</h2>${NMPic.thumb(t.dpic, "Done looks like this: " + t.title, t.dar, "xl")}<span class="muted sm">Tap to see it big.</span></div>` + body;
+  if (t.dpic) body = `<div class="dn-row tk-dn"><h2>Done looks like this</h2>${NMPic.thumb(t.dpic, "Done looks like this: " + t.title, t.dar, "xl")}<span class="muted sm">Tap the picture to see it bigger.</span></div>` + body;
   return `<article class="next tk ${mini ? "mini" : ""}" aria-labelledby="tk-t">
-    <div class="next-h"><p class="eyebrow">Your task</p><button class="linkish tk-sz" id="tk-sz" aria-expanded="${!mini}">${mini ? "Show details" : "Fewer details"}</button></div>
+    <div class="next-h"><p class="eyebrow">Your task</p><button class="linkish tk-sz" id="tk-sz" aria-expanded="${!mini}">${mini ? "Show details" : "Hide details"}</button></div>
     <h1 id="tk-t">${esc(t.title)}</h1>
     ${mini ? "" : `<p class="meta tk-m">${taskMeta(t)}</p>${bn ? `<p class="muted sm">${esc(PET.rawName())} is right here with you.</p>` : ""}`}
-    <div class="tk-acts"><button class="btn good lg" data-tk-done><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-11"/></svg>Done</button><button class="btn ghost lg" data-act="edit" data-id="${t.id}">Edit details</button><button class="btn ghost lg" data-tk-brk>Taking a break</button></div>
+    <div class="tk-acts"><button class="btn good lg" data-tk-done><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-11"/></svg>Done</button><button class="btn ghost lg" data-act="edit" data-id="${t.id}">Edit details</button><button class="btn ghost lg" data-tk-brk>Take a break</button></div>
     ${mini ? "" : `<div class="tk-acts2">${g && !DC.isHc(t) && !t.fit && !t.toy ? "" : `<button class="btn primary" data-act="start" data-id="${t.id}">${esc(start)}</button>`}<button class="btn ghost sm" data-act="snooze" data-id="${t.id}" aria-expanded="${snoozeOpen}">Snooze</button>${dtBtn(t, "sm")}</div>
-    <div class="snooze" ${snoozeOpen ? "" : "hidden"}><button class="btn ghost sm" data-sn="rest" data-id="${t.id}">Not today</button><span class="lbl">Snooze until</span><button class="btn ghost sm" data-sn="hour" data-id="${t.id}">1 hour</button><button class="btn ghost sm" data-sn="tonight" data-id="${t.id}">Tonight</button><button class="btn ghost sm" data-sn="tomorrow" data-id="${t.id}">Tomorrow</button><button class="btn ghost sm" data-sn="week" data-id="${t.id}">Next week</button></div>`}
+    <div class="snooze" ${snoozeOpen ? "" : "hidden"}><button class="btn ghost sm" data-sn="rest" data-id="${t.id}">Skip today</button><span class="lbl">Snooze until</span><button class="btn ghost sm" data-sn="hour" data-id="${t.id}">1 hour</button><button class="btn ghost sm" data-sn="tonight" data-id="${t.id}">Tonight</button><button class="btn ghost sm" data-sn="tomorrow" data-id="${t.id}">Tomorrow</button><button class="btn ghost sm" data-sn="week" data-id="${t.id}">Next week</button></div>`}
   </article>
   ${body}
-  ${g || steps.length > 3 ? `<div class="tk-acts tk-end"><button class="btn good lg" data-tk-done>Done, check it off</button><button class="btn ghost lg" data-tk-brk>Taking a break</button></div>` : ""}`;
+  ${g || steps.length > 3 ? `<div class="tk-acts tk-end"><button class="btn good lg" data-tk-done>Done, check it off</button><button class="btn ghost lg" data-tk-brk>Take a break</button></div>` : ""}`;
 }
 function bTask(m) {
   const t = S.tasks.find((x) => x.id === taskId);
   if (t && gOf(t)) bGuide(m);
   bindActs(m);
   $$("[data-tk-done]", m).forEach((b) => b.onclick = () => { if (!t) return; complete(t); if (taskPet) { const w = taskPet, n = NAV[NAV.length - 1]; taskPet = null; if (n && n.v === "pet") NAV.pop(); PET.setStay(w); go("pet", { back: 1 }); window.scrollTo(0, 0); return; } navBack(); });
-  $$("[data-tk-brk]", m).forEach((b) => b.onclick = () => { taskPet = null; petWith = null; toast("Breaks count too. It's still on your list."); go("toys", { root: 1 }); }); // v237: a break lands on Toys
+  $$("[data-tk-brk]", m).forEach((b) => b.onclick = () => { taskPet = null; petWith = null; toast("Opening Toys for your break. This task is still on your List."); go("toys", { root: 1 }); }); // v237: a break lands on Toys
   const sz = $("#tk-sz", m); if (sz) sz.onclick = () => { S.tkMin = !S.tkMin; save(); render(); };
 }
 
@@ -2593,7 +2593,7 @@ function card(r, label = "Your next move", note = "", hdr = "") {
       </div>
     </div>
     <div class="acts">
-      <button class="btn primary lg" data-act="start" data-id="${t.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg>${DC.isHc(t) ? "Walk me through it" : t.toy ? "Open a toy" : `Start (${fmtMins(effMins(t))} timer)`}</button>
+      <button class="btn primary lg" data-act="start" data-id="${t.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg>${DC.isHc(t) ? "Walk me through it" : t.toy ? "Open a toy" : `Start a ${fmtMins(effMins(t))} timer`}</button>
       <button class="btn good lg" data-act="done" data-id="${t.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-11"/></svg>Done</button>
       <button class="btn ghost lg" data-act="skip" data-id="${t.id}">Not now</button>
       <button class="btn ghost lg" data-act="edit" data-id="${t.id}">Edit details</button>
@@ -2601,7 +2601,7 @@ function card(r, label = "Your next move", note = "", hdr = "") {
       ${dtBtn(t, "lg")}
     </div>
     <div class="snooze" ${snoozeOpen ? "" : "hidden"}>
-      <button class="btn ghost sm" data-sn="rest" data-id="${t.id}">Not today</button>
+      <button class="btn ghost sm" data-sn="rest" data-id="${t.id}">Skip today</button>
       <span class="lbl">Snooze until</span>
       <button class="btn ghost sm" data-sn="hour" data-id="${t.id}">1 hour</button>
       <button class="btn ghost sm" data-sn="tonight" data-id="${t.id}">Tonight</button>
@@ -2771,7 +2771,7 @@ function vMore() {
     ${CARE.settings()}
 
     <h2>Photos with arrows</h2>
-    <p class="muted">Open any task, add a photo, then tap <b>Mark up photo</b>. Arrow: drag tail to tip. Circle and Box: drag across. Step #: tap. Label: type, then tap. Good for "which filter," "which bottle," "which breaker."</p>
+    <p class="muted">Open any task, add a photo, then tap <b>Draw on photo</b>. Arrow: drag tail to tip. Circle and Box: drag across. Step #: tap. Label: type, then tap. Good for "which filter," "which bottle," "which breaker."</p>
 
     <h2>Your data</h2>
     <p class="muted">Saved on this device only. No account. A few exceptions: if you turn on heat warnings, your town's map coordinates go to a weather service, and if you search foods online, only the search words go to two public food databases. Back up if you switch phones or clear your browser. The backup file has everything: tasks, trackers, settings, photos, and your Bubble Crawl game. For just the game, use Bag > Game save code inside Bubble Crawl.</p>
@@ -2880,7 +2880,7 @@ function edPhoto() {
   $("#f-mark").hidden = $("#f-unphoto").hidden = !E.photo;
   $("#f-file-lbl").textContent = E.photo ? "Choose a different photo" : "Choose a photo";
   // v262: "What done looks like" photo, separate from the reference photo
-  const dn = $("#f-done"); if (dn) { dn.innerHTML = NMPic.field("done", E.dpic, "What done looks like <em>(optional)</em>") + `<p class="muted sm">A photo of it finished, like the kitchen clean enough. A clear finish line, so you know when to stop.</p>`; hydrate(dn);
+  const dn = $("#f-done"); if (dn) { dn.innerHTML = NMPic.field("done", E.dpic, "What done looks like <em>(optional)</em>") + `<p class="muted sm">A photo of the finished task, like the kitchen clean enough. A clear finish line, so you know when to stop.</p>`; hydrate(dn);
     NMPic.bind(dn, (_, key, ar) => { const was = S.tasks.find((x) => x.id === E.id)?.dpic; if (E.dpic && E.dpic !== was) NMPic.del(E.dpic); E.dpic = key || undefined; E.dar = ar || undefined; edPhoto(); }, "done"); } $("#f-cam-lbl").textContent = E.photo ? "Take a new photo" : "Take photo";
 }
 function fGuide() {
@@ -3872,7 +3872,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 11, 2026 (268)";
+const APP_VER = "Dec 11, 2026 (269)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -3963,7 +3963,7 @@ var MVT = window.NMSteps({ $, $$, esc, isoOff, save, toast, S: () => S, render: 
 if (/[?&]qa\b/.test(location.search)) window.__mv = MVT.qa;
 // v220: pocket radio buddy (phase 1)
 let petFrom = "toys";
-const taskMeta = (t) => `${t.cat && CATS[t.cat] ? catChip(t.cat) : ""}<span>${[dueLabel(t.due, t.at), fmtMins(effMins(t)), EFF[(t.eff || 2) - 1][1] + " effort", t.rep ? "Repeats" : ""].filter(Boolean).map(esc).join(" · ")}</span>`; // v226
+const taskMeta = (t) => `${t.cat && CATS[t.cat] ? catChip(t.cat) : ""}<span>${[dueLabel(t.due, t.at), "About " + fmtMins(effMins(t)), EFF[(t.eff || 2) - 1][1] + " effort", t.rep ? "Repeats" : ""].filter(Boolean).map(esc).join(" · ")}</span>`; // v226
 let petWith = null; // v225: doing a list task "with" the helper bot on its own screen
 const petStart = (id, title) => { const t = S.tasks.find((x) => x.id === id); if (!petCan(t)) return false; petWith = { id, title: title || t.title };
     if (DC.isHc(t)) { DC.start("pet"); go("dc"); }

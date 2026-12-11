@@ -62,7 +62,7 @@
       <div class="row2">
         <div><label class="fld"><span>Due <em>(optional)</em></span><input id="f-due" type="date"></label>
           <div id="f-due-s"></div></div>
-        <div><label class="fld"><span>Time of day <em>(optional)</em></span><input id="f-at" type="time" step="300"></label>
+        <div><label class="fld"><span>Exact time <em>(optional)</em></span><input id="f-at" type="time" step="300"></label>
           <div id="f-at-s"></div></div>
       </div>
       <div class="fld"><span>Can it be done before its date?</span><div class="chips" id="f-early" role="radiogroup" aria-label="Can it be done before its date?"></div></div>
@@ -88,7 +88,7 @@
         <div class="photo-actions">
           <label class="btn ghost sm"><input type="file" accept="image/*" capture="environment" id="f-cam" hidden><span id="f-cam-lbl">Take photo</span></label>
           <label class="btn ghost sm"><input type="file" accept="image/*" id="f-file" hidden><span id="f-file-lbl">Choose a photo</span></label>
-          <button type="button" class="btn ghost sm" id="f-mark" hidden>Mark up photo</button>
+          <button type="button" class="btn ghost sm" id="f-mark" hidden>Draw on photo</button>
           <button type="button" class="btn ghost sm danger" id="f-unphoto" hidden>Remove photo</button>
         </div>
       </div>
@@ -155,7 +155,7 @@
 </dialog>
 
 <!-- Photo markup -->
-<dialog id="marker" class="full" aria-label="Mark up photo">
+<dialog id="marker" class="full" aria-label="Draw on photo">
   <div class="mk-bar">
     <div class="mk-tools" role="radiogroup" aria-label="Markup tool">
       <button data-tool="arrow" aria-pressed="true" title="Arrow: drag from tail to tip"><svg viewBox="0 0 24 24"><path d="M5 19 19 5m0 0h-8m8 0v8"/></svg><span>Arrow</span></button>
