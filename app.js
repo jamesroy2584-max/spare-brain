@@ -294,6 +294,7 @@ function render() {
   bindCtx(m);
   V[1](m);
   SLP.bind(m); // v252 sleep window
+  if (view === "sitrep" && !draftSR) { const dc = DRN.card(); if (dc) m.insertAdjacentHTML("afterbegin", dc); } DRN.bind(m); // v255 energy dip
   if (/^(sitrep|brief)$/.test(view) && SLP.wind() && !SLP.said()) setTimeout(() => { if (PET.say(SLP.windLine())) SLP.markSaid(); }, 600); // v253
   $$("[data-go-dates]", m).forEach((b) => b.onclick = () => go("dates"));
   $$("[data-go-money]", m).forEach((b) => b.onclick = () => go("money"));
@@ -614,6 +615,83 @@ function nurseCard(sr) {
 /* v173: kind of tired. One small tip per kind picked, a link to the Kinds of tired guide, and a one-time
    "there's a name for this" note once out-of-nowhere fatigue has come up on 3 or more days. */
 const TT_TIP = { body: "Body tired: sit down for tasks and pick the lightest one.", brain: "Brain tired: fewer decisions. One simple task with written steps.", sleepy: "Sleepy: a 20-minute rest beats pushing, before 3 PM if you can.", drained: "Drained by people or noise: quiet and dim first. A calm toy helps.", wired: "Wired but tired: lie down with something boring. Screens down.", nowhere: "Out of nowhere and rest doesn't fix it: rest anyway, keep today tiny, and keep logging it." };
+/* ---------- v255: energy dip helper. When energy drops during the day, list likely reasons from what's logged here, and what helps.
+   Sources: Vancouver Coastal Health (MS fatigue: pacing, rest, heat), CDC (pacing, push and crash), MS News Today (real rest). Not medical advice. ---------- */
+const DRN = (() => {
+  const D = () => { const d = (S.drn ||= {}); d.R ||= []; return d; };
+  const H6 = 6 * 36e5, nowMin = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
+  const TAGS = [["think", "Lots of thinking or screens"], ["people", "People or noise"], ["heat", "Got hot"], ["pain", "Pain"], ["stress", "Stress or worry"]];
+  const HELP = { think: "Brain break: 15 minutes with no screens and no decisions.", people: "Quiet and dim for a bit. A calm toy helps.", heat: "Cool down: fan, cool cloth on your neck, cool drink. Even a small rise in body heat can drain you.", pain: "Ease the pain first if you can (your usual plan), then rest.", stress: "Write the worry down somewhere, then let it sit there while you rest." };
+  function doneMins(day0, cut) { // finished task minutes and medium or hard count, from day0 until day0 + cut minutes
+    let m = 0, n = 0, hv = 0; const end = day0 + cut * 6e4;
+    for (const t of S.tasks) for (const l of (t.log || [])) if (l.a === "done" && l.at >= day0 && l.at < end) { m += l.mins || t.mins || 0; n++; if ((t.eff || 1) >= 2) hv++; }
+    return { m, n, hv };
+  }
+  function effort() { // today so far vs your usual by this time of day (last 14 days with something done)
+    const t0 = today0(), cut = nowMin(), td = doneMins(t0, cut), B = [];
+    for (let i = 1; i <= 14; i++) { const x = doneMins(t0 - i * 864e5, cut); if (x.n) B.push(x.m); }
+    const base = B.length >= 3 ? Math.round(B.reduce((a, b) => a + b, 0) / B.length) : null;
+    return { ...td, base, heavy: td.m >= 45 && (base == null ? td.m >= 90 : td.m >= Math.max(45, base * 1.5)) };
+  }
+  function sleep() { // last night's Bed and Up taps, and any low sleep rating today
+    const L = (S.trk?.log || []).filter((e) => (e.k === "bed" || e.k === "up") && e.at > today0() - 864e5).sort((a, b) => a.at - b.at);
+    let hrs = null; for (let i = L.length - 1; i > 0; i--) if (L[i].k === "up" && L[i].at >= today0() && L[i - 1].k === "bed") { hrs = (L[i].at - L[i - 1].at) / 36e5; break; }
+    const avg = SLP.taps()?.hrs || null, rate = (S.trk?.log || []).some((e) => e.k === "sleep" && e.d === isoOff(0) && e.v != null && e.v <= 2) || (S.hx || []).some((e) => e.d === isoOff(0) && e.sleep === 1);
+    const up = L.filter((e) => e.k === "up" && e.at >= today0()).pop()?.at || null;
+    return { hrs, avg, rate, up, short: (hrs != null && (hrs < 6.5 || (avg && hrs < avg - 1))) || rate };
+  }
+  function trig() { // latest low check-in in the last 6 hours, or a Crash tap
+    const td = (S.hx || []).filter((e) => e.d === isoOff(0)), last = td[td.length - 1];
+    const cr = (S.trk?.log || []).filter((e) => e.k === "crash" && e.d === isoOff(0) && Date.now() - e.at < H6).pop();
+    if (last && last.fuel === 1 && Date.now() - last.at < H6) { const drop = td.slice(0, -1).some((e) => e.fuel >= 2); if (drop || cr || effort().heavy) return { at: last.at, drop }; }
+    if (cr) return { at: cr.at, drop: td.some((e) => e.fuel >= 2 && e.at < cr.at) };
+    return null;
+  }
+  function reasons(rec) {
+    const e = effort(), sl = sleep(), R = [], F = [], uses = (k) => NMT.uses(k), tl = (S.trk?.log || []).filter((x) => x.d === isoOff(0));
+    if (e.heavy) { R.push(`Busy day so far: ${e.n} task${e.n > 1 ? "s" : ""} done, about ${fmtMins(e.m)}${e.hv ? ` (${e.hv} medium or hard)` : ""}.${e.base != null ? ` By this time you usually do about ${fmtMins(e.base)}.` : ""}`); F.push("Rest 20 to 30 minutes: lie down or recline, eyes closed, somewhere quiet. Phone down, it doesn't count as rest."); }
+    else if (e.n) R.push(`${e.n} task${e.n > 1 ? "s" : ""} done today, about ${fmtMins(e.m)}. Not a lot by your usual, so something else may be adding up.`);
+    if (sl.short) { R.push(sl.hrs != null ? `Short sleep: about ${Math.round(sl.hrs * 10) / 10} hours last night${sl.avg ? ` (you average ${Math.round(sl.avg * 10) / 10})` : ""}.` : "You rated last night's sleep low."); F.push(e.heavy ? "Aim for your usual bed time tonight, so tomorrow starts fuller." : "A 20-minute rest, before 3 PM if you can. Aim for your usual bed time tonight."); }
+    if (sl.up && (Date.now() - sl.up) / 36e5 >= 9) R.push(`You've been up about ${Math.round((Date.now() - sl.up) / 36e5)} hours.`);
+    const sinceUp = sl.up || today0() + 7 * 36e5;
+    if (uses("eat") && !tl.some((x) => x.k === "eat" && x.at >= sinceUp) && Date.now() - sinceUp > 3 * 36e5) { R.push("No food logged since you got up."); F.push("Eat something with some protein."); }
+    if (uses("water") && !tl.some((x) => x.k === "water" && x.at >= sinceUp) && Date.now() - sinceUp > 3 * 36e5) { R.push("No water logged since you got up."); F.push("Drink a glass of water."); }
+    if (uses("meds") && !tl.some((x) => x.k === "meds")) R.push("Meds not logged yet today. Only matters if you take some in the morning.");
+    const cf = (S.stim?.L || []).filter((x) => !x.med && x.at >= today0()).pop();
+    if (cf && Date.now() - cf.at > 3 * 36e5 && Date.now() - cf.at < 8 * 36e5) R.push(`Caffeine from about ${Math.round((Date.now() - cf.at) / 36e5)} hours ago may be wearing off.`);
+    const hl = NMHX.heatLine(); if (hl) { R.push(hl); F.push(HELP.heat); }
+    (rec?.tags || []).forEach((k) => { if (HELP[k] && !F.includes(HELP[k])) F.push(HELP[k]); });
+    if (!F.length) F.push("Rest 20 to 30 minutes: lie down or recline, eyes closed, somewhere quiet.");
+    F.push("Easy tasks only for the rest of today. Your Top 3 already leans that way after a low check-in.");
+    F.push("Next good day: rest before you feel tired, and split big tasks. That's pacing, and it's how good days stay good.");
+    return { R, F, e, sl };
+  }
+  function pattern() {
+    const R = D().R; if (R.length < 3) return "";
+    const L = R.slice(-10), c = (f) => L.filter(f).length, parts = [];
+    const hv = c((r) => r.heavy), sh = c((r) => r.short); if (hv >= 2) parts.push(`${hv} came on busier-than-usual days`); if (sh >= 2) parts.push(`${sh} after short or poor sleep`);
+    TAGS.forEach(([k, l]) => { const n = c((r) => (r.tags || []).includes(k)); if (n >= 2) parts.push(`${n} with ${l.toLowerCase()}`); });
+    return parts.length ? `<p class="drn-pat"><b>Your pattern so far:</b> of your last ${L.length} dips, ${parts.join(", ")}. A guess from ${L.length} times, and it gets better with more.</p>` : "";
+  }
+  function card() {
+    const t = trig(), d = D(); if (!t || d.ok === t.at) return "";
+    let rec = d.R.find((r) => r.at === t.at);
+    const { R, F, e, sl } = reasons(rec);
+    if (!rec) { rec = { at: t.at, d: isoOff(0), heavy: e.heavy, mins: e.m, short: !!sl.short, tags: [] }; d.R.push(rec); if (d.R.length > 60) d.R.splice(0, d.R.length - 60); save(); }
+    return `<section class="share-box drn-card" aria-label="Energy dip"><div><p class="eyebrow">Energy dip</p><h2>${t.drop ? "Your energy dropped since earlier today" : "What might have drained you"}</h2>
+      ${R.length ? `<h3>Likely reasons</h3><ul class="drn-l">${R.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="muted sm">Nothing logged here stands out. That happens: the app can't see everything.</p>`}
+      <p class="drn-q">Anything else today? Tap any that fit:</p>
+      <div class="chips">${TAGS.map(([k, l]) => `<button class="chip${rec.tags.includes(k) ? " on" : ""}" data-drn-tag="${k}" aria-pressed="${rec.tags.includes(k)}">${l}</button>`).join("")}</div>
+      <h3>What helps</h3><ul class="drn-f">${F.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${pattern()}
+      <p class="muted sm">These are guesses from what's logged in this app, not a diagnosis. It can't see what you didn't log. New symptoms that last, like vision changes, numbness, or weakness: call your doctor. More on pacing: <a href="https://www.vch.ca/en/fatigue-and-ms" target="_blank" rel="noopener">Vancouver Coastal Health</a>, <a href="https://portugues.cdc.gov/me-cfs/hcp/clinical-care/treating-the-most-disruptive-symptoms-first-and-preventing-worsening-of-symptoms.html" target="_blank" rel="noopener">CDC</a>.</p></div>
+      <div class="cta-row"><button class="btn ghost" data-drn-ok="${t.at}">Got it</button></div></section>`;
+  }
+  function bind(m) {
+    $$("[data-drn-tag]", m).forEach((b) => b.onclick = () => { const t = trig(); const r = t && D().R.find((x) => x.at === t.at); if (!r) return; const k = b.dataset.drnTag; r.tags = r.tags.includes(k) ? r.tags.filter((x) => x !== k) : [...r.tags, k]; save(); render(); });
+    $$("[data-drn-ok]", m).forEach((b) => b.onclick = () => { D().ok = +b.dataset.drnOk; save(); render(); });
+  }
+  return { card, bind };
+})();
 function tiredCard(sr) {
   if (!sr || sr.fuel !== 1 || !(sr.tt || []).length || sr.loc === "trapped") return "";
   const nd = sr.tt.includes("nowhere") ? NMHX.ttDays("nowhere") : 0, name = nd >= 3 && !S.ttSeen;
@@ -1136,7 +1214,7 @@ function vBrief() {
   // v249: the check-in help (guides, nurse check, tired tips, trackers) sits in one box under your buttons and next task.
   // "Hide for now" lasts until the next check-in. Anything urgent stays up top and can't be hidden.
   const needsL = multi ? `<ol class="needs">${NL.map((x) => `<li><button class="nd" data-guide="${x.id}"><span class="nd-t">${esc(x.title)}</span><span class="nd-s">${esc(x.short)} · ${fmtMins(x.mins)}</span></button></li>`).join("")}</ol>` : "";
-  const HP = [urg ? "" : needsL, NMP.planNote(sr), nurseCard(sr), tiredCard(sr), NMT.planCard(sr), urg ? "" : guidePart,
+  const HP = [urg ? "" : needsL, NMP.planNote(sr), nurseCard(sr), tiredCard(sr), DRN.card(), NMT.planCard(sr), urg ? "" : guidePart,
     loop ? `<section class="also soc-loop"><h2>Thought on repeat?</h2>${SOC_CARD}${toyRow("Or give your hands something to do")}</section>` : "",
     sr.loc === "trapped" || !g2.length ? "" : `<section class="also"><h2>Other guides that fit</h2><div class="g-grid sm">${g2.map(gTile).join("")}</div></section>`].filter((x) => x && x.trim());
   const hid = !urg && S.ckHide === sr.at;
@@ -3621,7 +3699,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 11, 2026 (254)";
+const APP_VER = "Dec 11, 2026 (255)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);

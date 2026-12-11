@@ -2720,3 +2720,11 @@ main { gap: 14px; }
 /* v254 head-start note */
 .next .nx-note { margin: 4px 0 0; font-size: .95rem; color: var(--mu); }
 .next .nx-note b { color: var(--tx); }
+
+/* v255 energy dip */
+.drn-card h3 { margin: 10px 0 4px; font-size: 1rem; }
+.drn-l, .drn-f { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.drn-card .drn-q { margin: 12px 0 6px; }
+.drn-card p.muted.sm:last-child { margin-top: 12px; }
+.drn-card .drn-pat { margin: 10px 0 0; }
+.drn-card .chip.on { background: var(--acc); color: #1a1408; border-color: var(--acc); }
