@@ -758,7 +758,7 @@ const SLP = (() => {
     const rb = rtAt("bedtime"), ru = rtAt("up"); if (rb && ru) return { bed: atOf(mOf(rb) + 30), wake: ru, src: "routines" };
     return { ...START, src: "starter" };
   }
-  const SRCT = { yours: "Your times", taps: "From your Bed and Up taps", routines: "From your bedtime and wake-up routines", starter: "Starter times. Set your own" };
+  const SRCT = { yours: "Your times", taps: "From your Bed and Up taps", routines: "From your bedtime and wake-up routines", starter: "These are starter times. Tap Change to set your own" };
   const nowM = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
   function past() { const w = win(), b = mOf(w.bed), len = (mOf(w.wake) - b + 1440) % 1440, d = (nowM() - b + 1440) % 1440; return d >= 30 && d < len - 60; }
   const nightKey = () => isoOff(new Date().getHours() < 12 ? -1 : 0);
@@ -1348,7 +1348,7 @@ function dtRow(ev) {
 }
 function dtPrepRow(r) {
   const g = r.p.g && GUIDES.find((x) => x.id === r.p.g), n = dtTo(r.ev.date);
-  return `<li class="dt-prep${r.done ? " done" : ""}"><p><b>${esc(r.p.t)}</b><span class="muted sm">${esc(r.ev.name)} ${n > 0 ? "in " + dtIn(n).toLowerCase() : n === 0 ? "is today" : "was " + dtIn(n).toLowerCase()}</span></p>
+  return `<li class="dt-prep${r.done ? " done" : ""}"><p><b>${esc(r.p.t)}</b><span class="muted sm">${esc(r.ev.name)} ${n > 0 ? "in " + dtIn(n).toLowerCase() : n === 0 ? "is today" : "started " + dtIn(n).toLowerCase()}</span></p>
     <div class="cta-row">${g ? `<button class="btn ghost sm" data-guide="${g.id}">Open guide</button>` : ""}<button class="btn ghost sm" data-dt-add="${esc(r.k)}">Add to list</button><button class="btn ghost sm" data-dt-done="${esc(r.k)}">${r.done ? "Undo" : "Done"}</button></div></li>`;
 }
 function bDtRows(m) {
@@ -1426,7 +1426,7 @@ function vDates() {
     ${witBox("dates")}
     ${dtAgenda()}
     ${heroH}
-    ${now.length ? `<section class="also"><h2>Prep now</h2><ul class="dt-preps">${now.map(dtPrepRow).join("")}</ul></section>` : ""}
+    ${now.length ? `<section class="also"><h2>Get ready now for these dates</h2><ul class="dt-preps">${now.map(dtPrepRow).join("")}</ul></section>` : ""}
     ${soon.length ? `<section class="also"><h2>Coming in the next two weeks</h2><ul class="dt-list sm">${soon.slice(0, 6).map((r) => `<li class="dt-row"><span class="dt-n">${esc(dtIn(dtTo(r.on)))}</span><span class="dt-b"><b>${esc(r.p.t)}</b><span class="muted sm">${esc(dtFmt(r.on))}</span></span></li>`).join("")}</ul></section>` : ""}
     <section class="also"><h2>The next 12 months</h2>
       <div class="chips" role="radiogroup" aria-label="Show">${[["all", "All"], ["us", "US holidays"], ["rel", "Religious & cultural"], ["mine", "Mine"], ["task", "Tasks"]].map(([k, n]) => `<button role="radio" aria-checked="${dtF === k}" data-dt-f="${k}">${n}</button>`).join("")}</div>
@@ -2226,7 +2226,7 @@ const ME_SETS = [
 function meOn(k) { return !S.me || S.me[k] !== false; }
 function meHide(g) { if (!g || !S.me) return false; return ME_SETS.some(([k, , , v]) => S.me[k] === false && ((v.grp || []).includes(g.grp) || (v.ids || []).includes(g.id))); }
 window.meOn = meOn;
-const meBox = () => `<section class="share-box me-box"><div><h2>About me</h2><p class="muted sm">Turn off what doesn't fit you and those guides stay out of the way. Nothing leaves this phone.</p></div>
+const meBox = () => `<section class="share-box me-box"><div><h2>About me</h2><p class="muted sm">Turn off anything that doesn't apply to you, and the guides for that condition get hidden. Nothing leaves this phone.</p></div>
   <div class="me-list">${ME_SETS.map(([k, h, d]) => `<label class="me-row"><input type="checkbox" data-me="${k}" ${meOn(k) ? "checked" : ""}><span><b>${h}</b><span class="muted sm">${d}</span></span></label>`).join("")}</div></section>`;
 function bindMe(m) { $$("[data-me]", m).forEach((b) => b.onchange = () => { S.me ||= {}; S.me[b.dataset.me] = b.checked; save(); toast(b.checked ? "Showing those guides." : "Hidden. Turn it back on anytime here."); }); }
 const URGENT = (g) => g.grp === "sos" || g.grp === "surv" || !!g.urg;
@@ -2615,7 +2615,7 @@ function after(list) {
   if (!list.length) return "";
   return `<section class="after"><h2>Also on your list, in order</h2><ol class="rank">${list.map((r) => `<li class="${r.fits ? "" : "nofit"}">
     <button class="row" data-act="open" data-id="${r.t.id}"><span class="r-t">${esc(r.t.title)}</span><span class="r-m">${catChip(r.t.cat)}<span>${esc([dueLabel(r.t.due, r.t.at), fmtMins(r.t.mins)].filter(Boolean).join(" · "))}</span>${r.fits ? "" : `<span class="tag">${r.why.find((w) => !w.up && w.k !== "cat")?.txt.split(",")[0] || "Not now"}</span>`}</span></button></li>`).join("")}</ol>
-    <p class="muted sm">Ranked by due date, importance, how long it's waited, and whether it fits your time and energy. <button class="linkish" data-go="more">How it decides</button></p></section>`;
+    <p class="muted sm">Ranked by due date, importance, how long it's waited, and whether it fits your time and energy. <button class="linkish" data-go="more">How the app picks your next task</button></p></section>`;
 }
 function bindActs(m) {
   const find = (id) => S.tasks.find((t) => t.id === id);
@@ -2746,7 +2746,7 @@ function vMore() {
     <p class="muted sm">Visits are counted anonymously: no cookies, and nothing you type or track. Your data stays on this phone.</p>
     <h1>Works offline</h1>
     <div class="off-box" id="m-off">${offStatus()}</div>
-    <h2>How it decides</h2>
+    <h2>How the app picks your next task</h2>
     <p class="muted">Your check-in sets your time, energy, and location. Every task gets points. The highest-scoring task that fits wins. If you're in rough shape (bad body day, low energy, anxious, overwhelmed), the matching field guide goes first.</p>
     <table class="pts"><caption class="sr">Scoring</caption><thead><tr><th scope="col">What</th><th scope="col">Effect</th></tr></thead><tbody>
       <tr><td>Overdue</td><td><b class="plus">+40 to +60</b> more the longer it's late</td></tr>
@@ -3146,14 +3146,14 @@ function socDraw() {
   if (k === "claim") {
     const past = S.soc.slice().reverse().slice(0, 20);
     body.innerHTML = `<div class="st-card"><p class="eyebrow" id="soc-title">Pocket Socrates</p>
-      <p class="muted">Test a claim one question at a time. You do the thinking; the philosophers ask the questions.</p>
+      <p class="muted">Type a thought you want to test, like "I always mess things up." Famous philosophers ask questions about the thought, one at a time, and you answer.</p>
       ${S.socDraft && S.socDraft.claim ? `<p class="soc-resume">Picked up where you left off. <button class="linkish" id="soc-fresh">Start a new one</button></p>` : ""}
-      <label class="fld big"><span>What's the claim?</span><textarea id="soc-claim" rows="3" placeholder="e.g. &quot;I always mess things up&quot; or &quot;This diet works for everyone&quot;">${esc(r.claim)}</textarea></label>
-      <div class="soc-opt"><p class="soc-lbl">It's about</p><div class="chips" role="group" aria-label="What it's about">
+      <label class="fld big"><span>What thought do you want to test?</span><textarea id="soc-claim" rows="3" placeholder="e.g. &quot;I always mess things up&quot; or &quot;This diet works for everyone&quot;">${esc(r.claim)}</textarea></label>
+      <div class="soc-opt"><p class="soc-lbl">The thought is about</p><div class="chips" role="group" aria-label="What it's about">
         <button class="chip" data-kind="self" aria-pressed="${r.kind === "self"}">Me</button><button class="chip" data-kind="world" aria-pressed="${r.kind === "world"}">The world</button></div></div>
-      <div class="soc-opt"><p class="soc-lbl">How deep</p><div class="chips" role="group" aria-label="How many questions">
+      <div class="soc-opt"><p class="soc-lbl">How many questions</p><div class="chips" role="group" aria-label="How many questions">
         <button class="chip" data-mode="quick" aria-pressed="${r.mode === "quick"}">Quick: 3 questions</button><button class="chip" data-mode="full" aria-pressed="${r.mode === "full"}">Full: ${socQs({ ...r, mode: "full" }).length} questions</button></div></div>
-      ${r.mode === "full" ? `<div class="soc-opt"><p class="soc-lbl">Lenses <span class="muted">(Socrates always comes)</span></p><div class="chips" role="group" aria-label="Philosopher lenses">
+      ${r.mode === "full" ? `<div class="soc-opt"><p class="soc-lbl">Philosophers who ask questions <span class="muted">(Socrates is always included)</span></p><div class="chips" role="group" aria-label="Philosopher lenses">
         ${SOC_LENS.map(([id, nm]) => `<button class="chip" data-lens="${id}" aria-pressed="${r.lenses.includes(id)}">${nm}</button>`).join("")}
         <button class="chip" data-lens="all" aria-pressed="${r.lenses.length === SOC_LENS.length}">All of them</button></div></div>` : ""}
       ${past.length ? `<section class="soc-jr"><h2>Claims journal</h2><ul>${past.map((x) => `<li><button data-socv="${x.id}"><span>${esc(x.claim.slice(0, 70))}${x.claim.length > 70 ? "…" : ""}</span><b>${x.before}% &rarr; ${x.after ?? x.before}%</b></button></li>`).join("")}</ul></section>` : ""}
@@ -3690,7 +3690,7 @@ function toyTile(t) {
   const x = T2.stats(), extra = { breathe: x.br ? `${x.br} round${x.br === 1 ? "" : "s"} today` : "", focus: x.fo ? `${x.fo} min today` : "", spin: x.sp ? `Longest spin: ${Math.round(x.sp)}s` : "", garden: x.g ? "Needs tending" : x.days > 1 ? `Tended ${x.days} days running` : "" }[t.k];
   return `<article class="toy-tile ${t.k}${t.k === "garden" && x.g ? " need" : ""}"><a class="toy-big" href="#${t.h}" data-clk="${t.k}">${TOY_IC[t.k]}<span class="toy-txt"><b>${t.n}</b><span class="muted sm">${t.d}</span>${extra ? `<span class="toy-x">${extra}</span>` : ""}</span></a><button class="btn ghost sm" data-toy-link="${t.k}">Copy link</button></article>`;
 }
-const tsBox = () => `<div class="share-box"><div><h2>Text size</h2><p class="muted sm">Makes everything bigger, buttons too.</p></div><div class="chips" role="radiogroup" aria-label="Text size">${[[1, "Normal"], [1.12, "Large"], [1.25, "Larger"]].map(([v, l]) => `<button role="radio" aria-checked="${(S.ts || 1) === v}" data-ts="${v}">${l}</button>`).join("")}</div></div>`;
+const tsBox = () => `<div class="share-box"><div><h2>Text size</h2><p class="muted sm">Large and Larger make all text and buttons bigger.</p></div><div class="chips" role="radiogroup" aria-label="Text size">${[[1, "Normal"], [1.12, "Large"], [1.25, "Larger"]].map(([v, l]) => `<button role="radio" aria-checked="${(S.ts || 1) === v}" data-ts="${v}">${l}</button>`).join("")}</div></div>`;
 /* Health and Toolbox tabs */
 // v157: two cards instead of five, and the guide lists fold, with a few picks for this time of year up top
 var hFold = {};
@@ -3704,7 +3704,7 @@ function vHealth() {
   const h0 = H.filter((g) => g.id === "isitstart"), restH = H.filter((g) => g.id !== "isitstart");
   const fold = (id, t, n, L) => L.length ? `<details class="fold hc-fold" id="${id}"${hFold[id] ? " open" : ""}><summary><b>${t}</b><span class="muted sm">${n}</span></summary><ul class="hc-list">${L.map(li).join("")}</ul></details>` : "";
   const hub = NMSF.hub((S.pf || []).filter((e) => !e.flag && e.d >= isoOff(-6)).length).replace(/<\/section>\s*$/, `${NMP.row()}${NMNF.row()}</section>`);
-  return `<section class="list-h"><div><h1>Health</h1><p class="muted">Pain, sick days, fatigue, is it serious, and how you've been. Not medical advice.</p></div></section>
+  return `<section class="list-h"><div><h1>Health</h1><p class="muted">Check symptoms, keep health logs, and get a summary for your doctor. Not medical advice.</p></div></section>
     ${NMSF.followCard()}
     ${hub}
     <section class="share-box hb-rec"><div><p class="eyebrow">Your record</p><h2>Logs and history</h2></div>
@@ -3713,17 +3713,17 @@ function vHealth() {
       ${NMT.hrow()}
       ${SLP.hrow()}
       ${MEDS.row()}
-      <div class="hb-row"><div><b>Skin photos</b><p class="muted sm">${(S.skin || []).length ? `${S.skin.length} photo${S.skin.length === 1 ? "" : "s"}. ` : ""}Dated photos of a mole or rash, to compare over time or ask Perplexity. Phone only.</p></div><button class="btn ghost" data-go-skin>Open</button></div>
+      <div class="hb-row"><div><b>Skin photos</b><p class="muted sm">${(S.skin || []).length ? `${S.skin.length} photo${S.skin.length === 1 ? "" : "s"}. ` : ""}Dated photos of a mole or rash, to compare over time or ask Perplexity. Saved on this phone only.</p></div><button class="btn ghost" data-go-skin>Open</button></div>
       ${PER.row()}
       ${NIGHT.row()}
       ${STIM.row()}
       ${MVT.row()}
-      <div class="hb-row"><div><b>Daily routines</b><p class="muted sm">Teeth, meds, meals, water, shower, pets. Checking off logs your trackers.</p></div><button class="btn ghost" data-go-rt>Open</button></div>
+      <div class="hb-row"><div><b>Daily routines</b><p class="muted sm">Teeth, meds, meals, water, shower, pets. Checking one off also logs it in your trackers.</p></div><button class="btn ghost" data-go-rt>Open</button></div>
       <div class="hb-row"><div><b>How you've been</b><p class="muted sm">Check-in history, patterns, and a summary for your doctor.</p></div><button class="btn ghost" data-go-hx>Open</button></div>
     </section>
     ${NMHX.heatCard()}
     ${HN.length ? `<section class="g-sec home"><div class="g-sec-h"><h2>Home nurse guides</h2></div><p class="muted sm">Sick-day care: what to do, what to watch, when to call.${pick.length ? " Picks for this time of year:" : ""}</p><ul class="hc-list">${pick.map(li).join("")}</ul>${fold("hf-home", "All home nurse guides", `${HN.length} guides, cold to nosebleed`, restN)}</section>` : ""}
-    <section class="g-sec isit"><div class="g-sec-h"><h2>Health check: is it serious?</h2></div><p class="muted sm">Each one sorts it: 911 now, today, this week, or watch it.</p><ul class="hc-list">${h0.map(li).join("")}</ul>${fold("hf-isit", "All health checks", `${H.length} checks, heart to head injury`, restH)}</section>
+    <section class="g-sec isit"><div class="g-sec-h"><h2>Health check: is it serious?</h2></div><p class="muted sm">Each check tells you whether to call 911 now, get seen today, get seen this week, or watch it at home.</p><ul class="hc-list">${h0.map(li).join("")}</ul>${fold("hf-isit", "All health checks", `${H.length} checks, heart to head injury`, restH)}</section>
     <section class="sos-line" aria-label="Emergency"><p><b>Emergency?</b> Call 911 first.</p><div class="cta-row"><a class="btn sos sm" href="tel:911">Call 911</a></div></section>`;
 }
 function bHealth(m) { bindGuideLinks(m); $$(".hc-fold", m).forEach((d) => d.ontoggle = () => { hFold[d.id] = d.open; }); }
@@ -3739,7 +3739,7 @@ function vSpot() {
       <div class="pf-nav"><button class="btn ghost" type="button" data-sp="cancel">Cancel</button><button class="btn primary lg" type="submit">Save</button></div>
       ${d.old ? `<div class="cta-row"><button class="btn ghost sm danger" type="button" data-sp="del">Delete</button></div>` : ""}</form>`
     : `<div class="cta-row"><button class="btn primary lg" data-sp="add">Add something</button></div>`;
-  return `<section class="list-h"><div><h1>Where I put it</h1><p class="muted">Snap where you stored something, give it a name, and search for it later. Saved on this phone only.</p></div></section>
+  return `<section class="list-h"><div><h1>Where I put it</h1><p class="muted">Take a photo of where you stored something, give the item a name, and search for the name later. Saved on this phone only.</p></div></section>
     ${form}
     ${L.length && !d ? `<label class="fld sp-q"><span>Search</span><input id="sp-q" type="search" placeholder="Like: key, passport, Christmas lights" autocomplete="off"></label>
     <ul class="sp-list">${L.map((x) => `<li class="sp-it" data-sp-s="${esc(((x.n || "") + " " + (x.w || "")).toLowerCase())}">${x.pic ? NMPic.thumb(x.pic, x.n, x.ar, "lg") : `<span class="pic-th lg none" aria-hidden="true"></span>`}<div><b>${esc(x.n)}</b>${x.w ? `<span class="sm">${esc(x.w)}</span>` : ""}<span class="muted sm">Saved ${esc(new Date(x.at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }))}</span></div><button class="btn ghost sm" data-sp-ed="${esc(x.id)}" aria-label="Edit ${esc(x.n)}">Edit</button></li>`).join("")}</ul>
@@ -3783,17 +3783,17 @@ function bSkin(m) {
   $$("[data-sk-del]", m).forEach((b) => b.onclick = async () => { const x = SK().find((y) => y.id === b.dataset.skDel); if (!x || !(await confirmBox("Delete this photo?", "Delete"))) return; NMPic.del(x.pic); S.skin = SK().filter((y) => y !== x); save(); render(); });
 }
 function vTools() {
-  const T = [["guides", "Field guides", `${GUIDES.length} situations, with steps and sources.`, '<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 5v16M8 7h6"/>'],
-    ["rt", "Daily routines", "Teeth, meds, meals, pets. Each one lands on your List at its time.", '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5 2.5-2.5"/>'],
-    ["dates", "Dates", "Birthdays and holidays, with get-ready reminders on your List.", '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
-    ["spot", "Where I put it", "Snap where you stored something. Search for it later.", '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'],
+  const T = [["guides", "Field guides", `${GUIDES.length} step-by-step guides for everyday problems and emergencies, with sources.`, '<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 5v16M8 7h6"/>'],
+    ["rt", "Daily routines", "Repeating tasks like brushing teeth, meds, meals, and pet care. Each one you turn on shows up on your List at its set time.", '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5 2.5-2.5"/>'],
+    ["dates", "Dates", "Birthdays and holidays. Adds reminders to your List ahead of time so you can get ready.", '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
+    ["spot", "Where I put it", "Take a photo of where you stored something, then search for it later.", '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'],
     ["money", "Money", "Bills, budgets, and money guides. Rules of thumb, not financial advice.", '<path d="M12 3v18M16.5 7.5C16 6 14.3 5 12 5 9.2 5 7.5 6.4 7.5 8.3c0 4.4 9 2.6 9 7.2 0 2-1.9 3.5-4.5 3.5-2.4 0-4.2-1-4.8-2.7"/>'],
-    ["soc", "Pocket Socrates", "Talk a looping thought through, one question at a time.", '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>'],
-    ["more", "Settings and backup", "Back up, restore, offline, sharing, and how it picks.", '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>']];
-  return `<section class="list-h"><div><h1>Toolbox</h1><p class="muted">Everything else, one tap each.</p></div></section>
+    ["soc", "Pocket Socrates", "Stuck on a thought that keeps repeating? Answer one question at a time to test whether the thought is true.", '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>'],
+    ["more", "Settings and backup", "Backups, turning parts of the app on or off, sharing the app, and how the app picks your next task.", '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>']];
+  return `<section class="list-h"><div><h1>Toolbox</h1><p class="muted">Phone tools, guides, lists, and settings.</p></div></section>
     <h2 class="toy-gh">Phone tools</h2>${NMK.tiles()}
-    <section class="share-box light-box"><div><h2>Flashlight on your home screen</h2><p class="muted sm">Its own red icon. Opens straight to red light, with White and Strobe one tap away. Open it in ${/iPhone|iPad|iPod/.test(navigator.userAgent) ? "Safari, tap Share, then Add to Home Screen" : "Chrome, tap the ⋮ menu, then Add to Home screen"}.</p></div><div class="cta-row"><a class="btn primary" href="light/index.html" target="_blank" rel="noopener">Open it</a><button class="btn ghost" id="light-copy">Copy link</button></div></section>
-    <h2 class="toy-gh">The rest</h2>
+    <section class="share-box light-box"><div><h2>Flashlight shortcut for your home screen</h2><p class="muted sm">A separate red icon on your phone's home screen. Tapping the icon opens straight to a red light, with White and Strobe buttons on the same screen. To add the icon: tap Open the flashlight page below. Then ${/iPhone|iPad|iPod/.test(navigator.userAgent) ? "in Safari, tap the Share button at the bottom, then Add to Home Screen" : "in Chrome, tap the ⋮ menu at the top right, then Add to Home screen"}.</p></div><div class="cta-row"><a class="btn primary" href="light/index.html" target="_blank" rel="noopener">Open the flashlight page</a><button class="btn ghost" id="light-copy">Copy the flashlight link</button></div></section>
+    <h2 class="toy-gh">Guides, lists, and settings</h2>
     <div class="tool-grid">${T.filter(([k]) => k !== "money" || pickOn("money")).map(([k, h, d, ic]) => { const b = `<button class="tool" ${k === "soc" ? "data-soc" : `data-tool="${k}"`}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span><b>${h}</b><span class="muted sm">${d}</span></span></button>`; return WIT[k] ? `<div class="tool-w">${b}<button class="lnk wit-l" data-wit-pop="${k}">What is this?</button></div>` : b; }).join("")}</div>
     ${lookBox()}
     ${tsBox()}
@@ -3872,7 +3872,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 11, 2026 (263)";
+const APP_VER = "Dec 11, 2026 (264)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -3882,7 +3882,7 @@ function offStatus() {
   const full = OFF.of && OFF.n >= OFF.of;
   const line = full ? `<p class="off-ok"><b>Ready offline.</b> All ${G_ALL()} guides and pictures are saved on this device. Works with no signal.</p>`
     : OFF.of ? `<p class="muted"><b>Saving for offline…</b> ${OFF.n} of ${OFF.of} pictures and sounds saved. Keep the app open on Wi-Fi for a minute.</p>`
-    : `<p class="muted"><b>Getting ready…</b> Open the app once with internet and it saves itself.</p>`;
+    : `<p class="muted"><b>Not saved for offline yet.</b> Open Spare Brain once while connected to the internet, and the app saves a copy on this phone.</p>`;
   const install = STANDALONE ? `<p class="muted sm">Installed on this device.</p>`
     : OFF.prompt ? `<button class="btn" id="m-install">Add to home screen</button>`
     : IOS ? `<p class="muted sm">To add it to your home screen: tap Share, then <b>Add to Home Screen</b>.</p>`
@@ -4018,7 +4018,7 @@ function keepLine() {
   return `Storage: <b>not protected yet</b>. ${ios && !app ? "On iPhone, Safari can clear sites you haven't opened in a week. Add Spare Brain to your Home Screen to keep it safe, and" : "The browser could clear it if space runs low, so"} keep backups on.`;
 }
 /* v138: Light or dark look. "auto" follows the phone. */
-const lookBox = () => `<div class="share-box"><div><h2>Look</h2><p class="muted sm">Light is easier for some eyes in daylight. Auto follows your phone.</p></div><div class="chips" role="radiogroup" aria-label="Look">${[["dark", "Dark"], ["light", "Light"], ["auto", "Auto"]].map(([v, l]) => `<button role="radio" aria-checked="${(S.theme || "dark") === v}" data-look="${v}">${l}</button>`).join("")}</div></div>`;
+const lookBox = () => `<div class="share-box"><div><h2>Dark or light screen</h2><p class="muted sm">Light can be easier to read in daylight. Auto matches your phone's setting.</p></div><div class="chips" role="radiogroup" aria-label="Look">${[["dark", "Dark"], ["light", "Light"], ["auto", "Auto"]].map(([v, l]) => `<button role="radio" aria-checked="${(S.theme || "dark") === v}" data-look="${v}">${l}</button>`).join("")}</div></div>`;
 function bindLook(m) { $$("[data-look]", m).forEach((b) => b.onclick = () => { S.theme = b.dataset.look; save(); applyTheme(); render(); }); }
 const darkMQ = window.matchMedia ? matchMedia("(prefers-color-scheme: light)") : null;
 function applyTheme() {
@@ -4093,7 +4093,7 @@ function fbHref() {
 }
 function fbBox() {
   if (!FEEDBACK_TO) return "";
-  return `<section class="share-box fb-box"><div><h2>Something confusing or broken?</h2><p class="muted sm">Tell the person who makes this. Opens your email app with a short form. Only what you type gets sent.</p></div><a class="btn ghost" href="${fbHref()}">Send feedback</a></section>`;
+  return `<section class="share-box fb-box"><div><h2>Something confusing or broken?</h2><p class="muted sm">Tell the person who makes Spare Brain. The Send feedback button opens your email app with a short form. Only what you type gets sent.</p></div><a class="btn ghost" href="${fbHref()}">Send feedback</a></section>`;
 }
 const SUPPORT_URL = "https://ko-fi.com/sparebrainapp";
 function supBox() {

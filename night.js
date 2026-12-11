@@ -74,8 +74,8 @@ function view() {
     <h2>What's keeping you up?</h2><p class="nt-sub">Tap any. Optional.</p>
     <div class="chips nt-why">${WHY.map(([k, l]) => `<button type="button" aria-pressed="${W.includes(k)}" data-nt-why="${k}">${esc(l)}</button>`).join("")}</div>
     ${tips}
-    ${W.includes("brain") ? `<form class="mic-row nt-park" id="nt-park"><label class="sr" for="nt-pk">A thought to park</label><input id="nt-pk" maxlength="120" placeholder="Like: call the pharmacy" autocomplete="off"><button class="btn primary">Park it</button></form><p class="nt-sub">Goes on your list for the morning.${parked ? ` Parked ${parked}.` : ""}</p>` : ""}
-    <div class="nt-rule"><h2>Been stuck a while?</h2><ol>
+    ${W.includes("brain") ? `<form class="mic-row nt-park" id="nt-park"><label class="sr" for="nt-pk">Write down a thought so you can deal with it tomorrow</label><input id="nt-pk" maxlength="120" placeholder="Like: call the pharmacy" autocomplete="off"><button class="btn primary">Save for tomorrow</button></form><p class="nt-sub">Goes on your list for the morning.${parked ? ` Parked ${parked}.` : ""}</p>` : ""}
+    <div class="nt-rule"><h2>Awake more than about 20 minutes?</h2><ol>
       <li>Get up. Go somewhere dim, or at least sit up in a chair.</li>
       <li>Do something dull: slow breathing, calm sounds, a boring book.</li>
       <li>Go back to bed when your eyelids get heavy. Not before.</li>
@@ -110,7 +110,7 @@ function strip() {
 function bindStrip(m) { $$("[data-nt-hide]", m).forEach((b) => b.onclick = () => { N().hide = tonight(); save(); H.render(); }); }
 function row() {
   const n = Object.keys(nights(14)).length;
-  return `<div class="hb-row"><div><b>Can't sleep</b><p class="muted sm">${n ? `Up in the night ${n} of the last 14 nights.` : "Up at night? One tap logs it and helps you settle."}</p></div><button class="btn ghost" data-go-night-rec>Open</button></div>`;
+  return `<div class="hb-row"><div><b>Can't sleep</b><p class="muted sm">${n ? `Up in the night ${n} of the last 14 nights.` : "Up at night? One tap logs it and walks you through calming down."}</p></div><button class="btn ghost" data-go-night-rec>Open</button></div>`;
 }
 const qa = { N, nightOf, line, lastN, isNight };
 return { view, bind, start, back, strip, bindStrip, row, line, lastN, lastWhy, isNight, qa };

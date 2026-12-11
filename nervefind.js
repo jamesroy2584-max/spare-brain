@@ -296,7 +296,7 @@ function saveIt() {
 // ---- Health tab row and doctor summary ----
 function row() {
   const n = log().filter((e) => !e.flag && e.d >= isoOff(-6)).length;
-  return `<div class="hb-row"><div><b>Nerve and skin check</b><p class="muted sm">Numb, muffled, tingling, burning, zaps, touch that hurts, restless legs. Sorts it and gives things to try.${n ? ` ${n} this week.` : ""}</p></div><button class="btn ghost" data-go-nf>Check</button></div>`;
+  return `<div class="hb-row"><div><b>Nerve and skin check</b><p class="muted sm">Numb, muffled, tingling, burning, zaps, touch that hurts, restless legs. It figures out which kind you have and suggests things to try.${n ? ` ${n} this week.` : ""}</p></div><button class="btn ghost" data-go-nf>Check</button></div>`;
 }
 const btn = (cls = "ghost") => `<button class="btn ${cls}" data-go-nf>Nerve and skin check</button>`;
 function lines(from) {

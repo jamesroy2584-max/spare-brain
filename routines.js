@@ -108,7 +108,7 @@ function firstRep(it) {
   return H.isoOff(it.off || 0);
 }
 const PACKS = [
-  ["floor", "Just the floor", "The six that matter most on a bad day.", ["medsam", "teetham", "breakfast", "wateram", "teethpm", "bedtime"]],
+  ["floor", "Bad-day basics", "The six routines that matter most on a bad day.", ["medsam", "teetham", "breakfast", "wateram", "teethpm", "bedtime"]],
   ["full", "A full day", "Meals, water, dressed, shower, dishes, and the floor.", ["up", "medsam", "teetham", "dress", "breakfast", "wateram", "lunch", "watermid", "dinner", "shower", "dishes", "tomorrow", "teethpm", "bedtime"]],
 ];
 // Guide page button: guide id -> the entries it turns on
@@ -276,7 +276,7 @@ function entry(it) {
 }
 function view() {
   const T = tasks(), L = todays(), dn = L.filter((t) => doneOn(t, today())).length, rt = R();
-  const packs = !T.length ? `<section class="pn-wrap"><h2>Quick start</h2><p class="muted sm">Pick one. You can change any of it after.</p><div class="rt-packs">${PACKS.map(([k, n, d, ks]) => `<button class="rt-pack" data-rt-pack="${k}"><b>${n}</b><span class="muted sm">${d}</span><span class="sm">${ks.map((x) => esc(item(x).title)).join(", ")}</span></button>`).join("")}</div></section>` : "";
+  const packs = !T.length ? `<section class="pn-wrap"><h2>Quick start</h2><p class="muted sm">Tap a set to turn on all of its routines at once. You can change or turn off any routine after.</p><div class="rt-packs">${PACKS.map(([k, n, d, ks]) => `<button class="rt-pack" data-rt-pack="${k}"><b>${n}</b><span class="muted sm">${d}</span><span class="sm">${ks.map((x) => esc(item(x).title)).join(", ")}</span></button>`).join("")}</div></section>` : "";
   const pets = rt.pets.map((p) => `<section class="rt-g"><div class="rt-gh"><h3>${esc(p.name || "Your " + (p.kind === "other" ? (p.other || "pet") : KINDS.find((x) => x[0] === p.kind)[1].toLowerCase()))}</h3><button class="btn ghost sm" data-rt-petdel="${p.id}">Remove</button></div><ul class="rt-es">${petItems(p).map(entry).join("")}</ul></section>`).join("");
   const petForm = petOpen ? `<form class="rt-petf" id="rt-petf"><label class="fld"><span>Name (optional)</span><input id="rt-pn" maxlength="24" autocomplete="off" placeholder="Like: Biscuit"></label>
       <div class="fld"><span>What kind?</span><div class="chips" role="radiogroup" aria-label="Kind of pet" id="rt-pk">${KINDS.map(([k, n]) => `<button type="button" role="radio" aria-checked="${petKind === k}" data-pk="${k}">${n}</button>`).join("")}</div></div>

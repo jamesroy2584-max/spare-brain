@@ -168,7 +168,7 @@ function vFlash() {
     ${!N && F.m === "morse" ? `<label class="kit-row"><span class="kit-lbl">Message</span><input id="fl-msg" class="kit-in" maxlength="40" value="${esc(F.msg)}" autocapitalize="characters" aria-label="Morse message"></label><div class="chips" role="radiogroup" aria-label="Morse speed">${[[320, "Slow"], [220, "Normal"], [140, "Fast"]].map(([v, l]) => `<button role="radio" aria-checked="${F.unit === v}" data-flu="${v}">${l}</button>`).join("")}</div><p class="muted sm" id="fl-mc"></p>` : ""}
     ${!N && F.m === "sos" ? `<p class="muted sm">Three short, three long, three short, over and over. The signal for help, seen from far away at night.</p>` : ""}
     <div class="kit-row" id="fl-rear-row"></div>
-    <p class="muted sm">Tap the light to hide these controls. Your screen stays on while this is open.</p>
+    <p class="muted sm">Tap the lit part of the screen to hide these buttons. Tap again to bring the buttons back. The screen stays on while the flashlight is open.</p>
   </div>`;
 }
 function sFlash(b) {
@@ -219,7 +219,7 @@ function sFlash(b) {
   if (IOS) rearUi(`<p class="muted sm">iPhone doesn't let web apps turn on the real flashlight. For that, swipe down for Control Center. This screen light works anywhere.</p>`);
   else if (rear) { rearT = rear.t; rearOn = null; rearOnUi(); }
   else if (F.rear) rearStart();
-  else rearUi(`<span class="kit-lbl">Real flashlight</span><button class="btn ghost sm" data-flr>Use it too</button><span class="muted sm">Uses the camera light. Works on most Android phones.</span>`);
+  else rearUi(`<span class="kit-lbl">Camera light on the back of the phone</span><button class="btn ghost sm" data-flr>Turn on the camera light too</button><span class="muted sm">Works on most Android phones.</span>`);
   run();
 }
 
@@ -328,7 +328,7 @@ function vPlumb() {
     </div>
     <p class="muted sm kit-c">Hold the back of the phone flat against the post or wall, screen facing you. Check two sides of a post, at a right angle, for a full read.</p>
   </div>
-  <div class="kit-bar"><button class="btn ghost" id="pb-sun" aria-pressed="${!!K().pbs}">${K().pbs ? "Bright day: on" : "Bright day: off"}</button><button class="btn ghost" id="pb-cam">Camera plumb line</button></div>`;
+  <div class="kit-bar"><button class="btn ghost" id="pb-sun" aria-pressed="${!!K().pbs}">${K().pbs ? "Extra contrast for sunlight: on" : "Extra contrast for sunlight: off"}</button><button class="btn ghost" id="pb-cam">Camera plumb line</button></div>`;
 }
 function sPlumb(b) {
   let u = null; const sw = $("#pb-sw", b);
@@ -677,27 +677,27 @@ const IC = {
   shop: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h2M14 19h2"/>',
 };
 const TOOLS = {
-  flash: { n: "Flashlight", d: "Screen light in any color, red for night, SOS, Morse, candle. Real flashlight on most Android phones.", ic: IC.flash, view: vFlash, start: sFlash, wake: 1,
+  flash: { n: "Flashlight", d: "Turns your screen into a light in any color. Red is easiest on night eyes. Can blink SOS. On most Android phones, it can also turn on the camera light.", ic: IC.flash, view: vFlash, start: sFlash, wake: 1,
     how: ["Night preset: turn it on once and the flashlight always opens on dim red. One big button flips to full white and back, even with the controls hidden.", "Pick a color. Red keeps your night vision and won't wake anyone. Warm is easy on tired eyes.", "Brightness slider dims the light. Turn your phone's own brightness all the way up for the most light.", "Tap the light to hide the controls. Tap again to bring them back.", "SOS sends the help signal: three short, three long, three short. Morse message sends anything you type.", "Real flashlight: on most Android phones, tap Use it too. iPhone doesn't let web apps reach it; use Control Center for that.", "Strobe flashes. It's capped below the speed most likely to trigger seizures, but skip it if flashing bothers you."] },
-  level: { n: "Level", d: "Bubble level and angle finder, flat or on edge. Slope in % and inches per foot.", ic: IC.level, view: vLevel, start: sLevel, wake: 1,
+  level: { n: "Level", d: "Lay the phone flat on something, or stand it on its edge, to see if it's level. Also shows the angle and slope.", ic: IC.level, view: vLevel, start: sLevel, wake: 1,
     how: ["Flat: lay the phone screen up on the surface. The bubble goes to the high side, like a real level. It reads both directions at once.", "On edge: stand the phone on its long edge against a shelf or frame. It switches to a tube level and also tells you if the side edges are plumb.", "Green and \"Level\" means within about a quarter degree. Turn on Sound to get a soft beep when it hits level, handy when you can't see the screen.", "Hanging a picture: hold the phone's long edge on the top of the frame and nudge until it's green.", "Slopes: patios and walks usually drain 1/8 to 1/4 inch per foot away from the house. A wheelchair ramp is 1 inch per foot at most (about 4.8°).", "Angle finder: tap Set zero on one surface, then put the phone on the other. It reads the angle between them. Tap Clear zero when you're done.", "Calibrate once: two readings on any table, turned around. It cancels the phone's own error. Phone cases with a bump on the back throw it off, so take those off first.", "Hold freezes the number so you can read it after you pull the phone away."],
     src: "Phone sensors are good to about a tenth to a quarter of a degree after calibration. For framing or a foundation, check with a real level too." },
-  plumb: { n: "Plumb bob", d: "Check posts, walls, and doors for plumb, both directions at once. Camera plumb line too.", ic: IC.plumb, view: vPlumb, start: sPlumb, wake: 1,
+  plumb: { n: "Plumb bob", d: "Hold the phone against a post, wall, or door frame to see if it stands straight up and down.", ic: IC.plumb, view: vPlumb, start: sPlumb, wake: 1,
     how: ["Hold the back of the phone flat against the post, screen facing you, phone upright.", "Side to side shows if the top leans left or right. Toward/away shows if it leans toward you or away.", "It also shows how far off that is over 4 feet. Under 1/8 inch over 4 feet is good for a fence post.", "Fence or deck post: check two sides at a right angle. Brace it when both read plumb, then check again before the concrete sets.", "Bright day turns the readout black on white with extra-big numbers, easier to read in sun. Turn your screen brightness up too.", "Camera plumb line: stand back and line the gold line up with a door frame, wall corner, or post. The gold line stays truly vertical even if you tilt the phone. Drag to slide it sideways. Freeze to compare.", "Point the camera at the middle of the thing you're checking. Looking up or down at an angle bends tall straight lines in the picture."] },
   cam: { n: "Camera plumb line", d: "", ic: IC.plumb, view: vCam, start: sCam, wake: 1, hide: 1,
     how: ["Stand back from the post, door, or wall. Hold the phone upright.", "The gold line is true vertical. The dashed line is true level.", "Drag on the picture to slide the line sideways onto an edge.", "Freeze holds the picture and the line so you can look closely.", "Aim at the middle height of what you're checking. Tilting the camera up or down makes tall lines look like they lean."] },
-  ruler: { n: "Ruler", d: "Inches to 1/32 or centimeters, with two markers. Calibrate once with a card or quarter.", ic: IC.ruler, view: vRuler, start: sRuler, wake: 1,
+  ruler: { n: "Ruler", d: "Measure small things against the screen in inches or centimeters. The first time, set the size with a bank card or a quarter.", ic: IC.ruler, view: vRuler, start: sRuler, wake: 1,
     how: ["Calibrate once: hold a bank card, quarter, or dollar bill to the screen and slide until the box matches. It saves for this phone.", "Drag the two gold markers to the ends of what you're measuring. The length between them shows big.", "For things longer than the screen, measure in pieces and use Tape math in Shop math to add them up.", "Pick 1/8, 1/16, or 1/32 for how fine the inch fractions are."] },
   rucal: { n: "Calibrate ruler", d: "", ic: IC.ruler, view: vRuCal, start: sRuCal, hide: 1,
     how: ["Pick what you have: a bank or ID card, a US quarter, or a dollar bill.", "Hold it flat against the screen and slide until the gold box is exactly as tall.", "Use + and − for fine steps. Tap Save."] },
-  mag: { n: "Magnifier", d: "Zoom in on pill bottles and fine print. High contrast, freeze, and light.", ic: IC.mag, view: vMag, start: sMag, wake: 1,
+  mag: { n: "Magnifier", d: "Uses the camera to make small print bigger, like pill bottle labels. Can freeze the picture and turn on a light.", ic: IC.mag, view: vMag, start: sMag, wake: 1,
     how: ["Point the back camera at the label. Hold it about a hand's width away so it can focus.", "Pick a zoom. 2x to 4x is usually sharpest.", "Shaky hands? Tap Freeze, then read the still picture at your own pace.", "High contrast, Inverted, or Yellow on black can make small print much easier to read.", "Light turns on the camera light where the phone allows it. Most Android phones do; iPhone web apps can't."] },
-  comp: { n: "Compass", d: "Heading with a marker to walk toward. Magnetic north.", ic: IC.comp, view: vComp, start: sComp, wake: 1,
+  comp: { n: "Compass", d: "Shows which direction you're facing. You can mark a direction and follow the marker.", ic: IC.comp, view: vComp, start: sComp, wake: 1,
     how: ["Hold the phone flat, top pointing the way you're facing.", "The top of the dial shows your heading, like NW 315°.", "Mark this direction saves a heading. Then it tells you how far left or right to turn to face it again. Good for finding your way back to the truck.", "Keep it away from metal, magnets, and speakers. Off readings? Move the phone in a slow figure 8 a few times.", "This is magnetic north. In much of the U.S. true north is only a few degrees off, so it doesn't matter for most things. In the far Northwest or Northeast it can be 10 to 15 degrees."] },
-  snd: { n: "Sound meter", d: "How loud is it? Know when the mower or saw needs ear protection.", ic: IC.snd, view: vSnd, start: sSnd, wake: 1,
+  snd: { n: "Sound meter", d: "Uses the microphone to estimate how loud it is, so you know when to wear ear protection. Nothing is recorded.", ic: IC.snd, view: vSnd, start: sSnd, wake: 1,
     how: ["Tap Start listening. It only measures loudness. Nothing is recorded or sent anywhere.", "The big number is the estimated loudness in decibels. Highest keeps the peak.", "Under it, it tells you how long until hearing protection is a good idea at that level. 85 dB for 8 hours is the usual limit, and every 3 dB louder cuts the safe time in half.", "Phone microphones vary by about 5 to 10 dB. If you know a sound's real level, use Adjust to match it.", "Mowers, blowers, and saws usually run 90 to 110 dB. Plugs or muffs are worth it every time."],
     src: "Exposure guide based on the CDC's NIOSH recommended limit of 85 dBA over 8 hours with a 3 dB exchange rate." },
-  shop: { n: "Shop math", d: "Tape-measure math with fractions, concrete bags, and unit conversions.", ic: IC.shop, view: vShop, start: sShop,
+  shop: { n: "Shop math", d: "A calculator for feet, inches, and fractions. Also counts concrete bags for a job and converts units.", ic: IC.shop, view: vShop, start: sShop,
     how: ["Tape math: type measurements like a tape reads: 5' 3 7/16. Add, subtract, multiply, or divide. Answers round to the nearest 1/16 (or pick 1/8 or 1/32).", "Half (center) halves what you typed. Handy for finding the middle of a board or wall.", "Concrete: enter a slab size or post holes, pick your bag size, and it tells you how many bags. The 10% extra covers spills and uneven holes.", "Convert: length, weight, volume, area, and temperature. Inches also show as a fraction."] },
 };
 const ORDER = ["flash", "level", "plumb", "ruler", "mag", "comp", "snd", "shop"];

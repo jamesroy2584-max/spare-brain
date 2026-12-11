@@ -54,21 +54,21 @@ function vList() {
   const C = cur().sort(byName), R = C.filter((x) => !prn(x)), P = C.filter(prn), Ps = past().sort((a, b) => b.off.d.localeCompare(a.off.d)), m = M();
   const card = (x) => { const hs = (x.h || []).slice(-3).reverse(); return `<li class="mm-it${x.pic ? " has-pic" : ""}">${x.pic ? window.NMPic.thumb(x.pic, [x.n, x.ds].filter(Boolean).join(" "), x.par) : ""}<div><b>${esc([x.n, x.ds].filter(Boolean).join(" "))}</b><span class="sm">${esc([howTxt(x), x.w ? "for " + x.w : ""].filter(Boolean).join(" · "))}</span>${sub(x) ? `<span class="muted sm">${esc(sub(x))}</span>` : ""}${hs.length ? `<span class="muted sm">Before: ${hs.map((h) => esc(`${oldTxt(h) || "earlier dose"} until ${fmt(h.d)}`)).join("; ")}</span>` : ""}</div><button class="btn ghost sm" data-mm-ed="${esc(x.id)}" aria-label="Edit ${esc(x.n)}">Edit</button></li>`; };
   return `<section class="list-h"><div><h1>My meds</h1><p class="muted">For when someone asks what you take and how much. Saved on this phone only, never shared.</p></div></section>
-    ${C.length || m.allg.length || m.nka ? `<div class="cta-row mm-top"><button class="btn primary lg" data-mm="card">Show staff</button><button class="btn ghost" data-mm="copy">Copy list</button></div>` : ""}
+    ${C.length || m.allg.length || m.nka ? `<div class="cta-row mm-top"><button class="btn primary lg" data-mm="card">Show my list</button><button class="btn ghost" data-mm="copy">Copy list</button></div>` : ""}
     <section class="fx-sec mm-sec"><h2>Allergies</h2>
-      ${m.allg.length ? `<ul class="mm-list">${m.allg.map((a, i) => `<li class="mm-it"><div><b>${esc(a.n)}</b>${a.r ? `<span class="sm">${esc(a.r)}</span>` : ""}</div><button class="btn ghost sm" data-mm-ax="${i}" aria-label="Remove ${esc(a.n)}">Remove</button></li>`).join("")}</ul>` : m.nka ? `<p class="sm"><b>No known drug allergies.</b></p>` : `<p class="muted sm">Medicine, food, latex, tape. Staff ask this almost every time.</p>`}
+      ${m.allg.length ? `<ul class="mm-list">${m.allg.map((a, i) => `<li class="mm-it"><div><b>${esc(a.n)}</b>${a.r ? `<span class="sm">${esc(a.r)}</span>` : ""}</div><button class="btn ghost sm" data-mm-ax="${i}" aria-label="Remove ${esc(a.n)}">Remove</button></li>`).join("")}</ul>` : m.nka ? `<p class="sm"><b>No known drug allergies.</b></p>` : `<p class="muted sm">Medicine, food, latex, tape. Doctors, nurses, and pharmacists ask about this almost every time.</p>`}
       <form class="mm-af" id="mm-af"><label class="fld"><span>Allergic to</span><input id="mm-an" autocomplete="off" placeholder="Like: penicillin, latex"></label><label class="fld"><span>What happens <em>(optional)</em></span><input id="mm-ar" autocomplete="off" placeholder="Like: hives"></label><button class="btn ghost" type="submit">Add allergy</button></form>
       ${m.allg.length ? "" : `<div class="chips"><button type="button" role="checkbox" aria-checked="${!!m.nka}" data-mm="nka">No known drug allergies</button></div>`}
     </section>
     <section class="fx-sec mm-sec"><h2>Taking now</h2>
       ${R.length ? `<ul class="mm-list">${R.map(card).join("")}</ul>` : P.length ? "" : `<p class="muted sm">Nothing yet. Add each med once, the way it reads on the bottle or box. Shots, infusions, inhalers, and creams count too.</p>`}
       ${P.length ? `<h3 class="mm-h3">As needed</h3><ul class="mm-list">${P.map(card).join("")}</ul>` : ""}
-      <div class="cta-row"><button class="btn ${C.length ? "ghost" : "primary"}" data-mm="add">Add a med</button>${C.length ? `<button class="btn ghost" data-mm="ok">Still right</button>` : ""}</div>
+      <div class="cta-row"><button class="btn ${C.length ? "ghost" : "primary"}" data-mm="add">Add a med</button>${C.length ? `<button class="btn ghost" data-mm="ok">My list is still correct</button>` : ""}</div>
       ${reviewed() ? `<p class="muted fine">Last checked ${esc(fmt(reviewed()))}.</p>` : ""}
     </section>
     ${Ps.length ? `<details class="fold mm-past"><summary><b>Stopped</b><span class="muted sm">${Ps.length}</span></summary><ul class="mm-list">${Ps.map((x) => `<li class="mm-it"><div><b>${esc([x.n, x.ds].filter(Boolean).join(" "))}</b><span class="muted sm">${esc([x.st ? mo(x.st) + " to " + fmt(x.off.d) : "stopped " + fmt(x.off.d), x.off.why].filter(Boolean).join(" · "))}</span></div><button class="btn ghost sm" data-mm-re="${esc(x.id)}">Taking again</button></li>`).join("")}</ul></details>` : ""}
     <section class="fx-sec mm-sec"><h2>Pharmacy</h2><label class="fld"><span class="sr">Pharmacy name and phone</span><input id="mm-ph" autocomplete="off" placeholder="Name and phone (optional)" value="${esc(m.ph || "")}"></label></section>
-    <p class="muted fine mm-fine">Not sure two meds are OK together? Ask your pharmacist; it's free and it's their job. This list doesn't check. Not medical advice.</p>`;
+    <p class="muted fine mm-fine">Not sure two meds are OK together? Ask your pharmacist; it's free and it's their job. This app doesn't check for drug interactions. Not medical advice.</p>`;
 }
 
 function vEdit() {
@@ -88,7 +88,7 @@ function vEdit() {
       <label class="fld"><span>Prescribed by <em>(optional)</em></span><input id="mm-by" value="${esc(x.by || "")}" placeholder="Like: Dr. Lee, neurology"></label>
       <label class="fld"><span>Started <em>(optional, a guess is fine)</em></span><input type="date" id="mm-st" value="${esc(x.st || "")}" max="${today()}"></label>
       ${window.NMPic.field("mm", x.pic, "Photo of the pill or bottle <em>(optional)</em>")}
-      <p class="muted sm mm-pich">Helps you check it's the right one, and shows on the staff card.</p>
+      <p class="muted sm mm-pich">Helps you check it's the right one, and shows on your list when you tap Show my list.</p>
       ${chg ? `<div class="pf-wrap mm-chg"><p class="sm"><b>Dose or timing changed.</b> Was ${esc(oldTxt(ex) || "blank")}.</p><div class="chips" role="radiogroup" aria-label="Kind of change">${chip("mm-real", "1", "Real change: keep the old dose in history", x.real !== false)}${chip("mm-real", "0", "Just fixing a typo", x.real === false)}</div></div>` : ""}
       <div class="pf-nav"><button class="btn ghost" type="button" data-mm="cancel">Cancel</button><button class="btn primary lg" type="submit">Save</button></div>
       ${ex ? `<div class="cta-row mm-more"><button class="btn ghost sm" type="button" data-mm="stop">Stopped taking it</button><button class="btn ghost sm" type="button" data-mm="del">Delete (added by mistake)</button></div>` : ""}
@@ -122,7 +122,7 @@ function bind(m) {
     const a = b.dataset.mm, ms = M();
     if (a === "card") { mode = "card"; re(true); }
     else if (a === "done") { mode = "list"; re(true); }
-    else if (a === "copy") { try { await navigator.clipboard.writeText(text()); toast("Copied. Paste it into the intake form or portal."); } catch (_) { toast("Couldn't copy here. Show staff works offline."); } }
+    else if (a === "copy") { try { await navigator.clipboard.writeText(text()); toast("Copied. Paste it into the intake form or portal."); } catch (_) { toast("Couldn't copy here. The Show my list button works without internet."); } }
     else if (a === "add") { dr = { id: uid(), hw: "", ty: "" }; mode = "edit"; re(true); }
     else if (a === "ok") { touch(); save(); toast("Marked as checked today."); re(); }
     else if (a === "nka") { ms.nka = !ms.nka; touch(); save(); re(); }
@@ -157,12 +157,12 @@ function bind(m) {
 // ---- hooks: Health hub row, doctor summary, Meds tracker ----
 function row() {
   const n = cur().length;
-  return `<div class="hb-row"><div><b>My meds</b><p class="muted sm">${n ? `${n} med${n === 1 ? "" : "s"}${M().allg.length ? `, ${M().allg.length} allerg${M().allg.length === 1 ? "y" : "ies"}` : ""}. One tap to show staff.` : "Meds, doses, and allergies, ready for when staff ask. Phone only."}</p></div><button class="btn ghost" data-go-meds>Open</button></div>`;
+  return `<div class="hb-row"><div><b>My meds</b><p class="muted sm">${n ? `${n} med${n === 1 ? "" : "s"}${M().allg.length ? `, ${M().allg.length} allerg${M().allg.length === 1 ? "y" : "ies"}` : ""}. One tap shows them to a doctor, nurse, or pharmacist.` : "Meds, doses, and allergies, ready to show a doctor, nurse, or pharmacist. Saved on this phone only."}</p></div><button class="btn ghost" data-go-meds>Open</button></div>`;
 }
 function docPick() {
   if (!cur().length && !M().allg.length) return "";
   const on = !!M().doc;
-  return `<div class="pf-pick"><p class="sm"><b>My meds</b> <span class="muted">Left out unless you add it.</span></p><div class="pf-opts"><button type="button" class="pf-step${on ? " on" : ""}" role="checkbox" aria-checked="${on}" data-mm-doc><span class="pf-box" aria-hidden="true"></span><span><b>Add my meds list and allergies</b><span class="sm">${cur().length} med${cur().length === 1 ? "" : "s"}, plus dose changes</span></span></button></div></div>`;
+  return `<div class="pf-pick"><p class="sm"><b>My meds</b> <span class="muted">Only added to your doctor summary if you check this box.</span></p><div class="pf-opts"><button type="button" class="pf-step${on ? " on" : ""}" role="checkbox" aria-checked="${on}" data-mm-doc><span class="pf-box" aria-hidden="true"></span><span><b>Add my meds list and allergies</b><span class="sm">${cur().length} med${cur().length === 1 ? "" : "s"}, plus dose changes</span></span></button></div></div>`;
 }
 function bindPick(m, changed) { const b = $("[data-mm-doc]", m); if (b) b.onclick = () => { M().doc = !M().doc; save(); b.classList.toggle("on", M().doc); b.setAttribute("aria-checked", M().doc); changed(); }; }
 // Which-ones chips in the Meds quick-log pop-up. Optional.

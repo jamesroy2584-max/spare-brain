@@ -264,7 +264,7 @@ function vFlag() {
 function vWhere() {
   if (d.scan === -2) return `${head(1, "Pain can hide", "If you can't feel pain clearly, your body may still be showing it. Any of these going on?")}
     <section class="pf-wrap"><div class="pf-opts">${HIDE.map(([k, t]) => chk("pfh", k, t, d.hide.includes(k))).join("")}</div>
-    <p class="muted sm">Two or more? Something's probably bothering your body. Next we check it slowly, one area at a time.</p></section>
+    <p class="muted sm">Did you tap two or more? Then something is probably bothering your body. Next, the app checks one body area at a time.</p></section>
     <div class="pf-nav"><button class="btn ghost" data-pf="scanoff">Back to the list</button><button class="btn primary lg" data-pf="scan0">Start the body scan</button></div>`;
   if (d.scan >= 0) {
     const r = REG[d.scan], has = d.where.includes(r[0]);
@@ -310,7 +310,7 @@ function vPlan() {
     ${hiNote}${newNote}
     ${hb ? `<section class="pf-wrap pf-hb"><h2>What helped last time</h2><p>${esc(fmtAgo(hb.e.at))}, for ${esc(hb.e.where?.length ? "your " + places(hb.e.where) : KIND[hb.e.k]?.n.toLowerCase() || "this")}: ${esc(hb.steps.join("; "))}.</p></section>` : ""}
     <section class="pf-wrap"><p>${esc(K.what)}</p>${k !== "general" ? `<details class="pf-why"><summary>Why I think so</summary><ul>${top.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></details>` : ""}</section>
-    <section class="pf-wrap"><h2>Try these, in order</h2><p class="muted sm">One at a time. Tap each one when you've done it. Doing just the first one counts.</p>
+    <section class="pf-wrap"><h2>Try these, in order</h2><p class="muted sm">One at a time. Tap each one when you've done it. If you only do the first one, that still helps.</p>
       <ol class="pf-steps">${K.steps.map(([t, s, a], i) => `<li class="${d.tried.includes(i) ? "done" : ""}"><button type="button" class="pf-step" role="checkbox" aria-checked="${d.tried.includes(i)}" data-pfd="${i}"><span class="pf-box" aria-hidden="true"></span><span><b>${esc(t)}</b>${s ? `<span class="sm">${esc(s)}</span>` : ""}</span></button>${actBtn(a)}</li>`).join("")}</ol></section>
     ${others.length ? `<section class="pf-wrap"><h2>Doesn't sound right?</h2><p class="muted sm">It could also be:</p><div class="cta-row">${others.map((o) => `<button class="btn ghost sm" data-pfk="${o.k}">${esc(KIND[o.k].n)}</button>`).join("")}${d.alt ? `<button class="btn ghost sm" data-pfk="">Back to my first guess</button>` : ""}</div></section>` : d.alt ? `<div class="cta-row"><button class="btn ghost sm" data-pfk="">Back to my first guess</button></div>` : ""}
     ${H.nf && (k === "nerve" || d.feel.includes("nerve") || d.where.includes("skin")) ? `<section class="pf-wrap"><p class="muted sm">Burning, tingling, numb or muffled skin, touch that hurts, or restless legs? The nerve and skin check sorts those out in more detail.</p><div class="cta-row"><button class="btn ghost sm" data-pf="nf">Nerve and skin check</button></div></section>` : ""}

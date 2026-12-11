@@ -99,7 +99,7 @@ function view() {
   const top = `<section class="fd-card mv-today">
       ${n ? `<p class="mv-big"><b>${fmt(n)}</b> steps</p>` : `<p class="muted">No steps ${dOff === 0 ? "yet" : "logged"}.</p>`}
       ${r.n != null && r.w ? `<p class="muted sm">From your phone's count. Walk mode picked up ${fmt(r.w)} of those while open.</p>` : r.w && r.n == null ? `<p class="muted sm">From walk mode only.</p>` : ""}
-      ${r.su || r.am ? `<p class="sm">${r.su ? `${r.su} stand-up${r.su === 1 ? "" : "s"}` : ""}${r.su && r.am ? " · " : ""}${r.am ? `${r.am} active minute${r.am === 1 ? "" : "s"}` : ""}</p>` : ""}
+      ${r.su || r.am ? `<p class="sm">${r.su ? `stood up ${r.su} time${r.su === 1 ? "" : "s"}` : ""}${r.su && r.am ? " · " : ""}${r.am ? `${r.am} active minute${r.am === 1 ? "" : "s"}` : ""}</p>` : ""}
       ${g ? `<p class="sm">${g.low ? "Low-energy day, so today's aim is lighter: " : "Today's aim, from your own recent days: "}<b>${fmt(g.n)}</b>. <span class="muted">Optional.</span></p>` : `<p class="muted sm">Log a few days and it'll suggest an aim based on your own usual, not 10,000.</p>`}
       ${nt ? `<p class="sm mv-nt">${esc(nt)}</p>` : ""}</section>`;
   const wk = walk ? `<section class="fd-card mv-walk on" aria-live="polite"><p class="eyebrow">Walk mode</p><p class="mv-big"><b id="mv-live">${fmt(walk.n)}</b> steps <span class="muted sm" id="mv-tm">0:00</span></p>
@@ -145,13 +145,13 @@ function bind(m) {
 }
 function row() {
   const r = rec(isoOff(0)), n = stepsOf(r);
-  const t = has(r) ? [n ? `${fmt(n)} steps today` : "", r.su ? `${r.su} stand-up${r.su === 1 ? "" : "s"}` : "", r.am ? `${r.am} active min` : ""].filter(Boolean).join(" · ") + "." : "Steps, stand-ups, and active minutes. Your own pace, no streaks.";
+  const t = has(r) ? [n ? `${fmt(n)} steps today` : "", r.su ? `stood up ${r.su} time${r.su === 1 ? "" : "s"}` : "", r.am ? `${r.am} active min` : ""].filter(Boolean).join(" · ") + "." : "Steps, times you stood up, and active minutes. Your own pace, no streaks.";
   return `<div class="hb-row"><div><b>Movement</b><p class="muted sm">${esc(t)}</p></div><button class="btn ghost" data-mv>${Object.keys(MV().d).length ? "Open" : "Start"}</button></div>`;
 }
 function lines(fromD) { // for history and the doctor summary
   const D = MV().d, ks = Object.keys(D).filter((k) => k >= fromD && has(D[k])); if (!ks.length) return [];
   const st = ks.map((k) => stepsOf(D[k])).filter((n) => n > 0), su = ks.reduce((a, k) => a + (D[k].su || 0), 0), am = ks.reduce((a, k) => a + (D[k].am || 0), 0);
-  return [`Movement: ${ks.length} day${ks.length === 1 ? "" : "s"} logged${st.length ? `, average ${fmt(st.reduce((a, b) => a + b, 0) / st.length)} steps on days with a count` : ""}${su ? `, ${su} stand-ups` : ""}${am ? `, ${am} active minutes` : ""}. (Self-logged; phones undercount slow or cane-assisted steps.)`];
+  return [`Movement: ${ks.length} day${ks.length === 1 ? "" : "s"} logged${st.length ? `, average ${fmt(st.reduce((a, b) => a + b, 0) / st.length)} steps on days with a count` : ""}${su ? `, stood up ${su} times` : ""}${am ? `, ${am} active minutes` : ""}. (Self-logged; phones undercount slow or cane-assisted steps.)`];
 }
 const qa = { goal, base, lowDay, note, rec, onMo, wStart, wStop, get walk() { return walk; } };
 return { view, bind, open, back, leave, row, lines, qa };

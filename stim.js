@@ -140,7 +140,7 @@ function view() {
     <section class="fd-card st-links"><h2>Sleep links</h2>
       ${F.length ? F.map((o) => `<p class="st-f"><b>${esc(o.lbl)}.</b> ${esc(fLine(o))}</p>`).join("") : ""}
       ${none.length ? none.map((o) => `<p class="muted sm">${esc(o.lbl)}: no clear difference so far.${o.early ? " Early look." : ""}</p>`).join("") : ""}
-      ${!F.length && !none.length ? `<p class="muted sm">Not enough yet. It needs a few days of logs plus how you slept the next morning, from the daily health check, the Sleep tracker, bed and up taps, or Can't sleep. A real link needs about 4 nights each way.</p>` : ""}
+      ${!F.length && !none.length ? `<p class="muted sm">Not enough yet. It needs a few days of logs plus how you slept the next morning, from the daily health check, the Sleep tracker, bed and up taps, or Can't sleep. To show a real link, it needs about 4 nights with late caffeine and 4 nights without.</p>` : ""}
       <p class="muted fine">${lk.days} logged day${lk.days === 1 ? "" : "s"} in the last 60, ${lk.nights} with sleep info the next morning. A rough night means sleep rated bad or poor, under 6 hours, or you used Can't sleep.</p>
       ${F.length ? `<p class="muted sm">Worth bringing to your doctor or prescriber, especially for med timing. It shows on your doctor summary.</p>` : ""}
     </section>
@@ -192,7 +192,7 @@ function bind(m) {
 const used = () => ST().L.length > 0;
 function row() {
   const x = day(isoOff(0)), F = used() ? findings() : [];
-  const t = !used() ? "Coffee, tea, energy drinks, and meds like modafinil, checked against your sleep." : F.length ? `Possible sleep link found. ${x.C.length ? `Today: ${x.mg} mg caffeine.` : ""}` : x.C.length || x.M.length ? `Today: ${x.mg} mg caffeine${x.C.length ? `, last at ${fmtT(x.last)}` : ""}${x.M.length ? `. ${x.M.map((e) => e.name).join(", ")}` : ""}.` : "Nothing logged yet today.";
+  const t = !used() ? "Coffee, tea, energy drinks, and meds like modafinil. Shows how they line up with your sleep." : F.length ? `Possible sleep link found. ${x.C.length ? `Today: ${x.mg} mg caffeine.` : ""}` : x.C.length || x.M.length ? `Today: ${x.mg} mg caffeine${x.C.length ? `, last at ${fmtT(x.last)}` : ""}${x.M.length ? `. ${x.M.map((e) => e.name).join(", ")}` : ""}.` : "Nothing logged yet today.";
   return `<div class="hb-row"><div><b>Caffeine and stimulants</b><p class="muted sm">${esc(t)}</p></div><button class="btn ghost" data-stim>${used() ? "Open" : "Start"}</button></div>`;
 }
 // One line for the daily health check's food step, only for people already logging.

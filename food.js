@@ -327,7 +327,7 @@ function vGuide() {
     <section class="fd-card"><h2>Fiber</h2><p>About <b>${G.fiber} g</b> a day (14 g per 1,000 calories). ${a("fiber")}.</p></section>
     ${bodyL}
     ${N.length ? `<section class="fd-card"><h2>Because of what you told me</h2><ul class="fd-ul">${N.map((x) => `<li>${x}</li>`).join("")}</ul></section>` : ""}
-    <section class="fd-card"><h2>Targets in use</h2><p class="muted sm">Your own numbers win. Leave a box blank to use the estimate.</p>
+    <section class="fd-card"><h2>Targets in use</h2><p class="muted sm">Numbers you type in replace the estimates. Leave a box blank to use the estimate.</p>
       <div class="fd-grid">
         <label class="fld"><span>Protein, g</span><input id="fd-gp" type="number" inputmode="numeric" min="0" max="400" value="${f.goals?.p || ""}" placeholder="${G.sug.p}"></label>
         ${md !== "protein" ? `<label class="fld"><span>Calories</span><input id="fd-gk" type="number" inputmode="numeric" min="0" max="8000" value="${f.goals?.kcal || ""}" placeholder="${G.sug.kcal}"></label>` : ""}
@@ -640,7 +640,7 @@ function bindPicks(m) { $$("[data-fdpick]", m).forEach((b) => b.onclick = () => 
 
 /* ---------- hooks for Health, the daily check, and history ---------- */
 const on = () => !!F().prof;
-const row = () => `<div class="hb-row"><div><b>Food</b><p class="muted sm">${on() ? (() => { const T = tot(dayLog(today())); return `Today: ${r0(T.p)} of ${goals().p} g protein${mode() !== "protein" ? `, ${num(T.k)} cal` : ""}.`; })() : "Protein, or calories and macros if you want. Scan barcodes. Weekly weigh-in."}</p></div><button class="btn ghost" data-food>${on() ? "Open" : "Set up"}</button></div>`;
+const row = () => `<div class="hb-row"><div><b>Food</b><p class="muted sm">${on() ? (() => { const T = tot(dayLog(today())); return `Today: ${r0(T.p)} of ${goals().p} g protein${mode() !== "protein" ? `, ${num(T.k)} cal` : ""}.`; })() : "Track protein, or calories, protein, carbs, and fat. Scan barcodes. Optional weekly weigh-in."}</p></div><button class="btn ghost" data-food>${on() ? "Open" : "Set up"}</button></div>`;
 function dcLine() { if (!on()) return ""; const T = tot(dayLog(today())); return `<p class="muted sm fd-dcl">Protein logged so far today: <b>${r0(T.p)} of ${goals().p} g</b>. <button type="button" class="linkish" data-food>Log food</button></p>`; }
 function wtDue() { const f = F(); if (!on() || !f.wtOn || noCal()) return false; const l = f.wt[f.wt.length - 1]; return !l || l.d <= isoOff(-7); }
 const fmtD = (iso) => new Date(iso + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });

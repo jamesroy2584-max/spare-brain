@@ -84,7 +84,7 @@ function view() {
       ${d !== today() ? `<button class="btn ghost sm" data-pe="today">Back to today</button>` : ""}
     </section>
     <section class="fx-sec"><h2>Last 6 weeks</h2><p class="muted sm">Tap a day to log or fix it.</p>${cal(st)}</section>
-    ${F.length ? `<div class="trk-worth"><h3>Worth mentioning</h3><ul class="hx-pat">${F.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+    ${F.length ? `<div class="trk-worth"><h3>Worth telling a doctor</h3><ul class="hx-pat">${F.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
     ${st.Ps.length ? `<section class="fx-sec"><h2>Past periods</h2><ul class="trk-recent">${st.Ps.slice(-6).reverse().map((x) => `<li><span><b>${esc(fmtY(x.s))}</b> <span class="muted sm">${x.len} day${x.len === 1 ? "" : "s"}${x.cyc ? ` · next came ${x.cyc} days later` : ""}</span></span></li>`).join("")}</ul></section>` : ""}
     <p class="muted fine">Estimates only, from what you log. Not birth control and not medical advice.</p>
     <div class="cta-row"><button class="btn ghost sm" data-pe="off">Turn off</button><button class="btn ghost sm" data-pe="del">Delete period data</button></div>`;
@@ -93,7 +93,7 @@ function bind(m) {
   const p = P(), d = () => sel || today(), ent = () => (p.d[d()] ||= {}), tidy = () => { const e = p.d[d()]; if (e && !e.f && !e.s?.length) delete p.d[d()]; };
   $$("[data-pe]", m).forEach((b) => b.onclick = () => {
     const a = b.dataset.pe;
-    if (a === "on") { p.on = true; save(); H.render(); toast("Period tracker on. Phone only."); }
+    if (a === "on") { p.on = true; save(); H.render(); toast("Period tracker on. Saved on this phone only."); }
     else if (a === "off") { p.on = false; save(); H.render(); toast("Off. Your logs are kept until you delete them."); }
     else if (a === "del") { if (!confirm("Delete all period logs? This can't be undone.")) return; p.d = {}; p.doc = false; save(); H.render(); toast("Period data deleted."); }
     else if (a === "today") { sel = null; H.render(); }
@@ -106,12 +106,12 @@ function bind(m) {
 // ---- hooks: Health hub row, doctor summary ----
 function row() {
   const p = P(), st = p.on ? stats() : null;
-  return `<div class="hb-row"><div><b>Period tracker</b><p class="muted sm">${p.on ? (st.last ? `Day ${st.day}.${st.next && st.next >= today() ? ` Next around ${esc(fmt(st.next))}.` : ""}` : "On. Nothing logged yet.") : "Optional. Flow, symptoms, and cycle length. Phone only."}</p></div><button class="btn ghost" data-go-per>${p.on ? "Open" : "Set up"}</button></div>`;
+  return `<div class="hb-row"><div><b>Period tracker</b><p class="muted sm">${p.on ? (st.last ? `Day ${st.day}.${st.next && st.next >= today() ? ` Next around ${esc(fmt(st.next))}.` : ""}` : "On. Nothing logged yet.") : "Optional. Flow, symptoms, and cycle length. Saved on this phone only."}</p></div><button class="btn ghost" data-go-per>${p.on ? "Open" : "Set up"}</button></div>`;
 }
 function docPick() {
   if (!Object.keys(P().d).length) return "";
   const on = !!P().doc;
-  return `<div class="pf-pick"><p class="sm"><b>Period tracker</b> <span class="muted">Left out unless you add it.</span></p><div class="pf-opts"><button type="button" class="pf-step${on ? " on" : ""}" role="checkbox" aria-checked="${on}" data-pe-doc><span class="pf-box" aria-hidden="true"></span><span><b>Add my period log</b><span class="sm">Cycle length, period length, flow, and symptoms</span></span></button></div></div>`;
+  return `<div class="pf-pick"><p class="sm"><b>Period tracker</b> <span class="muted">Only added to your doctor summary if you check this box.</span></p><div class="pf-opts"><button type="button" class="pf-step${on ? " on" : ""}" role="checkbox" aria-checked="${on}" data-pe-doc><span class="pf-box" aria-hidden="true"></span><span><b>Add my period log</b><span class="sm">Cycle length, period length, flow, and symptoms</span></span></button></div></div>`;
 }
 function bindPick(m, changed) { const b = $("[data-pe-doc]", m); if (b) b.onclick = () => { P().doc = !P().doc; save(); b.classList.toggle("on", P().doc); b.setAttribute("aria-checked", P().doc); changed(); }; }
 function lines() {

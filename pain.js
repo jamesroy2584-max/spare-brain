@@ -87,7 +87,7 @@ function vPain() {
   const L = pc().slice(-14).reverse();
   draft ||= { p: todayPain() ?? undefined };
   const sup = ([k, h, lo, hi]) => `<section class="pn-sup"><h3>${esc(h)}</h3><div class="pn-chips" role="radiogroup" aria-label="${esc(h)}, 0 to 10">${Array.from({ length: 11 }, (_, n) => `<button type="button" role="radio" aria-checked="${draft[k] === n}" data-pns="${k}" data-n="${n}" style="--pc:${COL[n]}">${n}</button>`).join("")}</div><p class="pn-ends muted sm"><span>0 ${esc(lo)}</span><span>10 ${esc(hi)}</span></p></section>`;
-  return `<section class="list-h"><div><p class="eyebrow">Health</p><h1>Pain check</h1><p class="muted">Rate it by what pain stops you from doing, not by how tough you are. Used to pain? This is where the number usually comes out higher.</p></div></section>
+  return `<section class="list-h"><div><p class="eyebrow">Health</p><h1>Pain check</h1><p class="muted">Rate it by what pain stops you from doing, not by how tough you are. If you live with pain every day, rating it this way often gives a higher number than you expect. That's normal.</p></div></section>
     <section class="pn-wrap"><h2>Pain right now</h2>${scale(draft.p, "pnp", "Pain right now, 0 to 10")}</section>
     <section class="pn-wrap"><h2>Past 24 hours: how much has pain gotten in the way of...</h2><p class="muted sm">Optional. Skip any you want. Your doctor can use these.</p>${SUP.map(sup).join("")}</section>
     <div class="cta-row"><button class="btn primary lg" id="pn-save">Save pain check</button></div>
@@ -110,12 +110,12 @@ function reset() { draft = null; }
 // Health tab card
 function card() {
   const p = todayPain(), L = pc().filter((e) => e.d >= isoOff(-6));
-  return `<section class="share-box pn-card"><div><h2>Pain check</h2><p class="muted sm">${p != null ? `Today: ${dot(p)} ${esc(SCALE[p][1])}.` : "Rate pain by what it stops you doing. Takes a minute."}${L.length ? ` ${L.length} check${L.length === 1 ? "" : "s"} this week.` : ""}</p></div><button class="btn primary" data-go-pain>${todayPc() ? "Check again" : "Start"}</button></section>`;
+  return `<section class="share-box pn-card"><div><h2>Pain check</h2><p class="muted sm">${p != null ? `Today: ${dot(p)} ${esc(SCALE[p][1])}.` : "Rate your pain from 0 to 10 by what it stops you from doing. Takes about 1 minute."}${L.length ? ` ${L.length} check${L.length === 1 ? "" : "s"} this week.` : ""}</p></div><button class="btn primary" data-go-pain>${todayPc() ? "Check again" : "Start"}</button></section>`;
 }
 
 function row() { // v157: one row inside the Health tab's "How are you feeling?" card
   const p = todayPain(), L = pc().filter((e) => e.d >= isoOff(-6));
-  return `<div class="hb-row"><div><b>Pain check</b><p class="muted sm">${p != null ? `Today: ${dot(p)} ${esc(SCALE[p][1])}.` : "Rate pain by what it stops you doing. One minute."}${L.length ? ` ${L.length} this week.` : ""}</p></div><button class="btn ghost" data-go-pain>${todayPc() ? "Check again" : "Rate pain"}</button></div>`;
+  return `<div class="hb-row"><div><b>Pain check</b><p class="muted sm">${p != null ? `Today: ${dot(p)} ${esc(SCALE[p][1])}.` : "Rate your pain from 0 to 10 by what it stops you from doing. Takes about 1 minute."}${L.length ? ` ${L.length} this week.` : ""}</p></div><button class="btn ghost" data-go-pain>${todayPc() ? "Check again" : "Rate pain"}</button></div>`;
 }
 // Doctor summary lines
 function lines(from) {

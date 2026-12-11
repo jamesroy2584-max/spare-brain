@@ -68,7 +68,7 @@ function view() {
       ${tip === "skin" ? tipBox(`<p><b>Take the pressure off it.</b> Shift position more often, use a cushion, and keep the skin clean and dry.</p><p>Doesn't fade in a day or two, opens up, or looks infected: tell your doctor.</p>`)
       : `<div class="dc-ans">${ans("skin", "ok", "No, skin's fine", "primary")}${ans("skin", "red", "Yes, there's a spot")}${ans("skin", "skip", "Can't check today")}</div>`}`;
   } else if (k === "mood") {
-    b = `${head("Mood")}<h1>How's your head today?</h1><p class="muted">Mood, fog, worry. Rough guess is fine.</p>
+    b = `${head("Mood")}<h1>How are your mood and thinking today?</h1><p class="muted">Mood, fog, worry. Rough guess is fine.</p>
       <div class="trk-sc dc-mood" role="radiogroup" aria-label="Mood, 1 to 5">${MOOD.map((l, j) => `<button type="button" role="radio" aria-checked="${d.mood === j + 1}" data-dcmood="${j + 1}" class="tv" style="--tv:${j}"><b>${j + 1}</b><span>${esc(l)}</span></button>`).join("")}</div>${skip()}`;
   } else b = done();
   return `<section class="fx-day dc">${b}</section>`;
@@ -158,7 +158,7 @@ function bind(m) {
   $$("[data-dcmood]", m).forEach((b) => b.onclick = () => { d.mood = +b.dataset.dcmood; next(); });
 }
 
-const row = () => `<div class="hb-row"><div><b>Daily health check</b><p class="muted sm">2 minutes, one question at a time: meds, food, pain, anything new, skin, mood.</p></div><button class="btn ghost" data-dc>Start</button></div>`;
+const row = () => `<div class="hb-row"><div><b>Daily health check</b><p class="muted sm">About 2 minutes. One question at a time about meds, food, pain, skin, mood, and anything new.</p></div><button class="btn ghost" data-dc>Start</button></div>`;
 const days = (f) => log().filter((e) => !f || e.d >= f);
 return { view, bind, start, back, row, isHc, days, RE, hist, lines };
 };
