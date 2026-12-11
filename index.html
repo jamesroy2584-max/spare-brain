@@ -86,11 +86,13 @@
         <span>Reference photo <em>(optional)</em></span>
         <div id="f-photo" class="photo-slot"></div>
         <div class="photo-actions">
-          <label class="btn ghost sm"><input type="file" accept="image/*" id="f-file" hidden><span id="f-file-lbl">Add photo</span></label>
+          <label class="btn ghost sm"><input type="file" accept="image/*" capture="environment" id="f-cam" hidden><span id="f-cam-lbl">Take photo</span></label>
+          <label class="btn ghost sm"><input type="file" accept="image/*" id="f-file" hidden><span id="f-file-lbl">Choose a photo</span></label>
           <button type="button" class="btn ghost sm" id="f-mark" hidden>Mark up photo</button>
           <button type="button" class="btn ghost sm danger" id="f-unphoto" hidden>Remove photo</button>
         </div>
       </div>
+      <div id="f-done"></div>
     </div>
     <footer class="sheet-f">
       <button type="button" class="btn ghost danger" id="f-del" hidden>Delete</button>
@@ -217,6 +219,8 @@
 <dialog id="viewer" class="full viewer" aria-label="Reference photo">
   <button class="icon-btn vw-x" data-close aria-label="Close">&times;</button>
   <div class="vw-stage" id="vw-stage"></div>
+  <div class="vw-acts"><button class="btn primary" id="vw-save">Save picture</button><button class="btn ghost" id="vw-share">Share</button><button class="btn ghost" id="vw-ask" hidden>Ask Perplexity</button>
+    <p class="vw-askn sm" id="vw-askn" hidden>Ask Perplexity sends this photo to the Perplexity app, outside Spare Brain. It can't diagnose from a photo. A mole that's changing, bleeding, or looks different from your others, or a rash with fever or that spreads fast: see a doctor.</p></div>
 </dialog>
 
 <!-- Confirm -->
@@ -231,6 +235,12 @@
       <label class="dt-ck"><input type="checkbox" id="dt-yearly"> Every year</label>
       <div class="fld"><span>Prep reminders</span><div class="chips" id="dt-prep" aria-label="Prep reminders"></div></div>
       <label class="fld"><span>Note (optional)</span><input id="dt-note" maxlength="120" placeholder="Likes dark chocolate. Hates surprises."></label>
+      <div class="fld"><span>Photo (optional)</span><div id="dt-pic" class="dt-pic"></div>
+        <div class="photo-actions">
+          <label class="btn ghost sm"><input type="file" accept="image/*" capture="environment" id="dt-cam" hidden><span id="dt-cam-lbl">Take photo</span></label>
+          <label class="btn ghost sm"><input type="file" accept="image/*" id="dt-file" hidden><span id="dt-file-lbl">Choose a photo</span></label>
+          <button type="button" class="btn ghost sm danger" id="dt-unpic" hidden>Remove photo</button>
+        </div></div>
       <p class="muted fine"><b>How reminders work:</b> on each reminder day, it shows at the top of your List when you open the app. Your phone won't buzz or pop up an alert.</p>
       <p class="muted fine">For birthdays, put the real birth year and it'll show the age they're turning. Don't know it? Use this year.</p>
     </div>

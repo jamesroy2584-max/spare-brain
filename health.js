@@ -102,6 +102,14 @@ const fmt = (d) => new Date(d + "T12:00").toLocaleDateString(undefined, { month:
 
 
 // ---- v172: doctor summary at a glance (charts). Static SVG, calm colors, prints in black and white. ----
+// v262: Felt off and Skin photos in the range, with dates. Shows here and prints after the summary.
+function hxPics(n) {
+  const P = window.NMPic, from = isoOff(-n + 1), d0 = new Date(from + "T00:00").getTime(); if (!P) return "";
+  const A = [...(S().trk?.log || []).filter((e) => e.k === "off" && e.pic && e.d >= from).map((e) => ({ at: e.at, pic: e.pic, ar: e.par, l: "Felt off" })),
+    ...(S().skin || []).filter((x) => x.at >= d0).map((x) => ({ at: x.at, pic: x.pic, ar: x.ar, l: "Skin photo" + (x.n ? ": " + x.n : "") }))].sort((a, b) => a.at - b.at);
+  if (!A.length) return "";
+  return `<div class="hx-pics"><h3>Photos</h3><p class="muted sm">From your Felt off logs and Skin photos. Tap one to see it big. They print after the summary.</p><ul>${A.map((x) => { const dl = new Date(x.at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); return `<li>${P.thumb(x.pic, x.l + ", " + dl, x.ar, "xl")}<span class="sm"><b>${esc(dl)}</b> ${esc(x.l)}</span></li>`; }).join("")}</ul></div>`;
+}
 function viz(sinceDays) {
   const from = isoOff(-sinceDays + 1), D = days(from), P = D.filter((d) => d.pain != null), I = H.painInter?.(from) || [];
   const nb = [3, 2, 1].map((v) => D.filter((d) => d.body === v).length), nB = nb[0] + nb[1] + nb[2];
@@ -259,6 +267,7 @@ function vHx() {
       ${H.pfPick?.(isoOff(-hxRange + 1)) || ""}
       ${viz(hxRange)}
       <pre class="hx-sum" id="hx-sum">${esc(summary(hxRange))}</pre>
+      ${hxPics(hxRange)}
       <div class="cta-row"><button class="btn primary" id="hx-copy">Copy</button>${navigator.share ? `<button class="btn ghost" id="hx-share">Share</button>` : ""}<button class="btn ghost" id="hx-print">Print</button>${viz(hxRange) ? `<button class="btn ghost" id="hx-pic">${navigator.share ? "Share as picture" : "Save as picture"}</button>` : ""}</div></section>
     <section class="fx-sec"><h2>Heat warnings</h2>
       ${w && w.on ? `<p class="sm">On for <b>${esc(w.name)}</b>. ${wxToday() ? `Today feels like up to ${w.max}°F.` : "Checking the forecast when you're online."}</p><div class="cta-row"><button class="btn ghost sm" id="wx-off">Turn off</button><button class="btn ghost sm" id="wx-chg">Change town</button></div>`

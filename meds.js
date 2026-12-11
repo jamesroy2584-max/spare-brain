@@ -52,7 +52,7 @@ const chip = (attr, k, l, on) => `<button type="button" role="radio" aria-checke
 
 function vList() {
   const C = cur().sort(byName), R = C.filter((x) => !prn(x)), P = C.filter(prn), Ps = past().sort((a, b) => b.off.d.localeCompare(a.off.d)), m = M();
-  const card = (x) => { const hs = (x.h || []).slice(-3).reverse(); return `<li class="mm-it"><div><b>${esc([x.n, x.ds].filter(Boolean).join(" "))}</b><span class="sm">${esc([howTxt(x), x.w ? "for " + x.w : ""].filter(Boolean).join(" · "))}</span>${sub(x) ? `<span class="muted sm">${esc(sub(x))}</span>` : ""}${hs.length ? `<span class="muted sm">Before: ${hs.map((h) => esc(`${oldTxt(h) || "earlier dose"} until ${fmt(h.d)}`)).join("; ")}</span>` : ""}</div><button class="btn ghost sm" data-mm-ed="${esc(x.id)}" aria-label="Edit ${esc(x.n)}">Edit</button></li>`; };
+  const card = (x) => { const hs = (x.h || []).slice(-3).reverse(); return `<li class="mm-it${x.pic ? " has-pic" : ""}">${x.pic ? window.NMPic.thumb(x.pic, [x.n, x.ds].filter(Boolean).join(" "), x.par) : ""}<div><b>${esc([x.n, x.ds].filter(Boolean).join(" "))}</b><span class="sm">${esc([howTxt(x), x.w ? "for " + x.w : ""].filter(Boolean).join(" · "))}</span>${sub(x) ? `<span class="muted sm">${esc(sub(x))}</span>` : ""}${hs.length ? `<span class="muted sm">Before: ${hs.map((h) => esc(`${oldTxt(h) || "earlier dose"} until ${fmt(h.d)}`)).join("; ")}</span>` : ""}</div><button class="btn ghost sm" data-mm-ed="${esc(x.id)}" aria-label="Edit ${esc(x.n)}">Edit</button></li>`; };
   return `<section class="list-h"><div><h1>My meds</h1><p class="muted">For when someone asks what you take and how much. Saved on this phone only, never shared.</p></div></section>
     ${C.length || m.allg.length || m.nka ? `<div class="cta-row mm-top"><button class="btn primary lg" data-mm="card">Show staff</button><button class="btn ghost" data-mm="copy">Copy list</button></div>` : ""}
     <section class="fx-sec mm-sec"><h2>Allergies</h2>
@@ -87,6 +87,8 @@ function vEdit() {
       <div class="fld"><span>Kind <em>(optional)</em></span><div class="chips" role="radiogroup" aria-label="Kind">${TY.map(([k, l]) => chip("mm-ty", k, l, x.ty === k)).join("")}</div></div>
       <label class="fld"><span>Prescribed by <em>(optional)</em></span><input id="mm-by" value="${esc(x.by || "")}" placeholder="Like: Dr. Lee, neurology"></label>
       <label class="fld"><span>Started <em>(optional, a guess is fine)</em></span><input type="date" id="mm-st" value="${esc(x.st || "")}" max="${today()}"></label>
+      ${window.NMPic.field("mm", x.pic, "Photo of the pill or bottle <em>(optional)</em>")}
+      <p class="muted sm mm-pich">Helps you check it's the right one, and shows on the staff card.</p>
       ${chg ? `<div class="pf-wrap mm-chg"><p class="sm"><b>Dose or timing changed.</b> Was ${esc(oldTxt(ex) || "blank")}.</p><div class="chips" role="radiogroup" aria-label="Kind of change">${chip("mm-real", "1", "Real change: keep the old dose in history", x.real !== false)}${chip("mm-real", "0", "Just fixing a typo", x.real === false)}</div></div>` : ""}
       <div class="pf-nav"><button class="btn ghost" type="button" data-mm="cancel">Cancel</button><button class="btn primary lg" type="submit">Save</button></div>
       ${ex ? `<div class="cta-row mm-more"><button class="btn ghost sm" type="button" data-mm="stop">Stopped taking it</button><button class="btn ghost sm" type="button" data-mm="del">Delete (added by mistake)</button></div>` : ""}
@@ -95,7 +97,7 @@ function vEdit() {
 
 function vCard() {
   const C = cur().sort(byName), R = C.filter((x) => !prn(x)), P = C.filter(prn), m = M(), ch = changes(yrAgo()).slice(0, 6);
-  const it = (x) => `<li><b>${esc([x.n, x.ds].filter(Boolean).join(" "))}</b><span>${esc([howTxt(x), x.w ? "for " + x.w : ""].filter(Boolean).join(", "))}</span></li>`;
+  const it = (x) => `<li${x.pic ? ' class="has-pic"' : ""}>${x.pic ? window.NMPic.thumb(x.pic, [x.n, x.ds].filter(Boolean).join(" "), x.par, "lg") : ""}<b>${esc([x.n, x.ds].filter(Boolean).join(" "))}</b><span>${esc([howTxt(x), x.w ? "for " + x.w : ""].filter(Boolean).join(", "))}</span></li>`;
   return `<section class="mm-card" aria-label="Medicine list for staff">
     <div class="mm-ch"><h1>My medicines</h1><button class="btn ghost" data-mm="done">Done</button></div>
     <p class="mm-al${m.allg.length ? " on" : ""}"><b>Allergies:</b> ${esc(allgTxt() || "not listed")}</p>
@@ -128,7 +130,7 @@ function bind(m) {
     else if (a === "stop") { readForm(m); stopFor = { d: today(), why: "" }; re(true); }
     else if (a === "stopx") { stopFor = null; re(true); }
     else if (a === "stopok") { const ex = ms.list.find((y) => y.id === dr.id); if (ex) { ex.off = { d: $("#mm-sd", m).value || today(), why: $("#mm-sw", m).value.trim() }; touch(); save(); toast(`${ex.n} moved to Stopped.`); } mode = "list"; dr = null; stopFor = null; re(true); }
-    else if (a === "del") { const i = ms.list.findIndex((y) => y.id === dr.id); if (i >= 0 && confirm(`Delete ${ms.list[i].n}? Use "Stopped taking it" instead if you really took it.`)) { ms.list.splice(i, 1); save(); mode = "list"; dr = null; re(true); } }
+    else if (a === "del") { const i = ms.list.findIndex((y) => y.id === dr.id); if (i >= 0 && confirm(`Delete ${ms.list[i].n}? Use "Stopped taking it" instead if you really took it.`)) { window.NMPic.del(ms.list[i].pic); ms.list.splice(i, 1); save(); mode = "list"; dr = null; re(true); } }
   });
   $$("[data-mm-ed]", m).forEach((b) => b.onclick = () => { const x = M().list.find((y) => y.id === b.dataset.mmEd); if (!x) return; dr = JSON.parse(JSON.stringify(x)); mode = "edit"; re(true); });
   $$("[data-mm-re]", m).forEach((b) => b.onclick = () => { const x = M().list.find((y) => y.id === b.dataset.mmRe); if (!x) return; delete x.off; touch(); save(); toast(`${x.n} is back on your list.`); re(); });
@@ -141,11 +143,13 @@ function bind(m) {
   const f = $("#mm-f", m); if (f) f.onsubmit = (e) => {
     e.preventDefault(); readForm(m); if (!dr.n) { toast("Add the name first, the way it reads on the bottle."); $("#mm-n", m)?.focus(); return; }
     const L = M().list, i = L.findIndex((y) => y.id === dr.id), ex = L[i];
-    const x = { id: dr.id, n: dr.n, ds: dr.ds, hw: dr.hw, ho: dr.hw === "oth" ? dr.ho : "", w: dr.w, ty: dr.ty, by: dr.by, st: dr.st, h: ex?.h || [], at: ex?.at || Date.now() };
+    const x = { id: dr.id, n: dr.n, ds: dr.ds, hw: dr.hw, ho: dr.hw === "oth" ? dr.ho : "", w: dr.w, ty: dr.ty, by: dr.by, st: dr.st, h: ex?.h || [], at: ex?.at || Date.now(), ...(dr.pic ? { pic: dr.pic, par: dr.par } : {}) };
+    if (ex?.pic && ex.pic !== dr.pic) window.NMPic.del(ex.pic);
     if (ex && dr.real !== false && (ex.ds !== x.ds || ex.hw !== x.hw || ex.ho !== x.ho) && (ex.ds || ex.hw)) x.h = [...x.h, { d: today(), ds: ex.ds, hw: ex.hw, ho: ex.ho }].slice(-20);
     if (i >= 0) L[i] = x; else L.push(x);
     touch(); save(); toast(ex ? "Saved." : `${x.n} added.`); mode = "list"; dr = null; re(true);
   };
+  if (f) window.NMPic.bind(f, (_, key, ar) => { readForm(m); dr.pic = key || undefined; dr.par = ar || undefined; re(); }, "med");
   // the edit form re-renders on chip taps; keep typed text
   if (f) $$("input", f).forEach((inp) => inp.oninput = () => readForm(m));
 }

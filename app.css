@@ -957,7 +957,7 @@ body[data-view="money"] .also { margin-top: 18px; }
 .hv-track { height: 12px; border-radius: 6px; background: var(--s2, rgba(255,255,255,.08)); overflow: hidden; } .hv-track i { display: block; height: 100%; background: var(--acc, #FFB547); border-radius: 6px; }
 @media print {
   body.print-hx > *:not(main), body.print-hx #main > * > *:not(.hx-doc) { display: none !important; }
-  body.print-hx .hx-doc > *:not(h2):not(.hx-sum):not(.hx-viz) { display: none !important; }
+  body.print-hx .hx-doc > *:not(h2):not(.hx-sum):not(.hx-viz):not(.hx-pics) { display: none !important; }
   body.print-hx .hx-doc > h2 { display: none !important; }
   body.print-hx .hx-viz { break-after: page; color: #000; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; } body.print-hx .hx-viz > .hv-pr, body.print-hx .hx-viz > .hv-c:first-of-type, body.print-hx .hx-viz > .hv-c:has(.hv-map), body.print-hx .hx-viz > .hv-wide { grid-column: 1 / -1; } body.print-hx .hv-c { margin: 0; padding: 10px; font-size: 10pt; } body.print-hx .hx-viz h3 { display: none; } body.print-hx .hv-pr { display: block; font-size: 11pt; color: #000; margin: 0 0 10px; }
   body.print-hx .hv-c { background: #fff !important; border: 1px solid #999; break-inside: avoid; color: #000; } body.print-hx .hv-c figcaption span, body.print-hx .hv-n { color: #333; }
@@ -2776,3 +2776,39 @@ main { gap: 14px; }
 .steps.ez li::before { font-size: 1.05rem; color: var(--tx); }
 .nx-today h2 { font-size: 1.75rem; }
 .nx-today + .next h1 { font-size: 1.35rem; }
+/* v260: save the photo with markup */
+.vw-acts { position: absolute; left: 0; right: 0; bottom: calc(16px + env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 10px; z-index: 2; }
+.vw-stage { padding-bottom: 84px; }
+/* v261: date photos */
+.dt-ph { flex: 0 0 48px; width: 48px; height: 48px; padding: 0; border-radius: 50%; overflow: hidden; border: 2px solid var(--line); background: var(--s2); cursor: pointer; }
+.dt-ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dt-pic img { display: block; max-width: 220px; max-height: 220px; border-radius: 12px; margin-bottom: 8px; }
+@media (max-width: 720px) { .dt-row.has-ph .dt-n { flex-basis: 64px; } }
+/* v262: shared photo pieces */
+.pic-th { flex: 0 0 auto; width: 52px; height: 52px; padding: 0; border-radius: 10px; overflow: hidden; border: 2px solid var(--line); background: var(--s2); cursor: pointer; display: block; }
+.pic-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pic-th.lg { width: 76px; height: 76px; }
+.pic-th.xl { width: 140px; height: 105px; }
+.pic-th.none { cursor: default; }
+.pic-prev { display: block; max-width: 220px; max-height: 220px; border-radius: 12px; margin: 4px 0 8px; }
+.mm-card li.has-pic { grid-template-columns: 76px 1fr; column-gap: 12px; }
+.mm-card li.has-pic .pic-th { grid-row: span 2; border-color: #ccc; }
+.mm-pich { margin-top: -6px; }
+.sp-form { display: grid; gap: 12px; }
+.sp-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.sp-it { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--s1); }
+.sp-it > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sp-q { margin-top: 14px; }
+.sk-note { margin: 4px 0; }
+.sk-limits { margin-top: 16px; }
+.dn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 6px 0 12px; }
+.dn-row h2 { width: 100%; margin: 0; }
+.trk-offpic { display: grid; gap: 6px; margin-top: 8px; }
+.trk-recent li .pic-th { width: 44px; height: 44px; }
+.vw-acts { flex-wrap: wrap; padding: 0 16px; }
+.vw-askn { width: 100%; max-width: 560px; margin: 4px auto 0; color: #ddd; text-align: center; }
+.viewer:has(#vw-askn:not([hidden])) .vw-stage { padding-bottom: 200px; }
+.hx-pics ul { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 12px; }
+.hx-pics li { display: grid; gap: 4px; width: 140px; }
+@media print { body.print-hx .hx-pics { break-before: page; color: #000; } body.print-hx .hx-pics p { display: none; } body.print-hx .hx-pics .pic-th { width: 220px; height: 165px; border-color: #999; } body.print-hx .hx-pics li { width: 220px; } }
+.hx-pics { margin: 4px 0 14px; }
