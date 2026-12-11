@@ -2685,3 +2685,5 @@ body[data-view="list"] main > .top3 { margin: 0 auto; }
 .lf-r .lf-av { flex: 0 1 auto; width: auto; flex-wrap: nowrap; }
 .lf-r .lf-clr { flex: none; white-space: nowrap; }
 .lf-av button { white-space: nowrap; padding: 0 12px; }
+.lf-r .lf-av { flex-wrap: wrap; }
+.lf-r .lf-av { gap: 6px; } .lf-av button { padding: 0 10px; gap: 6px; }

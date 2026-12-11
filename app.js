@@ -2305,18 +2305,21 @@ const canEarly = (t) => typeof t.early === "boolean" ? t.early : earlyGuess(t);
 // Can do today: whole-day view. Ignores the clock, energy, and place. Future-dated tasks only count if they can be done early.
 // Done, snoozed ("Not today"), and finished repeats are already off the main list.
 const avToday = (t) => { const d = dueDays(t.due); return d == null || d <= 0 || canEarly(t); };
+// v247 Due today: dated today or overdue, repeating or not. Ignores the clock. No-date and future tasks stay out.
+const dueTodayT = (t) => { const d = dueDays(t.due); return d != null && d <= 0; };
+const AVF = { today: avToday, due: dueTodayT };
 function vList() {
   const R0 = ranked({ ...S.ctx, cat: "any" }, false), rest = R0.filter((r) => repResting(r.t)).sort((a, b) => (a.t.due || "").localeCompare(b.t.due || "")), R = R0.filter((r) => !repResting(r.t));
   [...listCats].forEach((k) => { if (!CATS[k]) listCats.delete(k); });
-  const RA = listAv === "today" ? R.filter((r) => avToday(r.t)) : R;
+  const RA = AVF[listAv] ? R.filter((r) => AVF[listAv](r.t)) : R;
   const shown = RA.filter((r) => !listCats.size || listCats.has(r.t.cat));
   const counts = {}; RA.forEach((r) => counts[r.t.cat] = (counts[r.t.cat] || 0) + 1);
   const hasCat = {}; R.forEach((r) => hasCat[r.t.cat] = 1);
-  const nToday = R.filter((r) => avToday(r.t)).length, filt = listAv !== "any" || listCats.size > 0;
+  const nToday = R.filter((r) => avToday(r.t)).length, nDue = R.filter((r) => dueTodayT(r.t)).length, filt = listAv !== "any" || listCats.size > 0;
   const snoozed = S.tasks.filter((t) => !t.done && t.snooze && t.snooze > Date.now());
   const done = S.tasks.filter((t) => t.done).sort((a, b) => b.done - a.done);
   const doneToday = done.filter((t) => t.done >= today0()).length + S.tasks.filter((t) => !t.done && t.rep > 0 && (t.lastDone || 0) >= today0()).length;
-  const emptyF = listAv === "today" && !listCats.size ? "Nothing on your list is available to do today." : "No tasks match these filters.";
+  const emptyF = listCats.size ? "No tasks match these filters." : listAv === "today" ? "Nothing on your list is available to do today." : listAv === "due" ? "Nothing on your list is due today or overdue." : "No tasks match these filters.";
   return `<section class="list-h">
       <div><h1>Your list</h1><p class="muted">${R.length} to do${doneToday ? ` · ${doneToday} done today` : ""}. Ranked for your last check-in.</p></div>
       <div class="cta-row"><button class="btn ghost" data-go-rt>Routines</button><button class="btn ghost" data-act="adddate">Add a date</button><button class="lnk wit-l" data-wit-pop="both">What are these?</button><button class="btn primary" data-act="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add task</button></div>
@@ -2326,15 +2329,16 @@ function vList() {
     ${R.length || filt ? `<div class="lf" role="group" aria-label="Filters">
     <div class="lf-r"><div class="chips lf-av" role="radiogroup" aria-label="When">
       <button role="radio" aria-checked="${listAv === "any"}" data-lav="any">Any day</button>
+      <button role="radio" aria-checked="${listAv === "due"}" data-lav="due">Due today <b>${nDue}</b></button>
       <button role="radio" aria-checked="${listAv === "today"}" data-lav="today">Can do today <b>${nToday}</b></button>
-    </div>${filt ? `<button class="lnk lf-clr" data-lf-clr>Clear filters</button>` : ""}</div>
+    </div></div>
     <div class="chips filt" role="group" aria-label="Categories. Pick one or more.">
       <button aria-pressed="${!listCats.size}" data-lc="all">All <b>${RA.length}</b></button>
       ${Object.entries(CATS).filter(([k]) => hasCat[k] || listCats.has(k)).map(([k, v]) => `<button aria-pressed="${listCats.has(k)}" data-lc="${k}" style="--cc:${v.color}"><i></i>${v.label} <b>${counts[k] || 0}</b></button>`).join("")}
     </div>
-    <p class="muted sm lf-n" aria-live="polite">${filt ? `Showing ${shown.length} of ${R.length}.` : ""}</p></div>` : ""}
+    ${filt ? `<div class="lf-r"><p class="muted sm lf-n" aria-live="polite">Showing ${shown.length} of ${R.length}.</p><button class="lnk lf-clr" data-lf-clr>Clear filters</button></div>` : ""}</div>` : ""}
     ${shown.length ? `<ol class="tasks">${shown.map((r, i) => taskRow(r.t, i + 1, r)).join("")}</ol>`
-      : filt && R.length ? `<div class="empty sm lf-empty"><p>${emptyF}</p><div class="cta-row">${listAv === "today" ? `<button class="btn ghost" data-lav="any">Show any day</button>` : ""}<button class="btn ghost" data-lf-clr>Clear filters</button></div></div>`
+      : filt && R.length ? `<div class="empty sm lf-empty"><p>${emptyF}</p><div class="cta-row">${listAv !== "any" ? `<button class="btn ghost" data-lav="any">Show any day</button>` : ""}<button class="btn ghost" data-lf-clr>Clear filters</button></div></div>`
       : `<div class="empty sm"><p class="muted">Nothing here.</p><div class="cta-row"><button class="btn ghost" data-act="add">Add one</button></div></div>`}
     ${rest.length ? `<details class="grp" id="rep-rest"><summary>Done for now (${rest.length})</summary><p class="muted sm grp-n">Repeating tasks you finished. Each one comes back on its next date.</p><ol class="tasks">${rest.map((r) => taskRow(r.t, null, null, "resting")).join("")}</ol></details>` : ""}
     ${snoozed.length ? `<details class="grp"><summary>Snoozed (${snoozed.length})</summary><ol class="tasks">${snoozed.map((t) => taskRow(t, null, null, "snoozed")).join("")}</ol></details>` : ""}
@@ -3427,7 +3431,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 10, 2026 (246)";
+const APP_VER = "Dec 11, 2026 (247)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
