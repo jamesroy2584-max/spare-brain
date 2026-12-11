@@ -316,10 +316,10 @@ function bView(m) {
   const cf = $(".rt-clean", m); if (cf) cf.ontoggle = () => { cleanOpen = cf.open; };
   const sm = $("[data-rt-small]", m); if (sm) sm.onchange = () => setSmall(sm.checked);
   $$("[data-rt-all]", m).forEach((b) => b.onclick = () => { const L = CLEAN.filter((x) => x.g === b.dataset.rtAll); cleanOpen = true;
-    if (L.every((x) => taskOf(x.k))) { const gone = L.map((x) => taskOf(x.k)); S().tasks = S().tasks.filter((t) => !gone.includes(t)); H.save(); H.render(); H.toast(`${gone.length} off.`, () => { S().tasks.push(...gone); H.save(); H.render(); }); }
-    else { L.forEach((x) => turnOn(x.k, true)); H.save(); H.render(); H.toast(`${L.length} on. Missed ones just come back later.`); } });
+    if (L.every((x) => taskOf(x.k))) { const gone = L.map((x) => taskOf(x.k)); S().tasks = S().tasks.filter((t) => !gone.includes(t)); H.save(); H.render(); H.toast(`${gone.length} routines turned off.`, () => { S().tasks.push(...gone); H.save(); H.render(); }); }
+    else { L.forEach((x) => turnOn(x.k, true)); H.save(); H.render(); H.toast(`${L.length} routines turned on. If you miss one, it comes back next time.`); } });
   H.bindGuideLinks(m); bindRows(m); H.exBind?.(m);
-  $$("[data-rt-on]", m).forEach((c) => c.onchange = () => { const k = c.dataset.rtOn; if (c.checked) { const t = turnOn(k); H.toast(`On. ${t ? "First one: " + (t.due === today() ? "today" : "tomorrow") + " at " + H.fmtAt(t.at) : ""}.`); } else { const t = turnOff(k); if (t) H.toast("Off.", () => { S().tasks.push(t); H.save(); H.render(); }); } H.render(); });
+  $$("[data-rt-on]", m).forEach((c) => c.onchange = () => { const k = c.dataset.rtOn; if (c.checked) { const t = turnOn(k); H.toast(`Routine turned on. ${t ? "First one: " + (t.due === today() ? "today" : "tomorrow") + " at " + H.fmtAt(t.at) : ""}.`); } else { const t = turnOff(k); if (t) H.toast("Routine turned off.", () => { S().tasks.push(t); H.save(); H.render(); }); } H.render(); });
   $$("[data-rt-pack]", m).forEach((b) => b.onclick = () => { const P = PACKS.find((p) => p[0] === b.dataset.rtPack); P[3].forEach((k) => turnOn(k, true)); H.save(); H.render(); H.toast(`${P[3].length} routines on. Change any time.`); });
   const pa = $("#rt-petadd", m); if (pa) pa.onclick = () => { petOpen = true; H.render(); setTimeout(() => $("#rt-pn")?.focus(), 50); };
   const px = $("#rt-petx", m); if (px) px.onclick = () => { petOpen = false; H.render(); };
@@ -359,8 +359,8 @@ function edit(k) {
   if (!ED.long) edChips();
   const g = $("#rte-g"); if (g) g.onclick = () => { $("#rt-ed").close(); H.openGuide(it.guide); };
   const rm = $("#rte-rem"); if (rm) rm.onclick = () => { save(); $("#rt-ed").close(); H.openRemind(taskOf(k)); };
-  const off = $("#rte-off"); if (off) off.onclick = () => { const x = turnOff(k); $("#rt-ed").close(); H.render(); if (x) H.toast("Off.", () => { S().tasks.push(x); H.save(); H.render(); }); };
-  $("#rte-form").onsubmit = (e) => { e.preventDefault(); save(); $("#rt-ed").close(); H.render(); H.toast("Saved."); };
+  const off = $("#rte-off"); if (off) off.onclick = () => { const x = turnOff(k); $("#rt-ed").close(); H.render(); if (x) H.toast("Routine turned off.", () => { S().tasks.push(x); H.save(); H.render(); }); };
+  $("#rte-form").onsubmit = (e) => { e.preventDefault(); save(); $("#rt-ed").close(); H.render(); H.toast("Routine saved."); };
   $("#rt-ed").showModal();
 }
 function edChips() {

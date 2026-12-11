@@ -124,7 +124,7 @@ function bind(m) {
     else if (a === "done") { mode = "list"; re(true); }
     else if (a === "copy") { try { await navigator.clipboard.writeText(text()); toast("Copied. Paste it into the intake form or portal."); } catch (_) { toast("Couldn't copy here. The Show my list button works without internet."); } }
     else if (a === "add") { dr = { id: uid(), hw: "", ty: "" }; mode = "edit"; re(true); }
-    else if (a === "ok") { touch(); save(); toast("Marked as checked today."); re(); }
+    else if (a === "ok") { touch(); save(); toast("Med list marked as checked today."); re(); }
     else if (a === "nka") { ms.nka = !ms.nka; touch(); save(); re(); }
     else if (a === "cancel") { mode = "list"; dr = null; re(true); }
     else if (a === "stop") { readForm(m); stopFor = { d: today(), why: "" }; re(true); }
@@ -147,7 +147,7 @@ function bind(m) {
     if (ex?.pic && ex.pic !== dr.pic) window.NMPic.del(ex.pic);
     if (ex && dr.real !== false && (ex.ds !== x.ds || ex.hw !== x.hw || ex.ho !== x.ho) && (ex.ds || ex.hw)) x.h = [...x.h, { d: today(), ds: ex.ds, hw: ex.hw, ho: ex.ho }].slice(-20);
     if (i >= 0) L[i] = x; else L.push(x);
-    touch(); save(); toast(ex ? "Saved." : `${x.n} added.`); mode = "list"; dr = null; re(true);
+    touch(); save(); toast(ex ? "Med saved." : `${x.n} added.`); mode = "list"; dr = null; re(true);
   };
   if (f) window.NMPic.bind(f, (_, key, ar) => { readForm(m); dr.pic = key || undefined; dr.par = ar || undefined; re(); }, "med");
   // the edit form re-renders on chip taps; keep typed text

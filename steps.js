@@ -133,7 +133,7 @@ function bind(m) {
   const sv = () => { const v = Math.round(+inp.value); if (!inp.value.trim() || !(v >= 0) || v > 200000) { toast("Type a number of steps."); return; } rec(dayIso(), 1).n = v; prune(); save(); H.render(); toast(`Saved ${fmt(v)} steps.`); };
   $$("[data-mvsave]", m).forEach((b) => b.onclick = sv);
   if (inp) inp.onkeydown = (e) => { if (e.key === "Enter") sv(); };
-  $$("[data-mvclr]", m).forEach((b) => b.onclick = () => { const r = rec(dayIso()); delete r.n; save(); H.render(); toast("Cleared."); });
+  $$("[data-mvclr]", m).forEach((b) => b.onclick = () => { const r = rec(dayIso()); delete r.n; save(); H.render(); toast("Today's step count cleared."); });
   $$("[data-mvsu]", m).forEach((b) => b.onclick = () => { const r = rec(dayIso(), 1), by = +b.dataset.mvsu; r.su = Math.max(0, (r.su || 0) + by); save(); if (by > 0) H.moved?.(); H.render(); });
   $$("[data-mvam]", m).forEach((b) => b.onclick = () => { const r = rec(dayIso(), 1), by = +b.dataset.mvam; r.am = Math.max(0, (r.am || 0) + by); save(); if (by > 0) H.moved?.(); H.render(); });
   $$("[data-mvsens]", m).forEach((b) => b.onclick = () => { MV().sens = +b.dataset.mvsens; save(); H.render(); });

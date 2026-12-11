@@ -757,7 +757,7 @@ window.NMToys2 = function (D) {
     };
     c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
     const st0 = $("#g-stage");
-    $("#g-add").onclick = () => { const G = g(); if (G.st.length >= 7) { D.toast("Seven stones is plenty."); return; } const r = +rnd(0.038, 0.07).toFixed(3); G.st.push({ x: +rnd(0.2, 0.8).toFixed(3), y: +rnd(0.25, A - 0.25).toFixed(3), r, k: Math.floor(rnd(1, 99)) }); thud(); hap(25, 0); gDirty = true; D.save(); gMenu = false; sheetSync(); gMsg("A new stone. Drag it wherever it wants to be."); };
+    $("#g-add").onclick = () => { const G = g(); if (G.st.length >= 7) { D.toast("The rock garden holds up to 7 stones. Drag one off the edge to add another."); return; } const r = +rnd(0.038, 0.07).toFixed(3); G.st.push({ x: +rnd(0.2, 0.8).toFixed(3), y: +rnd(0.25, A - 0.25).toFixed(3), r, k: Math.floor(rnd(1, 99)) }); thud(); hap(25, 0); gDirty = true; D.save(); gMenu = false; sheetSync(); gMsg("A new stone. Drag it wherever it wants to be."); };
     $("#g-smooth").onclick = () => { const G = g(); G.rk = []; G.sg = []; noise(1.4, 1800, 0.6, 0.22, "bandpass", 600); gDirty = true; settledCheck(); D.save(); gMenu = false; sheetSync(); };
     $("#g-menu").onclick = () => { if (!$("#g-sheet").hidden) return gBack(); gMenu = true; gPanel = ""; sheetSync(); $("#g-body").scrollTop = 0; $("#g-back").focus(); };
     $("#g-back").onclick = gBack;

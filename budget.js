@@ -274,7 +274,7 @@ function bEdBind() {
     ev.preventDefault();
     const F = BFORM[BE.k], o = BE.it;
     for (const [key, , ty] of F.f) { const el = $(`#bd-b [data-bk="${key}"]`); if (!el || ty === "chips") continue; o[key] = ty === "check" ? el.checked : ty === "money" ? (el.value === "" ? "" : Math.round(+el.value * 100) / 100) : el.value.trim(); }
-    if (!o.name) return toast("Give it a name.");
+    if (!o.name) return toast("Type a name first.");
     const needAmt = { acct: "bal", inc: "amt", bill: "amt", pot: "amt", goal: "target" }[BE.k];
     if (o[needAmt] === "" || isNaN(o[needAmt])) return toast("Add an amount.");
     if ((BE.k === "inc" || BE.k === "bill") && !/^\d{4}-\d\d-\d\d$/.test(o.next || "")) return toast("Pick a date.");
@@ -287,9 +287,9 @@ function bEdBind() {
     if (BE.k === "goal") o.saved = +o.saved || 0;
     const L = bud()[F.list]; o.id ||= uid();
     const i = L.findIndex((x) => x.id === o.id); if (i >= 0) L[i] = o; else L.push(o);
-    save(); $("#bd-ed").close(); render(); toast(i >= 0 ? "Saved." : "Added.");
+    save(); $("#bd-ed").close(); render(); toast(i >= 0 ? "Changes saved." : "Added to your budget.");
   };
-  $("#bd-del").onclick = async () => { if (!(await confirmBox(`Delete ${BE.it.name}?`, "Delete"))) return; const L = bud()[BFORM[BE.k].list]; const j = L.findIndex((x) => x.id === BE.it.id); if (j >= 0) L.splice(j, 1); save(); $("#bd-ed").close(); render(); toast("Deleted."); };
+  $("#bd-del").onclick = async () => { if (!(await confirmBox(`Delete ${BE.it.name}?`, "Delete"))) return; const L = bud()[BFORM[BE.k].list]; const j = L.findIndex((x) => x.id === BE.it.id); if (j >= 0) L.splice(j, 1); save(); $("#bd-ed").close(); render(); toast(`${BE.it.name} deleted.`); };
   $("#bdb-form").onsubmit = (ev) => {
     ev.preventDefault(); const b = bud();
     $$("#bdb-b input[data-acct]").forEach((el) => { const a = b.acct.find((x) => x.id === el.dataset.acct); if (a && el.value !== "") { a.bal = Math.round(+el.value * 100) / 100; a.at = Date.now(); } });

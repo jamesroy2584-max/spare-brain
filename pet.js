@@ -424,7 +424,7 @@ function modeBind(m) {
   const nx = $("[data-pt-next]", m); if (nx) nx.onclick = () => { stayT = null; stayK = ""; H.render(); window.scrollTo(0, 0); };
   const pe = $("[data-pt-edit]", m); if (pe) pe.onclick = () => { if (!stayT || !stayT.id || !H.edit) return; stayEd = true; H.edit(stayT.id); };
   const op = $("[data-pt-open]", m); if (op) op.onclick = () => { if (stayT && H.startWith) H.startWith(stayT.id, stayT.title); };
-  const bk = $("[data-pt-brk]", m); if (bk) bk.onclick = () => { stopMode(); mode = null; stayT = null; toast("Breaks count too. I'll be here."); if (H.toys) H.toys(); else H.render(); };
+  const bk = $("[data-pt-brk]", m); if (bk) bk.onclick = () => { stopMode(); mode = null; stayT = null; toast("Opening Toys for your break. Breaks count too."); if (H.toys) H.toys(); else H.render(); };
   const cv = $("#pt-cv", m); if (cv) { const ctx = cv.getContext("2d"); let dr = false, lx = 0, ly = 0; ctx.lineWidth = 6; ctx.lineCap = ctx.lineJoin = "round"; ctx.strokeStyle = "#4a3b2f";
     const pt = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
     cv.onpointerdown = (e) => { dr = true; [lx, ly] = pt(e); cv.setPointerCapture?.(e.pointerId); e.preventDefault(); };
@@ -447,7 +447,7 @@ function modeBind(m) {
   const tl = $("[data-pt-tell]", m); if (tl) tl.onclick = () => { const t = $("#pt-tx", m).value.trim(), tp = $("#pt-tp", m).value.trim(); if (!t) return; p.dump ||= []; p.dump.unshift({ at: Date.now(), tp: tp.slice(0, 40), t: t.slice(0, 4000) }); if (p.dump.length > 50) p.dump.length = 50;
     crisis = CRISIS.test(t + " " + tp); said = crisis ? "I'm really glad you told me. Please reach a person too." : HEARD[Math.floor(Math.random() * HEARD.length)]; mark("tell"); H.render(); window.scrollTo(0, 0); };
   const tx = $("#pt-tx", m); if (tx) tx.oninput = () => { if (CRISIS.test(tx.value) && !crisis) { crisis = true; said = "I'm here. Please reach a person too."; const v = tx.value, tp = $("#pt-tp", m).value; H.render(); const t2 = $("#pt-tx"); if (t2) { t2.value = v; t2.focus(); } const p2 = $("#pt-tp"); if (p2) p2.value = tp; } };
-  $$("[data-pt-del]", m).forEach((b) => b.onclick = () => { if (!confirm("Delete this one?")) return; p.dump.splice(+b.dataset.ptDel, 1); save(); H.render(); });
+  $$("[data-pt-del]", m).forEach((b) => b.onclick = () => { if (!confirm("Delete this note?")) return; p.dump.splice(+b.dataset.ptDel, 1); save(); H.render(); });
   const so = $("[data-pt-sos]", m); if (so) so.onclick = () => { stopMode(); mode = null; H.nav("sos"); };
   const hm = $("#pt-hum", m); if (hm) hm.onchange = () => { HG().hum = hm.checked; save(); hm.checked ? humOn() : humOff(); };
   const bzc = $("#pt-bz", m); if (bzc) bzc.onchange = () => { HG().bz = bzc.checked; save(); bzc.checked ? buzzOn() : buzzOff(); };
@@ -528,7 +528,7 @@ function rawName() { return P().name || ""; }
 function openStay() { stopBr(); stopMode(); mode = "stay"; stayK = ""; stayT = null; crisis = false; said = ""; mT0 = Date.now(); }
 function hbBox() { const v = hb(), O = [["around", "With me", "On every screen, parked at the right edge, and it follows you into tasks. Tap › to tuck it away. Tap the little tab to bring it right back."], ["quiet", "Quiet", "Only in Toys. There if you go looking."], ["off", "Off", "Completely hidden everywhere, including Bubble Crawl."]];
   return `<h2>Helper bot</h2><p class="muted sm">The little pocket radio that keeps you company. Pick how much you want to see it.</p><div class="pk-set" role="radiogroup" aria-label="Helper bot">${O.map(([k, n, d]) => `<label class="pk-row"><input type="radio" name="hb-mode" data-hb="${k}" ${v === k ? "checked" : ""}><span><b>${n}</b><span class="muted sm">${d}</span></span></label>`).join("")}</div>`; }
-function hbBind(m) { $$("[data-hb]", m).forEach((c) => c.onchange = () => { if (!c.checked) return; P().hb = c.dataset.hb; if (c.dataset.hb === "off") { stopMode(); const r = rad(); if (r && r.on()) r.stop(); } save(); toast(c.dataset.hb === "off" ? "Helper bot hidden. Turn it back on here anytime." : "Saved."); H.render(); }); }
+function hbBind(m) { $$("[data-hb]", m).forEach((c) => c.onchange = () => { if (!c.checked) return; P().hb = c.dataset.hb; if (c.dataset.hb === "off") { stopMode(); const r = rad(); if (r && r.on()) r.stop(); } save(); toast(c.dataset.hb === "off" ? "Helper bot hidden. Turn it back on here anytime." : "Helper bot setting saved."); H.render(); }); }
 
 let brk = null, brN = 0;
 function setupV() {

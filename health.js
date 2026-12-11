@@ -283,7 +283,7 @@ function bHx(m) {
   const q = $("#hx-q", m); if (q) q.oninput = () => { S().hxQ = q.value; save(); $("#hx-sum").textContent = summary(hxRange); };
   H.pfBind?.(m, () => { $("#hx-sum").textContent = summary(hxRange); });
   const txt = () => summary(hxRange);
-  $("#hx-copy", m).onclick = async () => { try { await navigator.clipboard.writeText(txt()); toast("Copied. Paste it into a portal message or email."); } catch (_) { const r = document.createRange(); r.selectNodeContents($("#hx-sum")); getSelection().removeAllRanges(); getSelection().addRange(r); toast("Selected. Tap Copy in the menu."); } };
+  $("#hx-copy", m).onclick = async () => { try { await navigator.clipboard.writeText(txt()); toast("Copied. Paste it into a portal message or email."); } catch (_) { const r = document.createRange(); r.selectNodeContents($("#hx-sum")); getSelection().removeAllRanges(); getSelection().addRange(r); toast("Summary selected. Tap Copy in the menu that pops up."); } };
   const sh = $("#hx-share", m); if (sh) sh.onclick = async () => { try { await navigator.share({ title: "Symptom summary", text: txt() }); } catch (_) {} };
   const pc = $("#hx-pic", m); if (pc) pc.onclick = async () => { if (pc.disabled) return; pc.disabled = true; try { await vizPic(); } catch (_) { toast("Couldn't make the picture here. Print works instead."); } pc.disabled = false; };
   $("#hx-print", m).onclick = () => { document.body.classList.add("print-hx"); setTimeout(() => { print(); document.body.classList.remove("print-hx"); }, 50); };

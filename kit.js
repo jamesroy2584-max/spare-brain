@@ -283,11 +283,11 @@ function sLevel(b) {
   const hb = $("#lv-hold", b); hb.onclick = () => { hold = !hold; hb.setAttribute("aria-pressed", hold); hb.textContent = hold ? "Holding. Tap to release" : "Hold"; };
   // Zero (angle finder)
   $("#lv-zero", b).onclick = () => {
-    if (L.zero) { L.zero = null; save(); toast("Zero cleared. Reading true level again."); return rerender(); }
+    if (L.zero) { L.zero = null; save(); toast("Level reset. It measures true level again."); return rerender(); }
     if (!u) return; const v = toView(u);
     if (mode === "s") { const z = Math.abs(v[2]); L.zero = { m: "s", x: Math.atan2(v[0], z) * D, y: Math.atan2(v[1], z) * D }; }
     else { let a = Math.atan2(v[0], v[1]) * D; a = ((a + 45) % 90 + 90) % 90 - 45; L.zero = { m: "e", a }; }
-    save(); toast("Zero set. Now it reads the angle from here."); rerender();
+    save(); toast("Starting angle set. The level now measures from this angle."); rerender();
   };
   $("#lv-snd", b).onclick = () => { L.snd = !L.snd; save(); if (L.snd) beep(880, 80); rerender(); };
   // Calibrate: lay flat, read, turn 180 degrees on the same spot, read again. The average is the phone's own error.
@@ -309,7 +309,7 @@ function sLevel(b) {
     g("[data-cr1]", () => { cal = 1; avg = []; need = 40; cb.querySelector("p").innerHTML = "<b>Reading.</b> Hold still..."; });
     g("[data-cr2]", () => { avg = []; need = 40; cb.querySelector("p").innerHTML = "<b>Reading.</b> Hold still..."; });
     g("[data-cx]", () => { cal = 0; need = 0; cb.hidden = true; });
-    g("[data-creset]", () => { delete K().cal; save(); cal = 0; cb.hidden = true; toast("Calibration reset."); rerender(); });
+    g("[data-creset]", () => { delete K().cal; save(); cal = 0; cb.hidden = true; toast("Ruler calibration reset."); rerender(); });
     g("[data-cdone]", () => { cb.hidden = true; rerender(); });
   }
   $("#lv-cal", b).onclick = () => { cb.hidden = false; cal = 0; cb.innerHTML = `<p><b>Step 1 of 2.</b> Lay the phone flat on a table, screen up, away from the edge. Mark where it sits with your finger. Tap Read.</p><p class="muted sm">The table doesn't need to be level. Two readings, turned around, cancel out the table and leave the phone's own error. Take it out of a lumpy case first.</p><div class="cta-row"><button class="btn primary" data-cr1>Read</button><button class="btn ghost" data-cx>Cancel</button>${K().cal ? `<button class="btn ghost" data-creset>Reset</button>` : ""}</div>`; bindCal(); };

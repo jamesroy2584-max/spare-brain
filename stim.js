@@ -185,7 +185,7 @@ function bind(m) {
     if (at > Date.now() + 6e4) { toast("That time hasn't happened yet."); return; }
     const k = p.k === "omed" ? "med" : p.k; addEntry({ ...p, k }, at); pend = null; H.render(); toast(`Logged ${p.name}${p.mg ? `, ${p.mg} mg` : ""}.`);
   });
-  $$("[data-stdel]", m).forEach((b) => b.onclick = () => { const s = ST(), j = s.L.findIndex((e) => String(e.at) === b.dataset.stdel); if (j >= 0) s.L.splice(j, 1); save(); H.render(); toast("Removed."); });
+  $$("[data-stdel]", m).forEach((b) => b.onclick = () => { const s = ST(), j = s.L.findIndex((e) => String(e.at) === b.dataset.stdel); if (j >= 0) s.L.splice(j, 1); save(); H.render(); toast("Caffeine entry removed."); });
   const bd = $("#st-bed", m); if (bd) bd.onchange = () => { if (bd.value) ST().bed = bd.value; else delete ST().bed; save(); H.render(); };
 }
 

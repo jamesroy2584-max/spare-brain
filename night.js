@@ -91,13 +91,13 @@ function view() {
 }
 function bind(m) {
   $$("[data-nt-why]", m).forEach((b) => b.onclick = () => { const k = b.dataset.ntWhy, W = (cur.why ||= []), j = W.indexOf(k); if (j >= 0) W.splice(j, 1); else W.push(k); save(); H.render(); m.querySelector(`[data-nt-why="${k}"]`)?.focus({ preventScroll: true }); });
-  $$("[data-nt-del]", m).forEach((b) => b.onclick = () => { const L = N().L, j = L.findIndex((x) => String(x.at) === b.dataset.ntDel); if (j >= 0) L.splice(j, 1); save(); H.render(); toast("Deleted."); });
+  $$("[data-nt-del]", m).forEach((b) => b.onclick = () => { const L = N().L, j = L.findIndex((x) => String(x.at) === b.dataset.ntDel); if (j >= 0) L.splice(j, 1); save(); H.render(); toast("Wake-up entry deleted."); });
   $$("[data-nt]", m).forEach((b) => b.onclick = () => {
     const a = b.dataset.nt;
     if (a === "log") { cur = null; const L = N().L; cur = { at: Date.now(), n: tonight(), why: [] }; L.push(cur); save(); H.render(); }
     else if (a === "up") { cur.up = 1; save(); H.render(); toast("Good call. Come back to bed when your eyes get heavy."); }
     else if (a === "bed") { cur.bed = Date.now(); cur = null; save(); H.home(); toast("Logged. Rest well."); }
-    else if (a === "undo") { const L = N().L, j = L.indexOf(cur); if (j >= 0) L.splice(j, 1); cur = null; save(); H.home(); toast("Removed."); }
+    else if (a === "undo") { const L = N().L, j = L.indexOf(cur); if (j >= 0) L.splice(j, 1); cur = null; save(); H.home(); toast("Undone. That wake-up entry was removed."); }
   });
   const f = m.querySelector("#nt-park");
   if (f) f.onsubmit = (ev) => { ev.preventDefault(); const i = f.querySelector("input"), t = i.value.trim(); if (!t) { i.focus(); return; } H.park(t); parked++; i.value = ""; save(); H.render(); setTimeout(() => document.getElementById("nt-pk")?.focus({ preventScroll: true }), 0); };

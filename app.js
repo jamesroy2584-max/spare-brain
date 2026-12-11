@@ -270,7 +270,7 @@ function complete(t, mins = 0, quiet = false) {
     const [y, mo, d] = t.due.split("-").map(Number), dd = dueDays(t.due);
     const when = dd === 1 ? "tomorrow" : new Date(y, mo - 1, d).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
     if (!quiet) toast(`Done. Next one is due ${when}${t.at ? " at " + fmtAt(t.at) : ""}.`, undo);
-  } else { t.done = Date.now(); if (!quiet) toast("Done. Nice.", undo); }
+  } else { t.done = Date.now(); if (!quiet) toast(`Checked off: "${t.title}". Nice.`, undo); }
   sessionSkip.delete(t.id); snoozeOpen = false; save(); if (!quiet) render();
 }
 function skip(t) { t.skips = (t.skips || 0) + 1; (t.log ||= []).push({ a: "skip", at: Date.now() }); sessionSkip.add(t.id); snoozeOpen = false; save(); render(); }
@@ -1505,9 +1505,9 @@ function dtEdBind() {
     else if (DTE.pic0 && !DTE.prm) { rec.pic = DTE.pic0; if (DTE.ar) rec.ar = DTE.ar; }
     else if (DTE.pic0) photos.del(DTE.pic0);
     const i = S.dt.mine.findIndex((x) => x.id === rec.id); if (i >= 0) S.dt.mine[i] = rec; else S.dt.mine.push(rec);
-    save(); $("#dt-ed").close(); if (view === "dates" || view === "list" || rec.tid) render(); toast(i >= 0 ? "Saved." : "Added.");
+    save(); $("#dt-ed").close(); if (view === "dates" || view === "list" || rec.tid) render(); toast(i >= 0 ? "Saved in Dates." : "Added to Dates.");
   };
-  $("#dt-del").onclick = async () => { if (!(await confirmBox(`Delete ${DTE.name}?`, "Delete"))) return; if (DTE.pic0) photos.del(DTE.pic0); S.dt.mine = S.dt.mine.filter((x) => x.id !== DTE.id); save(); $("#dt-ed").close(); render(); toast("Deleted."); };
+  $("#dt-del").onclick = async () => { if (!(await confirmBox(`Delete ${DTE.name}?`, "Delete"))) return; if (DTE.pic0) photos.del(DTE.pic0); S.dt.mine = S.dt.mine.filter((x) => x.id !== DTE.id); save(); $("#dt-ed").close(); render(); toast(`${DTE.name} deleted from Dates.`); };
 }
 function dtPick() {
   const grp = (c, n) => `<fieldset class="dt-fs"><legend><label class="dt-ck"><input type="checkbox" data-cat="${c}" ${S.dt.cats[c] !== false ? "checked" : ""}> <b>${n}</b></label></legend>
@@ -2474,7 +2474,7 @@ function bAid(m) {
   $$("[data-aidh]", m).forEach((b) => b.onclick = () => { const k = b.dataset.aidh; aidAdd.h = aidAdd.h.includes(k) ? aidAdd.h.filter((x) => x !== k) : [...aidAdd.h, k]; b.setAttribute("aria-pressed", String(aidAdd.h.includes(k))); });
   const ib = $("#aid-in", m); if (ib) ib.onchange = () => { aidAdd.in = ib.checked; };
   const ad = $("#aid-addb", m); if (ad) ad.onclick = () => { const nm = (aidAdd.n || "").trim().slice(0, 30); if (!nm) { toast("Add a name first."); $("#aid-n", m)?.focus(); return; }
-    S.pod ||= []; if (S.pod.length >= 40) { toast("That's a full map. Remove someone first."); return; }
+    S.pod ||= []; if (S.pod.length >= 40) { toast("Your people map is full at 40 people. Remove someone to add another."); return; }
     S.pod.push({ n: nm, h: aidAdd.h.filter((k) => AID_H.some((x) => x[0] === k)), in: !!aidAdd.in }); save(); aidAdd = { n: "", h: [], in: false }; aidRedraw(m); toast(`${nm} added.`); };
   $$("[data-aidrm]", m).forEach((b) => b.onclick = () => { const i = +b.dataset.aidrm, p = S.pod[i]; if (!p) return; S.pod.splice(i, 1); save(); aidRedraw(m); toast(`${p.n} removed.`, () => { S.pod.splice(i, 0, p); save(); aidRedraw(m); }); });
 }
@@ -2491,9 +2491,9 @@ function bMole(m) {
   const w = $("#mole-where", m); if (w) w.oninput = () => { moleDraft.where = w.value.trim(); };
   $$("[data-mq]", m).forEach((b) => b.onclick = () => { moleDraft.ans[b.dataset.mq] = b.dataset.a; const y = window.scrollY; moleRedraw(); window.scrollTo({ top: y }); });
   const sv = $("#mole-save", m); if (sv) sv.onclick = () => { S.moles.push({ at: Date.now(), img: moleDraft.img, ans: { ...moleDraft.ans }, where: moleDraft.where || "" }); S.moles = S.moles.slice(-8); moleDraft = null;
-    save(); toast("Saved. Recheck in a month."); moleRedraw(); };
+    save(); toast("Skin photo saved. Take another photo of this spot in about a month."); moleRedraw(); };
   const cl = $("#mole-clear", m); if (cl) cl.onclick = () => { moleDraft = null; moleRedraw(); };
-  $$("[data-mdel]", m).forEach((b) => b.onclick = () => { if (!confirm("Delete this saved check?")) return; S.moles = S.moles.filter((x) => String(x.at) !== b.dataset.mdel); save(); moleRedraw(); });
+  $$("[data-mdel]", m).forEach((b) => b.onclick = () => { if (!confirm("Delete this skin photo?")) return; S.moles = S.moles.filter((x) => String(x.at) !== b.dataset.mdel); save(); moleRedraw(); });
 }
 function vGuide() {
   const g = GUIDES.find((x) => x.id === guideId) || GUIDES[0], n = GUIDES.indexOf(g) + 1;
@@ -2821,7 +2821,7 @@ function bMore(m) {
       S.bak ||= { last: 0, base: Date.now(), snooze: 0, on: true }; S.bak.last = Date.now(); save(); toast("Backup restored."); go("brief");
     } catch (_) { toast("That file isn't a backup from this app."); }
   };
-  $("#m-demo", m).onclick = () => { loadDemo(); S.started = true; save(); toast("Examples added."); go("brief"); };
+  $("#m-demo", m).onclick = () => { loadDemo(); S.started = true; save(); toast("Example tasks added to your List."); go("brief"); };
   $("#m-reset", m).onclick = async () => {
     if (!(await confirmBox("Erase every task and photo on this device? This can't be undone.", "Erase"))) return;
     for (const t of S.tasks) if (t.photo?.kind === "idb") await photos.del(t.photo.key);
@@ -2923,7 +2923,7 @@ $("#f-del").onclick = async () => {
   if (!(await confirmBox(`Delete "${E.title}"?`, "Delete"))) return;
   const t = S.tasks.find((x) => x.id === E.id);
   if (t?.photo?.kind === "idb") photos.del(t.photo.key);
-  S.tasks = S.tasks.filter((x) => x.id !== E.id); save(); ed.close(); render(); toast("Deleted.");
+  S.tasks = S.tasks.filter((x) => x.id !== E.id); save(); ed.close(); render(); toast("Task deleted.");
 };
 $("#ed-form").onsubmit = async (e) => {
   e.preventDefault();
@@ -2938,7 +2938,7 @@ $("#ed-form").onsubmit = async (e) => {
   { const was = S.tasks.find((x) => x.id === E.id)?.dpic; if (was && was !== E.dpic) NMPic.del(was); if (!E.dpic) { delete E.dpic; delete E.dar; } }
   const i = S.tasks.findIndex((x) => x.id === E.id);
   if (i >= 0) S.tasks[i] = E; else S.tasks.push(E);
-  S.started = true; save(); ed.close(); render(); toast(isNew ? "Added." : "Saved.");
+  S.started = true; save(); ed.close(); render(); toast(isNew ? "Added to your List." : "Task saved.");
 };
 // v262: one shared photo piece for meds, Where I put it, Felt off, and "done looks like". Take or choose, saved on this phone.
 const NMPic = window.NMPic = {
@@ -3058,7 +3058,7 @@ function tick() {
 }
 $("#fo-pause").onclick = () => { foPaused = !foPaused; $("#fo-pause").textContent = foPaused ? "Resume" : "Pause"; tick(); };
 $("#fo-done").onclick = () => { clearInterval(foT); fo.close(); if (foTask.guide === true) toast("Guide run done. Good."); else complete(foTask, (foTotal - foLeft) / 60); };
-$("#fo-stop").onclick = () => { clearInterval(foT); fo.close(); toast("Stopped. It's still on the list."); };
+$("#fo-stop").onclick = () => { clearInterval(foT); fo.close(); toast("Timer stopped. The task is still on your List."); };
 fo.onclose = () => clearInterval(foT);
 
 
@@ -3237,7 +3237,7 @@ async function doBackup() {
 function bindBak(m) {
   $$("[data-bak]", m).forEach((b) => b.onclick = async () => {
     if (b.dataset.bak === "now") await doBackup();
-    else { S.bak.snooze = Date.now() + 7 * 864e5; save(); toast("Okay. I'll ask again in a week."); }
+    else { S.bak.snooze = Date.now() + 7 * 864e5; save(); toast("Okay. The backup reminder will come back in a week."); }
     render();
   });
 }
@@ -3752,7 +3752,7 @@ function bSpot(m) {
     const a = b.dataset.sp;
     if (a === "add") { spEd = { id: uid(), n: "", w: "" }; re(); setTimeout(() => $("#sp-n")?.focus(), 50); }
     else if (a === "cancel") { if (spEd && !spEd.old && spEd.pic) NMPic.del(spEd.pic); spEd = null; re(); }
-    else if (a === "del") { if (!(await confirmBox(`Delete ${spEd.n || "this"}?`, "Delete"))) return; NMPic.del(spEd.old?.pic); if (spEd.pic !== spEd.old?.pic) NMPic.del(spEd.pic); S.spots = SP().filter((x) => x.id !== spEd.id); spEd = null; save(); re(); toast("Deleted."); }
+    else if (a === "del") { if (!(await confirmBox(`Delete ${spEd.n || "this"}?`, "Delete"))) return; NMPic.del(spEd.old?.pic); if (spEd.pic !== spEd.old?.pic) NMPic.del(spEd.pic); S.spots = SP().filter((x) => x.id !== spEd.id); spEd = null; save(); re(); toast("Deleted from Where I put it."); }
   });
   $$("[data-sp-ed]", m).forEach((b) => b.onclick = () => { const x = SP().find((y) => y.id === b.dataset.spEd); if (!x) return; spEd = { ...x, old: x }; re(); window.scrollTo(0, 0); });
   const f = $("#sp-f", m);
@@ -3762,7 +3762,7 @@ function bSpot(m) {
     f.onsubmit = (e) => { e.preventDefault(); rd(); const n = (spEd.n || "").trim(); if (!n) { toast("Give it a name first, like spare car key."); $("#sp-n", m).focus(); return; }
       const rec = { id: spEd.id, n, w: (spEd.w || "").trim(), at: spEd.old?.at || Date.now(), ...(spEd.pic ? { pic: spEd.pic, ar: spEd.ar } : {}) };
       if (spEd.old?.pic && spEd.old.pic !== rec.pic) NMPic.del(spEd.old.pic);
-      const i = SP().findIndex((x) => x.id === rec.id); if (i >= 0) SP()[i] = rec; else SP().push(rec); const was = !!spEd.old; spEd = null; save(); re(); toast(was ? "Saved." : `${n} saved.`); };
+      const i = SP().findIndex((x) => x.id === rec.id); if (i >= 0) SP()[i] = rec; else SP().push(rec); const was = !!spEd.old; spEd = null; save(); re(); toast(was ? "Changes saved." : `${n} saved.`); };
   }
   const q = $("#sp-q", m); if (q) q.oninput = () => { const v = q.value.trim().toLowerCase(); let n = 0; $$(".sp-it", m).forEach((li) => { const hit = !v || li.dataset.spS.includes(v); li.hidden = !hit; n += hit; }); $(".sp-none", m).hidden = n > 0; };
 }
@@ -3872,7 +3872,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 11, 2026 (269)";
+const APP_VER = "Dec 11, 2026 (270)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);

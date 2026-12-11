@@ -457,7 +457,7 @@ const fdcGet = async (u) => { for (let i = 0; i < 2; i++) { const r = await fetc
 async function searchOnl(m) {
   const s = q.trim(); if (s.length < 2) return;
   if (navigator.onLine === false) { onl = { q: s, st: "off" }; drawOnl(m); return; }
-  if (Date.now() - lastOnl < 3000) { toast("One second, then try again."); return; }
+  if (Date.now() - lastOnl < 3000) { toast("Wait a few seconds, then try the search again."); return; }
   lastOnl = Date.now(); onl = { q: s, st: "busy" }; drawOnl(m);
   const qq = encodeURIComponent(s);
   const tm = (p) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error("t")), 12000))]);
@@ -559,7 +559,7 @@ async function look(code) {
   if (code.length < 8) { toast("That number looks short. It's usually 8, 12, or 13 digits."); return; }
   const my = F().my.find((x) => x.bc === code); if (my) { found = null; setPick(my); return; }
   if (navigator.onLine === false) { found = { st: "off", code }; lb = null; H.render(); return; }
-  if (Date.now() - lastLook < 4000) { toast("One second, then try again."); return; }
+  if (Date.now() - lastLook < 4000) { toast("Wait a few seconds, then try the search again."); return; }
   lastLook = Date.now(); found = { st: "busy", code }; H.render();
   try {
     const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,brands,nutriments,serving_size,serving_quantity`);
@@ -589,15 +589,15 @@ function bind(m) {
   $$("[data-fdc]", m).forEach((b) => b.onclick = () => { rd(); const k = b.dataset.fdc, j = sd.cond.indexOf(k); if (j >= 0) sd.cond.splice(j, 1); else sd.cond.push(k); H.render(); });
   $$("[data-fdsave]", m).forEach((b) => b.onclick = () => {
     rd(); const f = F(), p = sd;
-    if (p.ht && (p.ht < 36 || p.ht > 96)) { toast("Height looks off. Feet and inches?"); return; }
-    if (p.wt && (p.wt < 60 || p.wt > 800)) { toast("Weight looks off. Pounds?"); return; }
+    if (p.ht && (p.ht < 36 || p.ht > 96)) { toast("That height looks wrong. Check the feet and inches."); return; }
+    if (p.wt && (p.wt < 60 || p.wt > 800)) { toast("That weight looks wrong. Type it in pounds."); return; }
     f.prof = { ht: p.ht || 0, wt: p.wt || 0, age: p.age || 0, waist: p.waist || 0, sex: p.sex || "", act: p.act || "sit", goal: p.cond.includes("ed") ? "keep" : p.goal || "keep", cond: [...p.cond] };
     f.mode = p.mode || "protein"; f.wtOn = p.cond.includes("ed") ? false : !!p.wtOn;
     if (p.wt && !f.wt.some((w) => w.d === today()) && !p.cond.includes("ed")) f.wt.push({ d: today(), lb: p.wt, ...(p.waist ? { waist: p.waist } : {}) });
     save(); sd = null; go("guide");
   });
   // guide targets
-  $$("[data-fdgsave]", m).forEach((b) => b.onclick = () => { const f = F(), v = (id) => { const x = $(id, m); return x && x.value !== "" ? Math.max(0, Math.round(+x.value)) : 0; }; f.goals = { p: v("#fd-gp"), kcal: v("#fd-gk") || (f.goals?.kcal && mode() === "protein" ? f.goals.kcal : 0), c: v("#fd-gc"), f: v("#fd-gf") }; save(); toast("Saved."); go("home"); });
+  $$("[data-fdgsave]", m).forEach((b) => b.onclick = () => { const f = F(), v = (id) => { const x = $(id, m); return x && x.value !== "" ? Math.max(0, Math.round(+x.value)) : 0; }; f.goals = { p: v("#fd-gp"), kcal: v("#fd-gk") || (f.goals?.kcal && mode() === "protein" ? f.goals.kcal : 0), c: v("#fd-gc"), f: v("#fd-gf") }; save(); toast("Goals saved."); go("home"); });
   // home
   $$("[data-fdday]", m).forEach((b) => b.onclick = () => { dOff = Math.max(-6, Math.min(0, dOff + +b.dataset.fdday)); H.render(); });
   $$("[data-fdus]", m).forEach((b) => b.onclick = () => { const it = usual()[+b.dataset.fdus]; if (it) { add(it, 1); H.render(); } });
@@ -615,7 +615,7 @@ function bind(m) {
   // label
   $$("[data-fdlsave]", m).forEach((b) => b.onclick = () => {
     const v = (id) => ($(id, m)?.value || "").trim(), n = (id) => { const x = v(id); return x === "" ? 0 : Math.max(0, +x || 0); };
-    const name = v("#fd-ln"); if (!name) { toast("Give it a name."); $("#fd-ln", m)?.focus(); return; }
+    const name = v("#fd-ln"); if (!name) { toast("Type a name for this food first."); $("#fd-ln", m)?.focus(); return; }
     if (v("#fd-lpr") === "" && v("#fd-lk") === "") { toast("Add protein or calories."); return; }
     const it = { name: name.slice(0, 60), por: (v("#fd-lp") || "1 serving").slice(0, 40), k: r0(n("#fd-lk")), p: +n("#fd-lpr").toFixed(1), c: +n("#fd-lc").toFixed(1), f: +n("#fd-lf").toFixed(1), fi: 0, src: "me", ...(lb?.bc ? { bc: lb.bc } : {}) };
     saveMy(it); lb = null; found = null; setPick(it);
@@ -633,7 +633,7 @@ function bind(m) {
     const f = F(), W = f.wt, j = W.findIndex((w) => w.d === today()), e = { d: today(), lb: +lbv.toFixed(1), ...(wa ? { waist: +wa.toFixed(1) } : {}) };
     if (j >= 0) W[j] = e; else W.push(e); W.sort((x, y) => x.d < y.d ? -1 : 1); if (W.length > 400) W.splice(0, W.length - 400);
     if (f.prof) { f.prof.wt = e.lb; if (wa) f.prof.waist = e.waist; }
-    save(); toast("Saved. Your numbers use it now."); H.render();
+    save(); toast("Saved. Your suggested goals now use these numbers."); H.render();
   });
 }
 function bindPicks(m) { $$("[data-fdpick]", m).forEach((b) => b.onclick = () => { const [t, i] = b.dataset.fdpick.split(":"); const it = t === "m" ? F().my[+i] : FOODS[+i]; if (it) setPick(it); }); }

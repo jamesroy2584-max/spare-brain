@@ -583,7 +583,7 @@ function bCheck(m) {
     while (C.i < CHK.length && !shown(CHK[C.i], C.a)) C.i++; render(); scrollTo(0, 0); };
   const ov = $("#fc-over", m); if (ov) ov.onclick = () => { delete fit().part; save(); render(); };
   const x2 = $("#fc-x2", m); if (x2) x2.onclick = () => { fChk = null; render(); scrollTo(0, 0); };
-  const lt = $("#fc-later", m); if (lt) lt.onclick = () => { fit().later = isoOff(2); const t = H.S().tasks.find((x) => x.fit === "check" && !x.done); if (t) t.due = isoOff(2); save(); fChk = null; render(); scrollTo(0, 0); toast("OK. The check will wait 2 days. Rest well."); };
+  const lt = $("#fc-later", m); if (lt) lt.onclick = () => { fit().later = isoOff(2); const t = H.S().tasks.find((x) => x.fit === "check" && !x.done); if (t) t.due = isoOff(2); save(); fChk = null; render(); scrollTo(0, 0); toast("OK. The fitness check moved 2 days later. Rest well."); };
   const ps = $("#fc-pause", m); if (ps) ps.onclick = () => { cStop(); const n = partN(C.a, C.i); if (n) { fit().part = { a: C.a, i: C.i, d0: C.d0 || today() }; save(); toast(`Saved. You got through ${n} part${n === 1 ? "" : "s"}. Pick up any day from Exercise.`); } fChk = null; render(); scrollTo(0, 0); };
   const step = (d) => { cStop(); C.i += d; while (C.i >= 0 && C.i < CHK.length && !shown(CHK[C.i], C.a)) { delete C.a[CHK[C.i].k]; C.i += d; } C.tm = {}; if (C.i < 0) C.i = -1; render(); scrollTo(0, 0); };
   const pv = $("#fc-prev", m); if (pv) pv.onclick = () => step(-1);
@@ -660,7 +660,7 @@ function bWeek(m) {
   $$("[data-wklater]", m).forEach((b) => b.onclick = () => { fit().later = isoOff(2); save(); paint(); });
   $$("[data-wkonly]", m).forEach((b) => b.onclick = () => { wkOnly = true; paint(); });
   $$("[data-wkq]", m).forEach((b) => b.onclick = () => { const k = b.dataset.wkq, v = b.dataset.v; wkA[k] = /^\d$/.test(v) ? +v : v; $$(`[data-wkq="${k}"]`, m).forEach((x) => x.setAttribute("aria-checked", x === b)); const sv = $("#wk-save", m); if (sv) sv.disabled = !WKQ.every(([q]) => wkA[q] != null); });
-  $$("[data-wkskip]", m).forEach((b) => b.onclick = () => { wks().push({ d: today(), skip: true }); H.linkDone("week"); wkOnly = false; save(); paint(); toast("Skipped. See you next week."); });
+  $$("[data-wkskip]", m).forEach((b) => b.onclick = () => { wks().push({ d: today(), skip: true }); H.linkDone("week"); wkOnly = false; save(); paint(); toast("Weekly check-in skipped. The next one is next week."); });
   const sv = $("#wk-save", m); if (sv) sv.onclick = () => {
     const was = JSON.stringify(fit()), a = { ...wkA }, wt = Math.round(+$("#wk-wt", m).value * 10) / 10, hr = bpm($("#wk-hr", m).value);
     const r = wkDecide(a), rec = { d: today(), ...a, act: r.act }; if (wt > 0 && wt < 1000) rec.wt = wt; if (hr) rec.hr = hr;
@@ -791,8 +791,8 @@ function rtView() {
 }
 function rtBind(m) {
   $$("[data-rt-fx]", m).forEach((c) => c.onchange = () => { const k = c.dataset.rtFx;
-    if (c.checked) { H.addLinked(rtDef(k), true); toast("On. It's on your List."); }
-    else { const gone = H.unlink(k); toast("Off.", () => { H.S().tasks.push(...gone); save(); render(); }); }
+    if (c.checked) { H.addLinked(rtDef(k), true); toast("Turned on. This routine is now on your List."); }
+    else { const gone = H.unlink(k); toast("Turned off. This routine is off your List.", () => { H.S().tasks.push(...gone); save(); render(); }); }
     render(); });
 }
 // Called when a linked list task is marked done from the list. Plan tasks advance the plan.

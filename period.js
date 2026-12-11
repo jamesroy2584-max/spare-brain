@@ -94,7 +94,7 @@ function bind(m) {
   $$("[data-pe]", m).forEach((b) => b.onclick = () => {
     const a = b.dataset.pe;
     if (a === "on") { p.on = true; save(); H.render(); toast("Period tracker on. Saved on this phone only."); }
-    else if (a === "off") { p.on = false; save(); H.render(); toast("Off. Your logs are kept until you delete them."); }
+    else if (a === "off") { p.on = false; save(); H.render(); toast("Period tracker off. Your logs are kept until you delete them."); }
     else if (a === "del") { if (!confirm("Delete all period logs? This can't be undone.")) return; p.d = {}; p.doc = false; save(); H.render(); toast("Period data deleted."); }
     else if (a === "today") { sel = null; H.render(); }
   });
