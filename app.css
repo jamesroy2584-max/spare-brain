@@ -2696,3 +2696,12 @@ body[data-view="list"] main > .top3 { margin: 0 auto; }
 .ck-s { flex: none; color: var(--acc); font-weight: 600; text-decoration: underline; }
 .ck-b { display: flex; flex-direction: column; gap: 16px; padding: 0 12px 14px; }
 .ck-b > .also { margin-top: 4px; }
+/* v250: main already spaces its sections with gap, so drop the extra margins that doubled it */
+main { gap: 14px; }
+#main > * { margin-top: 0; margin-bottom: 0; }
+#main > :is(h2, h3, .toy-gh, .g-sec, .rt-g, .also) { margin-top: 8px; }
+#main > :is(h2, h3, .toy-gh) { margin-bottom: -6px; }
+.more > *, .ck-b > * { margin-top: 0; margin-bottom: 0; }
+.more > h2 { margin-top: 10px; margin-bottom: -6px; }
+.ck-b { gap: 12px; } .ck-b > .also { margin-top: 4px; }
+.sf-hub .hb-row, .hb-rec .hb-row { margin-top: 0; }

@@ -1079,9 +1079,10 @@ const WIT = {
   dates: ["Dates", "Birthdays, trips, appointments, and holidays, with get-ready reminders.", ["Add your own dates, and pick which holidays to show. All optional.", "Before each date, a get-ready reminder shows at the top of your List, like getting a card two weeks before a birthday.", "Tap Add to list to make a reminder a task, or Done to clear it. Tasks with a due date show here too."], "Example: add a birthday. Two weeks before, your List says Get a card or gift."],
 };
 const witBody = (k) => { const [, lead, pts, ex] = WIT[k]; return `<p>${esc(lead)}</p><ul>${pts.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><p class="muted sm">${esc(ex)}</p>`; };
-function witBox(k) { return `<details class="wit" data-wit="${k}" ${S.wit && S.wit[k] ? "" : "open"}><summary>What is this?</summary><div class="wit-b">${witBody(k)}</div></details>`; }
+const WITO = {}; // "What is this?" boxes: closed unless opened this session
+function witBox(k) { return `<details class="wit" data-wit="${k}" ${WITO[k] ? "open" : ""}><summary>What is this?</summary><div class="wit-b">${witBody(k)}</div></details>`; }
 function bWit(m) {
-  $$("details[data-wit]", m).forEach((d) => d.ontoggle = () => { if (!d.open) { S.wit = S.wit || {}; S.wit[d.dataset.wit] = 1; save(); } });
+  $$("details[data-wit]", m).forEach((d) => d.ontoggle = () => { WITO[d.dataset.wit] = d.open; });
   $$("[data-wit-pop]", m).forEach((b) => b.onclick = (ev) => { ev.stopPropagation(); witPop(b.dataset.witPop); });
 }
 function witPop(k) {
@@ -3453,7 +3454,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 11, 2026 (249)";
+const APP_VER = "Dec 11, 2026 (250)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
