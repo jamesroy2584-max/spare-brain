@@ -126,14 +126,23 @@ const t3Mins = (t) => { if (!t.at) return -1; const [h, m] = t.at.split(":").map
 const t3Late = (t) => dueDays(t.due) === 0 && t3Mins(t) > new Date().getHours() * 60 + new Date().getMinutes();
 const t3Why = (r) => { const w = r.why.find((x) => !x.up); return w ? w.txt.replace(/ \(.*\)$/, "") : "Doesn't fit right now"; };
 function top3List() {
-  const R = todayRanked(), td = (r) => { const d = dueDays(r.t.due); return d != null && d <= 0; };
+  const out = t3Tiers(todayRanked()), sk = (r) => sessionSkip.has(r.t.id);
+  return [...out.filter((r) => !sk(r)), ...out.filter(sk)];
+}
+// v252: the List uses the same order: today's tiers by time, then everything else by date and time
+function listOrder(L) {
+  const o = t3Tiers(L, false).filter((r) => !((dueDays(r.t.due) ?? 0) > 0)), ids = new Set(o.map((r) => r.t.id));
+  return [...o, ...L.filter((r) => !ids.has(r.t.id)).sort((a, b) => (a.t.due || "9999").localeCompare(b.t.due || "9999") || t3Mins(a.t) - t3Mins(b.t) || b.s - a.s)];
+}
+function t3Tiers(R, mapE = true) {
+  const td = (r) => { const d = dueDays(r.t.due); return d != null && d <= 0; };
   const byT = (a, b) => t3Mins(a.t) - t3Mins(b.t) || b.s - a.s, sk = (r) => sessionSkip.has(r.t.id);
   const T = R.filter(td), A = T.filter((r) => r.fits && !t3Late(r.t)), B = T.filter((r) => r.fits && t3Late(r.t)).sort(byT);
   const C = T.filter((r) => !r.fits).sort((a, b) => t3Late(a.t) - t3Late(b.t) || (t3Late(a.t) ? byT(a, b) : b.s - a.s));
   const D = R.filter((r) => !r.t.due && r.fits);
-  const E = R.filter((r) => (dueDays(r.t.due) ?? 0) > 0 && canEarly(r.t) && S.ctx.loc !== "trapped" && r.why.every((w) => w.up || w.k === "due")).map((r) => ({ ...r, fits: true, early: true }));
-  const out = [...A, ...B, ...C, ...D, ...E];
-  return [...out.filter((r) => !sk(r)), ...out.filter(sk)];
+  const E0 = R.filter((r) => (dueDays(r.t.due) ?? 0) > 0 && canEarly(r.t) && S.ctx.loc !== "trapped" && r.why.every((w) => w.up || w.k === "due")).sort((a, b) => (a.t.due || "").localeCompare(b.t.due || "") || t3Mins(a.t) - t3Mins(b.t) || b.s - a.s);
+  const E = mapE ? E0.map((r) => ({ ...r, fits: true, early: true })) : E0;
+  return [...A, ...B, ...C, ...D, ...E];
 }
 function ranked(ctx = S.ctx, useSkips = true) {
   return active().map((t) => ({ t, ...score(t, ctx) }))
@@ -254,9 +263,10 @@ function snooze(t, kind) {
   else if (kind === "rest") { until = today0() + DAY + 5 * 36e5; (t.log ||= []).push({ a: "rest", at: Date.now(), d: isoOff(0) }); }
   else until = today0() + 7 * DAY + 8 * 36e5;
   (t.log ||= []).push({ a: "snooze", at: Date.now() });
-  t.snooze = until; snoozeOpen = false; save(); render();
-  if (kind === "rest") { t.snooze = until; snoozeOpen = false; save(); render(); toast("Not today. It's back tomorrow.", undo); return; }
-  toast(`Snoozed until ${new Date(until).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" })}.`, undo);
+  t.snooze = until; snoozeOpen = false; save();
+  if (view === "task") { if (!navBack()) go("brief"); } else render(); // v251: leave the snoozed task's own page so the next pick shows
+  if (kind === "rest") { toast(`"${t.title}": not today. It's back tomorrow.`, undo); return; }
+  toast(`"${t.title}" snoozed until ${new Date(until).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" })}.`, undo);
 }
 
 /* ---------- views ---------- */
@@ -270,15 +280,16 @@ function render() {
   $$(".tabs button").forEach((b) => b.dataset.view === tabOf(view) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   const m = $("#main");
   scrSave(m);
-  const V = { setup: [vSetup, bSetup], shared: [NMSH.view, NMSH.bind], rt: [RT.view, (m) => { RT.bView(m); bWit(m); }], sitrep: [vSitrep, bSitrep], brief: [vBrief, bBrief], list: [vList, bList], task: [vTask, bTask], guides: [vGuides, bGuides], guide: [vGuide, bGuide], gset: [vGset, bGset], dates: [vDates, bDates], money: [vMoney, bMoney], fit: [vFit, bFit], hx: [NMHX.vHx, NMHX.bHx], more: [vMore, bMore], toys: [vToys, bToys], health: [vHealth, bHealth], tools: [vTools, bTools], sf: [NMSF.view, NMSF.bind], pain: [NMP.vPain, NMP.bPain], dc: [DC.view, DC.bind], food: [FOOD.view, (m) => FOOD.bind(m)], stim: [STIM.view, (m) => STIM.bind(m)], pf: [NMPF.view, NMPF.bind], nf: [NMNF.view, NMNF.bind], meds: [MEDS.view, MEDS.bind], night: [NIGHT.view, (m) => { NIGHT.bind(m); bindGuideLinks(m); }], per: [PER.view, PER.bind], coach: [vCoachG, (m) => { COACH.bind(m); if ($(".co-g", m)) { bGuide(m); $$("[data-co-end]", m).forEach((b) => b.onclick = () => $("#co-done", m)?.click()); } }], trk: [NMT.view, NMT.bView], mv: [MVT.view, MVT.bind], pet: [PET.view, PET.bind] }[view];
+  const V = { setup: [vSetup, bSetup], shared: [NMSH.view, NMSH.bind], rt: [RT.view, (m) => { m.querySelector(".wit")?.insertAdjacentHTML("afterend", SLP.rtBox()); RT.bView(m); bWit(m); }], sitrep: [vSitrep, bSitrep], brief: [vBrief, bBrief], list: [vList, bList], task: [vTask, bTask], guides: [vGuides, bGuides], guide: [vGuide, bGuide], gset: [vGset, bGset], dates: [vDates, bDates], money: [vMoney, bMoney], fit: [vFit, bFit], hx: [NMHX.vHx, NMHX.bHx], more: [vMore, bMore], toys: [vToys, bToys], health: [vHealth, bHealth], tools: [vTools, bTools], sf: [NMSF.view, NMSF.bind], pain: [NMP.vPain, NMP.bPain], dc: [DC.view, DC.bind], food: [FOOD.view, (m) => FOOD.bind(m)], stim: [STIM.view, (m) => STIM.bind(m)], pf: [NMPF.view, NMPF.bind], nf: [NMNF.view, NMNF.bind], meds: [MEDS.view, MEDS.bind], night: [NIGHT.view, (m) => { NIGHT.bind(m); bindGuideLinks(m); }], per: [PER.view, PER.bind], coach: [vCoachG, (m) => { COACH.bind(m); if ($(".co-g", m)) { bGuide(m); $$("[data-co-end]", m).forEach((b) => b.onclick = () => $("#co-done", m)?.click()); } }], trk: [NMT.view, NMT.bView], mv: [MVT.view, MVT.bind], pet: [PET.view, PET.bind] }[view];
   document.body.dataset.view = view;
   m.innerHTML = V[0]();
-  if (/^(sitrep|brief|health)$/.test(view)) { const ns = NIGHT.strip(); if (ns) { m.insertAdjacentHTML("afterbegin", ns); NIGHT.bindStrip(m); } } // v185
+  if (/^(sitrep|brief|health)$/.test(view)) { const sc = SLP.card(), ns = sc || NIGHT.strip(); if (ns) { m.insertAdjacentHTML("afterbegin", ns); NIGHT.bindStrip(m); } } // v185
   if (view === "brief") { const pc = PET.corner(); if (pc) m.insertAdjacentHTML("beforeend", pc); } // v220
   document.querySelector(".pt-float")?.remove(); if (petWith && view !== "pet" && view !== "setup") { const fb = PET.floatBtn(petWith.title); if (fb) document.body.insertAdjacentHTML("beforeend", fb); else petWith = null; } // v225
   document.querySelector(".pt-dock")?.remove(); { const dk = !petWith && view !== "pet" && view !== "setup" ? PET.dock() : ""; if (dk) document.body.insertAdjacentHTML("beforeend", dk); document.body.classList.toggle("has-dock", !!dk || !!petWith); } // v227
   bindCtx(m);
   V[1](m);
+  SLP.bind(m); // v252 sleep window
   $$("[data-go-dates]", m).forEach((b) => b.onclick = () => go("dates"));
   $$("[data-go-money]", m).forEach((b) => b.onclick = () => go("money"));
   $$("[data-go-guides]", m).forEach((b) => b.onclick = () => { gOnly = ""; gPick = null; go("guides"); });
@@ -603,9 +614,136 @@ function tiredCard(sr) {
   const nd = sr.tt.includes("nowhere") ? NMHX.ttDays("nowhere") : 0, name = nd >= 3 && !S.ttSeen;
   return `<section class="share-box tt-card" aria-label="Kind of tired"><div><p class="eyebrow">Low battery</p><h2>${name ? "There's a name for this" : "For this kind of tired"}</h2>
     ${name ? `<p>Tiredness that comes out of nowhere and isn't fixed by rest is a known symptom of some illnesses, like MS, Sjögren's, and lupus. It isn't laziness. You've picked it on ${nd} days. Worth telling a doctor in those words: "fatigue that rest doesn't fix." Not medical advice.</p>` : ""}
-    <ul class="tt-tips">${sr.tt.map((k) => TT_TIP[k] ? `<li>${esc(TT_TIP[k])}</li>` : "").join("")}</ul></div>
+    <ul class="tt-tips">${sr.tt.map((k) => TT_TIP[k] ? `<li>${esc(TT_TIP[k])}</li>` : "").join("")}${sr.tt.includes("sleepy") ? `<li>${SLP.sleepyLine()}</li>` : ""}</ul></div>
     <div class="cta-row"><button class="btn ghost" data-guide="homefatigue">Kinds of tired</button>${name ? `<button class="btn ghost" data-tt-ok>Got it</button>` : ""}</div></section>`;
 }
+/* ---------- v252: sleep window. One bed and wake time that the rest of the app reads. Phone-only. Not medical advice. ---------- */
+const fmtAt0 = (at) => fmtAt(at);
+const SLP = (() => {
+  const D = () => (S.slp ||= {});
+  const START = { bed: "22:30", wake: "06:30" }; // starter times: 8 hours. CDC: adults need 7 or more.
+  const CDC = `<a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">CDC</a>`, MAYO = `<a href="https://www.mayoclinic.org/healthy-lifestyle/adult-health/in-depth/napping/art-20048319" target="_blank" rel="noopener">Mayo Clinic</a>`;
+  const TIPS = [
+    [`Going to bed and getting up at the same time every day, weekends too, helps sleep.`, CDC],
+    [`Screens off at least 30 minutes before bed.`, CDC],
+    [`No caffeine in the afternoon or evening.`, CDC],
+    [`Skip big meals and alcohol close to bed time.`, CDC],
+    [`Keep the bedroom quiet, relaxing, and cool.`, CDC],
+    [`Naps: 20 to 30 minutes, before 3 PM. Longer or later naps can make the night harder.`, MAYO],
+  ];
+  const fmtAt = (at) => fmtAt0(at).replace(/ /g, "\u00a0");
+  const mOf = (at) => { const [h, m] = at.split(":").map(Number); return h * 60 + m; };
+  const atOf = (n) => { n = ((Math.round(n / 15) * 15) % 1440 + 1440) % 1440; return String(Math.floor(n / 60)).padStart(2, "0") + ":" + String(n % 60).padStart(2, "0"); };
+  const hrsOf = (bed, wake) => ((mOf(wake) - mOf(bed) + 1440) % 1440) / 60;
+  const hTxt = (h) => (Math.round(h * 2) / 2).toString().replace(/\.5$/, "½") + " hours";
+  const av = (a) => a.reduce((s, x) => s + x, 0) / a.length;
+  function taps(nDays = 14) { // Quick log Bed then Up pairs
+    const from = Date.now() - nDays * 864e5, L = (S.trk?.log || []).filter((e) => (e.k === "bed" || e.k === "up") && e.at >= from).sort((a, b) => a.at - b.at), B = [], U = [], H = [];
+    for (let i = 0; i < L.length - 1; i++) if (L[i].k === "bed" && L[i + 1].k === "up") {
+      const h = (L[i + 1].at - L[i].at) / 36e5; if (h <= 1 || h >= 16) continue;
+      const b = new Date(L[i].at), u = new Date(L[i + 1].at); let bm = b.getHours() * 60 + b.getMinutes(); if (bm < 720) bm += 1440;
+      B.push(bm); U.push(u.getHours() * 60 + u.getMinutes()); H.push(h);
+    }
+    if (!B.length) return null;
+    return { bed: atOf(av(B)), wake: atOf(av(U)), hrs: av(H), n: B.length, spread: (Math.max(...B) - Math.min(...B)) / 60 };
+  }
+  const rtAt = (k) => S.tasks.find((t) => t.rt === k && !t.done)?.at || null;
+  function win() {
+    const d = D(); if (d.bed && d.wake) return { bed: d.bed, wake: d.wake, src: "yours" };
+    const tp = taps(); if (tp && tp.n >= 5) return { bed: tp.bed, wake: tp.wake, src: "taps", n: tp.n };
+    const rb = rtAt("bedtime"), ru = rtAt("up"); if (rb && ru) return { bed: atOf(mOf(rb) + 30), wake: ru, src: "routines" };
+    return { ...START, src: "starter" };
+  }
+  const SRCT = { yours: "Your times", taps: "From your Bed and Up taps", routines: "From your bedtime and wake-up routines", starter: "Starter times. Set your own" };
+  const nowM = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
+  function past() { const w = win(), b = mOf(w.bed), len = (mOf(w.wake) - b + 1440) % 1440, d = (nowM() - b + 1440) % 1440; return d >= 30 && d < len - 60; }
+  const nightKey = () => isoOff(new Date().getHours() < 12 ? -1 : 0);
+  const nextDay = () => isoOff(new Date().getHours() < 12 ? 0 : 1);
+  function heavy() { // tomorrow's hard or early tasks: the ones a short night costs most
+    const nd = nextDay(), wk = mOf(win().wake);
+    return S.tasks.filter((t) => !t.done && !t.rt && t.due && t.due <= nd && !(t.snooze && t.snooze > Date.now() + 864e5) && (t.eff === 3 || (t.due === nd && t.at && mOf(t.at) < wk + 180)))
+      .sort((a, b) => (a.at || "99").localeCompare(b.at || "99")).slice(0, 3);
+  }
+  const hvLi = (t) => `<li><b>${esc(t.title)}</b>${t.at ? " · " + esc(fmtAt(t.at)) : ""}${t.eff === 3 ? " · hard effort" : t.at ? " · early" : ""} <button class="lnk" data-slp-open="${esc(t.id)}">Open</button></li>`;
+  function tip(i) { const T = TIPS[(i ?? Math.floor(Date.now() / 864e5)) % TIPS.length]; return `${T[0]} <span class="muted fine">(${T[1]})</span>`; }
+  const WHY = [["weekend", "Weekend or day off"], ["visit", "Someone's visiting"], ["event", "Plans or an event"], ["me", "Me time"], ["cant", "Can't sleep"]];
+  const WHYTIP = { weekend: "If the next day has work or an appointment, that's the night to protect.", visit: "Good company is worth it. Say your stop time early, so leaving later is easy.", event: "Eat something and drink water before you go. Plan the ride home.", me: "Me time counts. A set end time keeps it from eating tomorrow." };
+  function plan(why) {
+    const w = win(), hv = heavy();
+    return `<ul class="slp-plan">
+      <li>Pick a stop time now, while deciding is easy.</li>
+      <li>Keep tomorrow's wake time close to ${esc(fmtAt(w.wake))}, within an hour if you can. The same wake time every day helps sleep (${CDC}).</li>
+      <li>No more caffeine tonight. Go easy on alcohol and big meals (${CDC}).</li>
+      <li>Tomorrow, a 20 to 30 minute nap before 3 PM can help. Longer or later naps can backfire (${MAYO}).</li>
+      ${WHYTIP[why] ? `<li>${esc(WHYTIP[why])}</li>` : ""}
+      ${hv.length ? `<li>Tomorrow's hard or early stuff. Plan around it, or make it smaller if you can:<ul>${hv.map(hvLi).join("")}</ul></li>` : "<li>Tomorrow looks light on hard tasks. Good night to pick.</li>"}
+    </ul>`;
+  }
+  function card() {
+    const d = D(); if (d.off || !S.started || !past() || d.hide === nightKey()) return "";
+    const w = win(), hv = heavy(), up = d.up && d.up.n === nightKey() ? d.up.why : null;
+    if (w.src === "starter" && !d.asked) return `<section class="share-box slp-card slp-ask" aria-label="Sleep"><div><p class="eyebrow">Sleep</p><h2>When do you usually go to bed and get up?</h2>
+      <p class="muted sm">So the app can plan around your energy and give a gentle nudge at your bed time, not someone else's. Night shifts are fine.</p>
+      <div class="slp-f"><label class="fld"><span>Bed time</span><input type="time" id="slp-qb" value="${esc(w.bed)}"></label><label class="fld"><span>Wake time</span><input type="time" id="slp-qw" value="${esc(w.wake)}"></label></div></div>
+      <div class="cta-row"><button class="btn primary" data-slp="qsave">Save</button><button class="btn ghost" data-slp="qok">These are fine</button><button class="lnk" data-slp="qoff">I don't want this card</button></div></section>`;
+    if (up) return `<details class="share-box slp-card slp-up"><summary><b>Staying up tonight.</b> <span class="lnk">Staying up well</span></summary>${plan(up)}
+      <div class="cta-row"><button class="btn ghost sm" data-slp="bed">Heading to bed now</button><button class="lnk" data-slp="hide">Hide for tonight</button></div></details>`;
+    return `<section class="share-box slp-card" aria-label="Sleep"><div><p class="eyebrow">Sleep</p><h2>Past your bed time (${esc(fmtAt(w.bed))})</h2>
+      <p class="muted sm">${hv.length ? "A short night costs most on hard or early tasks. Tomorrow has:" : "Tomorrow looks light, but every hour up tonight usually comes out of tomorrow's energy."}</p>
+      ${hv.length ? `<ul class="slp-hv">${hv.map(hvLi).join("")}</ul>` : ""}
+      ${w.src === "starter" ? `<p class="muted fine">These are starter times (8 hours). Change my times sets yours.</p>` : ""}</div>
+      <div class="cta-row"><button class="btn primary" data-slp="bed">Heading to bed</button><button class="btn ghost" data-slp="up">Staying up on purpose</button></div>
+      <div class="chips slp-why" hidden>${WHY.map(([k, l]) => `<button class="chip" data-slp-why="${k}">${l}</button>`).join("")}</div>
+      <div class="cta-row slp-l"><button class="lnk" data-slp="set">Change my times</button><button class="lnk" data-slp="hide">Not tonight</button></div></section>`;
+  }
+  const gap = (x, y) => { const g = Math.abs(mOf(x) - mOf(y)) % 1440; return Math.min(g, 1440 - g); };
+  function drift() { const d = D(), tp = taps(); if (!d.bed || !tp || tp.n < 5 || (gap(d.bed, tp.bed) < 60 && gap(d.wake, tp.wake) < 60)) return null; return d.driftNo === tp.bed + tp.wake ? null : tp; }
+  const driftKey = () => { const tp = taps(); return tp ? tp.bed + tp.wake : null; };
+  const driftHtml = () => { const tp = drift(); return tp ? `<p class="sm slp-dr">Your Bed and Up taps over ${tp.n} nights average ${esc(fmtAt(tp.bed))} to ${esc(fmtAt(tp.wake))}, an hour or more off from your set times. <button class="lnk" data-slp="dyes">Use these</button> <button class="lnk" data-slp="dno">Keep mine</button></p>` : ""; };
+  function hrow() { const w = win(); return `<div class="hb-row"><div><b>Sleep window</b><p class="muted sm">${esc(fmtAt(w.bed))} to ${esc(fmtAt(w.wake))} (${hTxt(hrsOf(w.bed, w.wake))}). ${SRCT[w.src]}.</p>${driftHtml()}</div><button class="btn ghost" data-slp="set">Change</button></div>`; }
+  function rtBox() { const w = win(); return `<section class="share-box slp-rt"><div><h2>Sleep window: ${esc(fmtAt(w.bed))} to ${esc(fmtAt(w.wake))}</h2><p class="muted sm">${SRCT[w.src]}. ${tip()}</p>${driftHtml()}</div><div class="cta-row"><button class="btn ghost sm" data-slp="set">Change</button><button class="btn ghost sm" data-guide="sleep">Sleep guide</button></div></section>`; }
+  function sleepyLine() { const tp = taps(); return tp && tp.n >= 3 && tp.hrs < 7 ? `Your Bed and Up taps average ${hTxt(tp.hrs)} a night over ${tp.n} nights. Adults need 7 or more (${CDC}).` : tip(); }
+  function setD() {
+    let dl = $("#slp-d"); if (!dl) { dl = document.createElement("dialog"); dl.id = "slp-d"; dl.className = "mini wit-d"; dl.setAttribute("aria-label", "Sleep window"); document.body.appendChild(dl); }
+    const w = win(), tp = taps(), rb = rtAt("bedtime"), ru = rtAt("up"), nd = nextDay();
+    const early = S.tasks.filter((t) => !t.done && !t.rt && t.due === nd && t.at).sort((a, b) => a.at.localeCompare(b.at))[0];
+    const S2 = [];
+    if (tp) S2.push([tp.bed, tp.wake, `Your Bed and Up taps: ${fmtAt(tp.bed)} to ${fmtAt(tp.wake)}, ${hTxt(tp.hrs)} on average over ${tp.n} night${tp.n > 1 ? "s" : ""}${tp.n < 5 ? " (a few more nights makes this surer)" : ""}.${tp.spread >= 2 ? ` Your bed time varied by about ${hTxt(tp.spread)}.` : ""}`]);
+    if (rb && ru) S2.push([atOf(mOf(rb) + 30), ru, `Your routines: bedtime routine at ${fmtAt(rb)}, up at ${fmtAt(ru)}.`]);
+    if (early) S2.push([atOf(mOf(early.at) - 60 - 480), atOf(mOf(early.at) - 60), `Earliest timed task ${nd === isoOff(0) ? "today" : "tomorrow"}: ${early.title} at ${fmtAt(early.at)}. For 8 hours plus an hour to get going: bed by ${fmtAt(atOf(mOf(early.at) - 540))}.`]);
+    S2.push([START.bed, START.wake, `Starter times: 10:30 PM to 6:30 AM. Adults need 7 or more hours (CDC).`]);
+    dl.innerHTML = `<h2>Sleep window</h2><p class="muted sm">The bed and wake time the app plans around. Pick what fits your life, night shifts included. Stays on this phone. Not medical advice.</p>
+      <div class="slp-f"><label class="fld"><span>Bed time</span><input type="time" id="slp-b" value="${esc(w.bed)}"></label><label class="fld"><span>Wake time</span><input type="time" id="slp-w" value="${esc(w.wake)}"></label></div>
+      <p class="muted sm" id="slp-h"></p>
+      <h3>Suggestions</h3><ul class="slp-sg">${S2.map(([b, k, t], i) => `<li>${esc(t)} <button class="lnk" data-sg="${i}">Use</button></li>`).join("")}</ul>
+      <label class="dt-ck"><input type="checkbox" id="slp-on" ${D().off ? "" : "checked"}> Show a card on Today after my bed time</label>
+      <p class="muted fine">${tip()}</p>
+      <div class="cta-row"><button class="btn primary" data-sv>Save</button><button class="btn ghost" data-sx>Close</button></div>`;
+    const hb = () => { const b = $("#slp-b").value, k = $("#slp-w").value; $("#slp-h").textContent = b && k ? `That's ${hTxt(hrsOf(b, k))} in bed.${hrsOf(b, k) < 7 ? " Under 7 hours, so expect it to cost some energy." : ""}` : ""; };
+    $("#slp-b", dl).oninput = $("#slp-w", dl).oninput = hb; hb();
+    $$("[data-sg]", dl).forEach((x) => x.onclick = () => { const s = S2[+x.dataset.sg]; $("#slp-b").value = s[0]; $("#slp-w").value = s[1]; hb(); });
+    $("[data-sx]", dl).onclick = () => dl.close();
+    $("[data-sv]", dl).onclick = () => { const b = $("#slp-b").value, k = $("#slp-w").value; if (b && k) { D().bed = b; D().wake = k; } D().asked = 1; D().off = !$("#slp-on").checked; save(); dl.close(); render(); toast(`Sleep window: ${fmtAt(D().bed || w.bed)} to ${fmtAt(D().wake || w.wake)}.`); };
+    dl.showModal();
+  }
+  function bind(m) {
+    $$("[data-slp]", m).forEach((b) => b.onclick = () => {
+      const a = b.dataset.slp, d = D();
+      if (a === "set") return setD();
+      if (a === "hide") { d.hide = nightKey(); save(); render(); return; }
+      if (a === "qsave" || a === "qok") { const b2 = a === "qsave" ? $("#slp-qb", m).value : START.bed, w2 = a === "qsave" ? $("#slp-qw", m).value : START.wake; if (b2 && w2) { d.bed = b2; d.wake = w2; } d.asked = 1; save(); render(); toast(`Sleep window: ${fmtAt(d.bed || START.bed)} to ${fmtAt(d.wake || START.wake)}. Change it anytime under Health or Daily routines.`); return; }
+      if (a === "qoff") { d.asked = 1; d.off = true; save(); render(); toast("Okay. No bed time card. Turn it back on from Sleep window, under Health or Daily routines."); return; }
+      if (a === "dyes") { const tp = taps(); if (tp) { d.bed = tp.bed; d.wake = tp.wake; } d.driftNo = null; save(); render(); toast(`Sleep window: ${fmtAt(d.bed)} to ${fmtAt(d.wake)}.`); return; }
+      if (a === "dno") { d.driftNo = driftKey(); save(); render(); return; }
+      if (a === "up") { $(".slp-why", m).hidden = false; b.setAttribute("aria-expanded", "true"); return; }
+      if (a === "bed") { d.hide = nightKey(); let lg = false; if (NMT.uses("bed")) { NMT.log("bed"); lg = true; } save(); render(); toast(`Good night.${lg ? " Bed logged." : ""} Wake time ${fmtAt(win().wake)}.`); }
+    });
+    $$("[data-slp-why]", m).forEach((b) => b.onclick = () => { const k = b.dataset.slpWhy; if (k === "cant") { NIGHT.start(true); go("night"); return; } D().up = { n: nightKey(), why: k }; save(); render(); setTimeout(() => { const c = $(".slp-up"); if (c) c.open = true; }, 0); });
+    $$("[data-slp-open]", m).forEach((b) => b.onclick = () => openTask(S.tasks.find((t) => t.id === b.dataset.slpOpen)));
+    $$(".slp-rt [data-guide]", m).forEach((b) => b.onclick = () => { guideFrom = view; guideId = b.dataset.guide; go("guide"); });
+  }
+  return { card, hrow, rtBox, sleepyLine, bind, win, taps };
+})();
 function timeAgo(at) { const m = Math.round((Date.now() - at) / 6e4); return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} hr ago` : `${Math.round(m / 1440)} days ago`; }
 const CARE = window.NMCare({ covered: (k) => RT.covers(k), S: () => S, save: () => save(), newTask: (o) => newTask(o), today: () => isoOff(0), esc: (s) => esc(s), rerender: () => render() });
 function vCoachG() { // v239: the Coach shows the task's guide right under its buttons, like the task screen
@@ -2335,7 +2473,7 @@ function vList() {
   const R0 = ranked({ ...S.ctx, cat: "any" }, false), rest = R0.filter((r) => repResting(r.t)).sort((a, b) => (a.t.due || "").localeCompare(b.t.due || "")), R = R0.filter((r) => !repResting(r.t));
   [...listCats].forEach((k) => { if (!CATS[k]) listCats.delete(k); });
   const RA = AVF[listAv] ? R.filter((r) => AVF[listAv](r.t)) : R;
-  const shown = RA.filter((r) => !listCats.size || listCats.has(r.t.cat));
+  const shown = listOrder(RA.filter((r) => !listCats.size || listCats.has(r.t.cat)));
   const counts = {}; RA.forEach((r) => counts[r.t.cat] = (counts[r.t.cat] || 0) + 1);
   const hasCat = {}; R.forEach((r) => hasCat[r.t.cat] = 1);
   const nToday = R.filter((r) => avToday(r.t)).length, nDue = R.filter((r) => dueTodayT(r.t)).length, filt = listAv !== "any" || listCats.size > 0;
@@ -3351,6 +3489,7 @@ function vHealth() {
       ${DC.row()}
       ${FOOD.row()}
       ${NMT.hrow()}
+      ${SLP.hrow()}
       ${MEDS.row()}
       ${PER.row()}
       ${NIGHT.row()}
@@ -3454,7 +3593,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 11, 2026 (250)";
+const APP_VER = "Dec 11, 2026 (252)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -3648,12 +3787,15 @@ function vSetup() {
     <h2 class="pk-h">Want a little helper bot?</h2>
     <p class="muted sm">A small pocket radio that keeps you company while you do things and glows when you take care of yourself. You can change this anytime in Settings.</p>
     <div class="pk-set" role="radiogroup" aria-label="Helper bot"><label class="pk-row"><input type="radio" name="pk-hb" value="around" checked><span><b>Yes, show me around</b></span></label><label class="pk-row"><input type="radio" name="pk-hb" value="off"><span><b>No thanks</b><span class="muted sm">It stays completely hidden.</span></span></label></div>
+    <h2 class="pk-h">Usual sleep times? (optional)</h2>
+    <p class="muted sm">Used for a gentle bed time card and for planning around your energy. Skip it if you like. Change anytime under Health or Daily routines.</p>
+    <div class="slp-f"><label class="fld"><span>Bed time</span><input type="time" id="pk-sb"></label><label class="fld"><span>Wake time</span><input type="time" id="pk-sw"></label></div>
     <div class="cta-row pk-go"><button class="btn primary" id="pk-done">Start</button><button class="btn ghost" id="pk-all">Show me everything</button></div>
     <p class="muted fine">Everything stays on this phone. No account.</p>
   </section>`;
 }
 function bSetup(m) {
-  const fin = (all) => { S.pet = S.pet || {}; S.pet.hb = ($('input[name="pk-hb"]:checked', m) || {}).value || "around"; S.pick = {}; for (const [k] of PICKS) S.pick[k] = all || $(`[data-pk="${k}"]`, m)?.checked ? 1 : 0; save(); applyPick(); go("sitrep"); window.scrollTo(0, 0); };
+  const fin = (all) => { { const sb = $("#pk-sb", m)?.value, sw = $("#pk-sw", m)?.value; if (sb && sw) S.slp = { ...(S.slp || {}), bed: sb, wake: sw, asked: 1 }; } S.pet = S.pet || {}; S.pet.hb = ($('input[name="pk-hb"]:checked', m) || {}).value || "around"; S.pick = {}; for (const [k] of PICKS) S.pick[k] = all || $(`[data-pk="${k}"]`, m)?.checked ? 1 : 0; save(); applyPick(); go("sitrep"); window.scrollTo(0, 0); };
   $("#pk-done", m).onclick = () => fin(false);
   $("#pk-all", m).onclick = () => fin(true);
 }

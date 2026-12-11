@@ -2705,3 +2705,14 @@ main { gap: 14px; }
 .more > h2 { margin-top: 10px; margin-bottom: -6px; }
 .ck-b { gap: 12px; } .ck-b > .also { margin-top: 4px; }
 .sf-hub .hb-row, .hb-rec .hb-row { margin-top: 0; }
+/* v252 sleep window */
+.slp-card h2 { margin: 2px 0 4px; } .slp-card > div:first-child { flex: 1 1 100%; }
+.slp-hv, .slp-plan, .slp-sg { margin: 6px 0 0; padding-left: 20px; } .slp-hv li, .slp-plan li, .slp-sg li { margin: 4px 0; }
+.slp-plan ul { padding-left: 18px; margin: 4px 0 0; }
+.slp-why { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+.slp-l { flex: 1 1 100%; gap: 18px; }
+.slp-up { display: block; } .slp-up > summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .slp-up .cta-row { margin-top: 10px; }
+.slp-f { display: flex; gap: 12px; flex-wrap: wrap; } .slp-f .fld { flex: 1 1 140px; }
+#slp-d h3 { margin: 14px 0 0; font-size: 1rem; }
+.slp-card a, .slp-rt a, #slp-d a, .tt-tips a { color: var(--acc); }
+.slp-dr { margin: 6px 0 0; } .slp-ask .slp-f { margin-top: 8px; }
