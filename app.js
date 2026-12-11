@@ -953,11 +953,12 @@ function vBrief() {
   const gf = guideFirst(sr, top) || noteHit || multi;
   const said = hasNote && noteHit ? (URGENT(g) ? `You mentioned something that could be dangerous. If anyone is in danger, call 911 first. Then open "${g.title}".` : `Going by your note, start with "${g.title}".`) : "";
   const emerg = sr.fire === "emergency";
+  const urg = NL.some(URGENT) || (noteHit && URGENT(g)) || both;
   const call = emerg ? "Safety first. Everything else waits." : sr.loc === "trapped" ? "Your list can wait. Getting out comes first."
     : multi ? (NL.some(URGENT) ? "If anyone is in danger, call 911 first. " : "") + `You've got ${NL.length} things going on. Take them one at a time, in this order${top ? ", then your top task" : ""}.`
     : said ? said + (both ? " If a real person might be in the house, get out and call 911." : "") + (top && !URGENT(g) ? " Then your top task." : "")
-    : gf && top ? `Run the ${g.title.toLowerCase()} guide first, then your top task.`
-    : gf ? `Nothing on your list fits right now, so we run the ${g.title.toLowerCase()} guide.`
+    : gf && top ? `Run the ${g.title.toLowerCase()} guide first${urg ? "" : " (under Help for how you're doing)"}, then your top task.`
+    : gf ? `Nothing on your list fits right now, so try the ${g.title.toLowerCase()} guide${urg ? "" : " under Help for how you're doing"}.`
     : `Your list has a good one. Do it, and the guide's there if you need it.`;
   const listPart = sr.loc === "trapped" || emerg ? "" : !R.length
     ? `<section class="empty"><h2>${active().some(repResting) ? "All caught up. Your repeating tasks are done for now." : S.tasks.some((t) => !t.done) ? "Everything on your list is snoozed." : "Your list is empty."}</h2><p class="muted">Add what's on your plate and I'll rank it next time.</p><div class="cta-row"><button class="btn primary" data-act="add">Add a task</button><button class="btn ghost" id="b-demo">Load example tasks</button></div></section>`
@@ -966,6 +967,14 @@ function vBrief() {
   const guidePart = guideCard(g, gf);
   const noMatch = hasNote && !noteHit && !NS.size ? `<p class="muted sm">Nothing in the guides matches your note exactly. Ask Perplexity below; your note is included.</p>` : "";
   const loop = sr.loc !== "trapped" && (sr.head || []).some((h) => ["anxious", "overwhelmed", "scattered"].includes(h));
+  // v249: the check-in help (guides, nurse check, tired tips, trackers) sits in one box under your buttons and next task.
+  // "Hide for now" lasts until the next check-in. Anything urgent stays up top and can't be hidden.
+  const needsL = multi ? `<ol class="needs">${NL.map((x) => `<li><button class="nd" data-guide="${x.id}"><span class="nd-t">${esc(x.title)}</span><span class="nd-s">${esc(x.short)} · ${fmtMins(x.mins)}</span></button></li>`).join("")}</ol>` : "";
+  const HP = [urg ? "" : needsL, NMP.planNote(sr), nurseCard(sr), tiredCard(sr), NMT.planCard(sr), urg ? "" : guidePart,
+    loop ? `<section class="also soc-loop"><h2>Thought on repeat?</h2>${SOC_CARD}${toyRow("Or give your hands something to do")}</section>` : "",
+    sr.loc === "trapped" || !g2.length ? "" : `<section class="also"><h2>Other guides that fit</h2><div class="g-grid sm">${g2.map(gTile).join("")}</div></section>`].filter((x) => x && x.trim());
+  const hid = !urg && S.ckHide === sr.at;
+  const helpBox = !HP.length ? "" : urg ? HP.join("") : `<details class="ck-help" id="ck-help"${hid ? "" : " open"}><summary><span class="ck-h">Help for how you're doing <b>(${HP.length})</b></span><span class="ck-s">${hid ? "Show" : "Hide for now"}</span></summary><div class="ck-b">${HP.join("")}</div></details>`;
   if (emerg) return `${SOS_BANNER}<section class="read" aria-label="Your plan">
       <p class="eyebrow">Emergency mode</p><button class="btn resit" id="b-resit">Check in again</button>
       <p class="read-call"><b>Next:</b> ${esc(call)} Pick what's happening.</p>
@@ -974,23 +983,18 @@ function vBrief() {
   return `<section class="read" aria-label="Your plan">
       <p class="eyebrow">Your plan · checked in ${esc(timeAgo(sr.at))}</p><button class="btn resit" id="b-resit">Check in again</button>
       <p class="read-t">${esc(readLine(sr))}</p>
-      <p class="read-call"><b>Next:</b> ${esc(call)}</p>${multi ? `<ol class="needs">${NL.map((x) => `<li><button class="nd" data-guide="${x.id}"><span class="nd-t">${esc(x.title)}</span><span class="nd-s">${esc(x.short)} · ${fmtMins(x.mins)}</span></button></li>`).join("")}</ol>` : ""}${noMatch}
+      <p class="read-call"><b>Next:</b> ${esc(call)}</p>${urg ? needsL : ""}${noMatch}
     </section>
     <div class="co-row">${active().length ? COACH.btn() : ""}${qBtns()}</div>
     ${NMPF.followCard()}${NMSF.followCard()}
     ${COACH.card()}
     ${CARE.card(sr)}
-    ${NMP.planNote(sr)}
-    ${nurseCard(sr)}
-    ${tiredCard(sr)}
-    ${NMT.planCard(sr)}
+    ${urg ? guidePart + listPart : listPart}
+    ${top ? after(R.filter((r) => r.t.id !== top.t.id).slice(0, 4)) : ""}
     ${sr.loc === "trapped" ? "" : NMT.todayRow() + RT.todayCard()}
+    ${helpBox}
     ${bakDue() ? bakNudge() : ""}
     ${sr.loc === "trapped" ? "" : NMHX.heatCard() + dtCard() + coachNote()}
-    ${gf ? guidePart + listPart : listPart + guidePart}
-    ${loop ? `<section class="also soc-loop"><h2>Thought on repeat?</h2>${SOC_CARD}${toyRow("Or give your hands something to do")}</section>` : ""}
-    ${top ? after(R.filter((r) => r !== top).slice(0, 4)) : ""}
-    ${sr.loc === "trapped" ? "" : `<section class="also"><h2>Other guides that fit</h2><div class="g-grid sm">${g2.map(gTile).join("")}</div></section>`}
     ${secondOpinion(sr)}
     <button class="btn resit" id="b-resit2">Check in again</button>`;
 }
@@ -998,6 +1002,7 @@ function bBrief(m) {
   bNight(m);
   bindActs(m); bindGuideLinks(m); bindBak(m); NMT.bindPlan(m, S.sitrep); COACH.bindCard(m); if ($(".nx-g", m)) bGuide(m);
   const tk = $("[data-tt-ok]", m); if (tk) tk.onclick = () => { S.ttSeen = 1; save(); render(); };
+  const ck = $("#ck-help", m); if (ck) ck.ontoggle = () => { S.ckHide = ck.open ? 0 : S.sitrep.at; save(); const l = $(".ck-s", ck); if (l) l.textContent = ck.open ? "Hide for now" : "Show"; };
   $$("#b-resit, #b-resit2", m).forEach((b) => b.onclick = () => { draftSR = {}; sq = 0; go("sitrep"); });
   const d = $("#b-demo", m); if (d) d.onclick = () => { loadDemo(); save(); render(); toast("Example tasks added."); };
 }
@@ -3448,7 +3453,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 11, 2026 (248)";
+const APP_VER = "Dec 11, 2026 (249)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);

@@ -2688,3 +2688,11 @@ body[data-view="list"] main > .top3 { margin: 0 auto; }
 .lf-r .lf-av { flex-wrap: wrap; }
 .lf-r .lf-av { gap: 6px; } .lf-av button { padding: 0 10px; gap: 6px; }
 .t3-why { font-size: .8rem; font-weight: 700; color: var(--bad, #FF8A8A); }
+/* v249: check-in help box */
+.ck-help { border: 1px solid var(--line); border-radius: 16px; background: var(--s1); padding: 0; }
+.ck-help > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 10px 16px; cursor: pointer; }
+.ck-help > summary::-webkit-details-marker { display: none; }
+.ck-h { font-family: var(--f-d, inherit); font-weight: 700; font-size: 1.05rem; } .ck-h b { color: var(--mu); font-weight: 600; }
+.ck-s { flex: none; color: var(--acc); font-weight: 600; text-decoration: underline; }
+.ck-b { display: flex; flex-direction: column; gap: 16px; padding: 0 12px 14px; }
+.ck-b > .also { margin-top: 4px; }
