@@ -476,7 +476,7 @@ window.GUIDES.push(
     "Keep it as damp as a wrung-out sponge. Too wet and smelly means add browns. Dry and not breaking down means add water or greens.",
     "Hot or cold: turning it every week or two makes compost in about 2 to 3 months. Never turning it works too; it just takes about a year. The no-turn way is fine for low energy.",
     "Leave out meat, fish, dairy, oils, pet or human waste, and diseased plants. They bring pests and smells.",
-    "It's done when it's dark, crumbly, and smells like soil. Spread it on beds or mix it into potting soil.",
+    "Compost is done when it's dark, crumbly, and smells like soil. Spread it on beds or mix it into potting soil.",
     "No yard: a worm bin under the sink, a sealed countertop bin for a community drop-off, or burying scraps a foot deep in a bed. Check what your city collects, since some take food scraps."
   ],
   shortcut: "Save seed from heirloom beans, peas, lettuce, and tomatoes. Dry them completely and store them in envelopes in a sealed jar. Compost: 1 part greens to 2–3 parts browns, damp like a sponge. Turn it, or just wait a year.",

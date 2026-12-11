@@ -65,7 +65,7 @@ window.GUIDES.push(
   steps: [
     "Pick a guard: about 3 to 5 millimeters (often labeled #1 to #2) is classic stubble. Start one size longer; you can always go shorter.",
     "Trim on a dry face. Go against the grain with a guard on for an even length.",
-    "Do it every 2 to 4 days. Make it a repeat task here so you don't have to remember.",
+    "Trim every 2 to 4 days. Make it a repeat task here so you don't have to remember.",
     "Neck: place two fingers above your Adam's apple. Everything below that, take off with the guard removed. It keeps stubble from looking forgotten.",
     "Cheeks: only remove the obvious stray hairs high on the cheekbone. Leave the natural edge.",
     "Your skin still shows at this length, so use a moisturizer with SPF 30 or higher during the day.",

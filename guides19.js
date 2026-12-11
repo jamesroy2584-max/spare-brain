@@ -22,14 +22,14 @@ const M = (o) => ({ head: ["cantstart", "overwhelmed"], loc: ["home", "bed"], wh
 window.GUIDES = window.GUIDES || [];
 window.GUIDES.push(
 {
-  id: "coachpick", grp: "coach", title: "Can't Decide? Let It Pick", short: "When every choice feels like a riddle", mins: 2, e: 1,
+  id: "coachpick", grp: "coach", title: "Can't Decide? Let the App Pick", short: "When every choice feels too hard to make", mins: 2, e: 1,
   voice: "Deciding costs energy too. On a low day, hand the choice to something else and spend what's left on doing.",
   callouts: ["Tap \"Just tell me what to do\" on Today.", "Done, Not this one, or Break. That's all.", "No reasons needed to pass on one."],
   steps: [
     "Notice the stall: staring at the list, reopening the same app, or \"fries or salad\" feeling hard. That's decision fatigue, not laziness.",
     "Go to Today and tap \"Just tell me what to do.\" It shows one task, picked from what fits your time, energy, and place right now.",
     "Can't face it? Tap \"Not this one.\" No guilt, no reason. It picks the next one.",
-    "Do it badly if you have to. Started counts.",
+    "Do the task badly if you have to. Starting counts.",
     "Tap Done. It picks the next one, and it'll call a break for you before you crash.",
     "Bigger choices (money, doctors, plans): write the two options down and decide tomorrow morning after you eat. Tired brains make worse calls.",
     "Take choices off the table for good: same breakfast, same meds time, same few outfits. Every fixed thing is one less decision."

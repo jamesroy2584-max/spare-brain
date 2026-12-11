@@ -194,7 +194,7 @@ window.GUIDES.push(
     "Watch for dehydration: dark or smelly pee, peeing less, dry mouth, dizzy when you stand. Log glasses and bathroom trips in the sick-day log.",
     "Call your doctor today if you can't keep fluids down, still have dehydration signs after rehydration drinks, have bloody diarrhea, diarrhea over 7 days, or vomiting over 2 days.",
     "Call 911 for vomiting blood or what looks like coffee grounds, a stiff neck, a sudden severe headache or belly pain, or confusion.",
-    "It spreads easily. Wash hands every time, clean the bathroom with bleach spray, don't cook for others, and stay away from people for 2 days after it stops.",
+    "A stomach bug spreads easily. Wash hands every time, clean the bathroom with bleach spray, don't cook for others, and stay away from people for 2 days after it stops.",
   ],
   shortcut: "Tiny sips every few minutes, rehydration drink, watch your pee.",
   avoid: ["Don't chug water after throwing up. Sips.", "Don't assume it's just an IBS flare if you have a fever or blood. Call."],

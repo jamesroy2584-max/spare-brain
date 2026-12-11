@@ -62,11 +62,11 @@ window.GUIDES.push(
   steps: [
     "Everyone runs the same loop, over and over: notice what's happening, figure out what it means, pick a move, do it. Then notice what changed and go again.",
     "Notice. Head up, phone down in transition spots: parking lots, doorways, gas stations, stairwells. You can't decide about something you never saw.",
-    "Orient. This is where people stall. Ask one question: \"Does this fit here?\" A guy pacing at a bus stop fits. A guy pacing next to your car does not.",
+    "Orient. Orienting is where people get stuck. Ask one question: \"Does this fit here?\" A guy pacing at a bus stop fits. A guy pacing next to your car does not.",
     "Decide. Keep it simple, and decide early. \"If he crosses the street toward me, I go back inside.\" A plan made at 5 feet away is a bad plan.",
     "Act. Do it fully. Half-leaving is how you end up in a long conversation you didn't want.",
     "Loop again. Did they follow? Did they back off? Update and pick the next move.",
-    "Use it on them. Anyone planning to hurt you is running the same loop. Leaving, changing direction, crossing the street, getting loud, or walking toward other people all force them to start over. Every reset buys you time.",
+    "Use the loop against an attacker. Anyone planning to hurt you is running the same loop. Leaving, changing direction, crossing the street, getting loud, or walking toward other people all force them to start over. Every reset buys you time.",
     "Pre-load your loops. Decide now what you'll do if someone follows you, grabs you, or blocks your car. A decision you already made takes no time when you need it."
   ],
   shortcut: "See it, ask \"does this fit?\", pick one move early, do it all the way. Make them start over.",
@@ -83,11 +83,11 @@ window.GUIDES.push(
     "Fake teamwork. \"We're in the same boat.\" \"Let's get these bags inside.\" A stranger creating a \"we\" that doesn't exist is trying to skip the trust part.",
     "Too much charm. Niceness is a tactic, not a personality trait. Pleasant and safe are not the same thing.",
     "Too many details. Honest people don't over-explain. A long, unprompted story is often there to keep you from asking questions.",
-    "The little insult. \"You're probably too stuck-up to talk to me.\" It's a hook. You don't have to prove anything.",
+    "The little insult. \"You're probably too stuck-up to talk to me.\" The insult is bait. You don't have to prove anything.",
     "Help you didn't ask for. Someone helps, then acts like you owe them. You don't.",
     "The promise. \"I'll leave right after, I promise.\" A promise nobody asked for is a sign they know you have doubts.",
     "Ignoring no. This is the big one. Someone who argues with your \"no\" is testing whether you'll give in. Say it once, clearly, and act on it. Don't negotiate.",
-    "Act on it. Leave, go back inside, don't get on the elevator, ask a staff member to walk you out. Feeling a little rude costs you nothing."
+    "Act on the warning sign. Leave, go back inside, don't get on the elevator, ask a staff member to walk you out. Feeling a little rude costs you nothing."
   ],
   shortcut: "Gut says no? Leave. Watch for a fake \"we,\" too many details, unasked-for help, and anyone who argues with no.",
   avoid: ["Don't talk yourself out of a bad feeling to be polite.", "Don't explain your no. Explaining invites negotiating.", "Don't get into an elevator, car, or room just to avoid looking paranoid."],
@@ -100,7 +100,7 @@ window.GUIDES.push(
   callouts: ["Head up in doorways.", "Know two ways out.", "Spot what doesn't fit.", "Keys in hand, phone away."],
   steps: [
     "There are four levels. Zoned out: phone, earbuds, lost in thought. Relaxed alert: awake, easygoing, noticing. Something's off: you've spotted one thing that doesn't fit. Act now: that thing is coming at you.",
-    "Live in relaxed alert when you're out. It isn't fear. It's the way you'd drive: calm, watching the road.",
+    "Live in relaxed alert when you're out. Relaxed alert isn't fear. Relaxed alert is the way you'd drive: calm, watching the road.",
     "Zoned out is fine at home. It's risky in parking lots, gas stations, ATMs, stairwells, and when you're getting into or out of the car.",
     "Learn what normal looks like. Every place has its own normal. A library is quiet, a bar is loud. Notice who or what doesn't match the place.",
     "Know your exits. When you walk in, find two ways out. It takes three seconds and becomes a habit fast.",
@@ -426,7 +426,7 @@ window.GUIDES.push(
   steps: [
     "Doors locked, windows up, while you're driving and while you're parked.",
     "Park smart. Well-lit spots near the door, away from vans, dumpsters, and walls. Back in if you can, so you can drive straight out.",
-    "Walking to the car: keys in hand, phone in your pocket. Glance under it and into the back seat. Someone hanging around your car? Walk past it, go back inside, and get an escort.",
+    "Walking to the car: keys in hand, phone in your pocket. Glance under the car and into the back seat. Someone hanging around your car? Walk past it, go back inside, and get an escort.",
     "Get in, lock, and go. Don't sit there scrolling with the engine off. Check your phone once you're moving or somewhere safe.",
     "At stoplights, leave space. If you can't see the rear tires of the car in front of you touching the road, you're too close. That gap is your way out.",
     "Use the center lane when you can, away from the curb and people on foot.",
@@ -445,7 +445,7 @@ window.GUIDES.push(
   voice: "Workplace violence almost never comes out of nowhere. Somebody usually noticed something. Be the one who says it out loud.",
   callouts: ["Tell a manager what you saw.", "Save threats in writing.", "Know your two exits.", "Run, hide, or fight."],
   steps: [
-    "It covers more than shootings. Threats, intimidation, harassment, shoving, and abuse from customers or patients all count. Healthcare, retail, and anyone who handles cash or works alone at night face higher risk.",
+    "Workplace violence covers more than shootings. Threats, intimidation, harassment, shoving, and abuse from customers or patients all count. Healthcare, retail, and anyone who handles cash or works alone at night face higher risk.",
     "Warning signs in a coworker: talking about weapons or past violence with excitement, specific threats (\"You'll all be sorry\"), fixating on a grudge, sudden isolation, angry outbursts, or a big change after a firing, divorce, or discipline.",
     "Report it. Tell your manager, HR, or security about specific things you saw and heard. Write it down with the date, the time, and the exact words. You're not ruining anyone's life. You're giving the people in charge a chance to step in early.",
     "Threats in writing. Save texts, emails, and voicemails. Take screenshots before anything gets deleted.",
@@ -517,7 +517,7 @@ window.GUIDES.push(
     "Save evidence. Keep clothes in a paper bag, and keep texts, call logs, and receipts.",
     "Your body will do weird things. Shaking, crying, laughing, not sleeping, replaying it, jumpiness, numbness. These are normal for days or weeks. For most people, they fade.",
     "Get support. VictimConnect at 855-484-2846 can find local help, including counseling and crime victim compensation, which can pay medical and counseling bills.",
-    "Watch for it sticking around. If nightmares, panic, or avoidance last more than a month, see a trauma therapist. It's very treatable. In crisis, call or text 988."
+    "Watch for reactions that don't fade. If nightmares, panic, or avoidance last more than a month, see a trauma therapist. Trauma reactions are very treatable. In crisis, call or text 988."
   ],
   shortcut: "Safe, 911, doctor. Few words to police until you've talked to a lawyer. Write it down tonight. Shaky for weeks is normal. VictimConnect: 855-484-2846.",
   avoid: ["Don't skip the doctor because you feel okay.", "Don't give a long statement while you're still in shock.", "Don't tough out symptoms that last more than a month alone."],

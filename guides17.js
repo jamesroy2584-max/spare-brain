@@ -279,7 +279,7 @@ window.GUIDES.push(
     "Early signs: talking takes more effort, routines fall apart, plans you'd normally manage feel impossible, and noise or light starts to hurt.",
     "More meltdowns or shutdowns, more time needed alone, and stimming more are common.",
     "Usual causes: masking for long stretches, big changes, too many demands, and not enough recovery time.",
-    "It overlaps with depression and with MS fatigue. They can happen together. If you're thinking about not being here, call or text 988.",
+    "Autistic burnout overlaps with depression and with MS fatigue. They can happen together. If you're thinking about not being here, call or text 988.",
     "Catch it early and you can turn it around faster. Cut demands at the first signs, not after the crash.",
     "Tell one person what you're seeing. Burnout is easier to spot from the outside."
   ],
@@ -314,7 +314,7 @@ window.GUIDES.push(
   callouts: ["Cut the list to the floor.", "Sensory breaks: dark, quiet, soft.", "Special interests on purpose.", "Low-demand company."],
   steps: [
     "Cut demands to the floor: meds, food, water, sleep. Everything else waits or gets handed off.",
-    "Use the Low-Battery Day guide and 'Done for now' on Today. They're built for this.",
+    "Use the Low-Energy Day guide and 'Done for now' on Today. They're built for this.",
     "Reduce input: dim lights, headphones, fewer outings, fewer calls.",
     "Spend time on your special interests on purpose. They recharge you. That's not wasted time.",
     "Stim more, not less.",

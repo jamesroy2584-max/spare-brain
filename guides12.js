@@ -250,12 +250,12 @@ window.GUIDES.push(
   m: M({ head: ["anxious", "fine", "tired"], loc: ["home", "out", "work"], kw: ["bladder", "pee", "urgency", "incontinence", "leaks", "uti", "bowel", "constipation", "bathroom", "catheter", "nocturia"] })
 },
 {
-  id: "mscog", grp: "ms", title: "Cog Fog: When Your Brain Buffers", short: "Memory, focus, and finding words", mins: 3, e: 1,
+  id: "mscog", grp: "ms", title: "Brain Fog With MS", short: "Memory, focus, and finding words", mins: 3, e: 1,
   voice: "You're not getting dumber. The connection got slower. Workarounds aren't cheating; they're the job.",
   callouts: ["Write it down, every time.", "One thing at a time.", "Same place for keys.", "Alarms for everything."],
   steps: [
     "About half of people with MS have some change in thinking: slower processing, word-finding, memory, focus, or multitasking. Intelligence usually stays intact.",
-    "It gets worse with fatigue, heat, poor sleep, depression, pain, and some meds. Fix those and fog often lifts.",
+    "Brain fog gets worse with fatigue, heat, poor sleep, depression, pain, and some meds. Fix those and fog often lifts.",
     "Offload your memory. One notebook or one notes app. Calendar alerts for everything. A pill organizer with alarms.",
     "One task at a time. Close the extra tabs, literally and in your head. Hard thinking goes at your best time of day.",
     "Home base. Keys, wallet, phone, and cane always go in the same spot. A bowl by the door works.",

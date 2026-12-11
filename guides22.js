@@ -28,7 +28,7 @@ window.GUIDES.push(
   callouts: ["Something you have: a ride, a skill, a spare chair.", "Something you need, said out loud.", "A short list of your people.", "Small and often beats big and once."],
   steps: [
     "Mutual aid means people meeting each other's needs directly. Rides, food, rent help, a ladder, someone to sit with you at the ER. Nobody has to be a saint or an organization.",
-    "It isn't charity. Charity runs one way and often has strings: prove you deserve it. Mutual aid runs both ways. Today you need, next month you give. Both count.",
+    "Mutual aid isn't charity. Charity runs one way and often has strings: prove you deserve it. Mutual aid runs both ways. Today you need, next month you give. Both count.",
     "You already do it. Lending a truck, watching a neighbor's dog, texting a friend after their appointment. This series makes it a little more deliberate.",
     "Start with what you have, not what you lack. Time, a car, a skill, a spare room, patience on the phone with insurance, or just being good at research.",
     "Disabled, broke, or tired still counts. Calling someone who's lonely, sharing a coupon, or knowing who to call is real help.",
@@ -62,7 +62,7 @@ window.GUIDES.push(
 {
   id: "aidoffer", grp: "aid", title: "Offering Help That Lands", short: "Skip \"let me know.\" Name the thing.", mins: 5, e: 1,
   voice: "\"Let me know if you need anything\" is homework. Hand them a yes instead.",
-  callouts: ["A specific offer with a day.", "A yes or no question.", "Do it, don't make them manage you.", "Follow up once, later."],
+  callouts: ["A specific offer with a day.", "A yes or no question.", "Do the thing you offered. Don't make the person tell you how.", "Follow up once, later."],
   steps: [
     "\"Let me know if you need anything\" puts the work on them. Make the offer specific: \"I'm going to the store Tuesday. Want me to grab anything?\"",
     "Make it a yes or no question. Choosing is easier than inventing.",

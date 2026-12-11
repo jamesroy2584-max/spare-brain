@@ -448,16 +448,16 @@ const TRI_E = [
   ["fire", "Fire or smoke", [["kitchenfire", "Fire in the house or kitchen"], ["wildfire", "Wildfire nearby"]]],
   ["gas", "Gas smell or CO alarm"], ["fallen", "Someone fell, can't get up"],
   ["poison", "Poison or overdose", null, `<p><b>Not awake or not breathing? Call 911.</b> Otherwise call Poison Help. Free, 24/7, any language. Have the container in hand.</p><div class="cta-row"><a class="btn sos lg" href="tel:911">Call 911</a><a class="btn primary lg" href="tel:18002221222">Call Poison Help<span class="sm"> 1-800-222-1222</span></a></div>`],
-  ["crisis", "Thoughts of suicide (me or someone)", [["support", "Help someone who isn't OK"]], `<p><b>Call or text 988.</b> Suicide and Crisis Lifeline. Free, 24/7. In immediate danger: 911.</p><div class="cta-row"><a class="btn primary lg" href="tel:988">Call 988</a><a class="btn ghost lg" href="sms:988">Text 988</a></div>`],
+  ["crisis", "Thoughts of suicide (you or someone else)", [["support", "Help someone who isn't OK"]], `<p><b>Call or text 988.</b> Suicide and Crisis Lifeline. Free, 24/7. If someone is in immediate danger, call 911.</p><div class="cta-row"><a class="btn primary lg" href="tel:988">Call 988</a><a class="btn ghost lg" href="sms:988">Text 988</a></div>`],
   ["person", "Danger from a person", [["intruder", "Someone broke in"], ["followed", "Being followed"], ["attacker", "Attacker or active threat"], ["grabbed", "Grabbed or held"]]],
-  ["pet", "Pet emergency", [["petcpr", "Not breathing or collapsed"], ["petchoke", "Choking, pawing at mouth"], ["petbleed", "Hit by a car or bleeding"], ["petpoison", "Ate something bad"], ["petheat", "Overheated, panting hard"], ["petbloat", "Dog retching, belly swollen"], ["petpee", "Cat straining, can't pee"], ["petsnake", "Snakebite"], ["petseize", "Seizure"], ["peter", "Not sure if it's an emergency"]], `<p><b>Call your vet or the nearest emergency vet, and head there.</b> Call on the way so they're ready. 911 is for people, not pets.</p><div class=\"cta-row\"><a class=\"btn primary lg\" href=\"https://www.google.com/maps/search/emergency+vet+near+me\" target=\"_blank\" rel=\"noopener\">Find an emergency vet</a></div><p class=\"sm\"><b>Ate something toxic?</b> Animal poison lines, 24/7, a fee applies:</p><div class=\"cta-row\"><a class=\"btn ghost\" href=\"tel:18884264435\">ASPCA <span class=\"sm\">(888) 426-4435</span></a><a class=\"btn ghost\" href=\"tel:18557647661\">Pet Poison Helpline <span class=\"sm\">(855) 764-7661</span></a></div>`],
-  ["animal", "Animal", [["bear", "Bear"], ["lion", "Mountain lion"], ["dog", "Aggressive dog"], ["snake", "Snakebite"], ["bees", "Bees or wasps swarming"]]],
+  ["pet", "Pet emergency", [["petcpr", "Not breathing or collapsed"], ["petchoke", "Choking, pawing at mouth"], ["petbleed", "Hit by a car or bleeding"], ["petpoison", "Ate something bad"], ["petheat", "Overheated, panting hard"], ["petbloat", "Dog retching, belly swollen"], ["petpee", "Cat straining, can't pee"], ["petsnake", "Snakebite"], ["petseize", "Seizure"], ["peter", "Not sure if it's an emergency"]], `<p><b>Call your vet or the nearest emergency vet, and head there.</b> Call on the way so they're ready. 911 is for people, not pets.</p><div class=\"cta-row\"><a class=\"btn primary lg\" href=\"https://www.google.com/maps/search/emergency+vet+near+me\" target=\"_blank\" rel=\"noopener\">Find an emergency vet</a></div><p class=\"sm\"><b>Ate something toxic?</b> Animal poison lines, open 24/7. Both charge a fee:</p><div class=\"cta-row\"><a class=\"btn ghost\" href=\"tel:18884264435\">ASPCA <span class=\"sm\">(888) 426-4435</span></a><a class=\"btn ghost\" href=\"tel:18557647661\">Pet Poison Helpline <span class=\"sm\">(855) 764-7661</span></a></div>`],
+  ["animal", "Dangerous animal", [["bear", "Bear"], ["lion", "Mountain lion"], ["dog", "Aggressive dog"], ["snake", "Snakebite"], ["bees", "Bees or wasps swarming"]]],
   ["wx", "Weather or disaster", [["tornado", "Tornado warning"], ["flood", "Flooding"], ["wildfire", "Wildfire"], ["heat", "Overheating"], ["hypothermia", "Too cold, shivering"], ["nuclear", "Nuclear or radiation alert"], ["power", "Power's out"]]],
   ["outside", "Lost or stranded", [["lost", "Lost outdoors"], ["water", "Need safe water"], ["hypothermia", "Getting too cold"], ["carbreak", "Car broke down"], ["trapped", "Trapped somewhere"]]],
 ];
 const TRI_U = [
   ["car", "Car trouble", [["jump", "Battery dead"], ["flat", "Flat tire"], ["carbreak", "Broke down on the road"]]],
-  ["home", "Water or home problem", [["leak", "Leak or burst pipe"], ["toilet", "Toilet overflowing"], ["power", "Power's out"]]],
+  ["home", "Leak, overflow, or power out at home", [["leak", "Leak or burst pipe"], ["toilet", "Toilet overflowing"], ["power", "Power's out"]]],
   ["money", "Scam or money trouble", [["scam", "Might be a scam"], ["lostwallet", "Lost wallet or phone"], ["medbill", "Bill looks wrong"]]],
   ["mind", "Panicking or overwhelmed", [["anxious", "Anxious, can't settle"], ["calm", "Angry, about to say something"], ["overwhelmed", "Too much at once"], ["feeling", "Don't know what I feel"]]],
   ["body", "In pain or worn out", [["pain", "Pain flare"], ["fatigue", "No energy"], ["hungry", "Haven't eaten"]]],
@@ -494,17 +494,17 @@ function vTriage() {
   if (k && (k[2] || k[3])) {
     const urgent = TRI_E.includes(k);
     return `<section class="tri ${urgent ? "e" : "u"}" aria-live="polite">
-      <div class="tri-top"><button class="btn ghost sm" id="tri-back">← Back</button><h2>${esc(k[1])}</h2></div>
+      <div class="tri-top"><button class="btn ghost sm" id="tri-back" hidden>← Back</button><h2>${esc(k[1])}</h2></div>
       ${k[3] ? `<div class="tri-act">${k[3]}</div>` : ""}
-      ${urgent && !k[3] ? `<p class="muted sm">Anyone hurt or in danger? Call 911 first.</p>` : ""}
-      ${k[2] ? `<div class="tri-grid">${k[2].map(([id, l]) => `<button class="tri-b ${urgent ? "e" : ""}" data-guide="${id}">${esc(l)}</button>`).join("")}</div>` : ""}
+      ${urgent && !k[3] ? `<p class="muted sm">If anyone is hurt or in danger, call 911 first.</p>` : ""}
+      ${k[2] ? `<p class="muted sm tri-lead">Or tap the button that matches what's happening to see step-by-step help.</p><div class="tri-grid">${k[2].map(([id, l]) => `<button class="tri-b ${urgent ? "e" : ""}" data-guide="${id}">${esc(l)}</button>`).join("")}</div>` : ""}
       ${urgent && !k[3] ? `<a class="btn sos lg tri-911" href="tel:911">Call 911</a>` : ""}
     </section>`;
   }
   const btn = ([key, l, kids, act], e) => `<button class="tri-b ${e ? "e" : ""}" ${kids || act ? `data-tri="${key}"` : `data-guide="${key}"`}>${esc(l)}${kids || act ? `<span aria-hidden="true">›</span>` : ""}</button>`;
   return `<section class="tri e">
       <div class="tri-head"><div><p class="eyebrow red">Need help now?</p><h2>Is anyone in danger?</h2></div><a class="btn sos" href="tel:911">Call 911</a></div>
-      <p class="muted sm">Tap what's happening for quick steps.</p>
+      <p class="muted sm">Tap the button that matches what's happening to see step-by-step help.</p>
       <div class="tri-grid">${TRI_E.map((x) => btn(x, 1)).join("")}</div>
     </section>
     <section class="tri u">
@@ -571,11 +571,11 @@ function coachNote() {
 const qBtns = () => `<button class="btn ghost" data-go-guides>Field guides</button>${pickOn("money") ? `<button class="btn ghost" data-go-money>Budget</button>` : ""}`;
 function vSitrep() {
   if (!draftSR) {
-    if (sosView || triKey) return `<div class="sos-top"><button class="btn ghost sm" id="sos-back">← Back</button></div>` + vTriage();
+    if (sosView || triKey) return `<div class="sos-top" hidden><button class="btn ghost sm" id="sos-back">← Back</button></div>` + vTriage();
     const intro = `<section class="sr-intro card-next">
       <p class="eyebrow">Start here</p>
       <h1>Check in</h1>
-      <p class="muted">Four quick taps: time, energy, where you are, and how your body's doing. A fifth step for anything on your mind is optional. Then you get your plan.</p>
+      <p class="muted">A few quick questions: how much time you have, your energy, where you are, how your body feels, and how you're feeling. Adding a note is optional. Then the app suggests what to do first.</p>
       <div class="cta-row stack">
         <button class="btn primary xl" id="sr-new">Check in</button>
         ${active().length ? COACH.btn("ghost") : ""}
@@ -1521,8 +1521,8 @@ function dtCard() {
   const s = dtSoon(); if (!s) return "";
   const n = s.next && dtTo(s.next.date);
   const line = s.next ? `${s.next.name} ${n <= 0 ? (s.next.days > 1 ? "is on now" : "is today") : n === 1 ? "is tomorrow" : `in ${n} days`}.` : "";
-  const prep = s.due.length ? `Prep to do now: ${s.due[0].p.t}${s.due.length > 1 ? `, and ${s.due.length - 1} more` : ""}.` : "";
-  return `<section class="also dt-card"><h2>Coming up</h2><p>${esc([line, prep].filter(Boolean).join(" "))}</p><div class="cta-row"><button class="btn ghost" data-go-dates>Open Dates</button></div></section>`;
+  const prep = s.due.length ? `Things to get ready now: ${s.due[0].p.t}${s.due[0].ev && s.due[0].ev.name ? ` (for ${s.due[0].ev.name})` : ""}${s.due.length > 1 ? `, and ${s.due.length - 1} more` : ""}.` : "";
+  return `<section class="also dt-card"><h2>Holidays and dates coming up</h2><p>${esc([line, prep].filter(Boolean).join(" "))}</p><div class="cta-row"><button class="btn ghost" data-go-dates>Open Dates</button></div></section>`;
 }
 
 /* Stim clicker: a heavy, satisfying button. Counts clicks per day so busy-hands days stand out. */
@@ -1711,7 +1711,7 @@ function clkStats() {
   const hrName = (h) => new Date(2000, 0, 1, h).toLocaleTimeString(undefined, { hour: "numeric" });
   const tagged = {}; for (const [d, t] of Object.entries(S.clk.tag)) if (t) tagged[t] = (tagged[t] || 0) + 1;
   const tagLine = Object.keys(tagged).length ? "Your tagged high days: " + Object.entries(tagged).sort((a, b) => b[1] - a[1]).map(([t, c]) => `${c} ${CLK_TAG.find((x) => x[0] === t)?.[1].toLowerCase() || t}`).join(", ") + "." : "";
-  const read = base == null ? "Click on a few different days and I'll learn your usual." : hi ? `High-click day: about ${Math.round(n / Math.max(base, 1))}× your usual of ${base}.` : `Your usual is about ${base} a day.`;
+  const read = base == null ? "After you use the clicker on a few different days, this shows how today compares to your usual." : hi ? `High-click day: about ${Math.round(n / Math.max(base, 1))}× your usual of ${base}.` : `Your usual is about ${base} a day.`;
   return `<p class="clk-read${hi ? " hi" : ""}">${esc(read)}${pk >= 0 ? ` Busiest hour: ${esc(hrName(pk))}.` : ""}</p>
     ${hi || tag ? `<div class="fld"><span>${tag ? "Tagged. Change it?" : "Stress or excitement? Tag it so the pattern means something later."}</span><div class="chips" role="radiogroup" aria-label="What kind of day">${CLK_TAG.map(([t, l]) => `<button role="radio" aria-checked="${tag === t}" data-clk-tag="${t}">${l}</button>`).join("")}</div></div>` : ""}
     <div class="clk-bars" role="img" aria-label="Clicks per day, last 14 days">${days.map(([d, c, t]) => `<span class="${clkHigh(c, base) ? "hi" : ""}${d === k ? " now" : ""}" title="${esc(dtFmt(d))}: ${c}${t ? ", " + t : ""}"><i style="height:${Math.round((c / max) * 100)}%"></i><b>${new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "narrow" })}</b></span>`).join("")}</div>
@@ -1787,11 +1787,11 @@ function clkMode(m) {
    Top: Toys / title / ?. Bottom: the toy's main buttons + Menu. Settings live in the Menu sheet. */
 const TS_MODES = ["click", "spin", "game", "breathe", "focus"];
 const TS = {
-  click: { t: "Clicker", bar: [["Look", "#clk-skins"], ["Sound", "#clk-board"]], x: [["Button look", "#clk-skins"], ["Soundboard", "#clk-board"], ["Stats and feel", "#clk-panel"]], how: "Press and hold the big button. It clicks down, then up when you let go. Every press counts toward today's total. Change how it looks and sounds with Look and Sound at the bottom, or in Menu." },
-  spin: { t: "Spinner", bar: [["Spinner look", "#sp-skins"]], x: [["Spinner look", "#sp-skins"]], set: ["#sp-stage > .dt-ck"], how: "Flick the spinner with a finger to spin it. Tap the middle to stop it. It clicks as it turns. Pick a different spinner with Spinner look." },
-  game: { t: "Tap game", go: "#tg-go", set: ["#tg-stage .tg-foot .chips", "#tg-snd-o"], setH: "Round", how: "Press Start, then tap the dot as it moves. Misses don't count against you. Pick 30 seconds or No timer, and a hit sound, in Menu. Notes climbs a gentle scale as you score." },
-  breathe: { t: "Breathe", go: "#br-go", set: ["#br-stage .t2-opts"], how: "Press Start and follow the dot around the box: in, hold, out, hold. With Breath sounds on, you hear an inhale on the in-count, an exhale on the out-count, and a soft tap at each hold, so you can do it with your eyes closed. Change the count, how long, the breath cue, and this toy's music in Menu. If you get light-headed, stop and breathe normally. Not medical advice." },
-  focus: { t: "Focus", go: "#fo-go", set: ["#fo-len"], setH: "How long", how: "Press Start and follow the light with your eyes. When it turns gold, tap it. Missing one is fine. Pick how long in Menu." },
+  click: { t: "Clicker", bar: [["Look", "#clk-skins"], ["Sound", "#clk-board"]], x: [["Button look", "#clk-skins"], ["Soundboard", "#clk-board"], ["Stats and feel", "#clk-panel"]], how: "Press and hold the big button. It clicks down, then up when you let go. Every press counts toward today's total. To change the button's look or sound, tap Look or Sound at the bottom of the screen. More settings are in Menu at the bottom right." },
+  spin: { t: "Spinner", bar: [["Spinner look", "#sp-skins"]], x: [["Spinner look", "#sp-skins"]], set: ["#sp-stage > .dt-ck"], how: "Flick the spinner with a finger to spin it. Tap the middle to stop it. It clicks as it turns. To pick a different spinner, tap Spinner look at the bottom of the screen." },
+  game: { t: "Tap game", go: "#tg-go", set: ["#tg-stage .tg-foot .chips", "#tg-snd-o"], setH: "Round", how: "Press Start, then tap the dot as it moves. Misses don't count against you. To pick 30 seconds or No timer, or change the hit sound, tap Menu at the bottom right. With the Notes hit sound, each hit plays a slightly higher note." },
+  breathe: { t: "Breathe", go: "#br-go", set: ["#br-stage .t2-opts"], how: "Press Start and follow the dot around the box: in, hold, out, hold. With Breath sounds on, you hear an inhale on the in-count, an exhale on the out-count, and a soft tap at each hold, so you can do it with your eyes closed. To change the count, how long it runs, the breath sounds, or the music, tap Menu at the bottom right. If you get light-headed, stop and breathe normally. Not medical advice." },
+  focus: { t: "Focus", go: "#fo-go", set: ["#fo-len"], setH: "How long", how: "Press Start and follow the light with your eyes. When it turns gold, tap it. Missing one is fine. To pick how long it runs, tap Menu at the bottom right." },
 };
 const TS_OPEN = { "#clk-skins": () => { if ($("#clk-skins").hidden) $("#clk-look").click(); }, "#clk-board": () => clkBoardOpen(true), "#clk-panel": () => { $("#clk-panel").hidden = false; }, "#sp-skins": () => { if ($("#sp-skins").hidden) $("#sp-skin-b").click(); } };
 const TS_PANELS = ["#clk-skins", "#clk-board", "#clk-panel", "#sp-skins", "#ts-how"];
@@ -2012,7 +2012,7 @@ function bwgFit() { // size the sheet to the space left, so all 48 bubbles show 
 }
 function bwgSwipeBtn() { const z = $("#bwg-size"); if (z) z.textContent = "Bubble size: " + bwSz()[1]; const b = $("#bwg-swipe"); if (!b) return; const on = S.clk.bwsw !== false; b.textContent = "Swipe to pop: " + (on ? "On" : "Off"); b.setAttribute("aria-pressed", String(on)); }
 function bwgHow() {
-  return `<p>Tap a bubble to pop it. Slide a finger across to pop a row (turn off Swipe to pop in the Menu if that pops things by accident). Pop the whole sheet and a new one comes.</p>
+  return `<p>Tap a bubble to pop it. Slide a finger across to pop a row (if sliding pops bubbles by accident, open Menu and turn off Swipe to pop). Pop the whole sheet and a new one comes.</p>
   <h3>Bubble Crawl</h3>
   <ul class="bwg-leg">
     <li><b>Goblin</b> Hides under a bubble. Keep tapping it to beat it. It drops gold.</li>
@@ -2274,7 +2274,7 @@ function vGuides() {
   const one = (k) => { const G = GRPS.find((x) => x[0] === k); if (!G) return ""; const [, h, d] = G; const L = gSort(k, list.filter((g) => g.grp === k)); return L.length ? `<section class="g-sec ${k}"><div class="g-sec-h"><h2>${h}</h2>${gPick ? `<button class="btn ghost sm" data-gpick-all="${k}">${L.every((g) => gPick.has(g.id)) ? "Unpick all" : "Pick all"}</button>` : `<button class="btn ghost sm g-sec-sh" data-gshare-c="${k}" aria-label="Share all ${h} guides"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button>`}</div><p class="muted">${d}</p>${k === "bump" ? secNote(L) : ""}${k === "care" && !gPick ? RT.gCard() : ""}${secCard(k)}<div class="g-grid${S.gView === "list" ? " g-list" : ""}">${L.map(gTile).join("")}</div>${k === "bump" ? secSrcs(L) : ""}</section>` : ""; };
   const shOn = gOnly.startsWith("@") ? gOnly.slice(1) : gOnly ? shelfOf(gOnly)?.[0] : "";
   const grps = SHELVES.filter(([sk]) => !shOn || sk === shOn).map(([sk, sh, ks]) => { const inner = ks.filter((k) => !gOnly || gOnly.startsWith("@") || k === gOnly).map(one).join(""); return inner ? `<div class="g-shelf-wrap">${gOnly && !gOnly.startsWith("@") ? "" : `<div class="g-shelf" role="heading" aria-level="2">${sh}</div>`}${inner}</div>` : ""; }).join("");
-  return `<section class="list-h"><div><h1>Field guides</h1><p class="muted">${GUIDES.filter((g) => !meHide(g)).length} situations, researched ahead of time. Each one has an illustrated plate, steps, a shortcut, and sources.</p></div></section>
+  return `<section class="list-h"><div><h1>Field guides</h1><p class="muted">${GUIDES.filter((g) => !meHide(g)).length} guides for everyday problems and emergencies, researched ahead of time. Each guide has a picture, steps, a shortcut, and sources.</p></div></section>
     ${gOnly === "sos" ? SOS_BANNER : ""}
     ${!gOnly && !gq && !gPick ? gsCols() : ""}
     ${gq && TOY_Q.test(gq) ? TOY_CARD() : ""}
@@ -3653,11 +3653,11 @@ const TOY_IC = {
 const TOYS = [
   { k: "click", n: "Clicker", h: "click", d: "One big button. Hold it, mash it, change the sound and the look." },
   { k: "wrap", n: "Bubble wrap", h: "wrap", d: "A sheet that never runs out. Drag a finger across to pop a whole row." },
-  { k: "spin", n: "Spinner", h: "spin", d: "Flick it and it clicks as it turns, with a buzz on each click if your phone can. Tracks your longest spin." },
-  { k: "game", n: "Tap game", h: "tap", d: "Chase the dot. 30 seconds or no timer. Keeps your best score." },
-  { k: "breathe", n: "Breathe", h: "breathe", d: "Box breathing. In, hold, out, hold. Follow the dot around the square.", calm: 1 },
+  { k: "spin", n: "Spinner", h: "spin", d: "Flick the spinner with a finger. It clicks as it turns, and your phone buzzes on each click if it can vibrate. Keeps your longest spin." },
+  { k: "game", n: "Tap game", h: "tap", d: "Tap a dot as it moves around. Play for 30 seconds or with no timer. Keeps your best score." },
+  { k: "breathe", n: "Breathe", h: "breathe", d: "Box breathing: breathe in, hold, breathe out, hold. Follow a dot around a square to keep the count.", calm: 1 },
   { k: "focus", n: "Focus", h: "focus", d: "Follow a slow light with your eyes. Tap it when it turns gold. No losing.", calm: 1 },
-  { k: "garden", n: "Rock garden", h: "garden", d: "Rake sand, move stones. It shifts while you're away, so come back and tend it. Day or night.", calm: 1 },
+  { k: "garden", n: "Rock garden", h: "garden", d: "Rake the sand and move stones. While you're away, leaves fall and stones move a little, so there's something to tidy when you come back.", calm: 1 },
 ];
 const TOY_H = { click: "click", clicker: "click", stim: "click", wrap: "wrap", bubble: "wrap", bubbles: "wrap", bubblewrap: "wrap", pop: "wrap", tap: "game", game: "game", tapgame: "game",
   spin: "spin", spinner: "spin", fidgetspinner: "spin", breathe: "breathe", breath: "breathe", box: "breathe", boxbreathing: "breathe", focus: "focus", light: "focus", garden: "garden", rocks: "garden", rockgarden: "garden", zen: "garden", sand: "garden" };
@@ -3809,13 +3809,13 @@ function bTools(m) {
 function vToys() {
   const n = clkToday(), best = S.clk.best || 0, on = toyListed();
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
-  return `<section class="list-h"><div><h1>Fidget toys</h1><p class="muted">Something for your hands, or for slowing down. Everything stays on this phone.</p></div></section>
+  return `<section class="list-h"><div><h1>Fidget toys</h1><p class="muted">Something for your hands, or for slowing down. Your scores and settings stay on this phone.</p></div></section>
     ${PET.tile()}
-    <p class="toy-stat"><span><b>${n.toLocaleString()}</b> clicks, pops, and taps today</span><span><b>${best.toLocaleString()}</b> best tap score</span></p>
+    <p class="toy-stat"><span><b>${n.toLocaleString()}</b> clicks, pops, and taps today</span><span><b>${best.toLocaleString()}</b> best Tap game score</span></p>
     ${[["Busy hands", 0], ["Slow down", 1]].map(([h, c]) => `<h2 class="toy-gh">${h}</h2><div class="toy-grid">${TOYS.filter((t) => !!t.calm === !!c).map(toyTile).join("")}</div>`).join("")}
-    <section class="share-box"><div><h2>Fidget break on your list</h2><p class="muted sm">A 5-minute task. Start opens a toy. It checks itself off after about 10 clicks, a minute of breathing, or a little raking.</p></div><button class="btn primary" id="toy-add" ${on ? "disabled" : ""}>${on ? "On your list" : "Add it"}</button></section>
-    <section class="share-box"><div><h2>One tap away</h2><p class="muted sm">${ios ? "iPhone doesn't do app-icon shortcuts for web apps. Fastest route: the Toys tab. Or save a toy link below as a Safari bookmark." : "Installed the app? Long-press its icon. Clicker, Bubble wrap, Breathe, and Rock garden are in the shortcut menu."}</p></div></section>
-    <p class="muted sm toy-urls">Direct links: ${TOYS.map((t) => `<a href="#${t.h}" data-clk="${t.k}">/#${t.h}</a>`).join(" · ")} · <a href="#toys" data-go-toys>/#toys</a></p>`;
+    <section class="share-box"><div><h2>Fidget break task for your List</h2><p class="muted sm">Adds a 5-minute task called Fidget break to your List. Tapping Start on the task opens a toy. The task checks itself off after about 10 clicks, a minute of breathing, or a little raking.</p></div><button class="btn primary" id="toy-add" ${on ? "disabled" : ""}>${on ? "Already on your List" : "Add to my List"}</button></section>
+    <section class="share-box"><div><h2>Open a toy from your home screen</h2><p class="muted sm">${ios ? "iPhone doesn't offer icon shortcuts for web apps. The fastest way is the Toys tab at the bottom of the screen. Or bookmark one of the toy links below in Safari." : "If Spare Brain is on your home screen, press and hold the Spare Brain icon. A menu pops up with Clicker, Bubble wrap, Breathe, and Rock garden."}</p></div></section>
+    <p class="muted sm toy-urls">Links that open each toy directly: ${TOYS.map((t) => `<a href="#${t.h}" data-clk="${t.k}">/#${t.h}</a>`).join(" · ")} · <a href="#toys" data-go-toys>/#toys</a></p>`;
 }
 function bToys(m) {
   $$("[data-toy-link]", m).forEach((b) => b.onclick = () => toyCopy(b.dataset.toyLink));
@@ -3872,7 +3872,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 11, 2026 (264)";
+const APP_VER = "Dec 11, 2026 (265)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -4062,21 +4062,21 @@ function vSetup() {
   return `<section class="pk">
     <p class="eyebrow">Welcome to Spare Brain</p>
     <h1>What do you want help with?</h1>
-    <p class="muted">For days when your brain needs backup. Pick any, or none. You can change this anytime in Settings.</p>
+    <p class="muted">Check the parts of Spare Brain you want to see. Check any, or none. You can change these later: Toolbox tab, then Settings and backup.</p>
     <fieldset class="pk-set"><legend class="sr">Parts of the app to show</legend>${pickRows(() => false)}</fieldset>
-    <p class="muted sm">Always on: your list, the daily check-in, field guides, and the SOS button.</p>
+    <p class="muted sm">Always shown: your List, the daily check-in, field guides, and the red SOS button at the top right.</p>
     <h2 class="pk-h">Want a little helper bot?</h2>
-    <p class="muted sm">A small pocket radio that keeps you company while you do things and glows when you take care of yourself. You can change this anytime in Settings.</p>
-    <div class="pk-set" role="radiogroup" aria-label="Helper bot"><label class="pk-row"><input type="radio" name="pk-hb" value="around" checked><span><b>Yes, show me around</b></span></label><label class="pk-row"><input type="radio" name="pk-hb" value="off"><span><b>No thanks</b><span class="muted sm">It stays completely hidden.</span></span></label></div>
-    <h2 class="pk-h">Usual sleep times? (optional)</h2>
-    <p class="muted sm">Used for a gentle bed time card and for planning around your energy. Skip it if you like. Change anytime under Health or Daily routines.</p>
+    <p class="muted sm">A small cartoon pocket radio. The bot can sit at the edge of the screen and stay with you while you do a task. You can change this later in Settings and backup.</p>
+    <div class="pk-set" role="radiogroup" aria-label="Helper bot"><label class="pk-row"><input type="radio" name="pk-hb" value="around" checked><span><b>Yes, turn on the helper bot</b></span></label><label class="pk-row"><input type="radio" name="pk-hb" value="off"><span><b>No thanks</b><span class="muted sm">The helper bot stays hidden everywhere.</span></span></label></div>
+    <h2 class="pk-h">Your usual sleep times (optional)</h2>
+    <p class="muted sm">Used to show a reminder card before bed time, and to time a few other cards around your day. You can leave these blank. You can change these later under Health or Daily routines.</p>
     <div class="slp-f"><label class="fld"><span>Bed time</span><input type="time" id="pk-sb"></label><label class="fld"><span>Wake time</span><input type="time" id="pk-sw"></label></div>
-    <div class="cta-row pk-go"><button class="btn primary" id="pk-done">Start</button><button class="btn ghost" id="pk-all">Show me everything</button></div>
-    <p class="muted fine">Everything stays on this phone. No account.</p>
+    <div class="cta-row pk-go"><button class="btn primary" id="pk-done">Start with what I checked</button><button class="btn ghost" id="pk-all">Turn on everything and start</button></div>
+    <p class="muted fine">Everything you enter stays on this phone. No account needed.</p>
   </section>`;
 }
 function bSetup(m) {
-  const fin = (all) => { { const sb = $("#pk-sb", m)?.value, sw = $("#pk-sw", m)?.value; if (sb && sw) S.slp = { ...(S.slp || {}), bed: sb, wake: sw, asked: 1 }; } S.pet = S.pet || {}; S.pet.hb = ($('input[name="pk-hb"]:checked', m) || {}).value || "around"; S.pick = {}; for (const [k] of PICKS) S.pick[k] = all || $(`[data-pk="${k}"]`, m)?.checked ? 1 : 0; save(); applyPick(); go("sitrep"); window.scrollTo(0, 0); };
+  const fin = (all) => { { const sb = $("#pk-sb", m)?.value, sw = $("#pk-sw", m)?.value; if (sb && sw) S.slp = { ...(S.slp || {}), bed: sb, wake: sw, asked: 1 }; } S.pet = S.pet || {}; S.pet.hb = ($('input[name="pk-hb"]:checked', m) || {}).value || "around"; S.pick = {}; for (const [k] of PICKS) S.pick[k] = all || $(`[data-pk="${k}"]`, m)?.checked ? 1 : 0; save(); applyPick(); go("sitrep", { root: true }); window.scrollTo(0, 0); };
   $("#pk-done", m).onclick = () => fin(false);
   $("#pk-all", m).onclick = () => fin(true);
 }

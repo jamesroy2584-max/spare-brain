@@ -2,7 +2,7 @@
    m = match hints used by the briefing: loc (where), head (head state), body, fuel, fire. */
 window.GUIDES = [
 {
-  id: "overwhelmed", title: "Brain Dump & Triage", short: "Too much in your head", mins: 15, e: 1,
+  id: "overwhelmed", title: "Too Much in Your Head: Write It All Down", short: "Write everything down, then pick one thing to do", mins: 15, e: 1,
   voice: "Too many tabs open upstairs. We close them on paper, not in your head.",
   callouts: ["Set a timer for 10 minutes. The limit keeps it from turning into a planning session.", "Dump everything, one line each. Tasks, worries, half-promises. No sorting yet.", "Sort into three piles: Act soon, Schedule for a date, Drop.", "Circle ONE item from the Act pile. That's your next move."],
   steps: ["Start a 10-minute timer.", "Write every open loop, one per line. Stalled? Sweep your inbox, calendar, and each room in your head.", "When the timer ends, label each line: Act, Schedule, or Drop.", "Anything under 2 minutes in Act: do it now.", "Circle one Act item. Add the rest to your list here."],
@@ -32,7 +32,7 @@ window.GUIDES = [
   m: { loc: ["home"], kw: ["mess", "messy", "clean", "dishes", "laundry", "clutter"] }
 },
 {
-  id: "bored", title: "Boredom Breakout", short: "Bored out of your skull", mins: 30, e: 1,
+  id: "bored", title: "Bored: Find Something to Do", short: "Quick ideas for when you're bored", mins: 30, e: 1,
   voice: "Bored means your brain's got fuel and nowhere to put it. We point it somewhere.",
   callouts: ["Play something you already own. One round.", "Read one chapter. Or one page.", "Shoes on, door open. Outside counts even for five minutes.", "Make something: sketch, build, write. Badly is fine."],
   steps: ["Pick a lane: play, learn, move, or make.", "Play: one round or one level, no new downloads.", "Learn: one lecture or video you saved and never watched.", "Move: walk to the mailbox or around the block.", "Make: sketch, cook, or start a tiny build. Quit after 20 minutes if it's not fun."],
@@ -42,7 +42,7 @@ window.GUIDES = [
   m: { head: ["bored"], loc: ["home", "bed"] }
 },
 {
-  id: "fatigue", title: "Low-Battery Day", short: "Running on fumes", mins: 15, e: 1,
+  id: "fatigue", title: "Low-Energy Day", short: "What to do when your energy is low", mins: 15, e: 1,
   voice: "Fuel's low. Today we spend energy like it's cash, only on what matters.",
   callouts: ["Sit to do standing jobs. A stool at the counter saves real energy.", "Put the stuff you use within arm's reach.", "Outsource it: delivery, pickup, or ask someone.", "Rest before you crash, not after. Set a timer."],
   steps: ["Pick the one or two things that actually matter today. Drop, delegate, or move the rest.", "Do the hardest thing when you're strongest (often morning).", "Break big tasks into pieces with rests between.", "Sit when you can. Gather everything before you start so you don't walk back and forth.", "Schedule a rest break before you feel wiped."],
@@ -52,7 +52,7 @@ window.GUIDES = [
   m: { fuel: [1], loc: ["home", "bed", "work"] }
 },
 {
-  id: "pain", title: "Flare-Up Day", short: "Body's acting up", mins: 10, e: 1,
+  id: "pain", title: "Pain or Symptom Flare Day", short: "When pain or other symptoms are worse than usual", mins: 10, e: 1,
   voice: "Bad body day. New plan: lower the bar, keep moving a little, write down what happened.",
   callouts: ["Heat or comfort first: warm bath, heat pad, whatever helps.", "Log it: what happened, what you did, how bad.", "Water and your meds as prescribed.", "Gentle movement. Some activity beats none."],
   steps: ["Soothe first: heat pad, warm bath, comfortable position.", "Cut back on activity, but don't stop completely.", "Pace: take breaks before pain makes you.", "Write a quick note in a pain diary: trigger, level, what helped.", "Remind yourself it passes. If it's new, different, or severe, call your care team."],
@@ -62,7 +62,7 @@ window.GUIDES = [
   m: { body: [3], loc: ["home", "bed"] }
 },
 {
-  id: "anxious", title: "5-4-3-2-1 Grounding", short: "Spinning / anxious", mins: 5, e: 1,
+  id: "anxious", title: "Anxious: 5-4-3-2-1 Grounding", short: "Calm down by naming what you see, hear, and feel", mins: 5, e: 1,
   voice: "Your head's running a scenario that hasn't happened. We bring it back to the room.",
   callouts: ["Five things you can see.", "Four things you can feel.", "Three things you can hear.", "Two you can smell, one you can taste."],
   steps: ["Name 5 things you can see.", "Name 4 things you can feel (chair, feet, blanket, air).", "Name 3 things you can hear.", "Name 2 things you can smell.", "Name 1 thing you can taste. Then pick one small task from your list."],
@@ -72,7 +72,7 @@ window.GUIDES = [
   m: { head: ["anxious"], loc: ["home", "work", "school", "car", "waiting", "out", "bed"] }
 },
 {
-  id: "sleep", title: "Lights-Out Protocol", short: "Can't sleep", mins: 20, e: 1,
+  id: "sleep", title: "Can't Sleep", short: "Steps to settle down and fall asleep", mins: 20, e: 1,
   voice: "Night shift for your brain. We shut down the station one switch at a time.",
   callouts: ["Phone charges outside the bedroom.", "Cool room: about 65–68°F.", "Dark. Blackout curtains or an eye mask.", "Dim lights for the last hour."],
   steps: ["Phone out of the bedroom, or across the room face-down.", "Room cool, dark, and quiet.", "Dim the lights and skip screens for the last hour.", "No caffeine late in the day; no big meals or alcohol near bed.", "Awake 20+ minutes? Get up, do something quiet in dim light, come back when sleepy."],
@@ -82,9 +82,9 @@ window.GUIDES = [
   m: { head: ["sleep"], loc: ["bed", "home"] }
 },
 {
-  id: "inbox", title: "Inbox Triage", short: "Email avalanche", mins: 20, e: 2,
+  id: "inbox", title: "Too Many Emails", short: "Sort a full inbox quickly", mins: 20, e: 2,
   voice: "Every message gets one decision and one touch. Four doors, no loitering.",
-  callouts: ["Delete or archive it. Most of it.", "Do it now if it takes under 2 minutes.", "Delegate it if it's someone else's job.", "Defer it: give it a date on your list."],
+  callouts: ["Delete or archive it. Most of it.", "Any email that takes under 2 minutes to handle: handle that email now.", "Delegate it if it's someone else's job.", "Defer it: give it a date on your list."],
   steps: ["Start a 20-minute timer.", "Newest first. For each message pick: Delete, Do, Delegate, or Defer.", "Under 2 minutes? Do it now.", "Defer = add it to your list here with a due date, then archive the email.", "Stop when the timer rings. Done beats perfect."],
   cheese: "Search by sender for newsletters and archive the whole batch at once.",
   avoid: ["Don't re-read and leave it. Touching it twice is the trap."],
@@ -102,7 +102,7 @@ window.GUIDES = [
   m: { kw: ["call", "phone", "appointment", "schedule"], loc: ["home", "work"] }
 },
 {
-  id: "waiting", title: "Stuck Waiting", short: "Car, waiting room, line", mins: 15, e: 1,
+  id: "waiting", title: "Stuck Waiting", short: "Things to do in a car, waiting room, or line", mins: 15, e: 1,
   voice: "You're pinned down with a phone and nowhere to go. Perfect cover for small jobs.",
   callouts: ["Phone-only jobs: replies, a reminder, a list.", "Water. Waiting rooms are dry.", "Earbuds: a lecture or podcast you saved.", "Notebook: brain dump or questions for later."],
   steps: ["Do one phone-sized task from your list (replies, ordering, booking).", "Write the questions you want to ask whoever you're waiting for.", "Or listen to something you saved.", "Or just rest your eyes. That counts too.", "In a car: parked only. Driving is the whole job."],
@@ -122,7 +122,7 @@ window.GUIDES = [
   m: { kw: ["money", "bill", "bills", "bank", "budget", "broke", "pay"], loc: ["home"] }
 },
 {
-  id: "meds", title: "Appointment & Refill Prep", short: "Medical admin", mins: 15, e: 1,
+  id: "meds", title: "Appointment & Refill Prep", short: "Get ready for a doctor visit or a refill", mins: 15, e: 1,
   voice: "Paperwork is how you get heard in the exam room. Ten minutes now saves a wasted visit.",
   callouts: ["Line up your meds. Check what's running low.", "Write your questions, most important first.", "Insurance card and ID in your bag.", "Bring your symptom notes: dates, levels, changes."],
   steps: ["Check every bottle. Under a week left? Request the refill.", "List what you want to discuss. Put the most important first.", "Note changes since last visit: sleep, energy, appetite, new symptoms.", "Pack insurance card, ID, and med list.", "Bring the important question up first, not at the end."],
@@ -132,7 +132,7 @@ window.GUIDES = [
   m: { kw: ["doctor", "appointment", "meds", "pill", "refill", "prescription"], loc: ["home", "waiting"] }
 },
 {
-  id: "lonely", title: "Reach Out", short: "Lonely", mins: 10, e: 1,
+  id: "lonely", title: "Lonely: Reach Out to Someone", short: "Small, easy ways to connect with people", mins: 10, e: 1,
   voice: "Reaching out first feels awkward. Keep it small and do it anyway.",
   callouts: ["Text one person. A meme counts.", "Invite someone over or out. Coffee is enough.", "Write a short note to someone.", "Look for a group or volunteer spot nearby."],
   steps: ["Text one person you like. Low effort is fine.", "Call someone instead of scrolling.", "Make one small plan: a day, not the whole plan.", "Look up one local group, class, or volunteer spot.", "Lonely for weeks? Talk to a professional."],
@@ -142,7 +142,7 @@ window.GUIDES = [
   m: { head: ["lonely"], loc: ["home", "bed"] }
 },
 {
-  id: "hungry", title: "No-Cook Plate", short: "Hungry, no plan", mins: 10, e: 1,
+  id: "hungry", title: "Hungry, No Plan: No-Cook Plate", short: "A quick meal with no cooking", mins: 10, e: 1,
   voice: "You can't think on an empty tank. Assemble, don't cook.",
   callouts: ["Protein: canned tuna, beans, eggs, cheese.", "Carbs: bread, tortillas, crackers.", "Something fresh: fruit, carrots, cucumber.", "Plate it. Sit down. Eat."],
   steps: ["Pick one protein you already have.", "Pick one carb.", "Add one fresh thing.", "Wrap it, stack it, or put it on a plate.", "Then make a 3-item grocery list for next time."],
@@ -162,17 +162,17 @@ window.GUIDES = [
   m: { head: ["fine", "scattered"], loc: ["home", "work"] }
 },
 {
-  id: "maint", title: "Home Quick Wins", short: "House safety basics", mins: 20, e: 1,
+  id: "maint", title: "Home Safety Quick Checks", short: "Smoke alarms, furnace filter, dryer lint, extinguisher", mins: 20, e: 1,
   voice: "Four small checks that prevent big problems.",
   callouts: ["Smoke alarms: press test monthly. Replace at 10 years.", "Furnace filter: check it; swap if gray.", "Dryer lint screen: clean every load.", "Fire extinguisher: know where it is; gauge in the green."],
-  steps: ["Press the test button on each smoke alarm.", "Check the age printed on the back; over 10 years means replace.", "Check the furnace filter. Gray and dusty? Swap it.", "Clean the dryer lint screen.", "Check the extinguisher gauge and make sure everyone knows where it is."],
+  steps: ["Press the test button on each smoke alarm.", "Check the date printed on the back of each smoke alarm. If an alarm is more than 10 years old, replace that alarm.", "Check the furnace filter. Gray and dusty? Put in a new filter.", "Clean the dryer lint screen.", "Check that the needle on the fire extinguisher's gauge is in the green. Make sure everyone in the home knows where the extinguisher is kept."],
   cheese: "Do all four on the first of the month and set it as a repeating task here.",
   avoid: ["Don't pull the smoke alarm battery to stop chirping. Replace it."],
   sources: [["USFA (FEMA): Fire Safety Checklist", "https://www.usfa.fema.gov/downloads/fief/up_in_smoke_home_checklist.pdf"], ["NFPA: Steps to Safety Checklist", "https://www.nfpa.org/-/media/Project/Storefront/Catalog/Files/Home-Fire-Safety/Steps-to-Safety/S2S_Checklist20FallsDE.pdf?rev=307e262923064732b7f684f7122c22b4&hash=91C4242793DB74B1701A67D536DAFE06"]],
   m: { head: ["fine", "bored"], loc: ["home"] }
 },
 {
-  id: "deadline", title: "Deadline Today", short: "Something's on fire", mins: 60, e: 2,
+  id: "deadline", title: "Deadline Today", short: "A task is due today and you're behind", mins: 60, e: 2,
   voice: "Clock's running. We stop reading the case file and start making the arrest.",
   callouts: ["Check the clock. How many real hours left?", "Break the job into 3 pieces.", "Timebox each piece.", "Ship it. Good enough and on time wins."],
   steps: ["Write down exactly what \"done\" means. Smallest version that counts.", "Break it into 3 pieces and estimate each.", "Timebox piece 1. Phone away.", "Short break, then piece 2, then 3.", "Send it. Polish only if time's left."],
@@ -182,7 +182,7 @@ window.GUIDES = [
   m: { fire: ["today"], loc: ["work", "school", "home"] }
 },
 {
-  id: "study", title: "Study Session", short: "Need to learn it", mins: 30, e: 2,
+  id: "study", title: "Study Session", short: "Learn something for a class, test, or job", mins: 30, e: 2,
   voice: "Re-reading feels like work and isn't. Testing yourself is.",
   callouts: ["Close the book.", "Blurt: write everything you remember.", "Flashcards: got it pile, missed it pile.", "Space it: today, tomorrow, 3 days, a week."],
   steps: ["Read a section once.", "Close the book. Write down everything you remember.", "Check what you missed. Make flashcards for those.", "Test yourself again tomorrow, then in 3 days, then in a week.", "Spend more time on the missed pile."],

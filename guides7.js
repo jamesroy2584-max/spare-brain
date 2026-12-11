@@ -34,7 +34,7 @@ const HOL = (o) => ({ head: ["anxious", "overwhelmed", "fine"], loc: ["home", "o
 window.GUIDES.push(
 /* ---------- Social survival ---------- */
 {
-  id: "awk", grp: "social", title: "Awkward in Public: A Field Manual", short: "You, out there, with other people", mins: 10, e: 1,
+  id: "awk", grp: "social", title: "Awkward in Public: A Field Manual", short: "Tips for social situations that feel awkward", mins: 10, e: 1,
   voice: "Everyone is the star of their own movie. You're an extra in theirs. Extras get to relax.",
   callouts: ["Arrive with a job: a drink, a dish, a task.", "Stand near the snacks. Snacks are a conversation starter.", "Two scripts in your pocket: an opener and an exit.", "Spotlight check: they're busy thinking about themselves."],
   steps: [
@@ -71,7 +71,7 @@ window.GUIDES.push(
   m: SOC({ kw: ["small talk", "conversation", "nothing to say", "chat", "mingle", "party", "networking", "awkward"] })
 },
 {
-  id: "names", grp: "social", title: "Forgot Their Name", short: "They know yours. Uh oh.", mins: 5, e: 1,
+  id: "names", grp: "social", title: "Forgot Someone's Name", short: "They know your name, and you forgot theirs", mins: 5, e: 1,
   voice: "Everyone forgets names. You're just the one who feels bad about it.",
   callouts: ["Say their name out loud right away.", "Hook it to something: Ray with the red hat.", "Ask a friend, quietly.", "Or just admit it. Nobody minds."],
   steps: [

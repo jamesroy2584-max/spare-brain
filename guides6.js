@@ -8,7 +8,7 @@ const CAM = ["Stanford Encyclopedia of Philosophy: Albert Camus", "https://plato
 const L988 = ["988 Suicide & Crisis Lifeline", "https://988lifeline.org/"];
 window.GUIDES.push(
 {
-  id: "socguide", grp: "life", title: "Test a Thought with Pocket Socrates", short: "A thought keeps looping, or a claim smells off", mins: 10, e: 1,
+  id: "socguide", grp: "life", title: "Test a Thought with Pocket Socrates", short: "A thought keeps repeating, or something you heard sounds wrong", mins: 10, e: 1,
   voice: "Your brain says it like it's a fact. Make it show its work.",
   callouts: ["Write the claim in one sentence.", "Rate how sure you are, before.", "Answer the questions, one at a time.", "Rate it again, then save it."],
   steps: [

@@ -46,7 +46,7 @@ window.GUIDES.push(
     "Large dog, lying down: one hand on the back, the other squeezes the belly in and up toward the ribs.",
     "Small dog or cat: hold them with their back against your chest, head up. Give three to five quick upward thrusts under the ribs, with a fist for a big cat or fingertips for a small one.",
     "Still stuck? Give five firm back blows between the shoulder blades with an open palm. Small pets can be held by the hips, head down, while you pat. You can also lift a big dog's back legs like a wheelbarrow.",
-    "Check the mouth again and repeat thrusts and blows until it comes out. If they go limp and stop breathing, switch to the Pet CPR guide while someone else drives.",
+    "Check the mouth again and repeat thrusts and blows until the object comes out. If they go limp and stop breathing, switch to the Pet CPR guide while someone else drives.",
     "Even if it worked, see a vet today. Thrusts can bruise organs, and pieces can stay behind."
   ],
   shortcut: "Look, sweep, then 5 belly thrusts and 5 back blows. Repeat. Vet after, every time.",
@@ -85,7 +85,7 @@ window.GUIDES.push(
     "Skin or eyes exposed to a cleaner? Follow the label's instructions for people. Wash with soap and water or flush with water if it says so, then call.",
     "The danger list for dogs and cats: chocolate (darker is worse), coffee and caffeine, xylitol, grapes and raisins, onion, garlic, and chives, macadamia nuts, alcohol, and raw yeast dough.",
     "Xylitol, also called birch sugar, hides in sugar-free gum, mints, some peanut butters, chewable vitamins, toothpaste, and baked goods. It can be deadly for dogs.",
-    "Cats: true lilies and daylilies are deadly. A little pollen licked off fur or a sip of the vase water can cause kidney failure. Keep them out of the house entirely.",
+    "Cats: true lilies and daylilies are deadly. A little pollen licked off fur or a sip of the vase water can cause kidney failure. Keep lilies out of the house entirely.",
     "Also on the list: antifreeze, rodent bait, human medications, and household cleaners."
   ],
   shortcut: "Package in hand, call (888) 426-4435. Don't induce vomiting on your own.",
@@ -153,7 +153,7 @@ window.GUIDES.push(
   callouts: ["Collar off.", "Carry, don't walk.", "Keep bitten leg low and still.", "Leave the snake alone."],
   steps: [
     "Every snakebite is a vet trip, venomous or not. The U.S. has four venomous types: rattlesnakes, copperheads, cottonmouths, and coral snakes.",
-    "Take the collar off right away. Head and neck swelling can make it choke them.",
+    "Take the collar off right away. Head and neck swelling can make the collar choke them.",
     "Keep them calm and still. Carry small pets and help big dogs walk as little as possible.",
     "Go to the vet now. " + CALLVET,
     "Signs if you didn't see the bite: sudden pain, swelling on the face, neck, or front leg, puncture marks, wobbling, drooling, or acting strange.",
@@ -192,7 +192,7 @@ window.GUIDES.push(
     "Protect yourself first. Hurt animals bite, even sweet ones. Don't hug them, keep your face away, and use a soft muzzle or gauze loop if they're snapping, unless they're vomiting, struggling to breathe, or a flat-faced breed.",
     "Wrap cats in a towel with just the head out.",
     "Bleeding: press a clean cloth firmly on the wound for at least 3 minutes without peeking.",
-    "Soaking through? Don't remove it. Add more layers on top and keep pressing. Tape a firm, not tight, wrap in place for the drive.",
+    "Blood soaking through the cloth? Don't remove the cloth. Add more layers on top and keep pressing. Tape a firm, not tight, wrap in place for the drive.",
     "Something stuck in the wound? Leave it in. Pad around it.",
     "Pale gums, weakness, or bleeding from the nose, mouth, or rectum can mean internal bleeding. Keep them warm and quiet and go now.",
     "Moving them: small pets go in a carrier or box. For big dogs, use a board, blanket, or sled as a stretcher with two people. " + CALLVET,
@@ -225,7 +225,7 @@ window.GUIDES.push(
   voice: "Build it once on a calm day, and you won't be digging for gauze at midnight.",
   callouts: ["Phone numbers and records.", "Gauze, nonstick pads, self-stick wrap.", "Digital thermometer and muzzle.", "Towel, spare leash."],
   steps: [
-    "Do this on a calm day. A box, a bag, or a gallon zip bag is fine.",
+    "Build the kit on a calm day. A box, a bag, or a gallon zip bag is fine.",
     "Paper card: your vet, the nearest 24-hour emergency vet, ASPCA Animal Poison Control (888) 426-4435, Pet Poison Helpline (855) 764-7661, and animal control.",
     "A copy of each pet's records and current medications, plus a recent photo in case they get lost.",
     "Supplies: gauze roll (doubles as a muzzle), nonstick pads, self-sticking wrap, medical tape, clean towels, saline eyewash, a digital thermometer, blunt scissors, and gloves.",

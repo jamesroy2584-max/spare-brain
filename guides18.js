@@ -230,7 +230,7 @@ window.GUIDES.push(
   m: P({ kw: ["printer", "printer offline", "printer not working", "won't print", "can't print", "print queue", "printer jam"] })
 },
 {
-  id: "smartplug", grp: "tech", title: "Smart Plugs and Gadgets That Won't Connect", short: "It's almost always the 2.4 GHz thing", mins: 15, e: 1,
+  id: "smartplug", grp: "tech", title: "Smart Plugs and Gadgets That Won't Connect", short: "Usually fixed by joining the 2.4 GHz Wi-Fi network", mins: 15, e: 1,
   voice: "Cheap smart gadgets only speak the older 2.4 GHz Wi-Fi. Your phone is probably on 5 GHz. That's the whole fight.",
   callouts: ["Put the gadget in pairing mode (fast blink).", "Set it up next to the router.", "Phone on 2.4 GHz during setup.", "Then move it to its real spot."],
   steps: [

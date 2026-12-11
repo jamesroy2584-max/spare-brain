@@ -41,7 +41,7 @@ const M = (o) => ({ head: ["cantstart", "overwhelmed", "fine"], loc: ["home", "b
 window.GUIDES = window.GUIDES || [];
 window.GUIDES.push(
 {
-  id: "carestart", grp: "care", title: "Daily Care: The Floor", short: "The minimum that keeps you okay, in order", mins: 5, e: 1,
+  id: "carestart", grp: "care", title: "Daily Care: The Bare Minimum", short: "The minimum that keeps you okay, in order", mins: 5, e: 1,
   voice: "On a bad day you're not trying to win. You're trying to stay above the floor.",
   callouts: ["Meds on time.", "Water and something to eat.", "Teeth, or at least a rinse.", "Clean the spots that matter."],
   steps: [
@@ -171,7 +171,7 @@ window.GUIDES.push(
   voice: "You know you should shower. Knowing was never the problem. Starting is.",
   callouts: ["Make it smaller.", "Someone nearby.", "Pair it with something good.", "Remove one step."],
   steps: [
-    "This is common with ADHD, autism, depression, chronic illness, and pain. It's about starting, not about caring.",
+    "Not being able to make yourself start is common with ADHD, autism, depression, chronic illness, and pain. The problem is starting, not caring.",
     "Make it smaller until it's silly: put the toothbrush in your hand. Turn the shower on. That's the whole task for now.",
     "Get company. Having someone nearby, in the room or on a call, makes starting easier for a lot of people. It's called body doubling.",
     "Pair it with something you like: a podcast only during showers, a favorite song only while brushing.",
