@@ -84,7 +84,8 @@ const CLEAN = [
   ["cy10", "cy", "Smoke alarm batteries and dates", 10, 15, 1, 365, 9, "9-volt or backup batteries: new ones, once a year\nDate's printed on the back. Smoke alarms: replace at 10 years\nCO alarms: check the label, often 5 to 10 years", "", null],
   ["cy11", "cy", "Clean under the fridge and stove", 10, 20, 2, 365, 10, "Pull off the bottom grille if it has one\nCoil brush or vacuum hose for the dust", "Don't pull out anything heavy alone", null],
   ["cy12", "cy", "Dust the light fixtures", 10, 20, 2, 365, 11, "Lights off and cool first\nDuster on each fixture\nWash glass covers you can reach safely", "Extension duster from the floor", null],
-].map(([k, g, title, hh, mins, eff, r, x, steps, easy, guide]) => { const wk = Array.isArray(r), it = { k, g, title, at: String(hh).padStart(2, "0") + ":00", mins, eff, cat: "home", guide, trk: null, dow: wk ? r : null, rep: wk ? 1 : r, steps: easy ? steps + "\n\nEasier way:\n" + easy : steps, plain: steps, easy, imp: 1, ak: "tidy" };
+].map((row) => (Array.isArray(row[6]) && row.length === 10 ? [...row.slice(0, 7), null, ...row.slice(7)] : row)) // v259: weekly rows have no x; without this their steps shifted into "Easier way" and the guide id showed as a step
+.map(([k, g, title, hh, mins, eff, r, x, steps, easy, guide]) => { const wk = Array.isArray(r), it = { k, g, title, at: String(hh).padStart(2, "0") + ":00", mins, eff, cat: "home", guide, trk: null, dow: wk ? r : null, rep: wk ? 1 : r, steps: easy ? steps + "\n\nEasier way:\n" + easy : steps, plain: steps, easy, imp: 1, ak: "tidy" };
   if (!wk) { if (r === 365) it.mon = x; else it.off = x; } return it; });
 CAT.push(...CLEAN);
 /* v189: the money workout. Four check-ins that pair with the Money tab: a weekly look, a monthly money date, a quarterly raise, a yearly review.
@@ -181,6 +182,9 @@ const missed = (t) => !!t.rt && !t.done && t.due === today() && !restOn(t, today
 // Missed days roll forward to the next scheduled day, quietly, so nothing piles up as "overdue".
 function tidy() {
   let ch = false; const td = today();
+  // v259: repair weekly cleaning tasks made with the shifted steps (guide id showing as a step)
+  for (const t of tasks()) { const it = CAT.find((c) => c.k === t.rt); if (!it || !it.guide || !it.dow || !(t.notes || "").endsWith("\n\nEasier way:\n" + it.guide)) continue;
+    t.notes = it.steps || ""; const g = gOk(it.guide) ? it.guide : null; if (g && !t.guide) { t.guide = g; if (!t.photo) { t.photo = { kind: "url", src: `img/g-${g}.webp` }; t.ar = 0.75; } } ch = true; }
   for (const t of tasks()) {
     if (t.rep > 1) { if (t.due && t.due < td) { (t.log ||= []).push({ a: "miss", at: Date.now(), d: t.due }); const [y, m, d] = t.due.split("-").map(Number); let k = 1, x; do x = new Date(y, m - 1, d + 7 * k++).toLocaleDateString("en-CA"); while (x < td); t.due = x; ch = true; } continue; } // monthly and longer: missed comes back a week later
     if (t.due && t.due < td) { (t.log ||= []).push({ a: "miss", at: Date.now(), d: t.due }); t.due = firstDue(t.at, t.dow, true); ch = true; }

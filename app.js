@@ -1184,11 +1184,15 @@ function vBrief() {
   const R = todayRanked();
   const T3 = top3List(); let top = T3.find((r) => r.fits);
   // v254: a head start on tomorrow says so, and names what's waiting today
-  let nxNote = "";
+  let nxNote = "", nxToday = "";
   if (top && top.early) {
     top = { ...top, why: [{ k: "due", up: true, txt: dueLabel(top.t.due, top.t.at) + ". Fine to do early." }, ...top.why.filter((w) => w.k !== "due")] };
     const wt = T3.find((r) => !r.fits && (dueDays(r.t.due) ?? 1) <= 0);
-    nxNote = `<p class="nx-note">Nothing for today fits right now.${wt ? ` Next for today: <b>${esc(wt.t.title)}</b> (${esc(t3Why(wt))}).` : ""}</p>`;
+    // v259: what's next today gets its own full-size box above the head start, not small print
+    nxNote = wt ? "" : `<p class="nx-note">Nothing else for today fits right now.</p>`;
+    if (wt) nxToday = `<section class="nx-today" aria-labelledby="nxt-t"><div class="next-h"><p class="eyebrow">Next for today</p>${catChip(wt.t.cat)}</div>
+      <h2 id="nxt-t">${esc(wt.t.title)}</h2><p class="meta">${esc([t3Why(wt), /^Takes /.test(t3Why(wt)) ? "" : fmtMins(effMins(wt.t))].filter(Boolean).join(" · "))}</p>
+      <div class="acts"><button class="btn good lg" data-act="done" data-id="${wt.t.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-11"/></svg>Done</button><button class="btn ghost lg" data-act="open" data-id="${wt.t.id}">Open it</button></div></section>`;
   }
   const G = rankGuides(sr), NL = needs(sr), g = NL.length >= 2 ? NL[0] : G[0].g;
   const NS = noteScores(sr), noteHit = NS.has(g.id), hasNote = !!(sr.note || "").trim();
@@ -1208,7 +1212,8 @@ function vBrief() {
     : `Your list has a good one. Do it, and the guide's there if you need it.`;
   const listPart = sr.loc === "trapped" || emerg ? "" : !R.length
     ? `<section class="empty"><h2>${active().some(repResting) ? "All caught up. Your repeating tasks are done for now." : S.tasks.some((t) => !t.done) ? "Everything on your list is snoozed." : "Your list is empty."}</h2><p class="muted">Add what's on your plate and I'll rank it next time.</p><div class="cta-row"><button class="btn primary" data-act="add">Add a task</button><button class="btn ghost" id="b-demo">Load example tasks</button></div></section>`
-    : top ? card(top, top.early ? "Head start on tomorrow" : gf ? "Then do this" : "Your next move", nxNote)
+    : top && top.early && S.hsMin === top.t.id ? nxToday + `<section class="nx-min"><p class="eyebrow">Head start on tomorrow</p><p class="nx-min-t">${esc(top.t.title)}</p><button class="btn ghost" data-hs="show" data-id="${top.t.id}">Show it</button></section>`
+    : top ? nxToday + card(top, top.early ? "Head start on tomorrow" : gf ? "Then do this" : "Your next move", nxNote, top.early ? `<button class="btn ghost sm nx-hide" data-hs="min" data-id="${top.t.id}">Minimize</button>` : "")
     : `<section class="empty"><h2>Nothing on your list fits right now.</h2><p class="muted">Closest is <b>${esc(R[0].t.title)}</b> (${R[0].why.filter((w) => !w.up).map((w) => esc(w.txt.toLowerCase())).join("; ") || "can't do it from here"}).</p></section>`;
   const guidePart = guideCard(g, gf);
   const noMatch = hasNote && !noteHit && !NS.size ? `<p class="muted sm">Nothing in the guides matches your note exactly. Ask Perplexity below; your note is included.</p>` : "";
@@ -2509,18 +2514,19 @@ function bTask(m) {
 }
 
 /* Task card */
-function card(r, label = "Your next move", note = "") {
+function card(r, label = "Your next move", note = "", hdr = "") {
   const t = r.t, G = gOf(t), steps = (t.notes || "").split("\n").map((s) => s.trim()).filter(Boolean).filter(() => !G || (t.notes || "").trim() !== G.steps.join("\n").trim()); // v240: the guide sits in the card, so skip steps it already shows
   const nag = (t.skips || 0) >= 3 ? `<div class="nag"><b>You've passed on this ${t.skips} times.</b> Make it smaller, snooze it, or delete it. All fine answers. <button class="linkish" data-act="edit" data-id="${t.id}">Edit it</button></div>` : "";
   return `<article class="next" aria-live="polite" aria-labelledby="nx-t">
-    <div class="next-h"><p class="eyebrow">${esc(label)}</p>${catChip(t.cat)}</div>
+    <div class="next-h"><p class="eyebrow">${esc(label)}</p>${catChip(t.cat)}${hdr}</div>
     ${note}<h1 id="nx-t">${esc(t.title)}</h1>
     <p class="meta">${[dueLabel(t.due, t.at), (stats(t).avg ? "Usually " : "") + fmtMins(effMins(t)), EFF[t.eff - 1][1] + " effort", t.rep ? "Repeats" : ""].filter(Boolean).map(esc).join(" · ")}</p>
     ${nag}
     <div class="next-grid ${t.photo && !G ? "" : "nophoto"}">
       ${G ? "" : t.photo ? `<div class="next-photo">${annoHTML(t, { btn: true })}${gOf(t) ? `<button class="btn ghost sm" data-guide="${t.guide}">Open the full guide</button>` : ""}</div>` : gOf(t) ? `<div class="next-photo"><button class="btn ghost sm" data-guide="${t.guide}">Open the full guide</button></div>` : ""}
       <div class="next-side">
-        ${steps.length ? `<h2>Steps</h2><ol class="steps">${steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>` : ""}
+        ${(() => { const ei = steps.findIndex((s) => /^easier way:?$/i.test(s)), main = ei < 0 ? steps : steps.slice(0, ei), ez = ei < 0 ? [] : steps.slice(ei + 1); // v259: "Easier way" is a heading, not a step
+          return (main.length ? `<h2>Steps</h2><ol class="steps">${main.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>` : "") + (ez.length ? `<h2>Easier way</h2><ul class="steps ez">${ez.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>` : ""); })()}
         <h2>Why this one</h2>
         <ul class="why">${r.why.map((w) => `<li class="${w.up ? "up" : "down"}">${esc(w.txt)}</li>`).join("")}</ul>
       </div>
@@ -2568,6 +2574,7 @@ function bindActs(m) {
     else if (a === "snooze") { snoozeOpen = !snoozeOpen; render(); }
       });
   $$("[data-sn]", m).forEach((b) => b.onclick = () => snooze(find(b.dataset.id), b.dataset.sn));
+  $$("[data-hs]", m).forEach((b) => b.onclick = () => { if (b.dataset.hs === "min") S.hsMin = b.dataset.id; else delete S.hsMin; save(); render(); }); // v259: minimize the head start card (stays minimized for that task)
   $$("[data-go]", m).forEach((b) => b.onclick = () => go(b.dataset.go));
 }
 
@@ -3709,7 +3716,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 11, 2026 (258)";
+const APP_VER = "Dec 11, 2026 (259)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
