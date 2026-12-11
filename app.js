@@ -3709,7 +3709,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 11, 2026 (257)";
+const APP_VER = "Dec 11, 2026 (258)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -3754,6 +3754,8 @@ function addLinked(o, quiet) {
   const t = newTask({ cat: "selfcare", imp: 2, due: isoOff(0), ...o }); S.tasks.push(t); save(); if (quiet) return;
   toast(`Added to your list${o.rep ? `, repeating every ${o.rep} days` : ""}.`, () => { S.tasks = S.tasks.filter((x) => x !== t); save(); render(); });
 }
+function unlink(key) { const gone = S.tasks.filter((t) => t.fit === key && !t.done); S.tasks = S.tasks.filter((t) => !gone.includes(t)); save(); return gone; }
+const fitOpenOf = (k) => k.startsWith("day:") ? { day: k.slice(4) } : k === "plan" ? { plan: true, cat: "" } : k === "check" ? { check: true } : k === "week" ? { week: true } : k === "move" ? {} : { ex: k.slice(3) };
 function linkDone(key) { const t = fitTask(key); if (!t || repResting(t) || (t.due && dueDays(t.due) > 0)) return false; complete(t, 0, true); return true; }
 const NMP = window.NMPain({ $, $$, esc, isoOff, save, toast, S: () => S, back: () => go(painFrom) });
 const NMPF = window.NMPainFind({ $, $$, esc, isoOff, save, toast, S: () => S, render: () => render(), back: () => { navBack(); }, NMP, toy: (k) => openClk(k), guide: (id) => { guideFrom = "pf"; guideId = id; go("guide"); }, fit: (c) => openFitAt({ cat: c }), sick: () => openSF(""), nf: () => openNF() });
@@ -3773,7 +3775,7 @@ if (/[?&]qa\b/.test(location.search)) window.__nt = NIGHT.qa;
 if (/[?&]qa\b/.test(location.search)) window.__fin = (sr) => finishSR(sr); // v179 test hook
 const NMK = window.NMKit({ $, $$, esc, save, toast, S: () => S });
 const NMHX = window.NMHealth({ $, $$, esc, isoOff, save, render, toast, S: () => S, dcHist: () => DC.hist() + FOOD.hist() + STIM.hist(), dcLines: (f) => [...DC.lines(f), ...FOOD.lines(f), ...STIM.lines(f), ...MVT.lines(f)], back: () => go(hxFrom), painInter: (f) => NMP.inter(f), painAreas: (f) => NMPF.areas(f), painHeat: (c) => NMPF.heatFig(c), painRL: () => NMPF.RNAME, painLines: (f) => [...NMP.lines(f), ...NMPF.lines(f), ...NMSF.lines(f), ...NMNF.lines(f)], pfPick: (f) => NMPF.docPick(f) + NMSF.docPick(f) + MEDS.docPick() + PER.docPick(), pfBind: (m, c) => { NMPF.bindPick(m, c); NMSF.bindPick(m, c); MEDS.bindPick(m, c); PER.bindPick(m, c); }, perLines: () => PER.lines(), medLines: (f) => MEDS.lines(f), trkLines: (f) => [...NMT.lines(f), ...RT.lines(f)], painDays: (f) => NMP.days(f) });
-const NMF = window.NMFit({ checkin: () => { draftSR = {}; sq = 0; go("sitrep"); }, heat: () => NMHX.heatLine(), pain: () => NMP.fitLine(), $, $$, esc, uid, isoOff, save, render, toast, S: () => S, back: () => go(fitFrom), addLinked, hasLinked: (k) => !!fitTask(k), linkDone, moved: () => NMT.auto("move", "fx") });
+const NMF = window.NMFit({ checkin: () => { draftSR = {}; sq = 0; go("sitrep"); }, heat: () => NMHX.heatLine(), pain: () => NMP.fitLine(), $, $$, esc, uid, isoOff, save, render, toast, S: () => S, back: () => go(fitFrom), addLinked, hasLinked: (k) => !!fitTask(k), linkDone, unlink, isoOff, moved: () => NMT.auto("move", "fx") });
 // v196: guided daily health check
 const DC = window.NMDaily({ $, $$, esc, isoOff, save, toast, S: () => S, render: () => render(), meOn: (k) => meOn(k), foodLine: () => FOOD.dcLine() + STIM.dcLine(), wtDue: () => FOOD.wtDue(),
   painScale: (sel, a, l) => NMP.scale(sel, a, l), bindPain: (m, a, g, st) => NMP.bindScale(m, a, g, st), painAdd: (p) => NMP.add(p, "dc"), painWord: (n) => NMP.desc(n),
@@ -3802,12 +3804,12 @@ const taskMeta = (t) => `${t.cat && CATS[t.cat] ? catChip(t.cat) : ""}<span>${[d
 let petWith = null; // v225: doing a list task "with" the helper bot on its own screen
 const petStart = (id, title) => { const t = S.tasks.find((x) => x.id === id); if (!petCan(t)) return false; petWith = { id, title: title || t.title };
     if (DC.isHc(t)) { DC.start("pet"); go("dc"); }
-    else if (t.fit) openFitAt(t.fit.startsWith("day:") ? { day: t.fit.slice(4) } : t.fit === "plan" ? { plan: true, cat: "" } : t.fit === "check" ? { check: true } : t.fit === "week" ? { week: true } : { ex: t.fit.slice(3) });
+    else if (t.fit) openFitAt(fitOpenOf(t.fit));
     else { taskPet = petWith; petWith = null; openTask(t); }
     window.scrollTo(0, 0); return true; };
 function walkIn(t) { // v228: open a health check or exercise task; the bot follows if it's set to With me
   if (!t) return; if (PET.hb() === "around" && PET.rawName()) { const f = view; if (petStart(t.id, t.title)) { petFrom = f; petWith.ext = true; return; } }
-  if (DC.isHc(t)) openDC(); else if (t.fit) openFitAt(t.fit.startsWith("day:") ? { day: t.fit.slice(4) } : t.fit === "plan" ? { plan: true, cat: "" } : t.fit === "check" ? { check: true } : t.fit === "week" ? { week: true } : { ex: t.fit.slice(3) }); }
+  if (DC.isHc(t)) openDC(); else if (t.fit) openFitAt(fitOpenOf(t.fit)); }
 const petCan = (t) => !!t && (DC.isHc(t) || !!t.fit || !!gOf(t));
 var PET = window.NMPet({ $, $$, esc, isoOff, save, toast, S: () => S, wind: () => SLP.windLine(), sleep: () => SLP.taps(),
   toys: () => { petWith = null; go("toys"); window.scrollTo(0, 0); },
@@ -3833,7 +3835,7 @@ const NMT = window.NMTrack({ go: (v) => go(v), hOn: () => pickOn("health"), $, $
   doneTask: (t) => { if (!repResting(t) && !(t.due && dueDays(t.due) > 0)) complete(t, 0, true); },
   addTask: (o) => { const t = newTask({ imp: 2, due: isoOff(0), ...o }); S.tasks.push(t); save(); toast("Added to your list, every day.", () => { S.tasks = S.tasks.filter((x) => x !== t); save(); render(); }); } });
 const RT = window.NMRoutines({ wit: (k) => witBox(k), $, $$, esc, isoOff, save, toast, render: () => render(), go: (v) => go(v), S: () => S, GUIDES, newTask: (o) => newTask(o), complete: (t) => complete(t), fmtAt, confirmBox, trkOn: () => NMT.on(), unauto: (id, at) => NMT.unauto(id, at),
-  bindGuideLinks: (m) => bindGuideLinks(m), openGuide: (id) => { guideFrom = view; guideId = id; go("guide"); }, openRemind: (t) => openRemind(t), cal: (t, st) => calPieces(t, st), icsEvent, icsFold, IS_ANDROID });
+  bindGuideLinks: (m) => bindGuideLinks(m), openGuide: (id) => { guideFrom = view; guideId = id; go("guide"); }, openRemind: (t) => openRemind(t), exView: () => NMF.rtView(), exBind: (m) => NMF.rtBind(m), cal: (t, st) => calPieces(t, st), icsEvent, icsFold, IS_ANDROID });
 const { vFit, bFit, fitCard, leave: fitLeave } = NMF, fitTaskDone = (k) => NMF.taskDone(k);
 function openFitAt(o) { NMF.open(o); openFit(); }
 const { vMoney, bMoney, bdCard, bEdBind, bAct } = window.NMBudget({ $, $$, esc, uid, isoOff, save, render, toast, confirmBox, S: () => S, rt: () => RT, guide: (id) => { guideFrom = "money"; guideId = id; go("guide"); } });

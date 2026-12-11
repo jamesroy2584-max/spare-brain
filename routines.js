@@ -284,6 +284,7 @@ function view() {
     ${L.length ? `<section class="pn-wrap rt-tw"><h2>Today <span class="muted sm">${dn} of ${L.length} done</span>${roughBtn()}</h2>${todayList(L)}</section>` : ""}
     ${packs}
     ${GRP.map(([g, h]) => `<section class="rt-g"><h3>${h}</h3><ul class="rt-es">${CAT.filter((x) => x.g === g).map(entry).join("")}</ul></section>`).join("")}
+    ${H.exView ? H.exView() : ""}
     ${cleanView()}
     <section class="rt-g rt-pets"><h3>Pets</h3><p class="muted sm">Feeding, water, walks, litter, and tanks. Checking one off shows the time, so nobody feeds twice.</p></section>${pets}${petForm}
     ${T.length ? `<section class="share-box rt-cal"><div><h2>Reminders</h2><p class="muted sm">A web app can't buzz your phone, so your calendar does it. ${onCal ? `${onCal} of ${T.length} on your calendar.` : "Add them once and they repeat on their own."}${old.length ? ` <b class="rt-warn">Update ${old.length === 1 ? esc(old[0].title) : old.length + " of them"}: the time changed.</b>` : ""}</p></div>
@@ -313,7 +314,7 @@ function bView(m) {
   $$("[data-rt-all]", m).forEach((b) => b.onclick = () => { const L = CLEAN.filter((x) => x.g === b.dataset.rtAll); cleanOpen = true;
     if (L.every((x) => taskOf(x.k))) { const gone = L.map((x) => taskOf(x.k)); S().tasks = S().tasks.filter((t) => !gone.includes(t)); H.save(); H.render(); H.toast(`${gone.length} off.`, () => { S().tasks.push(...gone); H.save(); H.render(); }); }
     else { L.forEach((x) => turnOn(x.k, true)); H.save(); H.render(); H.toast(`${L.length} on. Missed ones just come back later.`); } });
-  H.bindGuideLinks(m); bindRows(m);
+  H.bindGuideLinks(m); bindRows(m); H.exBind?.(m);
   $$("[data-rt-on]", m).forEach((c) => c.onchange = () => { const k = c.dataset.rtOn; if (c.checked) { const t = turnOn(k); H.toast(`On. ${t ? "First one: " + (t.due === today() ? "today" : "tomorrow") + " at " + H.fmtAt(t.at) : ""}.`); } else { const t = turnOff(k); if (t) H.toast("Off.", () => { S().tasks.push(t); H.save(); H.render(); }); } H.render(); });
   $$("[data-rt-pack]", m).forEach((b) => b.onclick = () => { const P = PACKS.find((p) => p[0] === b.dataset.rtPack); P[3].forEach((k) => turnOn(k, true)); H.save(); H.render(); H.toast(`${P[3].length} routines on. Change any time.`); });
   const pa = $("#rt-petadd", m); if (pa) pa.onclick = () => { petOpen = true; H.render(); setTimeout(() => $("#rt-pn")?.focus(), 50); };

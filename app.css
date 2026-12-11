@@ -2752,3 +2752,13 @@ main { gap: 14px; }
 .lf-note label { display: grid; gap: 4px; }
 .lf-quiet { margin-bottom: .5rem; }
 .lf-opts .chip { background: transparent; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 10px 12px; color: var(--tx); min-height: 44px; }
+/* v258 fitness check: what to expect, energy first, split over days */
+.fc-h2 { font-size: 1.05rem; margin: 18px 0 6px; }
+.fc-exp li { margin: 6px 0; line-height: 1.45; }
+.fc-rules { margin: 0 0 12px; padding-left: 20px; }
+.fc-rules li { margin: 4px 0; }
+.fc-feel { margin-top: 16px; }
+.fc-tired { border-left: 4px solid var(--acc); padding: 8px 12px; background: rgba(255,255,255,.04); border-radius: var(--r-sm); line-height: 1.45; }
+.fc-part { border: 1px solid var(--acc); border-radius: var(--r); padding: 12px 14px; margin: 12px 0; }
+.fc-part p { margin: 4px 0; }
+.rt-fx .rt-eb { display: flex; flex-direction: column; gap: 2px; text-align: left; }
