@@ -149,7 +149,7 @@ window.GUIDES.push(
   voice: "SSDI is a paperwork marathon. Most of winning is showing up with your records and not quitting at the first no.",
   callouts: ["Apply online or call 1-800-772-1213.", "Records: neurologist notes, MRIs, function.", "A daily-life log: what you can't do.", "60 days to appeal."],
   steps: [
-    "SSDI is for people who worked and paid Social Security taxes and can't keep up substantial work. In 2026 that's earning over $1,690 a month.",
+    "SSDI is for people who worked and paid Social Security taxes and can't keep up substantial work. In 2026, substantial work means earning over $1,690 a month.",
     "Apply at ssa.gov or call 1-800-772-1213. Have your doctors, dates, meds, and work history ready.",
     "Records win cases. Gather neurologist notes, MRI reports, therapy notes, and anything that shows what you can't do, not just the diagnosis.",
     "Social Security has an MS listing (11.09), but most claims are decided on function: walking, hands, fatigue, thinking. Describe a bad day, not your best day.",
@@ -175,7 +175,7 @@ window.GUIDES.push(
     "Step 2: if you feel better, bring foods back one group at a time over a few days each, and note what happens.",
     "Step 3: keep only the triggers out and eat everything else. A wider diet is better for your gut long term.",
     "Portion matters. Some foods are fine in a small serving and a problem in a big one.",
-    "The Monash University FODMAP app uses a traffic light for thousands of foods. It's the reference most dietitians use.",
+    "The Monash University FODMAP app uses a traffic light for thousands of foods. The app is the reference most dietitians use.",
     "A dietitian makes this a lot easier. Ask your doctor for a referral.",
     "Red flags aren't a diet problem: blood, weight loss without trying, fever, or symptoms that wake you up. See the 'Is It My IBS' guide.",
     "Not medical advice."
@@ -256,11 +256,11 @@ window.GUIDES.push(
   steps: [
     "Eat small and plain: rice, eggs, plain chicken, oatmeal, a banana if it's firm, toast you know is OK.",
     "Sip water and warm drinks through the day. Big gulps and fizzy drinks add bloating.",
-    "Go easy on fat, spice, and coffee until it settles.",
+    "Go easy on fat, spice, and coffee until the flare settles.",
     "A heating pad on the belly helps a lot of people with cramping.",
     "Rest counts. Stress and poor sleep make guts louder. Lie down if you can.",
     "Write a quick note: what you ate in the last 24 hours, sleep, stress. Patterns show up after a few flares.",
-    "Call your doctor if it's not your usual pattern: blood, fever, weight loss, vomiting, pain that keeps getting worse, or symptoms that wake you up.",
+    "Call your doctor if the flare doesn't match your usual pattern: blood, fever, weight loss, vomiting, pain that keeps getting worse, or symptoms that wake you up.",
     "Not medical advice."
   ],
   shortcut: "Small and plain, warm sips, heating pad, rest, write it down.",
@@ -279,8 +279,8 @@ window.GUIDES.push(
     "Early signs: talking takes more effort, routines fall apart, plans you'd normally manage feel impossible, and noise or light starts to hurt.",
     "More meltdowns or shutdowns, more time needed alone, and stimming more are common.",
     "Usual causes: masking for long stretches, big changes, too many demands, and not enough recovery time.",
-    "Autistic burnout overlaps with depression and with MS fatigue. They can happen together. If you're thinking about not being here, call or text 988.",
-    "Catch it early and you can turn it around faster. Cut demands at the first signs, not after the crash.",
+    "Autistic burnout overlaps with depression and with MS fatigue. More than one can happen at once. If you're thinking about not being here, call or text 988.",
+    "Catch burnout early and recovery is usually faster. Cut demands at the first signs, not after the crash.",
     "Tell one person what you're seeing. Burnout is easier to spot from the outside."
   ],
   shortcut: "Exhausted, skills slipping, senses louder: cut demands now, not later.",
@@ -314,13 +314,13 @@ window.GUIDES.push(
   callouts: ["Cut the list to the floor.", "Sensory breaks: dark, quiet, soft.", "Special interests on purpose.", "Low-demand company."],
   steps: [
     "Cut demands to the floor: meds, food, water, sleep. Everything else waits or gets handed off.",
-    "Use the Low-Energy Day guide and 'Done for now' on Today. They're built for this.",
+    "Use the Low-Energy Day guide and 'Done for now' on Today. Both are built for low-energy days.",
     "Reduce input: dim lights, headphones, fewer outings, fewer calls.",
     "Spend time on your special interests on purpose. They recharge you. That's not wasted time.",
     "Stim more, not less.",
     "Autistic adults describe 'gentle re-engagement': being around people without demands, like a movie with your partner or a quiet coffee with a friend, before full social plans.",
     "Add things back one at a time. If signs return, step back again.",
-    "Recovery can take weeks to months. If it's not lifting or you're feeling hopeless, talk to a doctor or therapist. Crisis line: 988."
+    "Recovery can take weeks to months. If the burnout isn't lifting or you're feeling hopeless, talk to a doctor or therapist. Crisis line: 988."
   ],
   shortcut: "Floor-level demands, low input, special interests, low-demand company, add back slowly.",
   cheese: "Make a 'recharge menu' of 5 things that refill you. When you can't think of what to do, pick from it.",
@@ -352,7 +352,7 @@ window.GUIDES.push(
   voice: "Masking costs energy, like a heavy backpack. You get to choose when to carry it.",
   callouts: ["Mark the high-mask events.", "Plan the recovery after.", "Safe people: unmask fully.", "Exit plan in your pocket."],
   steps: [
-    "Masking means hiding or copying behavior to fit in: forcing eye contact, scripting, holding still. It works, but it drains you.",
+    "Masking means hiding or copying behavior to fit in: forcing eye contact, scripting, holding still. Masking works, but it drains you.",
     "Research links long stretches of masking with burnout.",
     "Look at your week. Mark the high-mask events: appointments, family gatherings, calls.",
     "After each one, schedule recovery: quiet time, a nap, no plans.",
@@ -372,13 +372,13 @@ window.GUIDES.push(
   voice: "The right aid gives you more of your day, not less. Pick by the trip, not your pride.",
   callouts: ["Cane at wrist-crease height.", "Rollator with a seat and brakes.", "Scooter or wheelchair for long trips.", "PT fitting."],
   steps: [
-    "Cane fit: arm hanging down, the handle meets the crease of your wrist. Hold it in the hand opposite your weaker leg and move it with that leg.",
+    "Cane fit: arm hanging down, the handle meets the crease of your wrist. Hold the cane in the hand opposite your weaker leg and move the cane with that leg.",
     "Stairs: rail in your free hand. Up with the good leg, down with the bad.",
     "Signs a cane isn't enough: grabbing furniture and walls, near-falls, both legs weak, or needing to stop and rest a lot.",
     "Rollator: four wheels, hand brakes, and a seat for rest stops. Lock the brakes before you sit. Set handles at wrist height.",
     "Scooter or wheelchair for long distances: the store, the zoo, the airport. Saving energy for what matters is the point.",
     "Lots of people use more than one: cane at home, rollator for errands, a store scooter for big trips.",
-    "Ask for a physical therapy evaluation. They fit it right and teach you to use it.",
+    "Ask for a physical therapy evaluation. A physical therapist fits the aid to you and teaches you to use it.",
     "Medicare Part B covers walkers and rollators with a prescription, at 20% after the deductible."
   ],
   shortcut: "Cane at wrist height, opposite hand. Grabbing walls? Rollator. Long trips? Wheels.",
@@ -395,10 +395,10 @@ window.GUIDES.push(
     "Find your state's motor vehicle office (USA.gov lists them all) and search \"disabled parking placard.\"",
     "Download the application. Most states have one short form.",
     "Have your doctor or other licensed provider fill out the medical part. Some states accept a prescription or need a notary; the form says.",
-    "Submit it with your ID where the form says: DMV, county tax or license office, or by mail.",
+    "Submit the form with your ID where the form says: DMV, county tax or license office, or by mail.",
     "Most states offer a permanent placard (renewed every few years, often free) and a temporary one for short-term conditions.",
     "Ask about disability license plates too.",
-    "Hang it only when parked, and only for trips with you in the car. Placards are generally honored when you travel to other states."
+    "Hang the placard only when parked, and only for trips with you in the car. Placards are generally honored when you travel to other states."
   ],
   shortcut: "Your state's form, a provider's signature, back to the DMV.",
   cheese: "Bring the form to your next doctor visit and ask them to sign it then. One less trip.",
@@ -438,7 +438,7 @@ window.GUIDES.push(
     "A grab bar by the front door helps while you lock up.",
     "Keep your cane or rollator in the same spot every night, within reach of the bed.",
     "Ask your doctor to review your meds for dizziness and get your eyes and feet checked. That's half of fall prevention.",
-    "Balance and strength exercise lowers fall risk. The exercise section has a seated balance track."
+    "Balance and strength exercise lowers fall risk. The Exercise tab has a seated balance track."
   ],
   shortcut: "Clear the path, light the stairs, rails both sides, everyday stuff at waist height.",
   cheese: "Split it up: one room a day for a week. Each one is a task here, and they all count.",
@@ -479,7 +479,7 @@ window.GUIDES.push(
     "Call your doctor about mood changes or any thoughts of self-harm. Crisis line: 988.",
     "911: swelling of the face, lips, tongue, or throat, trouble breathing, or very slow, shallow breathing.",
     "Don't stop suddenly. Stopping fast can cause withdrawal and, for some, seizures. Taper with your doctor.",
-    "Fatigue from these overlaps with MS fatigue. Track which days are worse and bring it to your next visit.",
+    "Fatigue from these overlaps with MS fatigue. Track which days are worse and bring that record to your next visit.",
     MED
   ],
   shortcut: "Foggy or swollen: tell your doctor. With opioids: watch breathing. Never stop cold.",
@@ -497,7 +497,7 @@ window.GUIDES.push(
     "Eat smaller meals and stop at the first sign of full. Your stomach empties more slowly now.",
     "Go easy on greasy, fried, and very sweet food. They're the usual nausea triggers.",
     "Sip water all day. Vomiting or diarrhea can dehydrate you fast.",
-    "Constipation plus IBS: choose low-FODMAP fiber like oats, kiwi, and psyllium instead of beans or wheat bran. Add it slowly.",
+    "Constipation plus IBS: choose low-FODMAP fiber like oats, kiwi, and psyllium instead of beans or wheat bran. Add fiber slowly.",
     "Get protein at each meal to protect muscle while you lose weight.",
     "If side effects are rough, ask about staying on a dose longer before going up.",
     "Call right away or go to the ER: severe belly pain that won't stop, especially if it spreads to your back; vomiting you can't stop; can't keep fluids down; pain in the upper right belly with fever or yellow skin.",
@@ -517,7 +517,7 @@ window.GUIDES.push(
   steps: [
     "Sip water in small amounts through the day, and drink with meals. Caffeine doesn't count toward water.",
     "Sugar-free gum or lozenges get saliva going. Many use xylitol, a sugar alcohol that can set off IBS, so try a small amount first.",
-    "Use alcohol-free rinses and dry-mouth gels or sprays. Alcohol rinses make it worse.",
+    "Use alcohol-free rinses and dry-mouth gels or sprays. Alcohol rinses make dry mouth worse.",
     "Run a humidifier at night, around 40 to 50% humidity, especially in winter and with the AC running.",
     "See the dentist more often and ask about prescription fluoride. Dry mouth means more cavities.",
     "Eyes: artificial tears. If you use them more than 4 times a day, choose preservative-free vials.",
@@ -536,13 +536,13 @@ window.GUIDES.push(
   voice: "A new symptom after a new med is a clue, not a verdict. Write it down and ask the pharmacist. It's free.",
   callouts: ["Log: what, when, how bad.", "Check the med's side effect list.", "Ask the pharmacist.", "Bring the log to your doctor."],
   steps: [
-    "Write it down: what, when it started, how bad (0 to 10), and any med or dose change in the past few weeks.",
+    "Write down the symptom: what it is, when it started, how bad (0 to 10), and any med or dose change in the past few weeks.",
     "Look the med up on MedlinePlus. It lists common side effects and the ones that need a call.",
     "Call your pharmacist. They know interactions and timing, and it's free.",
-    "Common and mild usually means watch it and mention it. New and getting worse means call the prescriber.",
+    "Common and mild usually means watch the symptom and mention it at your next visit. New and getting worse means call the prescriber.",
     "911: trouble breathing, swelling of the face or throat, hives with dizziness, chest pain, or stroke signs.",
     "Don't stop a prescription on your own unless it's an emergency. Some, like pregabalin, need a taper.",
-    "MS can look like a side effect too. If it's an old symptom flaring with heat or infection, see the 24-hour relapse check.",
+    "MS can look like a side effect too. If the symptom is an old MS symptom flaring with heat or infection, see the 24-hour relapse check.",
     "Report serious side effects to the FDA through MedWatch. Patients can file too.",
     MED
   ],
@@ -562,9 +562,9 @@ window.GUIDES.push(
     "Decide the size first. Have the store make the long cuts if you can.",
     "Cut four corner legs from the 2x2s. Cut picket pieces for the sides to the length you chose.",
     "Build two side panels: pickets glued and screwed to two legs. Drill pilot holes so the cedar doesn't split.",
-    "Join the panels with the remaining pickets to make a box. Work upside down on a flat surface so it stays square.",
-    "Check square: measure both diagonals. Equal means square. Nudge it before the glue sets.",
-    "Add a floor of picket pieces on cleats and drill drain holes, or leave it bottomless on the ground.",
+    "Join the panels with the remaining pickets to make a box. Work upside down on a flat surface so the box stays square.",
+    "Check square: measure both diagonals. Equal means square. Nudge the box before the glue sets.",
+    "Add a floor of picket pieces on cleats and drill drain holes, or leave the box bottomless on the ground.",
     "Sand the rough edges. Untreated cedar is fine for herbs and vegetables and resists rot on its own.",
     "Work seated at a table, use clamps instead of muscle, and wear safety glasses."
   ],
@@ -581,11 +581,11 @@ window.GUIDES.push(
   steps: [
     "Gear first: gloves, safety glasses, and a dust mask. Wet cement can burn skin, and the dry dust is bad to breathe.",
     "Mold: a sturdy plastic pan, cake pan, or homemade wood frame about 2 inches deep. Coat the inside with release or cooking spray.",
-    "Mix in a bucket or tub. Add water a little at a time until it's like thick oatmeal: holds a shape, not soupy.",
+    "Mix in a bucket or tub. Add water a little at a time until the mix is like thick oatmeal: holds a shape, not soupy.",
     "Fill halfway, lay in a piece of wire mesh for strength if you have it, then fill to the top.",
     "Tap the sides to release bubbles. Smooth the top with a board or trowel.",
     "Decorate in the first hour: press in pebbles, leaves, a handprint, or tile pieces.",
-    "Cover with plastic and keep it damp. Demold after 1 to 2 days and wait about a week before walking on it.",
+    "Cover with plastic and keep the stone damp. Take the stone out of the mold after 1 to 2 days and wait about a week before walking on it.",
     "Hot weather: work early in the shade. Concrete sets faster in heat, and so do you.",
     "Bags are 50 to 80 pounds. Buy smaller bags, have the store load them, and mix seated with a hoe in a low tub."
   ],

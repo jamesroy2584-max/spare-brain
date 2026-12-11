@@ -103,7 +103,7 @@ window.GUIDES.push(
   callouts: ["Immune system hits nerve coating.", "Types: CIS, relapsing, progressive.", "Start treatment early.", "Build your team."],
   steps: [
     "What it is. In MS, your immune system attacks myelin, the coating on nerves in your brain, spinal cord, and optic nerves. Signals slow down or misfire. Where the damage is decides the symptom.",
-    "You're not rare. About 1 million people in the U.S. and 3.1 million worldwide have it. It isn't contagious, it isn't your fault, and most people with MS live a long life.",
+    "You're not rare. About 1 million people in the U.S. and 3.1 million worldwide have MS. It isn't contagious, it isn't your fault, and most people with MS live a long life.",
     "The types. CIS is a first episode. Relapsing-remitting (most common) means flare-ups, then partial or full recovery. Secondary progressive can follow years later. Primary progressive worsens slowly from the start. \"Active\" or \"not active\" tells you if there are new relapses or MRI spots.",
     "Treatment early matters. Disease-modifying therapies cut relapses and new MRI lesions. They don't fix symptoms you already have, so symptoms get treated separately.",
     "Build a team. Neurologist (an MS specialist if you can), primary doctor, and when needed: physical therapy, occupational therapy, urology, mental health, and a pharmacist you trust.",
@@ -122,11 +122,11 @@ window.GUIDES.push(
   callouts: ["New or worse, over 24 hours?", "Fever? Infection? Heat?", "Cool down, rest, recheck.", "Still there? Call neuro."],
   steps: [
     "A true relapse: a new symptom or an old one getting clearly worse, lasting more than 24 hours, at least 30 days after your last relapse, with no fever or infection behind it.",
-    "A pseudo-relapse looks the same but is caused by something else: heat, fever, a UTI, a cold, stress, bad sleep, or overdoing it. It fades when the trigger is fixed, usually within a day.",
+    "A pseudo-relapse looks the same but is caused by something else: heat, fever, a UTI, a cold, stress, bad sleep, or overdoing it. A pseudo-relapse fades when the trigger is fixed, usually within a day.",
     "Check yourself. Take your temperature. Burning or urgency when you pee? Cough or sore throat? Hot day or a hot shower? Big stress? Write the answers down.",
     "Fix what you can. Cool down, drink water, rest. If you suspect a UTI, call your primary doctor for a urine test. Infections are the most common fake-out.",
     "Still there after 24 hours, or getting worse? Call your neurologist's office. Say: \"New symptom, started [day], lasting [hours], no fever.\"",
-    "Treatment. Not every relapse needs it. Mild sensory ones often get watched. For relapses that affect function, the usual is high-dose steroids (methylprednisolone) for 3 to 5 days. They speed recovery; they don't change the long run.",
+    "Treatment. Not every relapse needs it. Mild relapses that only change feeling, like numbness, often get watched. For relapses that affect function, the usual is high-dose steroids (methylprednisolone) for 3 to 5 days. They speed recovery; they don't change the long run.",
     "Steroids can cause sleep trouble, mood swings, high blood sugar, and stomach upset. Ask about taking them in the morning and with food.",
     "Recovery takes weeks to months. Rehab (PT or OT) helps you get function back."
   ],
@@ -141,7 +141,7 @@ window.GUIDES.push(
   callouts: ["Pre-cool before you go.", "Out early, home by 10.", "Cool vest and ice water.", "Symptoms fade as you cool."],
   steps: [
     "Most people with MS are heat-sensitive. Even a small rise in body temperature, half a degree, can slow damaged nerves. Old symptoms flare: blurry vision, weakness, fatigue, numbness.",
-    "The good news: it isn't a relapse and it doesn't cause new damage. Cool down and it usually fades.",
+    "The good news: a heat flare isn't a relapse and doesn't cause new damage. Cool down and it usually fades.",
     "Pre-cool. Drink ice water, take a cool shower, or sit in front of the AC for 20 minutes before you head out or exercise.",
     "Plan the day. Do outdoor stuff before 10 am or after sunset. Humidity counts too, so check the heat index, not just the temperature.",
     "Gear: a cooling vest, neck wrap, wet bandana, spray bottle, and a cooler with ice water in the car. Cooling gear may be tax deductible with a doctor's note.",
@@ -166,7 +166,7 @@ window.GUIDES.push(
     "Prioritize. Make a short list: must, nice, skip. Hand off or drop the skip list. Good enough is good enough.",
     "Pace. Work, then rest before you're wiped. A 15-minute lie-down at noon beats a 3-hour crash at 5.",
     "Move a little. Regular gentle exercise reduces fatigue over time, even if it feels backwards. Start with a few minutes.",
-    "Ask about an occupational therapist (energy conservation is their thing) and talk to your neurologist about medications. Cool your environment. " + NOTE
+    "Ask about an occupational therapist (saving energy is their specialty) and talk to your neurologist about medications. Cool your environment. " + NOTE
   ],
   shortcut: "Do the hard thing early, sit down for tasks, drop one thing, rest before you crash.",
   avoid: ["Don't push through until you collapse. You pay for it for days.", "Don't feel guilty for resting. It's part of the treatment.", "Don't let anyone call it laziness."],
@@ -178,7 +178,7 @@ window.GUIDES.push(
   voice: "MS pain comes in flavors, and each one needs a different fix. Naming it is half the work. The other half is your doctor.",
   callouts: ["Nerve: burning, pins, shocks.", "Hug: band around the chest.", "Face: sudden stabbing pain.", "Muscle: from posture and gait."],
   steps: [
-    "Pain is common in MS. Name the type and your doctor can pick the right treatment. Regular painkillers often don't touch nerve pain. Numb, muffled, tingling, touch-sensitive skin, or restless legs? Health, Nerve and skin check sorts those out.",
+    "Pain is common in MS. Name the type and your doctor can pick the right treatment. Regular painkillers often don't touch nerve pain. Numb, muffled, tingling, touch-sensitive skin, or restless legs? The Nerve and skin check on the Health tab sorts those out.",
     "Nerve pain (neuropathic). Burning, pins and needles, electric, or cold feelings, often in the legs or feet. Usual meds: gabapentin, pregabalin, duloxetine, amitriptyline. Cooling or warmth can help.",
     "MS hug. A squeezing band around the chest or belly, from tight muscles between the ribs. Pressure from a snug shirt or wrap, slow breathing, and warmth can help. Chest pain could be your heart, so check that first.",
     "Lhermitte's sign. A quick electric shock down the spine when you bend your neck forward. Usually brief. New or returning? Tell your neurologist; it can signal a relapse.",
@@ -201,7 +201,7 @@ window.GUIDES.push(
     "Take what's prescribed, at the right time. Write down what and when, so you don't double-dose with fog.",
     "Pick heat or cold. Nerve pain often likes cool. Muscle pain often likes warm. Try one for 15 minutes. If you're heat-sensitive, go easy on heat.",
     "Change position. Lie on your side with a pillow between your knees, or on your back with knees propped. Small, slow stretches if muscles are tight.",
-    "Breathe slow. In for 4, out for 6, for 2 minutes. It turns down the alarm system that makes pain louder.",
+    "Breathe slow. In for 4, out for 6, for 2 minutes. Slow breathing turns down the alarm system that makes pain louder.",
     "Shrink the day. One must-do. Everything else moves to tomorrow. Tell one person \"bad pain day\" so you don't have to explain.",
     "Distract on purpose. A show, a game, an audiobook. Distraction is a real pain tool.",
     "Worse than usual, or new? Call your neurologist or primary doctor today."
@@ -239,7 +239,7 @@ window.GUIDES.push(
     "Don't cut back on water. Concentrated pee irritates the bladder more. Aim for steady sips; cut back only in the 2 hours before bed.",
     "Cut irritants: caffeine, alcohol, soda, artificial sweeteners. Try one change at a time.",
     "UTI signs: burning, cloudy or smelly pee, more urgency, fever, or MS symptoms suddenly getting worse. Get a urine test quickly. UTIs can trigger pseudo-relapses.",
-    "Treatments: timed bathroom trips, pelvic floor therapy, bladder meds, and for some, self-catheterizing. It sounds worse than it is and it gives a lot of people their life back. Ask for a urology referral.",
+    "Treatments: timed bathroom trips, pelvic floor therapy, bladder meds, and for some, self-catheterizing. Self-catheterizing sounds worse than it is and gives a lot of people their life back. Ask for a urology referral.",
     "Bowel: constipation is the most common. Fiber, fluid, daily movement, and a set time after a meal. Low-FODMAP and IBS? Pick fiber sources from your safe list and talk to your doctor before adding fiber supplements.",
     "Accidents happen. Keep a small kit: wipes, pads, a change of underwear, a plastic bag.",
     "Find restrooms ahead of time when you go out. Many apps list public restrooms."
@@ -294,7 +294,7 @@ window.GUIDES.push(
   steps: [
     "Optic neuritis is inflammation of the nerve behind the eye. Signs: blurry or dim vision in one eye, faded colors, pain when you move the eye. It's often the first MS symptom.",
     "Most people recover much of their vision over weeks to months. Steroids can speed recovery.",
-    "Double vision happens when eye muscles don't line up. Covering one eye with a patch or tape on one lens helps short term. It often settles.",
+    "Double vision happens when eye muscles don't line up. Covering one eye with a patch or tape on one lens helps short term. Double vision often settles.",
     "Jumpy or shaky vision (nystagmus) can make the world look like it's moving. Tell your neurologist; there are treatments.",
     "Heat or fatigue can blur vision temporarily. Cool down and rest; it should clear.",
     "Sudden vision loss, or vision change with a severe headache, weakness, or slurred speech: go to the ER or call 911. Could be a stroke, not MS.",
@@ -312,8 +312,8 @@ window.GUIDES.push(
   callouts: ["Light the path, clear the floor.", "Cane at wrist height.", "Exercise most days, pools too.", "Fall? Chair, kneel, push up."],
   steps: [
     "Walking and balance problems are common in MS: weakness, foot drop, numb feet, dizziness, spasticity, and fatigue all play a part.",
-    "Get a PT evaluation. They fit the right aid (cane, trekking poles, brace for foot drop, walker) and give you exercises that work.",
-    "Cane height: arms hanging, the top should hit your wrist crease. Hold it in the hand opposite the weaker leg.",
+    "Get a physical therapy (PT) evaluation. A physical therapist fits the right aid (cane, trekking poles, brace for foot drop, walker) and give you exercises that work.",
+    "Cane height: arms hanging, the top should hit your wrist crease. Hold the cane in the hand opposite the weaker leg.",
     "Clear the house. Remove loose rugs, add night lights, grab bars in the bathroom, a shower chair, and rails on both sides of stairs.",
     "Exercise. Aim for about 150 minutes a week of moderate activity, plus strength and balance work. Start small: 5 minutes counts. Water exercise is gentle and cool.",
     "Overdid it? Fatigue lasting more than an hour after rest means scale back next time. Rest between sets.",
@@ -334,7 +334,7 @@ window.GUIDES.push(
     "Injections: interferon beta, glatiramer acetate, ofatumumab.",
     "Pills: teriflunomide, dimethyl fumarate and related fumarates, fingolimod, siponimod, ozanimod, ponesimod, cladribine.",
     "Infusions: natalizumab, ocrelizumab, ublituximab, alemtuzumab. Ocrelizumab is also approved for primary progressive MS.",
-    "Ask: How well does it work? What are the common and serious side effects? What monitoring do I need? How does it fit my other conditions and plans (pregnancy, infections)? Can I afford it?",
+    "Ask about each treatment: How well does it work? What are the common and serious side effects? What monitoring do I need? How does it fit my other conditions and plans (pregnancy, infections)? Can I afford it?",
     "Monitoring. Most DMTs need blood work. Some need special checks: natalizumab, for example, needs JC virus testing because of a rare brain infection risk (PML).",
     "Don't stop on your own. Stopping some DMTs suddenly can cause a rebound. Talk to your neurologist first, even if you feel great.",
     "Cost help: most drug makers have copay programs, and the MS Navigator can help with appeals and assistance. " + NOTE
@@ -356,7 +356,7 @@ window.GUIDES.push(
     "Ask about referrals: PT, OT, urology, mental health, speech, neuropsychology, pain clinic.",
     "Before you leave, say the plan back: \"So I'm starting X, getting Y lab, and coming back in Z months.\" Ask who to call with questions.",
     "Use the patient portal for follow-ups and results. It's often faster than the phone.",
-    "Ask for a comprehensive care approach. MS is a team sport."
+    "Ask whether the clinic has a care team, like nurses, therapists, and social workers who work together. MS is a team sport."
   ],
   shortcut: "Weekly log, top 3 written down, med list, and repeat the plan back before you leave.",
   avoid: ["Don't rely on memory in the exam room.", "Don't downplay symptoms to seem tough.", "Don't leave without knowing the next step."],
@@ -388,7 +388,7 @@ window.GUIDES.push(
   callouts: ["Balanced plate, no miracle diet.", "Fruits and vegetables.", "Ask about vitamin D.", "Quit smoking."],
   steps: [
     "No specific diet has been proven to change MS. The basic advice: vegetables, fruits, whole grains, lean protein, healthy fats, and less processed food, sugar, and red meat.",
-    "Low-FODMAP for IBS? It's compatible. Build the healthy basics from your safe list, and work with a dietitian so you don't cut too much.",
+    "Low-FODMAP for IBS? Low-FODMAP works fine with this advice. Build the healthy basics from your safe list, and work with a dietitian so you don't cut too much.",
     "Vitamin D. Low levels are linked to MS risk and activity. Ask your doctor to test it and recommend a dose. More isn't better; too much can hurt.",
     "Smoking is linked to faster progression and more disability. Quitting helps at any stage. Call 1-800-QUIT-NOW for free help.",
     "Weight and heart health. Obesity, high blood pressure, diabetes, and high cholesterol can make MS worse over time. Treat them like MS treatments.",
@@ -425,7 +425,7 @@ window.GUIDES.push(
   voice: "You love them and you're tired too. Both are true. Helping well means asking, not guessing, and keeping your own tank full.",
   callouts: ["Offer, ask, don't assume.", "Share the load with a list.", "Plan bad days together.", "Take care of you."],
   steps: [
-    "Ask what help they want, and when. \"Do you want help with that, or company?\" Taking over can feel worse than struggling.",
+    "Ask what help the person with MS wants, and when. \"Do you want help with that, or company?\" Taking over can feel worse than struggling.",
     "Learn invisible symptoms. Fatigue, pain, fog, and heat sensitivity don't show, but they're real. \"You looked fine yesterday\" hurts.",
     "Plan for bad days together, on a good day: who to call, meds, food, rides, and a short code word for \"I'm done.\"",
     "Go to appointments when you can. Two sets of ears catch more. Take notes.",

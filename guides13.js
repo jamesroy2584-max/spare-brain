@@ -30,7 +30,7 @@ window.GUIDES.push(
   voice: "In 1944 the government handed ordinary people a manual for slowing down an occupying power with no weapons at all. Half of it is about breaking things. We skipped that half. The other half still works.",
   callouts: ["The 1944 manual.", "Sign your real name.", "Many hands, same day.", "Pick your setting."],
   steps: [
-    "What it was. A short wartime manual for \"citizen saboteurs\" in occupied countries. Its best section is about gumming up organizations: meetings, paperwork, and rules. That section is what these guides adapt.",
+    "Where these guides come from: a short 1944 wartime manual for \"citizen saboteurs\" in occupied countries. Its best section is about gumming up organizations: meetings, paperwork, and rules. That section is what these guides adapt.",
     "What we left out. Anything that damages property, hurts people, or puts anyone in danger. That isn't peaceful, it's usually a crime, and it hands the other side an excuse.",
     "Rule 1: Peaceful. No harm to people, animals, or property. Not even \"just a little.\"",
     "Rule 2: Legal and open. The strongest resistance is the kind you can sign your name to. It's hard to punish someone for following the rules out loud.",
@@ -56,7 +56,7 @@ window.GUIDES.push(
     "Sign 5: Three people must approve what one could, paperwork multiplies, and meetings get called when real work is due.",
     "The counter: every decision gets one owner, one deadline, and one line in writing. \"Sam will do X by Friday.\"",
     "When something gets reopened: \"We decided that on the 12th. Is there new information, or should we keep moving?\" Calm voice, no blame.",
-    "Usually it's fear or habit, not a plot. Treat it like a leaky pipe: fix the process, don't hunt for villains. " + RULES
+    "Usually the slowdown comes from fear or habit, not a plot. Treat it like a leaky pipe: fix the process, don't hunt for villains. " + RULES
   ],
   shortcut: "One owner, one deadline, in writing. Then: \"Is there new information, or do we keep moving?\"",
   avoid: ["Don't accuse anyone of sabotage. You'll be wrong most of the time, and the meeting will be about you.", "Don't fight endless process with more process."],
@@ -87,12 +87,12 @@ window.GUIDES.push(
   voice: "The manual told people to demand written orders and apply every rule to the letter. Done honestly, that isn't sabotage. It's just being careful in public.",
   callouts: ["\"Can you email that?\"", "Which policy says so?", "Safety rules, every time.", "Keep your copies."],
   steps: [
-    "Ask for it in writing. \"Just so I get it right, can you send that in an email?\" Bad orders rarely survive being written down.",
+    "Ask for instructions in writing. \"Just so I get it right, can you send that in an email?\" Bad orders rarely survive being written down.",
     "Ask which rule. \"Which policy is that from? I want to follow it correctly.\" Sometimes the answer is \"there isn't one.\"",
     "Ask real questions, not fake ones. The manual said to pretend to misunderstand. Don't. Honest questions protect you; fake confusion gets you written up.",
     "Follow safety rules all the way, every time. Nobody can fairly punish you for wearing the gear and doing the checklist.",
     "Use the official channel first: HR, the complaint form, the appeal. Then keep a copy of everything you sent and got back.",
-    "Keep it personal, not a group slowdown. Being careful about your own work is fine. A coordinated go-slow is the unprotected kind (see At work).",
+    "Be careful with your own work only, not as a group slowdown. Being careful about your own work is fine. A coordinated go-slow is the unprotected kind (see At work).",
     "Stay pleasant. Careful and friendly is hard to argue with. Careful and snippy becomes \"attitude.\" " + RULES
   ],
   shortcut: "\"Can you put that in an email so I get it right?\" Then save the email.",
@@ -108,7 +108,7 @@ window.GUIDES.push(
     "Records requests. Federal agencies use FOIA; states and cities have their own open-records laws. Send a written request to the agency's records or public information officer. In most places they can't ask why you want it.",
     "Be specific: the record, the date range, and \"electronic copies, please.\" Keep a copy of your request and proof they got it.",
     "Deadlines and appeal steps differ by state. If they delay or refuse, ask in writing which law they're relying on. NFOIC links to open-government groups that help for free.",
-    "Public comment. City council, school board, and county commissioners court meetings usually allow a few minutes of comment. Sign up before it starts, write it out, read it, sit down.",
+    "Public comment. City council, school board, and county commissioners court meetings usually allow a few minutes of comment. Sign up before the meeting starts, write your comment out, read it, then sit down.",
     "Appeal what you're allowed to appeal: tax appraisals, benefit denials, permits. Write the deadline on the calendar the day you get the letter.",
     "Write your representatives. One paragraph: who you are, where you live, the one thing you want, and why. Signed letters from people in their district get counted.",
     "Get decisions in writing. \"Can you send me that decision and the rule it's based on?\" " + RULES
@@ -125,7 +125,7 @@ window.GUIDES.push(
   steps: [
     "Move the money. Switch banks, cancel the subscription, shop somewhere else. When you cancel, say why in one sentence. Exit surveys get read.",
     "File where it counts. Banks, loans, credit reports, and debt collectors: the CFPB. Scams and bad business practices: the FTC. Local businesses: your state attorney general or consumer protection office.",
-    "Billed wrong? Dispute it with your card issuer, in writing, with the receipt.",
+    "Billed wrong? Dispute the charge with your card issuer, in writing, with the receipt.",
     "Leave honest reviews. Just the facts: what happened, when, and what you asked for. Facts are harder to remove than rants.",
     "Group boycotts work best with a clear ask and an end date: \"until they fix X.\" Endless boycotts fade.",
     "Spend where it helps: local shops, co-ops, and businesses that treat people well. That's resistance too.",
@@ -201,7 +201,7 @@ window.GUIDES.push(
     "Tonight: protect yourself first. Earplugs, a white-noise machine or fan, and headphones. With sensory sensitivity, this isn't giving in; it's buying time to think.",
     "Talk first, in daylight, when nobody's annoyed. Be specific and friendly: \"The bass comes through my bedroom wall after 11. Could you turn it down after 10 on weeknights?\" Most people honestly don't know.",
     "Keep a short log: date, time, what kind of noise, how long. A few weeks of notes turns \"he's always loud\" into a pattern.",
-    "Renting? Tell your landlord in writing and attach the log. HOA? Check the rules and send it to them.",
+    "Renting? Tell your landlord in writing and attach the log. HOA? Check the HOA rules and send the log to the HOA.",
     "Try mediation. Most areas have free or low-cost community mediation centers. Search your county name plus \"dispute resolution center,\" or use the NAFCM finder.",
     "Still bad, especially late at night? Call the non-emergency police or sheriff's line. Most cities and states treat unreasonable noise near homes as an offense, often with quiet hours at night.",
     "Barking dogs, roosters, or a business? Your city or county may have its own ordinance. Ask the city secretary or county office what applies.",

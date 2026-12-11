@@ -12,9 +12,9 @@ window.GUIDES.push(
   voice: "Your brain says it like it's a fact. Make it show its work.",
   callouts: ["Write the claim in one sentence.", "Rate how sure you are, before.", "Answer the questions, one at a time.", "Rate it again, then save it."],
   steps: [
-    "Open it: Guides tab, tap the Pocket Socrates card. Or use the button at the top of this guide.",
+    "Open Pocket Socrates: in the guides, tap the Pocket Socrates card. Or use the button at the top of this guide.",
     "Write the claim in one sentence, the way your head says it. \"I always mess things up.\" \"This diet works for everyone.\"",
-    "Pick what it's about. Me is for thoughts about yourself. The world is for news, health claims, ads, and things people told you.",
+    "Pick what the claim is about. Me is for thoughts about yourself. The world is for news, health claims, ads, and things people told you.",
     "Pick how deep. Quick is 3 questions, for tired days. Full is up to 13, for when you have the energy.",
     "Pick lenses, or tap All of them. Socrates always comes along. The app picks good ones for Me or The world if you skip this.",
     "Lenses in one line each. Socrates: what do the words mean? Epictetus: the event, or my judgment of it? Marcus Aurelius: what is it, plain? Seneca: real, or imagined? Diogenes: who benefits? Camus: does it promise too much certainty? Occam: is there a simpler answer? Hume: am I jumping from is to ought?",

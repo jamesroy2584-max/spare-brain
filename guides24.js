@@ -41,13 +41,13 @@ window.GUIDES.push(
   steps: [
     "Fan on or a window open. Small rooms fill with fumes fast.",
     "Clear the counter: things back in the cabinet or into a basket.",
-    "Spray the shower, tub, sink, and the outside of the toilet. Leave it for the time on the label, usually 5 to 10 minutes.",
-    "While it sits: mirror, then the counter and sink.",
+    "Spray the shower, tub, sink, and the outside of the toilet. Leave the spray on for the time on the label, usually 5 to 10 minutes.",
+    "While the spray sits: mirror, then the counter and sink.",
     "Toilet, top to bottom: tank, handle, seat, base. Brush the inside last.",
     "Shower and tub: wipe or scrub, then rinse.",
     "Floor last: sweep, then a quick wipe around the toilet.",
     "Towels and bath mat go to the laundry.",
-    "Between cleans: run the fan during showers and for a while after, and squeegee the walls. It keeps mildew from coming back.",
+    "Between cleans: run the fan during showers and for a while after, and squeegee the walls. Both keep mildew from coming back.",
     "Easier way: let the spray soak while you sit down. Long-handled scrubbers and brushes mean less bending, and a shower stool works for the tub.",
     "Easier way: one thing a day. Toilet today, shower another day. It all counts."
   ],
@@ -62,8 +62,8 @@ window.GUIDES.push(
   callouts: ["Microwave: steam, then wipe.", "Stovetop, once it's cool.", "Fronts and handles.", "Floor last."],
   steps: [
     "Dishes away or in the sink first, so you have room to work.",
-    "Microwave: a bowl of water with a slice of lemon, 3 minutes on high, then 5 more with the door shut. Wipe it out.",
-    "Stovetop: let it cool. Spray, let it sit, wipe. Burner grates can soak in the sink.",
+    "Microwave: a bowl of water with a slice of lemon, 3 minutes on high, then 5 more with the door shut. Wipe the inside clean.",
+    "Stovetop: let the stove cool. Spray, let the spray sit, wipe. Burner grates can soak in the sink.",
     "Fronts and handles: fridge, microwave, oven, and the cabinets near the stove. These get the most hands.",
     "Counters: clear, spray, wipe. Hot soapy water handles most of it.",
     "Sink: scrub, rinse, and swap in a clean sponge or dishcloth.",
@@ -82,7 +82,7 @@ window.GUIDES.push(
   voice: "In a small place everything's on display. That's also why it cleans fast.",
   callouts: ["Walls and hooks, not the floor.", "One home for every thing.", "One caddy for supplies.", "Fan and window for moisture."],
   steps: [
-    "Everything gets one home. If a new thing has no home yet, find it one before it comes in.",
+    "Everything gets one home. If a new thing has no home yet, pick a home before you bring the thing inside.",
     "One in, one out. New shoes in, old shoes into the donate bag.",
     "Keep the donate bag in the car so it actually leaves.",
     "Use the walls: hooks, shelves, a pegboard, over-door racks. Floors and counters stay clear.",

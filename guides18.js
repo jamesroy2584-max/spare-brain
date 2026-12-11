@@ -37,11 +37,11 @@ window.GUIDES.push(
   steps: [
     "Find where the router is now. Closet, cabinet, floor, behind the TV, or kitchen? Those spots cause most weak-Wi-Fi complaints.",
     "Pick a new spot near the middle of the house, or between the rooms you use most (recliner, desk, TV).",
-    "Raise it. A shelf or the top of a bookcase, about 5 to 7 feet up. Wi-Fi spreads out and a little downward, so a router on the floor sends signal into the floor.",
-    "Leave it in the open. No cabinets, no drawers, no wedging it behind the TV.",
-    "Keep it a few feet from the microwave, fridge, metal shelves, mirrors, and fish tanks. Metal and water block signal. A running microwave drowns out 2.4 GHz.",
+    "Raise the router. A shelf or the top of a bookcase, about 5 to 7 feet up. Wi-Fi spreads out and a little downward, so a router on the floor sends signal into the floor.",
+    "Leave the router in the open. No cabinets, no drawers, no wedging the router behind the TV.",
+    "Keep the router a few feet from the microwave, fridge, metal shelves, mirrors, and fish tanks. Metal and water block signal. A running microwave drowns out 2.4 GHz.",
     "Antennas? Point one straight up and one sideways.",
-    "Restart it in the new spot, then run a speed test in your worst room. Write the number in the task notes so you can compare.",
+    "Restart the router in the new spot, then run a speed test in your worst room. Write the number in the task notes so you can compare.",
     "Still weak in one far room or the shop? Open the 'Dead Zones' guide."
   ],
   shortcut: "Middle of the house, up high, out in the open, away from the kitchen.",
@@ -81,7 +81,7 @@ window.GUIDES.push(
     "Plug in the modem first. Wait until its internet or online light is solid. That can take 2 to 5 minutes.",
     "Then plug in the router. Give it 2 more minutes before you test.",
     "Still down? Turn Wi-Fi off on your phone and use cell data to check your provider's outage page or app. Storms knock lines out; if it's an outage, there's nothing to fix at home.",
-    "No outage listed? Call or chat with the provider. Tell them what the modem lights are doing and that you already restarted it. That skips half the script.",
+    "No outage listed? Call or chat with the provider. Tell them what the modem lights are doing and that you already restarted the modem and router. That skips half the script.",
     "Write down the date, the rep's name, and a ticket number in the task notes."
   ],
   shortcut: "Unplug both, 30 seconds, modem first, router second, then check the outage map.",
@@ -135,8 +135,8 @@ window.GUIDES.push(
   callouts: ["Change the admin password (not just Wi-Fi).", "WPA3 or WPA2 (AES) security.", "Turn on automatic updates.", "Guest network for visitors and smart gadgets."],
   steps: [
     "Find your router's app or settings page. The sticker on the router usually lists the address or app name.",
-    "Change the admin password. That's the login for the settings, not the Wi-Fi password. Factory ones are often public.",
-    "Set Wi-Fi security to WPA3 Personal, or WPA2 Personal (AES) if your older gadgets need it. If you only see WEP or WPA, update the router; if that doesn't add WPA2 or WPA3, it's time for a new one.",
+    "Change the admin password. That's the login for the settings, not the Wi-Fi password. Factory passwords are often public.",
+    "Set Wi-Fi security to WPA3 Personal, or WPA2 Personal (AES) if your older gadgets need it. If you only see WEP or WPA, update the router; if that doesn't add WPA2 or WPA3, it's time for a new router.",
     "Give the Wi-Fi a new name with nothing personal in it (no last name or address) and a long password. A passphrase of 5 to 7 random words, 16+ characters, is strong and typeable.",
     "Turn on automatic firmware updates, or check for updates now.",
     "Turn off remote management, WPS (the push-button connect), and UPnP, unless a game or device you use needs it.",
@@ -177,8 +177,8 @@ window.GUIDES.push(
     "List what you'd hate to lose: photos, tax papers, medical records, project plans, game saves.",
     "Turn on automatic cloud backup for your phone's photos. That's one copy off-site.",
     "Buy an external drive bigger than what you're backing up. Set the computer's built-in backup tool to run on it automatically.",
-    "That's 3-2-1: the original, a drive at home, and the cloud. Two kinds of storage, one away from the house.",
-    "Test it: delete a junk file, then restore it from the backup. A backup you've never restored from is a guess.",
+    "That gives you the 3-2-1 rule. Three copies: the original, a drive at home, and the cloud. Two kinds of storage, one away from the house.",
+    "Test the backup: delete a junk file, then restore it from the backup. A backup you've never restored from is a guess.",
     "Keep the external drive unplugged when it isn't backing up, or at least away from the computer, so a storm surge or ransomware can't hit both.",
     "Put a monthly reminder: 'Plug in backup drive.'",
     "Spare Brain's own list: use its Back up button, which saves a file. Put that file in the same cloud folder."
@@ -194,7 +194,7 @@ window.GUIDES.push(
   voice: "Before you buy a new one, try these in order. Most slow computers are just carrying too much.",
   callouts: ["Restart, really restart.", "Install updates.", "Turn off startup apps you don't need.", "Free up storage space."],
   steps: [
-    "Restart it. Not sleep, not lid closed: Start, Power, Restart. Then open only what you need.",
+    "Restart the computer. Not sleep, not lid closed: Start, Power, Restart. Then open only what you need.",
     "Install updates: Windows Update or the Mac's Software Update. Restart again after.",
     "Turn off startup apps. On Windows press Ctrl + Shift + Esc, choose Startup apps, and disable the High impact ones you recognize and don't need right away. Leave security software and drivers alone.",
     "Uninstall programs you don't use.",
@@ -219,7 +219,7 @@ window.GUIDES.push(
     "Make sure the printer and computer are on the same Wi-Fi network. Printers often fall back to a different network or lose Wi-Fi after a router change.",
     "On Windows: Settings, Bluetooth & devices, Printers & scanners. Open the print queue, cancel all stuck documents, and make sure 'Use Printer Offline' is unchecked.",
     "Set the right printer as default. Duplicate names? Pick the one that says idle or online.",
-    "Still nothing? Remove the printer there and add it again.",
+    "Still nothing? Remove the printer in Printers & scanners and add it again.",
     "Run the maker's own app or diagnostic tool; most have a 'diagnose and fix' button.",
     "Rarely print? Run a test page once a month so the ink doesn't dry out."
   ],
@@ -236,11 +236,11 @@ window.GUIDES.push(
   steps: [
     "Check the box: most smart plugs, bulbs, and cameras say 2.4 GHz only.",
     "Put the gadget in pairing mode, usually by holding its button until the light blinks fast. Hold 5 to 10 seconds to reset if it was set up before.",
-    "Plug it in near the router and stand next to it with your phone.",
+    "Plug the gadget in near the router and stand next to the gadget with your phone.",
     "Turn off any VPN on your phone during setup. Allow the app Bluetooth and local network access if it asks.",
     "If the router uses one name for both bands, it may steer your phone to 5 GHz. In the router app, turn off 'smart connect' or 'band steering' for a few minutes, or temporarily turn off 5 GHz.",
-    "Run setup again. When it works, turn the setting back on. The gadget stays on 2.4 GHz.",
-    "Move it to where it lives. Drops offline later? That's signal reach; see the placement guide.",
+    "Run setup again. When setup works, turn the setting back on. The gadget stays on 2.4 GHz.",
+    "Move the gadget to where you'll use it. Drops offline later? That's signal reach; see the placement guide.",
     "Put smart gadgets on the guest network when the app allows it. They don't need to see your computer."
   ],
   shortcut: "Pairing mode, next to the router, phone on 2.4 GHz, then move it.",
@@ -277,7 +277,7 @@ window.GUIDES.push(
     "Look at the label. A real surge protector says UL 1449. A plain power strip only adds outlets.",
     "Check the let-through (clamping) voltage: 330 V is the best common rating. Higher numbers protect less.",
     "Joules is how much the protector can absorb over its life. 1,000 or more for computers, TVs, and consoles.",
-    "Pick one with a 'protected' light. When that light goes out, the protection is used up even if the outlets still work. Replace it.",
+    "Pick one with a 'protected' light. When that light goes out, the protection is used up even if the outlets still work. Replace the protector.",
     "Coax and Ethernet ports on the protector cover the modem and TV lines too. Surges come in on those.",
     "A battery backup (UPS) for the modem and router keeps internet and phone calls going through short outages and gives the computer time to shut down cleanly.",
     "Big storm coming? Unplug the expensive stuff. That's the only sure protection from a nearby strike.",

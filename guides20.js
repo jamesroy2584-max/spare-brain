@@ -31,7 +31,7 @@ window.GUIDES.push(
     "Full beard: daily wash, a little oil, a comb. A barber shapes it every 4 to 6 weeks. More upkeep than it looks.",
     "Get razor bumps every time you shave? Dermatologists say growing a beard is the one fix that clears them for good.",
     "Numb patches on your face, shaky hands, or balance trouble at the sink? Go stubble or short beard with an electric trimmer. See Grooming on Low-Energy Days.",
-    "Try it for a month before you judge. Every style looks rough at week two."
+    "Try a style for a month before you judge. Every style looks rough at week two."
   ],
   shortcut: "Low energy: short beard or stubble with one trimmer guard. Bumps: grow it. Like the ritual: clean shave.",
   avoid: ["Don't pick the style that needs the most upkeep on your worst week.", "Don't judge a new beard before week four.", "Don't keep shaving through constant bumps; that's your skin voting."],
@@ -45,7 +45,7 @@ window.GUIDES.push(
   steps: [
     "Shave at the end of your shower or right after. Warm water softens the hair. No shower? Hold a warm, wet washcloth on your face for a few minutes.",
     "Sit if you can. Rest your elbow on the counter to steady your hand.",
-    "Put on shaving cream or gel. Sensitive skin: pick one labeled for sensitive skin. Let it sit a minute or two, and never shave dry.",
+    "Put on shaving cream or gel. Sensitive skin: pick one labeled for sensitive skin. Let the cream sit a minute or two, and never shave dry.",
     "Find your grain once: run your fingers over your stubble. The smooth direction is with the grain. Under the chin it often changes direction.",
     "Shave with the grain, in short strokes. Don't go over the same spot more than twice. Don't press hard and don't stretch the skin tight.",
     "Rinse the razor after every swipe.",
@@ -65,7 +65,7 @@ window.GUIDES.push(
   steps: [
     "Pick a guard: about 3 to 5 millimeters (often labeled #1 to #2) is classic stubble. Start one size longer; you can always go shorter.",
     "Trim on a dry face. Go against the grain with a guard on for an even length.",
-    "Trim every 2 to 4 days. Make it a repeat task here so you don't have to remember.",
+    "Trim every 2 to 4 days. Make trimming a repeat task in the app so you don't have to remember.",
     "Neck: place two fingers above your Adam's apple. Everything below that, take off with the guard removed. It keeps stubble from looking forgotten.",
     "Cheeks: only remove the obvious stray hairs high on the cheekbone. Leave the natural edge.",
     "Your skin still shows at this length, so use a moisturizer with SPF 30 or higher during the day.",
@@ -85,7 +85,7 @@ window.GUIDES.push(
     "Pick a start day and stop shaving. Only tidy the neck if you must.",
     "Weeks 3 to 5 itch. That's normal: the cut tips are growing past the skin. Wash daily with a gentle cleanser, then moisturize the skin under the hair. Beard oil works if your skin is normal or dry.",
     "Patchy at week four? Cheeks usually grow slower than chin and mustache. Longer hair covers most gaps by month three.",
-    "Weeks 5 to 8 look messy. Brush or comb it down every day. Don't trim the shape yet; early trimming is how beards end up small.",
+    "Weeks 5 to 8 look messy. Brush or comb the beard down every day. Don't trim the shape yet; early trimming is how beards end up small.",
     "Mustache in your mouth? Trim just the hairs that hang over your lip.",
     "Around week 8 to 10, get a barber to set the neckline and cheek line once. After that, you just follow their lines at home.",
     "Hands off. Touching and stroking spreads dirt to the skin underneath and causes breakouts.",
@@ -122,12 +122,12 @@ window.GUIDES.push(
   voice: "A good beard is mostly the skin under it. Three steps, a few minutes, done.",
   callouts: ["Gentle cleanser, circles down to the skin.", "Lukewarm rinse, pat almost dry.", "Moisturizer or oil while damp.", "Comb it through and shape."],
   steps: [
-    "Wash your face and beard once a day with a gentle cleanser, not bar soap. Massage it in circles down to the skin. In the shower counts.",
+    "Wash your face and beard once a day with a gentle cleanser, not bar soap. Massage the cleanser in circles down to the skin. In the shower counts.",
     "Pick a cleanser by skin: oily or breakout-prone, a gel with salicylic acid labeled non-comedogenic. Dry, a hydrating fragrance-free one. Sensitive, soap-free and fragrance-free.",
     "Rinse well with lukewarm water. Pat dry with a clean towel, leaving it a little damp.",
     "Moisturize right away, through the hair to the skin. Breakout-prone: beard conditioner. Normal or dry: beard oil. Sensitive: a plain fragrance-free moisturizer.",
     "Use a little. A few drops of oil is plenty; you can add more.",
-    "Comb while it's damp to untangle and shape. A brush helps lift flakes on longer beards.",
+    "Comb while the beard is damp to untangle and shape. A brush helps lift flakes on longer beards.",
     "Then hands off for the day. Touching spreads germs to the skin underneath.",
     "Low-energy version: rinse in the shower, three drops of oil, comb. That's enough."
   ],
@@ -144,7 +144,7 @@ window.GUIDES.push(
     "Flakes, itch, and red or greasy patches: usually beard dandruff (seborrheic dermatitis). Very common.",
     "For flakes: brush the beard gently each day before washing to lift the scale. Then wash the beard at least once a week with a dandruff shampoo. The AAD names ketoconazole 1% as one option. Follow the label.",
     "Small, sore bumps after shaving, worse with curly or coarse hair: razor bumps (ingrown hairs). Never pick at them or pluck a hair out of one.",
-    "For razor bumps: grow it out if you can. Bumps usually fade within a month and clear by three. If you have to shave, follow the shave guide: warm prep, with the grain, single passes, sharp blade.",
+    "For razor bumps: grow the beard out if you can. Bumps usually fade within a month and clear by three. If you have to shave, follow the shave guide: warm prep, with the grain, single passes, sharp blade.",
     "Pimples under the beard: wash daily with a gel cleanser labeled non-comedogenic, and use beard conditioner instead of heavy oil.",
     "Itchy and dry only: more moisturizer, lukewarm water, and a fragrance-free cleanser. A new oil or balm started it? Stop that product.",
     "See a dermatologist if it isn't better after a few weeks, or for pain, pus, spreading redness, broken skin, or patches of hair falling out.",
@@ -163,12 +163,12 @@ window.GUIDES.push(
     "Sit down for it. A stool at the sink or a hand mirror at the table. Rest your elbows on the counter so your arms don't tire.",
     "Use an electric trimmer or shaver. If any part of your face feels numb or different, skip blades entirely; electric is much less likely to cut.",
     "Pick one guard and leave it on. No decisions, same result every time.",
-    "Keep it all in one basket: trimmer, comb, cleanser, oil, small towel. Grab it, sit, done.",
+    "Keep everything in one basket: trimmer, comb, cleanser, oil, small towel. Grab the basket, sit, done.",
     "Heat makes MS fatigue worse. Groom after a lukewarm shower, not a hot one, or with a cool washcloth at the table.",
     "Weak or shaky grip? A foam tube over the handle or a strap holder makes the trimmer easier to hold. An occupational therapist can suggest more.",
-    "Make it a repeat task on the day you usually have the most energy. Neckline weekly is enough for most beards.",
+    "Make grooming a repeat task on the day you usually have the most energy. Neckline weekly is enough for most beards.",
     "Outsource the hard part: a barber shape every 4 to 6 weeks, or ask someone you trust to clean up the back of your neck.",
-    "Skipped a week? Nothing bad happened. Pick it back up next good day."
+    "Skipped a week? Nothing bad happened. Pick grooming back up on the next good day."
   ],
   shortcut: "Sit, elbows down, electric with one guard that stays on, one basket, lukewarm not hot, weekly repeat task on your good day.",
   avoid: ["Don't stand at the sink if your balance is off.", "Don't use a blade on numb skin.", "Don't groom right after a hot shower on a heat-sensitive day."],

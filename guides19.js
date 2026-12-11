@@ -27,10 +27,10 @@ window.GUIDES.push(
   callouts: ["Tap \"Just tell me what to do\" on Today.", "Done, Not this one, or Break. That's all.", "No reasons needed to pass on one."],
   steps: [
     "Notice the stall: staring at the list, reopening the same app, or \"fries or salad\" feeling hard. That's decision fatigue, not laziness.",
-    "Go to Today and tap \"Just tell me what to do.\" It shows one task, picked from what fits your time, energy, and place right now.",
-    "Can't face it? Tap \"Not this one.\" No guilt, no reason. It picks the next one.",
+    "Go to Today and tap \"Just tell me what to do.\" The app shows one task, picked from what fits your time, energy, and place right now.",
+    "Can't face that task? Tap \"Not this one.\" No guilt, no reason. The app picks another task.",
     "Do the task badly if you have to. Starting counts.",
-    "Tap Done. It picks the next one, and it'll call a break for you before you crash.",
+    "Tap Done. The app picks the next task, and suggests a break before you crash.",
     "Bigger choices (money, doctors, plans): write the two options down and decide tomorrow morning after you eat. Tired brains make worse calls.",
     "Take choices off the table for good: same breakfast, same meds time, same few outfits. Every fixed thing is one less decision."
   ],
@@ -44,14 +44,14 @@ window.GUIDES.push(
   voice: "This is the bust half of boom and bust. Today's job is recovery, and recovery counts as a full day's work.",
   callouts: ["Floor only: meds, water, food, toilet, rest.", "Stay cool. Heat makes MS fatigue worse.", "Rest in 20-minute blocks, and note what tipped you over."],
   steps: [
-    "Name it: \"This is a crash day.\" That takes the guilt off. You didn't fail; you spent tomorrow's energy yesterday.",
+    "Name the day: \"This is a crash day.\" That takes the guilt off. You didn't fail; you spent tomorrow's energy yesterday.",
     "Floor only today: meds on time, water, something easy to eat, toilet, rest. Everything else moves to tomorrow. Use Skip or Snooze freely.",
     "Rest in short planned blocks: 20 minutes lying down, somewhere cool, before you're totally out, not after.",
     "Keep cool. Heat makes MS fatigue worse. Fan, cold drink, cool room.",
     "If you must do one thing, sit for it and do half.",
-    "Before bed, one line in your notes: what did I do the day before the crash? That's your too-much line.",
+    "Before bed, one line in your notes: what did I do the day before the crash? That's your too-much limit.",
     "Next good day, stop at about 70% of that, even if you feel great. That's the hard part, and the part that works.",
-    "If a crash comes with a new symptom, or an old one clearly worse for more than 24 hours, read Relapse or Not and call your neurologist.",
+    "If a crash comes with a new symptom, or an old one clearly worse for more than 24 hours, read the Relapse or Pseudo-Relapse guide and call your neurologist.",
     NOTE
   ],
   shortcut: "Floor only, rest in 20-minute blocks, stay cool. Next good day, stop at 70%.",
@@ -89,7 +89,7 @@ window.GUIDES.push(
     "Something easy to eat. Same breakfast most days is a feature, not a rut.",
     "Toilet and a quick wash. Washcloth counts. Sitting counts.",
     "Now tap Check in. Fog lifts a bit after food and water, so your answers are more honest.",
-    "Tap \"Just tell me what to do\" and do the first one it picks.",
+    "Tap \"Just tell me what to do\" and do the first task the app picks.",
     "Fog not lifting after an hour, or worse than usual for days? Note it for your neurologist. Bad sleep, heat, infection, and some meds can all add to fog.",
     NOTE
   ],
@@ -104,7 +104,7 @@ window.GUIDES.push(
   callouts: ["Clothes set out for the morning.", "Water bottle and meds ready to go.", "Brain dump, then pick tomorrow's first task."],
   steps: [
     "Start 30 to 60 minutes before bed. Same time each night helps.",
-    "Look at tomorrow: anything due, any appointments? Put the one thing that matters most on your list with today's date as Tomorrow.",
+    "Look at tomorrow: anything due, any appointments? Put the one thing that matters most on the List tab, due tomorrow.",
     "Set out the morning kit: meds, a full water bottle, clothes, cane, keys or phone charger.",
     "Brain dump: everything still rattling around goes on paper or into the app. Writing a to-do list before bed can help you fall asleep faster.",
     "Quick look at your body: pain number, anything new? If something's off, write it down for the morning nurse check.",
@@ -122,13 +122,13 @@ window.GUIDES.push(
   voice: "Once a week, step back. Not to judge the week. To learn what your body is telling you and plan around it.",
   callouts: ["Look back: what went OK, and when you crashed.", "Sit down and have a drink first.", "Plan two or three small things, not ten."],
   steps: [
-    "Pick a day and time: Sunday afternoon, sitting down, after you've eaten. Make it a repeating task here.",
+    "Pick a day and time: Sunday afternoon, sitting down, after you've eaten. Make the talk a repeating task in the app.",
     "Open Health history. Glance at your pain, sleep, and mood over the week. Look for one pattern, not ten.",
     "Question 1: What went OK? Write at least one thing. Survived a hard week counts.",
     "Question 2: When did I crash, and what came the day before? That's your pacing lesson.",
-    "Question 3: What's one thing I've been putting off that would make next week easier? Break it into a 15-minute first step and add it.",
+    "Question 3: What's one thing I've been putting off that would make next week easier? Break that thing into a 15-minute first step and add the step to the List tab.",
     "Plan two or three things for the week: one you need to do, one routine thing, one you'd enjoy. Give each a day.",
-    "Anything health-wise trending worse over the week? Add \"Call the neurologist\" or note it for your next visit. The doctor summary in Health has it ready.",
+    "Anything health-wise trending worse over the week? Add \"Call the neurologist\" or note it for your next visit. The doctor summary on the Health tab has your recent records ready.",
     NOTE
   ],
   shortcut: "Sunday, sitting, fed. What went OK, when did I crash and why, one thing to make next week easier. Plan two or three small things.",

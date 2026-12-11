@@ -34,7 +34,7 @@ window.GUIDES.push(
   steps: [
     "Feed at the same times every day. Most adult dogs and cats do well on two meals. Your vet's amount wins over the bag's chart.",
     "Keep a measuring scoop in the food bin so every meal is the same size and you never guess.",
-    "Not sure if they ate? Check it off in Spare Brain when you fill the bowl. Daily routines shows the time you did it, so nobody gets a second breakfast.",
+    "Not sure if they ate? Check off the feeding in Spare Brain when you fill the bowl. Daily routines shows the time you did it, so nobody gets a second breakfast.",
     "Fresh water every morning, and top it up at dinner. Wash the bowls a few times a week.",
     "Dogs: out first thing, after meals, and before bed. A yard trip counts on a bad day. Keep the leash, bags, and a flashlight by the door.",
     "Cats: scoop the litter box once a day. One box per cat, plus one, is the usual rule.",
@@ -54,7 +54,7 @@ window.GUIDES.push(
   callouts: ["One basket, one load.", "Pods: nothing to measure.", "A chair at the dryer.", "Fold-free bins count as put away."],
   steps: [
     "Do one load, not all of it. One load start to finish beats three loads stuck in the washer.",
-    "Split it into four tasks: start the washer, move to the dryer, take it out, put it away. Each one is two to five minutes.",
+    "Split laundry into four tasks: start the washer, move clothes to the dryer, take clothes out, put clothes away. Each one is two to five minutes.",
     "Use pods or sheets. Nothing to measure, nothing to spill.",
     "Sort less. Most everyday clothes are fine washed together in cold water. Wash new dark items and anything that bleeds on their own the first few times.",
     "Set a phone alarm for when the washer ends so clothes don't sit wet and sour.",
@@ -76,12 +76,12 @@ window.GUIDES.push(
   steps: [
     "Set a 10-minute timer. Stop when it rings. Good enough is the goal.",
     "Sit if you can. A tall stool at the sink is a real tool, not cheating.",
-    "Scrape plates into the trash, then soak anything crusty in hot soapy water. It does the work while you do the rest.",
+    "Scrape plates into the trash, then soak anything crusty in hot soapy water. Soaking does the work while you do the rest.",
     "Wash glasses and silverware first, then plates, then pots. Air-dry in the rack. No towel drying needed.",
-    "Dishwasher? Load it as you go, and run it at night. Unloading in the morning is one small task.",
+    "Dishwasher? Load the dishwasher as you go, and run it at night. Unloading in the morning is one small task.",
     "Wipe the counter where you cook. That's the counter that counts.",
-    "Trash: tie it off when it's full or smells, and keep spare bags in the bottom of the can so the next bag is right there.",
-    "Trash day: put it in Daily routines on the night before pickup.",
+    "Trash: tie the bag off when it's full or smells, and keep spare bags in the bottom of the can so the next bag is right there.",
+    "Trash day: add trash day to Daily routines on the night before pickup.",
     "Bad day: paper plates are allowed. So is rinsing and stacking.",
     "Clean as you go, keep raw meat away from ready-to-eat food, and get leftovers in the fridge within two hours."
   ],
@@ -95,7 +95,7 @@ window.GUIDES.push(
   voice: "Everybody poops. Not everybody gets the signal on time.",
   callouts: ["Grab bar and a raised seat.", "Wipes or a bidet attachment.", "A footstool helps things move.", "Water nearby, all day."],
   steps: [
-    "Missing the signal is common with autism, ADHD, MS, and some meds. A scheduled bathroom break every few hours helps, even if you don't feel it.",
+    "Missing the signal is common with autism, ADHD, MS, and some meds. A scheduled bathroom break every few hours helps, even if you don't feel the urge.",
     "Go when you get the urge. Holding it makes constipation worse.",
     "Many people go more easily after a meal, especially breakfast. A set time helps your body learn.",
     "Put your feet on a small stool so your knees are above your hips. It makes going easier.",
@@ -115,12 +115,12 @@ window.GUIDES.push(
   voice: "Nobody needs a 12-step routine. Three steps you actually do beats twelve you don't.",
   callouts: ["Deodorant where you get dressed.", "Unscented lotion in a pump bottle.", "Wide-tooth comb, or dry shampoo.", "Big-lever nail clippers."],
   steps: [
-    "Keep it where you dress: deodorant, lotion, and a comb on the dresser, not the bathroom across the house.",
+    "Keep supplies where you dress: deodorant, lotion, and a comb on the dresser, not the bathroom across the house.",
     "Deodorant on clean, dry skin. Night works too, and it's one less morning step.",
     "Lotion after a shower while skin is still damp. Fragrance-free is gentler and easier on sensory days.",
     "Hair: a wide-tooth comb snags less. Dry shampoo or a damp washcloth at the roots stretches the days between washes.",
     "Face: lukewarm water and a gentle cleanser, or just water. Pat dry.",
-    "Nails: trim straight across, then round the corners a little. Do it after a shower, when nails are softer.",
+    "Nails: trim straight across, then round the corners a little. Trim after a shower, when nails are softer.",
     "Big-lever clippers or a nail file are easier with weak or shaky hands. A podiatrist can trim toenails if you can't reach or have numb feet.",
     "Shaving and facial hair: see the Facial hair guides.",
     NOTE
@@ -141,7 +141,7 @@ window.GUIDES.push(
     "Hands that don't grip well? Pads, period underwear, and tampons with applicators are often easier than cups or discs.",
     "Cramps: a heating pad, a warm shower, and gentle movement help many people. Ask your doctor which pain reliever is right for you.",
     "Track your dates on a calendar or in an app. Add a Dates entry for when your next one is due so you have supplies before it starts.",
-    "MS or other symptoms often flare around periods for some people. Write it down. It's useful for your doctor.",
+    "MS or other symptoms often flare around periods for some people. Write down when symptoms flare. It's useful for your doctor.",
     "Get medical help right away for sudden high fever, vomiting, diarrhea, a sunburn-like rash, or feeling faint while using a tampon.",
     "Call your doctor about soaking a pad or tampon every hour for several hours, periods longer than 7 days, or pain that stops you from doing normal things.",
     NOTE

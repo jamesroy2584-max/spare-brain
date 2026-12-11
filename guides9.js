@@ -76,7 +76,7 @@ window.GUIDES.push(
     "Carbon monoxide. In 1921 a family described footsteps, figures, and being watched in their new house. The diagnosis was a faulty furnace. If anything burns fuel in your home, have a working CO alarm.",
     "Pipes. Bangs after a tap shuts off are water hammer. Ticks and pops at night are pipes and ducts cooling. See the Fix it guides.",
     "Animals. Scratching at dusk and dawn, or running overhead, is usually raccoons, squirrels, or rats. Ghosts don't leave droppings.",
-    "Infrasound. In 1998 engineer Vic Tandy traced a grey figure in his lab to a new fan putting out sound near 19 Hz, too low to hear. Switch it off and the ghost vanished. Check fans, vents, and appliances.",
+    "Infrasound. In 1998 engineer Vic Tandy traced a grey figure in his lab to a new fan putting out sound near 19 Hz, too low to hear. When the fan was switched off, the ghost vanished. Check fans, vents, and appliances.",
     "Settling and wind. Wood and drywall creak as temperatures drop. Drafts slam doors and swing hanging things.",
     "Your brain. Tired brains find faces in patterns and hear voices in fans. That's normal wiring, not a sign of anything wrong.",
     "Still unexplained after all that? Congratulations. Continue to the creature guides with a clear conscience."
@@ -270,9 +270,9 @@ window.GUIDES.push(
     "What it is: you wake while your body is still in dream mode. You can't move or speak, for seconds to a couple of minutes. Many people feel a presence or a weight on their chest. It's common and harmless.",
     "The lore: in Newfoundland, being \"hagged\" meant a witch was sitting on your chest. The idea of a \"night mare\" sitting on sleepers shows up across Europe; Japan, China, and Mexico have their own versions.",
     "In the moment: remind yourself what it is. Name it in your head: \"This is the Hag. She leaves in a minute.\"",
-    "Wiggle one finger or one toe. Small movements often break it faster than trying to sit up.",
+    "Wiggle one finger or one toe. Small movements often break the paralysis faster than trying to sit up.",
     "Breathe slowly. The pressure feels real but your breathing works fine.",
-    "Prevent it: steady sleep times, enough sleep, less stress, and sleeping on your side. It shows up more on your back and when you're short on sleep.",
+    "Prevent it: steady sleep times, enough sleep, less stress, and sleeping on your side. The Hag shows up more on your back and when you're short on sleep.",
     "See a doctor if it happens often, scares you away from sleep, or comes with falling asleep suddenly during the day."
   ],
   shortcut: "Wiggle a toe and count slow breaths. The Hag never stays past the count of 60.",

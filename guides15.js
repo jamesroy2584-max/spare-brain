@@ -47,7 +47,7 @@ window.GUIDES.push(
   steps: [
     "Pick your floor: the few things that keep you safe and okay even on the worst day. For most people that's meds, water, food, teeth, toilet, and some rest.",
     "Order matters. Meds first (they're time-sensitive), then water and food, then teeth, then a quick clean.",
-    "Write each floor item a bad-day version. Teeth: a fluoride rinse. Shower: a washcloth on face, pits, and privates. Food: a no-cook plate.",
+    "Write a bad-day version of each item. Teeth: a fluoride rinse. Shower: a washcloth on face, pits, and privates. Food: a no-cook plate.",
     "Put the list where you'll see it: bathroom mirror, phone lock screen, or as repeating tasks here.",
     "Hit the floor first. Anything above it is a bonus, not a requirement.",
     "Good day? Do the full versions. Bad day? Floor only, and that counts as a full win.",
@@ -65,7 +65,7 @@ window.GUIDES.push(
   steps: [
     "Aim for twice a day, two minutes each, with fluoride toothpaste and a soft brush. Manual or powered both work.",
     "Two minutes is about 30 seconds for each quarter of your mouth. A song or a phone timer handles the counting.",
-    "Sit down to do it. On the bed with a cup to spit in counts. So does the shower.",
+    "Sit down to brush. On the bed with a cup to spit in counts. So does the shower.",
     "Hate the taste or foam? Try a mild or unflavored toothpaste. Hate the feel? Try a different brush head or a powered brush.",
     "Can't manage it tonight? Rinse with water or a fluoride rinse, and brush in the morning. Once is better than none.",
     "Clean between teeth once a day when you can. Floss picks are easier one-handed.",
@@ -154,10 +154,10 @@ window.GUIDES.push(
   callouts: ["Weekly pillbox.", "Next to something you never skip.", "Phone alarm.", "Up-to-date med list."],
   steps: [
     "Fill a weekly pillbox once a week, same day, same time. Morning and evening rows if you need them.",
-    "Keep it next to something you never skip: the coffee maker, your toothbrush, the dog's food. That habit becomes the reminder.",
+    "Keep the pillbox next to something you never skip: the coffee maker, your toothbrush, the dog's food. That habit becomes the reminder.",
     "Set a phone alarm for each dose time. Turn the alarm off only after the pill is in your mouth.",
-    "Not sure if you took it? The pillbox answers. If the slot is empty, you took it.",
-    "Know your missed-dose rule for each med. For many meds, you skip it and take the next one on time. Never double up unless your doctor or pharmacist says to.",
+    "Not sure if you took a dose? The pillbox answers. If the slot is empty, you took it.",
+    "Know your missed-dose rule for each med. For many meds, you skip the missed dose and take the next one on time. Never double up unless your doctor or pharmacist says to.",
     "Keep a med list with names, doses, and times in your wallet and phone. Bring it to every appointment.",
     "Ask your pharmacist to line up refill dates so you make one trip instead of five. Never stop a med suddenly without asking. " + NOTE
   ],
@@ -177,7 +177,7 @@ window.GUIDES.push(
     "Pair it with something you like: a podcast only during showers, a favorite song only while brushing.",
     "Remove one step. Toothpaste already on the brush. Clothes already out. Shower chair already in.",
     "Use a cue, not willpower: \"After coffee, I brush.\" Same place, same time, every day.",
-    "Done? Mark it here. Seeing it checked off is a small reward, and small rewards add up."
+    "Done? Mark the task done in the app. Seeing it checked off is a small reward, and small rewards add up."
   ],
   shortcut: "Make it tiny, get company, remove one step.",
   avoid: ["Don't call it laziness. It isn't.", "Don't wait to feel motivated. Start first and the motivation tends to follow.", "Don't turn one missed day into a missed week."],
@@ -263,9 +263,9 @@ window.GUIDES.push(
   steps: [
     "A bad day or a bad week happens to everyone. Basics slipping most days for two weeks or more is worth a closer look.",
     "Depression often shows up as trouble with daily tasks, not just sadness: low energy, sleep and appetite changes, trouble deciding, losing interest.",
-    "Other things can cause it too: pain, a flare, a medication change, burnout, grief, or an infection. Fatigue isn't always mood.",
+    "Other things can make self-care slip too: pain, a flare, a medication change, burnout, grief, or an infection. Fatigue isn't always mood.",
     "Tell one person: your doctor, your partner, or a friend. Say it plainly: \"I haven't been able to shower or eat right for a few weeks.\"",
-    "Bring it up at your next appointment, or call sooner. Ask: \"Could this be depression, a med side effect, or my condition?\"",
+    "Mention the slipping at your next appointment, or call sooner. Ask: \"Could this be depression, a med side effect, or my condition?\"",
     "Until then, go back to the floor: meds, water, food, teeth. Lower the bar. That isn't quitting.",
     "Thoughts of death or suicide? Call or text 988 now. If you're in immediate danger, call 911. " + NOTE
   ],

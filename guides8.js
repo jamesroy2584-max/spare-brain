@@ -39,7 +39,7 @@ window.GUIDES.push(
     "1 week: dress rehearsal. Wear the full costume for 30 minutes, sit, walk, use the bathroom. Fix what bugs you.",
     "3 days: buy candy, non-food treats, and party food.",
     "Day before: charge everything, lay out the costume, fill the cooler. Day after: nothing scheduled.",
-    "The Dates tab can hand you each of these steps on the right day."
+    "Dates, in the Toolbox, can remind you of each of these steps on the right day."
   ],
   shortcut: "Put the whole plan on your calendar once from the Dates tab. Then just do whatever today's reminder says.",
   avoid: ["Don't start the costume the week of. Glue and paint cure on their own schedule, not yours.", "Don't plan the party for the night after a big event. You'll be running on fumes."],
@@ -73,10 +73,10 @@ window.GUIDES.push(
     "Kit: EVA foam floor mats or craft sheets, a craft knife with spare blades, a cutting mat, contact cement, a hot glue gun, Velcro, elastic, and acrylic paint.",
     "Make a paper or poster-board pattern first. Tape it to yourself and check the fit before you cut foam.",
     "Cut with a fresh blade, held straight up, in a few light passes. A dull blade tears foam. Snap off or swap blades often.",
-    "Contact cement: thin coat on BOTH edges, wait until it's tacky (about 5 to 15 minutes), then press together. It grabs instantly, so line it up first.",
-    "Ventilation matters. Use it outside or with a window open and a fan pulling air out. A respirator rated for organic vapors is the real protection.",
-    "Heat gun (optional): warms foam so it bends and holds a curve. Keep it moving, keep fingers off the hot nozzle, and set it down on a stand.",
-    "Cardboard is fine too. Layer it, hot glue it, and coat it with a mix of white glue and water to stiffen it.",
+    "Contact cement: thin coat on BOTH edges, wait until it's tacky (about 5 to 15 minutes), then press together. It grabs instantly, so line the pieces up first.",
+    "Ventilation matters. Use contact cement outside or with a window open and a fan pulling air out. A respirator rated for organic vapors is the real protection.",
+    "Heat gun (optional): warms foam so it bends and holds a curve. Keep the heat gun moving, keep fingers off the hot nozzle, and set the gun down on a stand.",
+    "Cardboard is fine too. Layer the cardboard, hot glue the layers, and coat them with a mix of white glue and water to stiffen it.",
     "Seal foam before painting (flexible primer or a few coats of white glue mix), then paint. Dry-brush a lighter color on the edges to make it look real.",
     "Attach with elastic, Velcro, or straps to clothes you already own. Nothing glued to skin.",
     "Low energy: work sitting down, 20 minutes a session, and leave pieces drying overnight between steps."
@@ -95,9 +95,9 @@ window.GUIDES.push(
     "Leave the business end alone. Keep the rubber tip, the grip, and the height exactly as they are. The top should still land at your wrist crease with your arm hanging loose.",
     "Check the rubber tip first. If it's worn smooth, replace it before a long night on unfamiliar ground.",
     "Decorate the shaft: wrap ribbon, faux vines, or paper tape spirals. Use washi tape or painter's tape so it peels off clean.",
-    "Add a topper only if it's light: a foam crystal, a foam skull, a small LED light. Attach below the handle so your grip doesn't change, and keep it under a few ounces.",
+    "Add a topper only if it's light: a foam crystal, a foam skull, a small LED light. Attach below the handle so your grip doesn't change, and keep the topper under a few ounces.",
     "Add reflective tape near the bottom. Cars see it and so does anyone walking behind you.",
-    "Practice with it for 10 minutes at home, especially stairs and curbs.",
+    "Practice with the decorated cane for 10 minutes at home, especially stairs and curbs.",
     "If you're carrying a bag of candy too, use a crossbody bag. Keep your cane hand free."
   ],
   shortcut: "Wizard. A thrift-store robe, a pointy hat, ribbon wrapped around the cane, and an LED crystal. Done in an hour, and the cane is the hero piece.",
@@ -110,7 +110,7 @@ window.GUIDES.push(
   voice: "Heat makes MS symptoms louder. The costume should work around that, not fight it.",
   callouts: ["Cooling vest 30 to 60 minutes before.", "Breathable layers, no sealed mask.", "Ice water every 20 minutes.", "Mask-off breaks somewhere cool."],
   steps: [
-    "Plan for heat. A warm room, a crowd, and layers can make MS symptoms worse fast. It usually fades once you cool down, but plan so it doesn't start.",
+    "Plan for heat. A warm room, a crowd, and layers can make MS symptoms worse fast. The extra symptoms usually fade once you cool down, but plan so they don't start.",
     "Skip sealed full-head masks and rubber hoods. Use makeup, a hat, or a half mask you can push up.",
     "Use light, breathable layers: cotton or moisture-wicking base, costume pieces on top that come off easily.",
     "Pre-cool: wear a cooling vest for 30 to 60 minutes before you go. The effect can last a couple of hours.",
@@ -118,7 +118,7 @@ window.GUIDES.push(
     "Carry ice water and sip every 20 minutes or so. A small spray bottle for your face and wrists helps too.",
     "Schedule cool-down breaks: step outside, find a fan or AC, take the hat off for 10 minutes.",
     "Know your early warning signs: blurry vision, weakness, heavier legs, more fatigue. That's your signal to cool down now, not later.",
-    "Do a 30-minute dress rehearsal at home to see how hot it actually runs."
+    "Do a 30-minute dress rehearsal at home to see how hot the costume actually runs."
   ],
   shortcut: "Any costume with a coat, cape, or robe can hide a cooling vest. Choose those and the problem mostly solves itself.",
   avoid: ["Don't push through. Heat symptoms are a sign to cool off.", "Don't wear thick foam armor directly on your torso all night."],
@@ -130,7 +130,7 @@ window.GUIDES.push(
   voice: "Movie wounds are just wax, color, and confidence.",
   callouts: ["Patch test first.", "Wax wound, edges blended.", "Bruise colors in layers.", "Remove gently with the right remover."],
   steps: [
-    "Patch test everything 24 to 48 hours ahead: makeup, wax, glue, blood. Put a dab inside your arm. If you have sensitive skin, give it longer. Any itching, redness, or bumps means don't use it.",
+    "Patch test everything 24 to 48 hours ahead: makeup, wax, glue, blood. Put a dab inside your arm. If you have sensitive skin, wait longer. Any itching, redness, or bumps means don't use that product.",
     "Latex allergy? Skip liquid latex completely. Use scar wax or silicone-free products.",
     "Start on clean skin with a thin barrier layer (a skin-safe primer or a light moisturizer).",
     "Scar wax wound: warm a bit of wax in your fingers, press it on, blend the edges flat into the skin. Cut a groove with a spoon handle, add dark red in the groove, then fake blood.",
@@ -151,12 +151,12 @@ window.GUIDES.push(
   callouts: ["Corn syrup base.", "Red plus a drop of blue or green.", "Cocoa for thickness.", "Stain test before you wear it."],
   steps: [
     "Basic recipe: 1 cup corn syrup, 1 tablespoon red food coloring, and a tiny drop of blue or green to darken it. Real blood isn't bright red.",
-    "Thicker, more opaque: stir in a spoon of cocoa powder or cornstarch. Thin it with water for drips.",
+    "Thicker, more opaque: stir in a spoon of cocoa powder or cornstarch. Thin the blood with water for drips.",
     "Mouth-safe: this kitchen recipe is the only kind for in the mouth. Don't put store blood in your mouth unless the label says it's mouth-safe.",
     "Scab or dried blood: mix a little coffee grounds and cocoa into a dab of the thick version.",
     "Patch test on your arm first. Food coloring can stain skin for a day.",
     "Stains: corn syrup blood stains fabric, grout, and carpet. Test on a hidden spot of the costume. Lay old towels in the car and on chairs.",
-    "Wash it off with warm soapy water. Pre-treat clothes with dish soap and wash in cold."
+    "Wash the blood off with warm soapy water. Pre-treat clothes with dish soap and wash in cold."
   ],
   shortcut: "Drip a few drops from a spoon held high. Splatter looks more real than a wide smear.",
   avoid: ["Don't wear it to a friend's house with light carpet or a white couch.", "Don't use it near the eyes."],
@@ -168,9 +168,9 @@ window.GUIDES.push(
   voice: "Fog and a flickering light do more than a $200 animatronic.",
   callouts: ["Dry ice: gloves, tongs, warm water.", "Flicker bulb, not flames.", "UV light makes paint glow.", "Hidden speaker, low creak."],
   steps: [
-    "Dry ice fog: put warm or hot water in a bucket or cauldron, then add dry ice with tongs or thick gloves. Never touch it bare-handed. Roughly a pound gives a few minutes of fog, so add chunks as you go.",
-    "Dry ice rules: use it in ventilated space, never seal it in a closed container, keep it out of drinks, and keep kids and pets away. The fog sinks, so don't let little ones lie in it.",
-    "Fog machine: use a fog chiller (a cooler box of ice the fog passes through) to keep it low to the ground.",
+    "Dry ice fog: put warm or hot water in a bucket or cauldron, then add dry ice with tongs or thick gloves. Never touch dry ice bare-handed. Roughly a pound gives a few minutes of fog, so add chunks as you go.",
+    "Dry ice rules: use dry ice in a ventilated space, never seal dry ice in a closed container, keep it out of drinks, and keep kids and pets away. The fog sinks, so don't let little ones lie in it.",
+    "Fog machine: use a fog chiller (a cooler box of ice the fog passes through) to keep the fog low to the ground.",
     "Lighting: cheap flicker LED bulbs in a porch light, orange and purple floodlights from below, and one green spotlight for anything creepy.",
     "Glowing eyes in a bush: two small LED tea lights behind cardboard with two eye holes. Spooky with no electricity bill.",
     "UV (black light): highlighter-yellow paint, white fabric, and fluorescent tape glow. A UV flashlight is cheap.",
@@ -213,7 +213,7 @@ window.GUIDES.push(
     "Potion bottles: old jars, colored water, a printed label, a drip of hot glue for wax.",
     "Creepy cloth: cheesecloth over furniture, torn and pulled apart. Lightly spray with tea for an aged look.",
     "Light it: swap one lamp for an orange or purple bulb and add battery tea lights. That's 80% of the mood.",
-    "Store it: one labeled bin per zone so next year's setup is open-and-place."
+    "Store decorations: one labeled bin per zone so next year's setup is open-and-place."
   ],
   shortcut: "Swap every lamp bulb in one room for orange or purple and add six tea lights. Instant set.",
   avoid: ["Don't drape cloth over lamps or heaters.", "Don't put fake cobwebs where they can reach candles or bulbs."],
@@ -285,11 +285,11 @@ window.GUIDES.push(
   steps: [
     "Choose your effort: carve (most work), paint (sit and paint, no knives), or a craft-store foam pumpkin (carve once, keep for years).",
     "Carving: sit at a table. Put down newspaper. Use a pumpkin carving kit saw, not a kitchen knife. Saws wobble less.",
-    "Cut the lid from the back at an angle, so it doesn't fall in. Or cut the hole in the bottom and set it over the light.",
+    "Cut the lid from the back at an angle, so the lid doesn't fall in. Or cut the hole in the bottom and set the pumpkin over the light.",
     "Scoop out seeds and thin the face wall to about an inch. Thinner walls carve easier and glow more.",
     "Tape a printed pattern on, poke along the lines with a pin, then saw from dot to dot.",
     "Saw in short up-and-down strokes. Keep your other hand behind the blade, not in front.",
-    "Light it with an LED or battery light. Never candles on a porch with costumes walking by.",
+    "Light the pumpkin with an LED or battery light. Never candles on a porch with costumes walking by.",
     "Painting: acrylic paint, a sealant spray, and a fat brush. Kids can do it without a blade.",
     "Rub petroleum jelly on cut edges to slow drying. A carved pumpkin lasts 3 to 5 days in the heat."
   ],

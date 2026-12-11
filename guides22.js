@@ -29,7 +29,7 @@ window.GUIDES.push(
   steps: [
     "Mutual aid means people meeting each other's needs directly. Rides, food, rent help, a ladder, someone to sit with you at the ER. Nobody has to be a saint or an organization.",
     "Mutual aid isn't charity. Charity runs one way and often has strings: prove you deserve it. Mutual aid runs both ways. Today you need, next month you give. Both count.",
-    "You already do it. Lending a truck, watching a neighbor's dog, texting a friend after their appointment. This series makes it a little more deliberate.",
+    "You already do mutual aid. Lending a truck, watching a neighbor's dog, texting a friend after their appointment. This series makes it a little more deliberate.",
     "Start with what you have, not what you lack. Time, a car, a skill, a spare room, patience on the phone with insurance, or just being good at research.",
     "Disabled, broke, or tired still counts. Calling someone who's lonely, sharing a coupon, or knowing who to call is real help.",
     "Pick one small thing this week. One offer to one person, or one ask you've been putting off.",
@@ -49,7 +49,7 @@ window.GUIDES.push(
     "Match the ask to the person. The friend with the truck gets the moving ask. The friend who loves phone calls gets the lonely-evening ask. See Map Your People.",
     "Add an easy out. \"Totally fine if not.\" It makes yes feel like a choice and no feel safe, and people say yes more when no is allowed.",
     "Give the details up front: time, place, what it involves, how long. A yes shouldn't turn into ten follow-up questions.",
-    "Use the message builder below if words are hard. It writes the text, and you send it.",
+    "Use the message builder below if words are hard. The builder writes the text, and you send it.",
     "If they say no, it's about their week, not your worth. Ask someone else, or ask again later.",
     "Thank them once, warmly. You don't owe a speech or a matching favor right away.",
     "Chronic illness note: ask on a good day for the bad days. \"If I text you 'flare,' could you bring soup?\" Pre-arranged help takes no energy when you need it."
@@ -69,7 +69,7 @@ window.GUIDES.push(
     "Offer what you'll actually do. A small promise you keep beats a big one you drop.",
     "Ask before fixing. \"Do you want help, or do you want me to listen?\" Both are help.",
     "When they say yes, handle the details yourself. Don't make a sick or grieving person coordinate you.",
-    "Drop-off beats visit when people are wiped out. Leave it at the door and text.",
+    "Drop-off beats visit when people are wiped out. Leave the food or item at the door and text.",
     "Check in again later, when everyone else has gone quiet. Week three after a funeral or surgery is when help disappears.",
     "If they say no, believe them. Offer once more another time, then leave the door open."
   ],
@@ -89,7 +89,7 @@ window.GUIDES.push(
     "Next to each person, write what they're good for: rides, meals, errands, talking, chores, pets, money questions, tech, emergencies.",
     "Leave empty spots. They're not failures, they're room. Maybe a neighbor, a support group, or a mutual aid group fills one later.",
     "Use the map below. It stays on this phone. When you need a ride, it shows who you marked for rides.",
-    "Look at it every few months. People move, get sick, or get closer. Update it.",
+    "Look at your map every few months. People move, get sick, or get closer. Update the map.",
     "Ask yourself the other side too: whose map are you on? Who might call you?"
   ],
   shortcut: "Two names for emergencies, one name each for rides, food, and talking. That's a working map.",
@@ -195,7 +195,7 @@ window.GUIDES.push(
   voice: "Give what you can let go of. Then actually let it go.",
   callouts: ["Give it instead of lending it.", "Pay the bill directly.", "Crowdfunding: know who's asking.", "Never gift cards, wires, or crypto."],
   steps: [
-    "Between friends and family, give it instead of lending it when you can. Only give what you can afford never to see again. Loans between friends sour more friendships than anything.",
+    "Between friends and family, give money instead of lending it when you can. Only give what you can afford never to see again. Loans between friends sour more friendships than anything.",
     "If it has to be a loan, write down the amount, the plan, and the date. Simple and kind beats vague and awkward.",
     "Paying a bill directly (a utility, rent, or pharmacy) can feel easier for both of you than handing over cash.",
     "Pooling money for someone? One trusted person collects it, and everyone sees where it goes.",
@@ -233,7 +233,7 @@ window.GUIDES.push(
   voice: "You can't pour from a cup that's on the floor.",
   callouts: ["Know your yes for this week.", "A no that's kind and short.", "Rest is part of the work.", "Receiving counts as taking part."],
   steps: [
-    "Decide your yes for the week ahead of time. Maybe one ride and one meal. When it's used up, you're done, guilt-free.",
+    "Decide your yes for the week ahead of time. Maybe one ride and one meal. When those are used up, you're done, guilt-free.",
     "Have a short, kind no ready: \"I can't this week, but I hope it works out.\" No reasons needed.",
     "Offer smaller instead of nothing. \"I can't drive, but I can make the calls.\"",
     "Watch the warning signs: dreading texts, resentment, worse sleep, flares, or helping just to avoid your own stuff.",

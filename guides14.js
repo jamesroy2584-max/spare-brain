@@ -73,12 +73,12 @@ window.GUIDES.push(
   steps: [
     "Pick a first target: $500. CFPB uses that as a starting goal, since it covers many car repairs and copays.",
     "Next target: $1,000 or one month of bills, whichever is smaller. Then 3 months of bills. Six if your income or health is unpredictable.",
-    "Keep it in a separate savings account at a bank or credit union, insured by FDIC or NCUA. Separate means you won't spend it by accident. Insured means it's safe.",
-    "Make it automatic. Set a transfer for payday, even $10 or $25. Habit first, amount later.",
-    "Feed it windfalls: tax refunds, rebates, birthday cash, the last payment of an installment plan you just finished.",
+    "Keep the cushion in a separate savings account at a bank or credit union, insured by FDIC or NCUA. Separate means you won't spend it by accident. Insured means it's safe.",
+    "Make saving automatic. Set a transfer for payday, even $10 or $25. Habit first, amount later.",
+    "Add windfalls to the cushion: tax refunds, rebates, birthday cash, the last payment of an installment plan you just finished.",
     "What counts as an emergency: car repair, medical bills, urgent home repair, lost income. Not a sale.",
-    "Used it? Good, that's its job. Refill it before going back to other goals.",
-    "In Money: tap \"Add my emergency cushion.\" It suggests a target and a monthly amount from your real bills. " + NOTE
+    "Used the cushion? Good, that's its job. Refill the cushion before going back to other goals.",
+    "In Money: tap \"Add my emergency cushion.\" The app suggests a target and a monthly amount from your real bills. " + NOTE
   ],
   shortcut: "Automatic transfer on payday into a separate account. Then forget about it.",
   avoid: ["Don't keep it in investments that can drop right when you need it.", "Don't wait for a big amount to start. $10 counts.", "Don't feel guilty using it for a real emergency."],
@@ -114,7 +114,7 @@ window.GUIDES.push(
     "List what doesn't come monthly: car registration and inspection, insurance paid every 6 or 12 months, property tax, memberships, holidays and birthdays, vet checkups.",
     "Add them up and divide by 12. That's what to set aside every month.",
     "Add each one in Money as a bill with Yearly or Every 3 months, so the forecast sees it coming.",
-    "Set the monthly amount aside as a savings goal named \"Yearly bills.\" Money tagged for it stops looking spendable.",
+    "Set the monthly amount aside as a savings goal named \"Yearly bills.\" Money set aside this way stops looking spendable.",
     "When the bill comes, pay it from that goal. No scramble, no card.",
     "Bonus: many insurers charge less if you pay 6 or 12 months at once. This is how you afford the cheaper option.",
     "In Money: \"Set aside for yearly bills\" adds the goal and works out the monthly amount from your yearly and quarterly bills. " + NOTE
@@ -177,7 +177,7 @@ window.GUIDES.push(
     "Homeowners: most states have property tax breaks for people 65 and older or with disabilities, like extra exemptions or freezes. Ask your county assessor or appraisal office what you qualify for. Some let you file late.",
     "Disability: if health keeps you from working, look into Social Security disability. A disability attorney usually gets paid only if you win.",
     "Taxes: free filing, and credits like the EITC. See Taxes: File Free.",
-    "Got approved? Add it in Money as income, or lower the bill it pays for. " + NOTE
+    "Got approved? Add the benefit in Money as income, or lower the bill it pays for. " + NOTE
   ],
   shortcut: "Call 211. One call can point you to food, utility, and housing help near you.",
   avoid: ["Don't pay anyone to apply for benefits for you. Applying is free.", "Don't assume you make too much. Check, since limits differ by program.", "Don't give your Social Security number to anyone who calls you first."],
@@ -191,7 +191,7 @@ window.GUIDES.push(
   callouts: ["Check the APR.", "Payday and title loans.", "Pay-later pileups.", "Better options."],
   steps: [
     "Always look at the APR, the yearly cost. A typical payday loan charges $15 per $100 for two weeks. That's almost 400% a year. Credit cards run about 12 to 30%.",
-    "Payday loans are due in full on your next payday. Most people can't, so they roll it over and pay the fee again. That's the trap.",
+    "Payday loans are due in full on your next payday. Most people can't pay it all, so they roll the loan over and pay the fee again. That's the trap.",
     "Car title loans put your car on the line. Miss payments and they can take it. That's how you lose the ride to work and appointments.",
     "Buy now, pay later: often no interest, but there are late fees. Several at once add up fast, and returns can get messy. Count each one as a bill.",
     "Better options first: call the company and ask for a payment plan or due-date change. Ask a credit union about a small-dollar loan. Call 211 for local help. Use your cushion if you have one.",
@@ -213,7 +213,7 @@ window.GUIDES.push(
     "Only invest money you won't need for at least 5 years. Markets drop, sometimes a lot, and you don't want to be forced to sell.",
     "Index funds track a whole market instead of picking winners. The SEC notes they usually cost less, and costs come straight out of your returns.",
     "Check the expense ratio, the fund's yearly fee. Two funds can hold the same things, and the cheaper one usually leaves you with more.",
-    "Spread it out (diversify). One broad fund can hold thousands of companies, so one company tanking won't sink you.",
+    "Spread your money out (diversify). One broad fund can hold thousands of companies, so one company tanking won't sink you.",
     "Time matters more than timing. Small amounts added regularly grow through compounding. Try the SEC compound interest calculator.",
     "Retirement accounts (IRA, 401(k)) are usually the best place to start, because of the tax breaks. See Retirement Accounts.",
     "Before trusting anyone with your money, look them up on Investor.gov. Real advisers show up there. " + NOTE

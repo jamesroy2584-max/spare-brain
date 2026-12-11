@@ -76,12 +76,12 @@ window.GUIDES.push(
   callouts: ["Say their name out loud right away.", "Hook it to something: Ray with the red hat.", "Ask a friend, quietly.", "Or just admit it. Nobody minds."],
   steps: [
     "When you first hear a name, say it back out loud: \"Nice to meet you, Ray.\" Saying words aloud helps them stick, per memory research.",
-    "Hook it to something you can see. Ray, red hat. Maria, made the dip.",
-    "Use it once more before you part: \"Good talking with you, Ray.\"",
+    "Hook the name to something you can see. Ray, red hat. Maria, made the dip.",
+    "Use the name once more before you part: \"Good talking with you, Ray.\"",
     "Already forgot? Introduce them to someone else: \"Have you met my friend Sam?\" They usually say their own name.",
     "Or ask a friend quietly: \"Who's the guy in the red hat?\"",
     "Or just own it: \"I'm so sorry, I've blanked on your name.\" This works fine, and most people are relieved they're not the only one.",
-    "Afterward, put it in your phone: name plus one detail."
+    "Afterward, put the name in your phone: name plus one detail."
   ],
   shortcut: "\"Remind me your name?\" said with a smile is socially fine, even the second time. The third time, make it a joke.",
   avoid: ["Don't fake it for months. The longer you wait, the more awkward it gets.", "Don't guess. A wrong name is worse than asking."],
@@ -109,7 +109,7 @@ window.GUIDES.push(
 {
   id: "cringe", grp: "social", title: "Recover from a Cringe Moment", short: "You said a weird thing, and now it's 2 a.m.", mins: 10, e: 1,
   voice: "Your brain is replaying it in high definition. Everyone else saw it in low resolution, once, and moved on.",
-  callouts: ["Name it: that was awkward.", "Decide: fix it, or let it go.", "If fixing, keep it to one sentence.", "Then close the tab in your head."],
+  callouts: ["Name the day: that was awkward.", "Decide: fix it, or let it go.", "If fixing, keep it to one sentence.", "Then close the tab in your head."],
   steps: [
     "Know the science. People expect to be judged far more harshly for blunders than they really are. The audience is kinder than the critic in your head.",
     "Ask one question: did it hurt anyone? If no, it was just awkward. Awkward is survivable.",
@@ -128,7 +128,7 @@ window.GUIDES.push(
   voice: "Stimming is your nervous system's volume knob. Use it.",
   callouts: ["Pocket fidget: a smooth stone, a ring, a textured keychain.", "Quiet movement: toes, fingers, a pen click (silent kind).", "Chew: gum or a mint.", "Breaks: step out before you need to."],
   steps: [
-    "Know what it is. Stimming is repeating a movement or sound because it helps you regulate. Most people do it some, like leg bouncing or pen clicking.",
+    "Know what stimming is. Stimming is repeating a movement or sound because it helps you regulate. Most people do it some, like leg bouncing or pen clicking.",
     "Pocket stims are invisible: a smooth stone, a ring to spin, a textured keychain, a bit of fabric to rub.",
     "Low-key body stims: press your toes into your shoes, press your fingertips together, squeeze your hands under the table.",
     "Chewing gum or a mint helps many people focus and settle.",
@@ -151,7 +151,7 @@ window.GUIDES.push(
     "Write your opener on a card or phone: \"I want to talk about something that's been bugging me. Is now OK?\"",
     "Use \"I\" sentences: \"I feel brushed off when plans change last minute. I need a day's notice.\"",
     "Expect defensiveness. It's normal. Say \"I hear you\" and repeat your ask once, calmly.",
-    "Know your stopping point. If it gets loud: \"I'm going to take a break. We can pick this up later.\" Then go.",
+    "Know your stopping point. If the talk gets loud: \"I'm going to take a break. We can pick this up later.\" Then go.",
     "You don't need them to agree that you're right. You need them to know what you need.",
     "Afterward, write down what was agreed, even just for yourself. Memory gets fuzzy, and families rewrite history."
   ],
@@ -300,7 +300,7 @@ window.GUIDES.push(
   voice: "The bill for socializing comes the next day. Pay it on purpose.",
   callouts: ["Quiet, dim, nobody needs you.", "Easy food, water, meds.", "Something that holds your attention.", "Reconnect when you're ready."],
   steps: [
-    "Expect it. Being wiped out after a big event is common, especially for neurodivergent folks. It's recovery, not failure.",
+    "Expect the crash. Being wiped out after a big event is common, especially for neurodivergent folks. It's recovery, not failure.",
     "First: quiet, dim, and no demands. Phone on do not disturb. Skip the group chat.",
     "Basics next: water, easy food, meds, a shower if it helps.",
     "Do something that fully holds your attention: a favorite show, a hobby, a game, a special interest.",
@@ -323,7 +323,7 @@ window.GUIDES.push(
     "Get the new facts: what time, where, who, how long.",
     "Find what stays the same. Same people? Same food? Same end time? Hold onto that.",
     "Decide if the new version still works for you. You're allowed to say, \"That doesn't work for me this time.\"",
-    "Use Plan B. Keep a backup activity in your pocket for every plan, like a book, an errand, or a walk. If plans fall through, switch to it.",
+    "Use Plan B. Keep a backup activity in your pocket for every plan, like a book, an errand, or a walk. If plans fall through, switch to the backup.",
     "Add buffer time to holiday plans. Travel runs late, food runs late, everyone runs late.",
     "Tell your people, kindly and once: \"Changes are hard for me. A day's notice really helps.\""
   ],
@@ -346,7 +346,7 @@ window.GUIDES.push(
     "Drink when you're thirsty. Wilderness medicine guidelines say thirst is a good guide for most people.",
     "Check your pee: pale yellow is good. Dark yellow means drink more.",
     "After: drink water, then eat a normal meal with some salt. That covers most of your recovery.",
-    "Danger sign: headache, nausea, or confusion after drinking lots of plain water and eating little. That could be low sodium, not dehydration. Stop drinking plain water, eat something salty, and get help if it doesn't improve."
+    "Danger sign: headache, nausea, or confusion after drinking lots of plain water and eating little. That could be low sodium, not dehydration. Stop drinking plain water, eat something salty, and get help if you don't feel better."
   ],
   shortcut: "Set a 20-minute timer on your phone or watch. When it buzzes, take a few sips and eat a bite of something salty. No thinking required.",
   avoid: ["Don't force down water when you're not thirsty, just to hit a number. Overdrinking is dangerous too.", "Don't skip the salty snacks on long, hot hikes. Water alone isn't enough."],
@@ -362,8 +362,8 @@ window.GUIDES.push(
     "Put a full bottle where you sit: your chair, the car, your desk, your bedside.",
     "Tie drinks to things you already do: a glass with meds, with each meal, and after each bathroom trip.",
     "Check your pee: pale yellow is the goal. Dark means drink more.",
-    "Bladder issues, like with MS? Don't cut back on fluids all day. MS groups warn that it raises infection risk and can make urgency worse.",
-    "Instead, time it: sip steadily through the day, ease off about two hours before bed, and ease off before long stretches without a bathroom.",
+    "Bladder issues, like with MS? Don't cut back on fluids all day. MS groups warn that cutting back raises infection risk and can make urgency worse.",
+    "Instead, time your drinks: sip steadily through the day, ease off about two hours before bed, and ease off before long stretches without a bathroom.",
     "Go easy on caffeine and alcohol. Both can irritate the bladder.",
     "Feeling foggy, cranky, or headachy? Try a glass of water before anything else. It's the cheapest fix there is."
   ],
