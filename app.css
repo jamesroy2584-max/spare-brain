@@ -2687,3 +2687,4 @@ body[data-view="list"] main > .top3 { margin: 0 auto; }
 .lf-av button { white-space: nowrap; padding: 0 12px; }
 .lf-r .lf-av { flex-wrap: wrap; }
 .lf-r .lf-av { gap: 6px; } .lf-av button { padding: 0 10px; gap: 6px; }
+.t3-why { font-size: .8rem; font-weight: 700; color: var(--bad, #FF8A8A); }

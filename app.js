@@ -118,6 +118,23 @@ const winLabel = (w) => { const k = Object.keys(TODW).find((x) => TODW[x][0] ===
 const active = () => S.tasks.filter((t) => !t.done && !(t.snooze && t.snooze > Date.now()));
 const repResting = (t) => t.rep > 0 && !t.done && (t.lastDone || 0) > 0 && (dueDays(t.due) ?? 0) > 0; // repeat done, next one not due yet
 const todayRanked = () => ranked().filter((r) => !repResting(r.t) && !RT.missed(r.t)); // missed routines sit on the routine card, not your Top 3 // Today screen: finished repeats live in the list's "Done for now" group
+// v248: one shared Top 3 order (Today card, the bot, check-in). Today's tasks first, fit or not, then other days.
+//  1 due today/overdue, fits, no time or its time has come   2 same, timed later today (earliest first)
+//  3 due today/overdue that don't fit right now (shown with the reason)   4 no date, fits   5 another day, OK early, fits apart from the date
+// The List keeps its own order. Skips this session still sink, as before.
+const t3Mins = (t) => { if (!t.at) return -1; const [h, m] = t.at.split(":").map(Number); return h * 60 + m; };
+const t3Late = (t) => dueDays(t.due) === 0 && t3Mins(t) > new Date().getHours() * 60 + new Date().getMinutes();
+const t3Why = (r) => { const w = r.why.find((x) => !x.up); return w ? w.txt.replace(/ \(.*\)$/, "") : "Doesn't fit right now"; };
+function top3List() {
+  const R = todayRanked(), td = (r) => { const d = dueDays(r.t.due); return d != null && d <= 0; };
+  const byT = (a, b) => t3Mins(a.t) - t3Mins(b.t) || b.s - a.s, sk = (r) => sessionSkip.has(r.t.id);
+  const T = R.filter(td), A = T.filter((r) => r.fits && !t3Late(r.t)), B = T.filter((r) => r.fits && t3Late(r.t)).sort(byT);
+  const C = T.filter((r) => !r.fits).sort((a, b) => t3Late(a.t) - t3Late(b.t) || (t3Late(a.t) ? byT(a, b) : b.s - a.s));
+  const D = R.filter((r) => !r.t.due && r.fits);
+  const E = R.filter((r) => (dueDays(r.t.due) ?? 0) > 0 && canEarly(r.t) && S.ctx.loc !== "trapped" && r.why.every((w) => w.up || w.k === "due")).map((r) => ({ ...r, fits: true, early: true }));
+  const out = [...A, ...B, ...C, ...D, ...E];
+  return [...out.filter((r) => !sk(r)), ...out.filter(sk)];
+}
 function ranked(ctx = S.ctx, useSkips = true) {
   return active().map((t) => ({ t, ...score(t, ctx) }))
     .sort((a, b) => (useSkips ? sessionSkip.has(a.t.id) - sessionSkip.has(b.t.id) : 0) || (b.fits - a.fits) || (b.s - a.s));
@@ -421,14 +438,14 @@ function vTop3(onList) {
   const R = todayRanked(), resting = active().filter(repResting).length;
   if (!R.length && resting) return `<section class="top3 empty3"><div><h2>Top 3 right now</h2><p class="muted sm">All caught up. ${resting} repeating task${resting === 1 ? " is" : "s are"} done for now and will come back on ${resting === 1 ? "its" : "their"} next date.</p></div><div class="cta-row"><button class="btn ghost sm" data-act="add">Add a task</button>${FL}</div></section>`;
   if (!R.length) return `<section class="top3 empty3"><div><h2>Top 3</h2><p class="muted sm">Your list is empty. Add what's on your plate and your top picks show up here.</p></div><div class="cta-row"><button class="btn ghost sm" data-act="add">Add a task</button><button class="btn ghost sm" id="t3-demo">Add examples</button></div></section>`;
-  const top = R.filter((r) => r.fits).slice(0, 3);
-  const soon = R.filter((r) => r.notNow).slice(0, 3), soonL = soon.length ? `<p class="t3-soon muted sm"><b>Later:</b> ${soon.map((r) => `${esc(r.t.title)} <span class="t3-when">(${esc(r.why.find((w) => w.k === "tod").txt.replace(/ \(.*\)$/, "").replace(/^Best /, "").replace(/^Not until /, "at "))})</span>`).join(", ")}. Not the right time yet, so they're not in your top 3.</p>` : "";
+  const top = top3List().slice(0, 3), inT = new Set(top.map((r) => r.t.id));
+  const soon = R.filter((r) => r.notNow && !inT.has(r.t.id)).slice(0, 3), soonL = soon.length ? `<p class="t3-soon muted sm"><b>Later:</b> ${soon.map((r) => `${esc(r.t.title)} <span class="t3-when">(${esc(r.why.find((w) => w.k === "tod").txt.replace(/ \(.*\)$/, "").replace(/^Best /, "").replace(/^Not until /, "at "))})</span>`).join(", ")}. Not the right time yet, so they're not in your top 3.</p>` : "";
   if (!top.length) { const nx = R.filter((r) => r.later).sort((a, b) => (a.t.due || "").localeCompare(b.t.due || ""))[0];
     return `<section class="top3 empty3"><div><h2>Top 3 right now</h2><p class="muted sm">Nothing on your list can be done right now.${nx ? ` Next up: ${esc(nx.t.title)}, ${esc(whenLabel(nx.t.due, nx.t.at))}.` : ""} Rest counts.</p>${soonL}</div><div class="cta-row"><button class="btn ghost sm" data-act="add">Add a task</button>${FL}</div></section>`; }
   return `<section class="top3" aria-label="Top 3 tasks">
     <div class="t3-h"><h2>Top 3 right now</h2>${FL}</div>${PET.t3btn()}
     <ol class="t3">${top.map((r) => { const t = r.t, dt = dueTag(t);
-      return `<li><button class="t3-main" data-act="open" data-id="${t.id}"><span class="t3-t">${esc(t.title)}</span><span class="t3-m">${fmtMins(effMins(t))} · ${EFF[(t.eff || 2) - 1][1]}${dt ? " · " + dt : ""}</span></button>
+      return `<li><button class="t3-main" data-act="open" data-id="${t.id}"><span class="t3-t">${esc(t.title)}</span><span class="t3-m">${fmtMins(effMins(t))} · ${EFF[(t.eff || 2) - 1][1]}${dt ? " · " + dt : ""}${r.early ? (dt ? "" : " · " + esc(dueLabel(t.due, t.at))) + " · OK early" : ""}</span>${r.fits ? "" : `<span class="t3-why">${esc(t3Why(r))}</span>`}</button>
         <button class="btn ghost sm t3-b" data-act="start" data-id="${t.id}" aria-label="Start timer for ${esc(t.title)}">Start</button>
         <button class="btn ghost sm t3-b" data-act="done" data-id="${t.id}" aria-label="Mark ${esc(t.title)} done">Done</button></li>`; }).join("")}</ol>${soonL}${resting && !onList ? `<p class="muted sm t3-rest">${resting} repeating task${resting === 1 ? "" : "s"} done for now. <button class="linkish" data-go="list">See them</button></p>` : ""}
   </section>`;
@@ -926,7 +943,7 @@ function bNight(m) { $$("[data-night]", m).forEach((b) => b.onclick = () => NMK.
 function vBrief() {
   const sr = S.sitrep;
   const R = todayRanked();
-  const top = R.find((r) => r.fits);
+  const top = top3List().find((r) => r.fits);
   const G = rankGuides(sr), NL = needs(sr), g = NL.length >= 2 ? NL[0] : G[0].g;
   const NS = noteScores(sr), noteHit = NS.has(g.id), hasNote = !!(sr.note || "").trim();
   let g2 = G.map((x) => x.g).filter((x) => x.id !== g.id && !NL.includes(x)).slice(0, 2);
@@ -3431,7 +3448,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 11, 2026 (247)";
+const APP_VER = "Dec 11, 2026 (248)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -3535,11 +3552,11 @@ var PET = window.NMPet({ $, $$, esc, isoOff, save, toast, S: () => S,
   toys: () => { petWith = null; go("toys"); window.scrollTo(0, 0); },
   meta: (id) => { const t = S.tasks.find((x) => x.id === id); return t ? taskMeta(t) : ""; },
   title: (id) => S.tasks.find((x) => x.id === id)?.title || "",
-  inTop: (id) => todayRanked().slice(0, 3).some((r) => r.t.id === id),
+  inTop: (id) => top3List().slice(0, 3).some((r) => r.t.id === id),
   edit: (id) => { const t = S.tasks.find((x) => x.id === id); if (!t) return; openEditor(t); ed.querySelector(".pt-edtag")?.remove(); const tg = PET.edTag(); if (tg) { $("#ed-title").parentElement.insertAdjacentHTML("afterend", tg); ed.addEventListener("close", () => ed.querySelector(".pt-edtag")?.remove(), { once: true }); } },
   isDone: (id) => { const t = S.tasks.find((x) => x.id === id); return !t || !!t.done || (t.lastDone || 0) >= today0(); }, // done today, not just moved later
   canOpen: (id) => petCan(S.tasks.find((x) => x.id === id)),
-  startWith: (id, title) => petStart(id, title), render: () => render(), exit: () => go(petFrom || "toys"), logTrk: (k) => NMT.auto(k, "pet"), ac: () => clkAudio(), routines: () => { const d = isoOff(0); return RT.todays().filter((t) => !RT.doneOn(t, d) && !RT.restOn(t, d)).map((t) => ({ id: t.id, title: t.title, sub: t.at ? fmtAt(t.at) : "" })); }, top3: () => todayRanked().slice(0, 3).map((r) => ({ id: r.t.id, title: r.t.title, sub: [dueLabel(r.t.due, r.t.at) || "No due date", fmtMins(effMins(r.t))].filter(Boolean).join(" · ") })), doneTask: (id) => { const t = S.tasks.find((x) => x.id === id); if (t) complete(t); }, nav: (a) => { if (a === "sos") { draftSR = null; triKey = null; sosView = true; go("sitrep"); window.scrollTo(0, 0); } else if (a === "checkin") { draftSR = {}; sq = 0; go("sitrep"); } else if (a === "mv") openMv(); } });
+  startWith: (id, title) => petStart(id, title), render: () => render(), exit: () => go(petFrom || "toys"), logTrk: (k) => NMT.auto(k, "pet"), ac: () => clkAudio(), routines: () => { const d = isoOff(0); return RT.todays().filter((t) => !RT.doneOn(t, d) && !RT.restOn(t, d)).map((t) => ({ id: t.id, title: t.title, sub: t.at ? fmtAt(t.at) : "" })); }, top3: () => top3List().slice(0, 3).map((r) => ({ id: r.t.id, title: r.t.title, sub: [dueLabel(r.t.due, r.t.at) || "No due date", fmtMins(effMins(r.t))].filter(Boolean).join(" · ") })), doneTask: (id) => { const t = S.tasks.find((x) => x.id === id); if (t) complete(t); }, nav: (a) => { if (a === "sos") { draftSR = null; triKey = null; sosView = true; go("sitrep"); window.scrollTo(0, 0); } else if (a === "checkin") { draftSR = {}; sq = 0; go("sitrep"); } else if (a === "mv") openMv(); } });
 if (/[?&]qa\b/.test(location.search)) { window.__nav = () => [NAV.map((e) => e.v), !!taskPet, taskFrom]; window.__pet = PET.qa; window.__petcv = PET.crawlVisit; window.__petpop = PET.pop; window.__top = () => todayRanked().slice(0, 3).map((r) => r.t.id); }
 document.addEventListener("click", (e) => { const f = e.target.closest("[data-pt-float]"); if (f) { e.preventDefault(); const w = petWith; petWith = null; if (w) PET.setStay(w); go("pet"); window.scrollTo(0, 0); } });
 document.addEventListener("click", (e) => { const d = e.target.closest("[data-pt-dock]"); if (!d) return; e.preventDefault(); const k = d.dataset.ptDock; if (k === "go") { petFrom = view === "pet" ? petFrom : view; go("pet"); window.scrollTo(0, 0); } else { PET.tuck(k === "in"); render(); if (k === "in") toast(`Tucked away. Tap the little tab on the right to bring ${PET.rawName()} back.`); } }); // v227
