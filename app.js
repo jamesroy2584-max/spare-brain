@@ -1102,7 +1102,14 @@ function bNight(m) { $$("[data-night]", m).forEach((b) => b.onclick = () => NMK.
 function vBrief() {
   const sr = S.sitrep;
   const R = todayRanked();
-  const top = top3List().find((r) => r.fits);
+  const T3 = top3List(); let top = T3.find((r) => r.fits);
+  // v254: a head start on tomorrow says so, and names what's waiting today
+  let nxNote = "";
+  if (top && top.early) {
+    top = { ...top, why: [{ k: "due", up: true, txt: dueLabel(top.t.due, top.t.at) + ". Fine to do early." }, ...top.why.filter((w) => w.k !== "due")] };
+    const wt = T3.find((r) => !r.fits && (dueDays(r.t.due) ?? 1) <= 0);
+    nxNote = `<p class="nx-note">Nothing for today fits right now.${wt ? ` Next for today: <b>${esc(wt.t.title)}</b> (${esc(t3Why(wt))}).` : ""}</p>`;
+  }
   const G = rankGuides(sr), NL = needs(sr), g = NL.length >= 2 ? NL[0] : G[0].g;
   const NS = noteScores(sr), noteHit = NS.has(g.id), hasNote = !!(sr.note || "").trim();
   let g2 = G.map((x) => x.g).filter((x) => x.id !== g.id && !NL.includes(x)).slice(0, 2);
@@ -1121,7 +1128,7 @@ function vBrief() {
     : `Your list has a good one. Do it, and the guide's there if you need it.`;
   const listPart = sr.loc === "trapped" || emerg ? "" : !R.length
     ? `<section class="empty"><h2>${active().some(repResting) ? "All caught up. Your repeating tasks are done for now." : S.tasks.some((t) => !t.done) ? "Everything on your list is snoozed." : "Your list is empty."}</h2><p class="muted">Add what's on your plate and I'll rank it next time.</p><div class="cta-row"><button class="btn primary" data-act="add">Add a task</button><button class="btn ghost" id="b-demo">Load example tasks</button></div></section>`
-    : top ? card(top, gf ? "Then do this" : "Your next move")
+    : top ? card(top, top.early ? "Head start on tomorrow" : gf ? "Then do this" : "Your next move", nxNote)
     : `<section class="empty"><h2>Nothing on your list fits right now.</h2><p class="muted">Closest is <b>${esc(R[0].t.title)}</b> (${R[0].why.filter((w) => !w.up).map((w) => esc(w.txt.toLowerCase())).join("; ") || "can't do it from here"}).</p></section>`;
   const guidePart = guideCard(g, gf);
   const noMatch = hasNote && !noteHit && !NS.size ? `<p class="muted sm">Nothing in the guides matches your note exactly. Ask Perplexity below; your note is included.</p>` : "";
@@ -2415,12 +2422,12 @@ function bTask(m) {
 }
 
 /* Task card */
-function card(r, label = "Your next move") {
+function card(r, label = "Your next move", note = "") {
   const t = r.t, G = gOf(t), steps = (t.notes || "").split("\n").map((s) => s.trim()).filter(Boolean).filter(() => !G || (t.notes || "").trim() !== G.steps.join("\n").trim()); // v240: the guide sits in the card, so skip steps it already shows
   const nag = (t.skips || 0) >= 3 ? `<div class="nag"><b>You've passed on this ${t.skips} times.</b> Make it smaller, snooze it, or delete it. All fine answers. <button class="linkish" data-act="edit" data-id="${t.id}">Edit it</button></div>` : "";
   return `<article class="next" aria-live="polite" aria-labelledby="nx-t">
     <div class="next-h"><p class="eyebrow">${esc(label)}</p>${catChip(t.cat)}</div>
-    <h1 id="nx-t">${esc(t.title)}</h1>
+    ${note}<h1 id="nx-t">${esc(t.title)}</h1>
     <p class="meta">${[dueLabel(t.due, t.at), (stats(t).avg ? "Usually " : "") + fmtMins(effMins(t)), EFF[t.eff - 1][1] + " effort", t.rep ? "Repeats" : ""].filter(Boolean).map(esc).join(" · ")}</p>
     ${nag}
     <div class="next-grid ${t.photo && !G ? "" : "nophoto"}">
@@ -3614,7 +3621,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 11, 2026 (253)";
+const APP_VER = "Dec 11, 2026 (254)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
