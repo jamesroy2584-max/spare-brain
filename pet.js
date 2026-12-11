@@ -106,6 +106,7 @@ function mood(st, brk) {
   return "happy";
 }
 function line(st) {
+  { const wl = H.wind?.(); if (wl) return wl; } // v253 wind-down hour
   const h = new Date().getHours(), g = [...st.got].filter((k) => k !== "rest");
   if (h >= 22 || h < 6) return "It's late. I'll keep a soft light on.";
   if (st.low) return g.length ? `Low battery day, and you still ${CN[g[0]]}. I'm proud of you.` : "Low battery day? Same. Resting counts. My light's on anyway.";
@@ -356,6 +357,7 @@ function pop(anchor) { // v223: the helper bot pops in during Bubble Crawl
   host.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("in")));
   const bye = () => { el.classList.remove("in"); el.classList.add("out"); setTimeout(() => el.remove(), 450); };
   el.onclick = bye; } // v231: stays until tapped, so slow readers can finish
+function say(why, rew = "") { if (hb() !== "around" || !P().name) return false; lastV = { why, rew }; pop(); return true; } // v253: one-off line, tap to close
 function strip() {
   const p = P(); if (hb() !== "around") return "";
   if (!p.name) return `<button class="pt-strip" data-pet>${draw("g", "happy", 2, "xxs")}<span>Want company? <b>Meet your helper bot.</b></span><span class="pt-tgo">Meet</span></button>`;
@@ -471,5 +473,5 @@ function tile() {
   return `<button class="pt-tile" data-pet>${draw(p.look || "g", st ? mood(st) : "happy", st ? st.lv : 2, "xs", p.name ? wear() : "")}<span><b>${p.name ? nm() : "Pocket radio buddy"}</b><span class="muted sm">${p.name ? esc(line(st)) : "A little friend that glows when you take care of yourself. Rest counts."}</span></span><span class="pt-tgo">${p.name ? "Visit" : "Meet"}</span></button>`;
 }
 radBoot();
-return { view, bind, leave, dock, tuck, timerBot, corner, tile, crawlVisit, pop, strip, setStay, floatBtn, rawName, edTag, t3btn, openStay, hbBox, hbBind, hb, back: () => { if (brk) { stopBr(); H.render(); return true; } if (mode) { const ext = mode === "stay" && stayExt; stopMode(); mode = null; stayExt = false; if (ext) return false; H.render(); return true; } return false; }, qa: { radOn: () => !!(rad() && rad().on()), state, doneOn, usual, draw, P, season, accSvg, crisis: (t) => CRISIS.test(t) } };
+return { say, view, bind, leave, dock, tuck, timerBot, corner, tile, crawlVisit, pop, strip, setStay, floatBtn, rawName, edTag, t3btn, openStay, hbBox, hbBind, hb, back: () => { if (brk) { stopBr(); H.render(); return true; } if (mode) { const ext = mode === "stay" && stayExt; stopMode(); mode = null; stayExt = false; if (ext) return false; H.render(); return true; } return false; }, qa: { radOn: () => !!(rad() && rad().on()), state, doneOn, usual, draw, P, season, accSvg, crisis: (t) => CRISIS.test(t) } };
 };

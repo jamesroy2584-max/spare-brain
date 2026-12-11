@@ -126,7 +126,11 @@ const t3Mins = (t) => { if (!t.at) return -1; const [h, m] = t.at.split(":").map
 const t3Late = (t) => dueDays(t.due) === 0 && t3Mins(t) > new Date().getHours() * 60 + new Date().getMinutes();
 const t3Why = (r) => { const w = r.why.find((x) => !x.up); return w ? w.txt.replace(/ \(.*\)$/, "") : "Doesn't fit right now"; };
 function top3List() {
-  const out = t3Tiers(todayRanked()), sk = (r) => sessionSkip.has(r.t.id);
+  let out = t3Tiers(todayRanked()); const sk = (r) => sessionSkip.has(r.t.id);
+  if (SLP.wind()) { // v253: wind-down hour. Bedtime routine first, hard tasks drop with a reason
+    const bt = out.filter((r) => r.t.rt === "bedtime"), hd = out.filter((r) => r.t.eff === 3 && r.t.rt !== "bedtime");
+    out = [...bt, ...out.filter((r) => !bt.includes(r) && !hd.includes(r)), ...hd.map((r) => ({ ...r, fits: false, why: [{ k: "wind", txt: "Close to bed time", up: false }, ...r.why] }))];
+  }
   return [...out.filter((r) => !sk(r)), ...out.filter(sk)];
 }
 // v252: the List uses the same order: today's tiers by time, then everything else by date and time
@@ -290,6 +294,7 @@ function render() {
   bindCtx(m);
   V[1](m);
   SLP.bind(m); // v252 sleep window
+  if (/^(sitrep|brief)$/.test(view) && SLP.wind() && !SLP.said()) setTimeout(() => { if (PET.say(SLP.windLine())) SLP.markSaid(); }, 600); // v253
   $$("[data-go-dates]", m).forEach((b) => b.onclick = () => go("dates"));
   $$("[data-go-money]", m).forEach((b) => b.onclick = () => go("money"));
   $$("[data-go-guides]", m).forEach((b) => b.onclick = () => { gOnly = ""; gPick = null; go("guides"); });
@@ -679,8 +684,24 @@ const SLP = (() => {
       ${hv.length ? `<li>Tomorrow's hard or early stuff. Plan around it, or make it smaller if you can:<ul>${hv.map(hvLi).join("")}</ul></li>` : "<li>Tomorrow looks light on hard tasks. Good night to pick.</li>"}
     </ul>`;
   }
+  const ddBed = () => (nowM() - mOf(win().bed) + 1440) % 1440;
+  function wind() { const d = D(); if (d.off || !S.started || win().src === "starter" || d.hide === nightKey() || (d.up && d.up.n === nightKey())) return false; const dd = ddBed(); return dd >= 1380 || dd < 30; }
+  const minsTo = () => { const dd = ddBed(); return dd >= 1380 ? Math.max(5, Math.round((1440 - dd) / 5) * 5) : 0; };
+  const bedT = () => S.tasks.find((t) => t.rt === "bedtime" && !t.done && !repResting(t));
+  function windLine() { if (!wind()) return ""; const m = minsTo(); return m ? `Bed's in about ${m} minutes. Want to start winding down?` : "It's about bed time. Want to start winding down?"; }
+  function windCard() {
+    const w = win(), m = minsTo(), bt = bedT(), hv = heavy();
+    return `<section class="share-box slp-card slp-wd" aria-label="Wind down"><div><p class="eyebrow">Wind down</p><h2>Bed at ${esc(fmtAt(w.bed))}${m ? ` (in about ${m} min)` : " (about now)"}</h2>
+      <p class="muted sm">Lighter stuff only from here. Lights low, screens down if you can.${hv.length ? ` Tomorrow has ${hv.length} hard or early task${hv.length > 1 ? "s" : ""}, so tonight's sleep counts.` : ""}</p></div>
+      <div class="cta-row">${bt ? `<button class="btn primary" data-slp-open="${esc(bt.id)}">Start bedtime routine</button>` : ""}<button class="btn ghost" data-slp="up">Staying up on purpose</button></div>
+      <div class="chips slp-why" hidden>${WHY.map(([k, l]) => `<button class="chip" data-slp-why="${k}">${l}</button>`).join("")}</div>
+      <div class="cta-row slp-l"><button class="lnk" data-slp="set">Change my times</button><button class="lnk" data-slp="hide">Not tonight</button></div></section>`;
+  }
   function card() {
-    const d = D(); if (d.off || !S.started || !past() || d.hide === nightKey()) return "";
+    const d = D();
+    if (wind()) return windCard();
+    const upN = d.up && d.up.n === nightKey() && (ddBed() >= 1380 || ddBed() < 30); // v253: staying up chosen during wind-down
+    if (d.off || !S.started || (!past() && !upN) || d.hide === nightKey()) return "";
     const w = win(), hv = heavy(), up = d.up && d.up.n === nightKey() ? d.up.why : null;
     if (w.src === "starter" && !d.asked) return `<section class="share-box slp-card slp-ask" aria-label="Sleep"><div><p class="eyebrow">Sleep</p><h2>When do you usually go to bed and get up?</h2>
       <p class="muted sm">So the app can plan around your energy and give a gentle nudge at your bed time, not someone else's. Night shifts are fine.</p>
@@ -742,7 +763,7 @@ const SLP = (() => {
     $$("[data-slp-open]", m).forEach((b) => b.onclick = () => openTask(S.tasks.find((t) => t.id === b.dataset.slpOpen)));
     $$(".slp-rt [data-guide]", m).forEach((b) => b.onclick = () => { guideFrom = view; guideId = b.dataset.guide; go("guide"); });
   }
-  return { card, hrow, rtBox, sleepyLine, bind, win, taps };
+  return { card, hrow, rtBox, sleepyLine, bind, win, taps, wind, windLine, said: () => D().said === nightKey(), markSaid: () => { D().said = nightKey(); save(); } };
 })();
 function timeAgo(at) { const m = Math.round((Date.now() - at) / 6e4); return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} hr ago` : `${Math.round(m / 1440)} days ago`; }
 const CARE = window.NMCare({ covered: (k) => RT.covers(k), S: () => S, save: () => save(), newTask: (o) => newTask(o), today: () => isoOff(0), esc: (s) => esc(s), rerender: () => render() });
@@ -3593,7 +3614,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 11, 2026 (252)";
+const APP_VER = "Dec 11, 2026 (253)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -3693,7 +3714,7 @@ function walkIn(t) { // v228: open a health check or exercise task; the bot foll
   if (!t) return; if (PET.hb() === "around" && PET.rawName()) { const f = view; if (petStart(t.id, t.title)) { petFrom = f; petWith.ext = true; return; } }
   if (DC.isHc(t)) openDC(); else if (t.fit) openFitAt(t.fit.startsWith("day:") ? { day: t.fit.slice(4) } : t.fit === "plan" ? { plan: true, cat: "" } : t.fit === "check" ? { check: true } : t.fit === "week" ? { week: true } : { ex: t.fit.slice(3) }); }
 const petCan = (t) => !!t && (DC.isHc(t) || !!t.fit || !!gOf(t));
-var PET = window.NMPet({ $, $$, esc, isoOff, save, toast, S: () => S,
+var PET = window.NMPet({ $, $$, esc, isoOff, save, toast, S: () => S, wind: () => SLP.windLine(),
   toys: () => { petWith = null; go("toys"); window.scrollTo(0, 0); },
   meta: (id) => { const t = S.tasks.find((x) => x.id === id); return t ? taskMeta(t) : ""; },
   title: (id) => S.tasks.find((x) => x.id === id)?.title || "",
