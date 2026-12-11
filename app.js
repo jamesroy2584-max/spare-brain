@@ -2220,7 +2220,7 @@ const shelfOf = (k) => SHELVES.find((x) => x[2].includes(k));
 /* v138: About me. Hides sets of guides that only fit some people. Default: everything shown.
    Hidden guides still open from a direct link or a safety check. */
 const ME_SETS = [
-  ["ms", "MS (multiple sclerosis)", "MS guides, the flare chip in check-in, and neurologist wording.", { grp: ["ms"], ids: ["homesickms"] }],
+  ["ms", "MS (multiple sclerosis)", "MS guides, the MS flare button in the check-in, and tips about seeing a neurologist.", { grp: ["ms"], ids: ["homesickms"] }],
   ["fod", "IBS and low-FODMAP eating", "Low-FODMAP meal and flare guides.", { grp: ["fod"] }],
   ["nd", "Autism or ADHD", "Burnout, masking, and recovery guides.", { grp: ["nd"] }]];
 function meOn(k) { return !S.me || S.me[k] !== false; }
@@ -2747,23 +2747,23 @@ function vMore() {
     <h1>Works offline</h1>
     <div class="off-box" id="m-off">${offStatus()}</div>
     <h2>How the app picks your next task</h2>
-    <p class="muted">Your check-in sets your time, energy, and location. Every task gets points. The highest-scoring task that fits wins. If you're in rough shape (bad body day, low energy, anxious, overwhelmed), the matching field guide goes first.</p>
-    <table class="pts"><caption class="sr">Scoring</caption><thead><tr><th scope="col">What</th><th scope="col">Effect</th></tr></thead><tbody>
-      <tr><td>Overdue</td><td><b class="plus">+40 to +60</b> more the longer it's late</td></tr>
+    <p class="muted">Your check-in sets your time, energy, and location. Every task gets points from the list below. The task with the most points that fits your time, energy, and location goes first. If you're in rough shape (bad body day, low energy, anxious, overwhelmed), the matching field guide goes first.</p>
+    <table class="pts"><caption class="sr">Scoring</caption><thead><tr><th scope="col">What counts</th><th scope="col">Points</th></tr></thead><tbody>
+      <tr><td>Overdue</td><td><b class="plus">+40 to +60</b>, more the longer it's late</td></tr>
       <tr><td>Due today / tomorrow</td><td><b class="plus">+36</b> / <b class="plus">+30</b></td></tr>
       <tr><td>Due this week</td><td><b class="plus">+7 to +25</b></td></tr>
       <tr><td>Importance high / medium</td><td><b class="plus">+24</b> / <b class="plus">+12</b></td></tr>
-      <tr><td>Time on the list</td><td><b class="plus">+1.2 per day</b>, max +15. Old stuff floats up.</td></tr>
-      <tr><td>Quick win (15 min or less)</td><td><b class="plus">+8</b></td></tr>
+      <tr><td>Time on the list</td><td><b class="plus">+1.2 per day</b>, up to +15. Tasks that have waited longer move up.</td></tr>
+      <tr><td>Short task (15 min or less)</td><td><b class="plus">+8</b></td></tr>
       <tr><td>Easy task on a low-energy day</td><td><b class="plus">+6</b></td></tr>
       <tr><td>Longer than the time you have</td><td><b class="minus">−45</b>, and it won't be picked</td></tr>
-      <tr><td>Harder than your energy</td><td><b class="minus">−18 per level</b>, and it won't be picked</td></tr>
+      <tr><td>Takes more energy than you have</td><td><b class="minus">−18 for each energy level over</b>, and it won't be picked</td></tr>
       <tr><td>Can't be done where you are</td><td>Won't be picked. Set "Where" on a task.</td></tr>
-      <tr><td>Not its time of day</td><td>Won't be picked. Set "Best time" on a task. Repeating tasks with a set time wait until 90 minutes before it. Shown under Top 3 as "Later".</td></tr>
-      <tr><td>Auto care</td><td>Check-in adds care tasks (high importance, due today). A better check-in clears them.</td></tr>
-      <tr><td>Your real times</td><td>Finish with the timer and it learns how long things take you, then uses that.</td></tr>
+      <tr><td>Not its time of day</td><td>Won't be picked. Set "Best time" on a task. Repeating tasks with an exact time wait until 90 minutes before that time. Until then they show under Top 3 as "Later".</td></tr>
+      <tr><td>Auto care</td><td>Your check-in can add care tasks, like drinking water. They count as high importance and due today. A later check-in that shows you feel better removes them.</td></tr>
+      <tr><td>How long tasks really take you</td><td>When you finish a task using its timer, the app saves how long it took and uses that time next.</td></tr>
     </tbody></table>
-    <p class="muted sm">Every Done, pass, and snooze is logged on the task. Finished tasks stay under Done with a "Do again" button that keeps their history. "Not now" sends a task to the back until you reload. "Edit details" opens the task so you can fix its importance, due date, time, or category. Pass on it three times and it'll ask if it needs to be smaller. Repeating tasks come back on schedule when you finish them.</p>
+    <p class="muted sm">Every time you tap Done, Not now, or Snooze, it's saved in that task's history. Finished tasks stay under Done with a "Do again" button that keeps their history. "Not now" moves a task to the back of the line until you close and reopen the app. "Edit details" opens the task so you can fix its importance, due date, time, or category. Tap Not now on the same task three times, and the app asks if the task should be made smaller. Repeating tasks come back on schedule when you finish them.</p>
 
     ${meBox()}
     ${lookBox()}
@@ -2780,9 +2780,9 @@ function vMore() {
     <label class="bak-tog"><input type="checkbox" id="m-bak-on" ${S.bak.on ? "checked" : ""}> Remind me to back up once a month</label>
     <div class="cta-row">
       <button class="btn ghost" id="m-export" data-bak="now">Download backup</button>
-      <a class="btn ghost" id="m-bak-cal" target="_blank" rel="noopener">Monthly backup on my calendar</a>
+      <a class="btn ghost" id="m-bak-cal" target="_blank" rel="noopener">Add a monthly backup reminder to my calendar</a>
       <label class="btn ghost"><input type="file" accept="application/json,.json" id="m-import" hidden>Restore backup</label>
-      <a class="btn ghost" id="m-allcal" href="#" download="spare-brain-timed-tasks.ics">Timed tasks to my calendar</a>
+      <a class="btn ghost" id="m-allcal" href="#" download="spare-brain-timed-tasks.ics">Add tasks with an exact time to my calendar</a>
       <button class="btn ghost" id="m-demo">Add example tasks</button>
       <button class="btn ghost danger" id="m-reset">Erase everything</button>
     </div>
@@ -3872,7 +3872,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 11, 2026 (270)";
+const APP_VER = "Dec 11, 2026 (271)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -4013,9 +4013,9 @@ async function keepAsk() {
   const k = document.getElementById("m-keep"); if (k) k.innerHTML = keepLine();
 }
 function keepLine() {
-  if (KEEP === true) return `Storage: <b>protected</b>. The browser won't clear it on its own.`;
+  if (KEEP === true) return `Saved data: <b>locked in</b>. Your browser won't delete it on its own.`;
   const ios = /iP(hone|ad|od)/.test(navigator.userAgent), app = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
-  return `Storage: <b>not protected yet</b>. ${ios && !app ? "On iPhone, Safari can clear sites you haven't opened in a week. Add Spare Brain to your Home Screen to keep it safe, and" : "The browser could clear it if space runs low, so"} keep backups on.`;
+  return `Saved data: <b>not locked in yet</b>. ${ios && !app ? "On iPhone, Safari can clear sites you haven't opened in a week. Add Spare Brain to your Home Screen to keep it safe, and" : "Your browser could delete your saved data if the phone runs low on space, so"} keep backups on.`;
 }
 /* v138: Light or dark look. "auto" follows the phone. */
 const lookBox = () => `<div class="share-box"><div><h2>Dark or light screen</h2><p class="muted sm">Light can be easier to read in daylight. Auto matches your phone's setting.</p></div><div class="chips" role="radiogroup" aria-label="Look">${[["dark", "Dark"], ["light", "Light"], ["auto", "Auto"]].map(([v, l]) => `<button role="radio" aria-checked="${(S.theme || "dark") === v}" data-look="${v}">${l}</button>`).join("")}</div></div>`;
