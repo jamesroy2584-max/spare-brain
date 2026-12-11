@@ -295,7 +295,9 @@ function render() {
   V[1](m);
   SLP.bind(m); // v252 sleep window
   if (view === "sitrep" && !draftSR) { const dc = DRN.card(); if (dc) m.insertAdjacentHTML("afterbegin", dc); } DRN.bind(m); // v255 energy dip
-  if (/^(sitrep|brief)$/.test(view) && SLP.wind() && !SLP.said()) setTimeout(() => { if (PET.say(SLP.windLine())) SLP.markSaid(); }, 600); // v253
+  { const tdy = /^(sitrep|brief)$/.test(view), ln = PET.lifeTick(tdy); // v256: one unprompted bot line per open, wind-down first
+    if (tdy && SLP.wind() && !SLP.said()) setTimeout(() => { if (PET.say(SLP.windLine())) SLP.markSaid(); }, 600);
+    else if (ln) setTimeout(() => PET.say(`While you were away: ${ln}`), 600); }
   $$("[data-go-dates]", m).forEach((b) => b.onclick = () => go("dates"));
   $$("[data-go-money]", m).forEach((b) => b.onclick = () => go("money"));
   $$("[data-go-guides]", m).forEach((b) => b.onclick = () => { gOnly = ""; gPick = null; go("guides"); });
@@ -3699,7 +3701,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 11, 2026 (255)";
+const APP_VER = "Dec 11, 2026 (256)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -3799,7 +3801,7 @@ function walkIn(t) { // v228: open a health check or exercise task; the bot foll
   if (!t) return; if (PET.hb() === "around" && PET.rawName()) { const f = view; if (petStart(t.id, t.title)) { petFrom = f; petWith.ext = true; return; } }
   if (DC.isHc(t)) openDC(); else if (t.fit) openFitAt(t.fit.startsWith("day:") ? { day: t.fit.slice(4) } : t.fit === "plan" ? { plan: true, cat: "" } : t.fit === "check" ? { check: true } : t.fit === "week" ? { week: true } : { ex: t.fit.slice(3) }); }
 const petCan = (t) => !!t && (DC.isHc(t) || !!t.fit || !!gOf(t));
-var PET = window.NMPet({ $, $$, esc, isoOff, save, toast, S: () => S, wind: () => SLP.windLine(),
+var PET = window.NMPet({ $, $$, esc, isoOff, save, toast, S: () => S, wind: () => SLP.windLine(), sleep: () => SLP.taps(),
   toys: () => { petWith = null; go("toys"); window.scrollTo(0, 0); },
   meta: (id) => { const t = S.tasks.find((x) => x.id === id); return t ? taskMeta(t) : ""; },
   title: (id) => S.tasks.find((x) => x.id === id)?.title || "",

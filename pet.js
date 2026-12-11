@@ -123,6 +123,150 @@ function nudges(st) {
   return L;
 }
 
+// ---- v256: the bot's life. Scrapbook, postcards, stamps, notes from while you were away, things it noticed, little good things, quiet days.
+// Rules: the bot gives and remembers. Nothing decays, nothing is lost, nothing can be missed. Rest counts the same as work.
+const LIFE = (() => {
+  const WD = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const dObj = (d) => { const [y, m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd); };
+  const dLbl = (d) => dObj(d).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  const F = () => { const p = P(); p.fun ||= {}; p.fun.on ||= { smile: true, laugh: true, bird: false, book: false }; p.fun.L ||= []; return p.fun; };
+  const FUN = [["smile", "Something made me smile", "Something made you smile"], ["laugh", "I laughed", "You laughed"], ["bird", "Saw a bird", "You saw a bird"], ["book", "Finished a book", "You finished a book"]];
+  const dones = () => { const o = []; for (const t of (S().tasks || [])) for (const l of (t.log || [])) if (l.a === "done") o.push({ t, at: l.at, m: l.mins || t.mins || 0 }); return o.sort((a, b) => a.at - b.at); };
+  const low = (d) => ((S().trk || {}).log || []).some((e) => e.d === d && (e.k === "crash" || e.k === "flare")) || (S().hx || []).some((e) => e.d === d && e.fuel === 1);
+  function day(d, D = dones()) { // what happened on day d, from what's already logged
+    const td = D.filter((x) => dOf(x.at) === d), care = [...doneOn(d)].filter((k) => k !== "task" && CN[k]);
+    const firsts = td.filter((x) => (x.t.rep || 0) !== 1 && !D.some((y) => y.t.id === x.t.id && y.at < x.at && x.at - y.at < 25 * 864e5)).filter((x) => D.some((y) => y.t.id === x.t.id && y.at < x.at) || (x.t.created || 0) < x.at - 25 * 864e5);
+    const dips = (S().drn?.R || []).filter((r) => r.d === d).length, fun = F().L.filter((e) => e.d === d), lw = low(d);
+    return { d, n: td.length, m: td.reduce((s, x) => s + x.m, 0), names: td.slice(-3).map((x) => x.t.title), care, firsts: firsts.map((x) => x.t.title), dips, fun, low: lw };
+  }
+  const list = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+  function lines(x) {
+    const L = [];
+    if (x.n) L.push(`Did ${x.n} task${x.n > 1 ? "s" : ""}${x.m ? ` (about ${x.m >= 60 ? Math.round(x.m / 6) / 10 + " hours" : x.m + " minutes"})` : ""}: ${list(x.names)}${x.n > 3 ? " and more" : ""}.`);
+    if (x.care.length) L.push(`You ${list(x.care.slice(0, 5).map((k) => CN[k]))}.`);
+    x.firsts.slice(0, 2).forEach((t) => L.push(`First time in a while: ${t}.`));
+    if (x.dips) L.push(x.dips > 1 ? `Got through ${x.dips} energy dips. That counts.` : "Got through an energy dip. That counts.");
+    if (x.low && (x.n || x.care.length)) L.push("Low battery day, and you still showed up.");
+    x.fun.forEach((e) => { const f = FUN.find((z) => z[0] === e.k); if (f) L.push(f[2] + (e.note ? `: ${e.note}` : ".")); });
+    return L;
+  }
+  // ---- stamps: added, never taken away ----
+  const STAMPS = [["rest", "Couch Knight", "Rested on a low-battery day", "#7FB8E6"], ["meds", "Pill Pilot", "Logged your meds", "#E89BB5"], ["water", "Water Wizard", "Logged some water", "#56CCF2"],
+    ["eat", "Snack Captain", "Ate something", "#F2A65A"], ["move", "On the Move", "Moved a bit", "#7BD389"], ["checkin", "Signal Sent", "Did a check-in", "#FFB547"],
+    ["clean", "Fresh Start", "Teeth, bath, or tidying", "#9AD0C2"], ["task", "Got One Done", "Finished a task", "#FFD27A"], ["five", "Busy Bee", "Finished 5 tasks in one day", "#F4C542"],
+    ["first", "Long Time No See", "Did a task you hadn't done in a while", "#C49BE8"], ["dip", "Rode the Dip", "Got through an energy dip", "#8FA8FF"], ["calm", "Slow Breather", "Breathed with your bot", "#A6E3E9"],
+    ["hang", "Good Company", "Hung out with your bot", "#F7B2A1"], ["hug", "Hug Received", "Took a hug from your bot", "#F59CA9"], ["swap", "Lent a Hand", "Helped your bot out", "#B5D99C"],
+    ["tell", "Said It Out Loud", "Told your bot about something", "#D7B4F3"], ["smile", "Smile Spotter", "Noted something that made you smile", "#FFE08A"], ["laugh", "Good Laugh", "Noted a laugh", "#FFC48A"],
+    ["bird", "Bird Watcher", "Saw a bird", "#9CCB86"], ["book", "Page Turner", "Finished a book", "#C9A27E"]];
+  function earned(x) { const s = new Set(x.care); if (x.n) s.add("task"); if (x.n >= 5) s.add("five"); if (x.firsts.length) s.add("first"); if (x.dips) s.add("dip"); if (x.low && (x.care.includes("rest") || x.care.includes("hang") || x.dips)) s.add("rest"); x.fun.forEach((e) => s.add(e.k)); return s; }
+  function stampsUp() { // count each stamp once per day. Looks back up to 30 days the first time.
+    const p = P(), T = (p.stp ||= {}), D = dones(); let from = p.stpTo ? Math.max(0, Math.round((dObj(today()) - dObj(p.stpTo)) / 864e5)) : 30;
+    from = Math.min(from, 30); let ch = false;
+    for (let i = from; i >= 0; i--) { const d = isoOff(-i), x = day(d, D); if (!x.low && x.care.includes("rest")) x.care = x.care.filter((k) => k !== "rest");
+      for (const k of earned(x)) { const r = (T[k] ||= { n: 0, f: d, l: "" }); if (r.l === d || !STAMPS.some((z) => z[0] === k)) continue; r.n++; r.l = d; ch = true; } }
+    p.stpTo = today(); if (ch) save(); return T;
+  }
+  const stampSvg = (s, on) => `<svg viewBox="0 0 60 60" class="lf-stamp${on ? "" : " off"}" aria-hidden="true"><rect x="4" y="4" width="52" height="52" rx="6" fill="${on ? s[3] : "none"}" stroke="${on ? "#2a2114" : "currentColor"}" stroke-width="3" stroke-dasharray="${on ? "0" : "4 4"}"/>${on ? `<rect x="10" y="10" width="40" height="40" rx="3" fill="none" stroke="#2a2114" stroke-width="1.5" stroke-dasharray="3 3"/><text x="30" y="36" text-anchor="middle" font-size="16" font-weight="800" fill="#2a2114">${s[1].split(" ").filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).join("").slice(0, 2)}</text>` : ""}</svg>`;
+  // ---- notes from while you were away ----
+  const AWAY = ["I tuned my radio to a station that only plays rain sounds.", "I sorted my pebbles by color. Then by size. Then I gave up and admired them.", "I practiced blinking my light in slow waves.",
+    "I found a dust bunny and named it. It left without saying goodbye.", "I polished my antenna. Very shiny now.", "I listened to the fridge hum. Good rhythm.", "I counted ceiling dots. Lost count at 40, so I started over. Fun.",
+    "I doodled a cloud that looks like a sock.", "I organized my static into neat little piles.", "I watched a sunbeam move across the floor. Slow show, good ending.", "I hummed the same three notes for a while. Still working on the fourth.",
+    "I tried to whistle. Radios can't whistle. Still tried.", "I picked a favorite pebble. Then a new favorite. Then the first one again.", "I rested my light for a bit. Resting counts for radios too.",
+    "I wrote a very short poem. It goes: beep.", "I made a list of nice sounds. Rain is on top.", "I practiced my welcome-back face. How's this one?", "I dusted my dials. One of them squeaks now. I like it.",
+    "I listened for you. Here you are.", "I stacked two pebbles. Then three. Then two again.", "I found a station that plays only crickets. Very calming."];
+  function tick(isToday) { // returns a note when you come back after 3 or more hours, once per return
+    const p = P(), now = Date.now(); if (!p.name || hb() === "off") return "";
+    const gone = p.seen && now - p.seen >= 3 * 36e5; p.seen = now;
+    if (!gone || p.away === false) return "";
+    p.lifeN = { at: now, t: AWAY[Math.floor(now / 6e5) % AWAY.length] }; save();
+    return isToday && hb() === "around" ? p.lifeN.t : "";
+  }
+  // ---- things it noticed (plain words, with how much data it's based on) ----
+  function noticed() {
+    const D = dones().filter((x) => x.at > Date.now() - 21 * 864e5), out = [], hh = (h) => h === 0 ? "midnight" : h === 12 ? "noon" : h < 12 ? `${h} AM` : `${h - 12} PM`;
+    if (D.length >= 12) { const W = [6, 9, 12, 15, 18, 21], c = W.map((a) => D.filter((x) => { const h = new Date(x.at).getHours(); return h >= a && h < a + 3; }).length), mi = c.indexOf(Math.max(...c));
+      if (c[mi] / D.length >= .4) out.push(`You get the most done between ${hh(W[mi])} and ${hh((W[mi] + 3) % 24)}. If you have a hard task, that may be the easiest time to try it. (From ${D.length} finished tasks in the last 3 weeks.)`); }
+    const sl = H.sleep?.(); if (sl && sl.n >= 5) out.push(sl.hrs < 7 ? `You've been sleeping about ${Math.round(sl.hrs * 10) / 10} hours a night. Most adults need 7 or more, so a little earlier to bed may help. (From ${sl.n} nights of Bed and Up taps.)` : `You've been sleeping about ${Math.round(sl.hrs * 10) / 10} hours a night. That's in the healthy range for most adults. (From ${sl.n} nights.)`);
+    const R = (S().drn?.R || []).slice(-10); if (R.length >= 3) { const hv = R.filter((r) => r.heavy).length, sh = R.filter((r) => r.short).length;
+      if (hv >= 2) out.push(`${hv} of your last ${R.length} energy dips came on days busier than usual. Spreading tasks out may help.`); else if (sh >= 2) out.push(`${sh} of your last ${R.length} energy dips came after short or poor sleep.`); }
+    const A = dones().filter((x) => x.at > Date.now() - 28 * 864e5); if (A.length >= 20) { const c = [0, 0, 0, 0, 0, 0, 0]; A.forEach((x) => c[new Date(x.at).getDay()]++); const mi = c.indexOf(Math.max(...c)); if (c[mi] / A.length >= .25) out.push(`${WD[mi]}s are your busiest day for tasks. (From the last 4 weeks.)`); }
+    return out.slice(0, 3);
+  }
+  // ---- home sections ----
+  function home(st) {
+    const p = P(), f = F(), T = stampsUp(), got = STAMPS.filter((s) => T[s[0]]), dl = (p.lifeN && Date.now() - p.lifeN.at < 12 * 36e5) ? p.lifeN.t : "";
+    if (st.low) return `${dl ? `<p class="lf-away"><b>While you were away:</b> ${esc(dl)}</p>` : ""}<section class="lf-sec"><h2 class="pt-h2">Your scrapbook and stamps</h2><div class="pt-acts"><button class="btn ghost sm" data-pt-m="book">Scrapbook</button><button class="btn ghost sm" data-pt-m="stamps">Stamps (${got.length})</button></div></section>`;
+    const N = noticed(), on = FUN.filter((z) => f.on[z[0]]), tdF = f.L.filter((e) => e.d === today());
+    return `${dl ? `<p class="lf-away"><b>While you were away:</b> ${esc(dl)}</p>` : ""}
+    ${on.length ? `<section class="lf-sec"><h2 class="pt-h2">Little good things</h2><p class="muted sm">Tap when one happens. Totally optional. They go in your scrapbook.</p>
+      <div class="pt-acts">${on.map((z) => `<button class="btn ghost sm" data-lf-fun="${z[0]}">${z[1]}</button>`).join("")}</div>
+      <div class="lf-note" hidden><label>Want to say what? (optional) <input id="lf-note" maxlength="80" autocomplete="off"></label><button class="btn primary sm" data-lf-save>Save</button></div>
+      ${tdF.length ? `<p class="muted sm">Today: ${tdF.length} little good thing${tdF.length > 1 ? "s" : ""}.</p>` : ""}</section>` : ""}
+    <section class="lf-sec"><h2 class="pt-h2">Things I've noticed</h2>${N.length ? `<ul class="lf-n">${N.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="muted sm">I'm still getting to know you. After a couple of weeks of use, I'll share what I notice here.</p>`}</section>
+    <section class="lf-sec"><h2 class="pt-h2">Scrapbook, postcards, and stamps</h2><p class="muted sm">I keep the good stuff from each day, so you don't have to. Make a postcard from any day to send to someone.</p>
+      <div class="lf-row">${got.slice(0, 6).map((s) => stampSvg(s, true)).join("")}</div>
+      <div class="pt-acts"><button class="btn ghost sm" data-pt-m="book">Scrapbook</button><button class="btn ghost sm" data-pt-m="stamps">Stamps (${got.length} of ${STAMPS.length})</button><button class="btn ghost sm" data-lf-card="${today()}">Make a postcard</button></div></section>`;
+  }
+  function settings() { const p = P(), f = F();
+    return `<h2 class="pt-h2">Little good things</h2>${FUN.map((z) => `<label class="pt-chk"><input type="checkbox" data-lf-on="${z[0]}" ${f.on[z[0]] ? "checked" : ""}> ${z[1]}</label>`).join("")}
+      <label class="pt-chk"><input type="checkbox" id="lf-away" ${p.away === false ? "" : "checked"}> A short note from ${nm()} when you come back after a few hours</label>`; }
+  // ---- full screens ----
+  let page = 0, cardD = null, cardI = 0, cardTxt = "";
+  function opts(d) { const x = day(d), w = WD[dObj(d).getDay()], O = [];
+    if (x.low && (x.n || x.care.length)) O.push(`We got through a rough ${w}. Rest counted.`);
+    if (x.n >= 3) O.push(`We got ${x.n} things done on ${w}. I'm all lit up.`);
+    if (x.fun.some((e) => e.k === "smile")) O.push(`Something made us smile on ${w}.`);
+    if (x.dips) O.push(`We rode out an energy dip on ${w}. Still here.`);
+    O.push(`Checking in from ${w}. All good here.`, `Just saying hi. Hope your ${w} is kind to you.`);
+    return O.slice(0, 4); }
+  function modeV(md, top) {
+    const p = P();
+    if (md === "book") { const D = dones(), days = []; for (let i = 0; i < 60 && days.length < (page + 1) * 7; i++) { const d = isoOff(-i), L = lines(day(d, D)); if (L.length) days.push([d, L]); }
+      const shown = days.slice(page * 7, page * 7 + 7);
+      return `<section class="pt">${top}<p class="eyebrow">${nm()}'s scrapbook</p><h1>The good stuff</h1><p class="muted sm">Filled in from what's already logged in this app. Nothing to write. Only on this phone.</p>
+        ${shown.length ? shown.map(([d, L]) => `<article class="lf-day"><h2>${esc(d === today() ? "Today" : dLbl(d))}</h2><ul>${L.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><button class="btn ghost sm" data-lf-card="${d}">Make a postcard</button></article>`).join("") : `<p>Nothing here yet. Finish a task, log some water, or tap a little good thing, and I'll keep it here.</p>`}
+        <div class="pt-acts">${page ? `<button class="btn ghost sm" data-lf-pg="-1">Newer</button>` : ""}${days.length > (page + 1) * 7 - 1 && shown.length === 7 ? `<button class="btn ghost sm" data-lf-pg="1">Older</button>` : ""}</div>
+        <button class="btn ghost pt-go" data-pt-mx>Back to ${nm()}</button></section>`; }
+    if (md === "stamps") { const T = stampsUp();
+      return `<section class="pt">${top}<p class="eyebrow">Stamps</p><h1>Your stamp book</h1><p class="muted sm">Stamps get added, never taken away. Rest earns them the same as work. Nothing expires.</p>
+        <div class="lf-grid">${STAMPS.map((s) => { const r = T[s[0]]; return `<div class="lf-st">${stampSvg(s, !!r)}<b>${esc(s[1])}</b><span class="muted sm">${esc(s[2])}${r ? ` · ${r.n}×` : ""}</span></div>`; }).join("")}</div>
+        <button class="btn ghost pt-go" data-pt-mx>Back to ${nm()}</button></section>`; }
+    if (md === "card") { const d = cardD || today(), O = opts(d), msg = cardI < 0 ? cardTxt : O[cardI] || O[0];
+      return `<section class="pt">${top}<p class="eyebrow">Postcard</p><h1>From ${nm()}, ${esc(d === today() ? "today" : dLbl(d))}</h1>
+        <canvas id="lf-cv" width="1080" height="1080" class="lf-cv" aria-label="Postcard preview"></canvas>
+        <h2 class="pt-h2">Pick a message</h2><div class="lf-opts">${O.map((o, i) => `<button class="chip${cardI === i ? " on" : ""}" data-lf-o="${i}" aria-pressed="${cardI === i}">${esc(o)}</button>`).join("")}</div>
+        <label class="lf-own">Or write your own: <input id="lf-own" maxlength="90" autocomplete="off" value="${esc(cardTxt)}"></label>
+        <div class="pt-acts"><button class="btn primary" data-lf-share>Share postcard</button><button class="btn ghost" data-pt-mx>Back</button></div>
+        <p class="muted fine">Nothing leaves your phone unless you share it. The card shows only the message above, ${nm()}, and the app's name. No health details.</p></section>`; }
+    return "";
+  }
+  function paint(m) { const cv = $("#lf-cv", m); if (!cv) return; const c = cv.getContext("2d"), d = cardD || today(), O = opts(d), msg = (cardI < 0 ? cardTxt : O[cardI] || O[0]) || O[0], p = P();
+    c.fillStyle = "#2a2114"; c.fillRect(0, 0, 1080, 1080); c.strokeStyle = "#FFB547"; c.lineWidth = 14; c.setLineDash([]); c.strokeRect(40, 40, 1000, 1000); c.lineWidth = 4; c.setLineDash([18, 14]); c.strokeRect(70, 70, 940, 940); c.setLineDash([]);
+    const svg = draw(p.look || "g", "happy", 3, "", wear()).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="504" ');
+    const im = new Image(); im.onload = () => { c.drawImage(im, 340, 110, 400, 504); text(); }; im.onerror = text; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    function text() { c.fillStyle = "#FFB547"; c.font = "700 46px system-ui, sans-serif"; c.textAlign = "center"; c.fillText(`${p.name || "Your bot"} says:`, 540, 690);
+      c.fillStyle = "#F3ECDF"; c.font = "600 52px system-ui, sans-serif"; const W = msg.split(" "), L = []; let s = ""; for (const w of W) { const t = s ? s + " " + w : w; if (c.measureText(t).width > 860) { L.push(s); s = w; } else s = t; } if (s) L.push(s);
+      L.slice(0, 4).forEach((l, i) => c.fillText(l, 540, 770 + i * 66)); c.fillStyle = "#b8b0a0"; c.font = "500 32px system-ui, sans-serif"; c.fillText("Made with Spare Brain, a free app", 540, 990); }
+  }
+  function bind(m) {
+    const f = F(); let funK = null;
+    $$("[data-lf-fun]", m).forEach((b) => b.onclick = () => { funK = b.dataset.lfFun; const box = $(".lf-note", m); if (funK === "smile" && box) { box.hidden = false; $("#lf-note", m).focus(); return; } add(); });
+    const add = (note) => { f.L.push({ k: funK, d: today(), at: Date.now(), ...(note ? { note } : {}) }); if (f.L.length > 400) f.L.splice(0, f.L.length - 400); save(); toast("Saved to your scrapbook."); H.render(); };
+    const sv = $("[data-lf-save]", m); if (sv) sv.onclick = () => add(($("#lf-note", m).value || "").trim().slice(0, 80));
+    $$("[data-lf-on]", m).forEach((b) => b.onchange = () => { f.on[b.dataset.lfOn] = b.checked; save(); });
+    const aw = $("#lf-away", m); if (aw) aw.onchange = () => { P().away = aw.checked; save(); };
+    $$("[data-lf-pg]", m).forEach((b) => b.onclick = () => { page = Math.max(0, page + +b.dataset.lfPg); H.render(); window.scrollTo(0, 0); });
+    $$("[data-lf-card]", m).forEach((b) => b.onclick = () => { cardD = b.dataset.lfCard; cardI = 0; cardTxt = ""; openMode("card"); });
+    $$("[data-lf-o]", m).forEach((b) => b.onclick = () => { cardI = +b.dataset.lfO; cardTxt = ""; H.render(); });
+    const own = $("#lf-own", m); if (own) own.oninput = () => { cardTxt = own.value.slice(0, 90); cardI = cardTxt.trim() ? -1 : 0; $$("[data-lf-o]", m).forEach((x) => { x.classList.toggle("on", cardI === +x.dataset.lfO); x.setAttribute("aria-pressed", String(cardI === +x.dataset.lfO)); }); paint(m); };
+    const sh = $("[data-lf-share]", m); if (sh) sh.onclick = () => { const cv = $("#lf-cv", m); cv.toBlob(async (bl) => { const file = new File([bl], `postcard-${cardD || today()}.png`, { type: "image/png" });
+      try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+      const a = document.createElement("a"); a.href = URL.createObjectURL(bl); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); toast("Postcard saved as a picture."); }, "image/png"); };
+    paint(m);
+  }
+  return { home, settings, modeV, bind, tick, stampsUp, reset: () => { page = 0; } };
+})();
+
 // ---- views ----
 // ---- v220 phase 2/3: outfits. Hats sit beside the antenna; nothing covers the light. ----
 const AN = { g: { h: [80, 71, 1], b: [100, 136], s: [126, 194] }, y: { h: [82, 83, 1], b: [100, 141], s: [130, 192] }, c: { h: [100, 104, .55], b: [100, 163, .72], s: [53, 153, .75] }, l: { h: [100, 91, 1], b: [100, 151], s: [58, 156] } };
@@ -172,7 +316,7 @@ function stopMode() { clearInterval(mt); clearInterval(mt2); mt = mt2 = 0; unwak
 let hugRad = false; // v233: radio paused for the hug
 const HG = () => (P().hg ||= { hum: false, bz: false, keep: false, rad: "keep" });
 function hugStart() { const g = HG(); if (g.hum) humOn(); if (g.bz) buzzOn(); const r = rad(); if (g.rad === "pause" && r && r.on()) { r.stop(); hugRad = true; } }
-function openMode(m) { stopMode(); mode = m; mT0 = Date.now(); crisis = false; said = ""; stayK = ""; stayT = null; if (m === "hug") { H.render(); hugStart(); window.scrollTo(0, 0); return; } if (m === "hang") { mLine = HOBBY[Math.floor(Math.random() * HOBBY.length)]; wake(); mt = setInterval(hangTick, 20000); } H.render(); window.scrollTo(0, 0); }
+function openMode(m) { stopMode(); mode = m; if (m === "book") LIFE.reset(); mT0 = Date.now(); crisis = false; said = ""; stayK = ""; stayT = null; if (m === "hug") { H.render(); hugStart(); window.scrollTo(0, 0); return; } if (m === "hang") { mLine = HOBBY[Math.floor(Math.random() * HOBBY.length)]; wake(); mt = setInterval(hangTick, 20000); } H.render(); window.scrollTo(0, 0); }
 function hangTick() {
   const el = document.getElementById("pt-hl"); if (!el) { stopMode(); return; }
   if (Math.random() < .5) { mLine = HOBBY[Math.floor(Math.random() * HOBBY.length)]; el.textContent = "“" + mLine + "”"; }
@@ -212,6 +356,7 @@ function radioV() {
 }
 function modeV() {
   const p = P(), lk = p.look || "g", w = wear(), top = `<div class="g-toprow"><button class="btn ghost sm" data-pt-mx hidden>← ${nm()}</button></div>`;
+  if (mode === "book" || mode === "stamps" || mode === "card") return LIFE.modeV(mode, top);
   if (mode === "hang") return `<section class="pt">${top}<p class="eyebrow">Hang out</p><h1>Just hanging out</h1>
     <div class="pt-stage">${draw(lk, "calm", 2, "", w)}</div><p class="pt-say" id="pt-hl" aria-live="polite">“${esc(mLine)}”</p>
     <p class="mv-how">Keep this screen open. It counts as hanging out after about 5 minutes. No timer, nothing to do, leave whenever.</p>
@@ -270,6 +415,7 @@ function accPreview(k) { return draw(P().look || "g", "happy", 2, "", k).replace
 function modeBind(m) {
   const p = P();
   $$("[data-pt-mx]", m).forEach((b) => b.onclick = () => { stopMode(); mode = null; stayT = null; H.render(); window.scrollTo(0, 0); });
+  if (mode === "book" || mode === "stamps" || mode === "card") LIFE.bind(m);
   $$("[data-pt-tk]", m).forEach((b) => b.onclick = () => { stayK = b.dataset.ptTk; wake(); H.render(); });
   $$("[data-pt-ct]", m).forEach((b) => b.onclick = () => { const k = b.dataset.ptCt; if (k === "checkin") { stopMode(); mode = null; H.nav("checkin"); return; } stayT = { care: k, title: CARE_ST.find((x) => x[0] === k)[1] }; wake(); H.render(); });
   $$("[data-pt-lt]", m).forEach((b) => b.onclick = () => { const x = [...(H.top3 ? H.top3() : []), ...(H.routines ? H.routines() : [])].find((y) => y.id === b.dataset.ptLt); if (!x) return; stayT = { ...x, top: (H.top3 ? H.top3() : []).some((y) => y.id === x.id) }; if (H.startWith && H.startWith(x.id, x.title)) return; wake(); H.render(); });
@@ -357,7 +503,8 @@ function pop(anchor) { // v223: the helper bot pops in during Bubble Crawl
   host.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("in")));
   const bye = () => { el.classList.remove("in"); el.classList.add("out"); setTimeout(() => el.remove(), 450); };
   el.onclick = bye; } // v231: stays until tapped, so slow readers can finish
-function say(why, rew = "") { if (hb() !== "around" || !P().name) return false; lastV = { why, rew }; pop(); return true; } // v253: one-off line, tap to close
+let saidOpen = false;
+function say(why, rew = "", once = false) { if (hb() !== "around" || !P().name || (once && saidOpen)) return false; if (once) saidOpen = true; lastV = { why, rew }; pop(); return true; } // v253: one-off line, tap to close. v256: only lines you did not ask for (once) are limited to one per open; game visits are not
 function strip() {
   const p = P(); if (hb() !== "around") return "";
   if (!p.name) return `<button class="pt-strip" data-pet>${draw("g", "happy", 2, "xxs")}<span>Want company? <b>Meet your helper bot.</b></span><span class="pt-tgo">Meet</span></button>`;
@@ -408,7 +555,8 @@ function view() {
     ${brk ? `<p class="pt-say pt-br" id="pt-br" aria-live="polite">Breathe in…</p><button class="btn ghost pt-go" data-pt-brx>Done</button>` : `<p class="pt-say" aria-live="polite">“${esc(line(st))}”</p>`}
     ${brk ? "" : `
     ${g.length ? `<p class="muted sm pt-got">Today: ${g.map((k) => CN[k]).join(", ")}.</p>` : ""}
-    <div class="pt-main"><button class="btn primary pt-big" data-pt-m="stay">Do a task together</button><p class="muted sm">Pick something from your list, a routine, or daily care. ${nm()} keeps you company while you do it.</p></div>
+    ${st.low ? `<div class="pt-main lf-quiet"><p class="muted sm">Quiet day. Fewer words from me today.</p><button class="btn primary pt-big" data-pt-m="hang">Just sit with me</button></div>` : ""}
+    <div class="pt-main"><button class="btn ${st.low ? "ghost" : "primary"} pt-big" data-pt-m="stay">Do a task together</button><p class="muted sm">Pick something from your list, a routine, or daily care. ${nm()} keeps you company while you do it.</p></div>
     ${N.length ? `<div class="pt-nd">${N.map((x) => `<div class="hb-row"><p>${esc(x.q)}</p>${x.act ? `<button class="btn ghost sm" data-pt-do="${x.act}">${esc(x.b)}</button>` : ""}</div>`).join("")}</div>` : ""}
     ${!st.low && P().ask !== today() ? `<div class="pt-ask"><p><b>${nm()} could use a hand</b></p><p>“${esc(askNow()[1])}”</p><div class="pt-acts"><button class="btn primary sm" data-pt-ask>Let's do it</button><button class="btn ghost sm" data-pt-askno>Not today</button></div></div>` : ""}
     <h2 class="pt-h2">Other things to do together</h2>
@@ -416,12 +564,14 @@ function view() {
     ${radioV()}
     <section class="pt-peb"><h2 class="pt-h2">Pebbles <span class="pt-pbn">${p.pb}</span></h2>
       ${p.notes.length ? `<p class="sm">“${esc(p.notes[0].t)}”${nw ? " <b>New.</b>" : ""}</p>` : `<p class="muted sm">${nm()} brings you a pebble when you take care of yourself. Up to 3 a day.</p>`}<button class="btn ghost sm" data-pt-m="shop">Pebble shop</button></section>
+    ${LIFE.home(st)}
     <details class="fold pt-set2"><summary><b>Settings</b></summary>
       <h2 class="pt-h2">Name</h2><div class="chips">${NAMES.map((n) => `<button class="chip${p.name === n ? " on" : ""}" data-pt-rn="${n}" aria-pressed="${p.name === n}">${n}</button>`).join("")}</div>
       <label class="pt-own">Or your own: <input id="pt-own2" maxlength="16" autocomplete="off" value="${NAMES.includes(p.name) ? "" : esc(p.name)}" aria-label="Your own name"> <button class="btn ghost sm" data-pt-rn2>Save</button></label>
       <h2 class="pt-h2">Look</h2><div class="pt-looks">${LOOKS.map(([k, n]) => `<button class="pt-look${(p.look || "g") === k ? " on" : ""}" data-pt-lk2="${k}" aria-pressed="${(p.look || "g") === k}">${draw(k, "happy", 2, "sm")}<span>${n}</span></button>`).join("")}</div>
       <label class="pt-chk"><input type="checkbox" id="pt-cw" ${p.crawl === false ? "" : "checked"}> Visit me in Bubble Crawl (small perks now and then, a rare big one, and a welcome-back treat after a break)</label>
       <div class="pt-hb">${hbBox()}</div>
+      ${LIFE.settings()}
       <h2 class="pt-h2">Daily care nudges</h2><p class="muted sm">Checked items show up in two places: as gentle reminders on this screen, under ${nm()}\'s message (never on low days), and as choices in Do a task together. Only while the app is open.</p>
       ${[["checkin", "Check-in"], ["meds", "Meds"], ["water", "Water"], ["eat", "Food"], ["move", "Movement"]].map(([k, n]) => `<label class="pt-chk"><input type="checkbox" data-pt-nd="${k}" ${p.nd[k] === false ? "" : "checked"}> ${n}</label>`).join("")}
       <p class="muted fine">${nm()} reads what you've already logged in this app, on this phone. Your own normal sets the glow, so a quiet day can still be a full one. Not medical advice.</p>
@@ -440,7 +590,7 @@ function bind(m) {
   const rn2 = $("[data-pt-rn2]", m); if (rn2) rn2.onclick = () => { const v = $("#pt-own2", m).value.trim(); if (!v) return; p.name = v.slice(0, 16); save(); toast("Name saved."); H.render(); };
   $$("[data-pt-lk2]", m).forEach((b) => b.onclick = () => { p.look = b.dataset.ptLk2; save(); H.render(); });
   const c2 = $("#pt-c2", m); if (c2) c2.onchange = () => { p.corner = c2.checked; save(); };
-  hbBind(m);
+  hbBind(m); LIFE.bind(m);
   $$("[data-pt-nd]", m).forEach((b) => b.onchange = () => { p.nd[b.dataset.ptNd] = b.checked; save(); });
   $$("[data-pt-do]", m).forEach((b) => b.onclick = () => { const a = b.dataset.ptDo; if (a.startsWith("trk:")) { const k = a.slice(4), d = today(); H.logTrk(k); p.own ||= {}; (p.own[d] ||= []).includes(k) || p.own[d].push(k); Object.keys(p.own).sort().slice(0, -21).forEach((x) => delete p.own[x]); save(); toast("Logged. Thanks for telling me."); H.render(); } else H.nav(a); });
   const br = $("[data-pt-br]", m); if (br) br.onclick = () => { stopBr(); brN = 0; brk = setInterval(tick, 1000); brT = 0; H.render(); window.scrollTo(0, 0); };
@@ -473,5 +623,5 @@ function tile() {
   return `<button class="pt-tile" data-pet>${draw(p.look || "g", st ? mood(st) : "happy", st ? st.lv : 2, "xs", p.name ? wear() : "")}<span><b>${p.name ? nm() : "Pocket radio buddy"}</b><span class="muted sm">${p.name ? esc(line(st)) : "A little friend that glows when you take care of yourself. Rest counts."}</span></span><span class="pt-tgo">${p.name ? "Visit" : "Meet"}</span></button>`;
 }
 radBoot();
-return { say, view, bind, leave, dock, tuck, timerBot, corner, tile, crawlVisit, pop, strip, setStay, floatBtn, rawName, edTag, t3btn, openStay, hbBox, hbBind, hb, back: () => { if (brk) { stopBr(); H.render(); return true; } if (mode) { const ext = mode === "stay" && stayExt; stopMode(); mode = null; stayExt = false; if (ext) return false; H.render(); return true; } return false; }, qa: { radOn: () => !!(rad() && rad().on()), state, doneOn, usual, draw, P, season, accSvg, crisis: (t) => CRISIS.test(t) } };
+return { say: (w, r = "") => say(w, r, true), lifeTick: (t) => LIFE.tick(t), view, bind, leave, dock, tuck, timerBot, corner, tile, crawlVisit, pop, strip, setStay, floatBtn, rawName, edTag, t3btn, openStay, hbBox, hbBind, hb, back: () => { if (brk) { stopBr(); H.render(); return true; } if (mode) { const ext = mode === "stay" && stayExt; stopMode(); mode = null; stayExt = false; if (ext) return false; H.render(); return true; } return false; }, qa: { radOn: () => !!(rad() && rad().on()), state, doneOn, usual, draw, P, season, accSvg, crisis: (t) => CRISIS.test(t) } };
 };
