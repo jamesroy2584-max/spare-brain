@@ -11,7 +11,7 @@ const mon = (d) => bD(d).toLocaleDateString(undefined, { month: "short", day: "n
 
 const LG = [
   ["match", "Get the full match at work", "If a job offers a 401(k) match, put in at least enough to get all of it. Skipping it turns down part of the pay. Your job's HR department can tell you the match."],
-  ["hsa", "HSA, if the health plan allows one", "Only with an HSA-eligible high-deductible plan. 2027 limits: $4,500 self-only, $9,000 family. Money goes in before taxes and comes out tax-free when you spend it on medical costs."],
+  ["hsa", "HSA, if the health plan allows one", "Only with an HSA-eligible high-deductible plan. 2027 limits: $4,500 self-only, $9,000 family, plus $1,000 more at 55 or older. Money goes in before taxes and comes out tax-free when you spend it on medical costs."],
   ["ira", "An IRA for whoever has a paycheck", "Up to $7,500 each in 2027, plus $1,100 at 50 or older."],
   ["spira", "Spousal IRA, if one of you has no paycheck", "Married and filing jointly? The working spouse's pay can fund an IRA for the other, up to the same limit, as long as your combined pay covers both. Disability benefits don't count as pay, so this is how a spouse on SSDI can still have an IRA. Single, or both working? Skip it."],
   ["p15", "Work up to 15% of pay", "This counts any match from your job. Raise it by 1% at a time, for example each time you get a raise, so your take-home pay never goes down."],

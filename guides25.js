@@ -32,7 +32,7 @@ window.GUIDES.push(
     "Savings rate is the second number: what goes toward the future each month (savings, retirement, extra on debt) divided by income. 10% is a solid start, 15% for retirement is a common long-run target.",
     "Finish the ladder first: bills covered, starter cushion, costly debt gone, 3-month cushion. The Money tab tracks your rung.",
     "Then fill accounts in this order. 1: the full match at work, if there is one. The match is part of your pay.",
-    "2: an HSA, only if the health plan is HSA-eligible. 2027 limits are $4,500 self-only and $9,000 family. Money goes in pre-tax and comes out tax-free for medical costs.",
+    "2: an HSA, only if the health plan is HSA-eligible. 2027 limits are $4,500 self-only and $9,000 family, plus $1,000 more at 55 or older. Money goes in pre-tax and comes out tax-free for medical costs.",
     "3: an IRA for each spouse. Up to $7,500 each in 2027, plus $1,100 at 50 or older. A spouse with little or no paycheck can still have an IRA when you file jointly, using the working spouse's pay. Disability benefits don't count as pay for this.",
     "4: raise workplace saving 1% at a time toward 15%. Do this at each pay raise and you never feel the difference.",
     "5: then other goals, extra on the mortgage, or a regular brokerage account.",
