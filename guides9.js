@@ -161,7 +161,7 @@ window.GUIDES.push(
 {
   id: "bumpwolf", grp: "bump", title: "Werewolves: Containment and Cure", short: "Full moon protocols", mins: 10, e: 1,
   voice: "European werewolf lore offers a surprising number of cures. Very few involve silver.",
-  callouts: ["Full moon on the calendar.", "Indoors with the door barred.", "Call them by their name.", "Exhaustion: long, hard exercise until it wears off. The classic cure."],
+  callouts: ["Full moon tonight? Plan ahead.", "Get indoors and bar the door.", "Call them by their name.", "Exhaustion: long, hard exercise until it wears off. The classic cure."],
   steps: [
     "Know the lore. Werewolves were tried in courts in parts of Europe from the 15th through 17th centuries. The silver bullet arrived much later and owes most of its fame to fiction.",
     "The tell. In folklore, a werewolf's human form gave hints: eyebrows meeting in the middle, curved fingernails, a wound that matched one dealt to a wolf.",

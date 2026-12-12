@@ -73,11 +73,11 @@ window.GUIDES.push(
 {
   id: "names", grp: "social", title: "Forgot Someone's Name", short: "They know your name, and you forgot theirs", mins: 5, e: 1,
   voice: "Everyone forgets names. You're just the one who feels bad about it.",
-  callouts: ["Say their name out loud right away.", "Hook it to something: Ray with the red hat.", "Ask a friend, quietly.", "Or just admit it. Nobody minds."],
+  callouts: ["Say their name out loud right away.", "Hook it to something: Rae with the red hat.", "Ask a friend, quietly.", "Or just admit it. Nobody minds."],
   steps: [
-    "When you first hear a name, say it back out loud: \"Nice to meet you, Ray.\" Saying words aloud helps them stick, per memory research.",
-    "Hook the name to something you can see. Ray, red hat. Maria, made the dip.",
-    "Use the name once more before you part: \"Good talking with you, Ray.\"",
+    "When you first hear a name, say it back out loud: \"Nice to meet you, Rae.\" Saying words aloud helps them stick, per memory research.",
+    "Hook the name to something you can see. Rae, red hat. Maria, made the dip.",
+    "Use the name once more before you part: \"Good talking with you, Rae.\"",
     "Already forgot? Introduce them to someone else: \"Have you met my friend Sam?\" They usually say their own name.",
     "Or ask a friend quietly: \"Who's the guy in the red hat?\"",
     "Or just own it: \"I'm so sorry, I've blanked on your name.\" This works fine, and most people are relieved they're not the only one.",
