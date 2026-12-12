@@ -220,6 +220,39 @@ function bindCtx(root) {
   $$("[data-energy]", root).forEach((b) => b.onclick = () => { S.ctx.energy = +b.dataset.energy; save(); render(); });
   const c = $("#ctx-cat", root); if (c) c.onchange = () => { S.ctx.cat = c.value; save(); render(); };
 }
+// v299: meal links. MEAL_W = how close counts as the same meal.
+const MEAL_W = 36e5, foodOn = () => !!S.food?.prof && (S.food.ask ?? !(S.food.prof.cond || []).includes("ed")); // off by default with eating disorder history
+const foodNear = () => (S.food?.log || []).some((e) => Math.abs(Date.now() - e.at) < MEAL_W);
+const mealKind = (t) => t.trk === "trk:eat" || (t.trk ? null : t.rt ? RT.akOf(t) : NMT.kindOf(t)) === "eat";
+const minsNow = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const hm = (s) => { const [h, m] = (s || "").split(":").map(Number); return h * 60 + (m || 0); };
+function mealOpen() { // an eating task on today's List, not done yet, within 2 hours of its time (or untimed and due today or earlier)
+  const d = isoOff(0), no = S.food?.mlNo || {}, now = minsNow();
+  const L = S.tasks.filter((t) => !t.done && mealKind(t) && no[t.id] !== d && (t.rt ? t.due === d && !RT.doneOn(t, d) : !t.due || t.due <= d))
+    .map((t) => [t, t.at ? Math.abs(hm(t.at) - now) : 90]).filter(([, g]) => g <= 120).sort((a, b) => a[1] - b[1]);
+  return L.length ? L[0][0] : null;
+}
+function mealOffer() { // shown on the Food screen after you log food today
+  if (!foodNear()) return ""; // a meal checked off in the last hour already covers this food
+  if (S.tasks.some((x) => mealKind(x) && (x.log || []).some((a) => a.a === "done" && Date.now() - a.at < MEAL_W))) return "";
+  const t = mealOpen(); if (!t) return "";
+  return `<section class="fd-card ml-card"><p><b>${esc(t.title)}</b> is on your List${t.at ? ` for ${esc(fmtAt(t.at))}` : ""}. Was the food you just logged your ${esc(t.title)}?</p>
+    <div class="cta-row"><button class="btn primary" data-ml-done="${esc(t.id)}">Yes, check it off</button><button class="btn ghost" data-ml-no="${esc(t.id)}">No</button></div></section>`;
+}
+function mealAsk() { // shown on Today and the List after you check off a meal without logging food
+  const a = S.mealAsk; if (!a || !foodOn() || Date.now() - a.at > 3 * 36e5 || foodNear()) return "";
+  return `<section class="also ml-card"><h2>Log what you ate?</h2><p>You checked off <b>${esc(a.n)}</b>. Adding it in Food counts your protein for today. This is optional.</p>
+    <div class="cta-row"><button class="btn primary" data-ml-food>Log food</button><button class="btn ghost" data-ml-skip>Not now</button><button class="lnk" data-ml-stop>Stop asking</button></div></section>`;
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-ml-done],[data-ml-no],[data-ml-food],[data-ml-skip],[data-ml-stop]"); if (!b) return;
+  if (b.dataset.mlDone) { const t = S.tasks.find((x) => x.id === b.dataset.mlDone); if (t) complete(t); save(); render(); return; }
+  if (b.dataset.mlNo) { const f = (S.food ||= {}); (f.mlNo ||= {})[b.dataset.mlNo] = isoOff(0); save(); render(); return; }
+  S.mealAsk = null;
+  if (b.hasAttribute("data-ml-food")) { save(); openFood(""); return; }
+  if (b.hasAttribute("data-ml-stop")) { (S.food ||= {}).ask = false; save(); render(); toast("Stopped. To turn it back on: Health tab, Food, Change what I track."); return; }
+  save(); render();
+});
 function toast(msg, undo) {
   const el = $("#toast");
   el.innerHTML = `<span>${esc(msg)}</span>${undo ? '<button class="t-undo">Undo</button>' : ""}`;
@@ -262,8 +295,9 @@ function snapshot(t) { const copy = JSON.parse(JSON.stringify(t)); return () => 
 function complete(t, mins = 0, quiet = false) {
   let undo = snapshot(t);
   if (t.fit && !quiet) fitTaskDone(t.fit);
-  if (t.trk && !quiet) NMT.fromTask(t.trk);
-  if (!quiet) { const rk = RT.akOf(t), k = t.trk ? null : rk !== undefined ? rk : NMT.kindOf(t), e = k && NMT.auto(k, t.id); if (e) { const u0 = undo; undo = () => { NMT.unauto(t.id, e.at); u0(); }; } }
+  if (t.trk && !quiet && t.trk !== "trk:eat") NMT.fromTask(t.trk); // v299: meal routines go through auto below, so one meal logs one Ate
+  if (!quiet) { const rk = RT.akOf(t), k = t.trk === "trk:eat" ? "eat" : t.trk ? null : rk !== undefined ? rk : NMT.kindOf(t), e = k && NMT.auto(k, t.id); if (e) { const u0 = undo; undo = () => { NMT.unauto(t.id, e.at); u0(); }; }
+    if (k === "eat") { S.mealAsk = foodOn() && !foodNear() ? { n: t.title, at: Date.now() } : null; if (S.mealAsk) { const u1 = undo; undo = () => { S.mealAsk = null; u1(); }; } } }
   (t.log ||= []).push({ a: "done", at: Date.now(), mins: Math.round(mins) || 0 });
   if (t.rep > 0) {
     t.due = nextDue(t); t.created = Date.now(); t.skips = 0; t.snooze = null; t.lastDone = Date.now();
@@ -1282,7 +1316,7 @@ function vBrief() {
     <div class="co-row">${active().length ? COACH.btn() : ""}${qBtns()}</div>
     ${NMPF.followCard()}${NMSF.followCard()}
     ${COACH.card()}
-    ${sr.loc === "trapped" ? "" : NMT.todayRow() + RT.todayCard()}
+    ${sr.loc === "trapped" ? "" : mealAsk() + NMT.todayRow() + RT.todayCard()}
     ${bakDue() ? bakNudge() : ""}
     ${sr.loc === "trapped" ? "" : NMHX.heatCard() + dtCard() + coachNote()}
     ${SOS_LINE}`;
@@ -1303,7 +1337,7 @@ function vBrief() {
     ${CARE.card(sr)}
     ${urg ? guidePart + listPart : listPart}
     ${top ? after(R.filter((r) => r.t.id !== top.t.id).slice(0, 4)) : ""}
-    ${sr.loc === "trapped" ? "" : NMT.todayRow() + RT.todayCard()}
+    ${sr.loc === "trapped" ? "" : mealAsk() + NMT.todayRow() + RT.todayCard()}
     ${helpBox}
     ${bakDue() ? bakNudge() : ""}
     ${sr.loc === "trapped" ? "" : NMHX.heatCard() + dtCard() + coachNote()}
@@ -2695,7 +2729,7 @@ function vList() {
       <div><h1>Your list</h1><p class="muted">${R.length} to do${doneToday ? ` · ${doneToday} done today` : ""}. Ranked for your last check-in.</p></div>
       <div class="cta-row"><button class="btn ghost" data-go-rt>Routines</button><button class="btn ghost" data-act="adddate">Add a date</button><button class="lnk wit-l" data-wit-pop="both">What are these?</button><button class="btn primary" data-act="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add task</button></div>
     </section>
-    ${dtListBox()}
+    ${mealAsk()}${dtListBox()}
     ${vTop3(true)}
     ${R.length || filt ? `<div class="lf" role="group" aria-label="Filters">
     <div class="lf-r"><div class="chips lf-av" role="radiogroup" aria-label="When">
@@ -3898,7 +3932,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 12, 2026 (298)";
+const APP_VER = "Dec 12, 2026 (299)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -3989,7 +4023,12 @@ const DC = window.NMDaily({ $, $$, esc, isoOff, save, toast, S: () => S, render:
 function openDC() { DC.start(/^(coach|brief|sitrep)$/.test(view) ? "brief" : view === "hx" ? "hx" : "health"); go("dc"); window.scrollTo(0, 0); }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-dc]"); if (b) { e.preventDefault(); const t = b.dataset.id && S.tasks.find((x) => x.id === b.dataset.id); if (t) walkIn(t); else openDC(); } });
 // v198: food tracker and weekly weigh-in
-var FOOD = window.NMFood({ $, $$, esc, isoOff, save, toast, S: () => S, render: () => render(), exit: (f) => go(f === "brief" ? "brief" : f === "hx" ? "hx" : f === "dc" ? "dc" : "health") });
+// v299: meals tie together. Food entries log Ate (one per meal). Checking off a meal can offer Food; logging food can offer to check off the meal.
+var FOOD = window.NMFood({ $, $$, esc, isoOff, save, toast, S: () => S,
+  ate: () => { S.mealAsk = null; const e = NMT.auto("eat", "food"); return e ? e.at : 0; },
+  mealCard: () => mealOffer(), 
+  unate: (at) => { if (at) NMT.unauto("food", at); },
+  render: () => render(), exit: (f) => go(f === "brief" ? "brief" : f === "hx" ? "hx" : f === "dc" ? "dc" : "health") });
 function openFood(sub) { const f = view === "dc" ? "dc" : /^(coach|brief|sitrep)$/.test(view) ? "brief" : view === "hx" ? "hx" : "health"; FOOD.open(f, sub); go("food"); window.scrollTo(0, 0); }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-food],[data-food-wt]"); if (b) { e.preventDefault(); openFood(b.hasAttribute("data-food-wt") ? "wt" : ""); } });
 // v199: caffeine and stimulants vs sleep
@@ -4041,7 +4080,7 @@ document.addEventListener("click", (e) => { const s = e.target.closest("[data-pe
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-pet]"); if (b) { e.preventDefault(); petFrom = view === "pet" ? petFrom : view; go("pet"); window.scrollTo(0, 0); } });
 function openMv() { const f = /^(coach|brief|sitrep)$/.test(view) ? "brief" : /^(hx|fit)$/.test(view) ? view : "health"; MVT.open(f); go("mv"); window.scrollTo(0, 0); }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-mv]"); if (b) { e.preventDefault(); openMv(); } });
-const NMT = window.NMTrack({ go: (v) => go(v), hOn: () => pickOn("health"), $, $$, esc, isoOff, save, toast, render: () => render(), S: () => S, medPick: () => MEDS.pick(), sick: () => openSF("sick"), hxDays: (f) => NMHX.days(f), nightLine: (n) => NIGHT.line(n), nightN: () => NIGHT.lastN(), nightWhy: () => NIGHT.lastWhy(),
+const NMT = window.NMTrack({ go: (v) => go(v), foodBtn: () => !(S.food?.prof?.cond || []).includes("ed") || S.food.ask === true, food: () => { S.mealAsk = null; openFood(""); }, hOn: () => pickOn("health"), $, $$, esc, isoOff, save, toast, render: () => render(), S: () => S, medPick: () => MEDS.pick(), sick: () => openSF("sick"), hxDays: (f) => NMHX.days(f), nightLine: (n) => NIGHT.line(n), nightN: () => NIGHT.lastN(), nightWhy: () => NIGHT.lastWhy(),
   taskFor: (k) => { // the open one due now: today's, closest to this time (morning vs evening meds)
     const L = S.tasks.filter((t) => !t.done && t.trk === k && !repResting(t) && !(t.due && dueDays(t.due) > 0)), nm = new Date().getHours() * 60 + new Date().getMinutes();
     const dist = (t) => { if (!t.at) return 720; const [h, mm] = t.at.split(":").map(Number); return Math.abs(h * 60 + mm - nm); };
