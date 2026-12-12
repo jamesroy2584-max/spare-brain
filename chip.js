@@ -28,8 +28,6 @@ window.NMChip = function (getCtx, getVol, getBeat) {
     ["valentine", "Heart-Shaped Box", "h", "Valentine's Day", { bpm: 84, key: 63, mode: "maj", prog: [0, 5, 1, 4], sev: 1, sw: 1, arp: "stab", bass: "walk", dr: "swing" }],
     ["stpat", "Clover Jig", "h", "St. Patrick's Day", { bpm: 76, key: 62, mode: "mix", m: 6, prog: [0, 6, 0, 4], arp: "jig", bass: "jig", dr: "jig" }],
     ["easter", "Egg Hunt Hop", "h", "Easter", { bpm: 104, key: 67, mode: "maj", prog: [0, 3, 4, 0], arp: "up", bass: "alt", dr: "soft", pent: 1 }],
-    ["fishc", "Custard Time Machine", "h", "Fish Sticks & Custard Day", { bpm: 108, key: 59, mode: "lyd", prog: [0, 1, 6, 4], arp: "fast", bass: "oct", dr: "soft", wob: 1 }],
-    ["wiz", "Spellbook Shuffle", "h", "Wizard School Day", { bpm: 64, key: 62, mode: "hm", m: 6, prog: [0, 5, 3, 4], arp: "jig", bass: "jig", dr: "jig", echo: 0.45 }],
     ["july4", "Backyard Fireworks", "h", "Fourth of July", { bpm: 112, key: 58, mode: "maj", prog: [0, 3, 4, 0], arp: "stab", bass: "alt", dr: "march" }],
     ["pirate", "Bubble Shanty", "h", "Talk Like a Pirate Day", { bpm: 70, key: 57, mode: "min", m: 6, prog: [0, 6, 5, 4], arp: "jig", bass: "jig", dr: "jig" }],
     ["halloween", "Pumpkin Patch Waltz", "h", "Halloween", { bpm: 88, key: 62, mode: "hm", m: 3, prog: [0, 5, 3, 4], arp: "alb", bass: "waltz", dr: "waltz", wob: 1, echo: 0.4 }],

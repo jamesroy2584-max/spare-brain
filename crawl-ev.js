@@ -127,10 +127,7 @@ window.NMCrawlEv = function (C) {
     xmas: ["Krampus keeps the naughty list. He laminated it in 1802, before lamination existed. Nobody asks how.", "He knits. The scarves are terrible. He hands them out anyway."],
     pirate: ["Captain Barnacle Bellow sailed the bathtub seas until the drain got him. Now he guards floor 10 and asks everyone if they've seen the ocean.", "He's never actually seen the ocean. Don't tell him it's big."],
     wolf: ["The Moon Howler only fights people who are mean to dogs. Everyone else gets dinner. The goblins pretend to be mean just to get a fight.", "She's a good girl. She'd like to hear it."],
-    wiz: ["Professor Grimwald is the substitute at a wizard school that never hired a real teacher. He's been subbing for 400 years. Unpaid.", "He'd like one student, just one, to do the homework."],
-    fishc: ["The Tock Traveler isn't really a boss. Their bathtub just keeps parking on floor 10. Fight them and they say \"Fair enough\" and fight back with custard.", "They remember everyone they've ever met. All of them. It's a lot."],
   };
-  const HOUSES = ["Brave-ish", "Snackworth", "Napsworth", "Quietly Clever"];
   // [key, title, need(r), text, options, season]
   const HS = [
     ...Object.keys(LORE).map((k) => [`lore_${k}`, `Bramble's holiday history`, () => inS(k),
@@ -189,36 +186,8 @@ window.NMCrawlEv = function (C) {
         ["Ask about the other bosses", () => `"Most of us just want to be remembered," she says. "The Turkey Tyrant just wants a pardon." ${buff("weak")}`],
         ["Howl together", () => `The whole dungeon howls back. Goblins too. Even Righty, from your bag. ${stand(1)}`],
       ], "wolf"],
-    ["wiz1", "An owl with a letter", () => inS("wiz"),
-      () => "An owl drops a letter on your head. \"You have been accepted to Grimwald's Academy of Questionable Magic. Tuition: one snack. Classes on floor 10.\" It's sealed with gum.",
-      () => [
-        ["Enroll", () => `Your wand arrives. It's a chopstick. It works anyway. ${buff("dmg")}`],
-        ["Ask about financial aid", () => `The owl hoots and drops a scholarship. ${gold(2 * G())}`],
-        ["Mail it back", () => "The owl looks hurt. Owls can do that."],
-      ], "wiz"],
-    ["wiz2", "The Sorting Sock", (r) => inS("wiz") && r.jr?.wiz1,
-      () => "A tall striped sock sits on a stool. \"I'm the Sorting Sock. Righty's cousin. Put me on your hand and I'll sort you.\"",
-      () => [
-        ["Put it on", () => `"...${pick(HOUSES).toUpperCase()}!" Your new house gives you a scarf and a snack. ${freeSnack()}`],
-        ["Ask what house goblins are in", () => `"House Screaming. All of them. Every year." ${stand(1)}`],
-        ["Ask to skip the test", () => `"Smart. Quietly Clever it is." ${buff("tri")}`],
-      ], "wiz"],
-    ["fish1", "A bathtub falls from the sky", () => inS("fishc"),
-      () => "A clawfoot bathtub wheezes onto the stairs. Someone in brass goggles climbs out. \"Is it April? Splendid. I'm the Tock Traveler. Got fish sticks? And custard? Together. Trust me.\"",
-      () => [
-        ["Try it", () => `You dip a fish stick in custard. It's... honestly not bad. ${heal()}`],
-        ["Ask where they're from", () => `"Next Tuesday. Long story. Every holiday boss owes me a favor." ${buff("weak")}`],
-        ["Back away slowly", () => "\"Fair. Most people do,\" says the Traveler, eating your share."],
-      ], "fishc"],
-    ["fish2", "The custard incident", (r) => inS("fishc") && r.jr?.fish1,
-      () => "The Traveler is back, looking sheepish. \"Small problem. I spilled custard in 1987 and it became a creature. It's on this floor. Friendly. Mostly.\" A yellow blob waves from the corner.",
-      () => [
-        ["Adopt the blob", () => `It wobbles happily and coughs up some coins. ${gold(3 * G())}`],
-        ["Feed it a fish stick", () => `It glows. You feel fast in a wobbly, time-ish way. ${buff("dmg")}`],
-        ["Help fix the bathtub", () => `You hand over a bent paperclip. The tub roars to life. "I owe you one," they say, and leave you something from the future. ${C.giveTri()}`],
-      ], "fishc"],
   ];
-  const SNAME = { newyear: "New Year's", valentine: "Valentine's Day", stpat: "St. Patrick's Day", easter: "Easter", july4: "Fourth of July", halloween: "Halloween", thanks: "Thanksgiving", xmas: "Christmas", pirate: "Talk Like a Pirate Day", wolf: "Wolfenoot", wiz: "Wizard School Day", fishc: "Fish Sticks & Custard Day" };
+  const SNAME = { newyear: "New Year's", valentine: "Valentine's Day", stpat: "St. Patrick's Day", easter: "Easter", july4: "Fourth of July", halloween: "Halloween", thanks: "Thanksgiving", xmas: "Christmas", pirate: "Talk Like a Pirate Day", wolf: "Wolfenoot" };
   // ---- Quests: multi-floor story lines. Each quest stores r[id] = {s: step 0-4, c: floors since last step, end}.
   // Scenes are keyed id+step (sq0..sq4). Step only moves forward when you pick a choice; "Later" or "Not now"
   // leaves it for a later floor. Nothing can fail a quest. Step 3 ends with "Onward" straight into step 4 (the reward).
@@ -415,10 +384,6 @@ window.NMCrawlEv = function (C) {
     pir2: ["hop", 3, "Backflip off the plank", () => `Perfect landing, mostly dry. The crew loses its mind. ${stand(1)} ${gold(3 * G())}`],
     wolf1: ["gr", 3, "Let it tackle you", () => `It does. Then it lies on you. Then it licks your ear. You are certified kind to dogs. ${heal()} ${buff("tri")} ${stand(1)}`],
     wolf2: ["gab", 3, "Give a toast", () => `"To good girls." The Moon Howler howls so happily the walls hum. ${freeSnack()} ${buff("gold")} ${stand(1)}`],
-    wiz1: ["sm", 4, "Test out of first year", () => `You ace the quiz. Grimwald weeps. Finally, a student. ${buff("dmg")}${C.mat ? C.mat("gl", 3) : ""}`],
-    wiz2: ["hu", 3, "Sort the sock instead", () => `"...HOUSE RIGHTY," you declare. The sock is speechless, then gives you a prize. ${C.giveTri()} ${stand(1)}`],
-    fish1: ["sm", 3, "Ask about next Tuesday", () => `"Bring an umbrella," they say, very seriously. You feel ready for anything. ${buff("weak")} ${gold(2 * G())}`],
-    fish2: ["oo", 3, "Give the bathtub a proper kick", () => `It roars to life, and something shiny falls out of the plughole. ${C.giveTri()}${C.mat ? C.mat("gm", 1) : ""}`],
   };
   const stxOf = (k) => STX[k] || (k?.startsWith("lore_") ? STX.lore : null);
   const stxOn = () => !!C.sv && st().stx !== false;
@@ -427,7 +392,7 @@ window.NMCrawlEv = function (C) {
     return `<button class="btn ghost cr-stx" data-ev="x"${ok ? "" : " disabled"}>${C.ic ? C.ic(s) : ""}${esc(lbl)} <span class="sm muted">(${ok ? `${nm} ${n}+` : `needs ${nm} ${n}, you have ${v}`})</span></button>`;
   }
   // v144 pictures: each story has a storybook scene (img/st-*.webp). Pictures off in the Bag: back to the goblin face.
-  const ART = { cart: "sc-merchant", camp: "sc-camp" }, ARTK = new Set(["kid", "puddle", "guard", "fortune", "riddle", "sock", "bard", "map", "box", "union", "hw1", "hw2", "hw3", "pir1", "pir2", "wolf1", "wolf2", "wiz1", "wiz2", "fish1", "fish2"]);
+  const ART = { cart: "sc-merchant", camp: "sc-camp" }, ARTK = new Set(["kid", "puddle", "guard", "fortune", "riddle", "sock", "bard", "map", "box", "union", "hw1", "hw2", "hw3", "pir1", "pir2", "wolf1", "wolf2"]);
   const evArt = (s) => { const k = ART[s[0]] || (ARTK.has(s[0]) ? "st-" + s[0] : null);
     if (k && st().pic !== false) return `<img class="cr-ev-art" src="img/${k}.webp" alt="" decoding="async">`;
     return s[6] && C.face ? `<span class="cr-ev-face">${C.face(s[6])}</span>` : ""; };
