@@ -3,7 +3,7 @@
 (() => {
 const BDB = ["Big Door Brigade: What is mutual aid?", "https://bigdoorbrigade.com/what-is-mutual-aid/"];
 const POD = ["Mia Mingus, Bay Area Transformative Justice Collective: Pods and pod mapping worksheet", "https://batjc.wordpress.com/resources/pods-and-pod-mapping-worksheet/"];
-const SPADE = ["Dean Spade, Mutual Aid: Building Solidarity During This Crisis (and the Next) (Verso, 2020)", "https://www.versobooks.com/products/2138-mutual-aid"];
+const SPADE = ["Dean Spade, Mutual Aid: Building Solidarity During This Crisis (and the Next) (Verso)", "https://www.versobooks.com/products/2722-mutual-aid"];
 const BUYN = ["The Buy Nothing Project: About", "https://buynothingproject.org/about"];
 const TOOLS = ["Local Tools / Tool Library Alliance: Find a tool library", "https://localtools.org/find/"];
 const CERT = ["FEMA: Community Emergency Response Team (CERT)", "https://www.fema.gov/cert"];

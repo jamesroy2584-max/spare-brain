@@ -57,7 +57,7 @@ window.GUIDES.push(
   steps: ["Rotten-egg or sulfur smell, or a hissing sound? Leave now, on foot, with people and pets.", "Don't use switches, phones, lighters, or start a car in an attached garage on the way out.", "From a safe distance (or a neighbor's), call 911 and your gas company.", "Warn neighbors.", "CO alarm going off? Same move: get outside to fresh air, call 911. Don't hunt for the source.", "Stay out until firefighters or the gas company say the house is safe."],
   cheese: "Save your gas company's emergency number in your phone now, labeled \"GAS LEAK.\" Future you won't have to search.",
   avoid: ["Don't try to find or fix the leak yourself.", "Don't assume someone else already reported the leak."],
-  sources: [["CenterPoint Energy: What to do if you smell gas", "https://www.centerpointenergy.com/en-us/business/safety/natural-gas-leaks/what-to-do-if-you-smell-gas?sa=mn"], ["NC DHHS: What to do if the CO alarm sounds", "https://www.dph.ncdhhs.gov/blog/2026/11/17/stay-safe-carbon-monoxide-simple-steps-save-lives"]],
+  sources: [["American Gas Association: Smell gas? Act fast", "https://www.aga.org/natural-gas/safety/using-natural-gas-safely/"], ["NC DHHS: What to do if the CO alarm sounds", "https://www.dph.ncdhhs.gov/blog/2026/11/17/stay-safe-carbon-monoxide-simple-steps-save-lives"]],
   m: { kw: ["gas", "smell", "rotten egg", "carbon monoxide", "co alarm"] }
 },
 {

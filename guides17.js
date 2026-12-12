@@ -41,7 +41,7 @@ const ADAPK = ["ADA.gov: Accessible parking", "https://www.ada.gov/topics/parkin
 const NIAROOM = ["National Institute on Aging: Preventing falls at home, room by room", "https://www.nia.nih.gov/health/falls-and-falls-prevention/preventing-falls-home-room-room"];
 const STEADI = ["CDC STEADI: Check for Safety, home fall checklist (PDF)", "https://www.cdc.gov/steadi/pdf/STEADI-Brochure-CheckForSafety-508.pdf"];
 const STEADI4 = ["CDC STEADI: What you can do to prevent falls (PDF)", "https://www.cdc.gov/steadi/pdf/STEADI-Brochure-WhatYouCanDo-508.pdf"];
-const ABLE = ["AbleGamers: Resources for players with disabilities", "https://ablegamers.org/resources-for-people-with-disabilities/"];
+const ABLE = ["AbleGamers: Adaptive gaming equipment for players with disabilities", "https://ablegamers.org/get-help/equipment-resources/"];
 const REMAP = ["GameAccess: How to remap controllers on console", "https://gameaccess.info/how-to-remap-controllers-on-console-video/"];
 const HOPEYE = ["Johns Hopkins Sjogren's Center: Managing dry eye", "https://www.hopkinssjogrens.org/disease-information/treatment/management-of-dry-eye/"];
 // Meds
