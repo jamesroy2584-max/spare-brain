@@ -494,7 +494,7 @@ function vTriage() {
   if (k && (k[2] || k[3])) {
     const urgent = TRI_E.includes(k);
     return `<section class="tri ${urgent ? "e" : "u"}" aria-live="polite">
-      <div class="tri-top"><button class="btn ghost sm" id="tri-back" hidden>← Back</button><h2>${esc(k[1])}</h2></div>
+      <div class="tri-top"><button class="btn ghost sm" id="tri-back" hidden>← Back</button><h1>${esc(k[1])}</h1></div>
       ${k[3] ? `<div class="tri-act">${k[3]}</div>` : ""}
       ${urgent && !k[3] ? `<p class="muted sm">If anyone is hurt or in danger, call 911 first.</p>` : ""}
       ${k[2] ? `<p class="muted sm tri-lead">Or tap the button that matches what's happening to see step-by-step help.</p><div class="tri-grid">${k[2].map(([id, l]) => `<button class="tri-b ${urgent ? "e" : ""}" data-guide="${id}">${esc(l)}</button>`).join("")}</div>` : ""}
@@ -503,7 +503,7 @@ function vTriage() {
   }
   const btn = ([key, l, kids, act], e) => `<button class="tri-b ${e ? "e" : ""}" ${kids || act ? `data-tri="${key}"` : `data-guide="${key}"`}>${esc(l)}${kids || act ? `<span aria-hidden="true">›</span>` : ""}</button>`;
   return `<section class="tri e">
-      <div class="tri-head"><div><p class="eyebrow red">Need help now?</p><h2>Is anyone in danger?</h2></div><a class="btn sos" href="tel:911">Call 911</a></div>
+      <div class="tri-head"><div><p class="eyebrow red">Need help now?</p><h1>Is anyone in danger?</h1></div><a class="btn sos" href="tel:911">Call 911</a></div>
       <p class="muted sm">Tap the button that matches what's happening to see step-by-step help.</p>
       <div class="tri-grid">${TRI_E.map((x) => btn(x, 1)).join("")}</div>
     </section>
@@ -1052,7 +1052,7 @@ function secondOpinion(sr) {
     <p class="muted">Sends your check-in answers and your top 3 tasks to Perplexity as one ready-made question. You get a short plan back.</p>
     ${miss.length ? `<p class="muted sm">You skipped: ${esc(miss.join(", "))}. It still works. More answers give Perplexity more to go on.</p>` : `<p class="muted sm">You answered every check-in question.</p>`}
     <div class="cta-row">${askBtn(q, "Ask Perplexity with all of this")}</div>
-    <details class="sent"><summary>See exactly what gets sent</summary><pre>${esc(q)}</pre></details>
+    <details class="sent"><summary>See exactly what gets sent</summary><pre tabindex="0">${esc(q)}</pre></details>
     <p class="muted fine">Your answers and task names go to Perplexity only if you tap. Needs internet.</p>
   </section>`;
 }
@@ -2702,7 +2702,7 @@ function taskRow(t, rank, r, state = "") {
       <span class="task-t">${rank ? `<span class="rk">${rank}</span>` : ""}${esc(t.title)}</span>
       <span class="task-m">${catChip(t.cat)}${meta.map((x) => `<span>${esc(x)}</span>`).join("")}${state === "snoozed" ? `<span>Back ${esc(new Date(t.snooze).toLocaleString(undefined, { weekday: "short", hour: "numeric" }))}</span>` : ""}${r && !r.fits && !(r.later && canEarly(t)) ? `<span class="tag">${r.later ? "Not yet" : "Doesn't fit now"}</span>` : ""}</span>
     </button>
-    ${gOf(t) ? `<button class="g-link" data-guide="${t.guide}" aria-label="Open the guide: ${esc(gOf(t).title)}">${t.photo ? `<span class="thumb">${annoHTML(t, { cls: "sm" })}</span>` : `<span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M9 4v12"/></svg></span>`}<span class="g-lt">Open guide</span></button>`
+    ${gOf(t) ? `<button class="g-link" data-guide="${t.guide}" aria-label="Open guide: ${esc(gOf(t).title)}">${t.photo ? `<span class="thumb">${annoHTML(t, { cls: "sm" })}</span>` : `<span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M9 4v12"/></svg></span>`}<span class="g-lt">Open guide</span></button>`
       : t.photo ? `<div class="thumb" aria-hidden="true">${annoHTML(t, { cls: "sm" })}</div>` : ""}
     ${state === "snoozed" ? `<button class="btn ghost sm" data-unsnooze="${t.id}">Wake up</button>` : ""}
     ${state === "done" ? `<button class="btn ghost sm" data-again="${t.id}">Do again</button>` : ""}
@@ -3872,7 +3872,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 11, 2026 (281)";
+const APP_VER = "Dec 11, 2026 (282)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
