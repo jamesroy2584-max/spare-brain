@@ -236,6 +236,24 @@ function add(it, n) {
   save();
   toast(`Added ${it.name}${n !== 1 ? ` ×${n}` : ""}. ${r0(e.p)} g protein.${e.ta ? " Ate logged in Quick log." : ""}`, () => { const L = F().log, j = L.indexOf(e); if (j >= 0) L.splice(j, 1); if (u.n > 0) u.n--; unTa(e); save(); H.render(); });
 }
+const sugOn = () => { const f = F(); return f.sug === undefined ? !(f.prof?.cond || []).includes("ed") : !!f.sug; };
+let sgL = [];
+function sugList(T, g, md) {
+  const ks = [["p", g.p]]; if (md !== "protein" && g.kcal) ks.push(["k", g.kcal]); if (md === "macro") { if (g.c) ks.push(["c", g.c]); if (g.f) ks.push(["f", g.f]); }
+  const rem = {}; ks.forEach(([k, gl]) => rem[k] = gl - (T[k] || 0));
+  if (!ks.some(([k]) => k !== "k" && rem[k] > 0)) return [];
+  const hid = F().sgHide || [];
+  return Object.values(F().use).filter((u) => u.it && !hid.includes(u.it.name)).map((u) => u.it).filter((it) => !(rem.k !== undefined && (it.k || 0) > rem.k + 50)).map((it) => {
+    let sc = 0; ks.forEach(([k, gl]) => { if (!gl) return; const v = it[k] || 0, r = rem[k]; if (k !== "k") sc += Math.min(v, Math.max(0, r)) / gl; sc -= Math.max(0, v - Math.max(0, r)) / gl * 1.5; });
+    return { it, sc };
+  }).filter((x) => x.sc > 0.02).sort((a, b) => b.sc - a.sc).slice(0, 3).map((x) => x.it);
+}
+function sugCard(T, g, md) {
+  if (dOff !== 0 || !sugOn()) { sgL = []; return ""; }
+  sgL = sugList(T, g, md); if (!sgL.length) return "";
+  const line = (it) => [`${r0(it.p)} g protein`, md !== "protein" ? `${num(Math.round(it.k || 0))} cal` : "", md === "macro" ? `${r0(it.c || 0)} g carbs` : "", md === "macro" ? `${r0(it.f || 0)} g fat` : ""].filter(Boolean).join(", ");
+  return `<section class="fd-card fd-sg"><h2 class="fd-h2">Ideas to get closer to today's goals</h2><p class="muted sm">These come only from foods you have logged before. The app does not know what is in your kitchen or what you can eat today. Skip any that do not fit.</p>${sgL.map((it, i) => `<div class="fd-sgr"><div><b>${esc(it.name)}</b><p class="muted sm">One serving${it.por ? ` (${esc(it.por)})` : ""}: ${line(it)}.</p></div><div class="fd-sgb"><button type="button" class="btn ghost sm" data-fdsg="${i}">Add 1 serving</button><button type="button" class="btn ghost sm" data-fdsgh="${i}">Never suggest this</button></div></div>`).join("")}<p class="muted fine">To stop seeing ideas, <button type="button" class="linkish" data-fdsgoff>turn ideas off</button>. To turn them back on later, tap Change what I track at the bottom of this screen.</p></section>`;
+}
 function usual() { return Object.values(F().use).filter((u) => u.n > 0 && u.it).sort((x, y) => y.n - x.n || y.last - x.last).slice(0, 6).map((u) => u.it); }
 function saveMy(it) { const my = F().my, j = my.findIndex((x) => (it.bc && x.bc === it.bc) || x.name === it.name); if (j >= 0) my.splice(j, 1); my.unshift(it); if (my.length > 200) my.length = 200; save(); }
 
@@ -244,7 +262,7 @@ const topBar = (lbl) => `<div class="dy-top"><button type="button" class="btn gh
 const NOTMED = `<p class="fd-nm sm"><b>Not medical advice.</b> General standards for adults, adjusted with what you told the app. Check with your doctor or a registered dietitian before changing how you eat.</p>`;
 function bar(label, v, goal, unit, range) {
   const pct = goal ? Math.min(100, (v / goal) * 100) : 0;
-  return `<div class="fd-bar"><div class="fd-bl"><b>${esc(label)}</b><span><b>${num(v)}</b> of ${num(goal)} ${unit}</span></div><div class="fd-tr" role="img" aria-label="${esc(label)}: ${num(v)} of ${num(goal)} ${unit}"><i style="width:${pct.toFixed(1)}%"></i></div>${range ? `<p class="muted fine">${esc(range)}</p>` : ""}</div>`;
+  return `<div class="fd-bar"><div class="fd-bl"><b>${esc(label)}</b><span><b>${num(v)}</b> of ${num(goal)} ${unit}</span></div><div class="fd-tr" role="img" aria-label="${esc(label)}: ${num(v)} of ${num(goal)} ${unit}"><i style="width:${pct.toFixed(1)}%"></i></div>${goal ? `<p class="fd-left sm">${v < goal ? `<b>${num(Math.round(goal - v))}${unit ? " " + unit : " cal"}</b> left` : v === goal ? "Goal reached" : `<b>${num(Math.round(v - goal))}${unit ? " " + unit : " cal"}</b> over the goal`}</p>` : ""}${range ? `<p class="muted fine">${esc(range)}</p>` : ""}</div>`;
 }
 function amt(it) { const md = mode(), bits = [`${r0(it.p)} g protein`]; if (md !== "protein") bits.unshift(`${num(it.k)} cal`); if (md === "macro") bits.push(`${r0(it.c)} g carbs`, `${r0(it.f)} g fat`); return bits.join(" · "); }
 const foodBtn = (it, i, tag) => `<li><button type="button" class="nd" data-fdpick="${tag}:${i}"><span class="nd-t">${esc(it.name)}</span><span class="nd-s">${esc(it.por)} · ${esc(amt(it))}</span></button></li>`;
@@ -297,6 +315,7 @@ function vSetup() {
     <div class="chips">${CONDS.map(([k, l]) => `<button type="button" aria-pressed="${p.cond.includes(k)}" data-fdc="${k}">${esc(l)}</button>`).join("")}</div>
     ${ed ? "" : `<label class="fd-chk"><input type="checkbox" id="fd-wton"${p.wtOn ? " checked" : ""}> Offer a weekly weigh-in in the daily health check</label>`}
     <label class="fd-chk"><input type="checkbox" id="fd-ask"${p.ask ? " checked" : ""}> After I check off a meal on my List, ask if I want to log the food</label>
+    <label class="fd-chk"><input type="checkbox" id="fd-sug"${(p.sug ?? sugOn()) ? " checked" : ""}> On the Food screen, suggest foods I have logged before that would help me reach today's goals</label>
     <div class="dc-nav"><button type="button" class="btn primary lg" data-fdsave>See my numbers</button></div>${NOTMED}`;
 }
 
@@ -359,6 +378,7 @@ function vHome() {
       ${md === "macro" ? bar("Carbs", T.c, g.c, "g") + bar("Fat", T.f, g.f, "g") : ""}
       ${L.length ? `<p class="muted fine">Fiber so far: ${r0(T.fi)} g${G ? ` of about ${G.fiber}` : ""}.</p>` : ""}
     </section>
+    ${sugCard(T, g, md)}
     <div class="fd-add"><button type="button" class="btn primary" data-fdgo="scan">Scan a barcode</button><button type="button" class="btn ghost" data-fdgo="find">Find a food</button><button type="button" class="btn ghost" data-fdgo="label">From a label</button></div>
     ${U.length ? `<h2 class="fd-h2">Your usual</h2><p class="muted sm">One tap adds one serving.</p><div class="chips fd-us">${U.map((it, i) => `<button type="button" data-fdus="${i}">${esc(it.name)}</button>`).join("")}</div>` : ""}
     <h2 class="fd-h2">${esc(dl)}'s food</h2>
@@ -591,7 +611,7 @@ function bind(m) {
   $$("[data-fdgo]", m).forEach((b) => b.onclick = () => { const s = b.dataset.fdgo; if (s === "setup") sd = null; if (s === "label" && !found?.code) lb = null; if (s === "find") q = ""; if (s === "scan") found = null; go(s); });
   $$("[data-fdmode]", m).forEach((b) => b.onclick = () => { sd = null; vSetup(); sd.mode = b.dataset.fdmode; go("setup"); });
   // setup
-  const rd = () => { if (!sd) return; const ft = +($("#fd-ft", m)?.value || 0), inch = +($("#fd-in", m)?.value || 0); sd.ht = ft ? ft * 12 + inch : 0; sd.wt = +($("#fd-wt", m)?.value || 0) || 0; sd.age = +($("#fd-age", m)?.value || 0) || 0; sd.waist = +($("#fd-waist", m)?.value || 0) || 0; const w = $("#fd-wton", m); if (w) sd.wtOn = w.checked; const ak = $("#fd-ask", m); if (ak) sd.ask = ak.checked; };
+  const rd = () => { if (!sd) return; const ft = +($("#fd-ft", m)?.value || 0), inch = +($("#fd-in", m)?.value || 0); sd.ht = ft ? ft * 12 + inch : 0; sd.wt = +($("#fd-wt", m)?.value || 0) || 0; sd.age = +($("#fd-age", m)?.value || 0) || 0; sd.waist = +($("#fd-waist", m)?.value || 0) || 0; const w = $("#fd-wton", m); if (w) sd.wtOn = w.checked; const ak = $("#fd-ask", m); if (ak) sd.ask = ak.checked; const sg = $("#fd-sug", m); if (sg) sd.sug = sg.checked; };
   $$("[data-fdr]", m).forEach((b) => b.onclick = () => { rd(); sd[b.dataset.fdr] = b.dataset.v; H.render(); });
   $$("[data-fdc]", m).forEach((b) => b.onclick = () => { rd(); const k = b.dataset.fdc, j = sd.cond.indexOf(k); if (j >= 0) sd.cond.splice(j, 1); else sd.cond.push(k); H.render(); });
   $$("[data-fdsave]", m).forEach((b) => b.onclick = () => {
@@ -599,7 +619,7 @@ function bind(m) {
     if (p.ht && (p.ht < 36 || p.ht > 96)) { toast("That height looks wrong. Check the feet and inches."); return; }
     if (p.wt && (p.wt < 60 || p.wt > 800)) { toast("That weight looks wrong. Type it in pounds."); return; }
     f.prof = { ht: p.ht || 0, wt: p.wt || 0, age: p.age || 0, waist: p.waist || 0, sex: p.sex || "", act: p.act || "sit", goal: p.cond.includes("ed") ? "keep" : p.goal || "keep", cond: [...p.cond] };
-    f.mode = p.mode || "protein"; f.wtOn = p.cond.includes("ed") ? false : !!p.wtOn; f.ask = !!p.ask;
+    f.mode = p.mode || "protein"; f.wtOn = p.cond.includes("ed") ? false : !!p.wtOn; f.ask = !!p.ask; if (p.sug !== undefined) f.sug = !!p.sug;
     if (p.wt && !f.wt.some((w) => w.d === today()) && !p.cond.includes("ed")) f.wt.push({ d: today(), lb: p.wt, ...(p.waist ? { waist: p.waist } : {}) });
     save(); sd = null; go("guide");
   });
@@ -608,6 +628,9 @@ function bind(m) {
   // home
   $$("[data-fdday]", m).forEach((b) => b.onclick = () => { dOff = Math.max(-6, Math.min(0, dOff + +b.dataset.fdday)); H.render(); });
   $$("[data-fdus]", m).forEach((b) => b.onclick = () => { const it = usual()[+b.dataset.fdus]; if (it) { add(it, 1); H.render(); } });
+  $$("[data-fdsg]", m).forEach((b) => b.onclick = () => { const it = sgL[+b.dataset.fdsg]; if (it) { add(it, 1); H.render(); } });
+  $$("[data-fdsgh]", m).forEach((b) => b.onclick = () => { const it = sgL[+b.dataset.fdsgh]; if (!it) return; const f = F(); (f.sgHide = f.sgHide || []).push(it.name); save(); H.render(); toast(`${it.name} will not be suggested again.`, () => { f.sgHide = f.sgHide.filter((n) => n !== it.name); save(); H.render(); }); });
+  $$("[data-fdsgoff]", m).forEach((b) => b.onclick = () => { const f = F(); f.sug = false; save(); H.render(); toast("Food ideas turned off.", () => { f.sug = true; save(); H.render(); }); });
   $$("[data-fddel]", m).forEach((b) => b.onclick = () => { const L = F().log, j = L.findIndex((e) => String(e.at) === b.dataset.fddel); if (j < 0) return; const [e] = L.splice(j, 1); const ta = e.ta; unTa(e); save(); H.render(); toast(`Removed ${e.name}.`, () => { if (ta && H.ate) { const t2 = H.ate(); if (t2) e.ta = t2; } L.push(e); L.sort((x, y) => x.at - y.at); save(); H.render(); }); });
   // find
   const qi = $("#fd-q", m);
