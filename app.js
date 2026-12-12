@@ -1674,7 +1674,7 @@ function bwSndPaint() {
   $$("#bw-snd [data-bwas]").forEach((b) => b.onclick = () => { S.clk.bwas = b.dataset.bwas; save(); bwSndPaint(); });
   $$("#bw-snd [data-bwp]").forEach((b) => b.onclick = () => { S.clk.bwp = b.dataset.bwp; save(); bwSndPaint(); bwPopSound(); bwSndBtn(); });
 }
-function bwSndBtn() { const b = $("#bw-sndb"); if (b) b.textContent = "Pop: " + (BW_POPS.find((x) => x[0] === (S.clk.bwp || "snap"))?.[1] || "Snap"); }
+function bwSndBtn() { const b = $("#bw-sndb"); if (b) b.textContent = "Pop sound: " + (BW_POPS.find((x) => x[0] === (S.clk.bwp || "snap"))?.[1] || "Snap"); }
 function clkBuzz(down) {
   if (!S.clk.buzz) return;
   if (navigator.vibrate) { navigator.vibrate(down ? 22 : 8); return; }
@@ -3872,7 +3872,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 11, 2026 (273)";
+const APP_VER = "Dec 11, 2026 (274)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
