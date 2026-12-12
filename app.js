@@ -305,7 +305,7 @@ function render() {
   const V = { setup: [vSetup, bSetup], shared: [NMSH.view, NMSH.bind], rt: [RT.view, (m) => { m.querySelector(".wit")?.insertAdjacentHTML("afterend", SLP.rtBox()); RT.bView(m); bWit(m); }], sitrep: [vSitrep, bSitrep], brief: [vBrief, bBrief], list: [vList, bList], task: [vTask, bTask], guides: [vGuides, bGuides], guide: [vGuide, bGuide], gset: [vGset, bGset], dates: [vDates, bDates], spot: [vSpot, bSpot], skin: [vSkin, bSkin], money: [vMoney, bMoney], fit: [vFit, bFit], hx: [NMHX.vHx, NMHX.bHx], more: [vMore, bMore], toys: [vToys, bToys], health: [vHealth, bHealth], tools: [vTools, bTools], sf: [NMSF.view, NMSF.bind], pain: [NMP.vPain, NMP.bPain], dc: [DC.view, DC.bind], food: [FOOD.view, (m) => FOOD.bind(m)], stim: [STIM.view, (m) => STIM.bind(m)], pf: [NMPF.view, NMPF.bind], nf: [NMNF.view, NMNF.bind], meds: [MEDS.view, MEDS.bind], night: [NIGHT.view, (m) => { NIGHT.bind(m); bindGuideLinks(m); }], per: [PER.view, PER.bind], coach: [vCoachG, (m) => { COACH.bind(m); if ($(".co-g", m)) { bGuide(m); $$("[data-co-end]", m).forEach((b) => b.onclick = () => $("#co-done", m)?.click()); } }], trk: [NMT.view, NMT.bView], mv: [MVT.view, MVT.bind], pet: [PET.view, PET.bind] }[view];
   document.body.dataset.view = view;
   m.innerHTML = V[0]();
-  if (/^(sitrep|brief|health)$/.test(view)) { const sc = SLP.card(), ns = sc || NIGHT.strip(); if (ns) { m.insertAdjacentHTML("afterbegin", ns); NIGHT.bindStrip(m); } } // v185
+  if (/^(sitrep|brief|health)$/.test(view) && !(view === "sitrep" && (sosView || triKey))) { const sc = SLP.card(), ns = sc || NIGHT.strip(); if (ns) { m.insertAdjacentHTML("afterbegin", ns); NIGHT.bindStrip(m); } } // v185
   if (view === "brief") { const pc = PET.corner(); if (pc) m.insertAdjacentHTML("beforeend", pc); } // v220
   document.querySelector(".pt-float")?.remove(); if (petWith && view !== "pet" && view !== "setup") { const fb = PET.floatBtn(petWith.title); if (fb) document.body.insertAdjacentHTML("beforeend", fb); else petWith = null; } // v225
   document.querySelector(".pt-dock")?.remove(); { const dk = !petWith && view !== "pet" && view !== "setup" ? PET.dock() : ""; if (dk) document.body.insertAdjacentHTML("beforeend", dk); document.body.classList.toggle("has-dock", !!dk || !!petWith); } // v227
@@ -584,7 +584,7 @@ function vSitrep() {
       <p class="muted sm">Everything stays on this device. No account.</p>
     </section>`;
     const sosLine = `<section class="sos-line" aria-label="Emergency"><p><b>Emergency?</b> Call 911, or get quick steps.</p><div class="cta-row"><a class="btn sos sm" href="tel:911">Call 911</a><button class="btn ghost sm" id="sos-open">Quick steps</button></div></section>`;
-    return NMPF.followCard() + NMSF.followCard() + COACH.card() + intro + PET.strip() + NMT.todayRow() + RT.todayCard() + NMHX.heatCard() + dtCard() + coachNote() + sosLine;
+    return picCard() + NMPF.followCard() + NMSF.followCard() + COACH.card() + intro + PET.strip() + NMT.todayRow() + RT.todayCard() + NMHX.heatCard() + dtCard() + coachNote() + sosLine;
   }
   const top = (n) => `<div class="sr-top"><button class="btn ghost sm" id="sr-back">${sq ? "Back" : "Cancel"}</button><span class="muted sm">Step ${sq + 1} of ${SR_N}${sq >= SRQ.length ? " · optional" : ""}</span><button class="btn ghost sm" id="sr-skip">${sq < SRQ.length ? "Skip" : "Done"}</button></div>
     <div class="bar" aria-hidden="true"><i style="width:${Math.round((sq / SR_N) * 100)}%"></i></div>`;
@@ -887,6 +887,7 @@ function finishSR(sr) {
 function bSitrep(m) {
   bNight(m);
   if (!draftSR) { bTriage(m); bindActs(m); bAsk(m); COACH.bindCard(m); const dm = $("#t3-demo", m); if (dm) dm.onclick = () => { loadDemo(); save(); render(); toast("Example tasks added."); }; }
+  $$("[data-pic]", m).forEach((b) => b.onclick = () => { if (b.dataset.pic === "now") { picSaveNow(); toast("Saving the pictures. Keep the app open for a minute or two."); } else { S.picSave = "later"; save(); } render(); });
   const so = $("#sos-open", m); if (so) so.onclick = () => { sosView = true; render(); window.scrollTo({ top: 0 }); };
   const sb = $("#sos-back", m); if (sb) sb.onclick = () => { if (triKey) triKey = null; else sosView = false; render(); window.scrollTo({ top: 0 }); };
   const n = $("#sr-new", m); if (n) n.onclick = () => { draftSR = {}; sq = 0; render(); };
@@ -2803,7 +2804,7 @@ function bMore(m) {
   bindPick(m); PET.hbBind(m); CARE.bind(m); bindMe(m); bindLook(m);
   const mov = $("#m-share-ov", m); if (mov) mov.onclick = () => shareLink("What is Spare Brain?", "A one-page overview of Spare Brain: what it does, who it's for, the optional helper bot, and how private it is. Free, no account, works offline. Printable, with a QR code.", SHARE_URL + "about/index.html");
   const msh = $("#m-share", m); if (msh) msh.onclick = () => shareLink("Spare Brain: for days when your brain needs backup", `Spare Brain is backup for your brain. It keeps track of your tasks, health, sleep, meds, and money, and on rough days it picks the one thing you can actually do right now.\n\nPlus ${GUIDES.length} plain-language field guides, including answers doctors often don't volunteer, and emergency help for the bad days. They work with no signal.\n\nThere's also an optional helper bot you name yourself. It keeps you company through tasks, plays a soft radio, and gives hugs you can feel.\n\nFree. No account. Works offline. Your list stays on your phone.`, SHARE_URL);
-  const sv = $("#m-save", m); if (sv) sv.onclick = () => { navigator.serviceWorker?.controller?.postMessage("save"); OFF.busy = true; $("#m-off").innerHTML = offStatus(); };
+  const sv = $("#m-save", m); if (sv) sv.onclick = () => { picSaveNow(); $("#m-off").innerHTML = offStatus(); };
   const ins = $("#m-install", m); if (ins) ins.onclick = async () => { OFF.prompt.prompt(); await OFF.prompt.userChoice; OFF.prompt = null; $("#m-off").innerHTML = offStatus(); bMore(m); };
   bindBak(m);
   $$("[data-ts]", m).forEach((b) => b.onclick = () => { S.ts = +b.dataset.ts; save(); applyTs(); render(); });
@@ -3872,7 +3873,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 11, 2026 (286)";
+const APP_VER = "Dec 11, 2026 (287)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -3881,15 +3882,23 @@ function offStatus() {
   if (!OFF.ok) return `<p class="muted">This browser can't save the app for offline use. Try Chrome, Edge, or Safari.</p>`;
   const full = OFF.of && OFF.n >= OFF.of;
   const line = full ? `<p class="off-ok"><b>Ready offline.</b> All ${G_ALL()} guides and pictures are saved on this device. Works with no signal.</p>`
+    : S.picSave !== "now" && !OFF.busy ? `<p class="muted"><b>Pictures not saved on this phone yet.</b> Guides work while you're online. Saving all the pictures uses about ${PIC_MB} MB: free on Wi-Fi, or that much of your monthly data on a phone plan. Tap Save now to save them.</p>`
     : OFF.of ? `<p class="muted"><b>Saving for offline…</b> ${OFF.n} of ${OFF.of} pictures and sounds saved. Keep the app open on Wi-Fi for a minute.</p>`
     : `<p class="muted"><b>Not saved for offline yet.</b> Open Spare Brain once while connected to the internet, and the app saves a copy on this phone.</p>`;
   const install = STANDALONE ? `<p class="muted sm">Installed on this device.</p>`
     : OFF.prompt ? `<button class="btn" id="m-install">Add to home screen</button>`
     : IOS ? `<p class="muted sm">To add it to your home screen: tap Share, then <b>Add to Home Screen</b>.</p>`
     : `<p class="muted sm">To add it to your home screen, use your browser's menu: <b>Install app</b> or <b>Add to Home screen</b>.</p>`;
-  return `${line}<p class="muted sm">Version ${APP_VER} · ${APP_HOME}. Your tasks always stay on this device. Calling 911 works without data. Ask Perplexity needs internet.</p><div class="cta-row">${install}${full || !OFF.of ? "" : `<button class="btn ghost" id="m-save">Save now</button>`}</div>`;
+  return `${line}<p class="muted sm">Version ${APP_VER} · ${APP_HOME}. Your tasks always stay on this device. Calling 911 works without data. Ask Perplexity needs internet.</p><div class="cta-row">${install}${full || (!OFF.of && S.picSave === "now") ? "" : `<button class="btn ghost" id="m-save">Save now</button>`}</div>`;
 }
 const G_ALL = () => (window.GUIDES || []).length;
+// v286: ask before saving about 64 MB of pictures, so nobody burns phone data by surprise.
+const PIC_MB = 64;
+const picSaveNow = () => { S.picSave = "now"; save(); navigator.serviceWorker?.controller?.postMessage("save"); OFF.busy = true; };
+const picCard = () => (!OFF.ok || !OFF.picChecked || S.picSave !== undefined || location.protocol === "file:") ? "" : `<section class="share-box slp-card slp-ask pic-ask"><div><p class="eyebrow">Works with no signal</p><h2>Save the guide pictures on this phone?</h2>
+  <p>The guides have about ${PIC_MB} MB of pictures. Saving them now means every guide shows its pictures even with no signal, like in a storm or a dead zone.</p>
+  <p class="muted sm">On Wi-Fi this costs nothing. On a phone data plan it uses about ${PIC_MB} MB of your monthly data. If you tap Not now, guides still work while you're online, and each picture downloads when you open its guide. To save them later: Toolbox tab at the bottom right, then Settings and backup, then the Works offline section.</p></div>
+  <div class="cta-row"><button class="btn primary" data-pic="now">Save now</button><button class="btn ghost" data-pic="later">Not now</button></div></section>`;
 function offRefresh() { const b = $("#m-off"); if (b) { b.innerHTML = offStatus(); const m = b.closest("main") || document; bMore(m); } }
 if (OFF.ok && location.protocol !== "file:") {
   const hadSW = !!navigator.serviceWorker.controller;
@@ -3897,7 +3906,12 @@ if (OFF.ok && location.protocol !== "file:") {
     // Android keeps installed apps paused, so check for updates whenever the app comes back to the screen.
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reg?.update?.().catch?.(() => {}); });
     return navigator.serviceWorker.ready;
-  }).then((r) => { r.active?.postMessage("save"); }).catch(() => { OFF.ok = false; offRefresh(); });
+  }).then(async (r) => {
+    // v286: people who already saved the pictures keep saving updates. Everyone else is asked first (about 64 MB).
+    if (S.picSave === undefined) { try { const n = (await (await caches.open("nm-img")).keys()).length; if (n > 100) { S.picSave = "now"; save(); } } catch (e) {} }
+    OFF.picChecked = true;
+    if (S.picSave === "now") r.active?.postMessage("save"); else if (view === "sitrep") render();
+  }).catch(() => { OFF.ok = false; offRefresh(); });
   let reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (!hadSW || reloaded) return;
