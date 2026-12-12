@@ -445,9 +445,11 @@ const LBL = (k, v) => SR.find((x) => x.k === k)?.opts?.find((o) => o[0] === v)?.
 let triKey = null;
 const TRI_E = [
   ["cpr", "Not breathing or collapsed"], ["choking", "Choking"], ["bleeding", "Bad bleeding"], ["stroke", "Face drooping, slurred speech"], ["isitheart", "Chest pain or pressure"],
-  ["fire", "Fire or smoke", [["kitchenfire", "Fire in the house or kitchen"], ["wildfire", "Wildfire nearby"]]],
+  ["seizure", "Seizure"], ["breath", "Trouble breathing or allergic reaction", [["asthma", "Asthma attack, wheezing"], ["isitallergy", "Allergic reaction: swelling, hives, throat tight"], ["cpr", "Not breathing at all"]]],
+  ["lowsugar", "Shaky, sweaty, confused (low blood sugar)"], ["burn", "Burn on the skin"],
+  ["fire", "Fire or smoke", [["kitchenfire", "Fire in the house or kitchen"], ["wildfire", "Wildfire nearby"], ["burn", "Burn on the skin"]]],
   ["gas", "Gas smell or CO alarm"], ["fallen", "Someone fell, can't get up"],
-  ["poison", "Poison or overdose", null, `<p><b>Not awake or not breathing? Call 911.</b> Otherwise call Poison Help. Free, 24/7, any language. Have the container in hand.</p><div class="cta-row"><a class="btn sos lg" href="tel:911">Call 911</a><a class="btn primary lg" href="tel:18002221222">Call Poison Help<span class="sm"> 1-800-222-1222</span></a></div>`],
+  ["poison", "Poison or overdose", [["overdose", "Won't wake up, slow breathing (opioid overdose)"]], `<p><b>Not awake or not breathing? Call 911.</b> Otherwise call Poison Help. Free, 24/7, any language. Have the container in hand.</p><div class="cta-row"><a class="btn sos lg" href="tel:911">Call 911</a><a class="btn primary lg" href="tel:18002221222">Call Poison Help<span class="sm"> 1-800-222-1222</span></a></div>`],
   ["crisis", "Thoughts of suicide (you or someone else)", [["support", "Help someone who isn't OK"]], `<p><b>Call or text 988.</b> Suicide and Crisis Lifeline. Free, 24/7. If someone is in immediate danger, call 911.</p><div class="cta-row"><a class="btn primary lg" href="tel:988">Call 988</a><a class="btn ghost lg" href="sms:988">Text 988</a></div>`],
   ["person", "Danger from a person", [["intruder", "Someone broke in"], ["followed", "Being followed"], ["attacker", "Attacker or active threat"], ["grabbed", "Grabbed or held"]]],
   ["pet", "Pet emergency", [["petcpr", "Not breathing or collapsed"], ["petchoke", "Choking, pawing at mouth"], ["petbleed", "Hit by a car or bleeding"], ["petpoison", "Ate something bad"], ["petheat", "Overheated, panting hard"], ["petbloat", "Dog retching, belly swollen"], ["petpee", "Cat straining, can't pee"], ["petsnake", "Snakebite"], ["petseize", "Seizure"], ["peter", "Not sure if it's an emergency"]], `<p><b>Call your vet or the nearest emergency vet, and head there.</b> Call on the way so they're ready. 911 is for people, not pets.</p><div class=\"cta-row\"><a class=\"btn primary lg\" href=\"https://www.google.com/maps/search/emergency+vet+near+me\" target=\"_blank\" rel=\"noopener\">Find an emergency vet</a></div><p class=\"sm\"><b>Ate something toxic?</b> Animal poison lines, open 24/7. Both charge a fee:</p><div class=\"cta-row\"><a class=\"btn ghost\" href=\"tel:18884264435\">ASPCA <span class=\"sm\">(888) 426-4435</span></a><a class=\"btn ghost\" href=\"tel:18557647661\">Pet Poison Helpline <span class=\"sm\">(855) 764-7661</span></a></div>`],
@@ -3873,7 +3875,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 11, 2026 (287)";
+const APP_VER = "Dec 11, 2026 (288)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
