@@ -551,8 +551,8 @@ function view() {
   const st = state(), nw = award(st), f = mood(st, brk), N = nudges(st), g = [...st.got];
   return `<section class="pt"><div class="g-toprow"><button class="btn ghost sm" data-pt-x hidden>← Back</button></div>
     <p class="eyebrow">Your pocket radio</p><h1>${nm()}</h1>
-    <div class="pt-stage${brk ? " br" : ""}">${draw(p.look || "g", f, brk ? 2 : st.lv, "", wear())}</div>
-    ${brk ? `<p class="pt-say pt-br" id="pt-br" aria-live="polite">Breathe in…</p><button class="btn ghost pt-go" data-pt-brx>Done</button>` : `<p class="pt-say" aria-live="polite">“${esc(line(st))}”</p>`}
+    <div class="pt-stage${brk ? " br br" + brP()[0] : ""}">${draw(p.look || "g", f, brk ? 2 : st.lv, "", wear())}</div>
+    ${brk ? `<p class="pt-say pt-br" id="pt-br" aria-live="polite">Breathe in…</p>${brPick()}<button class="btn ghost pt-go" data-pt-brx>Done</button>` : `<p class="pt-say" aria-live="polite">“${esc(line(st))}”</p>`}
     ${brk ? "" : `
     ${g.length ? `<p class="muted sm pt-got">Today: ${g.map((k) => CN[k]).join(", ")}.</p>` : ""}
     ${st.low ? `<div class="pt-main lf-quiet"><p class="muted sm">Low-energy day, so I'll talk less today.</p><button class="btn primary pt-big" data-pt-m="hang">Just sit with me</button></div>` : ""}
@@ -603,12 +603,19 @@ function bind(m) {
   const pl = $("[data-pt-play]", m); if (pl) pl.onclick = () => { const r = rad(); if (!r) return; if (r.on()) { r.stop(); p.ron = false; } else { r.setVol(p.vol ?? .5); r.play(p.st || "hop"); p.ron = true; } save(); H.render(); };
   const vo = $("#pt-vol", m); if (vo) vo.oninput = () => { p.vol = vo.value / 100; const r = rad(); if (r) r.setVol(p.vol); }; if (vo) vo.onchange = () => save();
   const bx = $("[data-pt-brx]", m); if (bx) bx.onclick = () => { stopBr(); H.render(); };
+  $$("[data-pt-brp]", m).forEach((b) => b.onclick = () => { P().brp = +b.dataset.ptBrp; save(); stopBr(); brT = 0; brk = setInterval(tick, 1000); H.render(); });
 }
 let brT = 0;
-function tick() { // 4 seconds in, 6 out. Gentle, no count shown.
+// v295: pick the pace. Seconds in, seconds out. Slower (5 in, 7 out) is the default; Quicker is the old 4 and 6.
+const BRP = { 4: [4, 6, "Quicker"], 5: [5, 7, "Slower"], 6: [6, 8, "Slowest"] };
+const brP = () => BRP[P().brp] || BRP[5];
+function brPick() { const c = brP()[0];
+  return `<p class="muted sm pt-brl">Breathing pace (tap one to change it):</p><div class="pt-brp" role="radiogroup" aria-label="Breathing pace">${Object.values(BRP).map(([i, o, l]) => `<button class="btn ghost sm${i === c ? " on" : ""}" role="radio" aria-checked="${i === c}" data-pt-brp="${i}">${l}<span class="muted sm">In ${i} sec</span><span class="muted sm">Out ${o} sec</span></button>`).join("")}</div>`; }
+function tick() { // gentle, no count shown
   const el = document.getElementById("pt-br"); if (!el) { stopBr(); return; }
-  brT = (brT + 1) % 10; if (brT === 0) { brN++; if (brN === 3) { P().calm = today(); save(); } }
-  el.textContent = brT < 4 ? "Breathe in…" : "Breathe out…";
+  const [i, o] = brP();
+  brT = (brT + 1) % (i + o); if (brT === 0) { brN++; if (brN === 3) { P().calm = today(); save(); } }
+  el.textContent = brT < i ? "Breathe in…" : "Breathe out…";
 }
 function leave() { stopBr(); stopMode(); mode = null; }
 function corner() { // small hello on the Today screen

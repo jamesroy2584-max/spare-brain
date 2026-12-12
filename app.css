@@ -2527,9 +2527,11 @@ body[data-view="setup"] .tabs, body[data-view="setup"] #b-back { display: none; 
 .pt-bot{width:190px;height:239px;display:block}.pt-bot.sm{width:64px;height:81px}.pt-bot.xs{width:52px;height:66px;flex:none}
 .pt-stage .pt-bot{animation:ptBob 4s ease-in-out infinite}
 .pt-stage.br .pt-bot{animation:ptBr 10s ease-in-out infinite}
+.pt-stage.br4 .pt-bot{animation:ptBr 10s ease-in-out infinite}.pt-stage.br5 .pt-bot{animation:ptBr5 12s ease-in-out infinite}.pt-stage.br6 .pt-bot{animation:ptBr6 14s ease-in-out infinite}
+@keyframes ptBr5{0%{transform:scale(1)}41.7%{transform:scale(1.08)}100%{transform:scale(1)}}@keyframes ptBr6{0%{transform:scale(1)}42.9%{transform:scale(1.08)}100%{transform:scale(1)}}
 @keyframes ptBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes ptBr{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){.pt-stage .pt-bot,.pt-stage.br .pt-bot{animation:none}}
+@media (prefers-reduced-motion:reduce){.pt-stage .pt-bot,.pt-stage.br .pt-bot,.pt-stage.br4 .pt-bot,.pt-stage.br5 .pt-bot,.pt-stage.br6 .pt-bot{animation:none}}
 .pt-say{font-size:1.1rem;text-align:center;margin:.3rem 0 1rem;line-height:1.45}
 .pt-br{font-size:1.4rem;font-weight:700}
 .pt-got{text-align:center}
@@ -2836,3 +2838,10 @@ body:has(.trk-pop) .pt-dock, body:has(.trk-pop) .pt-float { display: none; }
 /* v294: edited task that no longer fits */
 .co-pin { border: 1px solid var(--acc); background: var(--acc-d); border-radius: 14px; padding: 12px 14px; margin: 12px 0; }
 .co-pin p { margin: 0 0 6px; } .co-pin p:last-child { margin: 0; }
+
+/* v295: breathing pace picker */
+.pt-brp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.pt-brp .btn{display:flex;flex-direction:column;gap:2px;min-height:60px;padding:8px 6px;line-height:1.2}
+.pt-brp .btn.on{border-color:var(--acc);color:var(--acc);background:var(--acc-d)}
+.pt-brp .btn span{font-weight:500}
+.pt-brl{margin:10px 0 0;text-align:center}
