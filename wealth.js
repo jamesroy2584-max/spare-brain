@@ -10,19 +10,19 @@ const n2 = (v) => Math.round((+v || 0) * 100) / 100;
 const mon = (d) => bD(d).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 
 const LG = [
-  ["match", "Get the full match at work", "If a job offers a 401(k) match, put in at least enough to get all of it. Skipping it turns down part of the pay. HR knows the match."],
-  ["hsa", "HSA, if the health plan allows one", "Only with an HSA-eligible high-deductible plan. 2027 limits: $4,500 self-only, $9,000 family. In pre-tax, out tax-free for medical costs."],
+  ["match", "Get the full match at work", "If a job offers a 401(k) match, put in at least enough to get all of it. Skipping it turns down part of the pay. Your job's HR department can tell you the match."],
+  ["hsa", "HSA, if the health plan allows one", "Only with an HSA-eligible high-deductible plan. 2027 limits: $4,500 self-only, $9,000 family. Money goes in before taxes and comes out tax-free when you spend it on medical costs."],
   ["ira", "An IRA for whoever has a paycheck", "Up to $7,500 each in 2027, plus $1,100 at 50 or older."],
   ["spira", "Spousal IRA, if one of you has no paycheck", "Married and filing jointly? The working spouse's pay can fund an IRA for the other, up to the same limit, as long as your combined pay covers both. Disability benefits don't count as pay, so this is how a spouse on SSDI can still have an IRA. Single, or both working? Skip it."],
-  ["p15", "Work up to 15% of pay", "Counting any match. Raise it 1% at a time, like at each raise, so you never feel the drop."],
+  ["p15", "Work up to 15% of pay", "This counts any match from your job. Raise it by 1% at a time, for example each time you get a raise, so your take-home pay never goes down."],
   ["more", "Then the rest", "Other goals, extra on the mortgage, or a regular brokerage account."],
 ];
 const Q = [
   "What went well with money this month? Name one thing.",
-  "Anything surprise us? Does it need a bill or a goal?",
-  "Is the cushion where we want it?",
+  "Did anything surprise you? Should it get its own bill or savings goal?",
+  "Is your emergency cushion where you want it?",
   "One bill to lower, or one subscription to drop?",
-  "What's one fun thing we're saving for?",
+  "What's one fun thing you're saving for?",
 ];
 const MILES = [
   ["first", "First money date", (s) => !!s],
@@ -48,15 +48,15 @@ function lgFold() {
   const w = wk(), dn = LG.filter(([k]) => w.lg[k]).length;
   return `<details class="wk-lg"><summary><b>The long game, in order</b><span class="muted sm">${dn} of ${LG.length}</span></summary>
     <ol class="wk-lgl">${LG.map(([k, h, p]) => `<li><label class="dt-ck"><input type="checkbox" data-wk-lg="${k}"${w.lg[k] ? " checked" : ""}> <b>${h}</b></label><p class="muted sm">${p}</p></li>`).join("")}</ol>
-    <p class="muted fine">Skip what doesn't apply. Inside these accounts, a low-fee broad index fund or target-date fund does the heavy lifting; fees compound against you the same way returns compound for you. <button class="lnk sm" data-bd-guide="monrich">The long game guide</button></p></details>`;
+    <p class="muted fine">Skip what doesn't apply. Inside these accounts, a low-fee fund usually does most of the work: either a broad index fund (one fund that holds many companies) or a target-date fund (one that gets safer on its own as you get close to retiring). Fees grow over the years the same way earnings do, so lower fees leave you more. <button class="lnk sm" data-bd-guide="monrich">The long game guide</button></p></details>`;
 }
 
 function card(c, r) {
   const w = wk(), s = last(), rt = RTK(), on = rt ? rt.moneyOn() : 0;
   const rtBtn = on < 4 ? `<button class="btn ghost sm" data-wk-rt>Turn on the check-ins</button>` : "";
-  const ben = `<p class="muted fine">On SSI, Medicaid, or Medicare help programs? Some count savings. SSDI itself doesn't. <button class="lnk sm" data-bd-guide="monbenefits">Saving on disability benefits</button></p>`;
-  if (!s) return `<section class="also wk-card" aria-label="Money workout"><p class="eyebrow">Money workout</p><h2>Getting richer, on a schedule</h2>
-    <p>Two habits do most of it: a 5-minute money minute each week, and a 30-minute money date once a month to see your net worth and pick one next step.</p>
+  const ben = `<p class="muted fine">On SSI, Medicaid, or a Medicare help program? Some of these have savings limits, so having too much saved can affect them. SSDI doesn't have a savings limit. <button class="lnk sm" data-bd-guide="monbenefits">Saving on disability benefits</button></p>`;
+  if (!s) return `<section class="also wk-card" aria-label="Money workout"><p class="eyebrow">Money workout</p><h2>Grow your net worth, one step at a time</h2>
+    <p>Two habits do most of it: a 5-minute money minute each week, and a 30-minute money date once a month to see your net worth (what you own minus what you owe) and pick one next step.</p>
     <div class="cta-row"><button class="btn primary sm" data-wk-date>Start a money date</button>${rtBtn}<button class="btn ghost sm" data-bd-guide="mondate">How it works</button></div>
     ${lgFold()}${ben}</section>`;
   const S = w.snaps, prev = S.length > 1 ? S.at(-2) : null, ch = prev ? s.nw - prev.nw : null;
@@ -74,22 +74,22 @@ function card(c, r) {
 }
 
 /* ---------- money date dialog ---------- */
-const ownRow = (x = {}) => `<div class="wk-row" data-row><input type="text" data-f="name" aria-label="What" placeholder="401(k), IRA, savings bond" value="${esc(x.name || "")}"><input type="number" inputmode="decimal" step="0.01" data-f="val" aria-label="Worth" placeholder="Worth" value="${x.val ?? ""}"><button type="button" class="icon-btn" data-wk-x aria-label="Remove">&times;</button></div>`;
-const oweRow = (x = {}) => `<div class="wk-row owe" data-row><input type="text" data-f="name" aria-label="Debt" placeholder="Card, car, loan" value="${esc(x.name || "")}"><input type="number" inputmode="decimal" step="0.01" data-f="bal" aria-label="Balance" placeholder="Balance" value="${x.bal ?? ""}"><input type="number" inputmode="decimal" step="0.1" data-f="rate" aria-label="Interest rate percent" placeholder="Rate %" value="${x.rate ?? ""}"><button type="button" class="icon-btn" data-wk-x aria-label="Remove">&times;</button></div>`;
+const ownRow = (x = {}) => `<div class="wk-row" data-row><input type="text" data-f="name" aria-label="What" placeholder="Like a 401(k)" value="${esc(x.name || "")}"><input type="number" inputmode="decimal" step="0.01" data-f="val" aria-label="Worth" placeholder="Worth" value="${x.val ?? ""}"><button type="button" class="icon-btn" data-wk-x aria-label="Remove">&times;</button></div>`;
+const oweRow = (x = {}) => `<div class="wk-row owe" data-row><input type="text" data-f="name" aria-label="Debt" placeholder="Card, car, loan" value="${esc(x.name || "")}"><input type="number" inputmode="decimal" step="0.01" data-f="bal" aria-label="Balance" placeholder="Balance" value="${x.bal ?? ""}"><input type="number" inputmode="decimal" step="0.1" data-f="rate" aria-label="Interest rate percent" placeholder="Rate" value="${x.rate ?? ""}"><button type="button" class="icon-btn" data-wk-x aria-label="Remove">&times;</button></div>`;
 function dateOpen() {
   const w = wk(), c = bCalc(), b = bud(), s = last();
   const owe = w.owe.length ? w.owe : b.bills.filter((x) => x.cat === "debt").map((x) => ({ name: x.name }));
   const old = b.acct.length && b.acct.some((a) => !a.at || Date.now() - a.at > 2 * 864e5);
   $("#wkd-b").innerHTML = `
-    <p class="muted sm">Same team. No blame for money already spent. Skip anything; numbers can be rough.</p>
+    <p class="muted sm">If you do this with someone, you're on the same team. No blame for money already spent. Skip any question you want. Rough numbers are fine.</p>
     <div class="fld"><span>1. Cash in the bank</span><p class="wk-cash"><b>${money0(c.onHand)}</b> from Money${old ? ` · <button type="button" class="lnk sm" data-wk-bal>update it first</button>` : ""}</p></div>
-    <div class="fld"><span>2. What else you own</span><p class="muted fine">Retirement, investments, savings outside Money, home equity if you own. Skip cars and stuff.</p><div data-wk-rows="own">${(w.own.length ? w.own : [{}]).map(ownRow).join("")}</div><button type="button" class="lnk sm" data-wk-add="own">+ Add a line</button></div>
-    <div class="fld"><span>3. What you owe</span><p class="muted fine">Balance left, not the monthly payment. Rate is on the statement.</p><div data-wk-rows="owe">${(owe.length ? owe : [{}]).map(oweRow).join("")}</div><button type="button" class="lnk sm" data-wk-add="owe">+ Add a line</button></div>
+    <div class="fld"><span>2. What else you own</span><p class="muted fine">Retirement accounts, investments, savings you haven't added in Money, and home equity if you own a home (what it's worth minus what you still owe on it). Skip cars and belongings.</p><div data-wk-rows="own">${(w.own.length ? w.own : [{}]).map(ownRow).join("")}</div><button type="button" class="lnk sm" data-wk-add="own">+ Add a line</button></div>
+    <div class="fld"><span>3. What you owe</span><p class="muted fine">Type the total you still owe, not the monthly payment. The interest rate is on your statement.</p><div data-wk-rows="owe">${(owe.length ? owe : [{}]).map(oweRow).join("")}</div><button type="button" class="lnk sm" data-wk-add="owe">+ Add a line</button></div>
     <label class="fld"><span>4. Put toward the future this month</span><input type="number" inputmode="decimal" step="0.01" id="wkd-saved" placeholder="Savings + retirement + extra on debt"></label>
     <label class="fld"><span>Taken out of paychecks for retirement, per month</span><input type="number" inputmode="decimal" step="0.01" id="wkd-pay" value="${w.payroll ? esc(w.payroll) : ""}" placeholder="0 if none"></label>
     <div class="fld"><span>5. Talk it over</span><ol class="wk-q">${Q.map((q) => `<li>${q}</li>`).join("")}</ol></div>
-    <label class="fld"><span>Our one step this month</span><input type="text" id="wkd-step" maxlength="120" placeholder="Raise the 401(k) 1%, cancel the streaming app" value=""></label>
-    <p class="muted fine">Education, not financial advice. Rules of thumb, not rules.</p>`;
+    <label class="fld"><span>One step to take this month</span><input type="text" id="wkd-step" maxlength="120" placeholder="Raise the 401(k) 1%, cancel the streaming app" value=""></label>
+    <p class="muted fine">This is general education, not financial advice. These are common rules of thumb, not rules you have to follow.</p>`;
   bindRows();
   $("#wk-date").showModal();
 }
@@ -117,7 +117,7 @@ const f = $("#wkd-form"); if (f) f.onsubmit = dateSave;
 
 function bind(m) {
   $$("[data-wk-date]", m).forEach((x) => x.onclick = dateOpen);
-  $$("[data-wk-rt]", m).forEach((x) => x.onclick = () => { const rt = RTK(); if (!rt) return; rt.moneyAll(true); render(); toast("Check-ins on: Sunday money minute, monthly money date, quarterly and yearly. They're in Routines.", () => { rt.moneyAll(false); render(); }); });
+  $$("[data-wk-rt]", m).forEach((x) => x.onclick = () => { const rt = RTK(); if (!rt) return; rt.moneyAll(true); render(); toast("Money check-ins turned on: a money minute every Sunday, a money date each month, and a review every 3 months and every year. Find them on the List, under Routines.", () => { rt.moneyAll(false); render(); }); });
   $$("[data-wk-lg]", m).forEach((x) => x.onchange = () => { const w = wk(); if (x.checked) w.lg[x.dataset.wkLg] = 1; else delete w.lg[x.dataset.wkLg]; save(); const d = x.closest("details"), sp = d && d.querySelector("summary .muted"); if (sp) sp.textContent = `${Object.keys(w.lg).length} of ${LG.length}`; });
 }
 return { card, bind, dateOpen };
