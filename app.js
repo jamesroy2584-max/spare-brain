@@ -308,7 +308,7 @@ function render() {
   if (/^(sitrep|brief|health)$/.test(view) && !(view === "sitrep" && (sosView || triKey))) { const sc = SLP.card(), ns = sc || NIGHT.strip(); if (ns) { m.insertAdjacentHTML("afterbegin", ns); NIGHT.bindStrip(m); } } // v185
   if (view === "brief") { const pc = PET.corner(); if (pc) m.insertAdjacentHTML("beforeend", pc); } // v220
   document.querySelector(".pt-float")?.remove(); if (petWith && view !== "pet" && view !== "setup") { const fb = PET.floatBtn(petWith.title); if (fb) document.body.insertAdjacentHTML("beforeend", fb); else petWith = null; } // v225
-  document.querySelector(".pt-dock")?.remove(); { const dk = !petWith && view !== "pet" && view !== "setup" ? PET.dock() : ""; if (dk) document.body.insertAdjacentHTML("beforeend", dk); document.body.classList.toggle("has-dock", !!dk || !!petWith); } // v227
+  document.querySelector(".pt-dock")?.remove(); { const dk = !petWith && view !== "pet" && view !== "setup" ? PET.dock() : ""; if (dk) { document.body.insertAdjacentHTML("beforeend", dk); dockPlace(); } document.body.classList.toggle("has-dock", !!dk || !!petWith); } // v227
   bindCtx(m);
   V[1](m);
   SLP.bind(m); // v252 sleep window
@@ -3875,7 +3875,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 11, 2026 (288)";
+const APP_VER = "Dec 12, 2026 (289)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -4001,6 +4001,18 @@ var PET = window.NMPet({ $, $$, esc, isoOff, save, toast, S: () => S, wind: () =
   startWith: (id, title) => petStart(id, title), render: () => render(), exit: () => go(petFrom || "toys"), logTrk: (k) => NMT.auto(k, "pet"), ac: () => clkAudio(), routines: () => { const d = isoOff(0); return RT.todays().filter((t) => !RT.doneOn(t, d) && !RT.restOn(t, d)).map((t) => ({ id: t.id, title: t.title, sub: t.at ? fmtAt(t.at) : "" })); }, top3: () => top3List().slice(0, 3).map((r) => ({ id: r.t.id, title: r.t.title, sub: [dueLabel(r.t.due, r.t.at) || "No due date", fmtMins(effMins(r.t))].filter(Boolean).join(" · ") })), doneTask: (id) => { const t = S.tasks.find((x) => x.id === id); if (t) complete(t); }, nav: (a) => { if (a === "sos") { draftSR = null; triKey = null; sosView = true; go("sitrep"); window.scrollTo(0, 0); } else if (a === "checkin") { draftSR = {}; sq = 0; go("sitrep"); } else if (a === "mv") openMv(); } });
 if (/[?&]qa\b/.test(location.search)) { window.__nav = () => [NAV.map((e) => e.v), !!taskPet, taskFrom]; window.__pet = PET.qa; window.__petcv = PET.crawlVisit; window.__petpop = PET.pop; window.__top = () => todayRanked().slice(0, 3).map((r) => r.t.id); }
 document.addEventListener("click", (e) => { const f = e.target.closest("[data-pt-float]"); if (f) { e.preventDefault(); const w = petWith; petWith = null; if (w) PET.setStay(w); go("pet"); window.scrollTo(0, 0); } });
+/* v289: slide the bot button up or down the right edge; the spot is saved */
+const dockMax = (el) => Math.max(dockMin(), innerHeight - 84 - (el ? el.offsetHeight : 76));
+const dockMin = () => (document.querySelector(".tabs")?.offsetHeight || 64) + 8;
+const dockClamp = (b, el) => Math.round(Math.min(Math.max(b, dockMin()), dockMax(el)));
+function dockPlace() { const el = document.querySelector(".pt-dock"); if (el && typeof S.dockB === "number") el.style.bottom = dockClamp(S.dockB, el) + "px"; }
+let dockDrag = null, dockEat = 0;
+document.addEventListener("pointerdown", (e) => { const el = e.target.closest(".pt-dock"); if (!el) return; dockDrag = { el, y: e.clientY, b: innerHeight - el.getBoundingClientRect().bottom, on: false, nb: 0 }; });
+document.addEventListener("pointermove", (e) => { const d = dockDrag; if (!d) return; const dy = e.clientY - d.y; if (!d.on && Math.abs(dy) < 10) return; if (!d.on) { d.on = true; d.el.classList.add("drag"); } e.preventDefault(); d.nb = dockClamp(d.b - dy, d.el); d.el.style.bottom = d.nb + "px"; }, { passive: false });
+const dockEnd = () => { const d = dockDrag; dockDrag = null; if (!d || !d.on) return; d.el.classList.remove("drag"); S.dockB = d.nb; save(); dockEat = Date.now(); };
+document.addEventListener("pointerup", dockEnd); document.addEventListener("pointercancel", dockEnd);
+document.addEventListener("click", (e) => { if (Date.now() - dockEat < 500 && e.target.closest(".pt-dock")) { e.preventDefault(); e.stopPropagation(); } }, true);
+window.addEventListener("resize", dockPlace);
 document.addEventListener("click", (e) => { const d = e.target.closest("[data-pt-dock]"); if (!d) return; e.preventDefault(); const k = d.dataset.ptDock; if (k === "go") { petFrom = view === "pet" ? petFrom : view; go("pet"); window.scrollTo(0, 0); } else { PET.tuck(k === "in"); render(); if (k === "in") toast(`Tucked away. Tap the little tab on the right to bring ${PET.rawName()} back.`); } }); // v227
 document.addEventListener("click", (e) => { const s = e.target.closest("[data-pet-stay]"); if (s) { e.preventDefault(); petFrom = view === "pet" ? petFrom : view; PET.openStay(); go("pet"); window.scrollTo(0, 0); } });
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-pet]"); if (b) { e.preventDefault(); petFrom = view === "pet" ? petFrom : view; go("pet"); window.scrollTo(0, 0); } });
