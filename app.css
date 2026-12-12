@@ -2832,3 +2832,7 @@ body:has(.trk-pop) .pt-dock, body:has(.trk-pop) .pt-float { display: none; }
 .vw-b { min-height: 52px; font: inherit; font-size: 1.1rem; font-weight: 700; background: transparent; color: var(--acc); border: 0; cursor: pointer; }
 .vw-b.on { background: var(--acc); color: #111; }
 .vw-n { margin: 8px 0 0; }
+
+/* v294: edited task that no longer fits */
+.co-pin { border: 1px solid var(--acc); background: var(--acc-d); border-radius: 14px; padding: 12px 14px; margin: 12px 0; }
+.co-pin p { margin: 0 0 6px; } .co-pin p:last-child { margin: 0; }
