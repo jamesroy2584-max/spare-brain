@@ -571,7 +571,7 @@ function coachNote() {
 }
 // v241: quick links on Check in and the plan. Pain and sick checks come up from the check-in itself and live on Health.
 const SOS_LINE = `<section class="sos-line" aria-label="Emergency"><p><b>Emergency?</b> Call 911, or get quick steps.</p><div class="cta-row"><a class="btn sos sm" href="tel:911">Call 911</a><button class="btn ghost sm" id="sos-open">Quick steps</button></div></section>`;
-const qBtns = () => `<button class="btn ghost" data-go-guides>Field guides</button>${pickOn("money") ? `<button class="btn ghost" data-go-money>Budget</button>` : ""}`;
+const qBtns = () => `<span class="q-btns"><button class="btn ghost" data-go-guides>Guides</button><button class="btn ghost" data-food>Food</button><button class="btn ghost" data-go-dates>Dates</button>${pickOn("money") ? `<button class="btn ghost" data-go-money>Budget</button>` : ""}</span>`;
 function vSitrep() {
   if (!draftSR) {
     if (sosView || triKey) return `<div class="sos-top" hidden><button class="btn ghost sm" id="sos-back">← Back</button></div>` + vTriage();
@@ -3898,7 +3898,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 12, 2026 (297)";
+const APP_VER = "Dec 12, 2026 (298)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);

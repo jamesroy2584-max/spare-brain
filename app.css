@@ -2884,3 +2884,9 @@ body:has(.trk-pop) .pt-dock, body:has(.trk-pop) .pt-float { display: none; }
 .pt-drop{opacity:0;animation:ptDrop 3s ease-in infinite}.pt-drop2{animation-delay:1.5s}@keyframes ptDrop{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(16px)}}
 .pt-fly{animation:ptFly 12s ease-in-out infinite alternate}@keyframes ptFly{0%{transform:translate(0,0);opacity:.2}25%{opacity:1}45%{opacity:.2}65%{opacity:1}100%{transform:translate(120px,-40px);opacity:.3}}
 @media (prefers-reduced-motion:reduce){.pt-stage.br .pt-bot,.pt-stage.br.bin .pt-bot{transform:none}.pt-eyes,.pt-page,.pt-dial,.pt-note,.pt-dust,.pt-pa,.pt-pc,.pt-cnt,.pt-cv,.pt-leaf,.pt-tin,.pt-tw,.pt-bulb,.pt-snow,.pt-heart,.pt-drop,.pt-fly{animation:none}.pt-cnt,.pt-note,.pt-cv,.pt-bulb,.pt-snow,.pt-drop{opacity:1}.pt-tin{stroke-dashoffset:0}}
+
+/* v298: Guides, Food, Dates, Budget shortcuts on Today share one row */
+.q-btns { display: flex; gap: 8px; flex: 1 1 100%; }
+.q-btns .btn { flex: 1 1 0; min-width: 0; padding: 0 6px; }
+.cta-row.stack .q-btns { flex: none; }
+@media (max-width: 360px) { .q-btns { gap: 6px; } .q-btns .btn { font-size: .92rem; padding: 0 4px; } }
