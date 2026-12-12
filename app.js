@@ -3872,7 +3872,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 11, 2026 (274)";
+const APP_VER = "Dec 11, 2026 (275)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -4088,12 +4088,12 @@ function bindPick(m) {
 }
 const FEEDBACK_TO = "sparebrain.feedback@gmail.com";
 function fbHref() {
-  const body = `What were you trying to do?\n\n\nWhat happened instead, or what was confusing?\n\n\n(Version ${APP_VER}. Nothing else from the app is included.)`;
+  const body = `Type your answers under each question. Skip any you want.\n\nWhat were you trying to do?\n\n\nWhat happened instead, or what was confusing?\n\n\nWhat kind of phone are you using? (optional)\n\n\n(App version: ${APP_VER}. The app added this line. Nothing else from the app is included.)`;
   return `mailto:${FEEDBACK_TO}?subject=${encodeURIComponent("Spare Brain feedback")}&body=${encodeURIComponent(body)}`;
 }
 function fbBox() {
   if (!FEEDBACK_TO) return "";
-  return `<section class="share-box fb-box"><div><h2>Something confusing or broken?</h2><p class="muted sm">Tell the person who makes Spare Brain. The Send feedback button opens your email app with a short form. Only what you type gets sent.</p></div><a class="btn ghost" href="${fbHref()}">Send feedback</a></section>`;
+  return `<section class="share-box fb-box"><div><h2>Something confusing or broken?</h2><p class="muted sm">Tell the person who makes Spare Brain. Tap Send feedback to open your email app with a new email that has 3 short questions. Only what you type and the app's version number get sent. The person who reads it will see your email address and may reply to it. If no email opens, write to ${FEEDBACK_TO} yourself.</p></div><a class="btn ghost" href="${fbHref()}">Send feedback</a></section>`;
 }
 const SUPPORT_URL = "https://ko-fi.com/sparebrainapp";
 function supBox() {
