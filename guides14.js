@@ -21,22 +21,22 @@ const CEAP = ["HHS: LIHEAP energy bill help", "https://www.acf.hhs.gov/ocs/low-i
 const HELP = ["211: Local help for bills, food, and housing", "https://211.org/"];
 const YTB = ["USA.gov: Find government benefits", "https://www.usa.gov/benefits"];
 const XH = ["Social Security: Apply for Medicare Part D Extra Help", "https://www.ssa.gov/medicare/part-d-extra-help"];
-const XHM = ["Medicare.gov: Help with drug costs (2026 limits)", "https://www.medicare.gov/basics/costs/help/drug-costs"];
+const XHM = ["Medicare.gov: Help with drug costs (Extra Help limits)", "https://www.medicare.gov/basics/costs/help/drug-costs"];
 const IDX = ["Investor.gov (SEC): Investor bulletin on index funds", "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-26"];
 const FEES = ["Investor.gov (SEC): Understanding fees", "https://www.investor.gov/introduction-investing/getting-started/understanding-fees"];
 const ALLOC = ["Investor.gov (SEC): Asset allocation and diversification", "https://www.investor.gov/introduction-investing/getting-started/asset-allocation"];
 const CI = ["Investor.gov (SEC): Compound interest calculator", "https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator"];
 const SMALL = ["Investor.gov (SEC): Small savings add up to big money", "https://www.investor.gov/introduction-investing/investing-basics/save-and-invest/small-savings-add-big-money"];
-const LIM26 = ["IRS: 2026 limits, 401(k) $24,500, IRA $7,500", "https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500"];
+const LIS27 = ["CMS: 2027 Extra Help savings limits (PDF)", "https://www.cms.gov/files/document/cy2027-lis-resource-limits-memo-g-pdf.pdf"];
 const LIM27 = ["IRS: 2027 limits, 401(k) $25,500, IRA stays $7,500", "https://www.irs.gov/newsroom/401k-limit-increases-to-25500-for-2027-ira-limit-remains-7500"];
 const IRA = ["IRS: Individual retirement arrangements (IRAs)", "https://www.irs.gov/retirement-plans/individual-retirement-arrangements-iras"];
 const SSAGE = ["Social Security: Starting retirement benefits early (up to 30% less at 62)", "https://www.ssa.gov/benefits/retirement/planner/agereduction.html"];
 const CLAIM = ["CFPB: Planning your Social Security claiming age", "https://www.consumerfinance.gov/consumer-tools/retirement/before-you-claim/"];
-const SSRET = ["Social Security: Retirement benefits booklet, 2026 (PDF)", "https://www.ssa.gov/pubs/EN-05-10035.pdf"];
+const SSRET = ["Social Security: Retirement benefits booklet (PDF)", "https://www.ssa.gov/pubs/EN-05-10035.pdf"];
 const FREE = ["IRS: File your taxes for free", "https://www.irs.gov/file-your-taxes-for-free"];
 const VITA = ["IRS: Free tax prep (VITA/TCE) for qualifying taxpayers", "https://www.irs.gov/individuals/free-tax-return-preparation-for-qualifying-taxpayers"];
 const EITC = ["IRS: Earned Income Tax Credit", "https://www.irs.gov/credits-deductions/individuals/earned-income-tax-credit-eitc"];
-const CTAX = ["CFPB: Guide to filing your taxes in 2026", "https://www.consumerfinance.gov/consumer-tools/guide-to-filing-your-taxes/"];
+const CTAX = ["CFPB: Guide to filing your taxes", "https://www.consumerfinance.gov/consumer-tools/guide-to-filing-your-taxes/"];
 const OKC = ["Oklahoma State University Extension: Couples and money, let's talk about it", "https://extension.okstate.edu/fact-sheets/couples-and-money-lets-talk-about-it.html"];
 const WIC = ["Utah State University Extension: Working on finances together without arguing", "https://extension.usu.edu/relationships/faq/working-together-on-finances-without-arguing"];
 const PSU = ["Penn State Extension: Love and money", "https://extension.psu.edu/love-and-money-how-can-money-bring-us-closer"];
@@ -173,7 +173,7 @@ window.GUIDES.push(
     "Food and health: SNAP and Medicaid are run by your state. USA.gov's benefits finder points you to the right site, or call 211.",
     "Utilities: LIHEAP helps with heating and cooling bills, and sometimes repairs. Call 211 to find your local office.",
     "Phone or internet: Lifeline gives up to $9.25 a month off. If you get SNAP, SSI, or Medicaid, you likely qualify automatically.",
-    "On Medicare? Extra Help lowers drug plan costs. For 2026 the limits are about $23,940 income for one person or $32,460 for a couple, with resource limits too. Apply through Social Security.",
+    "On Medicare? Extra Help lowers drug plan costs. In 2026 the yearly income limit was about $23,940 for one person or $32,460 for a married couple. The 2027 income limits come out in early 2027. The 2027 savings limits are $18,710 for one person and $37,340 for a couple. Apply through Social Security.",
     "Homeowners: most states have property tax breaks for people 65 and older or with disabilities, like extra exemptions or freezes. Ask your county assessor or appraisal office what you qualify for. Some let you file late.",
     "Disability: if health keeps you from working, look into Social Security disability. A disability attorney usually gets paid only if you win.",
     "Taxes: free filing, and credits like the EITC. See Taxes: File Free.",
@@ -181,7 +181,7 @@ window.GUIDES.push(
   ],
   shortcut: "Call 211. One call can point you to food, utility, and housing help near you.",
   avoid: ["Don't pay anyone to apply for benefits for you. Applying is free.", "Don't assume you make too much. Check, since limits differ by program.", "Don't give your Social Security number to anyone who calls you first."],
-  sources: [YTB, HELP, CEAP, LIFE, XH, XHM],
+  sources: [YTB, HELP, CEAP, LIFE, XH, XHM, LIS27],
   bud: ["Add income", "inc"],
   m: M({ head: ["anxious", "overwhelmed"], kw: ["benefits", "assistance", "help paying", "snap", "food stamps", "medicaid", "lifeline", "utility help", "energy assistance", "extra help", "medicare", "property tax", "homestead", "exemption", "disability", "ssdi", "211", "can't pay"] })
 },
@@ -231,7 +231,7 @@ window.GUIDES.push(
   steps: [
     "401(k) or 403(b): offered through work and taken straight from your paycheck. If there's a match, put in enough to get all of it.",
     "IRA: one you open yourself at a brokerage. Traditional means a tax break now and taxes later. Roth means taxes now and tax-free later. Either one needs earned income, or a working spouse.",
-    "2026 limits: $24,500 for a 401(k), plus $8,000 extra if you're 50 or older. $7,500 for an IRA, plus $1,100 at 50 or older. For 2027, the 401(k) rises to $25,500 and the IRA stays at $7,500.",
+    "2027 limits: $25,500 for a 401(k), plus $8,500 extra if you're 50 or older. $7,500 for an IRA, plus $1,100 extra if you're 50 or older.",
     "Inside the account, the investing basics still apply: low-fee, broad funds. Target-date funds handle the mix for you.",
     "Social Security: full retirement age is 67 if you were born in 1960 or later. Claiming at 62 cuts the monthly check by up to 30% for life. Waiting past 67, up to 70, raises it.",
     "Married? The higher earner waiting can mean a bigger survivor benefit later. Worth a sit-down with your spouse and the SSA numbers.",
@@ -240,7 +240,7 @@ window.GUIDES.push(
   ],
   shortcut: "Put in enough at work to get your employer's full match, then open an IRA with a low-fee target-date fund.",
   avoid: ["Don't cash out a 401(k) when you change jobs. Roll it over instead.", "Don't claim Social Security early just because you can. Run the numbers first.", "Don't buy products you don't understand because someone said \"guaranteed.\""],
-  sources: [LIM26, LIM27, IRA, SSAGE, CLAIM, SSRET],
+  sources: [LIM27, IRA, SSAGE, CLAIM, SSRET],
   bud: ["Add a retirement goal", "retire"],
   m: M({ head: ["fine", "anxious"], kw: ["retirement", "retire", "401k", "401(k)", "ira", "roth", "roth ira", "social security", "pension", "claiming age", "retirement savings", "403b"] })
 },

@@ -201,7 +201,7 @@ window.GUIDES.push(
     "Pooling money for someone? One trusted person collects it, and everyone sees where it goes.",
     "Crowdfunding: give to people you actually know. If a friend shared it, ask them who's behind it. Reverse-search the photos. Copied stories are a common scam.",
     "Crowdfunding gifts to a person aren't tax deductible. If that matters, give to a registered charity.",
-    "Gift tax isn't an issue for normal help. In 2026 you can give up to $19,000 per person a year without filing anything, and paying someone's medical bills directly doesn't count.",
+    "Gift tax isn't an issue for normal help. In 2027 you can give up to $20,000 per person a year without filing anything, and paying someone's medical bills directly doesn't count.",
     "Red flags: someone rushing you, or asking for gift cards, wire transfers, crypto, or payment app transfers to a stranger. That's a scam."
   ],
   shortcut: "Give, don't lend. Pay the bill directly. Only give to online fundraisers for people you know.",

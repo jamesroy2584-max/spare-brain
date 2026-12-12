@@ -16,6 +16,8 @@ const SSDI = ["Social Security Red Book: SSDI and SSI overview (other income and
 const SSIR = ["Social Security: SSI resources ($2,000 individual, $3,000 couple)", "https://www.ssa.gov/ssi/text-resources-ussi.htm"];
 const ABLE = ["Social Security: Spotlight on ABLE accounts (PDF)", "https://www.ssa.gov/pubs/EN-05-10029.pdf"];
 const SGA = ["Social Security: Substantial gainful activity amounts", "https://www.ssa.gov/OACT/COLA/sga.html"];
+const MSP27 = ["Medicaid.gov: 2027 Medicare Savings Program savings limits (PDF)", "https://www.medicaid.gov/federal-policy-guidance/downloads/cib11242026.pdf"];
+const LIS27 = ["CMS: 2027 Extra Help savings limits (PDF)", "https://www.cms.gov/files/document/cy2027-lis-resource-limits-memo-g-pdf.pdf"];
 const COLA27 = ["Social Security: 2027 cost-of-living fact sheet", "https://www.ssa.gov/news/en/cola/factsheets/2027.html"];
 const WIPA = ["Social Security: Free benefits counseling (WIPA)", "https://www.ssa.gov/work/WIPA.html"];
 const MSP = ["Medicare.gov: Medicare Savings Programs", "https://www.medicare.gov/medicare-savings-programs"];
@@ -75,10 +77,10 @@ window.GUIDES.push(
   callouts: ["SSDI: there's no savings limit.", "SSI: $2,000 savings limit for one person.", "Other help programs have their own limits.", "Call free benefits counseling before big changes."],
   steps: [
     "SSDI is based on your work record. Social Security says other unearned income and resources don't affect the SSDI payment. Savings, retirement accounts, and a spouse's pay are fine.",
-    "Work is different. Earnings over the monthly limit (2027: $1,770, or $2,950 if blind) can affect SSDI. Trial work months start at $1,270. Ask before taking a job or gig.",
+    "Work is different. Earnings over the monthly limit (2027: $1,770, or $2,950 if blind) can affect SSDI. Any month you earn over $1,270 counts as one of your trial work months. Ask before taking a job or gig.",
     "SSI is needs-based and counts savings. The limit is $2,000 for one person and $3,000 for a couple. A spouse's income and savings can count too.",
-    "An ABLE account can hold savings that SSI ignores up to $100,000. You qualify if your disability began before 46 (from 2026) and you get SSI or SSDI, or have a qualifying diagnosis.",
-    "Medicare help programs have their own limits. Medicare Savings Programs, which pay Part B premiums, are about $9,950 for one and $14,910 for a couple in 2026. Extra Help for drugs is about $18,090 and $36,100. Retirement accounts may count, so check before you lean on these.",
+    "An ABLE account can hold savings that SSI ignores up to $100,000. You qualify if your disability began before age 46 and you get SSI or SSDI, or have a qualifying diagnosis.",
+    "Medicare help programs have their own limits. Medicare Savings Programs, which pay Part B premiums, have 2027 savings limits of $10,320 for one person and $15,470 for a couple. Some states allow more. Extra Help for drugs has 2027 savings limits of $18,710 for one person and $37,340 for a couple. Retirement accounts may count, so check before you lean on these.",
     "SSDI brings Medicare after 24 months. If money is tight then, those programs are worth checking, and that's when savings limits start to matter.",
     "Medicaid limits vary by state and program. Ask the state agency.",
     "Free help: WIPA benefits counseling through the Ticket to Work Help Line, 1-866-968-7842 (TTY 1-866-833-2967). They work through your exact situation.",
@@ -87,7 +89,7 @@ window.GUIDES.push(
   ],
   shortcut: "SSDI only: save freely. SSI or Medicare help programs: check the limits, use an ABLE account, and call a free benefits counselor through the WIPA program.",
   avoid: ["Don't hide money or put it in someone else's name. That can count anyway and causes bigger trouble.", "Don't assume SSI rules apply to SSDI. They're different programs.", "Don't turn down a spouse's raise or retirement match over benefits worries. SSDI doesn't count their pay.", "Don't take on work without checking the earnings limit first."],
-  sources: [SSDI, SSIR, ABLE, SGA, COLA27, WIPA, MSP, XHM],
+  sources: [SSDI, SSIR, ABLE, SGA, COLA27, WIPA, MSP, XHM, MSP27, LIS27],
   bud: ["See my next money step", "open"],
   m: M({ head: ["anxious", "overwhelmed", "fine"], kw: ["ssdi", "ssi", "disability", "disability benefits", "asset limit", "resource limit", "able account", "medicaid", "medicare savings program", "extra help", "wipa", "work incentives", "sga"] })
 }

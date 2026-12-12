@@ -9,12 +9,12 @@ const CMSRED = ["CMS: Original Medicare appeals, first level (120 days)", "https
 const PAF = ["Patient Advocate Foundation (merged with PAN Foundation in 2026): Copay and premium grants", "https://www.panfoundation.org/financial-assistance-from-the-pan-foundation/"];
 const NMSSFIN = ["National MS Society: Finding financial help", "https://www.nationalmssociety.org/resources/get-support/find-doctors-and-resources/financial-assistance-guide"];
 const KFFACC = ["KFF: Copay adjustment programs and what they mean for you", "https://www.kff.org/health-costs/copay-adjustment-programs-what-are-they-and-what-do-they-mean-for-consumers/"];
-const MCD = ["Medicare.gov: Drug coverage costs ($2,100 out-of-pocket cap in 2026)", "https://www.medicare.gov/health-drug-plans/part-d/basics/costs"];
+const MCD = ["Medicare.gov: Drug coverage costs ($2,400 out-of-pocket cap in 2027)", "https://www.medicare.gov/health-drug-plans/part-d/basics/costs"];
 const CRSB = ["Congressional Research Service: Medicare Part B drugs (20% coinsurance)", "https://www.congress.gov/crs-product/IF13237"];
 const MSP = ["Medicare.gov: Save money on your Medicare costs (Savings Programs and Extra Help)", "https://www.medicare.gov/publications/12132-save-money-on-your-medicare-costs.pdf"];
 const SHIP = ["SHIP: Free Medicare counseling in every state, 1-877-839-2675", "https://www.shiphelp.org/"];
 const CRS24 = ["Congressional Research Service: SSDI and the 24-month Medicare wait", "https://www.congress.gov/crs-product/RS22195"];
-const SGA = ["SSA Red Book: What's new in 2026 ($1,690 a month SGA)", "https://www.ssa.gov/redbook/newfor2026.htm"];
+const SGA = ["SSA Red Book: What's new in 2027 ($1,770 a month SGA)", "https://www.ssa.gov/redbook/eng/whatsnew.htm"];
 const SSA1109 = ["SSA: Neurological listings, 11.09 Multiple sclerosis", "https://www.ssa.gov/disability/professionals/bluebook/11.00-Neurological-Adult.htm"];
 const SSARECON = ["SSA: Request reconsideration (60 days)", "https://www.ssa.gov/apply/appeal-decision-we-made/request-reconsideration"];
 // Low-FODMAP
@@ -113,7 +113,7 @@ window.GUIDES.push(
     "Commercial or job insurance: check the drug maker's copay program. Search the drug name plus 'copay program'. Most can't be used with Medicare or Medicaid.",
     "Medicare: look at charity foundations instead. Patient Advocate Foundation (which merged with PAN in 2026) has disease funds that open and close. Call 866-512-3861 or check its site. The National MS Society also lists financial help.",
     "Ask your plan one question: does copay assistance count toward my deductible and out-of-pocket max? If not (a copay accumulator), the card runs out midyear and the full bill lands on you.",
-    "Medicare drug plans cap out-of-pocket drug costs at $2,100 for 2026.",
+    "Medicare drug plans cap what you pay out of pocket for covered drugs at $2,400 for 2027. After that, covered drugs cost $0 for the rest of the year. The monthly plan fee is separate.",
     "Infusions in a clinic usually fall under Medicare Part B: 20% after the deductible, with no yearly cap in Original Medicare. A Medigap plan or the infusion center's financial counselor can close that gap.",
     "Ask where the infusion happens. Hospital outpatient and stand-alone infusion centers can bill very differently for the same drug.",
     "Low income? Extra Help and Medicare Savings Programs cut drug and premium costs. See the Medicare guide.",
@@ -149,7 +149,7 @@ window.GUIDES.push(
   voice: "SSDI is a paperwork marathon. Most of winning is showing up with your records and not quitting at the first no.",
   callouts: ["Apply online or call Social Security: 1-800-772-1213.", "Records: neurologist notes, MRIs, and what you can and can't do.", "A daily log of what you can't do.", "Turned down? You have 60 days to appeal."],
   steps: [
-    "SSDI is for people who worked and paid Social Security taxes and can't keep up substantial work. In 2026, substantial work means earning over $1,690 a month.",
+    "SSDI is for people who worked and paid Social Security taxes and can't keep up substantial work. In 2027, substantial work means earning over $1,770 a month ($2,950 if you are blind).",
     "Apply at ssa.gov or call 1-800-772-1213. Have your doctors, dates, meds, and work history ready.",
     "Records win cases. Gather neurologist notes, MRI reports, therapy notes, and anything that shows what you can't do, not just the diagnosis.",
     "Social Security has an MS listing (11.09), but most claims are decided on function: walking, hands, fatigue, thinking. Describe a bad day, not your best day.",
