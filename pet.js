@@ -20,6 +20,16 @@ function face(f, cx, cy) {
   if (f === "sleepy") return `<path ${c} d="M${cx - 15} ${cy - 3}h8M${cx + 7} ${cy - 3}h8"/><circle ${d} cx="${cx}" cy="${cy + 8}" r="2.4"/>`;
   if (f === "proud") return `<path ${c} d="M${cx - 15} ${cy}l4-5 4 5M${cx + 7} ${cy}l4-5 4 5"/><path ${d} d="M${cx - 9} ${cy + 4}Q${cx} ${cy + 15} ${cx + 9} ${cy + 4}z"/>`;
   if (f === "calm") return `<path ${c} d="M${cx - 15} ${cy - 4}q4 4 8 0M${cx + 7} ${cy - 4}q4 4 8 0M${cx - 5} ${cy + 6}q5 3 10 0"/>`;
+  // v296: breathing faces. In: eyes closed, mouth shut (breathing in through the nose). Out: eyes closed, round mouth with two puffs.
+  if (f === "none") return "";
+  if (f === "brin") return `<path ${c} d="M${cx - 15} ${cy - 4}q4 4 8 0M${cx + 7} ${cy - 4}q4 4 8 0M${cx - 4} ${cy + 8}h8"/>`;
+  if (f === "brout") return `<path ${c} d="M${cx - 15} ${cy - 4}q4 4 8 0M${cx + 7} ${cy - 4}q4 4 8 0"/><ellipse ${c} cx="${cx}" cy="${cy + 8}" rx="3.2" ry="4"/><path stroke="#4a3b2f" stroke-width="2" stroke-linecap="round" fill="none" opacity=".55" d="M${cx + 8} ${cy + 5}q3 3 0 6M${cx + 13} ${cy + 3}q4 5 0 10"/>`;
+  // v296: hang-out faces. Open eyes blink now and then.
+  const eyes = (dx, dy, r = 3.4) => `<g class="pt-eyes"><circle ${d} cx="${cx - 11 + dx}" cy="${cy - 3 + dy}" r="${r}"/><circle ${d} cx="${cx + 11 + dx}" cy="${cy - 3 + dy}" r="${r}"/></g>`;
+  if (f === "down") return eyes(0, 4) + `<path ${c} d="M${cx - 5} ${cy + 9}q5 3 10 0"/>`;
+  if (f === "up") return eyes(0, -4) + `<path ${c} d="M${cx - 5} ${cy + 8}q5 3 10 0"/>`;
+  if (f === "side") return eyes(5, 3) + `<path ${c} d="M${cx - 4} ${cy + 8}q5 3 10 0"/>`;
+  if (f === "hum") return `<path ${c} d="M${cx - 15} ${cy - 2}q4 -5 8 0M${cx + 7} ${cy - 2}q4 -5 8 0"/><ellipse ${c} cx="${cx}" cy="${cy + 8}" rx="2.6" ry="3"/>`;
   if (f === "listen") return `<circle ${d} cx="${cx - 11}" cy="${cy - 3}" r="4"/><circle ${d} cx="${cx + 11}" cy="${cy - 3}" r="4"/><circle ${c} cx="${cx}" cy="${cy + 8}" r="3"/>`;
   return `<circle ${d} cx="${cx - 11}" cy="${cy - 3}" r="3.4"/><circle ${d} cx="${cx + 11}" cy="${cy - 3}" r="3.4"/><path ${c} d="M${cx - 7} ${cy + 5}Q${cx} ${cy + 11} ${cx + 7} ${cy + 5}"/>`;
 }
@@ -29,7 +39,7 @@ function glow(x, y, lv, id) {
   const op = [0, .35, .65, 1][lv] || .35, rr = [0, 14, 20, 27][lv] || 14;
   return `<circle cx="${x}" cy="${y}" r="${rr}" fill="url(#${id})" opacity="${op}"/><circle cx="${x}" cy="${y}" r="6.5" fill="#FFD27A" stroke="#c99a3a" stroke-width="1.5" opacity="${.55 + op * .45}"/>`;
 }
-function draw(look, f, lv, cls = "", w = "") {
+function draw(look, f, lv, cls = "", w = "", extra = "") {
   const id = "pg" + Math.random().toString(36).slice(2, 7), [cx, cy] = SCR[look] || SCR.g;
   const defs = `<defs><radialGradient id="${id}"><stop offset="0" stop-color="#FFE3A0"/><stop offset=".45" stop-color="#FFD27A" stop-opacity=".7"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient><linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE7A3"/><stop offset=".55" stop-color="#FFB547"/><stop offset="1" stop-color="#F07B3F" stop-opacity=".15"/></linearGradient></defs>`;
   const ln = 'stroke="#5a5448" stroke-width="2.5"';
@@ -48,7 +58,7 @@ function draw(look, f, lv, cls = "", w = "") {
   else b = `<ellipse cx="100" cy="250" rx="18" ry="2" fill="#000" opacity=".15"/><g class="pt-jet"><path d="M91 218Q100 278 109 218Z" fill="url(#${id}f)"/><path d="M95 218Q100 252 105 218Z" fill="#FFF1C4" opacity=".9"/></g><path d="M84 204h32l-6 15h-20z" fill="#6b7a5e" stroke="#4d5a43" stroke-width="2" stroke-linejoin="round"/>
     <line x1="100" y1="72" x2="100" y2="30" ${ln}/>${glow(100, 26, lv, id)}
     <rect x="62" y="70" width="76" height="138" rx="22" fill="#9DB08A" stroke="#5f7350" stroke-width="2.5"/><rect x="72" y="84" width="56" height="44" rx="9" fill="#F7EDCF" stroke="#5f7350" stroke-width="2"/>${grille(76, 150, 4, 6, 8)}${knob(120, 168, 11)}`;
-  return `<svg class="pt-bot ${cls}" viewBox="0 0 200 252" role="img" aria-label="${nm()}, a small pocket radio with a screen face">${defs}${b}${face(f, cx, cy)}${w ? accSvg(w, look) : ""}</svg>`;
+  return `<svg class="pt-bot ${cls}" viewBox="0 0 200 252" role="img" aria-label="${nm()}, a small pocket radio with a screen face">${defs}${b}${face(f, cx, cy)}${w ? accSvg(w, look) : ""}${extra}</svg>`;
 }
 
 // ---- care: things already logged today. Nothing ever drains. ----
@@ -316,10 +326,44 @@ function stopMode() { clearInterval(mt); clearInterval(mt2); mt = mt2 = 0; unwak
 let hugRad = false; // v233: radio paused for the hug
 const HG = () => (P().hg ||= { hum: false, bz: false, keep: false, rad: "keep" });
 function hugStart() { const g = HG(); if (g.hum) humOn(); if (g.bz) buzzOn(); const r = rad(); if (g.rad === "pause" && r && r.on()) { r.stop(); hugRad = true; } }
-function openMode(m) { stopMode(); mode = m; if (m === "book") LIFE.reset(); mT0 = Date.now(); crisis = false; said = ""; stayK = ""; stayT = null; if (m === "hug") { H.render(); hugStart(); window.scrollTo(0, 0); return; } if (m === "hang") { mLine = HOBBY[Math.floor(Math.random() * HOBBY.length)]; wake(); mt = setInterval(hangTick, 20000); } H.render(); window.scrollTo(0, 0); }
+function openMode(m) { stopMode(); mode = m; if (m === "book") LIFE.reset(); mT0 = Date.now(); crisis = false; said = ""; stayK = ""; stayT = null; if (m === "hug") { H.render(); hugStart(); window.scrollTo(0, 0); return; } if (m === "hang") { mLine = hobPick(); wake(); mt = setInterval(hangTick, 20000); } H.render(); window.scrollTo(0, 0); }
+// v296: a small, slow animation for each hang-out line, so the bot visibly does what it says.
+const KNOB = { g: [120, 168, 11], y: [124, 168, 12], c: [136, 180, 11], l: [122, 172, 12] }, LIGHT = { g: [100, 26], y: [124, 50], c: [148, 140], l: [122, 172] }, NOTE = { g: [150, 150], y: [156, 140], c: [172, 150], l: [164, 130] }, PROPY = { g: -4, y: -20, c: -44, l: -14 };
+const peb = (x, fill, cls = "") => `<ellipse class="${cls}" cx="${x}" cy="30" rx="11" ry="7.5" fill="${fill}" stroke="#5a5448" stroke-width="1.5"/>`;
+// v296: seasonal hang-out activities, by date window (month*100+day). They show up more often than the everyday ones while in season.
+const PROP = (inner) => `<svg class="pt-prop" viewBox="0 0 120 44" aria-hidden="true">${inner}</svg>`;
+const SEAS = [
+  [1001, 1031, "Carving a tiny pumpkin.", "down", () => "", () => PROP(`<path d="M60 9q-1-5 3-7" stroke="#5f7350" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="60" cy="27" rx="20" ry="15" fill="#E8833A" stroke="#a5531c" stroke-width="1.5"/><path d="M52 14q-3 13 0 26M68 14q3 13 0 26" stroke="#c96a26" stroke-width="1.3" fill="none"/><g fill="#5a2d0c"><path class="pt-cv pt-cv1" d="M50 25l4-6 4 6z"/><path class="pt-cv pt-cv2" d="M62 25l4-6 4 6z"/><path class="pt-cv pt-cv3" d="M49 31q11 8 22 0l-4 2-3-2-4 3-4-3-3 2z"/></g>`)],
+  [922, 1130, "Raking up a little pile of leaves.", "down", () => "", () => PROP(`<path d="M38 40q22-16 44 0z" fill="#B5652E"/><path d="M44 40q16-10 32 0z" fill="#D9862F"/>${[[30, "#D9862F", 1], [60, "#C0472D", 2], [86, "#E3B341", 3]].map(([x, c, k]) => `<ellipse class="pt-leaf pt-leaf${k}" cx="${x}" cy="4" rx="4.5" ry="2.6" fill="${c}"/>`).join("")}`)],
+  [1201, 1231, "Putting tinsel on a tiny tree.", "down", () => "", () => PROP(`<rect x="56" y="36" width="8" height="7" fill="#7c5236"/><path d="M60 2L40 37h40z" fill="#4E8A5A" stroke="#2f5e3a" stroke-width="1.5" stroke-linejoin="round"/><path class="pt-tin" d="M51 18q9 5 18 0M46 27q14 6 28 0" stroke="#E6E9EE" stroke-width="2" fill="none" stroke-linecap="round" stroke-dasharray="40" stroke-dashoffset="40"/><g fill="#FFD27A"><circle class="pt-tw pt-tw1" cx="60" cy="3" r="2.4"/><circle class="pt-tw pt-tw2" cx="53" cy="31" r="1.8"/><circle class="pt-tw pt-tw3" cx="67" cy="22" r="1.8"/></g>`)],
+  [1201, 131, "Hanging a string of tiny lights.", "down", () => "", () => PROP(`<path d="M14 10q23 14 46 0t46 0" stroke="#5a5448" stroke-width="1.5" fill="none"/>${[[24, 15, "#F07B6B"], [42, 17, "#FFD27A"], [60, 10, "#8FD1A8"], [78, 15, "#8FA8FF"], [96, 17, "#F59CA9"]].map(([x, y, c], k) => `<ellipse class="pt-bulb pt-bulb${k + 1}" cx="${x}" cy="${y + 4}" rx="3.2" ry="4.4" fill="${c}"/>`).join("")}`)],
+  [1215, 228, "Watching snow fall past my window.", "up", (lk) => [[24, 1], [62, 2], [150, 3], [180, 4], [108, 5], [40, 6], [168, 7]].map(([x, k]) => `<circle class="pt-snow pt-snow${k}" cx="${x}" cy="6" r="3.8" fill="#F3F1EA"/>`).join(""), () => ""],
+  [201, 214, "Folding a little paper heart.", "down", () => "", () => PROP(`<path class="pt-heart" d="M60 38C40 26 44 10 54 12q5 1 6 6 1-5 6-6c10-2 14 14-6 26z" fill="#F59CA9" stroke="#b5596b" stroke-width="1.5" style="transform-origin:60px 25px"/>`)],
+  [320, 531, "Watering a tiny flower.", "down", () => "", () => PROP(`<path d="M60 40V20" stroke="#5f7350" stroke-width="2.5"/><path d="M60 30q-8-2-9-8 7 0 9 8" fill="#7FB069"/>${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="60" cy="11" rx="3.4" ry="5.5" fill="#F59CA9" transform="rotate(${a} 60 16)"/>`).join("")}<circle cx="60" cy="16" r="3.2" fill="#FFD27A"/><g fill="#8FA8FF"><ellipse class="pt-drop pt-drop1" cx="48" cy="2" rx="1.6" ry="2.4"/><ellipse class="pt-drop pt-drop2" cx="72" cy="2" rx="1.6" ry="2.4"/></g>`)],
+  [601, 831, "Watching a firefly blink.", "up", (lk) => `<g class="pt-fly"><circle cx="34" cy="70" r="10" fill="#FFF1A6" opacity=".3"/><circle cx="34" cy="70" r="3.4" fill="#FFF1A6"/></g>`, () => ""],
+];
+const md = () => { const d = new Date(); return (d.getMonth() + 1) * 100 + d.getDate(); };
+const inWin = (a, b, m) => a <= b ? m >= a && m <= b : m >= a || m <= b;
+const seasNow = () => { const m = md(); return SEAS.filter(([a, b]) => inWin(a, b, m)); };
+function hobPick() { const sz = seasNow().map((x) => x[2]), pool = [...HOBBY, ...sz, ...sz]; return pool[Math.floor(Math.random() * pool.length)]; }
+function hangArt(lk) {
+  const sx = SEAS.find((x) => x[2] === mLine); if (sx) return [sx[3], sx[4](lk), sx[5](lk)];
+  const i = Math.max(0, HOBBY.indexOf(mLine)), [kx, ky, kr] = KNOB[lk] || KNOB.g, [lx, ly] = LIGHT[lk] || LIGHT.g, [gx, gy] = NOTE[lk] || NOTE.g;
+  const note = (x, y, k) => `<g class="pt-note pt-note${k}"><ellipse cx="${x}" cy="${y}" rx="5" ry="4" fill="#FFD27A"/><path d="M${x + 4.5} ${y}v-16l7 3" stroke="#FFD27A" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  const A = [
+    ["down", "", `<svg class="pt-prop" viewBox="0 0 120 44" aria-hidden="true"><path d="M60 14L30 10v26l30 4z" fill="#F7EDCF" stroke="#7d6c4c" stroke-width="1.5"/><path d="M60 14l30-4v26l-30 4z" fill="#EFE3C0" stroke="#7d6c4c" stroke-width="1.5"/><path class="pt-page" d="M60 14l28-3.5v25l-28 4z" fill="#FBF4DE" stroke="#7d6c4c" stroke-width="1" style="transform-origin:60px 27px"/><path d="M36 18h18M36 23h18M36 28h14M66 18h18M66 23h18" stroke="#b8a982" stroke-width="1.3"/></svg>`],
+    ["side", `<g class="pt-dial" style="transform-origin:${kx}px ${ky}px"><line x1="${kx}" y1="${ky}" x2="${kx}" y2="${ky - kr * .85}" stroke="#6b5a3c" stroke-width="2.6" stroke-linecap="round"/></g>`, ""],
+    ["down", "", `<svg class="pt-prop" viewBox="0 0 120 44" aria-hidden="true">${peb(60, "#9a9488")}<path d="M53 25q0 5 1 10M60 23v14M67 25q0 5-1 10" stroke="#e8e2d2" stroke-width="1.8" fill="none" stroke-linecap="round"/><g fill="#FFB547"><circle class="pt-cnt pt-cnt1" cx="80" cy="12" r="3"/><circle class="pt-cnt pt-cnt2" cx="89" cy="12" r="3"/><circle class="pt-cnt pt-cnt3" cx="98" cy="12" r="3"/></g></svg>`],
+    ["hum", note(gx, gy, 1) + note(gx, gy, 2), ""],
+    ["up", [[-20, 8, 1], [14, -10, 2], [24, 12, 3], [-8, -20, 4], [30, -4, 2]].map(([dx, dy, k]) => `<circle class="pt-dust pt-dust${k}" cx="${lx + dx}" cy="${ly + dy}" r="2.6" fill="#FFF1C4"/>`).join(""), ""],
+    ["down", "", `<svg class="pt-prop" viewBox="0 0 120 44" aria-hidden="true">${peb(36, "#C98B6B", "pt-pa")}${peb(60, "#8FA8C9")}${peb(84, "#B5C98F", "pt-pc")}</svg>`],
+  ][i];
+  return A;
+}
+function hangStage(lk, w) { const [f, ex, prop] = hangArt(lk); return `${draw(lk, f, 2, "", w, ex)}${prop.replace('class="pt-prop"', `class="pt-prop" style="margin-top:${PROPY[lk] ?? -14}px"`)}`; }
 function hangTick() {
   const el = document.getElementById("pt-hl"); if (!el) { stopMode(); return; }
-  if (Math.random() < .5) { mLine = HOBBY[Math.floor(Math.random() * HOBBY.length)]; el.textContent = "“" + mLine + "”"; }
+  if (Math.random() < .5) { const was = mLine; mLine = hobPick(); el.textContent = "“" + mLine + "”"; const hs = document.getElementById("pt-hs"); if (hs && was !== mLine) hs.innerHTML = hangStage(P().look || "g", wear()); }
   if (Date.now() - mT0 >= 5 * 60e3 && !doneOn(today()).has("hang")) { mark("hang"); const n = document.getElementById("pt-hn"); if (n) n.textContent = "That counts as hanging out today. Stay as long as you like."; }
 }
 // hug: low hum and Android-only slow buzz
@@ -358,7 +402,7 @@ function modeV() {
   const p = P(), lk = p.look || "g", w = wear(), top = `<div class="g-toprow"><button class="btn ghost sm" data-pt-mx hidden>← ${nm()}</button></div>`;
   if (mode === "book" || mode === "stamps" || mode === "card") return LIFE.modeV(mode, top);
   if (mode === "hang") return `<section class="pt">${top}<p class="eyebrow">Hang out</p><h1>Just hanging out</h1>
-    <div class="pt-stage">${draw(lk, "calm", 2, "", w)}</div><p class="pt-say" id="pt-hl" aria-live="polite">“${esc(mLine)}”</p>
+    <div class="pt-stage hg" id="pt-hs">${hangStage(lk, w)}</div><p class="pt-say" id="pt-hl" aria-live="polite">“${esc(mLine)}”</p>
     <p class="mv-how">Keep this screen open. After about 5 minutes, it counts as hanging out for today. There's nothing you need to do here, and you can leave any time.</p>
     <p class="muted sm" id="pt-hn">${doneOn(today()).has("hang") ? "You already hung out today. Stay as long as you like." : "Do whatever you like while this screen stays open. You can set your phone down face-up."}</p>
     <button class="btn ghost pt-go" data-pt-mx>Done</button></section>`;
@@ -551,7 +595,7 @@ function view() {
   const st = state(), nw = award(st), f = mood(st, brk), N = nudges(st), g = [...st.got];
   return `<section class="pt"><div class="g-toprow"><button class="btn ghost sm" data-pt-x hidden>← Back</button></div>
     <p class="eyebrow">Your pocket radio</p><h1>${nm()}</h1>
-    <div class="pt-stage${brk ? " br br" + brP()[0] : ""}">${draw(p.look || "g", f, brk ? 2 : st.lv, "", wear())}</div>
+    <div class="pt-stage${brk ? " br bout" : ""}" id="pt-bst"${brk ? ` style="--bi:${brP()[0]}s;--bo:${brP()[1]}s"` : ""}>${brk ? brDraw(p.look || "g") : draw(p.look || "g", f, st.lv, "", wear())}</div>
     ${brk ? `<p class="pt-say pt-br" id="pt-br" aria-live="polite">Breathe in…</p>${brPick()}<button class="btn ghost pt-go" data-pt-brx>Done</button>` : `<p class="pt-say" aria-live="polite">“${esc(line(st))}”</p>`}
     ${brk ? "" : `
     ${g.length ? `<p class="muted sm pt-got">Today: ${g.map((k) => CN[k]).join(", ")}.</p>` : ""}
@@ -602,6 +646,7 @@ function bind(m) {
   $$("[data-pt-st]", m).forEach((b) => b.onclick = () => { p.st = b.dataset.ptSt; save(); const r = rad(); if (r && r.on()) { r.setVol(p.vol ?? .5); r.play(p.st); } H.render(); });
   const pl = $("[data-pt-play]", m); if (pl) pl.onclick = () => { const r = rad(); if (!r) return; if (r.on()) { r.stop(); p.ron = false; } else { r.setVol(p.vol ?? .5); r.play(p.st || "hop"); p.ron = true; } save(); H.render(); };
   const vo = $("#pt-vol", m); if (vo) vo.oninput = () => { p.vol = vo.value / 100; const r = rad(); if (r) r.setVol(p.vol); }; if (vo) vo.onchange = () => save();
+  if (brk && $("#pt-bst", m)) setTimeout(brPhase, 60);
   const bx = $("[data-pt-brx]", m); if (bx) bx.onclick = () => { stopBr(); H.render(); };
   $$("[data-pt-brp]", m).forEach((b) => b.onclick = () => { P().brp = +b.dataset.ptBrp; save(); stopBr(); brT = 0; brk = setInterval(tick, 1000); H.render(); });
 }
@@ -611,11 +656,14 @@ const BRP = { 4: [4, 6, "Quicker"], 5: [5, 7, "Slower"], 6: [6, 8, "Slowest"] };
 const brP = () => BRP[P().brp] || BRP[5];
 function brPick() { const c = brP()[0];
   return `<p class="muted sm pt-brl">Breathing pace (tap one to change it):</p><div class="pt-brp" role="radiogroup" aria-label="Breathing pace">${Object.values(BRP).map(([i, o, l]) => `<button class="btn ghost sm${i === c ? " on" : ""}" role="radio" aria-checked="${i === c}" data-pt-brp="${i}">${l}<span class="muted sm">In ${i} sec</span><span class="muted sm">Out ${o} sec</span></button>`).join("")}</div>`; }
+// v296: both faces sit in the drawing and swap with the phase. Close on the in-breath, farther and a few shades darker on the out-breath.
+function brDraw(lk) { const [cx, cy] = SCR[lk] || SCR.g; return draw(lk, "none", 2, "", wear(), `<g class="pf-in">${face("brin", cx, cy)}</g><g class="pf-out">${face("brout", cx, cy)}</g>`); }
+function brPhase() { const s = document.getElementById("pt-bst"); if (!s) return; const inn = brT < brP()[0]; s.classList.toggle("bin", inn); s.classList.toggle("bout", !inn); }
 function tick() { // gentle, no count shown
   const el = document.getElementById("pt-br"); if (!el) { stopBr(); return; }
   const [i, o] = brP();
   brT = (brT + 1) % (i + o); if (brT === 0) { brN++; if (brN === 3) { P().calm = today(); save(); } }
-  el.textContent = brT < i ? "Breathe in…" : "Breathe out…";
+  el.textContent = brT < i ? "Breathe in…" : "Breathe out…"; brPhase();
 }
 function leave() { stopBr(); stopMode(); mode = null; }
 function corner() { // small hello on the Today screen
