@@ -570,6 +570,7 @@ function coachNote() {
   return `<section class="also cn-card cn-${t.tier}"><p class="eyebrow">${C[0]}</p><p>${esc(t.text)}</p><p class="muted sm">${C[1]}</p><div class="cta-row"><button class="btn ghost" data-cnote-ok="${t.tier}">Got it</button><button class="btn ghost" data-go-hx>${C[2]}</button></div></section>`;
 }
 // v241: quick links on Check in and the plan. Pain and sick checks come up from the check-in itself and live on Health.
+const SOS_LINE = `<section class="sos-line" aria-label="Emergency"><p><b>Emergency?</b> Call 911, or get quick steps.</p><div class="cta-row"><a class="btn sos sm" href="tel:911">Call 911</a><button class="btn ghost sm" id="sos-open">Quick steps</button></div></section>`;
 const qBtns = () => `<button class="btn ghost" data-go-guides>Field guides</button>${pickOn("money") ? `<button class="btn ghost" data-go-money>Budget</button>` : ""}`;
 function vSitrep() {
   if (!draftSR) {
@@ -585,7 +586,7 @@ function vSitrep() {
       </div>
       <p class="muted sm">Everything stays on this device. No account.</p>
     </section>`;
-    const sosLine = `<section class="sos-line" aria-label="Emergency"><p><b>Emergency?</b> Call 911, or get quick steps.</p><div class="cta-row"><a class="btn sos sm" href="tel:911">Call 911</a><button class="btn ghost sm" id="sos-open">Quick steps</button></div></section>`;
+    const sosLine = SOS_LINE;
     return picCard() + NMPF.followCard() + NMSF.followCard() + COACH.card() + intro + PET.strip() + NMT.todayRow() + RT.todayCard() + NMHX.heatCard() + dtCard() + coachNote() + sosLine;
   }
   const top = (n) => `<div class="sr-top"><button class="btn ghost sm" id="sr-back">${sq ? "Back" : "Cancel"}</button><span class="muted sm">Step ${sq + 1} of ${SR_N}${sq >= SRQ.length ? " · optional" : ""}</span><button class="btn ghost sm" id="sr-skip">${sq < SRQ.length ? "Skip" : "Done"}</button></div>
@@ -1269,6 +1270,22 @@ function vBrief() {
     sr.loc === "trapped" || !g2.length ? "" : `<section class="also"><h2>More guides that match your check-in</h2><div class="g-grid sm">${g2.map(gTile).join("")}</div></section>`].filter((x) => x && x.trim());
   const hid = !urg && S.ckHide === sr.at;
   const helpBox = !HP.length ? "" : urg ? HP.join("") : `<details class="ck-help" id="ck-help"${hid ? "" : " open"}><summary><span class="ck-h">Help based on your check-in <b>(${HP.length} ${HP.length === 1 ? "item" : "items"})</b></span><span class="ck-s">${hid ? "Show" : "Hide for now"}</span></summary><div class="ck-b">${HP.join("")}</div></details>`;
+  // v293: Simple view hides the suggestions until the next check-in. Full opens after every check-in. Urgent help always shows.
+  const simple = !urg && S.ckSimple === sr.at;
+  const vw = `<div class="vw-sw" role="group" aria-label="How much to show on this screen"><button class="vw-b${simple ? " on" : ""}" data-vw="s" aria-pressed="${simple}">Simple</button><button class="vw-b${simple ? "" : " on"}" data-vw="f" aria-pressed="${!simple}">Full</button></div>
+      <p class="muted sm vw-n">${simple ? "Simple hides the suggested task and guides. Tap Full to see them again." : "Tap Simple to hide the suggested task and guides until your next check-in."}</p>`;
+  if (simple) return `<section class="read" aria-label="Your plan">
+      <p class="eyebrow">Your plan · checked in ${esc(timeAgo(sr.at))}</p><button class="btn resit" id="b-resit">Check in again</button>
+      <p class="read-t rc-row">${readHTML(sr)}</p>
+      ${vw}
+    </section>
+    <div class="co-row">${active().length ? COACH.btn() : ""}${qBtns()}</div>
+    ${NMPF.followCard()}${NMSF.followCard()}
+    ${COACH.card()}
+    ${sr.loc === "trapped" ? "" : NMT.todayRow() + RT.todayCard()}
+    ${bakDue() ? bakNudge() : ""}
+    ${sr.loc === "trapped" ? "" : NMHX.heatCard() + dtCard() + coachNote()}
+    ${SOS_LINE}`;
   if (emerg) return `${SOS_BANNER}<section class="read" aria-label="Your plan">
       <p class="eyebrow">Emergency mode</p><button class="btn resit" id="b-resit">Check in again</button>
       <p class="read-call">${esc(call)}</p>
@@ -1278,6 +1295,7 @@ function vBrief() {
       <p class="eyebrow">Your plan · checked in ${esc(timeAgo(sr.at))}</p><button class="btn resit" id="b-resit">Check in again</button>
       <p class="read-t rc-row">${readHTML(sr)}</p>
       ${urg ? `<p class="read-call read-911">If anyone is in danger, call 911 first.</p>` : ""}${urg ? needsL : ""}${noMatch}
+      ${urg ? "" : vw}
     </section>
     <div class="co-row">${active().length ? COACH.btn() : ""}${qBtns()}</div>
     ${NMPF.followCard()}${NMSF.followCard()}
@@ -1297,6 +1315,8 @@ function bBrief(m) {
   bindActs(m); bindGuideLinks(m); bindBak(m); NMT.bindPlan(m, S.sitrep); COACH.bindCard(m); if ($(".nx-g", m)) bGuide(m);
   const tk = $("[data-tt-ok]", m); if (tk) tk.onclick = () => { S.ttSeen = 1; save(); render(); };
   const ck = $("#ck-help", m); if (ck) ck.ontoggle = () => { S.ckHide = ck.open ? 0 : S.sitrep.at; save(); const l = $(".ck-s", ck); if (l) l.textContent = ck.open ? "Hide for now" : "Show"; };
+  $$("[data-vw]", m).forEach((b) => b.onclick = () => { S.ckSimple = b.dataset.vw === "s" ? S.sitrep.at : 0; save(); render(); window.scrollTo({ top: 0 }); });
+  const so = $("#sos-open", m); if (so) so.onclick = () => { draftSR = null; triKey = null; sosView = true; go("sitrep"); window.scrollTo({ top: 0 }); };
   $$("#b-resit, #b-resit2", m).forEach((b) => b.onclick = () => { draftSR = {}; sq = 0; go("sitrep"); });
   const d = $("#b-demo", m); if (d) d.onclick = () => { loadDemo(); save(); render(); toast("Example tasks added."); };
 }
@@ -3878,7 +3898,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 12, 2026 (292)";
+const APP_VER = "Dec 12, 2026 (293)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);

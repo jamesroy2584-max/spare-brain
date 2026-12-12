@@ -2826,3 +2826,9 @@ main { gap: 14px; }
 body:has(.trk-pop) .pt-dock, body:has(.trk-pop) .pt-float { display: none; }
 .pt-dock { touch-action: none; user-select: none; -webkit-user-select: none; }
 .pt-dock.drag { opacity: .9; box-shadow: 0 6px 22px rgba(0,0,0,.5); }
+
+/* v293: Simple / Full switch on Your plan */
+.vw-sw { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 14px; border: 2px solid var(--acc); border-radius: 14px; overflow: hidden; }
+.vw-b { min-height: 52px; font: inherit; font-size: 1.1rem; font-weight: 700; background: transparent; color: var(--acc); border: 0; cursor: pointer; }
+.vw-b.on { background: var(--acc); color: #111; }
+.vw-n { margin: 8px 0 0; }
