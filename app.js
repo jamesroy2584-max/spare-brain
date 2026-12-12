@@ -3792,7 +3792,7 @@ function vTools() {
     ["more", "Settings and backup", "Backups, turning parts of the app on or off, sharing the app, and how the app picks your next task.", '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>']];
   return `<section class="list-h"><div><h1>Toolbox</h1><p class="muted">Phone tools, guides, lists, and settings.</p></div></section>
     <h2 class="toy-gh">Phone tools</h2>${NMK.tiles()}
-    <section class="share-box light-box"><div><h2>Flashlight shortcut for your home screen</h2><p class="muted sm">A separate red icon on your phone's home screen. Tapping the icon opens straight to a red light, with White and Strobe buttons on the same screen. To add the icon: tap Open the flashlight page below. Then ${/iPhone|iPad|iPod/.test(navigator.userAgent) ? "in Safari, tap the Share button at the bottom, then Add to Home Screen" : "in Chrome, tap the ⋮ menu at the top right, then Add to Home screen"}.</p></div><div class="cta-row"><a class="btn primary" href="light/index.html" target="_blank" rel="noopener">Open the flashlight page</a><button class="btn ghost" id="light-copy">Copy the flashlight link</button></div></section>
+    <section class="share-box light-box"><div><h2>Flashlight shortcut for your home screen</h2><p class="muted sm">A separate red icon on your phone's home screen. Tapping the icon opens straight to a red light, which is easier on your eyes in the dark. White and Strobe (flashing) buttons are on the same screen. To add the icon: tap Open the flashlight page below. Then ${/iPhone|iPad|iPod/.test(navigator.userAgent) ? "in Safari, tap the Share button (a square with an arrow pointing up) at the bottom, then Add to Home Screen" : "in Chrome, tap the ⋮ menu at the top right, then Add to Home screen"}.</p></div><div class="cta-row"><a class="btn primary" href="light/index.html" target="_blank" rel="noopener">Open the flashlight page</a><button class="btn ghost" id="light-copy">Copy the flashlight link</button></div></section>
     <h2 class="toy-gh">Guides, lists, and settings</h2>
     <div class="tool-grid">${T.filter(([k]) => k !== "money" || pickOn("money")).map(([k, h, d, ic]) => { const b = `<button class="tool" ${k === "soc" ? "data-soc" : `data-tool="${k}"`}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span><b>${h}</b><span class="muted sm">${d}</span></span></button>`; return WIT[k] ? `<div class="tool-w">${b}<button class="lnk wit-l" data-wit-pop="${k}">What is this?</button></div>` : b; }).join("")}</div>
     ${lookBox()}
@@ -3872,7 +3872,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 11, 2026 (277)";
+const APP_VER = "Dec 11, 2026 (278)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);

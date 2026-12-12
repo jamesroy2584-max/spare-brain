@@ -2,7 +2,7 @@
   "id": "./index.html?app=light",
   "name": "Night Light",
   "short_name": "Light",
-  "description": "A flashlight that opens on red, with white and strobe one tap away.",
+  "description": "A flashlight that opens on red light. White light and a flashing strobe are one tap away.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

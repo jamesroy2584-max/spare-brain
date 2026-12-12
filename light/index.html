@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Night Light</title>
-<meta name="description" content="A flashlight that opens on red, with white and strobe one tap away.">
+<meta name="description" content="A flashlight that opens on red light. White light and a flashing strobe are one tap away.">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -53,24 +53,26 @@ input[type=range]{flex:1;height:34px;accent-color:#fff}
 </div>
 <div id="ui">
   <div id="sb" hidden>
-    <p class="warn">Flashing light. Skip it if flashing bothers you or you've ever had a seizure from it. Never faster than 2.5 flashes a second.</p>
+    <p class="warn">Strobe flashes the light on and off. Don't use it if flashing lights bother you or have ever caused you a seizure. The fastest setting is 2.5 flashes a second.</p>
   </div>
   <div class="row" id="sopt" hidden>
     <div class="chips" role="group" aria-label="Strobe speed">
       <button data-sp="1">Slow</button><button data-sp="1.7">Medium</button><button data-sp="2.5">Fast</button><button data-sp="sos">SOS</button>
     </div>
   </div>
+  <p class="tip" id="sostip" hidden>SOS flashes the Morse code call for help: 3 short, 3 long, 3 short, over and over.</p>
   <div class="row" id="scol" hidden>
     <b>Flash color</b><div class="chips" role="group" aria-label="Strobe color"><button data-sc="white">White</button><button data-sc="red">Red</button></div>
   </div>
   <div class="row"><b id="br-l">Brightness</b><input type="range" id="br" min="10" max="100" aria-label="Brightness"></div>
-  <div class="row" id="trow" hidden><b>Phone light</b><button class="tb" id="tb" aria-pressed="false">Use it for white</button></div>
+  <div class="row" id="trow" hidden><b>Camera flash</b><button class="tb" id="tb" aria-pressed="false">Use the flash for White</button></div>
+  <p class="tip" id="ttip" hidden>Your browser will ask to use the camera. That is only to turn on the flash. Nothing is recorded.</p>
   <div class="modes" role="group" aria-label="Light">
     <button class="m" data-m="red" aria-pressed="true"><i></i>Red</button>
     <button class="m" data-m="white" aria-pressed="false"><i></i>White</button>
     <button class="m" data-m="strobe" aria-pressed="false"><i></i>Strobe</button>
   </div>
-  <p class="tip">Tap the light to hide the buttons. Screen stays on. <a href="../index.html">Spare Brain</a></p>
+  <p class="tip">Tap anywhere on the light to hide these buttons. Tap again to bring them back. On most phones, the screen stays on while this page is open. <a href="../index.html">Open Spare Brain</a></p>
 </div>
 <script>
 (() => {
@@ -117,7 +119,8 @@ function ui() {
   $$("[data-sc]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.sc === P.sc));
   const white = mode === "white" || (st && P.sc === "white");
   br.value = white ? P.wb : P.rb; $("#br-l").textContent = white ? "White brightness" : "Red brightness";
-  $("#tb").setAttribute("aria-pressed", P.torch && !!trk); $("#tb").textContent = P.torch && trk ? "On for white" : "Use it for white";
+  const tb = $("#tb"); if (tb) { tb.setAttribute("aria-pressed", P.torch && !!trk); tb.textContent = P.torch && trk ? "Flash is on for White" : "Use the flash for White"; }
+  $("#sostip").hidden = !(st && P.sp === "sos"); $("#ttip").hidden = !tb || $("#trow").hidden || !!(P.torch && trk);
 }
 $$(".m").forEach((b) => b.onclick = () => {
   if (b.dataset.m === "strobe" && mode === "strobe") return;
@@ -135,7 +138,7 @@ async function torchStart() {
   try {
     const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" } } });
     const t = s.getVideoTracks()[0], c = t.getCapabilities ? t.getCapabilities() : {};
-    if (!c.torch) { t.stop(); P.torch = false; keep(); $("#trow").innerHTML = "<b>Phone light</b><span>This browser won't share it. The screen light still works.</span>"; return; }
+    if (!c.torch) { t.stop(); P.torch = false; keep(); $("#trow").innerHTML = "<b>Camera flash</b><span>This browser can't turn on the camera flash. The screen light still works.</span>"; ui(); return; }
     trk = t; tOn = null; P.torch = true; keep(); ui(); run();
   } catch (e) { P.torch = false; keep(); ui(); }
 }
@@ -158,7 +161,7 @@ wake();
 // ----- home screen hint (only in the browser, once) -----
 if (!SOLO && !P.hint) {
   $("#hint").hidden = false;
-  $("#hint-t").textContent = IOS ? "Tap the Share button in Safari, then Add to Home Screen. It gets its own red icon and opens straight to red light." : "Tap the ⋮ menu, then Add to Home screen or Install. It gets its own red icon and opens straight to red light.";
+  $("#hint-t").textContent = IOS ? "In Safari, tap the Share button (a square with an arrow pointing up), then Add to Home Screen. You get a separate red icon that opens straight to the red light." : "In Chrome, tap the ⋮ menu (three dots at the top right), then Add to Home screen or Install app. You get a separate red icon that opens straight to the red light.";
   $("#hint-x").onclick = () => { P.hint = true; keep(); $("#hint").hidden = true; };
 }
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js", { scope: "../", updateViaCache: "none" }).catch(() => {});
