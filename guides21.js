@@ -30,7 +30,7 @@ window.GUIDES.push(
 {
   id: "carepets", grp: "care", title: "Pets on a Schedule", short: "Fed, watered, and out, with no double-feeding", mins: 5, e: 1,
   voice: "Your pet runs on a clock. Borrow theirs.",
-  callouts: ["Measured scoop lives in the food bin.", "Fresh water, every morning.", "A check-off card, or check it off here.", "Leash and bags by the door."],
+  callouts: ["Keep a measuring scoop in the food bin.", "Fresh water, every morning.", "A check-off card, or check it off in this app.", "Leash and bags by the door."],
   steps: [
     "Feed at the same times every day. Most adult dogs and cats do well on two meals. Your vet's amount wins over the bag's chart.",
     "Keep a measuring scoop in the food bin so every meal is the same size and you never guess.",
@@ -51,7 +51,7 @@ window.GUIDES.push(
 {
   id: "carelaundry", grp: "care", title: "Laundry Without the Mountain", short: "One load, start to finish, sitting where you can", mins: 20, e: 2,
   voice: "Laundry isn't a chore. It's four tiny chores wearing a trench coat.",
-  callouts: ["One basket, one load.", "Pods: nothing to measure.", "A chair at the dryer.", "Fold-free bins count as put away."],
+  callouts: ["One basket fills one load.", "Detergent pods: nothing to measure.", "A chair by the dryer.", "Clothes tossed in bins unfolded still count as put away."],
   steps: [
     "Do one load, not all of it. One load start to finish beats three loads stuck in the washer.",
     "Split laundry into four tasks: start the washer, move clothes to the dryer, take clothes out, put clothes away. Each one is two to five minutes.",
@@ -72,7 +72,7 @@ window.GUIDES.push(
 {
   id: "carekitchen", grp: "care", title: "Dishes and Trash: The 10-Minute Reset", short: "Sink empty, trash out, counters clear enough", mins: 10, e: 2,
   voice: "A clear sink at night is a gift to tomorrow morning's you.",
-  callouts: ["A stool at the sink.", "Soak the hard stuff.", "Air-dry in the rack.", "Spare bags in the bottom of the can."],
+  callouts: ["A stool at the sink.", "Soak the stuck-on dishes.", "Let dishes air-dry in the rack.", "Spare bags in the bottom of the can."],
   steps: [
     "Set a 10-minute timer. Stop when it rings. Good enough is the goal.",
     "Sit if you can. A tall stool at the sink is a real tool, not cheating.",
@@ -93,7 +93,7 @@ window.GUIDES.push(
 {
   id: "caretoilet", grp: "care", title: "Bathroom Basics and Staying Regular", short: "Go on a schedule, get clean easily, stay safe", mins: 5, e: 1,
   voice: "Everybody poops. Not everybody gets the signal on time.",
-  callouts: ["Grab bar and a raised seat.", "Wipes or a bidet attachment.", "A footstool helps things move.", "Water nearby, all day."],
+  callouts: ["Grab bar and a raised toilet seat.", "Wipes or a bidet attachment.", "A footstool under your feet helps things move.", "Water nearby, all day."],
   steps: [
     "Missing the signal is common with autism, ADHD, MS, and some meds. A scheduled bathroom break every few hours helps, even if you don't feel the urge.",
     "Go when you get the urge. Holding it makes constipation worse.",
@@ -113,7 +113,7 @@ window.GUIDES.push(
 {
   id: "caregroom", grp: "care", title: "Hair, Skin, Deodorant, Nails", short: "The five-minute version that keeps you feeling human", mins: 5, e: 1,
   voice: "Nobody needs a 12-step routine. Three steps you actually do beats twelve you don't.",
-  callouts: ["Deodorant where you get dressed.", "Unscented lotion in a pump bottle.", "Wide-tooth comb, or dry shampoo.", "Big-lever nail clippers."],
+  callouts: ["Deodorant where you get dressed.", "Unscented lotion in a pump bottle.", "Wide-tooth comb, or dry shampoo.", "Nail clippers with a big lever."],
   steps: [
     "Keep supplies where you dress: deodorant, lotion, and a comb on the dresser, not the bathroom across the house.",
     "Deodorant on clean, dry skin. Night works too, and it's one less morning step.",
@@ -133,7 +133,7 @@ window.GUIDES.push(
 {
   id: "careperiod", grp: "care", title: "Period Care on Hard Days", short: "Supplies ready, changed on time, cramps handled", mins: 5, e: 1,
   voice: "Your period doesn't check your energy level first. So have it ready ahead of time.",
-  callouts: ["A kit in every bathroom and bag.", "Overnight pads or period underwear.", "Heat for cramps.", "Track the dates."],
+  callouts: ["A period kit in every bathroom and bag.", "Overnight pads or period underwear.", "Heat pad for cramps.", "Track the dates in the app."],
   steps: [
     "Stash a small kit in each bathroom, your bag, and the car: pads or tampons, a spare pair of underwear, and wipes.",
     "Change tampons every 4 to 8 hours, and never leave one in more than 8. Use the lowest absorbency that works. Pads and cups also need regular changes.",

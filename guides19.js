@@ -24,7 +24,7 @@ window.GUIDES.push(
 {
   id: "coachpick", grp: "coach", title: "Can't Decide? Let the App Pick", short: "When every choice feels too hard to make", mins: 2, e: 1,
   voice: "Deciding costs energy too. On a low day, hand the choice to something else and spend what's left on doing.",
-  callouts: ["Tap \"Just tell me what to do\" on Today.", "Done, Not now, or I need a break. That's all.", "No reasons needed to pass on one."],
+  callouts: ["Tap \"Just tell me what to do\" on Today.", "Pick Done, Not now, or I need a break. That's all.", "No reasons needed to pass on one."],
   steps: [
     "Notice the stall: staring at the list, reopening the same app, or \"fries or salad\" feeling hard. That's decision fatigue, not laziness.",
     "Go to Today and tap \"Just tell me what to do.\" The app shows one task, picked from what fits your time, energy, and place right now.",
@@ -42,7 +42,7 @@ window.GUIDES.push(
 {
   id: "coachcrash", grp: "coach", title: "Crash Day: The Day After Overdoing It", short: "You had a good day and now you're paying", mins: 5, e: 1,
   voice: "This is the bust half of boom and bust. Today's job is recovery, and recovery counts as a full day's work.",
-  callouts: ["Floor only: meds, water, food, toilet, rest.", "Stay cool. Heat makes MS fatigue worse.", "Rest in 20-minute blocks, and note what tipped you over."],
+  callouts: ["Bare minimum only: meds, water, food, toilet, rest.", "Stay cool. Heat can make fatigue worse.", "Rest in 20-minute blocks, and note what tipped you over."],
   steps: [
     "Name the day: \"This is a crash day.\" That takes the guilt off. You didn't fail; you spent tomorrow's energy yesterday.",
     "Floor only today: meds on time, water, something easy to eat, toilet, rest. Everything else moves to tomorrow. Use Skip or Snooze freely.",
@@ -62,7 +62,7 @@ window.GUIDES.push(
 {
   id: "nursecheck", grp: "coach", title: "Daily Nurse Check: 2 Minutes", short: "A quick body scan and when to call someone", mins: 2, e: 1,
   voice: "A nurse doesn't ask how you feel in general. She checks specific things. Do the same, once a day, same time.",
-  callouts: ["Meds taken? Water and food in?", "Pain number, compared to your normal.", "Fever or anything new? Write it down. New or worse 24 hours or more: call."],
+  callouts: ["Meds taken? Water and food in?", "Pain number, compared to your usual.", "Fever or anything new? Write it down. New or worse for 24 hours or more? Call your doctor."],
   steps: [
     "Pick a time and stick to it, like right after morning meds. The Check in button covers most of this.",
     "Meds: taken? If you missed one, check the label or call your pharmacist. Don't double up unless they say to.",
@@ -82,7 +82,7 @@ window.GUIDES.push(
 {
   id: "coachmorning", grp: "coach", title: "Foggy Morning: The First Hour", short: "Get moving with zero decisions", mins: 10, e: 1,
   voice: "Mornings with fog are not the time to plan. The plan was made last night. You just follow it.",
-  callouts: ["Meds and a full glass of water first.", "Cane in reach. Sit a minute before you stand.", "Same easy breakfast, then check in."],
+  callouts: ["Meds and a full glass of water first.", "Cane or walker in reach, if you use one. Sit a minute before you stand.", "Same easy breakfast, then check in."],
   steps: [
     "Before you sit up: three slow breaths. Feet on the floor, sit on the edge for a minute so your balance catches up. Cane where you can reach it.",
     "Meds and a full glass of water. Keep both next to the bed or by the coffee so you don't have to find anything.",
@@ -101,7 +101,7 @@ window.GUIDES.push(
 {
   id: "coachevening", grp: "coach", title: "Evening Shutdown: Set Up Tomorrow", short: "Ten minutes tonight so the morning needs no decisions", mins: 10, e: 1,
   voice: "Tonight's you has more brain than tomorrow morning's you. Let tonight make the choices.",
-  callouts: ["Clothes set out for the morning.", "Water bottle and meds ready to go.", "Brain dump, then pick tomorrow's first task."],
+  callouts: ["Clothes set out for the morning.", "Water bottle and meds ready to go.", "Write down everything on your mind, then pick tomorrow's first task."],
   steps: [
     "Start 30 to 60 minutes before bed. Same time each night helps.",
     "Look at tomorrow: anything due, any appointments? Put the one thing that matters most on the List tab, due tomorrow.",

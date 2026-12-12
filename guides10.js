@@ -37,7 +37,7 @@ window.GUIDES.push(
 {
   id: "petchoke", grp: "pet", title: "Pet Choking: The Heimlich for Dogs and Cats", short: "Can't breathe, pawing at the mouth", mins: 3, e: 2,
   voice: "A coughing pet is still moving air. A silent, panicking one needs your hands right now.",
-  callouts: ["Look in the mouth and sweep.", "Fist in the soft spot under the ribs.", "Five thrusts, up and forward.", "Five back blows between the shoulders."],
+  callouts: ["Look in the mouth. Sweep out anything you can see.", "Fist in the soft spot just under the ribs.", "Five pushes, up and forward.", "Five back blows between the shoulders."],
   steps: [
     "Coughing hard but still breathing? Let them cough, keep them calm, and head to the vet. Only do the steps below if they can't breathe: gasping silently, blue or white gums, panic, or collapse.",
     "Protect your hands. A choking pet is terrified and may bite. Keep your face away from their mouth.",
@@ -57,7 +57,7 @@ window.GUIDES.push(
 {
   id: "petcpr", grp: "pet", title: "Pet CPR", short: "Not breathing, no heartbeat", mins: 5, e: 3,
   voice: "Pet CPR buys time to reach the vet. Push hard, push fast, and let someone else drive.",
-  callouts: ["Check breathing and heartbeat, 10 to 15 seconds.", "Hands on the widest part of the chest.", "30 compressions, 100 to 120 a minute.", "2 breaths into the nose, mouth held shut."],
+  callouts: ["Check breathing and heartbeat, 10 to 15 seconds.", "Hands on the widest part of the chest.", "30 chest pushes, at 100 to 120 a minute.", "2 breaths into the nose, mouth held shut."],
   steps: [
     "Check fast: watch the chest for breathing and put your hand on the left side of the chest for a heartbeat. Can't find either in about 15 seconds? Start CPR. If unsure, start anyway.",
     "Get help moving. Someone else drives to the emergency vet while you do CPR. " + CALLVET,
@@ -76,7 +76,7 @@ window.GUIDES.push(
 {
   id: "petpoison", grp: "pet", title: "Pet Ate Something Bad", short: "Poison steps and the danger list", mins: 5, e: 1,
   voice: "Speed beats guessing. Call first, with the package in your hand.",
-  callouts: ["Grab the package.", "Call poison control.", "Vomit or chewed bits in a bag.", "The danger list on the fridge."],
+  callouts: ["Grab the package or wrapper.", "Call a pet poison control line or your vet.", "Put any vomit or chewed bits in a bag for the vet.", "Keep the list of foods that are dangerous to pets on the fridge."],
   steps: [
     "Call right now, even if they seem fine: your vet, an emergency vet, ASPCA Animal Poison Control at (888) 426-4435, or Pet Poison Helpline at (855) 764-7661. Both hotlines run 24/7 and charge a consultation fee.",
     "Have ready: species, breed, age, weight, what they ate, how much, and how long ago. Grab the package or label.",
@@ -96,7 +96,7 @@ window.GUIDES.push(
 {
   id: "petheat", grp: "pet", title: "Pet Heatstroke", short: "Cool first, then drive", mins: 5, e: 2,
   voice: "Heatstroke can turn deadly in minutes. Cool them where they are, then drive.",
-  callouts: ["Shade or AC, right now.", "Cool tap water over the body.", "Fan blowing on them.", "Small sips, not forced."],
+  callouts: ["Into shade or AC, right now.", "Cool tap water over the body.", "Point a fan at them.", "Offer small sips. Don't force it."],
   steps: [
     "Signs: heavy panting that won't stop, thick drool, bright red or pale gums, wobbling, vomiting, confusion, or collapse. Flat-faced breeds, overweight, old, and thick-coated pets get it faster.",
     "Move them to shade or air conditioning right away.",
@@ -115,7 +115,7 @@ window.GUIDES.push(
 {
   id: "petbloat", grp: "pet", title: "Dog Bloat (GDV)", short: "Trying to vomit, nothing comes up", mins: 3, e: 1,
   voice: "Bloat is one of the fastest killers of big dogs. Seeing it early is the whole game.",
-  callouts: ["Retching, nothing comes up.", "Swollen, tight belly.", "Restless, can't settle.", "Straight to the ER vet."],
+  callouts: ["Trying to throw up, but nothing comes up.", "Swollen, tight belly.", "Restless and can't settle.", "Go straight to an emergency vet."],
   steps: [
     "Bloat, or GDV, is when the stomach fills with gas and twists. It can kill in hours. There is no home treatment.",
     "Classic signs: trying to vomit with nothing coming up (maybe some foam), drooling, pacing and unable to lie down, looking back at their belly.",
@@ -133,7 +133,7 @@ window.GUIDES.push(
 {
   id: "petpee", grp: "pet", title: "Male Cat Can't Pee", short: "Straining in the litter box is an emergency", mins: 3, e: 1,
   voice: "A blocked male cat looks like a litter box problem and acts like a ticking clock.",
-  callouts: ["In and out of the box.", "Little or no pee.", "Crying, hiding, licking.", "Carrier, ER vet."],
+  callouts: ["In and out of the litter box.", "Little or no pee.", "Crying, hiding, licking.", "Into the carrier and to an emergency vet."],
   steps: [
     "A male cat straining in the litter box with little or no pee may be blocked. That's an emergency that can kill in days, not a \"bad litter box day.\"",
     "Signs: many trips to the box, squatting with nothing or only drops coming out, crying, blood in the urine, licking the genitals, hiding, not eating.",
@@ -150,7 +150,7 @@ window.GUIDES.push(
 {
   id: "petsnake", grp: "pet", title: "Pet Snakebite", short: "Collar off, keep still, go", mins: 3, e: 1,
   voice: "There's no first aid for snakebite that beats a fast drive to the vet.",
-  callouts: ["Collar off.", "Carry, don't walk.", "Keep bitten leg low and still.", "Leave the snake alone."],
+  callouts: ["Take the collar off.", "Carry your pet. Don't let it walk.", "Keep the bitten leg low and still.", "Leave the snake alone."],
   steps: [
     "Every snakebite is a vet trip, venomous or not. The U.S. has four venomous types: rattlesnakes, copperheads, cottonmouths, and coral snakes.",
     "Take the collar off right away. Head and neck swelling can make the collar choke them.",
@@ -168,7 +168,7 @@ window.GUIDES.push(
 {
   id: "petseize", grp: "pet", title: "Pet Seizure", short: "Time it, clear space, hands off", mins: 3, e: 1,
   voice: "You can't stop a seizure. You can keep them safe and time it.",
-  callouts: ["Time it.", "Clear the area.", "Hands away from the mouth.", "Film it for the vet."],
+  callouts: ["Time how long it lasts.", "Move things out of the way so they can't get hurt.", "Keep your hands away from their mouth.", "Video it for the vet."],
   steps: [
     "Stay calm. A seizure looks terrible, but most end on their own within a couple of minutes.",
     "Start a timer. How long it lasts is the most important thing the vet needs to know.",
@@ -187,7 +187,7 @@ window.GUIDES.push(
 {
   id: "petbleed", grp: "pet", title: "Pet Bleeding and Injuries", short: "Pressure, padding, careful moving", mins: 5, e: 2,
   voice: "Pressure, patience, and not getting bitten. That's most of it.",
-  callouts: ["Muzzle if safe.", "Firm pressure, 3 minutes.", "Add layers, don't peel.", "Board or blanket stretcher."],
+  callouts: ["Muzzle them if it's safe. Hurt animals bite.", "Press firmly on the wound for 3 minutes.", "Soaked through? Add layers on top. Don't peel off the first one.", "Carry them on a board or blanket."],
   steps: [
     "Protect yourself first. Hurt animals bite, even sweet ones. Don't hug them, keep your face away, and use a soft muzzle or gauze loop if they're snapping, unless they're vomiting, struggling to breathe, or a flat-faced breed.",
     "Wrap cats in a towel with just the head out.",
@@ -206,7 +206,7 @@ window.GUIDES.push(
 {
   id: "peter", grp: "pet", title: "When to Go to the Emergency Vet", short: "Go now, call today, or watch", mins: 3, e: 1,
   voice: "Not every problem is an emergency. These are the ones that can't wait.",
-  callouts: ["Go now: the 24-hour ER vet.", "Call today: phone your vet.", "Watch: write down times and details.", "Phone numbers on the fridge."],
+  callouts: ["Go now: a 24-hour emergency vet.", "Call today: phone your regular vet.", "Keep watching: write down times and details.", "Vet phone numbers on the fridge."],
   steps: [
     "Go now: trouble breathing or open-mouth breathing in a cat, collapse, pale, blue, or white gums, a seizure over 4 minutes, a swollen belly with retching, a male cat that can't pee, any poisoning, heatstroke, snakebite, bleeding that won't stop, being hit by a car, or severe pain.",
     "Also go now: eye injuries, a limb that won't move, or repeated vomiting with blood.",
@@ -223,7 +223,7 @@ window.GUIDES.push(
 {
   id: "petkit", grp: "pet", title: "Pet First Aid Kit", short: "Build it once, on a calm day", mins: 20, e: 1,
   voice: "Build it once on a calm day, and you won't be digging for gauze at midnight.",
-  callouts: ["Phone numbers and records.", "Gauze, nonstick pads, self-stick wrap.", "Digital thermometer and muzzle.", "Towel, spare leash."],
+  callouts: ["Vet phone numbers and your pet's records.", "Gauze, nonstick pads, self-stick wrap.", "Digital thermometer and muzzle.", "Towel and a spare leash."],
   steps: [
     "Build the kit on a calm day. A box, a bag, or a gallon zip bag is fine.",
     "Paper card: your vet, the nearest 24-hour emergency vet, ASPCA Animal Poison Control (888) 426-4435, Pet Poison Helpline (855) 764-7661, and animal control.",
@@ -242,7 +242,7 @@ window.GUIDES.push(
 {
   id: "petcheck", grp: "pet", title: "Monthly Nose-to-Tail Check", short: "Five minutes, while they're sleepy", mins: 10, e: 1,
   voice: "You know your pet's normal better than anyone. This is how you catch changes early.",
-  callouts: ["Eyes, nose, ears.", "Lift the lip: gums and teeth.", "Hands over the body: lumps, ticks.", "Paws, nails, tail."],
+  callouts: ["Check the eyes, nose, and ears.", "Lift the lip: gums and teeth.", "Run your hands over the body: feel for lumps and ticks.", "Check paws, nails, and tail."],
   steps: [
     "Pick a calm moment, like right before a nap. Same day each month; put it in the List.",
     "Eyes: clear, no gunk, pupils the same size. Nose: no running, crusting, or sores.",
@@ -262,7 +262,7 @@ window.GUIDES.push(
 {
   id: "petpill", grp: "pet", title: "Giving a Pet a Pill", short: "Hide it first, then the gentle way", mins: 5, e: 1,
   voice: "Most pill battles are lost in setup. Prep first, and it's a five-second job.",
-  callouts: ["Hide it in a tiny treat.", "Head tilted up.", "Pill far back over the tongue.", "Mouth closed, rub the throat."],
+  callouts: ["Hide it in a tiny treat.", "Tilt their head up gently.", "Put the pill far back on the tongue.", "Hold the mouth closed and rub the throat until they swallow."],
   steps: [
     "Try hiding it first: a small bit of canned food or a soft treat molded around it. Give a plain treat first, then the pill treat, then another plain one.",
     "Check with your vet first. Some pills shouldn't be crushed or given with certain foods.",

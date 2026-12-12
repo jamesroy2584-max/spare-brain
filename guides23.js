@@ -58,7 +58,7 @@ window.GUIDES.push(
 {
   id: "homekit", grp: "home", title: "The Sick-Day Shelf", short: "Stock it once, so being sick takes zero shopping", mins: 6, e: 1,
   voice: "Future sick you can't drive to the store. Present you can.",
-  callouts: ["Thermometer and a notepad.", "Fluids that keep: rehydration packets, broth.", "Plain low-FODMAP food that keeps.", "Pharmacy basics, checked with your pharmacist."],
+  callouts: ["Thermometer and a notepad.", "Drinks that keep: rehydration packets and broth.", "Plain food that keeps (low-FODMAP if you follow it).", "Basic medicines, checked with your pharmacist."],
   steps: [
     "Pick one spot: a basket or one shelf you can reach without bending. Everything for being sick goes there and nowhere else.",
     "A digital thermometer. A fever changes the plan, and \"I feel hot\" doesn't tell your doctor much. Log readings in the Feeling sick plan.",
@@ -77,7 +77,7 @@ window.GUIDES.push(
 {
   id: "homesickms", grp: "home", title: "Getting Sick With MS", short: "Infections, fever, and MS meds: what changes", mins: 5, e: 1,
   voice: "A cold is a cold. A cold with MS comes with a few extra rules.",
-  callouts: ["Cool cloth: fever can make old symptoms flare.","Fan on. Stay cool.","Call earlier than other people would, and tell the neurologist.","New symptoms past 24 hours get a call."],
+  callouts: ["Cool cloth: fever can make old MS symptoms flare.", "Fan on. Stay cool.", "Call your doctor sooner than other people would, and tell your neurologist.", "New symptoms lasting past 24 hours: call."],
   steps: [
     "Infections and fever can make old MS symptoms come back for a while: more numbness, weakness, fatigue, balance trouble. This is often called a pseudo-relapse. A pseudo-relapse usually settles as the infection clears and your temperature comes down.",
     "Cool the fever. Cool cloths, light layers, a fan, and fever medicine if it's OK for you. Lower temperature often means quieter MS symptoms.",
@@ -95,7 +95,7 @@ window.GUIDES.push(
 {
   id: "homecold", grp: "home", title: "Cold and Stuffy Nose", short: "Rest, fluids, steam, and when it isn't just a cold", mins: 4, e: 1,
   voice: "Antibiotics don't touch a cold. Time, fluids, and a box of tissues do.",
-  callouts: ["Rest more than seems fair.", "A drink every hour.", "Steam or salt-water spray.", "Honey in warm tea."],
+  callouts: ["Rest more than seems fair.", "A drink every hour.", "Steam or a salt-water nose spray.", "Honey in warm tea."],
   steps: [
     "Most colds run about a week, sometimes two. You can't speed a cold up much, but you can make it easier.",
     "Rest. Cancel what you can. Your immune system works better when you're horizontal.",
@@ -113,7 +113,7 @@ window.GUIDES.push(
 {
   id: "homeflu", grp: "home", title: "Flu, COVID, and Bad Bugs", short: "Fever and aches: call early, rest hard, know the danger signs", mins: 5, e: 1,
   voice: "Flu is the bug that makes a cold look polite.",
-  callouts: ["Call the doctor in the first day or two.", "Stay home, away from people.", "Fluids and fever medicine, logged.", "Log temps and doses. Know the emergency signs."],
+  callouts: ["Call the doctor in the first day or two.", "Stay home, away from people.", "Drinks and fever medicine.", "Write down temperatures and doses. Know the emergency signs."],
   steps: [
     "Fever, chills, body aches, and being knocked flat suggest flu, COVID, or something like them. A home test can sort COVID; your doctor can test for flu.",
     "Call your doctor's office early. With MS or other health conditions, you're in the group where antiviral medicine is worth it, and it works best started within a day or two.",
@@ -131,7 +131,7 @@ window.GUIDES.push(
 {
   id: "homefever", grp: "home", title: "Fever", short: "Taking it, treating it, and the numbers that mean call", mins: 4, e: 1,
   voice: "A fever is your body turning up the heat on a germ. Your job is fluids and comfort.",
-  callouts: ["100.4°F or higher counts.","Fluids, often.","Light layers, not a pile of blankets.","Medicine timed and logged. 103°F, or 3 days: call."],
+  callouts: ["100.4°F (38°C) or higher counts as a fever.", "Fluids, often.", "Light layers, not a pile of blankets.", "Time and write down each dose. 103°F (39.4°C) or 3 days: call your doctor."],
   steps: [
     "A temperature of 100.4°F (38°C) or higher counts as a fever.",
     "Up to about 102°F, you don't have to treat the fever. Rest and drink fluids. Treat the fever for comfort, or if heat is making your MS symptoms worse.",
@@ -149,7 +149,7 @@ window.GUIDES.push(
 {
   id: "homethroat", grp: "home", title: "Sore Throat", short: "Gargle, soothe, and when to ask about strep", mins: 3, e: 1,
   voice: "Swallowing glass is not a vibe. Salt water helps.",
-  callouts: ["Warm salt-water gargle.","Cold, soft, or warm drinks.","Lozenges or hard candy.","Steam helps. Can't swallow or breathe: ER."],
+  callouts: ["Warm salt-water gargle.", "Cold, soft, or warm drinks.", "Lozenges or hard candy.", "Steam helps. Can't swallow or breathe: go to the ER."],
   steps: [
     "Most sore throats are viral and get better within a week.",
     "Gargle warm salt water: half a teaspoon of salt in a cup of warm water. Gargle and spit, a few times a day.",
@@ -167,7 +167,7 @@ window.GUIDES.push(
 {
   id: "homecough", grp: "home", title: "Cough", short: "Ease it, sleep through it, and the 3-week rule", mins: 3, e: 1,
   voice: "Most coughs clear in 3 to 4 weeks. It just feels like longer.",
-  callouts: ["Fluids to thin it.","Hot lemon and honey.","Head up at night.","Check the tissue: blood, or breathless, get seen."],
+  callouts: ["Drink fluids to thin it.", "Hot lemon and honey.", "Prop your head up at night.", "Blood in the tissue, or out of breath? Get seen."],
   steps: [
     "Most coughs come from a cold or flu and clear up on their own within 3 to 4 weeks.",
     "Rest and fluids. Fluids thin the mucus so it comes up easier.",
@@ -185,7 +185,7 @@ window.GUIDES.push(
 {
   id: "homestomach", grp: "home", title: "Stomach Bug", short: "Throwing up or diarrhea: sips, salts, and dehydration signs", mins: 5, e: 1,
   voice: "The goal isn't food. The goal is keeping enough fluid in you.",
-  callouts: ["Tiny sips, often.","Rehydration drink, not juice or soda.","Plain low-FODMAP food when ready.","Wash hands, it spreads. Watch your pee."],
+  callouts: ["Tiny sips, often.", "Rehydration drink, not juice or soda.", "Plain food when you're ready (low-FODMAP if you follow it).", "Wash your hands, it spreads. Dark pee means drink more."],
   steps: [
     "Throwing up usually stops in 1 to 2 days, diarrhea within 5 to 7. Most stomach bugs are viruses or food poisoning and get better at home.",
     "Tiny sips, often. A sip or two every few minutes, or ice chips. Big gulps come back up.",
@@ -204,7 +204,7 @@ window.GUIDES.push(
 {
   id: "homeconst", grp: "home", title: "Constipation", short: "Water, low-FODMAP fiber, movement, and a footstool", mins: 4, e: 1,
   voice: "MS, nerve pain meds, and sitting a lot all slow things down. It's fixable.",
-  callouts: ["A big glass of water.", "Low-FODMAP fiber, added slowly.", "Move a little.", "Feet up on a stool."],
+  callouts: ["A big glass of water.", "Add fiber slowly (low-FODMAP fiber if you follow it).", "Move a little.", "Feet up on a stool on the toilet."],
   steps: [
     "Constipation means fewer or harder poops than normal for you. MS, pain meds, nerve pain meds, low fluids, and sitting a lot all contribute.",
     "Drink more. Fiber doesn't work without water.",
@@ -222,7 +222,7 @@ window.GUIDES.push(
 {
   id: "homereflux", grp: "home", title: "Heartburn and Reflux", short: "Upright after meals, smaller plates, raise the bed", mins: 4, e: 1,
   voice: "Gravity is free. Use it.",
-  callouts: ["Smaller meals.","Upright 2 to 3 hours after eating.","Raise the head of the bed.","Last meal 3 hours before bed. Chest pain you can't place: 911."],
+  callouts: ["Smaller meals.", "Stay upright 2 to 3 hours after eating.", "Raise the head of the bed.", "Last meal 3 hours before bed. Chest pain you can't explain: call 911."],
   steps: [
     "Heartburn is acid coming up from your stomach: burning behind the breastbone, a sour taste, sometimes a night cough.",
     "Stay upright for 2 to 3 hours after eating. No lying down right after a meal.",
@@ -240,7 +240,7 @@ window.GUIDES.push(
 {
   id: "homeallergy", grp: "home", title: "Allergies and Hay Fever", short: "Keep the pollen out, rinse it off, ask about non-drowsy meds", mins: 4, e: 1,
   voice: "Hay fever isn't a fever, and it has nothing to do with hay. It just feels like a cold that moved in for the season.",
-  callouts: ["Windows closed on windy days.","Fresh air filter. Shower and change after outside.","Salt-water nose rinse.","Mask for yard work. Non-drowsy meds, checked."],
+  callouts: ["Windows closed on windy days.", "Fresh air filter. Shower and change clothes after being outside.", "Salt-water nose rinse.", "Mask for yard work. Non-drowsy allergy meds, checked with a pharmacist."],
   steps: [
     "Sneezing, itchy watery eyes, and a runny nose with clear mucus usually means allergies, not a bug. Allergies don't cause a real fever.",
     "Know your season: trees are usually early spring, grass late spring and summer, weeds like ragweed late summer and fall. Some southern areas also get winter cedar pollen. Dust and pet allergies get worse indoors in winter. Check local pollen counts.",
@@ -258,7 +258,7 @@ window.GUIDES.push(
 {
   id: "homeskin", grp: "home", title: "Cuts, Scrapes, and Small Burns", short: "Stop, clean, protect, and watch for infection", mins: 4, e: 1,
   voice: "Numb skin can't tell you how bad it is. Look at it.",
-  callouts: ["Pressure for 10 minutes.","Rinse under running water.","Petroleum jelly and a cover.","Cover it. Burns: cool water, 10 minutes."],
+  callouts: ["Press on it for 10 minutes to stop bleeding.", "Rinse under running water.", "Petroleum jelly and a cover.", "Burns: cool running water for 10 minutes, then cover."],
   steps: [
     "Cuts: press firmly with a clean cloth for 10 minutes without peeking. Raise the cut above your heart if you can.",
     "Rinse under running water to get dirt out. Mild soap around the cut, not in it. Pat dry.",
@@ -277,7 +277,7 @@ window.GUIDES.push(
 {
   id: "homebites", grp: "home", title: "Fire Ants, Bites, and Stings", short: "Brush them off, cool it, and know the allergy signs", mins: 4, e: 1,
   voice: "Fire ants hold on with their jaws, then sting. Brush, don't rinse.",
-  callouts: ["Move away and brush ants off briskly.","Wash and pat dry. Leave the white bumps alone.","Cold pack, wrapped.","Tweezers for stingers and ticks. Swelling or breathing trouble: 911."],
+  callouts: ["Move away and brush ants off briskly.", "Wash and pat dry. Leave the white blisters alone.", "Cold pack, wrapped.", "Tweezers for stingers and ticks. Swelling or trouble breathing: call 911."],
   steps: [
     "Fire ants: rub them off fast with your hand or a cloth. Water won't wash them off.",
     "Cold pack wrapped in a cloth, 10 to 15 minutes, for burning and swelling.",
@@ -295,7 +295,7 @@ window.GUIDES.push(
 {
   id: "homerash", grp: "home", title: "Itchy Rash, Hives, and Sunburn", short: "Cool it, moisturize, don't scratch, and the rashes that need a call", mins: 4, e: 1,
   voice: "Itch is a liar. Scratching feels great for 3 seconds and costs 3 days.",
-  callouts: ["Cool wet cloth, 5 to 10 minutes.","Fragrance-free moisturizer.","Aloe for sunburn. Press, don't scratch.","Hat and shade next time."],
+  callouts: ["Cool wet cloth, 5 to 10 minutes.", "Fragrance-free moisturizer.", "Aloe for sunburn. Press on the itch, don't scratch.", "Hat and shade next time."],
   steps: [
     "Itchy skin and hives: cool wet cloth for 5 to 10 minutes, or a lukewarm oatmeal bath.",
     "Fragrance-free moisturizer right after a shower, while your skin is damp.",
@@ -313,7 +313,7 @@ window.GUIDES.push(
 {
   id: "homedizzy", grp: "home", title: "Dizzy or Lightheaded", short: "Sit, sip, stand slow, and the signs that mean 911", mins: 4, e: 1,
   voice: "Dizzy and a cane: sit first, think second.",
-  callouts: ["Sit or lie down.","Water and a snack.","Stand in stages, with your cane.","Rails on steps. Weakness or slurred speech: 911."],
+  callouts: ["Sit or lie down.", "Water and a snack.", "Stand up in stages, holding your cane or something sturdy.", "Use the rails on steps. Weakness or slurred speech: call 911."],
   steps: [
     "Dizziness is common and usually not serious. Fluids, standing up fast, heat, low blood sugar, and medicines are common causes. Dizziness is a listed side effect of many nerve pain meds.",
     "Sit or lie down until the dizziness passes. Then get up slowly: sit on the edge for a minute, then stand with your cane.",
@@ -331,7 +331,7 @@ window.GUIDES.push(
 {
   id: "homenose", grp: "home", title: "Nosebleed", short: "Lean forward, pinch 10 to 15 minutes, and keep it moist", mins: 3, e: 1,
   voice: "Forward, not back. Back just means you swallow it.",
-  callouts: ["Sit, lean forward, pinch the soft part.","Cold pack on the bridge of the nose.","Saline gel once it stops.","Humidifier so it doesn't come back. Over 15 minutes: get seen."],
+  callouts: ["Sit, lean forward, pinch the soft part of the nose.", "Cold pack on the bridge of the nose.", "Saline gel inside the nose once it stops.", "Humidifier so it doesn't come back. Bleeding over 15 minutes: get seen."],
   steps: [
     "Sit down and lean forward with your mouth open. Not back.",
     "Pinch the soft part of your nose, just above the nostrils, for 10 to 15 minutes. Breathe through your mouth.",
@@ -349,7 +349,7 @@ window.GUIDES.push(
 {
   id: "homefatigue", grp: "home", title: "Kinds of Tired: Name It, Then Fix That One", short: "Crash, sleepy, overload, fatigue rest won't fix, and when to see a doctor", mins: 6, e: 1,
   voice: "Tired has flavors. Each one has a different fix, and a couple have names nobody tells you.",
-  callouts: ["Set today's energy budget.", "Heat drains batteries: cool down first.", "Check the easy causes: water, food, sleep, meds.", "Planned rest before the crash. Weeks of it: see the doctor."],
+  callouts: ["Decide how much energy you have to spend today.", "Heat drains energy: cool down first.", "Check the easy causes: water, food, sleep, meds.", "Plan rest before you crash. Tired for weeks: see your doctor."],
   steps: [
     "Ask one question first: does rest fix the tiredness? Ordinary tired comes after doing a lot, and food, a sit-down, and a decent night fix it. If rest fixes the tiredness, you have ordinary tired, and rest is the treatment.",
     "Sleepy: fighting to keep your eyes open. Short or broken sleep piles up. A 20 to 30 minute nap before 3 PM and an earlier, cooler bedtime. Loud snoring, gasping, or choking in your sleep gets a doctor visit.",

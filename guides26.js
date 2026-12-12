@@ -164,7 +164,7 @@ window.GUIDES.push(
 {
   id: "papers", grp: "handy", title: "Important Papers: Will, Power of Attorney, and the Folder", short: "Who decides for you, who gets what, and where it all is", mins: 15, e: 2,
   voice: "Boring paperwork is a gift to whoever has to step in.",
-  callouts: ["One folder, one list.", "Health wishes and your agent.", "Will and beneficiary forms.", "Two people know where."],
+  callouts: ["One folder, with a list of what's inside.", "Your health care wishes, and who speaks for you (your agent).", "Your will, and beneficiary forms for accounts.", "Two people know where the folder is."],
   steps: [
     "Start with the folder, not the lawyer. A plain folder or binder, labeled, kept somewhere a trusted person can find it. That alone puts you ahead of most people.",
     "Inside, a one-page list: IDs and where the originals are, insurance policies, doctors, meds (the My meds list prints one), bank and retirement accounts, debts, the house or lease, car titles, and who to call. Account names and where to find them, not passwords on paper.",
@@ -188,7 +188,7 @@ window.GUIDES.push(
 {
   id: "pantry", grp: "handy", title: "Cheap Pantry Cooking: Beans, Rice, Bread, and Soup", short: "Four staples that turn a few dollars into a week of food", mins: 12, e: 2,
   voice: "Dried beans are the cheapest food that still tastes like dinner.",
-  callouts: ["Soak beans, then boil hard.", "Rice: 1 to 2, lid on.", "Bread: four ingredients.", "Soup eats the leftovers."],
+  callouts: ["Soak beans overnight, then boil hard.", "Rice: 1 cup rice to 2 cups water, lid on.", "Bread: just four ingredients.", "Soup uses up leftovers."],
   steps: [
     "Beans, step 1: pour a pound (about 450 g) of dried beans on a plate and pick out stones and shriveled ones. Rinse.",
     "Step 2: soak. Overnight in a big bowl with water 2 to 3 inches (5 to 8 cm) over the top. Short on time: boil 2 minutes, lid on, sit 1 hour. Drain and rinse. Lentils and split peas skip soaking.",
@@ -211,7 +211,7 @@ window.GUIDES.push(
 {
   id: "smallengine", grp: "handy", title: "Small Engine Care: Mower, Trimmer, and Chainsaw", short: "Fresh fuel, clean air, a good spark, and winter storage", mins: 12, e: 2,
   voice: "Most dead engines are just old gas.",
-  callouts: ["Spark plug wire off first.", "Fresh fuel, plus stabilizer.", "Air filter and plug.", "Same care for trimmers."],
+  callouts: ["Pull the spark plug wire off first, so it can't start.", "Fresh fuel, plus fuel stabilizer.", "Clean the air filter. Check the spark plug.", "The same care works for trimmers."],
   steps: [
     "Safety first, every time: engine off and cool, then pull the boot off the spark plug before touching a blade, chain, or anything underneath. That stops an accidental start.",
     "Read the label or manual for two things: is the engine a 4-stroke (oil goes in its own spot) or a 2-stroke (oil mixed into the gas)? And what plug and oil it wants. Snap a photo of the label for later.",
@@ -233,7 +233,7 @@ window.GUIDES.push(
 {
   id: "phonepower", grp: "grid", title: "Keep the Phone Alive: Power Banks, Solar, and Watts", short: "Stretch the battery, size a power bank, and charge from the sun or car", mins: 12, e: 1,
   voice: "Every percent you don't spend is one you don't have to make.",
-  callouts: ["Save power first.", "A bank holds about 2 charges per 10,000.", "Solar charges the bank, not the phone.", "Hand-crank backup for texts."],
+  callouts: ["Save battery first: low power mode, dim screen.", "A 10,000 mAh power bank gives about 2 phone charges.", "Use solar to charge the power bank, not the phone directly.", "Hand-crank charger as a backup, enough for texts."],
   steps: [
     "Save before you charge. Turn on battery saver, dim the screen, close games and video, and turn off Bluetooth and location when you don't need them. With no signal, airplane mode helps most; a phone hunting for a tower drains fast.",
     "Text instead of calling. Texts get through when calls won't and use less power. Check messages a few times a day instead of keeping the screen on.",
@@ -255,7 +255,7 @@ window.GUIDES.push(
 {
   id: "generator", grp: "grid", title: "Generator Safety: Fuel, Cords, and Carbon Monoxide", short: "Run it far outside, plug things in the safe way, and store fuel right", mins: 10, e: 2,
   voice: "A generator outside keeps the lights on. One inside is how people die in storms.",
-  callouts: ["Outside, 20 feet away.", "CO alarms inside.", "Cords or a transfer switch.", "Cool before refueling."],
+  callouts: ["Generator outside, 20 feet from the house.", "Carbon monoxide alarms inside.", "Heavy-duty cords, or a transfer switch put in by an electrician.", "Let it cool before adding fuel."],
   steps: [
     "Outside only. At least 20 feet (6 meters) from the house, with the exhaust pointed away from doors, windows, and vents. Never in a garage, carport, porch, basement, or shed, even with the door open.",
     "Put battery CO alarms inside on every sleeping floor, and test them before you need them. If one goes off, or anyone gets a headache, dizziness, or nausea, everyone outside to fresh air and call 911.",
@@ -278,7 +278,7 @@ window.GUIDES.push(
 {
   id: "waterhome", grp: "grid", title: "Water at Home: Store It, Stretch It, Catch It", short: "How much to keep, how to store it, and rain collection basics", mins: 12, e: 2,
   voice: "Water's boring right up until the tap coughs.",
-  callouts: ["1 gallon per person per day.", "The water heater is a backup tank.", "Fill the tub before a storm.", "Rain is for plants until treated."],
+  callouts: ["Store 1 gallon per person per day.", "The water heater holds clean water you can drain.", "Fill the tub before a storm.", "Rainwater is for plants unless you treat it."],
   steps: [
     "How much: at least 1 gallon (about 4 liters) per person per day, for drinking and basic washing. Aim for 3 days to start, 2 weeks if you have room. Hot weather, illness, and nursing can double that amount. Pets need water too.",
     "Easiest start: sealed store-bought water. Keep the water in the original containers in a cool, dark place, and use it by the date.",
@@ -301,7 +301,7 @@ window.GUIDES.push(
 {
   id: "nofridge", grp: "grid", title: "Food Without a Fridge", short: "What to keep, what to toss, and how to eat well with no power", mins: 10, e: 1,
   voice: "Eat the fridge first, the freezer second, the pantry last.",
-  callouts: ["Doors shut, thermometer in.", "Cooler with ice and jugs.", "Shelf-stable pantry.", "Produce that keeps cool."],
+  callouts: ["Keep doors shut, with a thermometer inside.", "Cooler with ice and frozen water jugs.", "Food that doesn't need a fridge.", "Produce that keeps in a cool spot."],
   steps: [
     "Power just went out: keep the fridge and freezer doors closed. A closed fridge stays safe about 4 hours. A full freezer about 48 hours, a half-full one about 24.",
     "Ahead of time: keep a cheap appliance thermometer in each. 40°F (4°C) or below in the fridge, 0°F (-18°C) in the freezer. Fill empty freezer space with frozen water jugs. They keep the freezer cold longer and become drinking water later.",
@@ -323,7 +323,7 @@ window.GUIDES.push(
 {
   id: "offlib", grp: "grid", title: "An Offline Library: Wikipedia and More on Your Phone", short: "Optional free downloads, what size fits your phone, and how to set it up", mins: 10, e: 1,
   voice: "Pick the size that fits. Pictures cost the most space.",
-  callouts: ["Free reader app, optional.", "Memory card for the big one.", "A whole encyclopedia, offline.", "Download on Wi-Fi."],
+  callouts: ["A free reader app.", "A memory card for the big downloads.", "A whole encyclopedia, no internet needed.", "Download it while on Wi-Fi."],
   steps: [
     "This offline library is optional and separate from Spare Brain. The library adds nothing to this app's size. It's for people who want a whole encyclopedia that works with no internet.",
     "You'll need the free, open-source offline reader app (linked in sources; search your app store for \"offline Wikipedia\"). It's made by a nonprofit and has no ads.",
@@ -346,7 +346,7 @@ window.GUIDES.push(
 {
   id: "preserve", grp: "grid", title: "Preserving Food: Canning, Drying, Fermenting", short: "Tested methods, the botulism rules, and what's safe to keep", mins: 12, e: 2,
   voice: "Use a tested recipe every time. Botulism doesn't care how good grandma's was.",
-  callouts: ["Water-bath canner for high-acid food.", "Dry it low and slow.", "Ferment under the brine.", "Cool, dark shelf. Check the seals."],
+  callouts: ["Water-bath canner for high-acid food like tomatoes and fruit.", "Dry food at low heat, slowly.", "Keep fermenting food under the salt water.", "Store on a cool, dark shelf. Check the lid seals."],
   steps: [
     "Pick the easiest method for the food. Freezing is simplest if your power is reliable. Drying needs little gear. Fermenting needs a jar and salt. Canning needs the most care.",
     "Canning rule one: only tested recipes, from the USDA home canning guide or a current canning book from a jar maker (the National Center for Home Food Preservation is in sources). Old family recipes and internet improvising are how botulism happens.",
@@ -371,7 +371,7 @@ window.GUIDES.push(
 {
   id: "nopower", grp: "grid", title: "Cooking Without Power", short: "Camp stoves, grills, and retained-heat cooking, done safely", mins: 8, e: 1,
   voice: "Flames go outside. Every time.",
-  callouts: ["Camp stove, outside only.", "Grill well away from the house.", "Retained-heat box finishes the job.", "Extinguisher and water close by."],
+  callouts: ["Camp stove, outside only.", "Grill well away from the house.", "An insulated box keeps hot food cooking without fuel.", "Extinguisher and water close by."],
   steps: [
     "The rule that matters most: grills, charcoal, camp stoves, and generators go outside, never in the house or garage, even with the door open. They make carbon monoxide, which you can't see or smell.",
     "If you have a gas range, the burners can often be lit with a match when the power is out. The oven usually won't work if it has electronic controls. Keep a battery carbon monoxide alarm running either way.",
@@ -415,7 +415,7 @@ window.GUIDES.push(
 {
   id: "tempcomfort", grp: "grid", title: "Staying Cool and Warm Without AC or Heat", short: "Shade, airflow, layers, and the danger signs, when the system is out", mins: 8, e: 1,
   voice: "Change the room before you change your plans. Change your plans before you get sick.",
-  callouts: ["Curtains shut on the sunny side.", "Fan with ice and a damp cloth.", "Layers, a hat, and something warm.", "Keep an eye on the room's number."],
+  callouts: ["Curtains shut on the sunny side.", "Fan blowing over ice, plus a damp cloth on your skin.", "Layers, a hat, and something warm.", "Watch the room's temperature on a thermometer."],
   steps: [
     "Heat first. During the day, close curtains and blinds on the sunny side. Light-colored or reflective ones work best. Open windows at night, or whenever it's cooler outside than inside.",
     "Use a fan to move cool air, not to blow hot air on you. In the high 90s°F (mid 30s°C) and up, a fan alone won't keep you safe. Add water: a damp cloth on your neck, a cool foot bath, or a spray bottle in front of the fan, with a bowl of ice nearby.",
@@ -439,7 +439,7 @@ window.GUIDES.push(
 {
   id: "growfood", grp: "grid", title: "Growing Some of Your Own Food", short: "Start small: pots or one raised bed, easy crops, and less work", mins: 10, e: 2,
   voice: "One bed you keep up beats five you give up on.",
-  callouts: ["Raised bed at sitting height.", "Pots count. Big ones.", "Water at the roots.", "Mulch keeps it moist."],
+  callouts: ["Raised bed at sitting height.", "Pots work too. Big ones.", "Water the soil at the base, not the leaves.", "Mulch on top keeps the soil damp."],
   steps: [
     "Find your season first. Look up your last spring frost and first fall frost dates (search \"last frost date\" plus your town), and your hardiness zone. The U.S. map is in sources; most countries have their own. A local garden center or extension office knows both.",
     "Start small: three to five big pots, or one raised bed. You can grow more next year once you know what you'll keep up with.",
@@ -463,7 +463,7 @@ window.GUIDES.push(
 {
   id: "seedcompost", grp: "grid", title: "Saving Seeds and Making Compost", short: "Free seeds from this year's plants, and turning scraps into soil", mins: 8, e: 1,
   voice: "Seeds and soil, for free. Mostly you just wait.",
-  callouts: ["Dry seeds on a screen.", "Envelopes in a sealed jar.", "Greens and browns, layered.", "Dark, crumbly, earthy: done."],
+  callouts: ["Dry seeds on a screen.", "Store seeds in envelopes inside a sealed jar.", "Compost: layer greens (food scraps) and browns (dry leaves).", "Dark, crumbly, smells like earth: it's done."],
   steps: [
     "Seed saving: start with plants that come true from seed. Beans, peas, lettuce, and tomatoes are easiest. They need to be heirloom or open-pollinated varieties, not hybrids (marked F1). Hybrid seeds grow into something different.",
     "Skip squash, pumpkins, melons, and corn at first. They cross with each other and need more care to save true seed.",
@@ -487,7 +487,7 @@ window.GUIDES.push(
 {
   id: "chickens", grp: "grid", title: "Backyard Chickens: Is It for You?", short: "Rules to check, real costs, safe coops, and daily care", mins: 10, e: 2,
   voice: "Check the rules, lock the coop, wash your hands. The hens handle the rest.",
-  callouts: ["Run wrapped in hardware cloth, coop locked.", "Feeder and water, always full.", "Nest box: collect eggs daily.", "Wash or sanitize hands after."],
+  callouts: ["Pen wrapped in strong wire mesh, coop locked at night.", "Feeder and water, always full.", "Nest box: collect eggs every day.", "Wash or sanitize your hands after."],
   steps: [
     "Check the rules first. Cities, counties, and HOAs often limit how many hens you can keep, ban roosters, or require a permit. Search your city name plus \"backyard chickens\", or call city hall.",
     "Know the commitment: food and water daily, eggs daily, cleaning weekly. Hens live 6 to 10 years, but laying slows a lot after year 2 or 3. Trips need a chicken sitter.",
@@ -511,7 +511,7 @@ window.GUIDES.push(
 {
   id: "mending", grp: "grid", title: "Mending Clothes: Hems, Patches, Darning", short: "Fix hems, rips, worn knees, and holey socks, seated and simple", mins: 10, e: 1,
   voice: "Small stitches, good light, no rush. Visible mends are in style anyway.",
-  callouts: ["Hem: small stitches, barely catching the front.", "Patch the worn knee.", "Darn the sock: rows, then weave.", "Magnifier and a needle threader."],
+  callouts: ["Hem: tiny stitches that barely catch the front fabric.", "Patch the worn spot, like a knee.", "Fix a sock hole: stitch rows across, then weave through them.", "Magnifier and a needle threader help."],
   steps: [
     "Kit: a pack of assorted hand needles, a needle threader, all-purpose polyester thread in black, white, navy, and gray, small sharp scissors, pins, a seam ripper, safety pins, iron-on patches, and fusible hem tape. For buttons, see the Sew a Button guide.",
     "Make it easy on your eyes and hands: a bright lamp or magnifier lamp, the threader, and a needle with a big eye. Sit at a table with everything in a tray.",
@@ -535,7 +535,7 @@ window.GUIDES.push(
 {
   id: "handlaundry", grp: "grid", title: "Washing Clothes by Hand", short: "Two tubs, a plunger, and a line: laundry with no machine", mins: 8, e: 2,
   voice: "Soak does most of the work. You just slosh and squeeze.",
-  callouts: ["Two tubs: soapy, then rinse.", "A clean plunger does the scrubbing.", "Roll it in a towel to wring.", "Line or rack to dry."],
+  callouts: ["Two tubs: soapy, then rinse.", "A clean plunger works as the scrubber.", "Roll clothes in a towel to squeeze out water.", "Hang on a line or rack to dry."],
   steps: [
     "Set up two tubs or buckets at table height so you can sit: one with warm, soapy water, one with clean rinse water.",
     "Use much less detergent than a machine load: about a tablespoon (15 mL) per few gallons. Too much soap means extra rinsing.",
@@ -558,7 +558,7 @@ window.GUIDES.push(
 {
   id: "sharpen", grp: "grid", title: "Sharpening and Caring for Tools", short: "Knives, hoes, shovels, and pruners, plus keeping rust away", mins: 10, e: 2,
   voice: "Sharp is safer. Dull tools slip and make you push harder.",
-  callouts: ["Stone on a damp towel, low angle.", "File garden edges in a vise, pushing away.", "Brush off rust, then a little oil.", "Hang tools clean and dry."],
+  callouts: ["Sharpening stone on a damp towel. Hold the blade at a low angle.", "File garden tool edges with the tool in a vise, pushing away from you.", "Brush off rust, then wipe on a little oil.", "Hang tools clean and dry."],
   steps: [
     "Knife on a whetstone: soak a water stone about 10 minutes (oil stones get a few drops of oil instead). Set the stone on a damp towel so it can't slide.",
     "Hold the blade at a low angle, about 15 to 20 degrees. That's roughly the height of two stacked coins under the spine of a kitchen knife. Keep that angle steady; it matters more than the exact number.",
@@ -581,7 +581,7 @@ window.GUIDES.push(
 {
   id: "radio", grp: "grid", title: "Radios: Weather, Walkie-Talkies, and Ham", short: "Staying informed and in touch when phones and internet are down", mins: 10, e: 1,
   voice: "Listening needs no license. Talking sometimes does. Start with listening.",
-  callouts: ["Crank or solar weather radio.", "Walkie-talkies for the household.", "Ham radio: license to talk, longest reach.", "A written check-in plan."],
+  callouts: ["Hand-crank or solar weather radio.", "Walkie-talkies for the people in your home.", "Ham radio: needs a license, reaches the farthest.", "A written plan for when and how to check in."],
   steps: [
     "Start with listening. A hand-crank or solar emergency radio with AM, FM, and weather bands keeps you informed when power, cell service, and internet are down. Many also charge a phone a little.",
     "In the U.S., weather radio stations broadcast warnings around the clock. Radios with an alert feature turn on by themselves for warnings in your county. Many other countries have similar services, or warnings on local AM and FM stations.",
@@ -604,7 +604,7 @@ window.GUIDES.push(
 {
   id: "navigate", grp: "grid", title: "Finding Your Way Without GPS", short: "Paper maps, a simple compass, the sun and stars, and what to do if lost", mins: 10, e: 1,
   voice: "Know where you are before you need to. Then keep track as you go.",
-  callouts: ["A paper map of the area.", "A simple baseplate compass.", "The sun: east in the morning, west in the evening.", "Pick landmarks you can see."],
+  callouts: ["A paper map of the area.", "A simple flat compass (baseplate compass).", "The sun: east in the morning, west in the evening.", "Pick landmarks you can see."],
   steps: [
     "Before you go: tell someone where you're going and when you'll be back. Carry a paper map of the area, and download offline maps on your phone too. Phone GPS often still works with no cell signal if the map is already downloaded.",
     "Maps: a road atlas for driving, a park or trail map for walks, a topographic map for real backcountry. Topographic maps are free to print in the U.S. (in sources); most countries have a national mapping agency with their own.",
@@ -627,7 +627,7 @@ window.GUIDES.push(
 {
   id: "medplan", grp: "grid", title: "Medications When the Pharmacy Is Hard to Reach", short: "A backup supply, a written list, and keeping meds safe through storms and outages", mins: 10, e: 1,
   voice: "Plan it on a good day so a bad day doesn't decide for you.",
-  callouts: ["Weekly organizer, filled ahead.", "Original bottles, oldest used first.", "A written med list and refill dates.", "Cool, not frozen, for fridge meds."],
+  callouts: ["Weekly pill box, filled ahead.", "Keep original bottles. Use the oldest first.", "A written list of your meds and refill dates.", "Fridge meds: keep cool, never frozen."],
   steps: [
     "This guide is planning help, not medical advice. Your doctor and pharmacist know your meds best, so ask them about anything here.",
     "Aim for a backup supply: at least a week, two weeks if you can. Ask your doctor for a 90-day prescription, and ask the pharmacy what your plan allows. Mail-order and 90-day fills often cost less.",
@@ -651,7 +651,7 @@ window.GUIDES.push(
 {
   id: "pantrypests", grp: "grid", title: "Keeping Bugs and Mice Out of Stored Food", short: "Airtight containers, freezing new grains, and cleaning up when they get in", mins: 8, e: 1,
   voice: "Bags are a suggestion. Jars are a rule.",
-  callouts: ["Airtight jars and bins.", "Freeze new flour and grains.", "A sticky trap tells you early.", "Empty, vacuum, and wipe the shelf."],
+  callouts: ["Airtight jars and bins.", "Freeze new flour and grains for a few days first.", "A sticky trap warns you early.", "If you find bugs: empty, vacuum, and wipe the shelf."],
   steps: [
     "Common pantry pests: small moths, weevils, and flour beetles. Signs include webbing or clumps in flour or cereal, tiny holes in bags, and little bugs crawling on the shelf.",
     "Keep dry food in airtight containers: glass jars, thick plastic bins with gasket lids, or metal tins. Paper bags, cardboard boxes, and thin plastic bags don't stop bugs.",
@@ -675,7 +675,7 @@ window.GUIDES.push(
 {
   id: "fishgame", grp: "grid", title: "Cleaning Fish and Game Safely", short: "Keep it cold, clean it simply, cook it through, and know the local rules", mins: 10, e: 2,
   voice: "Cold fast, clean hands, cooked through. Everything else is technique.",
-  callouts: ["Cut-resistant glove and a sharp knife.", "On ice right away.", "Fillets: along the backbone, then skin off.", "Thermometer for doneness."],
+  callouts: ["Cut-resistant glove and a sharp knife.", "Put it on ice right away.", "Fillets: cut along the backbone, then remove the skin.", "Use a thermometer to check it's cooked."],
   steps: [
     "Rules first: fishing and hunting need licenses, seasons, and limits that vary by state and country. Your wildlife agency lists them. Also check local fish advisories, which say which waters' fish to eat less of because of mercury or chemicals.",
     "Keep the catch cold. Put fish on ice right away and clean them within a few hours. Field-dress game soon after the kill and cool the meat below 40°F (4°C) as fast as you can.",
@@ -699,7 +699,7 @@ window.GUIDES.push(
 {
   id: "forage", grp: "grid", title: "Foraging Carefully: Wild Food for Beginners", short: "Easy starters, deadly lookalikes, permission, and the 100 percent rule", mins: 10, e: 1,
   voice: "If you're not 100 percent sure, it's a picture, not a snack.",
-  callouts: ["Two field guides for your region.", "Start with the easy ones: blackberries.", "Wild mushrooms: look, don't eat.", "Take a little, leave plenty."],
+  callouts: ["Two plant guidebooks for your area.", "Start with easy ones, like blackberries.", "Wild mushrooms: look, don't eat.", "Take a little. Leave plenty."],
   steps: [
     "The rule: eat nothing unless you're 100 percent sure what it is. Not 90. Plants and mushrooms that kill people often look ordinary.",
     "Learn from more than one source: two field guides written for your region, plus an experienced local person. Foraging groups, nature centers, and extension offices often run walks. Apps can help with guesses, but they don't decide what you eat.",
@@ -722,7 +722,7 @@ window.GUIDES.push(
 {
   id: "weather", grp: "grid", title: "Reading the Weather", short: "Clouds, wind, and pressure that warn you, plus when to get inside", mins: 8, e: 1,
   voice: "The sky usually gives notice. Learn to read it, then still check the forecast.",
-  callouts: ["Towering cloud with a flat top: storm.", "High wisps that thicken: rain within a day or so.", "Falling pressure: weather coming.", "Weather radio for the official word."],
+  callouts: ["Towering cloud with a flat top: storm.", "High wisps that thicken: rain within a day or so.", "Air pressure dropping on a barometer: weather is coming.", "Weather radio for official warnings."],
   steps: [
     "Weather mostly moves west to east in the middle latitudes (most of the U.S., Canada, Europe). Look west to see what's coming. Near the tropics and the poles, weather often moves the other way.",
     "Puffy white clouds with flat bottoms usually mean fair weather. If they keep growing taller through the afternoon, storms may form by evening.",
@@ -746,7 +746,7 @@ window.GUIDES.push(
 {
   id: "knots", grp: "grid", title: "Six Knots Worth Knowing", short: "A fixed loop, a quick tie to a post, an adjustable line, and joining ropes", mins: 10, e: 1,
   voice: "Six knots cover nearly everything around the house and yard.",
-  callouts: ["Bowline: a loop that won't slip.", "Clove hitch: quick tie to a post.", "Taut-line hitch: slide to tighten.", "Square knot: tie up a bundle."],
+  callouts: ["Bowline: a loop that won't slip.", "Clove hitch: a quick tie around a post.", "Taut-line hitch: slides to tighten a line.", "Square knot: ties up a bundle."],
   steps: [
     "The picture shows where each knot gets used. For tying, the step-by-step pictures in sources are much clearer than words, so look there when you have internet. Practice each knot with a shoelace first.",
     "Words used here: the working end is the end you tie with. The standing part is the rest of the rope.",
@@ -769,7 +769,7 @@ window.GUIDES.push(
 {
   id: "reftables", grp: "grid", title: "Quick Reference Tables", short: "Cooking measures, temperatures, lengths, weights, and power, all offline", mins: 3, e: 1,
   voice: "No signal, no problem. The numbers live here.",
-  callouts: ["Kitchen measures.", "Length: inches and centimeters.", "Temperatures that matter.", "Write your own on a card."],
+  callouts: ["Kitchen measurements.", "Length: inches and centimeters.", "Temperatures worth knowing.", "Write your own on a card."],
   steps: [
     "Kitchen: 3 teaspoons = 1 tablespoon. 16 tablespoons = 1 cup. 1 cup is about 240 mL. 1 tablespoon is about 15 mL, and 1 teaspoon about 5 mL.",
     "Liquids: 2 cups = 1 pint. 2 pints = 1 quart (about 0.95 L). 4 quarts = 1 gallon (about 3.8 L). 1 liter is a little more than a quart.",
@@ -795,7 +795,7 @@ window.GUIDES.push(
 {
   id: "offgames", grp: "grid", title: "Games With No Power or Screens", short: "Card, dice, pencil, and talking games for one or a crowd", mins: 5, e: 1,
   voice: "One deck of cards. Infinite evenings.",
-  callouts: ["A deck of cards.", "Dice, a pencil, and paper.", "A checkers board.", "Lantern light, not candles, when you can."],
+  callouts: ["A deck of cards.", "Dice, a pencil, and paper.", "A checkers board.", "Use a lantern, not candles, when you can."],
   steps: [
     "Kit for a drawer or go bag: two decks of cards, five dice, pencils, a pad of paper, and a checkers board. Add large-print cards and a card holder if your hands or eyes need them.",
     "Solo card games: solitaire (the classic seven-column kind), clock patience, and pyramid. Good for quiet focus on a low day.",
@@ -816,7 +816,7 @@ window.GUIDES.push(
 {
   id: "library", grp: "handy", title: "Getting the Most From Your Library", short: "Free books, research help, and services most people never hear about", mins: 6, e: 1,
   voice: "The most underrated free service in town. Ask a librarian anything.",
-  callouts: ["Ask a librarian. It's their job.", "Free computers and Wi-Fi.", "Call numbers: find it on the shelf.", "One free card unlocks it all."],
+  callouts: ["Ask a librarian. It's their job.", "Free computers and Wi-Fi.", "Call numbers on the spine show where a book sits on the shelf.", "One free library card gets you all of it."],
   steps: [
     "Get a card: usually free with an ID and proof of address. Many libraries let you sign up online. If you can't get there, ask about cards by mail or for homebound people.",
     "Free with the card in most places: ebooks and audiobooks through free library apps, plus movies, music, magazines, and newspapers.",
@@ -838,7 +838,7 @@ window.GUIDES.push(
 {
   id: "switchoutlet", grp: "handy", title: "Replacing a Light Switch or Outlet", short: "A like-for-like swap: power off, test, match the wires, and when to call a pro", mins: 15, e: 2,
   voice: "Breaker off, tester says dead, then you touch it. Never in any other order.",
-  callouts: ["Breaker off first.", "Tester on the wires before you touch.", "Black to brass, white to silver, bare to green.", "Screwdriver, pliers, and a photo."],
+  callouts: ["Turn the breaker off first.", "Check the wires with a voltage tester before you touch them.", "Black wire to brass screw, white to silver, bare copper to green.", "Screwdriver, pliers, and a photo of the old wiring."],
   steps: [
     "First check whether you're allowed. In some countries, states, and cities, even simple wiring legally requires a licensed electrician, and renters usually need the landlord to do it. Search your area plus \"homeowner electrical work\".",
     "This guide covers one-for-one swaps of a standard switch or outlet in North America. If anything you see doesn't match, stop and call an electrician.",
@@ -861,7 +861,7 @@ window.GUIDES.push(
 {
   id: "bikefix", grp: "handy", title: "Simple Bike Fixes", short: "Air, brakes, chain, and a flat tire, the fixes that keep you rolling", mins: 15, e: 2,
   voice: "Most bike trouble is air, brakes, or chain. Check those three first.",
-  callouts: ["Pump to the pressure on the tire.", "Levers and a patch kit for flats.", "One drop of oil per link.", "Brakes: squeeze before every ride."],
+  callouts: ["Pump to the pressure printed on the tire.", "Tire levers and a patch kit for flats.", "One drop of oil on each chain link.", "Squeeze the brakes before every ride."],
   steps: [
     "The quick check before a ride: air, brakes, chain. It takes a minute.",
     "Air: the right pressure is printed on the tire's sidewall. Use a floor pump with a gauge. Tires lose air slowly, so check weekly.",
@@ -884,7 +884,7 @@ window.GUIDES.push(
 {
   id: "usedcar", grp: "handy", title: "Buying a Used Car Without Getting Burned", short: "Budget, free VIN checks, a real test drive, and an independent inspection", mins: 12, e: 2,
   voice: "Buy the inspection before you buy the car.",
-  callouts: ["Check the fluids yourself.", "Coin in the tread.", "Paperwork: title, history, Buyers Guide.", "Independent mechanic inspection."],
+  callouts: ["Check the fluids yourself.", "Put a coin in the tire tread to check its depth.", "Paperwork: title, vehicle history report, and Buyers Guide sticker.", "Have your own mechanic inspect it."],
   steps: [
     "Budget the whole thing: price, tax, registration, insurance, gas, and a repair cushion. Get an insurance quote on the exact model before you buy; it can surprise you.",
     "Get pre-approved for a loan at a bank or credit union first if you need one. Then you know your rate and can compare the dealer's offer.",
@@ -909,7 +909,7 @@ window.GUIDES.push(
 {
   id: "govpapers", grp: "handy", title: "Replacing ID, Birth Certificates, and Cards", short: "Which office, what to bring, and how to avoid fake sites and wasted trips", mins: 10, e: 1,
   voice: "Get the papers in order once. Then every office after that gets easier.",
-  callouts: ["Certified birth certificate.", "Two proofs of address.", "Your ID or old card.", "One folder for all of it."],
+  callouts: ["A certified copy of your birth certificate.", "Two papers that prove your address, like bills.", "Your current ID or old card.", "Keep it all in one folder."],
   steps: [
     "Start with the birth certificate. Most other papers need it. Order a certified copy from the vital records office of the state or country where you were born. The CDC list in sources has every U.S. state's office and fee.",
     "Social Security card: replacements are free. Many people can request one online through Social Security; others apply at an office. You rarely need the card itself; knowing the number is usually enough.",
@@ -932,7 +932,7 @@ window.GUIDES.push(
 {
   id: "smallclaims", grp: "handy", title: "Small Claims Court, Step by Step", short: "When someone owes you and won't pay: the letter, the filing, and the hearing", mins: 12, e: 2,
   voice: "Facts, receipts, and a calm two-minute story. No lawyer needed.",
-  callouts: ["A tidy folder of proof.", "The judge just wants the facts.", "Photos of the damage.", "The clerk's office helps with forms."],
+  callouts: ["A neat folder of proof.", "The judge just wants the facts.", "Photos of the damage.", "The court clerk's office helps with forms."],
   steps: [
     "This guide is general information, not legal advice. For your situation, free legal aid (in sources) can help.",
     "What it's for: getting money back from a person or business, like a security deposit, a bad repair, unpaid wages, or damaged property. Most places have a dollar limit. In the U.S., it ranges by state from a few thousand dollars up to about $25,000.",
@@ -956,7 +956,7 @@ window.GUIDES.push(
 {
   id: "budgetgrocery", grp: "handy", title: "Grocery Shopping on a Tight Budget", short: "Lists, unit prices, cheap staples, and help when money runs short", mins: 8, e: 1,
   voice: "The list is the budget. The store's job is to make you forget it.",
-  callouts: ["Shop from a list.", "Compare the unit price.", "Store brands and staples, often low on the shelf.", "Frozen vegetables count."],
+  callouts: ["Shop from a list.", "Compare the unit price (price per ounce) on the shelf tag.", "Store brands and basics, often on the lower shelves.", "Frozen vegetables count as vegetables."],
   steps: [
     "Check what you have first, then plan a few simple meals around it. Write the list and stick to it.",
     "Shop once a week, not hungry. Every extra trip adds impulse buys.",
@@ -979,7 +979,7 @@ window.GUIDES.push(
 {
   id: "seatedhobby", grp: "handy", title: "Low-Energy Seated Hobbies", short: "Whittling, harmonica, ukulele, and more you can do from a chair", mins: 6, e: 1,
   voice: "Ten minutes in a good chair counts. Stop while it's still fun.",
-  callouts: ["Whittling, with a carving glove.", "Ukulele: four chords go a long way.", "Harmonica fits in a pocket.", "Cards and puzzles on a lap tray."],
+  callouts: ["Whittling, with a cut-resistant carving glove.", "Ukulele: four chords play lots of songs.", "Harmonica: fits in a pocket.", "Cards and puzzles on a lap tray."],
   steps: [
     "Whittling: get a block of basswood (soft and forgiving), a small carving knife, and a cut-resistant glove for the hand holding the wood, plus a thumb guard for the knife hand. Beginner kits come with all of it.",
     "Cut away from yourself with short, shallow strokes. Start with simple shapes, like a spoon blank, a bird, or a ball in a cage. Sit with a towel on your lap to catch shavings.",
@@ -1002,7 +1002,7 @@ window.GUIDES.push(
 {
   id: "seasonfood", grp: "handy", title: "Buying Food When It's Cheap", short: "Produce seasons and the holiday sales calendar, so you buy before prices climb", mins: 8, e: 1,
   voice: "Buy strawberries in May and turkey in November. The calendar does the haggling.",
-  callouts: ["In-season produce, piled high and cheap.", "Holiday sales: baking supplies before the holidays.", "A simple calendar of what's cheap when.", "Stock up, then freeze or store it."],
+  callouts: ["In-season produce: piled high and cheap.", "Holiday sales: baking supplies go on sale before the holidays.", "A simple calendar of what's cheap when.", "Stock up, then freeze or store it."],
   steps: [
     "Food in season is cheaper because there's a lot of it. Out of season it's shipped from far away or stored, and the price goes up. When a fruit or vegetable is piled high at the front of the store, it's usually in season.",
     "Rough seasons in the Northern Hemisphere: winter for citrus, cabbage, and root vegetables; spring for asparagus, strawberries, peas, and greens; summer for tomatoes, corn, peaches, berries, melons, and zucchini; fall for apples, pears, pumpkins, winter squash, and sweet potatoes.",
@@ -1023,7 +1023,7 @@ window.GUIDES.push(
 {
   id: "stockup", grp: "handy", title: "Sale Cycles and Stocking Up Smart", short: "Know a real low price, buy enough to reach the next sale, and rotate it", mins: 8, e: 1,
   voice: "Sales come back around. Buy enough to get to the next one, not enough to fill the garage.",
-  callouts: ["A price notebook with your usual items.", "The sale tag to check against it.", "Just enough to reach the next sale.", "Oldest in front, newest in back."],
+  callouts: ["A notebook of prices for things you usually buy.", "Check the sale tag against your notebook.", "Buy just enough to last until the next sale.", "Oldest in front, newest in back."],
   steps: [
     "Most stores put the same items on sale every few weeks, often every 6 to 12 weeks. When something hits its low price, buy enough to last until it comes around again.",
     "Keep a price book: a page in your phone's notes with the 10 to 20 things you buy most and the lowest price you've seen for each, per ounce, pound, or count. After a month or two you'll know a real deal from a fake one.",
@@ -1044,7 +1044,7 @@ window.GUIDES.push(
 {
   id: "freezepeak", grp: "handy", title: "Freezing Food at Its Cheapest", short: "Freeze produce, meat, and bread while it's cheap, without freezer burn", mins: 10, e: 2,
   voice: "The freezer turns a one-week sale into six months of cheap dinners.",
-  callouts: ["Fruit frozen flat on a tray first.", "Vegetables blanched, then dunked in ice water.", "Air pressed out of flat, labeled bags.", "Freezer at 0°F (−18°C) or colder."],
+  callouts: ["Fruit frozen flat on a tray first.", "Vegetables boiled briefly (blanched), then dunked in ice water.", "Flat bags with the air pressed out, labeled.", "Freezer at 0°F (−18°C) or colder."],
   steps: [
     "Keep the freezer at 0°F (−18°C) or colder. Food kept that cold stays safe indefinitely; only the quality fades over time. A cheap freezer thermometer tells you for sure.",
     "Fruit: wash, dry, cut if needed, and spread in one layer on a tray. Freeze until hard (a few hours), then move to a bag. The fruit won't clump, so you can grab a handful. Berries, peaches, bananas, and mango all work.",
@@ -1066,7 +1066,7 @@ window.GUIDES.push(
 {
   id: "offseason", grp: "handy", title: "Off-Season Buys Beyond Food", short: "Coats in spring, fans in fall: when stores clear what nobody's buying yet", mins: 7, e: 1,
   voice: "Buy the thing when nobody else wants it. Then wait for the weather to catch up.",
-  callouts: ["Winter coats on clearance in spring.", "Fans and grills marked down at summer's end.", "Holiday decorations the day after.", "Notes on what to buy next year."],
+  callouts: ["Winter coats on clearance in spring.", "Fans and grills marked down at summer's end.", "Holiday decorations the day after the holiday.", "Notes on what to buy next year."],
   steps: [
     "Stores clear out what's done selling to make room for the next season. Buying a season early, or right at the end, is often the cheapest time.",
     "Clothes: winter coats, boots, and sweaters are cheapest in late winter and early spring. Shorts, sandals, and swimsuits are cheapest in late summer.",
@@ -1087,7 +1087,7 @@ window.GUIDES.push(
 {
   id: "utilcut", grp: "handy", title: "Cutting Utility Bills at Home", short: "Heating, cooling, water heater, and standby power: the changes that actually move the bill", mins: 10, e: 1,
   voice: "Heating, cooling, and hot water are most of the bill. Start there, not with the night-light.",
-  callouts: ["Thermostat a few degrees toward the outside temperature.", "Water heater at 120°F (49°C).", "Weatherstrip and seal the drafts.", "Power strip to cut standby power."],
+  callouts: ["Set the thermostat a few degrees closer to the outside temperature.", "Water heater at 120°F (49°C).", "Weatherstrip doors and seal drafts.", "Power strip to turn off devices that use power while off."],
   steps: [
     "Heating and cooling are usually the biggest part of an energy bill, then water heating. Small changes there beat a dozen tiny ones elsewhere.",
     "Thermostat: set it a few degrees cooler in winter and warmer in summer, more when you're asleep or out. A programmable or smart thermostat does it for you. Comfort and health come first. MS, heat sensitivity, and some meds make temperature a medical need, so save elsewhere if you have to.",
@@ -1110,7 +1110,7 @@ window.GUIDES.push(
 {
   id: "lowprep", grp: "handy", title: "Meal Prep on Low Energy", short: "Sit down, prep parts not meals, and let the freezer and shortcuts carry the week", mins: 8, e: 1,
   voice: "You don't need five matching containers. You need tomorrow's dinner to be easier than today's.",
-  callouts: ["Sit down to chop.", "Sheet pan in the oven: one pan, one cleanup.", "Prep parts, then mix and match.", "Portions to the fridge or freezer, with a date."],
+  callouts: ["Sit down to chop.", "Sheet pan in the oven: one pan, one cleanup.", "Cook the parts separately, then mix and match.", "Portions to the fridge or freezer, with a date."],
   steps: [
     "Pick your best hour of the week, not a whole afternoon. Even 30 minutes of prep saves several tired evenings.",
     "Sit down: chop at the table on a stool, with a damp towel under the cutting board so it won't slide. Bring everything to you in one trip.",
@@ -1132,7 +1132,7 @@ window.GUIDES.push(
 {
   id: "interview", grp: "adult", title: "Job Interviews That Go Well", short: "Research, stories, questions to ask, accommodations, and following up", mins: 12, e: 2,
   voice: "They already liked you on paper. The interview is just checking you're a real, decent person.",
-  callouts: ["Notes on the job and a few stories to tell.", "Practice out loud first, even to a mirror.", "Questions go both ways; bring yours.", "A short thank-you email after."],
+  callouts: ["Notes on the job, plus a few stories about your past work.", "Practice out loud first, even to a mirror.", "Bring your own questions. You're checking them out too.", "A short thank-you email after."],
   steps: [
     "Research for 20 minutes: read the job post, the company's website, and recent news. Write down 3 things the job needs and how you've done each one.",
     "Prepare a short answer to \"Tell me about yourself\": who you are at work, what you're good at, and why this job. Aim for about one minute. Don't recite your life story.",
@@ -1155,7 +1155,7 @@ window.GUIDES.push(
 {
   id: "resume", grp: "adult", title: "Writing a Good Resume", short: "One clean page, results not duties, gaps handled honestly, and matched to each job", mins: 12, e: 2,
   voice: "A resume has about ten seconds to get you a phone call. Make those seconds easy.",
-  callouts: ["One clean page, simple layout.", "Results with numbers, not just duties.", "Keywords matched to the job post.", "Proofread, then save as a PDF."],
+  callouts: ["One clean page, simple layout.", "Results with numbers, not just a list of duties.", "Use the same key words as the job post.", "Proofread, then save as a PDF."],
   steps: [
     "Goal: get the interview, not tell your whole history. One page is best for most people; two only for long, relevant experience.",
     "Top: your name, city and state (no street address needed), phone, email, and a link to a work profile if you have one. Use a plain, grown-up email address.",

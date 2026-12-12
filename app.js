@@ -2505,7 +2505,7 @@ function vGuide() {
     <p class="voice big">"${esc(g.voice)}"</p>
     <p class="meta">${fmtMins(g.mins)} · ${EFF[g.e - 1][1]} effort${lastRun(g.id) ? ` · Your last run: ${fmtSecs(lastRun(g.id).total)}` : ""}</p>
     <figure class="plate">
-      <img src="img/g-${g.id}.webp" alt="Illustrated plate for ${esc(g.title)} with numbered callouts 1 to 4">
+      <img src="img/g-${g.id}.webp" alt="Picture for ${esc(g.title)}. The numbers on the picture match the numbered list under it.">
       <figcaption><ol class="legend">${g.callouts.map((c) => `<li>${esc(c)}</li>`).join("")}</ol></figcaption>
     </figure>
     <div class="cta-row">${g.id === "nursecheck" ? `<button class="btn primary lg" data-dc>Walk me through it</button>` : ""}${g.id === "socguide" ? `<button class="btn primary lg" data-soc>Open Pocket Socrates</button>` : ""}${g.id === "stim" ? `<button class="btn primary lg" data-clk>Open the stim clicker</button>` : ""}${TOY_BR.has(g.id) ? `<a class="btn primary lg" href="#breathe" data-clk="breathe">Breathe with me</a>` : ""}${TOY_G.has(g.id) || TOY_BR.has(g.id) ? `</div>${toyRow(g.id === "stim" ? "All three toys" : "Something for your hands")}<div class="cta-row">` : ""}${g.bud ? `<button class="btn primary lg" data-gbud="${esc(g.bud[1])}">${esc(g.bud[0])}</button>` : ""}${GUIDE_FIT[g.id] ? `<button class="btn ghost lg" ${GUIDE_FIT[g.id][1] ? `data-fit="${GUIDE_FIT[g.id][1]}"` : "data-fitplan"}>${esc(GUIDE_FIT[g.id][0])}</button>` : ""}<button class="btn ${g.id === "socguide" || g.id === "stim" || g.id === "nursecheck" || g.bud ? "ghost" : "primary"} lg" id="g-steps">Step by step</button><button class="btn ghost lg" data-gstart="${g.id}">Start ${fmtMins(g.mins)} timer</button><button class="btn ghost lg" id="g-add">Add to my list</button></div>
@@ -3872,7 +3872,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 11, 2026 (276)";
+const APP_VER = "Dec 11, 2026 (277)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);

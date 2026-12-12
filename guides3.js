@@ -84,7 +84,7 @@ window.GUIDES.push(
 {
   id: "wildfire", grp: "surv", title: "Wildfire Nearby", short: "Smoke, evacuation alert", mins: 15, e: 2,
   voice: "When they say go, go. Houses get rebuilt. People don't.",
-  callouts: ["Alerts on. Follow official instructions, not rumors.", "Car backed in, facing out, gas tank up.", "Go-bag in the car early.", "N95 mask for smoke. Cloth masks don't stop it."],
+  callouts: ["Alerts on. Follow official instructions, not rumors.", "Park facing the street, with a full gas tank.", "Go-bag in the car early.", "N95 mask for smoke. Cloth masks don't block it."],
   steps: ["Turn on emergency alerts and local news.", "Told to evacuate? Leave immediately. Take pets.", "Back the car in facing the road so you can leave fast.", "Pack the go-bag, meds, documents, and chargers.", "Smoky air: stay inside with windows shut, or wear an N95 outside.", "See a fire or get trapped: call 911."],
   shortcut: "Know two ways out of your neighborhood. Fires close roads.",
   avoid: ["Don't wait to see how close the fire gets.", "Don't go back until officials say it's safe."],
@@ -165,7 +165,7 @@ window.GUIDES.push(
 {
   id: "medbill", grp: "adult", title: "Fight a Medical Bill", short: "Bill looks wrong or huge", mins: 45, e: 2,
   voice: "The first bill is an opening offer, not a verdict. Ask questions.",
-  callouts: ["Ask for an itemized bill. Look for duplicates and things you didn't get.", "Call the billing office. Calm, specific, and take notes.", "Compare to your insurer's Explanation of Benefits.", "Ask about payment plans and financial assistance."],
+  callouts: ["Ask for an itemized bill. Look for duplicates and things you didn't get.", "Call the billing office. Calm, specific, and take notes.", "Compare it to your insurer's Explanation of Benefits, the letter that shows what they paid.", "Ask about payment plans and financial assistance."],
   steps: ["Don't pay yet. Ask the provider for an itemized bill.", "Compare the itemized bill to the Explanation of Benefits from your insurer.", "Circle duplicates, wrong dates, or services you didn't get.", "Call billing. Write down the date, the name, and what they said.", "Disagree? Ask how to dispute the bill, and ask your insurer to review.", "Can't pay? Ask about financial assistance, discounts, or a payment plan."],
   shortcut: "Uninsured or self-pay and the bill is $400+ over your good faith estimate? You may be able to dispute the bill through CMS, the federal agency that runs Medicare.",
   avoid: ["Don't ignore the bill. Ask for a hold while it's disputed.", "Don't put the bill on a credit card before you've checked it."],
@@ -195,7 +195,7 @@ window.GUIDES.push(
 {
   id: "flat", grp: "adult", title: "Change a Flat Tire", short: "Tire's flat", mins: 30, e: 3,
   voice: "Loosen on the ground, lift, swap, tighten in a star. That's the whole job.",
-  callouts: ["Flat ground, hazards on, parking brake on. Wedge a wheel.", "Loosen lug nuts a half turn while the tire is still on the ground.", "Jack at the frame point shown in your manual.", "Spare on, tighten in a star pattern."],
+  callouts: ["Flat ground, hazards on, parking brake on. Block a wheel with a rock or brick.", "Loosen lug nuts a half turn while the tire is still on the ground.", "Put the jack under the lift point shown in your car's manual.", "Spare on. Tighten opposite nuts in turn, in a star pattern."],
   steps: ["Get far off the road on flat ground. Hazards and parking brake on.", "Put a wedge or rock against the wheel diagonally opposite the flat.", "Remove the hubcap. Loosen the lug nuts about a half turn. Don't remove yet.", "Jack the car up at the frame point until the tire is off the ground.", "Remove nuts and flat. Put the spare on. Hand-tighten the nuts.", "Lower the car. Tighten nuts fully in a star pattern. Check spare pressure soon."],
   shortcut: "Small \"donut\" spares are for short, slow trips. Check the limits printed on the spare and get the real tire fixed soon.",
   avoid: ["Don't change a tire on a busy shoulder. Call roadside instead.", "Don't put any part of your body under a car on a jack."],
@@ -205,7 +205,7 @@ window.GUIDES.push(
 {
   id: "toilet", grp: "adult", title: "Clogged Toilet", short: "Water's rising", mins: 15, e: 2,
   voice: "Stop the water first. Panic flushing is how floors get ruined.",
-  callouts: ["Rising? Lift the tank lid and push the flapper down to stop it.", "Use a flange plunger, the kind with the extra cup underneath.", "Shutoff valve behind the toilet. Turn it clockwise.", "Towels down, bucket ready."],
+  callouts: ["Water rising? Lift the tank lid and push the rubber flap at the bottom down to stop it.", "Use a flange plunger, the kind with the extra cup underneath.", "Shutoff valve behind the toilet. Turn it clockwise.", "Towels down, bucket ready."],
   steps: ["Don't flush again.", "Water rising? Lift the tank lid and press the flapper closed. Turn the shutoff valve behind the toilet clockwise.", "Put towels around the base.", "Use a flange plunger. Make sure the cup is covered with water.", "Seal the plunger over the hole. Push gently first, then plunge hard 15 to 20 times.", "Still stuck? Try a toilet auger, or call a plumber."],
   shortcut: "A squirt of dish soap and a bucket of hot (not boiling) water poured from waist height can loosen a soft clog.",
   avoid: ["Don't use boiling water. It can crack porcelain.", "Don't mix drain chemicals, and don't plunge after using them."],
@@ -226,7 +226,7 @@ window.GUIDES.push(
 {
   id: "feeling", grp: "eq", title: "Name the Feeling", short: "Something's off and you can't tell what", mins: 5, e: 1,
   voice: "Name it to tame it. Putting a feeling into words turns the volume down.",
-  callouts: ["Check your body: chest, jaw, stomach, shoulders.", "What's the weather in there? Storm, fog, heat?", "Get specific. \"Bad\" is vague. Hurt? Embarrassed? Disappointed?", "Write one sentence: \"I feel ___ because ___.\""],
+  callouts: ["Check your body: chest, jaw, stomach, shoulders.", "If it were weather, what would it be? Storm, fog, heat?", "Get specific. \"Bad\" is vague. Hurt? Embarrassed? Disappointed?", "Write one sentence: \"I feel ___ because ___.\""],
   steps: ["Pause. Notice where the feeling sits in your body.", "Pick a rough family: mad, sad, scared, glad, or ashamed.", "Get more specific: annoyed, lonely, anxious, overwhelmed, left out, embarrassed.", "Say or write it: \"I feel ___ because ___.\"", "Ask: what do I need right now? Rest, space, help, food, a talk?"],
   shortcut: "Search \"feelings wheel\" and save the image on your phone. Pointing at a word is easier than finding one.",
   avoid: ["Don't judge the feeling. It's information, not a verdict.", "Don't confuse thoughts with feelings. \"I feel like they hate me\" is a thought."],
@@ -296,7 +296,7 @@ window.GUIDES.push(
 {
   id: "support", grp: "eq", title: "Help a Friend in Crisis", short: "Someone you care about isn't OK", mins: 30, e: 2,
   voice: "You don't need perfect words. Showing up and asking directly is most of it.",
-  callouts: ["Be with them. Sit beside them. Your presence matters.", "988 is call or text, 24/7, for them or for you.", "Small comforts: something to drink, a quiet place.", "Keep the door open. Check in again tomorrow."],
+  callouts: ["Be with them. Sit beside them. Your presence matters.", "988 is the US crisis line. Call or text, any time, for them or for you.", "Small comforts: something to drink, a quiet place.", "Keep the door open. Check in again tomorrow."],
   steps: ["Ask how they're doing and really listen.", "Worried about suicide? Ask directly: \"Are you thinking about killing yourself?\" Asking doesn't put the idea there.", "Listen without judging. Don't argue them out of their feelings.", "Help them connect: call or text 988 together.", "If they're in immediate danger, call 911 and stay with them.", "Follow up the next day, and the day after."],
   shortcut: "Not sure what to say? \"I'm here. You don't have to go through this alone.\"",
   avoid: ["Don't promise to keep it secret if their life is at risk.", "Don't leave them alone if they're in danger."],

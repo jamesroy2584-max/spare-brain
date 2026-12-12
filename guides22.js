@@ -25,7 +25,7 @@ window.GUIDES.push(
 {
   id: "aidwhat", grp: "aid", title: "Mutual Aid in Plain Words", short: "What it is, and the smallest way to start", mins: 5, e: 1,
   voice: "You help me, I help you, we both get through Tuesday.",
-  callouts: ["Something you have: a ride, a skill, a spare chair.", "Something you need, said out loud.", "A short list of your people.", "Small and often beats big and once."],
+  callouts: ["Something you have: a ride, a skill, a spare chair.", "Something you need, said out loud.", "A short list of people you can count on.", "Small and often beats big and once."],
   steps: [
     "Mutual aid means people meeting each other's needs directly. Rides, food, rent help, a ladder, someone to sit with you at the ER. Nobody has to be a saint or an organization.",
     "Mutual aid isn't charity. Charity runs one way and often has strings: prove you deserve it. Mutual aid runs both ways. Today you need, next month you give. Both count.",
@@ -43,7 +43,7 @@ window.GUIDES.push(
 {
   id: "aidask", grp: "aid", title: "Asking for Help", short: "Make it small, specific, and easy to say no to", mins: 5, e: 1,
   voice: "Vague asks get vague help. Specific asks get groceries.",
-  callouts: ["One clear thing: what, when, where.", "An easy out, so no feels safe.", "Send it to someone who's good at that thing.", "Say thanks, then let it go."],
+  callouts: ["One clear thing: what, when, where.", "Give them an easy way to say no.", "Send it to someone who's good at that thing.", "Say thanks, then let it go."],
   steps: [
     "Pick one thing. Not \"I'm struggling.\" Try \"Could you pick up my prescription Thursday?\" Specific asks are easier to say yes to.",
     "Match the ask to the person. The friend with the truck gets the moving ask. The friend who loves phone calls gets the lonely-evening ask. See Map Your People.",
@@ -62,7 +62,7 @@ window.GUIDES.push(
 {
   id: "aidoffer", grp: "aid", title: "Offering Help That Lands", short: "Skip \"let me know.\" Name the thing.", mins: 5, e: 1,
   voice: "\"Let me know if you need anything\" is homework. Hand them a yes instead.",
-  callouts: ["A specific offer with a day.", "A yes or no question.", "Do the thing you offered. Don't make the person tell you how.", "Follow up once, later."],
+  callouts: ["A specific offer with a day.", "Ask a yes-or-no question.", "Do the thing you offered. Don't make the person tell you how.", "Follow up once, later."],
   steps: [
     "\"Let me know if you need anything\" puts the work on them. Make the offer specific: \"I'm going to the store Tuesday. Want me to grab anything?\"",
     "Make it a yes or no question. Choosing is easier than inventing.",
@@ -81,7 +81,7 @@ window.GUIDES.push(
 {
   id: "aidpod", grp: "aid", title: "Map Your People", short: "Who you can call, for what", mins: 15, e: 1,
   voice: "Most of us have two or three real people. Know who they are before you need them.",
-  callouts: ["You in the middle.", "People you'd call in a crisis.", "People for one kind of help.", "Room to grow, no pressure."],
+  callouts: ["You in the middle.", "People you'd call in a crisis.", "People for one kind of help.", "Room to add more people later. No pressure."],
   steps: [
     "Write your name in the middle. This is based on Mia Mingus's pod mapping idea: the few people you'd actually turn to, not a whole \"community.\"",
     "Inner ring: people you'd call at 2 a.m. Two or three is normal. One is a start.",
@@ -100,7 +100,7 @@ window.GUIDES.push(
 {
   id: "aidmeals", grp: "aid", title: "Run a Meal Train", short: "Feed someone after surgery, a baby, or a loss", mins: 20, e: 2,
   voice: "One organizer, one calendar, nobody gets eleven lasagnas.",
-  callouts: ["One organizer, one link.", "Allergies and likes at the top.", "Drop-off window and cooler by the door.", "Disposable containers, labeled."],
+  callouts: ["One organizer and one sign-up link.", "Allergies and favorite foods listed at the top.", "A drop-off time window and a cooler by the door.", "Throwaway containers, labeled."],
   steps: [
     "Ask the person or their closest person first: do they want meals, how many days, and for how many people?",
     "One organizer keeps one calendar. A free site like MealTrain or Lotsa Helping Hands works, or a shared note.",
@@ -119,7 +119,7 @@ window.GUIDES.push(
 {
   id: "aidfam", grp: "aid", title: "Share Care in the Family", short: "Split the load so one person doesn't break", mins: 20, e: 2,
   voice: "One person shouldn't be the whole team.",
-  callouts: ["A calm meeting, not a crisis call.", "Who's best at what.", "One shared notebook or list.", "Breaks are on the schedule."],
+  callouts: ["A calm meeting, not a crisis call.", "Figure out who's best at what.", "One shared notebook or list.", "Put breaks for caregivers on the schedule."],
   steps: [
     "Meet when it's calm, not mid-emergency. Include the person who needs care if they can join. Ask what they want, not just what they need.",
     "List the jobs: rides, meds, appointments, meals, bills, paperwork, house and yard, company, and being the one who calls the doctor.",
@@ -138,7 +138,7 @@ window.GUIDES.push(
 {
   id: "aidneigh", grp: "aid", title: "Get to Know the Neighbors", short: "The people closest to you in a storm", mins: 10, e: 1,
   voice: "When the power's out, the neighbor is closer than the cavalry.",
-  callouts: ["A wave and a name.", "A shared phone list.", "Who might need a check-in.", "A small, easy first favor."],
+  callouts: ["A wave and your name.", "A shared list of phone numbers.", "Note who might need someone to check on them.", "Start with a small, easy favor."],
   steps: [
     "Start tiny: a wave, then a name. \"I'm next door. What's your name?\" That's the whole first step.",
     "Low-pressure openers: offer extra tomatoes, return a stray trash can, ask about their dog, or ask a question about the street.",
@@ -156,7 +156,7 @@ window.GUIDES.push(
 {
   id: "aidstorm", grp: "aid", title: "Block Check-In Plan", short: "Freeze, heat, outage: who checks on who", mins: 20, e: 2,
   voice: "Make the plan on a nice day. Use it on a bad one.",
-  callouts: ["A short phone or text tree.", "Who has a generator, a chainsaw, or a truck.", "Who needs checking first.", "A meeting spot if phones are down."],
+  callouts: ["A short call or text chain: each person contacts the next.", "Who has a generator, a chainsaw, or a truck.", "Who needs to be checked on first.", "A meeting spot if phones are down."],
   steps: [
     "Pick 4 to 10 nearby households. A street or a floor is plenty.",
     "Make a phone tree: each household checks on one or two others after a storm, freeze, heat wave, or outage.",
@@ -175,7 +175,7 @@ window.GUIDES.push(
 {
   id: "aidshare", grp: "aid", title: "Share, Swap, Borrow", short: "Buy Nothing groups, tool libraries, and lending", mins: 10, e: 1,
   voice: "Nobody needs to own a ladder they use twice a year.",
-  callouts: ["A Buy Nothing or free group.", "A tool library or Library of Things.", "A lending list with your neighbors.", "Return it better than you got it."],
+  callouts: ["A Buy Nothing or other free-stuff group.", "A tool library, or a library that lends things.", "A lending list with your neighbors.", "Give it back in better shape than you got it."],
   steps: [
     "Buy Nothing groups let neighbors give and ask for stuff for free. Search for your town's group, or use the Buy Nothing app.",
     "Tool libraries lend tools like a library lends books. Check your public library's catalog for \"Library of Things\" or \"tools,\" or the Local Tools map.",
@@ -193,7 +193,7 @@ window.GUIDES.push(
 {
   id: "aidmoney", grp: "aid", title: "Money Help Without Wrecking It", short: "Give, lend, or crowdfund, safely", mins: 10, e: 1,
   voice: "Give what you can let go of. Then actually let it go.",
-  callouts: ["Give it instead of lending it.", "Pay the bill directly.", "Crowdfunding: know who's asking.", "Never gift cards, wires, or crypto."],
+  callouts: ["Give money instead of lending it.", "Pay the bill directly for them.", "Crowdfunding: make sure you know who's asking.", "Never send gift cards, wire transfers, or crypto."],
   steps: [
     "Between friends and family, give money instead of lending it when you can. Only give what you can afford never to see again. Loans between friends sour more friendships than anything.",
     "If it has to be a loan, write down the amount, the plan, and the date. Simple and kind beats vague and awkward.",
@@ -212,7 +212,7 @@ window.GUIDES.push(
 {
   id: "aidgroup", grp: "aid", title: "Join or Start a Mutual Aid Group", short: "Find one nearby, or start tiny", mins: 15, e: 2,
   voice: "Start with five people and one job. Grow only if it works.",
-  callouts: ["Search what's already near you.", "One clear job to start.", "Simple ways to ask and offer.", "Privacy rules from day one."],
+  callouts: ["Search for groups already near you.", "Start with one clear job.", "Simple ways for people to ask and to offer.", "Set privacy rules from the start."],
   steps: [
     "Look first. Search \"mutual aid\" plus your town or county, check local Facebook groups, churches, libraries, food pantries, and disability groups. Calling 211 can point you to local services too.",
     "Join before you start something. Existing groups need drivers, cooks, phone people, and folks who are good at spreadsheets.",
@@ -231,7 +231,7 @@ window.GUIDES.push(
 {
   id: "aidlimits", grp: "aid", title: "Helping Without Burning Out", short: "Your capacity is real. Plan around it.", mins: 5, e: 1,
   voice: "You can't pour from a cup that's on the floor.",
-  callouts: ["Know your yes for this week.", "A no that's kind and short.", "Rest is part of the work.", "Receiving counts as taking part."],
+  callouts: ["Decide how much you can say yes to this week.", "A no that's kind and short.", "Rest is part of the work.", "Accepting help counts as taking part too."],
   steps: [
     "Decide your yes for the week ahead of time. Maybe one ride and one meal. When those are used up, you're done, guilt-free.",
     "Have a short, kind no ready: \"I can't this week, but I hope it works out.\" No reasons needed.",
@@ -249,7 +249,7 @@ window.GUIDES.push(
 {
   id: "aidrecv", grp: "aid", title: "Receiving Help Without Guilt", short: "You're not a burden. You're taking a turn.", mins: 5, e: 1,
   voice: "Needing help is your turn in the rotation, not a moral failure.",
-  callouts: ["Say thanks, once.", "You give in other ways.", "Let them feel useful.", "Your turn to give comes back."],
+  callouts: ["Say thanks, once.", "You give back in other ways.", "Let them feel useful.", "Your turn to give will come."],
   steps: [
     "Notice the guilt, then put it down. Everyone needs help at some point. Right now it's your turn.",
     "Say thanks once, warmly. \"This really helped. Thank you.\" That's enough. You don't owe a matching favor this week.",

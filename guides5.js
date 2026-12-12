@@ -150,7 +150,7 @@ window.GUIDES.push(
 {
   id: "lnt", grp: "out", title: "Leave No Trace", short: "Leave it better than you found it", mins: 5, e: 1,
   voice: "Seven rules, one idea: the next person should never know you were there.",
-  callouts: ["Pack it in, pack it out.", "Stay on the trail and durable ground.", "Leave rocks, plants, and artifacts.", "Fire only in rings, when allowed."],
+  callouts: ["Pack it in, pack it out.", "Stay on the trail, or on rock and bare dirt, not plants.", "Leave rocks, plants, and artifacts.", "Fires only in metal fire rings, and only when allowed."],
   steps: ["Plan ahead: know the park rules.", "Stay on the trail and durable surfaces like rock and gravel.", "Pack out all trash, including food scraps and peels.", "No bathroom? Dig a hole 6 to 8 inches deep, at least 200 feet from water and trail.", "Leave rocks, flowers, and artifacts where they are. Photograph them.", "Campfires only in fire rings, and never during a burn ban.", "Keep wildlife wild: never feed animals.", "Keep noise down. Others came for quiet too."],
   shortcut: "Bring one extra trash bag and pick up one piece of litter on the way out. Easy good deed.",
   avoid: ["Don't build rock stacks or move rocks in creeks.", "Don't toss \"natural\" food scraps. They feed animals and attract them."],
@@ -170,7 +170,7 @@ window.GUIDES.push(
 {
   id: "bird1", grp: "out", title: "Birding 1: Start Birdwatching", short: "Binoculars, morning, patience", mins: 30, e: 1,
   voice: "Birding is hiking with an excuse to stand still. Best hobby for a low-energy day.",
-  callouts: ["8x42 binoculars: the standard starter size.", "Free bird ID app: by photo or by sound.", "Early morning: birds are busiest.", "Sit still near water or a tree line."],
+  callouts: ["8x42 binoculars (8 times zoom, 42 mm lenses): the usual starter size.", "Free bird ID app: by photo or by sound.", "Early morning: birds are busiest.", "Sit still near water or a tree line."],
   steps: ["Get 8x42 binoculars. That size is the most common recommendation for beginners.", "Practice: find a bird with your eyes first, then lift the binoculars without looking away.", "Get a free bird ID app (link below). It can identify birds by photo or by sound.", "Go in the first two hours after sunrise.", "Find edges: where woods meet a field, or near water.", "Sit or stand still for 10 minutes. Birds come back once you stop moving.", "Keep a simple list of what you see, and where."],
   shortcut: "Use your bird ID app's sound ID first. You'll hear five birds for every one you see.",
   avoid: ["Don't chase birds. Let them come to you.", "Don't play bird calls loudly in nesting season. It stresses them."],
@@ -180,7 +180,7 @@ window.GUIDES.push(
 {
   id: "bird2", grp: "out", title: "Birding 2: Name That Bird", short: "How to ID what you saw", mins: 20, e: 1,
   voice: "Don't stare at the color. Look at size, shape, and what it's doing.",
-  callouts: ["Size: compare to a sparrow, robin, or crow.", "Shape: beak, tail, wings.", "Field marks: wing bars, eye lines, patches.", "Behavior and habitat: where and how it moves."],
+  callouts: ["Size: compare to a sparrow, robin, or crow.", "Shape: beak, tail, wings.", "Markings: wing bars, eye lines, color patches.", "Behavior and habitat: where and how it moves."],
   steps: ["Size first: sparrow-sized, robin-sized, or crow-sized?", "Shape: thick seed beak or thin bug beak? Long tail or short?", "Field marks: wing bars, eye rings, stripes, and color patches.", "Behavior: hopping, creeping up trees, hovering, flicking its tail?", "Habitat: water, grass, woods, or city?", "Sound: record the song with the app.", "Check the app's suggestions against what you saw. Rule out birds that don't live here this season."],
   shortcut: "Snap a blurry phone photo through your binoculars. Even a bad photo is enough for your bird ID app to check.",
   avoid: ["Don't assume a rare bird. A common bird looking odd is far more likely.", "Don't walk closer for a better look. You'll just scare the bird off."],
@@ -200,7 +200,7 @@ window.GUIDES.push(
 {
   id: "bird4", grp: "out", title: "Birding 4: The Migration Calendar", short: "When the big shows happen", mins: 10, e: 1,
   voice: "Billions of birds move over North America twice a year. Learn the schedule and you'll see things you didn't know lived here.",
-  callouts: ["Spring, March to May: songbirds in bright colors.", "Fall, August to November: hawks and huge flocks.", "Winter: ducks, geese, and cranes.", "Forecast maps show big nights ahead."],
+  callouts: ["Spring, March to May: songbirds in bright colors.", "Fall, August to November: hawks and huge flocks.", "Winter: ducks, geese, and cranes.", "Bird migration forecast maps show which nights will be busy."],
   steps: ["Spring, March to May: songbirds head north. In much of the U.S., late April to mid-May is the peak.", "Fall, August to November: the same birds head south, plus big hawk flights. September is peak hawk season in many places.", "Winter: ducks, geese, and cranes gather on lakes, marshes, and fields.", "Check BirdCast for live migration forecasts. A big night means a good morning.", "In spring, rain or a front after a big night can drop tired birds into parks, called a \"fallout.\"", "Find a hawk watch near you on HawkCount. Volunteers count all fall and are happy to point things out.", "Put your area's peak weeks on your calendar now."],
   shortcut: "On a high-migration forecast night, go to the nearest park with trees and water the next morning. That's the whole trick.",
   avoid: ["Don't skip fall. It's quieter but just as big.", "Don't go at midday. Mornings are best, even in migration."],
@@ -210,7 +210,7 @@ window.GUIDES.push(
 {
   id: "bird5", grp: "out", title: "Birding 5: Where to Bird Near You", short: "Find the hotspots", mins: 15, e: 1,
   voice: "There's a good birding spot closer than you think. Somebody has already logged it.",
-  callouts: ["eBird hotspot map: pins near you.", "Water plus trees: best bet.", "Wildlife refuges: built for this.", "Local bird club walks: free guides."],
+  callouts: ["eBird hotspot map (free website): pins show good spots near you.", "Water plus trees: best bet.", "Wildlife refuges: built for this.", "Local bird club walks: free guided walks."],
   steps: ["Open eBird's Explore, then Hotspots. Every pin is a spot other birders use, with recent sightings.", "Pick one within 30 minutes that shows lots of species.", "Water plus trees is the best combination: lakes, rivers, marsh edges, and city parks with ponds.", "National wildlife refuges are built for birds and usually have flat trails and drive-through loops. Good for low-energy days.", "Find your local Audubon chapter or bird club. Most run free beginner walks.", "Ask at any park front desk for their bird list.", "Keep a list of what you see in Merlin or eBird. It's fun to watch the list grow."],
   shortcut: "A great local spot you visit 10 times beats a famous one you visit once.",
   avoid: ["Don't drive 4 hours on a low-energy day. Save the big trips for good weeks.", "Don't forget bug spray near water."],
@@ -230,7 +230,7 @@ window.GUIDES.push(
 {
   id: "fish1", grp: "out", title: "First Fishing Trip", short: "License, gear, a quiet bank", mins: 60, e: 1,
   voice: "Fishing is sitting by water with a reason. The fish are optional.",
-  callouts: ["License: buy it online in minutes.", "Simple rod, hook, bobber, and worms.", "Chair, hat, water, shade.", "Size and catch limits still apply."],
+  callouts: ["License: buy it online in minutes.", "Simple rod, hook, bobber, and worms.", "Chair, hat, water, shade.", "Check the size and catch limits for that water."],
   steps: ["Licenses: most states require one for adults. Your state wildlife agency sells them online, usually by the day or year. Some states discount or waive them for disability, seniors, or veterans.", "Free fishing days: nearly every state has at least one each year when nobody needs a license. Take Me Fishing lists them by state.", "Some states also let you fish in state parks without a license. Check before you go.", "Gear: a basic rod and reel, small hooks, a bobber, and worms or crickets.", "Pick a shady spot near weeds, docks, or fallen trees. Fish hide there.", "Bait the hook, cast a short way, and watch the bobber. When it dips, lift the rod tip.", "Check the size and catch limits before keeping anything."],
   shortcut: "Start with a park lake or pier on a weekday morning. Quiet water and a restroom nearby.",
   avoid: ["Don't fish near swimmers or posted alligator areas.", "Don't leave fishing line behind. It tangles and kills birds."],

@@ -52,7 +52,7 @@ window.GUIDES.push(
 {
   id: "bumpid", grp: "bump", title: "Field ID: What Is Going Bump?", short: "Start here. Triage the night", mins: 5, e: 1,
   voice: "Every professional begins the same way: rule out the boring killers, then identify the interesting ones.",
-  callouts: ["Smoke and CO alarms: check first.", "Where and when it happens.", "Something at the window: note it.", "Match it to a guide."],
+  callouts: ["Check the smoke and carbon monoxide alarms first.", "Write down where and when it happens.", "Something at the window? Write it down.", "Match it to one of these guides."],
   steps: [
     "Step zero, non-negotiable: smell gas, hear a CO alarm, or feel dizzy, headachy, or sick and confused? Get out and call 911. Carbon monoxide has caused more \"hauntings\" than any ghost on record.",
     "Someone inside who shouldn't be? That isn't folklore. Use the intruder guide and call 911.",
@@ -71,7 +71,7 @@ window.GUIDES.push(
 {
   id: "bumpreal", grp: "bump", title: "It's Probably Not a Ghost", short: "The real causes, ranked by likelihood", mins: 20, e: 2,
   voice: "A good investigator respects the supernatural enough to eliminate everything else first.",
-  callouts: ["Fuel-burning appliances: CO.", "Pipes: water hammer and ticking.", "Attic: raccoons, squirrels, rats.", "Fans and vents: infrasound."],
+  callouts: ["Gas or wood heaters and stoves: carbon monoxide can cause odd feelings.", "Pipes: banging (water hammer) and ticking.", "Attic: raccoons, squirrels, rats.", "Fans and vents: sound too low to hear can still make you uneasy."],
   steps: [
     "Carbon monoxide. In 1921 a family described footsteps, figures, and being watched in their new house. The diagnosis was a faulty furnace. If anything burns fuel in your home, have a working CO alarm.",
     "Pipes. Bangs after a tap shuts off are water hammer. Ticks and pops at night are pipes and ducts cooling. See the Fix it guides.",
@@ -89,7 +89,7 @@ window.GUIDES.push(
 {
   id: "bumphouse", grp: "bump", title: "Haunt-Proof the House", short: "Iron, salt, marks, and bottles", mins: 20, e: 1,
   voice: "For about a thousand years, the best defense against the uninvited has been a strong threshold and good ironwork.",
-  callouts: ["Horseshoe over the door.", "Salt line on the sill.", "Daisy wheel mark near the hearth.", "Witch bottle by the threshold."],
+  callouts: ["Horseshoe over the door.", "Salt line on the sill.", "Daisy wheel mark (an old protective symbol) near the fireplace.", "Witch bottle by the doorway."],
   steps: [
     "Doors and windows are where everything gets in. Tradition protects those first, then the chimney.",
     "Iron. Cold iron was said to repel fairies, witches, and spirits. Hang a horseshoe over the door. Points up keeps the luck in; points down pours it over you. Both camps are sure they're right.",
@@ -107,7 +107,7 @@ window.GUIDES.push(
 {
   id: "bumpghost", grp: "bump", title: "Ghosts: The Polite Eviction", short: "Restless dead, handled with manners", mins: 15, e: 1,
   voice: "Most ghosts, in most traditions, aren't evil. They're lost, unfinished, or simply rude. Address accordingly.",
-  callouts: ["Light in the window.", "Mirror covered.", "A place set or an offering.", "Door open, firm words."],
+  callouts: ["Light in the window.", "Mirror covered.", "A place set at the table, or a small offering.", "Door open. Ask it to leave, firmly."],
   steps: [
     "Confirm it's a ghost. Read It's Probably Not a Ghost first. Ghosts hate being mistaken for plumbing, but they'll respect your thoroughness.",
     "Identify the type. Irish Samhain lore expected the dead to travel and visit; families left food out and set a place. A visiting relative calls for hospitality, not an exorcist.",
@@ -125,7 +125,7 @@ window.GUIDES.push(
 {
   id: "bumppolt", grp: "bump", title: "Poltergeists: The Noisy Roommate", short: "Knocks, thrown objects, slammed doors", mins: 15, e: 2,
   voice: "Poltergeist means \"noisy spirit.\" It is less a haunting than a tantrum with a mailing address.",
-  callouts: ["Knocking in the walls.", "Things moved or knocked down.", "Doors that slam.", "Your incident log."],
+  callouts: ["Knocking in the walls.", "Things moved or knocked down.", "Doors that slam.", "Your log of what happened and when."],
   steps: [
     "Definition. From German \"Polter\" (racket) and \"Geist\" (spirit): a force blamed for unexplained noises, sudden movement, and broken household items.",
     "Classic folklore pattern: activity clusters around one household, often during a stressful stretch, then fades on its own.",
@@ -143,7 +143,7 @@ window.GUIDES.push(
 {
   id: "bumpvamp", grp: "bump", title: "Vampires: The Old-World Edition", short: "Seeds, garlic, stakes, and patience", mins: 15, e: 2,
   voice: "Forget the capes. The original Slavic and Balkan vampire was a bloated neighbor who wouldn't stay buried. Villages had procedures.",
-  callouts: ["Seeds scattered on the path.", "Garlic at doors and windows.", "Hawthorn or ash stake, on file.", "Crossroads: take the long way."],
+  callouts: ["Seeds scattered on the path.", "Garlic at doors and windows.", "Hawthorn or ash stake, kept just in case.", "Crossroads: take the long way around."],
   steps: [
     "Know your vampire. Folk vampires, the upir, strigoi, and vrykolakas, were the recently dead, usually blamed for sickness or bad luck in a village. Fangs and charm came much later, in novels.",
     "Seeds. Scatter poppy seeds, millet, or mustard seed on the path or the grave. Folk vampires were compelled to count every one, and dawn would arrive first. Effective, cheap, and ideal for anyone who also cannot leave a count unfinished.",
@@ -161,7 +161,7 @@ window.GUIDES.push(
 {
   id: "bumpwolf", grp: "bump", title: "Werewolves: Containment and Cure", short: "Full moon protocols", mins: 10, e: 1,
   voice: "European werewolf lore offers a surprising number of cures. Very few involve silver.",
-  callouts: ["Full moon on the calendar.", "Indoors with the door barred.", "Call them by their name.", "Exhaustion: the classic cure."],
+  callouts: ["Full moon on the calendar.", "Indoors with the door barred.", "Call them by their name.", "Exhaustion: long, hard exercise until it wears off. The classic cure."],
   steps: [
     "Know the lore. Werewolves were tried in courts in parts of Europe from the 15th through 17th centuries. The silver bullet arrived much later and owes most of its fame to fiction.",
     "The tell. In folklore, a werewolf's human form gave hints: eyebrows meeting in the middle, curved fingernails, a wound that matched one dealt to a wolf.",
@@ -179,7 +179,7 @@ window.GUIDES.push(
 {
   id: "bumpghoul", grp: "bump", title: "Ghouls: Strike Once", short: "Desert shapeshifters and the one-blow rule", mins: 10, e: 1,
   voice: "The ghul of Arabic folklore follows one rule above all others, and it punishes the anxious.",
-  callouts: ["Stay on the road.", "Travel with company.", "One blow, then walk away.", "Ignore familiar voices off the path."],
+  callouts: ["Stay on the road.", "Travel with company.", "Hit once, then walk away.", "Ignore familiar voices calling from off the path."],
   steps: [
     "Know the ghul. In ancient Arabic folklore, ghuls were a dangerous class of jinn that haunted deserts and graveyards, shifted shape, and lured travelers off the road.",
     "Rule one: the one-blow rule. The only defense was to strike it dead in a single blow. A second blow would bring it back to life.",
@@ -196,7 +196,7 @@ window.GUIDES.push(
 {
   id: "bumpzombie", grp: "bump", title: "Zombies: The Original Haitian Rules", short: "Before the movies got hold of them", mins: 10, e: 1,
   voice: "The zombi of Haitian folklore was never about eating brains. It was about losing your freedom, and the cure was in the kitchen.",
-  callouts: ["Salt: the old cure.", "Name and home remembered.", "Plenty of supplies, the modern way.", "Rest and recover."],
+  callouts: ["Salt: the old cure in the stories.", "Remember your name and your home.", "Plenty of supplies, the modern way.", "Rest and recover."],
   steps: [
     "Know the zombi. In Haitian folklore, a zombi is a body without its soul, controlled by a sorcerer, or a soul without its body. It grew out of the history of slavery: the fear of being worked forever and never free.",
     "Respect it. Zombi lore is part of Haitian culture and religion. Treat it as a tradition, not a joke at a culture's expense.",
@@ -213,7 +213,7 @@ window.GUIDES.push(
 {
   id: "bumpfae", grp: "bump", title: "Fair Folk Etiquette", short: "Iron, turned coats, and no free food", mins: 15, e: 1,
   voice: "Fairies of British and Irish tradition are not small or sweet. They are neighbors with old laws and long memories. Mind your manners.",
-  callouts: ["Iron in the pocket.", "Coat turned inside out.", "Ring of mushrooms: go around.", "Milk and bread left out."],
+  callouts: ["Iron in your pocket.", "Coat turned inside out.", "Ring of mushrooms: walk around it.", "Milk and bread left out."],
   steps: [
     "Iron is the great protection. Folklore says the fair folk can't abide forged metal. A nail, a key, or a pocketknife counts.",
     "Lost or turned around? \"Pixie-led\" walkers were told to turn their coat inside out or wear their hat backwards. It breaks the enchantment. A sock works in a pinch.",
@@ -231,7 +231,7 @@ window.GUIDES.push(
 {
   id: "bumpbanshee", grp: "bump", title: "Banshee Protocol", short: "The wail is a warning, not a threat", mins: 5, e: 1,
   voice: "The banshee does not cause death. She announces it. Shooting the messenger has never been more pointless.",
-  callouts: ["The cry, near water at night.", "A comb on the ground: leave it.", "Call your family.", "Keen, then rest."],
+  callouts: ["The cry, heard near water at night.", "A comb on the ground: leave it.", "Call your family.", "Grieve out loud (keen), then rest."],
   steps: [
     "Know her. The bean sí, \"woman of the fairy mound,\" is the death messenger of Irish folklore. Her keening cry warns that someone in a family is about to die.",
     "She attends particular families. Old stories tie her to the old Irish families, the O's and the Macs.",
@@ -248,7 +248,7 @@ window.GUIDES.push(
 {
   id: "bumpdemon", grp: "bump", title: "Demons, Jinn, and Dybbuks", short: "When to call a professional", mins: 10, e: 1,
   voice: "Every major tradition with demons also has a strict procedure for them, and step one is always a doctor.",
-  callouts: ["Doctor first.", "Your faith's clergy.", "Their texts and prayers.", "Rest and company after."],
+  callouts: ["See a doctor first. Many scary symptoms have medical causes.", "Talk to clergy from your own faith.", "Use your faith's own texts and prayers.", "Rest and company afterward."],
   steps: [
     "Rule one, across traditions: check health first. Sudden personality changes, voices, or wild behavior can be medical or mental-health emergencies. Call your doctor, or call or text 988.",
     "Catholic tradition: a major exorcism may be performed only by a priest with the bishop's express permission, after an assessment that rules out medical and psychological causes. Many dioceses have a designated exorcist.",
@@ -265,7 +265,7 @@ window.GUIDES.push(
 {
   id: "bumphag", grp: "bump", title: "The Old Hag (Sleep Paralysis)", short: "The weight on your chest at 3 a.m.", mins: 10, e: 1,
   voice: "Newfoundland calls her the Old Hag. Japan calls it kanashibari, \"bound in metal.\" Medicine calls it sleep paralysis. All three agree it passes.",
-  callouts: ["Awake but can't move.", "A presence in the room.", "Wiggle a finger or toe.", "Breathe slow and wait."],
+  callouts: ["You're awake but can't move.", "It can feel like someone is in the room.", "Try to wiggle a finger or toe.", "Breathe slowly. It passes in a few minutes."],
   steps: [
     "What it is: you wake while your body is still in dream mode. You can't move or speak, for seconds to a couple of minutes. Many people feel a presence or a weight on their chest. It's common and harmless.",
     "The lore: in Newfoundland, being \"hagged\" meant a witch was sitting on your chest. The idea of a \"night mare\" sitting on sleepers shows up across Europe; Japan, China, and Mexico have their own versions.",
@@ -283,7 +283,7 @@ window.GUIDES.push(
 {
   id: "bumpeye", grp: "bump", title: "The Evil Eye", short: "Envy, compliments, and the blue bead", mins: 5, e: 1,
   voice: "The world's most widespread curse needs no ritual. It just needs someone to admire your baby a little too hard.",
-  callouts: ["Blue nazar by the door.", "Compliment, then a blessing.", "Knock on wood.", "Red string or charm."],
+  callouts: ["Blue eye charm (nazar) by the door.", "Give a compliment, then add a blessing.", "Knock on wood.", "Red string or charm."],
   steps: [
     "Know it. The evil eye is a harm believed to come from an envious or admiring look. Amulets against it date back about 5,000 years.",
     "The nazar. The blue-and-white glass eye, called nazar boncuğu in Turkish, is hung on doors, cars, babies, and animals to deflect the look. It's the protection, not the curse.",
@@ -300,7 +300,7 @@ window.GUIDES.push(
 {
   id: "bumpwater", grp: "bump", title: "Water Spirits: La Llorona and the Kappa", short: "Rivers after dark, Mexico to Japan", mins: 10, e: 1,
   voice: "Two continents, one rule: stay away from the water at night. The spirits are optional; the drowning is not.",
-  callouts: ["River at night: walk away.", "Weeping heard: go home.", "Kappa: bow deeply.", "Cucumber offering."],
+  callouts: ["River at night: walk away.", "Hear weeping? Go home.", "Kappa: bow deeply.", "Offer a cucumber."],
   steps: [
     "La Llorona. The Weeping Woman wanders canals and rivers at night, crying for her children. The Handbook of Texas and Library of Congress folklorists trace versions across Mexico, the Southwest, and back to Spain.",
     "If you hear her: don't follow the crying toward the water. Every version agrees, and so does every lifeguard. Go inside.",
@@ -318,7 +318,7 @@ window.GUIDES.push(
 {
   id: "bumpjiang", grp: "bump", title: "Hopping Vampires (Jiangshi)", short: "Hold your breath and bring rice", mins: 10, e: 1,
   voice: "The jiangshi, literally \"stiff corpse,\" can't bend its joints, follows your breath, and has a famous weakness for counting. Plan accordingly.",
-  callouts: ["Talisman on the forehead.", "Sticky rice scattered.", "Mirror by the door.", "Hold your breath."],
+  callouts: ["Talisman on the forehead.", "Scatter sticky rice.", "Mirror by the door.", "Hold your breath."],
   steps: [
     "Know it. In Chinese folklore, the jiangshi is a reanimated corpse stiff with rigor mortis. It hops with arms outstretched and drains the life force, qi, of the living.",
     "It tracks you by breath. Hold your breath and, folklore says, it can't find you. Practice now; it's harder in the moment.",
@@ -335,7 +335,7 @@ window.GUIDES.push(
 {
   id: "bumplights", grp: "bump", title: "Lights and Lurkers: Wisps and Chupacabras", short: "Swamp lights and the goat-sucker", mins: 10, e: 1,
   voice: "Some night visitors have been solved by science and still won't stop showing up. Respect them anyway.",
-  callouts: ["Light over the marsh: don't follow.", "Stay on the trail.", "Hairless canine: keep away.", "Call wildlife officials."],
+  callouts: ["Light floating over the marsh: don't follow it.", "Stay on the trail.", "Hairless dog-like animal: keep away. It's likely a sick coyote.", "Call your state wildlife agency."],
   steps: [
     "Will-o'-the-wisp. Floating lights over bogs and marshes, called corpse candles or Jack-o'-lantern, were said to lead travelers off the path, sometimes to their doom.",
     "The science: burning swamp gas from rotting plants. A recent chemistry study suggests tiny electrical sparks between methane bubbles may ignite it.",

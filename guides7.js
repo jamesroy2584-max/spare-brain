@@ -55,7 +55,7 @@ window.GUIDES.push(
 {
   id: "smalltalk", grp: "social", title: "Small Talk Cheat Codes", short: "Everyone's chatting and your mind is blank", mins: 10, e: 1,
   voice: "Small talk isn't about the weather. It's two people checking that the other one is friendly. That's the whole test.",
-  callouts: ["Ask a question.", "Ask a follow-up about their answer.", "Share one small thing about you.", "Repeat, or exit gracefully."],
+  callouts: ["Ask a question.", "Ask a follow-up about their answer.", "Share one small thing about you.", "Repeat, or say a friendly goodbye."],
   steps: [
     "The loop: ask, follow up, share, repeat. You don't need clever. You need curious.",
     "Follow-up questions are the cheat code. People who ask more follow-ups get liked more, according to Harvard research.",
@@ -109,7 +109,7 @@ window.GUIDES.push(
 {
   id: "cringe", grp: "social", title: "Recover from a Cringe Moment", short: "You said a weird thing, and now it's 2 a.m.", mins: 10, e: 1,
   voice: "Your brain is replaying it in high definition. Everyone else saw it in low resolution, once, and moved on.",
-  callouts: ["Name the day: that was awkward.", "Decide: fix it, or let it go.", "If fixing, keep it to one sentence.", "Then close the tab in your head."],
+  callouts: ["Say it to yourself: that was awkward.", "Decide: fix it, or let it go.", "If fixing, keep it to one sentence.", "Then stop replaying it. Turn to something else."],
   steps: [
     "Know the science. People expect to be judged far more harshly for blunders than they really are. The audience is kinder than the critic in your head.",
     "Ask one question: did it hurt anyone? If no, it was just awkward. Awkward is survivable.",
@@ -182,7 +182,7 @@ window.GUIDES.push(
 {
   id: "hardperson", grp: "social", title: "Dealing with a Difficult Person", short: "They don't play fair", mins: 15, e: 2,
   voice: "Some people want a reaction more than an answer. Don't sell them one.",
-  callouts: ["Short answers.", "Calm voice, neutral face.", "Facts only, no feelings handed over.", "Exit when you can."],
+  callouts: ["Short answers.", "Calm voice, neutral face.", "Stick to facts. Keep your feelings to yourself with them.", "Exit when you can."],
   steps: [
     "Spot the pattern. If someone keeps baiting, twisting, or picking fights, more explaining won't fix it.",
     "Try being a boring gray rock: short, calm, neutral answers. \"OK.\" \"I see.\" \"I'll think about it.\"",
@@ -203,7 +203,7 @@ window.GUIDES.push(
 {
   id: "hol1", grp: "hol", title: "Holiday Battle Plan", short: "Before you go: plan it, pack it, set the exit", mins: 20, e: 1,
   voice: "Holidays are a marathon disguised as a party. Pace yourself like it.",
-  callouts: ["Know the plan: when, who, food, where to hide.", "Your own ride, or a set ride home.", "A pocket kit: earplugs, fidget, snacks.", "Rest day booked for after."],
+  callouts: ["Know the plan: when, who, food, and where you can take a quiet break.", "Your own ride, or a set ride home.", "A pocket kit: earplugs, fidget, snacks.", "Rest day booked for after."],
   steps: [
     "Get the facts ahead of time: what time, who's coming, what's being served, and when it ends.",
     "Find your quiet spot before you need it: a porch, a spare room, the car, a walk around the block.",
@@ -260,7 +260,7 @@ window.GUIDES.push(
 {
   id: "holoverload", grp: "hol", title: "Too Loud, Too Bright, Too Much", short: "Sensory overload at a gathering", mins: 5, e: 1,
   voice: "Your brain's buffer is full. Close some tabs.",
-  callouts: ["Leave the room: porch, bathroom, car.", "Cut input: earplugs, sunglasses, eyes closed.", "Breathe 3-3-3: in, hold, out.", "Go back, or go home. Both count."],
+  callouts: ["Leave the room: porch, bathroom, car.", "Cut input: earplugs, sunglasses, eyes closed.", "Breathe in for 3, hold for 3, out for 3.", "Go back, or go home. Both count."],
   steps: [
     "Spot the early signs: irritable, foggy, sounds feel sharp, you want to bolt. Act now, not after.",
     "Leave the room for 5 to 10 minutes. Porch, bathroom, car, a walk. You don't need permission.",
@@ -298,7 +298,7 @@ window.GUIDES.push(
 {
   id: "holafter", grp: "hol", title: "Social Hangover: Recover After", short: "The party's over and so are you", mins: 20, e: 1,
   voice: "The bill for socializing comes the next day. Pay it on purpose.",
-  callouts: ["Quiet, dim, nobody needs you.", "Easy food, water, meds.", "Something that holds your attention.", "Reconnect when you're ready."],
+  callouts: ["Quiet, dim, nobody needs you.", "Easy food, water, meds.", "Something easy that holds your attention: a show, a game, a book.", "Reconnect when you're ready."],
   steps: [
     "Expect the crash. Being wiped out after a big event is common, especially for neurodivergent folks. It's recovery, not failure.",
     "First: quiet, dim, and no demands. Phone on do not disturb. Skip the group chat.",
@@ -317,7 +317,7 @@ window.GUIDES.push(
 {
   id: "holchange", grp: "hol", title: "Plans Changed Last Minute", short: "New time, new place, new people", mins: 10, e: 1,
   voice: "The plan changed. You didn't fail. The calendar did.",
-  callouts: ["Pause: don't answer right away.", "Get the new facts.", "Find one thing that stays the same.", "Plan B, already loaded."],
+  callouts: ["Pause: don't answer right away.", "Get the new facts.", "Find one thing that stays the same.", "Switch to a backup plan you made ahead of time."],
   steps: [
     "Pause before you reply. \"Got it, give me a minute\" buys you time.",
     "Get the new facts: what time, where, who, how long.",

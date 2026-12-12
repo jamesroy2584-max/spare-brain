@@ -68,7 +68,7 @@ window.GUIDES.push(
 {
   id: "papdeny", grp: "paper", title: "Insurance Said No: Appeal It", short: "Denied claim or med? You have 180 days", mins: 30, e: 2,
   voice: "A denial is an opening offer. A lot of them get flipped by someone who simply asked in writing.",
-  callouts: ["The denial letter: find the exact reason.", "Doctor's letter of medical necessity.", "Calendar: 180-day deadline.", "Call log: date, name, reference number."],
+  callouts: ["The denial letter: find the exact reason.", "Ask your doctor for a letter saying why you need it (letter of medical necessity).", "Calendar: you usually have 180 days to appeal.", "Call log: date, name, and reference number for each call."],
   steps: [
     "Read the denial letter for three things: the exact reason, the deadline, and who regulates your plan. Keep the envelope.",
     "Ask the plan, in writing, for your claim file and the medical criteria they used. You're allowed to see it.",
@@ -89,7 +89,7 @@ window.GUIDES.push(
 {
   id: "pappa", grp: "paper", title: "Prior Authorization Without the Runaround", short: "Get the approval, then don't let it lapse", mins: 15, e: 1,
   voice: "Prior auth is a permission slip your doctor fills out and you end up chasing. Here's how to chase less.",
-  callouts: ["Ask who at the office handles prior auths.", "Write down the reference number.", "Check status in 3 to 5 business days.", "Renewal date on the calendar, 30 days early."],
+  callouts: ["Ask who at the doctor's office handles insurance approvals (prior authorizations).", "Write down the reference number.", "Check status in 3 to 5 business days.", "Put the renewal date on your calendar, 30 days early."],
   steps: [
     "When a new med, scan, or infusion is ordered, ask: does this need prior authorization? Who in your office handles it?",
     "Get the submission date and a reference number. Write them in the task notes.",
@@ -108,7 +108,7 @@ window.GUIDES.push(
 {
   id: "papmeds", grp: "paper", title: "Pay Less for Specialty Meds and Infusions", short: "Copay cards, foundations, and caps", mins: 20, e: 2,
   voice: "The sticker price is fiction. The question is who else can pay part of it.",
-  callouts: ["Maker's copay program (commercial insurance).", "Foundation grants (Medicare OK).", "Ask: does help count toward my deductible?", "Infusion center financial counselor."],
+  callouts: ["Drug maker's copay program (for insurance through work or private plans).", "Charity foundation grants (these can help people on Medicare).", "Ask: does this help count toward my deductible?", "Talk to the infusion center's financial counselor."],
   steps: [
     "Commercial or job insurance: check the drug maker's copay program. Search the drug name plus 'copay program'. Most can't be used with Medicare or Medicaid.",
     "Medicare: look at charity foundations instead. Patient Advocate Foundation (which merged with PAN in 2026) has disease funds that open and close. Call 866-512-3861 or check its site. The National MS Society also lists financial help.",
@@ -128,7 +128,7 @@ window.GUIDES.push(
 {
   id: "papmcare", grp: "paper", title: "Medicare in Plain English", short: "A, B, C, D, and free help", mins: 10, e: 1,
   voice: "Medicare is alphabet soup with a deadline. Learn four letters and one phone number.",
-  callouts: ["Part A: hospital.", "Part B: doctors, infusions, equipment.", "Part D: pharmacy drugs.", "SHIP: free counseling, 1-877-839-2675."],
+  callouts: ["Part A: hospital stays.", "Part B: doctor visits, infusions, equipment.", "Part D: drugs from the pharmacy.", "SHIP: free Medicare counseling, 1-877-839-2675."],
   steps: [
     "Part A covers hospital stays. Part B covers doctors, outpatient care, clinic infusions, and equipment like walkers.",
     "Part D covers drugs from the pharmacy. Part C (Medicare Advantage) is a private plan that bundles A, B, and usually D, often with networks and prior auths.",
@@ -147,7 +147,7 @@ window.GUIDES.push(
 {
   id: "papssdi", grp: "paper", title: "Applying for SSDI", short: "Disability benefits: apply, wait, appeal", mins: 30, e: 3,
   voice: "SSDI is a paperwork marathon. Most of winning is showing up with your records and not quitting at the first no.",
-  callouts: ["Apply online or call 1-800-772-1213.", "Records: neurologist notes, MRIs, function.", "A daily-life log: what you can't do.", "60 days to appeal."],
+  callouts: ["Apply online or call Social Security: 1-800-772-1213.", "Records: neurologist notes, MRIs, and what you can and can't do.", "A daily log of what you can't do.", "Turned down? You have 60 days to appeal."],
   steps: [
     "SSDI is for people who worked and paid Social Security taxes and can't keep up substantial work. In 2026, substantial work means earning over $1,690 a month.",
     "Apply at ssa.gov or call 1-800-772-1213. Have your doctors, dates, meds, and work history ready.",
@@ -168,7 +168,7 @@ window.GUIDES.push(
 {
   id: "fodstart", grp: "fod", title: "Low-FODMAP: Start Here", short: "Three steps, and it's not forever", mins: 5, e: 1,
   voice: "Low-FODMAP is a test, not a life sentence. Cut back, then find out which foods actually bother you.",
-  callouts: ["Step 1: swap high for low, 2 to 6 weeks.", "Step 2: test one group at a time.", "Step 3: eat as wide as you can.", "Symptom notes, every day."],
+  callouts: ["Step 1: swap high-FODMAP foods for low ones, 2 to 6 weeks.", "Step 2: test one food group at a time.", "Step 3: eat as many kinds of food as you can.", "Write down symptoms every day."],
   steps: [
     "FODMAPs are carbs some guts handle badly: they ferment and pull in water, which means gas, bloating, pain, and bathroom trouble.",
     "Step 1: swap high-FODMAP foods for low ones for 2 to 6 weeks. Not a fast. Just swaps.",
@@ -189,7 +189,7 @@ window.GUIDES.push(
 {
   id: "fodswap", grp: "fod", title: "Swap List and Grocery Run", short: "The swaps that do the heavy lifting", mins: 10, e: 1,
   voice: "Garlic and onion are in everything. Learn their stand-ins and half the battle's over.",
-  callouts: ["Garlic-infused oil.", "Green onion tops and chives.", "Lactose-free milk, hard cheese.", "Rice, oats, potatoes."],
+  callouts: ["Garlic-infused oil instead of garlic.", "Green onion tops and chives instead of onion.", "Lactose-free milk and hard cheese.", "Rice, oats, potatoes."],
   steps: [
     "Garlic: use garlic-infused oil. The problem carbs don't dissolve into oil, so you get the flavor without the trouble.",
     "Onion: use the green tops of scallions and chives. Skip onion and garlic powder in rubs and seasoning mixes. Read labels.",
@@ -210,7 +210,7 @@ window.GUIDES.push(
 {
   id: "fodmeals", grp: "fod", title: "10 Easy Low-FODMAP Meals", short: "Low-energy, low-trouble dinners", mins: 30, e: 1,
   voice: "Ten meals you can make tired. None of them need a recipe card.",
-  callouts: ["Sheet pan: salmon, potatoes, zucchini.", "Rice bowl with garlic oil.", "Eggs, spinach, cheddar.", "Safe seasoning jar."],
+  callouts: ["Sheet pan meal: salmon, potatoes, zucchini.", "Rice bowl with garlic-infused oil.", "Eggs with spinach and cheddar.", "A jar of seasoning mix you know is safe."],
   steps: [
     "Scrambled eggs with spinach and cheddar, plus a potato or gluten-free toast.",
     "Rice bowl: chicken, carrots, cucumber, a spoon of garlic-infused oil, soy sauce, sesame.",
@@ -252,7 +252,7 @@ window.GUIDES.push(
 {
   id: "fodflare", grp: "fod", title: "IBS Flare Day: What to Eat", short: "Small, plain, warm, and patient", mins: 5, e: 1,
   voice: "A flare day isn't the day to fix your diet. It's the day to be boring and kind to your gut.",
-  callouts: ["Small, plain meals.", "Warm drinks, sipped.", "Heat pad on the belly.", "Note what came before."],
+  callouts: ["Small, plain meals.", "Warm drinks, sipped.", "Heat pad on the belly.", "Write down what you ate before the flare."],
   steps: [
     "Eat small and plain: rice, eggs, plain chicken, oatmeal, a banana if it's firm, toast you know is OK.",
     "Sip water and warm drinks through the day. Big gulps and fizzy drinks add bloating.",
@@ -311,7 +311,7 @@ window.GUIDES.push(
 {
   id: "ndrecover", grp: "nd", title: "Burnout Recovery Weeks", short: "Drop demands, then come back slowly", mins: 5, e: 1,
   voice: "Recovery is mostly subtraction. Fewer demands, less input, more of what refills you.",
-  callouts: ["Cut the list to the floor.", "Sensory breaks: dark, quiet, soft.", "Special interests on purpose.", "Low-demand company."],
+  callouts: ["Cut your list down to the bare minimum.", "Sensory breaks: dark, quiet, soft.", "Spend time on favorite interests, on purpose.", "Company that asks nothing of you."],
   steps: [
     "Cut demands to the floor: meds, food, water, sleep. Everything else waits or gets handed off.",
     "Use the Low-Energy Day guide and 'Done for now' on Today. Both are built for low-energy days.",
@@ -331,7 +331,7 @@ window.GUIDES.push(
 {
   id: "ndexplain", grp: "nd", title: "Explain It Without a Lecture", short: "Short scripts for family, friends, and work", mins: 5, e: 1,
   voice: "You don't owe anyone a TED talk. One sentence and one request usually does it.",
-  callouts: ["One sentence: what's happening.", "One sentence: what you need.", "Saved texts, ready to send.", "A card for longer talks."],
+  callouts: ["One sentence: what's happening.", "One sentence: what you need.", "Texts saved ahead, ready to send.", "A card to hand people for longer explanations."],
   steps: [
     "Formula: what's happening, that it's not about them, and what you need. Three short pieces.",
     "Family: 'My brain's out of battery. I'm not upset with you. I need quiet tonight.'",
@@ -350,7 +350,7 @@ window.GUIDES.push(
 {
   id: "ndmask", grp: "nd", title: "Masking Budget", short: "Spend it on purpose, recover after", mins: 5, e: 1,
   voice: "Masking costs energy, like a heavy backpack. You get to choose when to carry it.",
-  callouts: ["Mark the high-mask events.", "Plan the recovery after.", "Safe people: unmask fully.", "Exit plan in your pocket."],
+  callouts: ["Mark events where you'll have to act \"normal\" a lot.", "Plan recovery time after them.", "With safe people, you can drop the act.", "Exit plan ready in your pocket."],
   steps: [
     "Masking means hiding or copying behavior to fit in: forcing eye contact, scripting, holding still. Masking works, but it drains you.",
     "Research links long stretches of masking with burnout.",
@@ -370,7 +370,7 @@ window.GUIDES.push(
 {
   id: "acccane", grp: "access", title: "Cane, Rollator, or Wheels?", short: "When to step up, and why it isn't giving up", mins: 5, e: 1,
   voice: "The right aid gives you more of your day, not less. Pick by the trip, not your pride.",
-  callouts: ["Cane at wrist-crease height.", "Rollator with a seat and brakes.", "Scooter or wheelchair for long trips.", "PT fitting."],
+  callouts: ["Cane handle at the crease of your wrist.", "Rollator (walker with wheels) with a seat and brakes.", "Scooter or wheelchair for long trips.", "Have a physical therapist fit it to you."],
   steps: [
     "Cane fit: arm hanging down, the handle meets the crease of your wrist. Hold the cane in the hand opposite your weaker leg and move the cane with that leg.",
     "Stairs: rail in your free hand. Up with the good leg, down with the bad.",
@@ -390,7 +390,7 @@ window.GUIDES.push(
 {
   id: "accplac", grp: "access", title: "Disabled Parking Placard", short: "A form, a provider's signature, your state's DMV", mins: 20, e: 1,
   voice: "Usually cheap or free and good for years. The hard part is the form, and that's often one page.",
-  callouts: ["Your state's placard form.", "Provider signs the disability part.", "Submit to the DMV or county office.", "Permanent and temporary types."],
+  callouts: ["Your state's placard form.", "Your doctor or provider signs the disability part.", "Turn it in to the DMV or county office.", "Permanent and temporary placards are both available."],
   steps: [
     "Find your state's motor vehicle office (USA.gov lists them all) and search \"disabled parking placard.\"",
     "Download the application. Most states have one short form.",
@@ -429,7 +429,7 @@ window.GUIDES.push(
 {
   id: "acchome", grp: "access", title: "Fall-Proof the House in a Weekend", short: "Clear, light, rails, reach", mins: 60, e: 2,
   voice: "Most falls happen at home, mostly over stuff you stopped noticing years ago.",
-  callouts: ["Clear the walkways and stairs.", "Lights at the top and bottom of stairs.", "Rails on both sides.", "Everyday stuff at waist height."],
+  callouts: ["Clear the walkways and stairs.", "Lights at the top and bottom of stairs.", "Handrails on both sides of the stairs.", "Things you use every day kept at waist height."],
   steps: [
     "Walk your usual path: bed, bathroom, kitchen, couch, door. Remove clutter, cords, and loose rugs. Tape down rugs you keep.",
     "Light switches at the top and bottom of stairs. Night lights in halls and the bathroom.",
@@ -449,7 +449,7 @@ window.GUIDES.push(
 {
   id: "accgame", grp: "access", title: "Gaming With Fatigue and Hand Pain", short: "Remap, toggle, rest, and keep playing", mins: 15, e: 1,
   voice: "Accessibility settings aren't easy mode. They're the developers admitting hands vary.",
-  callouts: ["System button remapping.", "Hold-to-toggle and auto-sprint.", "Supported posture, controller on a pillow.", "Pause breaks and blink breaks."],
+  callouts: ["Remap buttons in your console's settings.", "Switch hold-to-act buttons to tap-to-toggle. Turn on auto-sprint.", "Supported posture, controller on a pillow.", "Pause for breaks and to rest your eyes."],
   steps: [
     "Check the game's accessibility menu first: hold-to-toggle, auto-sprint, aim assist, subtitles, less camera shake, slower timing windows.",
     "No option in the game? Xbox, PlayStation, and Switch all let you remap buttons at the system level for every game.",
@@ -470,7 +470,7 @@ window.GUIDES.push(
 {
   id: "medpreg", grp: "meds", title: "Pregabalin or Gabapentin: Side Effects", short: "Fog, dizzy, swelling, and the opioid warning", mins: 5, e: 1,
   voice: "Nerve pain meds work by turning the volume down. Sometimes they turn you down with it.",
-  callouts: ["Drowsy, dizzy, foggy.", "Swelling in hands, feet, ankles.", "Opioids plus these: breathing risk.", "Never stop suddenly."],
+  callouts: ["Common: drowsy, dizzy, foggy.", "Swelling in hands, feet, ankles.", "Taken with opioids: risk of slowed breathing.", "Never stop suddenly. Ask your doctor how to taper."],
   steps: [
     "Common side effects: sleepiness, dizziness, trouble concentrating, dry mouth, blurred vision, weight gain, constipation, and swelling in the hands or feet.",
     "Ask about timing. Taking more of the dose at night is sometimes an option to cut daytime fog. Your doctor decides.",
@@ -513,7 +513,7 @@ window.GUIDES.push(
 {
   id: "meddry", grp: "meds", title: "Dry Mouth and Dry Eyes", short: "Sjogren's and med side effects, day to day", mins: 5, e: 1,
   voice: "Dry mouth isn't just annoying. Saliva protects your teeth, so this one's worth the effort.",
-  callouts: ["Small sips of water all day.", "Sugar-free gum or lozenges.", "Bedroom humidifier, 40 to 50%.", "Preservative-free eye drops."],
+  callouts: ["Small sips of water all day.", "Sugar-free gum or lozenges.", "Humidifier in the bedroom, set to 40 to 50%.", "Preservative-free eye drops."],
   steps: [
     "Sip water in small amounts through the day, and drink with meals. Caffeine doesn't count toward water.",
     "Sugar-free gum or lozenges get saliva going. Many use xylitol, a sugar alcohol that can set off IBS, so try a small amount first.",
@@ -534,7 +534,7 @@ window.GUIDES.push(
 {
   id: "mednew", grp: "meds", title: "New Med, New Symptom?", short: "Side effect, MS, or something else", mins: 5, e: 1,
   voice: "A new symptom after a new med is a clue, not a verdict. Write it down and ask the pharmacist. It's free.",
-  callouts: ["Log: what, when, how bad.", "Check the med's side effect list.", "Ask the pharmacist.", "Bring the log to your doctor."],
+  callouts: ["Write it down: what, when, how bad.", "Check the med's side effect list.", "Ask the pharmacist.", "Bring the log to your doctor."],
   steps: [
     "Write down the symptom: what it is, when it started, how bad (0 to 10), and any med or dose change in the past few weeks.",
     "Look the med up on MedlinePlus. It lists common side effects and the ones that need a call.",
@@ -556,7 +556,7 @@ window.GUIDES.push(
 {
   id: "wood2", grp: "make", title: "Woodworking 2: Cedar Planter Box", short: "Fence pickets and 2x2s, one afternoon", mins: 120, e: 2,
   voice: "Fence pickets are cheap, light, and already outdoor-ready. Perfect for a second project.",
-  callouts: ["Cedar fence pickets.", "2x2 corner legs.", "Exterior screws and outdoor glue.", "Check square: diagonals match."],
+  callouts: ["Cedar fence boards (pickets).", "2x2 boards for corner legs.", "Exterior screws and outdoor glue.", "Check it's square: both diagonal measurements match."],
   steps: [
     "Materials: about six cedar fence pickets, two 8-foot 2x2s, outdoor wood glue, and 1-1/4 inch exterior screws.",
     "Decide the size first. Have the store make the long cuts if you can.",
@@ -577,7 +577,7 @@ window.GUIDES.push(
 {
   id: "conc1", grp: "make", title: "Concrete 1: Stepping Stones", short: "Mold, mix, pour, wait", mins: 60, e: 2,
   voice: "Concrete is a cake you can't eat. Mix it right, wait patiently, and it lasts decades.",
-  callouts: ["Mold greased with release or cooking spray.", "Mix to thick oatmeal.", "Gloves, glasses, mask.", "Cover and keep damp to cure."],
+  callouts: ["Grease the mold with release agent or cooking spray.", "Mix until it's like thick oatmeal.", "Gloves, glasses, mask.", "Cover and keep it damp while it hardens."],
   steps: [
     "Gear first: gloves, safety glasses, and a dust mask. Wet cement can burn skin, and the dry dust is bad to breathe.",
     "Mold: a sturdy plastic pan, cake pan, or homemade wood frame about 2 inches deep. Coat the inside with release or cooking spray.",

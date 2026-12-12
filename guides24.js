@@ -16,7 +16,7 @@ window.GUIDES.push(
 {
   id: "cleanlow", grp: "care", title: "Cleaning on a Low-Energy Day", short: "Five things, one at a time, stop whenever", mins: 15, e: 1,
   voice: "A messy room is five piles wearing a trench coat.",
-  callouts: ["A bag for trash.", "Dishes to the sink.", "A basket for laundry.", "One box for things with no home."],
+  callouts: ["A bag for trash.", "Dishes to the sink.", "A basket for laundry.", "One box for things that don't have a place yet."],
   steps: [
     "Pick one room, or one corner of it. Not the whole house.",
     "Trash first. Walk the space with a bag and grab only trash. Ignore everything else.",
@@ -37,7 +37,7 @@ window.GUIDES.push(
 {
   id: "cleanbath", grp: "care", title: "Bathroom Quick Clean", short: "Spray, wait, wipe, about 15 minutes", mins: 15, e: 2,
   voice: "The spray does the scrubbing if you let it sit.",
-  callouts: ["Fan on, door open.", "Spray everything first.", "Mirror and sink while it soaks.", "Toilet brush, inside last."],
+  callouts: ["Fan on, door open.", "Spray cleaner on everything first.", "Wipe the mirror and sink while the rest soaks.", "Toilet brush on the inside of the bowl last."],
   steps: [
     "Fan on or a window open. Small rooms fill with fumes fast.",
     "Clear the counter: things back in the cabinet or into a basket.",
@@ -59,7 +59,7 @@ window.GUIDES.push(
 {
   id: "cleankitchen", grp: "care", title: "Kitchen Quick Clean", short: "Top to bottom, about 15 minutes", mins: 15, e: 2,
   voice: "Clean the counter you use. The rest can wait.",
-  callouts: ["Microwave: steam, then wipe.", "Stovetop, once it's cool.", "Fronts and handles.", "Floor last."],
+  callouts: ["Microwave: heat a bowl of water to steam it, then wipe.", "Stovetop, once it's cool.", "Cabinet fronts and handles.", "Floor last."],
   steps: [
     "Dishes away or in the sink first, so you have room to work.",
     "Microwave: a bowl of water with a slice of lemon, 3 minutes on high, then 5 more with the door shut. Wipe the inside clean.",
@@ -80,7 +80,7 @@ window.GUIDES.push(
 {
   id: "cleansmall", grp: "care", title: "Small Spaces: Keeping It All Together", short: "Tiny house, studio, RV, or dorm", mins: 10, e: 1,
   voice: "In a small place everything's on display. That's also why it cleans fast.",
-  callouts: ["Walls and hooks, not the floor.", "One home for every thing.", "One caddy for supplies.", "Fan and window for moisture."],
+  callouts: ["Use walls and hooks, not the floor.", "One place for every thing.", "One carry caddy for cleaning supplies.", "Fan and open window to keep damp out."],
   steps: [
     "Everything gets one home. If a new thing has no home yet, pick a home before you bring the thing inside.",
     "One in, one out. New shoes in, old shoes into the donate bag.",

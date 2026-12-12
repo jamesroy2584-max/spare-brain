@@ -28,7 +28,7 @@ window.GUIDES.push(
 {
   id: "halplan", grp: "hal", title: "Halloween Game Plan", short: "Six weeks out to the day after", mins: 15, e: 1,
   voice: "The best Halloweens are planned in September and enjoyed in October.",
-  callouts: ["Calendar: start six weeks out.", "Costume sketched first.", "Supplies and decor boxed up.", "Rest day booked after."],
+  callouts: ["Calendar: start planning six weeks ahead.", "Costume sketched first.", "Supplies and decor boxed up.", "Rest day booked after."],
   steps: [
     "Pick your Halloween. Hosting, going out, handing out candy, or a yard haunt. Two is plenty. All four is a second job.",
     "6 weeks out: pick the costume and sketch it. See Design a Costume That Reads.",
@@ -49,7 +49,7 @@ window.GUIDES.push(
 {
   id: "halcos", grp: "hal", title: "Design a Costume That Reads", short: "Recognizable from across the room", mins: 30, e: 2,
   voice: "If people have to ask what you are, the costume needs one bolder choice.",
-  callouts: ["Silhouette first.", "Three colors, max.", "One hero detail.", "Comfort check: sit, walk, pee."],
+  callouts: ["Outline first: people should know who you are from your shape alone.", "Three colors at most.", "One standout detail.", "Comfort check: sit, walk, pee."],
   steps: [
     "Start with a type, not a famous character: wizard, vampire, ghost, pirate, mad scientist, scarecrow, robot, plague doctor. Types are cheaper, easier, and nobody nitpicks.",
     "Silhouette first. Squint at your sketch. Is the outline recognizable? A tall hat, a cape, a big collar, or wide shoulders do most of the work.",
@@ -68,7 +68,7 @@ window.GUIDES.push(
 {
   id: "halcraft", grp: "hal", title: "Costume Crafting 101", short: "Foam, cardboard, glue, paint", mins: 45, e: 2,
   voice: "A craft knife, contact cement, and patience build most props you've ever admired.",
-  callouts: ["Paper pattern first.", "Fresh blade, cut on a mat.", "Contact cement both sides, wait.", "Seal, then paint."],
+  callouts: ["Make a paper pattern first.", "Fresh blade, cut on a mat.", "Contact cement on both pieces. Wait until tacky, then press.", "Seal the foam, then paint."],
   steps: [
     "Kit: EVA foam floor mats or craft sheets, a craft knife with spare blades, a cutting mat, contact cement, a hot glue gun, Velcro, elastic, and acrylic paint.",
     "Make a paper or poster-board pattern first. Tape it to yourself and check the fit before you cut foam.",
@@ -89,7 +89,7 @@ window.GUIDES.push(
 {
   id: "halcane", grp: "hal", title: "Make Your Cane Part of the Costume", short: "Your mobility aid, but make it spooky", mins: 20, e: 1,
   voice: "Some of the best costumes ever made came with a walking stick. Yours is already built in.",
-  callouts: ["Pick a character who'd carry one.", "Light topper, below the handle.", "Grip and height untouched.", "Reflective tape near the tip."],
+  callouts: ["Pick a character who'd carry one.", "Light decoration below the handle.", "Leave the grip and height as they are.", "Reflective tape near the tip."],
   steps: [
     "Pick a costume where the cane belongs: wizard staff, gentleman vampire, plague doctor, ringmaster, shepherd, wandering old sage, reaper, steampunk explorer, top-hat magician.",
     "Leave the business end alone. Keep the rubber tip, the grip, and the height exactly as they are. The top should still land at your wrist crease with your arm hanging loose.",
@@ -108,7 +108,7 @@ window.GUIDES.push(
 {
   id: "halcool", grp: "hal", title: "Heat-Safe Costumes for MS", short: "Stay cool under all that costume", mins: 15, e: 1,
   voice: "Heat makes MS symptoms louder. The costume should work around that, not fight it.",
-  callouts: ["Cooling vest 30 to 60 minutes before.", "Breathable layers, no sealed mask.", "Ice water every 20 minutes.", "Mask-off breaks somewhere cool."],
+  callouts: ["Cooling vest on 30 to 60 minutes before you go.", "Breathable layers, no sealed mask.", "Sip ice water every 20 minutes.", "Mask-off breaks somewhere cool."],
   steps: [
     "Plan for heat. A warm room, a crowd, and layers can make MS symptoms worse fast. The extra symptoms usually fade once you cool down, but plan so they don't start.",
     "Skip sealed full-head masks and rubber hoods. Use makeup, a hat, or a half mask you can push up.",
@@ -128,7 +128,7 @@ window.GUIDES.push(
 {
   id: "halfx", grp: "hal", title: "SFX Makeup: Wounds, Bruises, Aging", short: "Practical effects for skin", mins: 45, e: 2,
   voice: "Movie wounds are just wax, color, and confidence.",
-  callouts: ["Patch test first.", "Wax wound, edges blended.", "Bruise colors in layers.", "Remove gently with the right remover."],
+  callouts: ["Test makeup on a small patch of skin first.", "Wax wound: blend the edges into your skin.", "Bruise colors in layers, dark to light.", "Remove gently with the right remover."],
   steps: [
     "Patch test everything 24 to 48 hours ahead: makeup, wax, glue, blood. Put a dab inside your arm. If you have sensitive skin, wait longer. Any itching, redness, or bumps means don't use that product.",
     "Latex allergy? Skip liquid latex completely. Use scar wax or silicone-free products.",
@@ -148,7 +148,7 @@ window.GUIDES.push(
 {
   id: "halblood", grp: "hal", title: "Fake Blood & Gore", short: "Kitchen recipe, three kinds", mins: 20, e: 1,
   voice: "Good fake blood is a little darker and a little thicker than you'd guess.",
-  callouts: ["Corn syrup base.", "Red plus a drop of blue or green.", "Cocoa for thickness.", "Stain test before you wear it."],
+  callouts: ["Corn syrup as the base.", "Red plus a drop of blue or green.", "Cocoa powder to thicken it.", "Test it on fabric first. It can stain."],
   steps: [
     "Basic recipe: 1 cup corn syrup, 1 tablespoon red food coloring, and a tiny drop of blue or green to darken it. Real blood isn't bright red.",
     "Thicker, more opaque: stir in a spoon of cocoa powder or cornstarch. Thin the blood with water for drips.",
@@ -166,7 +166,7 @@ window.GUIDES.push(
 {
   id: "hallight", grp: "hal", title: "Practical Effects: Fog, Light, Sound", short: "Low fog, flicker, glow, and creaks", mins: 30, e: 2,
   voice: "Fog and a flickering light do more than a $200 animatronic.",
-  callouts: ["Dry ice: gloves, tongs, warm water.", "Flicker bulb, not flames.", "UV light makes paint glow.", "Hidden speaker, low creak."],
+  callouts: ["Dry ice in warm water. Handle with gloves and tongs.", "Flicker bulb instead of real flames.", "UV light makes glow paint shine.", "Hidden speaker playing a low creak."],
   steps: [
     "Dry ice fog: put warm or hot water in a bucket or cauldron, then add dry ice with tongs or thick gloves. Never touch dry ice bare-handed. Roughly a pound gives a few minutes of fog, so add chunks as you go.",
     "Dry ice rules: use dry ice in a ventilated space, never seal dry ice in a closed container, keep it out of drinks, and keep kids and pets away. The fog sinks, so don't let little ones lie in it.",
@@ -185,7 +185,7 @@ window.GUIDES.push(
 {
   id: "halhaunt", grp: "hal", title: "Build a Yard Haunt", short: "Scares without the trips", mins: 45, e: 3,
   voice: "Plan the walk path first. The scares come second.",
-  callouts: ["Clear path, battery-lit.", "Cords taped flat or rerouted.", "Scares beside the path, not on it.", "Ghost up high, out of the way."],
+  callouts: ["Clear path, lit with battery lights.", "Cords taped flat or moved out of the way.", "Scares beside the path, not on it.", "Ghost up high, out of the way."],
   steps: [
     "Walk the path first, at night, with the cane. That's the route guests and kids will take. It must be clear, flat, and lit.",
     "Falls are one of the biggest Halloween injuries. Light the steps and the walkway, and move hoses, pots, and toys out of the way.",
@@ -205,7 +205,7 @@ window.GUIDES.push(
 {
   id: "haldecor", grp: "hal", title: "Decorate on a Budget", short: "Thrift, paint, and dollar store", mins: 30, e: 1,
   voice: "Most great decor is spray paint and something you were going to throw away.",
-  callouts: ["Thrift finds, painted black.", "Potion bottles from old jars.", "Torn cheesecloth.", "Light does the heavy lifting."],
+  callouts: ["Thrift store finds, painted black.", "Potion bottles from old jars.", "Torn cheesecloth for cobwebs.", "Colored lights do most of the work."],
   steps: [
     "Pick a color story: black and orange, black and purple, or all white-and-gray creepy. It ties random stuff together.",
     "Thrift store: old frames, candlesticks, bottles, books, lace. Paint them flat black or gray.",
@@ -223,7 +223,7 @@ window.GUIDES.push(
 {
   id: "haltot", grp: "hal", title: "Trick-or-Treat Porch Setup", short: "Hand out candy from a chair", mins: 20, e: 1,
   voice: "You get to sit, they come to you, and everyone's in a good mood. Best job on Halloween.",
-  callouts: ["Chair and a side table.", "Two bowls: candy and non-food.", "Clear, lit steps.", "LED pumpkins."],
+  callouts: ["A chair and a side table, so you can sit.", "Two bowls: candy, and non-food treats for kids with allergies.", "Clear, lit steps.", "LED pumpkins instead of candles."],
   steps: [
     "Sit. Put a comfy chair and a small table by the door or at the end of the walk. You don't have to get up 80 times.",
     "Two bowls: one for candy, one for non-food treats (stickers, glow bracelets, bubbles, pencils). Kids with food allergies and diabetes get something too. A small sign by that bowl helps.",
@@ -242,7 +242,7 @@ window.GUIDES.push(
 {
   id: "halparty", grp: "hal", title: "Host a Halloween Party", short: "Low-energy host, big-fun party", mins: 30, e: 2,
   voice: "Host the party you'd want to go to, then let the guests do the work.",
-  callouts: ["Potluck table.", "One activity, not a schedule.", "Quiet room set up.", "Exits clear."],
+  callouts: ["Potluck table: guests bring food.", "One activity, not a full schedule.", "A quiet room set up for breaks.", "Keep the exits clear."],
   steps: [
     "Pick a size you can handle. 8 to 12 people is a party. 40 is an event.",
     "Put a start AND end time on the invite. It's normal, and it saves you at 11 p.m.",
@@ -263,7 +263,7 @@ window.GUIDES.push(
 {
   id: "halfood", grp: "hal", title: "Spooky Food That's Easy", short: "Fun party food that won't make anyone sick", mins: 30, e: 2,
   voice: "Spooky food is regular food with eyes on it.",
-  callouts: ["Two hours out, then fridge.", "Ice under cold dishes.", "Pasteurized cider only.", "One safe dish for you."],
+  callouts: ["Food out two hours at most, then into the fridge.", "Ice under cold dishes.", "Pasteurized cider only (it says so on the label).", "One dish you know is safe for you to eat."],
   steps: [
     "Rule of thumb: perishable food goes back in the fridge after 2 hours out. If it's above 90°F (hot outdoor party), make it 1 hour.",
     "Keep cold dishes cold by nesting them in a bowl of ice. Keep hot dishes in a slow cooker on warm.",
@@ -281,7 +281,7 @@ window.GUIDES.push(
 {
   id: "halpump", grp: "hal", title: "Pumpkins: Carve, Paint, or Fake", short: "Jack-o'-lanterns without the ER trip", mins: 40, e: 2,
   voice: "The best jack-o'-lantern is the one where you still have all your fingers.",
-  callouts: ["Cut the lid from the back.", "Scoop thin on the face side.", "Saw, don't stab.", "LED inside."],
+  callouts: ["Cut the lid hole in the back, not the top.", "Scrape the face side thin from inside.", "Saw with small strokes. Don't stab.", "LED light inside, not a candle."],
   steps: [
     "Choose your effort: carve (most work), paint (sit and paint, no knives), or a craft-store foam pumpkin (carve once, keep for years).",
     "Carving: sit at a table. Put down newspaper. Use a pumpkin carving kit saw, not a kitchen knife. Saws wobble less.",
@@ -301,7 +301,7 @@ window.GUIDES.push(
 {
   id: "halgo", grp: "hal", title: "Going to a Halloween Party", short: "Show up, have fun, leave on your terms", mins: 15, e: 1,
   voice: "Wear the costume, enjoy the costumes, and know where the door is.",
-  callouts: ["Costume you tested at home.", "Pocket kit packed.", "Quiet spot found early.", "Ride home ready."],
+  callouts: ["Costume you tried on and moved in at home.", "Pocket kit packed: earplugs, fidget, snack.", "Find a quiet spot when you arrive.", "A ride home planned ahead."],
   steps: [
     "Wear the costume at home for 30 minutes first. Fix anything that pinches, itches, or overheats.",
     "Pack a pocket kit: meds, water, a snack you can eat, earplugs, makeup wipes, a safety pin, a phone charger.",

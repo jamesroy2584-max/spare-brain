@@ -50,7 +50,7 @@ window.GUIDES.push(
 {
   id: "monstart", grp: "money", title: "Money: Start Here", short: "The order to do things in, one rung at a time", mins: 5, e: 1,
   voice: "Most money advice argues about the order. Here's one order that holds up, and the Money tab follows it.",
-  callouts: ["Bills covered first.", "A small cushion.", "Knock out costly debt.", "Full cushion, then the long game."],
+  callouts: ["Cover your bills first.", "Save a small cushion for surprises.", "Pay off high-interest debt.", "Build a full cushion, then save for the long term."],
   steps: [
     "Rung 1: Bills covered. Housing, utilities, food, medicine, transportation, minimum debt payments. If income doesn't cover these, nothing else matters yet. See Lower Your Bills and Benefits You Might Be Missing.",
     "Rung 2: Starter cushion. Save $500, then up to $1,000 or one month of bills, whichever is smaller. That covers the common surprises without borrowing.",
@@ -69,7 +69,7 @@ window.GUIDES.push(
 {
   id: "moncushion", grp: "money", title: "Build an Emergency Cushion", short: "$500 first, then one month, then three", mins: 5, e: 1,
   voice: "An emergency fund is boring until the transmission goes. Then it's the best money you ever saved.",
-  callouts: ["A separate savings spot.", "Transfer on payday.", "Start with $500.", "For real emergencies, like a car repair."],
+  callouts: ["A separate savings account.", "Move money in on payday.", "Start with a $500 goal.", "For real emergencies, like a car repair."],
   steps: [
     "Pick a first target: $500. CFPB uses that as a starting goal, since it covers many car repairs and copays.",
     "Next target: $1,000 or one month of bills, whichever is smaller. Then 3 months of bills. Six if your income or health is unpredictable.",
@@ -89,7 +89,7 @@ window.GUIDES.push(
 {
   id: "montreat", grp: "money", title: "Fun Money Without Guilt", short: "A small allowance beats a strict diet", mins: 4, e: 1,
   voice: "A budget with no fun in it is a crash diet. You'll quit by Thursday. Plan the fun and it stops being a problem.",
-  callouts: ["A set amount.", "Wishlist, then wait.", "Spend it guilt-free.", "Unused? Roll it to a goal."],
+  callouts: ["A set amount each month.", "Put it on a wishlist, then wait a few days.", "Spend it guilt-free.", "Money left over? Move it to a savings goal."],
   steps: [
     "Pick an amount the plan can afford. The Money tab suggests one from what's left after bills, so you don't have to guess.",
     "Rough guide: the 50/30/20 rule puts up to 30% of take-home pay toward wants. On a tight budget that's unrealistic, so start smaller. A real number you stick to beats a big one you don't.",
@@ -109,7 +109,7 @@ window.GUIDES.push(
 {
   id: "monlumpy", grp: "money", title: "Yearly Bills Without the Ambush", short: "Save a little each month for the big ones", mins: 4, e: 1,
   voice: "Car registration isn't an emergency. It shows up every year on the same date. It only feels like an ambush.",
-  callouts: ["List the once-a-year bills.", "Divide by 12.", "Set it aside each payday.", "Pay it in full when it comes."],
+  callouts: ["List the once-a-year bills.", "Divide by 12.", "Set it aside each payday.", "Pay it in full when it's due."],
   steps: [
     "List what doesn't come monthly: car registration and inspection, insurance paid every 6 or 12 months, property tax, memberships, holidays and birthdays, vet checkups.",
     "Add them up and divide by 12. That's what to set aside every month.",
@@ -128,7 +128,7 @@ window.GUIDES.push(
 {
   id: "mondebt", grp: "money", title: "Pay Down Debt, One at a Time", short: "Minimums on all, extra on one", mins: 5, e: 2,
   voice: "Spreading extra money across every debt feels fair. Piling it on one is faster.",
-  callouts: ["List every debt.", "Minimums on all.", "Extra on one target.", "Roll it forward."],
+  callouts: ["List every debt.", "Pay the minimum on all of them.", "Put any extra money on one debt.", "When it's paid off, move that money to the next debt."],
   steps: [
     "List every debt: who, balance, interest rate (APR), minimum payment. The statement or app has all four.",
     "Pay every minimum, every month. Missing one costs fees and hurts your credit.",
@@ -148,7 +148,7 @@ window.GUIDES.push(
 {
   id: "moncut", grp: "money", title: "Lower Your Bills", short: "Ten phone calls worth real money", mins: 30, e: 2,
   voice: "The quickest raise you'll ever get is a phone call to a company that would rather keep you than lose you.",
-  callouts: ["Pull 3 months of statements.", "Circle what repeats.", "Call and ask.", "Cut what you don't use."],
+  callouts: ["Get your last 3 months of bank statements.", "Circle charges that repeat.", "Call and ask for a lower price.", "Cancel what you don't use."],
   steps: [
     "Pull 3 months of bank and card statements. Circle every charge that repeats.",
     "Subscriptions first. Cancel anything you forgot you had. The FTC says canceling has to be simple, and you can dispute charges that keep coming after you cancel.",
@@ -168,7 +168,7 @@ window.GUIDES.push(
 {
   id: "monhelp", grp: "money", title: "Benefits You Might Be Missing", short: "Help you already qualify for", mins: 30, e: 2,
   voice: "These programs exist and are funded. Not using them doesn't save anyone money. It just leaves it on the table.",
-  callouts: ["One state site.", "Utility help.", "Phone discount.", "Property tax break."],
+  callouts: ["Your state's benefits website.", "Help paying utility bills.", "Discount phone and internet service.", "Property tax break for disability or age."],
   steps: [
     "Food and health: SNAP and Medicaid are run by your state. USA.gov's benefits finder points you to the right site, or call 211.",
     "Utilities: LIHEAP helps with heating and cooling bills, and sometimes repairs. Call 211 to find your local office.",
@@ -188,7 +188,7 @@ window.GUIDES.push(
 {
   id: "montrap", grp: "money", title: "Payday Loans and Other Traps", short: "Fast cash that costs a fortune", mins: 4, e: 1,
   voice: "A payday loan looks like $15. It works out to almost 400% a year, and it's built so you come back.",
-  callouts: ["Check the APR.", "Payday and title loans.", "Pay-later pileups.", "Better options."],
+  callouts: ["Check the APR, the yearly interest rate.", "Payday and car title loans: very high interest.", "Buy-now-pay-later plans that pile up.", "Cheaper options: credit unions, payment plans."],
   steps: [
     "Always look at the APR, the yearly cost. A typical payday loan charges $15 per $100 for two weeks. That's almost 400% a year. Credit cards run about 12 to 30%.",
     "Payday loans are due in full on your next payday. Most people can't pay it all, so they roll the loan over and pay the fee again. That's the trap.",
@@ -207,7 +207,7 @@ window.GUIDES.push(
 {
   id: "moninvest", grp: "money", title: "Investing Basics", short: "Low fees, wide spread, long time", mins: 5, e: 2,
   voice: "Boring investing is the good kind. Low fees, own a lot of everything, and leave it alone for years.",
-  callouts: ["Cushion first.", "One fund, many companies.", "Low fees.", "Time does the work."],
+  callouts: ["Emergency cushion first.", "One fund that owns many companies.", "Pick funds with low fees.", "Time does most of the work."],
   steps: [
     "Get your footing first: bills covered, cushion started, no credit card balances. Investing while carrying 25% card debt goes backwards.",
     "Only invest money you won't need for at least 5 years. Markets drop, sometimes a lot, and you don't want to be forced to sell.",
@@ -227,7 +227,7 @@ window.GUIDES.push(
 {
   id: "monretire", grp: "money", title: "Retirement Accounts in Plain English", short: "401(k), IRA, and when to claim Social Security", mins: 6, e: 2,
   voice: "Retirement accounts are just regular investments wearing a tax-break jacket. The jacket is the point.",
-  callouts: ["Get the match.", "401(k) or IRA.", "2026 limits.", "Claiming age matters."],
+  callouts: ["Get your employer's full match. It's free money.", "Two main types: 401(k) through work, or an IRA on your own.", "Yearly limits on how much you can put in.", "The age you start Social Security changes the amount."],
   steps: [
     "401(k) or 403(b): offered through work and taken straight from your paycheck. If there's a match, put in enough to get all of it.",
     "IRA: one you open yourself at a brokerage. Traditional means a tax break now and taxes later. Roth means taxes now and tax-free later. Either one needs earned income, or a working spouse.",
@@ -247,7 +247,7 @@ window.GUIDES.push(
 {
   id: "montax", grp: "money", title: "Taxes: File Free, Keep More", short: "Free filing and credits people miss", mins: 5, e: 2,
   voice: "If you're paying someone a few hundred dollars to file a simple return, you're probably paying for something that's free.",
-  callouts: ["Free File online.", "Free in-person help.", "Credits you might miss.", "Refund to your cushion."],
+  callouts: ["IRS Free File online.", "Free in-person tax help (VITA).", "Tax credits you might be missing.", "Put your refund in your cushion."],
   steps: [
     "IRS Free File: free guided software if your adjusted gross income is $89,000 or less. Start at IRS.gov so you don't land on a paid look-alike.",
     "VITA and TCE: free in-person or remote tax prep by IRS-certified volunteers. They generally serve people who make about $70,000 or less, people with disabilities, and people 60 or older.",
@@ -267,7 +267,7 @@ window.GUIDES.push(
 {
   id: "monlow", grp: "money", title: "Money on a Low-Energy Day", short: "Systems that run without you", mins: 4, e: 1,
   voice: "Willpower runs out by 2 p.m. Systems don't. Set it up once on a good day, and bad days can't wreck it.",
-  callouts: ["Autopay runs itself.", "10-minute weekly check.", "Bills due after payday.", "Bank alerts."],
+  callouts: ["Autopay pays bills for you.", "One 10-minute money check each week.", "Set bill due dates for just after payday.", "Bank alerts for low balance and big charges."],
   steps: [
     "Autopay at least the minimum on every bill. Late fees are a tax on bad days. You can still pay extra by hand.",
     "Ask companies to move due dates to just after payday. Most will. Then the money is there before the bill.",
@@ -287,7 +287,7 @@ window.GUIDES.push(
 {
   id: "moncouple", grp: "money", title: "Money Talks With Your Partner", short: "Same team, same numbers", mins: 5, e: 2,
   voice: "Money fights usually aren't about money. They're about feeling unheard. Same team, same numbers, no blame.",
-  callouts: ["Pick a calm time.", "Same screen.", "\"I feel\" and \"I need.\"", "Fun money for each."],
+  callouts: ["Pick a calm time.", "Look at the same screen together.", "Say \"I feel\" and \"I need\" instead of blaming.", "Fun money for each of you."],
   steps: [
     "Pick a time: once a month to start, maybe with a treat after. Not right after a bad bill, not when either of you is fried.",
     "Look at the same numbers together. Open Money on one screen. Safe to spend, what's coming up, Monthly plan.",

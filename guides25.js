@@ -26,7 +26,7 @@ window.GUIDES.push(
 {
   id: "monrich", grp: "money", title: "Getting Richer: The Long Game", short: "Net worth, savings rate, and the order to fill accounts", mins: 10, e: 1,
   voice: "Rich is mostly boring on purpose.",
-  callouts: ["Know your net worth.", "Save a rate, not a leftover.", "Fill accounts in order.", "Low fees, then leave it alone."],
+  callouts: ["Know your net worth: what you own minus what you owe.", "Save a set percent of income, not just what's left over.", "Fill accounts in order, starting with the full match at work.", "Pick low fees, then leave it alone."],
   steps: [
     "Net worth is what you own minus what you owe. Net worth is the scoreboard. Paying down a card and adding to savings both move net worth up.",
     "Savings rate is the second number: what goes toward the future each month (savings, retirement, extra on debt) divided by income. 10% is a solid start, 15% for retirement is a common long-run target.",
@@ -49,7 +49,7 @@ window.GUIDES.push(
 {
   id: "mondate", grp: "money", title: "The Monthly Money Date", short: "30 minutes, one phone, five questions, one step", mins: 30, e: 2,
   voice: "Same team. The budget is the opponent, not each other.",
-  callouts: ["Pick a calm time.", "Numbers first.", "Five questions.", "One step, then something nice."],
+  callouts: ["Pick a calm time each month.", "Look at the numbers first.", "Answer five questions.", "Pick one next step, then do something nice."],
   steps: [
     "Pick a regular time when neither of you is fried, like the first Sunday evening of the month. Not right after a bill shows up.",
     "Weekly, there's a money minute: update the balance, look at safe to spend, mark what's paid. Five minutes. Just looking counts.",
@@ -72,7 +72,7 @@ window.GUIDES.push(
 {
   id: "monbenefits", grp: "money", title: "Saving on Disability Benefits", short: "SSDI doesn't count savings. SSI and some help programs do", mins: 8, e: 1,
   voice: "Know which program you're on before you worry.",
-  callouts: ["SSDI: savings don't count.", "SSI: $2,000 limit.", "Help programs have limits.", "Call free counseling first."],
+  callouts: ["SSDI: there's no savings limit.", "SSI: $2,000 savings limit for one person.", "Other help programs have their own limits.", "Call free benefits counseling before big changes."],
   steps: [
     "SSDI is based on your work record. Social Security says other unearned income and resources don't affect the SSDI payment. Savings, retirement accounts, and a spouse's pay are fine.",
     "Work is different. Earnings over the monthly limit (2027: $1,770, or $2,950 if blind) can affect SSDI. Trial work months start at $1,270. Ask before taking a job or gig.",

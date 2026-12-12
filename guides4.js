@@ -20,7 +20,7 @@ window.GUIDES.push(
 {
   id: "paint2", grp: "make", title: "Painting 2: Draw What You See", short: "Shapes, lines, and darks", mins: 30, e: 1,
   voice: "You don't draw a cup. You draw the shapes a cup makes. Different thing.",
-  callouts: ["Simple object: a mug or an apple, one light from the side.", "Pencil and cheap paper.", "Light lines first: big shapes only.", "Shade three values: light, middle, dark."],
+  callouts: ["Simple object: a mug or an apple, one light from the side.", "Pencil and cheap paper.", "Light lines first: big shapes only.", "Shade in three levels: light, middle, dark."],
   steps: ["Set one object on a table with one lamp from the side.", "Look for big shapes: circle, box, cylinder. Sketch them lightly.", "Measure: hold your pencil at arm's length to compare height and width.", "Fix the outline. Erase the guide lines you don't need.", "Squint. Find the darkest dark and the lightest light.", "Shade three values only: light, middle, dark.", "Do one 10-minute drawing a day for a week. Keep them all."],
   shortcut: "Grid method: draw a grid over a photo and a matching grid on paper. Copy one square at a time. Painters have used it for centuries.",
   avoid: ["Don't draw what you think the object looks like. Look up more than down.", "Don't press hard early. Light lines are easy to fix."],
@@ -30,7 +30,7 @@ window.GUIDES.push(
 {
   id: "paint3", grp: "make", title: "Painting 3: Mixing Color", short: "Three tubes and white", mins: 45, e: 2,
   voice: "Three colors and white make nearly everything. The rest is practice.",
-  callouts: ["Primaries: a warm red, a yellow, a blue, plus white.", "Palette knife for clean mixes.", "Value strip: white to dark in steps.", "Swatch chart: label every mix."],
+  callouts: ["Primaries: a warm red, a yellow, a blue, plus white.", "Palette knife for clean mixes.", "Light-to-dark strip: white to dark in steps.", "Swatch chart: paint a dab of every mix and label it."],
   steps: ["Use acrylic: water cleanup, dries fast, cheap.", "Mix with a knife, not a brush. Cleaner color, less waste.", "Make a value strip: one color plus white, from light to dark in 5 to 9 steps.", "Mix secondaries: red+yellow, yellow+blue, blue+red. Note the amounts.", "Dull a color by adding a bit of its opposite (red with green, blue with orange).", "Paint each mix as a swatch on card and write the recipe under it.", "Let swatches dry before judging. Acrylic dries a bit darker."],
   shortcut: "Add dark to light in tiny amounts, never light to dark. A speck of blue changes white; a lot of white barely changes blue.",
   avoid: ["Don't add black to darken everything. It turns colors muddy. Use the opposite color or a dark blue.", "Don't over-stir. Fewer strokes, cleaner color."],
@@ -40,7 +40,7 @@ window.GUIDES.push(
 {
   id: "paint4", grp: "make", title: "Painting 4: Your First Real Painting", short: "Simple still life", mins: 60, e: 2,
   voice: "No numbers this time. Big brush, big shapes, small details last.",
-  callouts: ["Setup: two or three simple objects, one light.", "Thin sketch in a single color.", "Block in big shapes, darks first.", "Small brush only at the end for highlights."],
+  callouts: ["Setup: two or three simple objects, one light.", "Thin sketch in a single color.", "Paint the big shapes first, darkest ones first.", "Small brush only at the end for highlights."],
   steps: ["Pick two or three simple objects: fruit, a mug, a cloth.", "Sketch the shapes with thin paint, one color.", "Block in the darks and shadows with a big brush.", "Add middle values, then the lights.", "Keep edges soft where shapes turn away from the light.", "Last 10 minutes: small brush, brightest highlights only.", "Step back across the room. Fix the one thing that looks most wrong. Stop."],
   shortcut: "Paint on a small canvas board, about 8x10. Small means finished, and finished teaches more than perfect.",
   avoid: ["Don't start with details. Eyes on the big shapes.", "Don't keep fiddling. Overworked paint looks worse."],
@@ -50,7 +50,7 @@ window.GUIDES.push(
 {
   id: "paint5", grp: "make", title: "Painting 5: Light, Edges, and Landscapes", short: "Depth and atmosphere", mins: 60, e: 2,
   voice: "Far things are lighter, bluer, and softer. Learn that and you can paint distance.",
-  callouts: ["Distant hills: lighter, bluer, softer.", "Middle ground: medium value and detail.", "Foreground: darkest darks, sharpest edges.", "Sky first, then work forward."],
+  callouts: ["Distant hills: lighter, bluer, softer.", "Middle distance: medium darkness and some detail.", "Foreground: darkest darks, sharpest edges.", "Sky first, then work forward."],
   steps: ["Use a photo or a window view. Simplify the scene to 3 or 4 zones.", "Paint the sky first, lighter near the horizon.", "Distant shapes: mix in white and a bit of blue. Soft edges.", "Middle ground: more color, a little more detail.", "Foreground: strongest darks and sharpest edges.", "Blend some edges, leave others sharp. That contrast is what draws the eye.", "Do small studies, 20 minutes each. Ten small beats one big."],
   shortcut: "Leonardo painted the far landscape behind the Mona Lisa fading into blue haze. Practicing that haze here sets up Painting 7.",
   avoid: ["Don't paint every leaf. Suggest them with shapes.", "Don't make the sky one flat color."],
@@ -70,7 +70,7 @@ window.GUIDES.push(
 {
   id: "paint7", grp: "make", title: "Painting 7: Copy the Mona Lisa", short: "A master copy, layer by layer", mins: 120, e: 3,
   voice: "Final level. Leonardo took years. You get to take months, and nobody's grading.",
-  callouts: ["Panel with smooth white ground (gesso).", "Transfer the drawing with a grid or tracing.", "Monochrome underpainting: all the values in one brown.", "Thin transparent glazes, each left to dry, for soft sfumato."],
+  callouts: ["Panel coated with gesso, a smooth white primer.", "Transfer the drawing with a grid or tracing.", "First layer in one brown, showing all the lights and darks.", "Thin see-through layers, each left to dry, for soft, smoky edges (sfumato)."],
   steps: ["Get a high-resolution image from the Louvre's collection site. The painting is public domain.", "Prepare a rigid panel with several thin coats of gesso. Sand smooth.", "Grid and transfer the drawing. Check the face proportions twice.", "Underpaint in one warm brown: the whole picture in values only.", "Switch to oil for the color layers. Thin glazes: color plus medium, very transparent.", "Let each layer dry before the next. Days, sometimes a week.", "Build the soft smoky edges (sfumato) slowly, layer on layer. No hard lines on the face.", "Landscape last: blue haze in the distance, like in Painting 5.", "Sign the back as a copy, with the date. Museum copyist programs often require copies to be a different size and clearly marked."],
   shortcut: "Want to copy in a real museum? Big museums run copyist programs. Search your nearest major museum's copyist rules.",
   avoid: ["Don't rush drying. Thick, fast layers crack.", "Don't sell your copy as the original. Obviously. But label it."],
@@ -90,7 +90,7 @@ window.GUIDES.push(
 {
   id: "homecare", grp: "fix", title: "Basic Home Maintenance", short: "A monthly and yearly checklist", mins: 30, e: 2,
   voice: "Fifteen minutes a month beats a weekend of disaster.",
-  callouts: ["Smoke alarm: press test monthly.", "HVAC filter: check monthly, change at least every 3 months.", "GFCI outlet: press Test, then Reset, monthly.", "Dryer: clean the lint screen every load; check the outside vent flap."],
+  callouts: ["Smoke alarm: press test monthly.", "Heating and AC filter: check monthly, change at least every 3 months.", "Outlet with Test and Reset buttons (GFCI): press Test, then Reset, monthly.", "Dryer: clean the lint screen every load; check the outside vent flap."],
   steps: ["Monthly: test every smoke alarm.", "Monthly: check the heating and cooling (HVAC) filter. Dirty? Put in a new filter. Change the filter at least every 3 months.", "Monthly: press Test then Reset on each GFCI outlet (kitchen, bath, outside).", "Every load: clean the dryer lint screen.", "Every few months: run the dryer and check the outside flap opens and air blows out.", "Yearly: have the furnace or heat pump serviced.", "Yearly: clean the dryer vent duct, sooner if loads take longer to dry.", "Every 10 years: replace smoke alarms."],
   shortcut: "Add \"Monthly home check\" to the List tab as a repeating task. Set the time of day you actually have energy.",
   avoid: ["Don't ignore a GFCI that won't reset. Call an electrician.", "Don't use plastic or foil accordion dryer duct. Metal duct is safer."],
@@ -172,7 +172,7 @@ window.GUIDES.push(
 {
   id: "sinkclog", grp: "fix", title: "Clogged Sink Drain", short: "Slow or stopped sink", mins: 30, e: 2,
   voice: "Hair, soap, grease. The clog is usually closer than you think.",
-  callouts: ["Pull the stopper and clean off the hair.", "Wet rag in the overflow hole.", "Cup plunger, a few inches of water.", "Bucket under the P-trap (the curved pipe)."],
+  callouts: ["Pull the stopper and clean off the hair.", "Stuff a wet rag in the overflow hole near the top of the sink.", "Cup plunger, a few inches of water.", "Bucket under the P-trap (the curved pipe)."],
   steps: ["Pull out the stopper. Clean off the hair and gunk. That fixes a lot of bathroom sinks.", "Still slow? Leave a few inches of water in the basin.", "Stuff a wet rag in the overflow hole.", "Cup plunger over the drain. Plunge hard for 20 to 30 seconds. Repeat a few times.", "Still stuck: bucket under the P-trap. Loosen both slip nuts by hand, pull the trap off, and clean it out.", "Put the trap back hand-tight. Run water and check for drips.", "Still clogged past the trap? Time for a drain snake or a plumber."],
   shortcut: "Use a flat cup plunger for sinks. The toilet kind with the flap doesn't seal on a flat basin.",
   avoid: ["Don't mix drain chemicals, or plunge after using them. Splash burns.", "Don't overtighten plastic trap nuts. They crack."],
@@ -192,7 +192,7 @@ window.GUIDES.push(
 {
   id: "breaker", grp: "fix", title: "Tripped Breaker or Dead Outlet", short: "Power out in one room", mins: 10, e: 1,
   voice: "Reset, don't repair. Anything past flipping a switch is an electrician's job.",
-  callouts: ["Breaker panel: open the door, not the cover.", "Tripped breaker sits in the middle or off.", "Push fully off, then on.", "Check nearby GFCI outlets: press Reset."],
+  callouts: ["Breaker panel: open the small door. Don't unscrew the metal cover.", "Tripped breaker sits in the middle or off.", "Push fully off, then on.", "Check nearby outlets with Test and Reset buttons: press Reset."],
   steps: ["Unplug or turn off things in the dead room.", "Check GFCI outlets nearby (kitchen, bath, garage, outside). Press Reset.", "Open the breaker panel door. Look for a switch in the middle or off position.", "Push that switch fully off, then back on.", "Plug things back in one at a time.", "Trips again right away? Leave the breaker off and call an electrician.", "Label the breakers while you're there. Future you will thank you."],
   shortcut: "Trips when the microwave and hair dryer run together? That's an overloaded circuit. Plug one of them into an outlet in another room.",
   avoid: ["Don't remove the panel cover. Ever.", "Burning smell, scorch marks, or a warm outlet: stop and call an electrician."],
@@ -202,7 +202,7 @@ window.GUIDES.push(
 {
   id: "drywall", grp: "fix", title: "Patch a Hole in Drywall", short: "Nail holes to doorknob holes", mins: 30, e: 2,
   voice: "Thin coats, light sanding, patience. Walls forgive you if you let them dry.",
-  callouts: ["Spackle and a putty knife for small holes.", "Mesh patch for holes up to a few inches.", "Feather the edges wide and thin.", "Sanding sponge, then paint."],
+  callouts: ["Spackle and a putty knife for small holes.", "Mesh patch for holes up to a few inches.", "Spread the edges wide and thin so they blend in.", "Sanding sponge, then paint."],
   steps: ["Small nail holes: press spackle in with a putty knife. Scrape flush.", "Bigger holes (up to a few inches): stick a self-adhesive mesh patch over the hole.", "Spread a thin coat of compound over the patch, wider than the hole.", "Let the compound dry completely. Check the label for time.", "Sand lightly. Add a second thin coat, wider still. Dry and sand again.", "Wipe the dust, prime, then paint.", "Big holes need a new piece of drywall screwed to wood backing. That's a bigger job."],
   shortcut: "Shine a flashlight sideways across the patch. Every bump shows. Sand the bumps, and the patch will vanish once painted.",
   avoid: ["Don't glob on one thick coat. It cracks and takes forever to dry.", "Don't skip primer. Patches show through paint without it."],
@@ -212,7 +212,7 @@ window.GUIDES.push(
 {
   id: "roompaint", grp: "fix", title: "Paint a Room", short: "Walls, not canvases", mins: 120, e: 3,
   voice: "Prep is most of the job. The painting part is the victory lap.",
-  callouts: ["Drop cloth and painter's tape.", "Angled brush: cut in a 2 to 3 inch band at edges.", "Roller: W pattern, then smooth.", "Keep a wet edge. Roll into fresh paint."],
+  callouts: ["Drop cloth and painter's tape.", "Angled brush: paint a 2 to 3 inch strip along the edges first.", "Roller: W pattern, then smooth.", "Roll from dry wall back into the still-wet paint, so no lines show."],
   steps: ["Move furniture out or to the middle. Cover with a drop cloth.", "Fill holes, sand, and wipe the walls.", "Tape trim if you need to. Take off outlet covers.", "Cut in: angled brush, 2 to 3 inch band along the ceiling, corners, and trim.", "Roll while the cut-in edge is still wet. W or M shape, then fill in with straight passes.", "Work top to bottom, one section at a time, always rolling back into wet paint.", "Let the first coat dry, then add a second coat. Pull tape while the last coat is still a little soft."],
   shortcut: "Do one wall at a time, cut in then roll. Split the job across days on low-energy weeks; nobody's timing you.",
   avoid: ["Don't let the roller go dry and keep pushing. Reload.", "Don't skip ventilation. Open a window."],
@@ -232,7 +232,7 @@ window.GUIDES.push(
 {
   id: "mow", grp: "fix", title: "Mowing and Yard Basics", short: "Healthier lawn, less work", mins: 45, e: 2,
   voice: "Mow high, mow often enough, and the grass does half the work.",
-  callouts: ["Never cut more than one-third of the blade.", "Sharp blade: clean cut, not torn tips.", "Leave clippings. Free fertilizer.", "Mow dry grass. Wet is slippery."],
+  callouts: ["Never cut off more than one-third of the grass height.", "Sharp blade: clean cut, not torn tips.", "Leave clippings. Free fertilizer.", "Mow dry grass. Wet is slippery."],
   steps: ["Walk the yard first. Pick up sticks, toys, rocks.", "Set the height so you remove no more than one-third of the grass blade.", "Mow when the grass is dry.", "Leave clippings on the lawn unless they clump.", "Change direction each time so the grass doesn't lean one way.", "Stop the engine before clearing a clog. Disconnect the spark plug wire before touching the blade.", "Sharpen the blade once or twice a season."],
   shortcut: "Follow the one-third rule: never cut off more than a third of the grass height at once. Taller grass shades out weeds. Raise the mower deck.",
   avoid: ["Don't scalp the lawn short to mow less. It backfires.", "Don't mow slopes up and down with a riding mower. Go across, or use a push mower per the manual."],
@@ -252,7 +252,7 @@ window.GUIDES.push(
 {
   id: "wood1", grp: "make", title: "Woodworking 1: Measure, Cut, Join", short: "Build a simple box", mins: 90, e: 2,
   voice: "Square, measured, glued, screwed. Four words and you've built furniture's grandparent.",
-  callouts: ["Tape measure and pencil: mark with a V.", "Speed square for straight lines.", "Clamp the board, then cut on the waste side of the line.", "Glue plus screws, with pilot holes."],
+  callouts: ["Tape measure and pencil: mark with a V.", "Speed square (a metal triangle) for straight lines.", "Clamp the board, then cut on the waste side of the line.", "Glue plus screws. Drill small pilot holes first."],
   steps: ["Pick a first project: a simple box or a small shelf from one board.", "Measure, mark with a V, then draw the line with a square.", "Clamp the board. Cut on the waste side of the line so the piece stays full size.", "Dry-fit the parts before gluing.", "Drill pilot holes so screws don't split the wood.", "Glue the joint, clamp, then drive the screws.", "Sand smooth, edges first. Finish with oil or paint."],
   shortcut: "Many hardware stores will make straight cuts on boards you buy. Let them do the long cuts while you learn.",
   avoid: ["Don't cut on the line itself. Every cut eats a little width.", "Safety glasses on. Every cut."],

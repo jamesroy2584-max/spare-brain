@@ -3,7 +3,7 @@ window.GUIDES.push(
 {
   id: "cpr", grp: "sos", title: "Someone Collapsed: Hands-Only CPR", short: "Not responding, not breathing right", mins: 10, e: 3,
   voice: "Two moves: call, then push. You can't make it worse. Doing nothing is the only wrong answer.",
-  callouts: ["Call 911 and put it on speaker. The dispatcher will coach you.", "Heel of one hand on the center of the chest, other hand on top. Push hard, at least 2 inches.", "Send someone for an AED. Turn it on and do what it says out loud.", "Keep the beat: 100 to 120 pushes a minute., about two per second."],
+  callouts: ["Call 911 and put it on speaker. The dispatcher will coach you.", "Heel of one hand on the center of the chest, other hand on top. Push hard, at least 2 inches.", "Send someone for an AED, the heart shock box in many public buildings. Turn it on and do what it says.", "Keep the beat: 100 to 120 pushes a minute, about two per second."],
   steps: ["Tap them and shout. No response, and not breathing or only gasping? Act.", "Call 911 (or point at someone: \"You, call 911\"). Put the phone on speaker.", "Kneel beside them. Heel of your hand on the center of the chest, other hand on top, arms straight.", "Push hard and fast: at least 2 inches deep, 100 to 120 a minute. Let the chest come all the way back up between pushes.", "Don't stop until help takes over, an AED (heart-shock box) is ready, or they start breathing.", "An AED (the box with a heart symbol that shocks the heart) arrives: turn the AED on and follow its spoken instructions."],
   cheese: "Count out loud, fast: one-and-two-and-three. About two pushes per second. Counting keeps your pace steady when your brain won't.",
   avoid: ["Don't wait to be sure. If they're not breathing normally, start.", "Hands-only is for teens and adults who suddenly collapse. For babies, kids, drowning, or overdose, breaths matter too. Take a class."],
@@ -43,7 +43,7 @@ window.GUIDES.push(
 {
   id: "kitchenfire", grp: "sos", title: "Stovetop Fire", short: "Pan's on fire", mins: 2, e: 2,
   voice: "Lid, not water. Heat off, lid on, hands off. If it's bigger than the pan, it's not your fight.",
-  callouts: ["Burner off, if you can reach it safely.", "Slide a metal lid or baking sheet over the pan. Leave it there.", "Small grease fire? Baking soda or salt. Never flour.", "Spreading? Get out, close the door, call 911. Extinguisher only if it's small and you have an exit at your back."],
+  callouts: ["Burner off, if you can reach it safely.", "Slide a metal lid or baking sheet over the pan. Leave it there.", "Small grease fire? Pour on baking soda or salt. Never flour.", "Spreading? Get out, close the door, call 911. Extinguisher only if it's small and you have an exit at your back."],
   steps: ["Turn off the burner.", "Slide a metal lid or cookie sheet over the pan from the side. Leave the lid on until the pan is fully cool. Never pour water on a grease fire.", "Oven fire? Turn the oven off and keep the oven door shut.", "Small and still burning? Dump baking soda or salt on the fire. Never use water or flour.", "Extinguisher, PASS: Pull the pin, Aim low at the base, Squeeze slowly, Sweep side to side.", "Fire past the pan or you're not sure: everyone out, close the door behind you, call 911 from outside."],
   cheese: "Keep a lid next to the stove whenever you fry. Then the whole guide is one move.",
   avoid: ["Never pour water on a grease fire. It explodes outward.", "Don't carry the burning pan outside or to the sink."],
@@ -123,7 +123,7 @@ window.GUIDES.push(
 {
   id: "carbreak", grp: "prep", title: "Car Died on the Road", short: "Breakdown, flat, stalled", mins: 15, e: 1,
   voice: "Hazards on, off the road, buckled in. On a highway, the car's the safest room you've got.",
-  callouts: ["Hazards on at the first sign of trouble.", "Coast to the right shoulder, away from curves. Parking brake on.", "Highway: stay inside, belted, doors locked.", "Call roadside or 911. Triangle out only if it's safe to step out."],
+  callouts: ["Hazards on at the first sign of trouble.", "Coast to the right shoulder, away from curves. Parking brake on.", "Highway: stay inside, belted, doors locked.", "Call roadside assistance or 911. Set out a warning triangle only if it's safe to step out."],
   steps: ["Ease off the gas. Don't slam the brakes.", "Hazards on. Steer to the right shoulder, as far off as you can, away from curves and hills.", "Parking brake on. Wheels turned away from traffic.", "On a busy road, stay in the car, belted, until help comes.", "Call roadside assistance, your insurer, or 911 if you're in a dangerous spot.", "Only if it's safe: warning triangle or flares well behind the car."],
   cheese: "Put your roadside or insurance number in your phone as a favorite. Most insurance apps can send a tow truck with a tap.",
   avoid: ["Don't stand between your car and traffic.", "Don't try a roadside repair on a highway shoulder."],
@@ -143,7 +143,7 @@ window.GUIDES.push(
 {
   id: "lostwallet", grp: "prep", title: "Lost Wallet or Cards", short: "Wallet's gone", mins: 30, e: 2,
   voice: "Lock it down first, search second. Freezing a card is reversible. Fraud isn't.",
-  callouts: ["Freeze cards in your bank app. Takes seconds, undo anytime.", "Call your card issuers to cancel and replace. Debit first.", "Fraud alert with one credit bureau. They tell the other two.", "Replace your license, and your insurance and Medicare cards."],
+  callouts: ["Freeze cards in your bank app. Takes seconds, undo anytime.", "Call your card issuers to cancel and replace. Debit first.", "Place a fraud alert with one credit bureau (Equifax, Experian, or TransUnion). It tells the other two.", "Replace your license, and your insurance and Medicare cards."],
   steps: ["Freeze every card in your banking apps right now.", "Retrace your steps: last store, car, couch. Call the last place you used your wallet or cards.", "Still missing? Call each card issuer to cancel and reissue, debit cards first.", "Place a fraud alert with Experian, Equifax, or TransUnion.", "File a police report if it was stolen.", "Replace your driver's license and health insurance cards. Watch your statements for a few weeks."],
   cheese: "Photograph the front and back of every card today and keep the photos in a locked folder. Every phone number you need is on the back.",
   avoid: ["Don't wait a day \"to see if it turns up.\" Freeze now, unfreeze later.", "Don't post photos of your new cards or license."],

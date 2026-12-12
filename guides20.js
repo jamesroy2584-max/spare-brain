@@ -22,7 +22,7 @@ window.GUIDES.push(
 {
   id: "beardpick", grp: "beard", title: "Pick Your Facial Hair Style", short: "Clean shave, stubble, or beard, by effort", mins: 5, e: 1,
   voice: "There's no right face. There's the one you can keep up on a bad week. Pick by effort first, looks second.",
-  callouts: ["Clean shave: most work. Every 1 to 3 days.", "Stubble: one trimmer guard, every few days.", "Short beard: least daily work. Neckline weekly.", "Full beard: wash, oil, comb daily. Shape monthly."],
+  callouts: ["Clean shave: the most work. Shave every 1 to 3 days.", "Stubble: one trimmer guard, every few days.", "Short beard: least daily work. Neckline weekly.", "Full beard: wash, oil, comb daily. Shape monthly."],
   steps: [
     "Count your real energy. A clean shave every day or two is the most hands-on. A short beard is the least.",
     "Clean shave: smooth, but daily-ish work, and the most likely to give razor bumps and nicks. Best if you like the routine or have to for work.",
@@ -41,7 +41,7 @@ window.GUIDES.push(
 {
   id: "beardshave", grp: "beard", title: "A Clean Shave Without the Burn", short: "Dermatologist steps for fewer nicks and bumps", mins: 10, e: 2,
   voice: "A good shave is mostly prep and patience. The razor is the last thing that matters, as long as it's sharp.",
-  callouts: ["Warm and wet first: end of shower or a warm cloth.", "Cream on, let it sit a minute.", "With the grain, short strokes, rinse each pass.", "Cool rinse, moisturizer, dry the razor."],
+  callouts: ["Warm and wet first: end of shower or a warm cloth.", "Shaving cream on. Let it sit a minute.", "Shave in the direction the hair grows. Short strokes, rinse each pass.", "Cool rinse, moisturizer, dry the razor."],
   steps: [
     "Shave at the end of your shower or right after. Warm water softens the hair. No shower? Hold a warm, wet washcloth on your face for a few minutes.",
     "Sit if you can. Rest your elbow on the counter to steady your hand.",
@@ -61,7 +61,7 @@ window.GUIDES.push(
 {
   id: "beardstub", grp: "beard", title: "Stubble That Looks on Purpose", short: "One trimmer, one guard, a clean neck", mins: 6, e: 1,
   voice: "Stubble done right reads as a choice. The trick is one length everywhere and a clean neck.",
-  callouts: ["Same guard, whole face, every 2 to 4 days.", "Clean neck below the line.", "Tidy stray hairs on the cheeks.", "Moisturizer with SPF while skin shows."],
+  callouts: ["Same trimmer guard, whole face, every 2 to 4 days.", "Shave the neck clean below the beard line.", "Tidy stray hairs on the cheeks.", "Moisturizer with sunscreen on any bare skin."],
   steps: [
     "Pick a guard: about 3 to 5 millimeters (often labeled #1 to #2) is classic stubble. Start one size longer; you can always go shorter.",
     "Trim on a dry face. Go against the grain with a guard on for an even length.",
@@ -100,7 +100,7 @@ window.GUIDES.push(
 {
   id: "beardtrim", grp: "beard", title: "Trim and Line Up a Beard", short: "Length, neckline, cheeks, and mustache", mins: 15, e: 2,
   voice: "Most home trims go wrong in two ways: the neckline too high, and the cheek line too low. Avoid those and you're ahead of most beards.",
-  callouts: ["Dry, combed, guard one size longer than you think.", "Neckline: two fingers above the Adam's apple.", "Cheek line: natural edge, strays only.", "Mustache: just off the lip, comb then trim."],
+  callouts: ["Beard dry and combed. Use a guard one size longer than you think.", "Neckline: two fingers above the Adam's apple.", "Cheek line: natural edge, strays only.", "Mustache: just off the lip, comb then trim."],
   steps: [
     "Trim dry and combed. Wet hair looks longer and you'll take off too much.",
     "Sit facing a mirror with good light. Elbows on the counter.",
@@ -158,7 +158,7 @@ window.GUIDES.push(
 {
   id: "beardeasy", grp: "beard", title: "Grooming on Low-Energy Days", short: "Seated, electric, and decided ahead", mins: 5, e: 1,
   voice: "Grooming shouldn't cost a whole morning. Set it up once so a tired day is ten minutes sitting down.",
-  callouts: ["Sit, elbows on the counter.", "Electric trimmer, one guard you never change.", "Everything in one basket.", "Repeat task on a good-energy day."],
+  callouts: ["Sit, elbows on the counter.", "Electric trimmer with one guard you never change.", "Keep everything in one basket.", "Save the rest for a better-energy day."],
   steps: [
     "Sit down for it. A stool at the sink or a hand mirror at the table. Rest your elbows on the counter so your arms don't tire.",
     "Use an electric trimmer or shaver. If any part of your face feels numb or different, skip blades entirely; electric is much less likely to cut.",

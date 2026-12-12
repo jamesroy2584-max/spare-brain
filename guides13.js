@@ -28,7 +28,7 @@ window.GUIDES.push(
 {
   id: "resstart", grp: "resist", title: "Quiet Resistance: Start Here", short: "The 1944 manual, flipped to peaceful and legal", mins: 4, e: 1,
   voice: "In 1944 the government handed ordinary people a manual for slowing down an occupying power with no weapons at all. Half of it is about breaking things. We skipped that half. The other half still works.",
-  callouts: ["The 1944 manual.", "Sign your real name.", "Many hands, same day.", "Pick your setting."],
+  callouts: ["Based on a 1944 manual for slowing down bad organizations.", "Do things openly, under your real name.", "Many people acting on the same day.", "Pick where to start: work, town, stores, or home."],
   steps: [
     "Where these guides come from: a short 1944 wartime manual for \"citizen saboteurs\" in occupied countries. Its best section is about gumming up organizations: meetings, paperwork, and rules. That section is what these guides adapt.",
     "What we left out. Anything that damages property, hurts people, or puts anyone in danger. That isn't peaceful, it's usually a crime, and it hands the other side an excuse.",
@@ -47,7 +47,7 @@ window.GUIDES.push(
 {
   id: "resspot", grp: "resist", title: "Spot It: When the Slowdown Is Aimed at You", short: "The manual's meeting list, used as a checklist", mins: 4, e: 1,
   voice: "Read the 1944 list of ways to wreck an organization and you'll recognize half your meetings. Usually nobody planned it. The fix is the same either way.",
-  callouts: ["Everything goes to a committee.", "Meetings instead of work.", "Decided, then reopened.", "One owner, one deadline."],
+  callouts: ["Every decision gets sent to a committee.", "Meetings instead of getting work done.", "Decided, then reopened again and again.", "The fix: one person in charge, one deadline."],
   steps: [
     "Sign 1: Everything \"goes through channels\" or gets sent to a committee for \"further study.\" Nothing ever comes back.",
     "Sign 2: Long speeches, side issues, and arguments over the exact wording of minutes.",
@@ -66,7 +66,7 @@ window.GUIDES.push(
 {
   id: "reswork", grp: "resist", title: "At Work: Push Back Without Getting Fired", short: "What the law protects, and the one tactic it doesn't", mins: 5, e: 2,
   voice: "The manual's favorite workplace trick is the slowdown. U.S. law lets your boss fire you for it. Luckily, the protected options work better anyway.",
-  callouts: ["Petition, signed together.", "Dated notes.", "Truly dangerous work.", "Go as a group."],
+  callouts: ["A petition, signed together.", "Notes with dates on them.", "Refusing truly dangerous work is protected.", "Go to the boss as a group, not alone."],
   steps: [
     "Protected for most private-sector workers, union or not: talking with coworkers about pay, hours, and conditions; circulating a petition; and going to the boss, a government agency, or the media together about workplace problems.",
     "Not protected: deliberate slowdowns, working only part of your tasks as a protest, and on-and-off strikes. Bosses can legally fire you for those. This is where the 1944 manual gets you in trouble.",
@@ -85,7 +85,7 @@ window.GUIDES.push(
 {
   id: "resrules", grp: "resist", title: "Follow the Rules Out Loud", short: "Written orders, real questions, and safety first", mins: 3, e: 1,
   voice: "The manual told people to demand written orders and apply every rule to the letter. Done honestly, that isn't sabotage. It's just being careful in public.",
-  callouts: ["\"Can you email that?\"", "Which policy says so?", "Safety rules, every time.", "Keep your copies."],
+  callouts: ["Ask: \"Can you email that to me?\"", "Ask: \"Which policy says so?\"", "Follow the safety rules, every time.", "Keep copies of everything."],
   steps: [
     "Ask for instructions in writing. \"Just so I get it right, can you send that in an email?\" Bad orders rarely survive being written down.",
     "Ask which rule. \"Which policy is that from? I want to follow it correctly.\" Sometimes the answer is \"there isn't one.\"",
@@ -103,7 +103,7 @@ window.GUIDES.push(
 {
   id: "resgov", grp: "resist", title: "City Hall and Records: Make Them Show Their Work", short: "Records requests, public comment, and appeals", mins: 5, e: 2,
   voice: "Government runs on paper. Every state has an open-records law, so a lot of that paper legally belongs to you. They just need you to ask in writing.",
-  callouts: ["Three minutes at the mic.", "Records request.", "Deadlines on the calendar.", "One signed letter."],
+  callouts: ["Three minutes at the microphone at a public meeting.", "A public records request.", "Their legal reply deadlines, on your calendar.", "One signed letter, sent to the right office."],
   steps: [
     "Records requests. Federal agencies use FOIA; states and cities have their own open-records laws. Send a written request to the agency's records or public information officer. In most places they can't ask why you want it.",
     "Be specific: the record, the date range, and \"electronic copies, please.\" Keep a copy of your request and proof they got it.",
@@ -121,7 +121,7 @@ window.GUIDES.push(
 {
   id: "resbuy", grp: "resist", title: "With Your Wallet: Customer Pushback", short: "Spend elsewhere, complain where it counts", mins: 3, e: 1,
   voice: "Companies ignore angry posts. They do not ignore regulators, chargebacks, or a lot of people quietly shopping somewhere else.",
-  callouts: ["Cancel and say why.", "Honest review.", "Dispute the charge.", "Spend local."],
+  callouts: ["Cancel and tell them why.", "Write an honest review.", "Dispute the charge with your bank.", "Spend at local businesses."],
   steps: [
     "Move the money. Switch banks, cancel the subscription, shop somewhere else. When you cancel, say why in one sentence. Exit surveys get read.",
     "File where it counts. Banks, loans, credit reports, and debt collectors: the CFPB. Scams and bad business practices: the FTC. Local businesses: your state attorney general or consumer protection office.",
@@ -139,7 +139,7 @@ window.GUIDES.push(
 {
   id: "resstreet", grp: "resist", title: "Protest Safely and Legally", short: "Your rights, the heat, and getting home", mins: 5, e: 3,
   voice: "Showing up in person still matters. So does getting home safe, especially in the heat with a cane.",
-  callouts: ["Water and shade.", "Seat for the cane.", "Phone locked down.", "Doors stay clear."],
+  callouts: ["Bring water and find shade.", "A folding seat for when you need to rest.", "Phone locked with a passcode, not your face or fingerprint.", "Keep doorways and sidewalks clear."],
   steps: [
     "Where: public sidewalks, parks, and plazas are protected. You usually don't need a permit if you stay on the sidewalk and don't block people or doorways.",
     "Keep entrances and walkways clear. Blocking them is where legal protest stops.",
@@ -158,7 +158,7 @@ window.GUIDES.push(
 {
   id: "rescouch", grp: "resist", title: "From the Couch: Low-Energy Resistance", short: "Ten minutes, no standing required", mins: 3, e: 1,
   voice: "A lot of history was changed by people sitting down and writing letters. Couch counts.",
-  callouts: ["Vote by mail.", "One email, one ask.", "Write it down.", "Rest is part of it."],
+  callouts: ["Vote by mail.", "Send one email with one clear request.", "Write down what's happening, with dates.", "Rest is part of it."],
   steps: [
     "Vote by mail if you qualify. Some states mail everyone a ballot; others require a reason, and disability or age often counts. Vote.gov links to your state's rules.",
     "Trouble voting with a disability? Polling places must be accessible. Ask for help or an accessible machine, and call the Election Protection hotline at 866-687-8683 if you hit a wall.",
@@ -177,7 +177,7 @@ window.GUIDES.push(
 {
   id: "reslandlord", grp: "resist", title: "Landlord Won't Fix It: Tenant Pushback", short: "Repair rules, paper trails, and retaliation", mins: 5, e: 2,
   voice: "Renter law differs by state, but the steps rhyme everywhere. Landlords count on tenants not knowing them. Know the steps.",
-  callouts: ["Photo it.", "Certified letter.", "Seven days.", "Rent paid on time."],
+  callouts: ["Take photos of the problem.", "Send a repair request by certified mail.", "Wait the time your state allows for repairs, often 7 to 30 days.", "Keep paying rent on time."],
   steps: [
     "First, look up your state's rules: HUD lists tenant rights by state. Then pay your rent on time. In many states repair rights only work if your rent is current, and withholding rent without following the rules gets people evicted.",
     "Photograph the problem with the date: leaks, mold, wiring, pests, no hot water. The law covers conditions that affect an ordinary tenant's health or safety.",
@@ -196,7 +196,7 @@ window.GUIDES.push(
 {
   id: "resnoise", grp: "resist", title: "Noisy Neighbors: Peace Without a Feud", short: "Talk, log, mediate, and protect your ears", mins: 4, e: 1,
   voice: "Revenge noise turns you into the noisy neighbor. The quiet way is slower, and it actually ends.",
-  callouts: ["Friendly first knock.", "Noise log.", "Protect your ears tonight.", "Free mediation."],
+  callouts: ["Start with a friendly knock.", "Keep a log of noise dates and times.", "Protect your ears tonight: earplugs or a fan.", "Free mediation through your city or county."],
   steps: [
     "Tonight: protect yourself first. Earplugs, a white-noise machine or fan, and headphones. With sensory sensitivity, this isn't giving in; it's buying time to think.",
     "Talk first, in daylight, when nobody's annoyed. Be specific and friendly: \"The bass comes through my bedroom wall after 11. Could you turn it down after 10 on weeknights?\" Most people honestly don't know.",

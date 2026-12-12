@@ -14,7 +14,7 @@ window.GUIDES = [
 {
   id: "cantstart", title: "Shrink the First Step", short: "Can't get started", mins: 5, e: 1,
   voice: "You're not lazy. The first step's just too big. We shrink it until it's almost insulting.",
-  callouts: ["Step one is sitting in the chair. That's it.", "Open the thing. Lid up, file open, tab open.", "Phone face-down in a drawer. Out of reach, out of mind.", "Five-minute timer. You're allowed to quit when it rings."],
+  callouts: ["Step one is sitting in the chair. That's it.", "Open what the task needs: the lid, the file, or the browser tab.", "Phone face-down in a drawer. Out of reach, out of mind.", "Five-minute timer. You're allowed to quit when it rings."],
   steps: ["Name the task, then name a first step so small it feels silly (\"open the document,\" not \"write the report\").", "Do only that tiny first step.", "Start a 5-minute timer. Keep going until it rings.", "Still stuck? Shrink again: \"sit in the chair,\" \"find the file.\"", "If you can, do the task next to someone else, in person or on a call. Having someone nearby makes starting easier. This is called body doubling."],
   cheese: "Tell yourself you're just \"getting it ready for later.\" Setup tricks your brain into starting.",
   avoid: ["Don't wait to feel motivated. Starting makes the motivation, not the other way round."],
@@ -44,7 +44,7 @@ window.GUIDES = [
 {
   id: "fatigue", title: "Low-Energy Day", short: "What to do when your energy is low", mins: 15, e: 1,
   voice: "Fuel's low. Today we spend energy like it's cash, only on what matters.",
-  callouts: ["Sit to do standing jobs. A stool at the counter saves real energy.", "Put the stuff you use within arm's reach.", "Outsource it: delivery, pickup, or ask someone.", "Rest before you crash, not after. Set a timer."],
+  callouts: ["Sit to do standing jobs. A stool at the counter saves real energy.", "Put the stuff you use within arm's reach.", "Hand it off: delivery, store pickup, or ask someone.", "Rest before you crash, not after. Set a timer."],
   steps: ["Pick the one or two things that actually matter today. Drop, delegate, or move the rest.", "Do the hardest thing when you're strongest (often morning).", "Break big tasks into pieces with rests between.", "Sit when you can. Gather everything before you start so you don't walk back and forth.", "Schedule a rest break before you feel wiped."],
   cheese: "Order groceries and supplies online. A delivery fee is cheaper than a lost afternoon.",
   avoid: ["Don't spend a good-energy hour on low-value chores.", "Don't push through until you crash. That costs tomorrow too."],
@@ -54,7 +54,7 @@ window.GUIDES = [
 {
   id: "pain", title: "Pain or Symptom Flare Day", short: "When pain or other symptoms are worse than usual", mins: 10, e: 1,
   voice: "Bad body day. New plan: lower the bar, keep moving a little, write down what happened.",
-  callouts: ["Heat or comfort first: warm bath, heat pad, whatever helps.", "Log it: what happened, what you did, how bad.", "Water and your meds as prescribed.", "Gentle movement. Some activity beats none."],
+  callouts: ["Heat or comfort first: warm bath, heat pad, whatever helps.", "Log it: what happened, what you did, how bad.", "Water and your meds as prescribed.", "Gentle movement, only if your body allows it today."],
   steps: ["Soothe first: heat pad, warm bath, comfortable position.", "Cut back on activity, but don't stop completely.", "Pace: take breaks before the pain forces you to stop.", "Write a quick note in a pain diary: trigger, level, what helped.", "Remind yourself that flares pass. If the pain is new, different, or severe, call your doctor or care team."],
   cheese: "Keep a written flare plan on the fridge so you don't have to think on bad days.",
   avoid: ["Don't change your medication on your own. Ask your care team first.", "Don't make up for lost time on the next good day. That's how the next flare starts."],
@@ -84,7 +84,7 @@ window.GUIDES = [
 {
   id: "inbox", title: "Too Many Emails", short: "Sort a full inbox quickly", mins: 20, e: 2,
   voice: "Every message gets one decision and one touch. Four doors, no loitering.",
-  callouts: ["Delete or archive it. Most of it.", "Any email that takes under 2 minutes to handle: handle that email now.", "Delegate it if it's someone else's job.", "Defer it: give it a date on your list."],
+  callouts: ["Delete or archive most of them.", "Any email that takes under 2 minutes to handle: handle that email now.", "Someone else's job? Forward it to them.", "Not urgent? Put it on your list with a date."],
   steps: ["Start a 20-minute timer.", "Newest first. For each email pick: Delete, Do, Delegate (pass to someone else), or Defer (do later).", "Takes under 2 minutes? Handle that email now.", "Defer: add the email's task to the List tab with a due date, then archive the email.", "Stop when the timer rings. Done beats perfect."],
   cheese: "Search by sender for newsletters and archive the whole batch at once.",
   avoid: ["Don't re-read an email and leave it. Touching an email twice is the trap."],
@@ -154,7 +154,7 @@ window.GUIDES = [
 {
   id: "weekly", title: "Weekly Reset", short: "Get ahead of the week", mins: 30, e: 2,
   voice: "Thirty minutes once a week, and the other six days stop ambushing you.",
-  callouts: ["Gather loose papers, receipts, notes.", "Look at last week and next week.", "Mark off what's done; add what's new.", "Pick your top 3 for the week."],
+  callouts: ["Gather loose papers, receipts, notes.", "Look back at last week, then ahead at next week.", "Mark off what's done; add what's new.", "Pick your top 3 for the week."],
   steps: ["Collect loose papers, notes, and receipts into one pile. Go through the pile: toss, file, or add a task.", "Empty your head: add anything new to your list.", "Review last week's calendar for loose ends.", "Review next week's calendar. Add prep tasks.", "Pick three things that matter most this week."],
   cheese: "Do the weekly reset at the same time every week, with coffee. Habit beats willpower.",
   avoid: ["Don't skip the weekly reset on busy weeks. Those are the weeks you need it most."],
@@ -174,7 +174,7 @@ window.GUIDES = [
 {
   id: "deadline", title: "Deadline Today", short: "A task is due today and you're behind", mins: 60, e: 2,
   voice: "Clock's running. We stop reading the case file and start making the arrest.",
-  callouts: ["Check the clock. How many real hours left?", "Break the job into 3 pieces.", "Timebox each piece.", "Ship it. Good enough and on time wins."],
+  callouts: ["Check the clock. How many real hours left?", "Break the job into 3 pieces.", "Give each piece a set amount of time.", "Turn it in. Good enough and on time beats perfect and late."],
   steps: ["Write down exactly what \"done\" means. Smallest version that counts.", "Break the task into 3 pieces and guess how long each piece takes.", "Set a timer and work on piece 1. Phone away.", "Short break, then piece 2, then 3.", "Turn the task in. Polish only if time's left."],
   cheese: "If the work can't be done in time, tell the person now and offer a partial plus a time. Early beats a surprise.",
   avoid: ["Don't start with the easy, low-value parts to feel busy.", "Don't polish piece 1 while pieces 2 and 3 don't exist."],
@@ -184,7 +184,7 @@ window.GUIDES = [
 {
   id: "study", title: "Study Session", short: "Learn something for a class, test, or job", mins: 30, e: 2,
   voice: "Re-reading feels like work and isn't. Testing yourself is.",
-  callouts: ["Close the book.", "Blurt: write everything you remember.", "Flashcards: got it pile, missed it pile.", "Space it: today, tomorrow, 3 days, a week."],
+  callouts: ["Close the book.", "With the book closed, write down everything you remember.", "Flashcards: one pile for got it, one for missed it.", "Review again: today, tomorrow, in 3 days, in a week."],
   steps: ["Read a section once.", "Close the book. Write down everything you remember.", "Check what you missed. Make flashcards for what you missed.", "Test yourself again tomorrow, then in 3 days, then in a week.", "Spend more time on the flashcards you got wrong."],
   cheese: "Explain the material out loud like you're teaching someone. If you can't, that's the part to study.",
   avoid: ["Don't highlight the whole chapter and call it studying."],

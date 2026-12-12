@@ -53,7 +53,7 @@ window.GUIDES.push(
 {
   id: "wifidead", grp: "tech", title: "Dead Zones: Mesh, Extender, or a Wire", short: "Get Wi-Fi to the far room, porch, or shop", mins: 20, e: 2,
   voice: "A cable beats every gadget. If you can't run one, here's the order to try.",
-  callouts: ["Best: a network cable to a second access point.", "Coax already in the wall? Coax (MoCA) adapters.", "No cables: a mesh kit.", "Last resort: a plug-in extender."],
+  callouts: ["Best: a network cable to a second access point.", "TV cable (coax) already in the wall? Use coax network (MoCA) adapters.", "No cables: a mesh kit.", "Last resort: a plug-in extender."],
   steps: [
     "Try the 'Router Placement' guide first. Moving the box fixes more dead zones than buying stuff does.",
     "Can you run a network cable (Ethernet) to the weak spot? Then put a second access point or mesh unit there. This is the best option; Ethernet runs up to 328 feet.",
@@ -93,7 +93,7 @@ window.GUIDES.push(
 {
   id: "netbasic", grp: "tech", title: "How Your Home Network Works", short: "Modem, router, Wi-Fi, and DNS in plain words", mins: 10, e: 1,
   voice: "Five pieces, one picture. Once you see it, the troubleshooting makes sense.",
-  callouts: ["Modem: talks to the outside line.", "Router: makes your home network and Wi-Fi.", "Devices each get a local address.", "DNS: the internet's phone book."],
+  callouts: ["Modem: connects to the internet line from outside.", "Router: makes your home network and Wi-Fi.", "Each device gets its own home address number.", "DNS: turns website names into addresses, like a phone book."],
   steps: [
     "The line: fiber, cable, DSL, fixed wireless, or satellite brings the internet to the house.",
     "The modem translates that line into regular internet. One cable in from outside, one cable out to the router. Sometimes the modem and router are one box, often called a gateway.",
@@ -113,7 +113,7 @@ window.GUIDES.push(
 {
   id: "netspeed", grp: "tech", title: "Speed Test and What You Actually Need", short: "Stop paying for speed you don't use", mins: 10, e: 1,
   voice: "Most households pay for more speed than they use. Here's how to check.",
-  callouts: ["Test next to the router, then in your worst room.", "Download speed matters most.", "HD stream: 5 to 8 Mbps each.", "4K stream: about 25 Mbps each."],
+  callouts: ["Test next to the router, then in your worst room.", "Download speed matters most.", "HD video: 5 to 8 Mbps per stream.", "4K video: about 25 Mbps per stream."],
   steps: [
     "Run a speed test on a phone or laptop standing near the router. Then run one in your worst room. Write both numbers down.",
     "Near-router number much lower than your plan? Restart the modem and router and test again. Still low? Call the provider; that's on them.",
@@ -132,7 +132,7 @@ window.GUIDES.push(
 {
   id: "netsafe", grp: "tech", title: "Lock Down Your Router", short: "Six settings, about 20 minutes, once", mins: 20, e: 2,
   voice: "The router is the front door for every device in the house. Most are still on factory settings.",
-  callouts: ["Change the admin password (not just Wi-Fi).", "WPA3 or WPA2 (AES) security.", "Turn on automatic updates.", "Guest network for visitors and smart gadgets."],
+  callouts: ["Change the router's admin password, not just the Wi-Fi password.", "Security setting: WPA3, or WPA2 (AES).", "Turn on automatic updates.", "Guest network for visitors and smart gadgets."],
   steps: [
     "Find your router's app or settings page. The sticker on the router usually lists the address or app name.",
     "Change the admin password. That's the login for the settings, not the Wi-Fi password. Factory passwords are often public.",
@@ -152,7 +152,7 @@ window.GUIDES.push(
 {
   id: "techpw", grp: "tech", title: "Passwords and Two-Step Login", short: "One manager, one strong passphrase, MFA on the big ones", mins: 30, e: 2,
   voice: "You only have to remember one password. The manager remembers the rest.",
-  callouts: ["Password manager: remembers all of them.", "One long passphrase to unlock it.", "Two-step login (MFA) on email and bank first.", "Save the recovery codes on paper."],
+  callouts: ["Password manager: remembers all of them.", "One long passphrase to open the manager.", "Two-step login (MFA) on email and bank accounts first.", "Save the recovery codes on paper."],
   steps: [
     "Pick a password manager. Your phone or browser has one built in, or use a well-reviewed app with lots of users.",
     "Make one master passphrase: 5 to 7 unrelated words, 16+ characters. This is the one you memorize. Write it on paper and keep it somewhere safe at home until it sticks.",
@@ -172,7 +172,7 @@ window.GUIDES.push(
 {
   id: "techbak", grp: "tech", title: "Back Up Photos and Files", short: "The 3-2-1 rule, set once, runs itself", mins: 30, e: 2,
   voice: "Drives die without warning. The only question is whether there's a copy.",
-  callouts: ["3 copies: the original plus 2 backups.", "2 kinds of storage: drive and cloud.", "1 copy away from the house.", "Test it: restore one file."],
+  callouts: ["3 copies: the original plus 2 backups.", "2 kinds of storage: drive and cloud.", "1 copy away from the house.", "Test it: restore one file from the backup."],
   steps: [
     "List what you'd hate to lose: photos, tax papers, medical records, project plans, game saves.",
     "Turn on automatic cloud backup for your phone's photos. That's one copy off-site.",
@@ -192,7 +192,7 @@ window.GUIDES.push(
 {
   id: "pcslow", grp: "tech", title: "Slow Computer: Fix It in Order", short: "Restart, updates, startup apps, space", mins: 30, e: 2,
   voice: "Before you buy a new one, try these in order. Most slow computers are just carrying too much.",
-  callouts: ["Restart, really restart.", "Install updates.", "Turn off startup apps you don't need.", "Free up storage space."],
+  callouts: ["Restart fully, not just sleep.", "Install updates.", "Turn off startup apps you don't need.", "Free up storage space."],
   steps: [
     "Restart the computer. Not sleep, not lid closed: Start, Power, Restart. Then open only what you need.",
     "Install updates: Windows Update or the Mac's Software Update. Restart again after.",
@@ -212,7 +212,7 @@ window.GUIDES.push(
 {
   id: "printer", grp: "tech", title: "Printer Won't Print", short: "Offline, stuck, or missing", mins: 15, e: 1,
   voice: "Printers are the most dramatic devices in the house. Here's the calm-down routine.",
-  callouts: ["Power off printer, restart computer and router.", "Same Wi-Fi network as the computer.", "Clear the print queue.", "Uncheck 'Use Printer Offline.'"],
+  callouts: ["Turn off the printer. Restart the computer and router.", "Printer on the same Wi-Fi network as the computer.", "Clear the list of stuck print jobs (print queue).", "Uncheck 'Use Printer Offline.'"],
   steps: [
     "Check the obvious: paper, ink or toner, a blinking error light, a jam.",
     "Turn the printer off and unplug it. Restart the computer. Restart the router if Wi-Fi's been flaky. Plug the printer back in.",
@@ -232,7 +232,7 @@ window.GUIDES.push(
 {
   id: "smartplug", grp: "tech", title: "Smart Plugs and Gadgets That Won't Connect", short: "Usually fixed by joining the 2.4 GHz Wi-Fi network", mins: 15, e: 1,
   voice: "Cheap smart gadgets only speak the older 2.4 GHz Wi-Fi. Your phone is probably on 5 GHz. That's the whole fight.",
-  callouts: ["Put the gadget in pairing mode (fast blink).", "Set it up next to the router.", "Phone on 2.4 GHz during setup.", "Then move it to its real spot."],
+  callouts: ["Put the gadget in pairing mode (fast blink).", "Set it up next to the router.", "Phone on the 2.4 GHz Wi-Fi network during setup.", "Then move it to its real spot."],
   steps: [
     "Check the box: most smart plugs, bulbs, and cameras say 2.4 GHz only.",
     "Put the gadget in pairing mode, usually by holding its button until the light blinks fast. Hold 5 to 10 seconds to reset if it was set up before.",
@@ -252,7 +252,7 @@ window.GUIDES.push(
 {
   id: "cables", grp: "tech", title: "Cables and Ports Decoder", short: "Which plug is which, and which cable to buy", mins: 10, e: 1,
   voice: "Half the junk drawer is cables nobody can identify. Here's the cheat sheet.",
-  callouts: ["USB-C: small oval, both ways up.", "HDMI: flat, wide, TV and console.", "Ethernet: phone-jack-looking, clicks in.", "Coax: round, screws on."],
+  callouts: ["USB-C: small oval, plugs in either way up.", "HDMI: flat and wide, for TVs and game consoles.", "Ethernet (network cable): like a wide phone plug. Clicks in.", "Coax (TV cable): round, screws on."],
   steps: [
     "USB-C: small, oval, plugs in either way. Phones, laptops, controllers, new chargers. Not all USB-C cables are equal: certified ones are labeled 60W or 240W for charging power. Buy 240W for laptops.",
     "USB-A: the old flat rectangle that never goes in right the first time. Still on chargers and computers.",
@@ -272,7 +272,7 @@ window.GUIDES.push(
 {
   id: "surge", grp: "tech", title: "Surge Protectors and Battery Backup", short: "Storms vs. your electronics", mins: 15, e: 1,
   voice: "Not every power strip is a surge protector. And none of them stop a direct lightning hit.",
-  callouts: ["UL 1449 on the label, or it's just a strip.", "330 V let-through is best; lower is better.", "1,000+ joules for computers and TVs.", "Battery backup (UPS) for router and modem."],
+  callouts: ["UL 1449 on the label, or it's just a power strip.", "Let-through voltage: 330 V is best. Lower numbers are better.", "1,000 joules or more for computers and TVs.", "Battery backup (UPS) for the router and modem."],
   steps: [
     "Look at the label. A real surge protector says UL 1449. A plain power strip only adds outlets.",
     "Check the let-through (clamping) voltage: 330 V is the best common rating. Higher numbers protect less.",

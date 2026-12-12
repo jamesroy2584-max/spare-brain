@@ -100,7 +100,7 @@ window.GUIDES.push(
 {
   id: "msstart", grp: "ms", title: "New to MS: The First 90 Days", short: "What it is, the types, and what to do first", mins: 4, e: 1,
   voice: "Nobody hands you a manual at diagnosis. This is the short one. You don't have to learn it all this week.",
-  callouts: ["Immune system hits nerve coating.", "Types: CIS, relapsing, progressive.", "Start treatment early.", "Build your team."],
+  callouts: ["The immune system attacks the coating on nerves.", "Types: CIS (a first episode), relapsing, progressive.", "Starting treatment early helps.", "Build your care team."],
   steps: [
     "What it is. In MS, your immune system attacks myelin, the coating on nerves in your brain, spinal cord, and optic nerves. Signals slow down or misfire. Where the damage is decides the symptom.",
     "You're not rare. About 1 million people in the U.S. and 3.1 million worldwide have MS. It isn't contagious, it isn't your fault, and most people with MS live a long life.",
@@ -119,7 +119,7 @@ window.GUIDES.push(
 {
   id: "msrelapse", grp: "ms", title: "Relapse or Pseudo-Relapse? The 24-Hour Check", short: "New symptom? Sort it out before you panic", mins: 3, e: 1,
   voice: "A bad day isn't automatically a relapse. Infection and heat fake it all the time. Check first, then call.",
-  callouts: ["New or worse, over 24 hours?", "Fever? Infection? Heat?", "Cool down, rest, recheck.", "Still there? Call neuro."],
+  callouts: ["New or worse symptoms lasting over 24 hours?", "Check for fever, infection, or heat. Those can bring back old symptoms.", "Cool down, rest, and check again.", "Still there? Call your neurologist."],
   steps: [
     "A true relapse: a new symptom or an old one getting clearly worse, lasting more than 24 hours, at least 30 days after your last relapse, with no fever or infection behind it.",
     "A pseudo-relapse looks the same but is caused by something else: heat, fever, a UTI, a cold, stress, bad sleep, or overdoing it. A pseudo-relapse fades when the trigger is fixed, usually within a day.",
@@ -138,7 +138,7 @@ window.GUIDES.push(
 {
   id: "msheat", grp: "ms", title: "Heat and MS: Surviving Summer", short: "Pre-cool, plan around noon, and why it's temporary", mins: 3, e: 1,
   voice: "Heat doesn't damage anything. It just makes old symptoms act up for a while. Annoying, not permanent. Summer will try anyway.",
-  callouts: ["Pre-cool before you go.", "Out early, home by 10.", "Cool vest and ice water.", "Symptoms fade as you cool."],
+  callouts: ["Cool down before you go out.", "Go out early. Be home by 10 a.m.", "Cooling vest and ice water.", "Heat symptoms fade as you cool down."],
   steps: [
     "Most people with MS are heat-sensitive. Even a small rise in body temperature, half a degree, can slow damaged nerves. Old symptoms flare: blurry vision, weakness, fatigue, numbness.",
     "The good news: a heat flare isn't a relapse and doesn't cause new damage. Cool down and it usually fades.",
@@ -157,7 +157,7 @@ window.GUIDES.push(
 {
   id: "msfatigue", grp: "ms", title: "MS Fatigue: Plan, Position, Prioritize, Pace", short: "The kind sleep doesn't fix, and what does help", mins: 3, e: 1,
   voice: "This isn't regular tired. It's a dead battery with nothing plugged in. Rationing energy is a skill, not giving up.",
-  callouts: ["Plan the hard stuff early.", "Sit down to save energy.", "Drop what doesn't matter.", "Rest before you crash."],
+  callouts: ["Do the hard stuff early in the day.", "Sit down to save energy.", "Drop what doesn't matter today.", "Rest before you crash."],
   steps: [
     "MS fatigue hits most people with MS. It can come on suddenly, gets worse with heat and as the day goes on, and isn't fixed by a good night's sleep.",
     "Rule out the fakes. Ask your doctor about poor sleep, depression, anemia, thyroid, infections, and med side effects (some pain and spasm meds cause drowsiness).",
@@ -176,7 +176,7 @@ window.GUIDES.push(
 {
   id: "mspain", grp: "ms", title: "MS Pain: Know Which Kind You Have", short: "Nerve pain, MS hug, face pain, and sore muscles", mins: 4, e: 1,
   voice: "MS pain comes in flavors, and each one needs a different fix. Naming it is half the work. The other half is your doctor.",
-  callouts: ["Nerve: burning, pins, shocks.", "Hug: band around the chest.", "Face: sudden stabbing pain.", "Muscle: from posture and gait."],
+  callouts: ["Nerve pain: burning, pins and needles, shocks.", "MS hug: a tight band around the chest.", "Face: sudden stabbing pain (trigeminal neuralgia).", "Muscle pain: from posture and how you walk."],
   steps: [
     "Pain is common in MS. Name the type and your doctor can pick the right treatment. Regular painkillers often don't touch nerve pain. Numb, muffled, tingling, touch-sensitive skin, or restless legs? The Nerve and skin check on the Health tab sorts those out.",
     "Nerve pain (neuropathic). Burning, pins and needles, electric, or cold feelings, often in the legs or feet. Usual meds: gabapentin, pregabalin, duloxetine, amitriptyline. Cooling or warmth can help.",
@@ -195,7 +195,7 @@ window.GUIDES.push(
 {
   id: "mspainflare", grp: "ms", title: "Bad Pain Day: The Today Plan", short: "What to do in the next hour", mins: 2, e: 1,
   voice: "It's bad right now. Skip the theory. Small moves, in order, and you get to stop when it's enough.",
-  callouts: ["Phone close. Red flags? 911.", "Meds as prescribed.", "Cold pack or warmth.", "One task on today's list."],
+  callouts: ["Phone close. Warning signs like chest pain or weakness on one side? Call 911.", "Meds as prescribed.", "Cold pack or heat, whichever helps.", "Just one task on today's list."],
   steps: [
     "Red flags first. Chest pain or pressure, trouble breathing, sudden vision loss, new weakness on one side, the worst headache of your life, or fever with a stiff neck: call 911.",
     "Take what's prescribed, at the right time. Write down what and when, so you don't double-dose with fog.",
@@ -214,7 +214,7 @@ window.GUIDES.push(
 {
   id: "msspasm", grp: "ms", title: "Spasticity: Stiff, Tight, Jumping Muscles", short: "Stretch, find triggers, and ask about meds", mins: 3, e: 2,
   voice: "Legs that lock up or kick on their own. Common, fixable-ish, and stretching is the main tool, not a fancy gadget.",
-  callouts: ["Hold each stretch 30-60 seconds.", "Slow and gentle, never bounce.", "Cool room, water nearby.", "A PT sets the plan."],
+  callouts: ["Hold each stretch 30 to 60 seconds.", "Slow and gentle. Never bounce.", "Cool room, water nearby.", "A physical therapist sets up your plan."],
   steps: [
     "Spasticity is stiffness or spasms from muscles getting too many signals. Most people with MS get some. Legs are the usual spot.",
     "Stretch daily. Slow, gentle, held 30 to 60 seconds each. Morning and evening. Calves, hamstrings, thighs, hips. Never bounce.",
@@ -233,7 +233,7 @@ window.GUIDES.push(
 {
   id: "msbladder", grp: "ms", title: "Bladder and Bowel: The Stuff Nobody Asks About", short: "Urgency, leaks, UTIs, and constipation", mins: 3, e: 1,
   voice: "Everybody with MS has a bathroom story. Doctors have heard all of them, so don't skip this one out of embarrassment.",
-  callouts: ["Keep drinking water.", "Cut caffeine and soda.", "UTI signs? Urine test.", "Carry a small kit."],
+  callouts: ["Keep drinking water. Cutting back makes it worse.", "Cut caffeine and soda.", "Signs of a bladder infection? Ask for a urine test.", "Carry a small kit: wipes, pad, spare underwear."],
   steps: [
     "Bladder problems happen to most people with MS. Common ones: rushing, going often, getting up at night, leaks, or not emptying all the way.",
     "Don't cut back on water. Concentrated pee irritates the bladder more. Aim for steady sips; cut back only in the 2 hours before bed.",
@@ -252,7 +252,7 @@ window.GUIDES.push(
 {
   id: "mscog", grp: "ms", title: "Brain Fog With MS", short: "Memory, focus, and finding words", mins: 3, e: 1,
   voice: "You're not getting dumber. The connection got slower. Workarounds aren't cheating; they're the job.",
-  callouts: ["Write it down, every time.", "One thing at a time.", "Same place for keys.", "Alarms for everything."],
+  callouts: ["Write things down, every time.", "One thing at a time.", "Keys always go in the same place.", "Phone alarms for everything."],
   steps: [
     "About half of people with MS have some change in thinking: slower processing, word-finding, memory, focus, or multitasking. Intelligence usually stays intact.",
     "Brain fog gets worse with fatigue, heat, poor sleep, depression, pain, and some meds. Fix those and fog often lifts.",
@@ -271,7 +271,7 @@ window.GUIDES.push(
 {
   id: "msmood", grp: "ms", title: "Mood and MS: Depression, Anxiety, and Grief", short: "Common, part of the illness, and treatable", mins: 3, e: 1,
   voice: "MS can hit the mood wiring directly, on top of everything else. Getting help for it counts as treating your MS.",
-  callouts: ["Common, not weakness.", "Tell your doctor.", "Talk therapy works.", "Crisis? Call 988."],
+  callouts: ["Common with MS. Not a weakness.", "Tell your doctor.", "Talk therapy helps.", "In crisis? Call or text 988 (US)."],
   steps: [
     "About half of people with MS have major depression at some point, far more than the general population. It can be a reaction to MS, a symptom of it, or both.",
     "Signs: low mood or no interest in things for 2 weeks or more, sleep and appetite changes, hopelessness, guilt, irritability. Fatigue overlaps, so tell your doctor everything.",
@@ -290,7 +290,7 @@ window.GUIDES.push(
 {
   id: "msvision", grp: "ms", title: "Vision and MS: Optic Neuritis and Double Vision", short: "Blur, eye pain, and when it's urgent", mins: 3, e: 1,
   voice: "Eyes are often the first place MS shows up. Most vision changes improve, but some need same-day help.",
-  callouts: ["Blur or pain in one eye? Call today.", "Double vision? Patch one eye.", "Regular eye exams.", "Big fonts, high contrast."],
+  callouts: ["Blurry vision or pain in one eye? Call your doctor today.", "Double vision? Cover one eye with a patch.", "Regular eye exams.", "Big fonts and high contrast on your screens."],
   steps: [
     "Optic neuritis is inflammation of the nerve behind the eye. Signs: blurry or dim vision in one eye, faded colors, pain when you move the eye. It's often the first MS symptom.",
     "Most people recover much of their vision over weeks to months. Steroids can speed recovery.",
@@ -309,7 +309,7 @@ window.GUIDES.push(
 {
   id: "msmove", grp: "ms", title: "Walking, Balance, and Falls", short: "Move safely, exercise smart, use the right gear", mins: 4, e: 2,
   voice: "A cane isn't defeat. It's a tool that buys you more miles. Use the gear, keep moving, and stay upright.",
-  callouts: ["Light the path, clear the floor.", "Cane at wrist height.", "Exercise most days, pools too.", "Fall? Chair, kneel, push up."],
+  callouts: ["Light the path, clear the floor.", "Cane handle at wrist height.", "Exercise most days. Pool workouts count.", "After a fall: crawl to a chair, kneel, push up."],
   steps: [
     "Walking and balance problems are common in MS: weakness, foot drop, numb feet, dizziness, spasticity, and fatigue all play a part.",
     "Get a physical therapy (PT) evaluation. A physical therapist fits the right aid (cane, trekking poles, brace for foot drop, walker) and give you exercises that work.",
@@ -328,7 +328,7 @@ window.GUIDES.push(
 {
   id: "msdmt", grp: "ms", title: "MS Treatments: Your Options in Plain English", short: "What disease-modifying therapies do, and what to ask", mins: 4, e: 1,
   voice: "There are more than 20 approved treatments. The best one is the one that works for you and that you'll actually take.",
-  callouts: ["Injections at home.", "Pills.", "Infusions at a center.", "Labs and monitoring."],
+  callouts: ["Shots you give yourself at home.", "Pills taken by mouth.", "IV drips at an infusion center.", "Regular blood tests and scans to check safety."],
   steps: [
     "Disease-modifying therapies (DMTs) reduce relapses, new MRI lesions, and slow disability. They don't cure MS or fix existing symptoms.",
     "Injections: interferon beta, glatiramer acetate, ofatumumab.",
@@ -347,7 +347,7 @@ window.GUIDES.push(
 {
   id: "msappt", grp: "ms", title: "Neurologist Visit Prep: Make 15 Minutes Count", short: "Symptom log, top 3, and what to bring", mins: 3, e: 1,
   voice: "The appointment is short and your memory will glitch the minute you sit down. Bring the paper. The paper doesn't get fog.",
-  callouts: ["Log symptoms weekly.", "Top 3 concerns, written.", "Bring meds and someone.", "Repeat back the plan."],
+  callouts: ["Write down symptoms every week.", "Your top 3 concerns, written down.", "Bring your meds list and someone you trust.", "Repeat the plan back before you leave."],
   steps: [
     "Keep a simple log. Once a week: fatigue, pain (0 to 10), walking, bladder, mood, sleep, thinking. Note any falls, infections, or new symptoms with dates.",
     "Write your top 3. What do you most need fixed? Put the biggest first. Hand the list to the doctor at the start.",
@@ -366,7 +366,7 @@ window.GUIDES.push(
 {
   id: "msmoney", grp: "ms", title: "Work, Money, and Benefits With MS", short: "Your rights at work, SSDI, and where to get help", mins: 4, e: 1,
   voice: "MS is expensive and paperwork is its own symptom. There's help. You just have to know which door to knock on.",
-  callouts: ["Accommodations at work.", "Disability forms: start early.", "Keep your medical records.", "Call the Navigator."],
+  callouts: ["Ask for changes at work that help (accommodations).", "Disability forms: start early.", "Keep copies of your medical records.", "Call the MS Navigator: 1-800-344-4867."],
   steps: [
     "Work rights. The ADA protects workers at employers with 15 or more employees. You don't have to disclose MS in an interview. To get accommodations, you share what you need, not necessarily the diagnosis.",
     "Accommodations: flexible hours, remote work, a closer parking spot, a fan or cooler workspace, rest breaks, written instructions. The Job Accommodation Network gives free advice.",
@@ -385,7 +385,7 @@ window.GUIDES.push(
 {
   id: "msfood", grp: "ms", title: "Food, Vitamin D, and Smoking", short: "No magic MS diet, but some things matter", mins: 3, e: 1,
   voice: "Plenty of people will sell you the MS cure diet. None has been proven. Boring healthy eating wins, and quitting smoking is the big one.",
-  callouts: ["Balanced plate, no miracle diet.", "Fruits and vegetables.", "Ask about vitamin D.", "Quit smoking."],
+  callouts: ["A balanced plate. No diet cures MS.", "Plenty of fruits and vegetables.", "Ask your doctor about vitamin D.", "If you smoke, quitting helps."],
   steps: [
     "No specific diet has been proven to change MS. The basic advice: vegetables, fruits, whole grains, lean protein, healthy fats, and less processed food, sugar, and red meat.",
     "Low-FODMAP for IBS? Low-FODMAP works fine with this advice. Build the healthy basics from your safe list, and work with a dietitian so you don't cut too much.",
@@ -404,7 +404,7 @@ window.GUIDES.push(
 {
   id: "mssleep", grp: "ms", title: "Sleep and MS", short: "Night bladder, spasms, pain, and racing brain", mins: 3, e: 1,
   voice: "Bad sleep makes every MS symptom louder. Fix what's waking you up, and the rest of the day gets easier.",
-  callouts: ["A fan for cool air.", "Dark room.", "Same wake time daily.", "Ask about sleep apnea."],
+  callouts: ["A fan for cool air.", "Dark room.", "Wake up at the same time every day.", "Ask your doctor about sleep apnea."],
   steps: [
     "Sleep problems are common in MS, and they make fatigue, pain, mood, and thinking worse.",
     "Find the cause. Night bathroom trips, spasms, pain, restless legs, depression, sleep apnea, or meds (steroids, some DMTs).",
@@ -423,7 +423,7 @@ window.GUIDES.push(
 {
   id: "mscare", grp: "ms", title: "For Care Partners and Family", short: "How to help without taking over", mins: 3, e: 1,
   voice: "You love them and you're tired too. Both are true. Helping well means asking, not guessing, and keeping your own tank full.",
-  callouts: ["Offer, ask, don't assume.", "Share the load with a list.", "Plan bad days together.", "Take care of you."],
+  callouts: ["Offer and ask. Don't assume what they need.", "Share the load with a written list.", "Plan bad days together.", "Take care of yourself too."],
   steps: [
     "Ask what help the person with MS wants, and when. \"Do you want help with that, or company?\" Taking over can feel worse than struggling.",
     "Learn invisible symptoms. Fatigue, pain, fog, and heat sensitivity don't show, but they're real. \"You looked fine yesterday\" hurts.",

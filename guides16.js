@@ -43,7 +43,7 @@ window.GUIDES.push(
 {
   id: "isitstart", grp: "isit", title: "Is It Serious? Start Here", short: "Four levels: 911, today, this week, or watch it", mins: 3, e: 1,
   voice: "You don't have to figure out what it is. You only have to figure out how fast to move.",
-  callouts: ["911: can't breathe, chest, stroke signs, passing out.", "Today: getting worse, fever with pain, can't keep water down.", "This week: new, odd, or not going away.", "Watch it: mild, familiar, getting better."],
+  callouts: ["Call 911: can't breathe, chest pain, stroke signs, passing out.", "Today: getting worse, fever with pain, can't keep water down.", "This week: new, odd, or not going away.", "Watch it: mild, familiar, getting better."],
   steps: [
     "911 now: trouble breathing, chest pain or pressure, stroke signs (face, arm, speech, sudden vision or balance), passing out, a seizure, heavy bleeding, sudden worst-ever headache, or confusion that's new.",
     "ER or urgent care today: pain that keeps getting worse, fever with bad pain, can't keep fluids down, a head bump while on blood thinners, a leg that's swollen and sore on one side, or a cut that needs stitches.",
@@ -84,7 +84,7 @@ window.GUIDES.push(
 {
   id: "isitstrokems", grp: "isit", urg: true, title: "Is It a Stroke or My MS?", short: "Sudden means 911. Slow means check first", mins: 3, e: 1,
   voice: "MS doesn't make you immune to strokes. Speed is the tell. Seconds to minutes: 911. Hours to days: the relapse check.",
-  callouts: ["Came on in seconds or minutes? 911.", "Face, arm, speech, vision, balance.", "Built up over hours or days? Relapse check.", "Old symptom, hot day? Cool down first."],
+  callouts: ["Came on in seconds or minutes? Call 911.", "Check the face, arms, speech, vision, and balance.", "Built up over hours or days? Do the relapse check.", "Old symptom on a hot day? Cool down first."],
   steps: [
     "Stroke usually hits all at once: face droop, one arm or leg weak, slurred or strange speech, sudden vision loss or double vision, sudden loss of balance, or the worst headache of your life.",
     "Any of those, out of nowhere: call 911 and note the time you were last normal. Don't sort it out yourself. That's the hospital's job, and time matters.",
@@ -145,7 +145,7 @@ window.GUIDES.push(
 {
   id: "isitbelly", grp: "isit", title: "Is It My IBS or Something Else?", short: "Red flags that aren't a normal flare", mins: 3, e: 1,
   voice: "IBS is miserable, but it follows a pattern. You're watching for anything that breaks your pattern.",
-  callouts: ["Your usual pattern? Likely IBS.", "Blood, black stool, weight loss: call.", "Lower right pain that's worsening: ER.", "Can't keep fluids down: today."],
+  callouts: ["Your usual pattern? Likely IBS.", "Blood, black stool, or weight loss: call your doctor.", "Lower right belly pain that keeps getting worse: go to the ER.", "Can't keep fluids down: get seen today."],
   steps: [
     "Usually IBS: cramping, bloating, gas, diarrhea or constipation that feels like your usual flare and eases after a bowel movement or with your usual plan.",
     "Call your doctor soon: blood in or on your stool, weight loss you can't explain, fever with belly symptoms, symptoms that wake you up at night, new or changed symptoms after 50, or a family history of colon cancer, celiac, or inflammatory bowel disease.",
@@ -181,7 +181,7 @@ window.GUIDES.push(
 {
   id: "isitinfect", grp: "isit", urg: true, title: "Is It a UTI, or Is It Sepsis?", short: "Bladder signs, kidney signs, and when it's 911", mins: 3, e: 1,
   voice: "A UTI is a nuisance. A UTI that spreads is an emergency. MS bladders get more UTIs, and UTIs fake relapses.",
-  callouts: ["Burning, urgency, cloudy pee: call today.", "Fever, back or side pain: today, not tomorrow.", "Confused, clammy, racing heart: 911.", "Say: \"Could this be sepsis?\""],
+  callouts: ["Burning, urgency, cloudy pee: call today.", "Fever, back or side pain: get seen today, not tomorrow.", "Confused, clammy, racing heart: call 911.", "Say: \"Could this be sepsis?\""],
   steps: [
     "Bladder infection signs: burning when you pee, needing to go often or urgently, cloudy, bloody, or strong-smelling pee, and lower belly pressure.",
     "Any of those signs: call your doctor or urgent care today for a urine test. With MS, an untreated UTI can make old symptoms flare.",
@@ -199,7 +199,7 @@ window.GUIDES.push(
 {
   id: "isitallergy", grp: "isit", urg: true, title: "Is It Just Hives, or Anaphylaxis?", short: "When an allergic reaction becomes 911", mins: 2, e: 1,
   voice: "Itchy skin alone is a bad afternoon. Itchy skin plus anything else, like throat, breathing, belly, or dizzy, is an emergency.",
-  callouts: ["Throat tight, hoarse, wheezing: epinephrine, 911.", "Two body areas at once: same.", "Lie down, legs up.", "Hives only, breathing fine: watch closely."],
+  callouts: ["Throat tight, hoarse voice, wheezing: use epinephrine, call 911.", "Symptoms in two body areas at once: same thing, epinephrine and 911.", "Lie down with legs up.", "Hives only, breathing fine: watch closely."],
   steps: [
     "Anaphylaxis usually starts within 5 to 30 minutes of a sting, food, or medicine, and hits more than one part of the body.",
     "Emergency signs: throat tightness, hoarse voice, trouble swallowing, wheezing or trouble breathing, swelling of lips, tongue, or face, dizziness or fainting, vomiting or bad cramps, or a feeling that something awful is happening.",
@@ -218,7 +218,7 @@ window.GUIDES.push(
 {
   id: "isithead", grp: "isit", urg: true, title: "Hit My Head: ER or Not?", short: "Danger signs after a fall or bump", mins: 3, e: 1,
   voice: "Most bumps are just bumps. A few aren't, and the warning signs can show up hours later. So: check now, and have someone check on you.",
-  callouts: ["Passed out, vomiting, worse headache: 911.", "On blood thinners or daily aspirin: get checked today.", "Confused, slurred, one side weak: 911.", "Someone checks on you for 24 hours."],
+  callouts: ["Passed out, throwing up, or headache getting worse: call 911.", "On blood thinners or daily aspirin: get checked today.", "Confused, slurred speech, one side weak: call 911.", "Have someone check on you for 24 hours."],
   steps: [
     "911 or the ER right away: a headache that gets worse and won't quit, repeated vomiting, slurred speech, weakness or numbness, a seizure, one pupil bigger than the other, getting more confused or agitated, very drowsy or hard to wake, or passing out, even briefly.",
     "Get checked today even if you feel fine: you take a blood thinner or daily aspirin, you're over 65, or you can't remember the fall. Bleeding inside the skull can be slow.",
@@ -236,7 +236,7 @@ window.GUIDES.push(
 {
   id: "isitdue", grp: "isit", title: "Checkups You Might Be Due For", short: "Quick screening list by age, in plain English", mins: 4, e: 1,
   voice: "Screenings are the boring kind of health check. That's the point. Catching things while they're boring.",
-  callouts: ["Blood pressure: every adult.", "Colon: 45 to 75.", "Diabetes: 35 to 70 if overweight.", "Ask for a yearly wellness visit."],
+  callouts: ["Blood pressure check: every adult.", "Colon cancer screening: ages 45 to 75.", "Diabetes test: ages 35 to 70 if overweight.", "Ask for a yearly wellness visit."],
   steps: [
     "Every adult: blood pressure, depression screening, and questions about alcohol, drugs, and smoking. Anxiety screening up to 64.",
     "Once in your life, age 18 to 79: hepatitis C. Age 15 to 65: HIV, at least once.",

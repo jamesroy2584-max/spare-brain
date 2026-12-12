@@ -58,7 +58,7 @@ window.GUIDES.push(
 {
   id: "safeloop", grp: "safe", title: "The Decision Loop: Notice, Orient, Decide, Act", short: "How fights and threats really unfold", mins: 4, e: 1,
   voice: "A fighter pilot worked this out in the 1950s. Whoever finishes the loop first usually wins, and nobody gets an award for second place.",
-  callouts: ["Notice: something's off.", "Orient: what does it mean?", "Decide: one simple plan.", "Act, then loop again."],
+  callouts: ["Notice: something seems off.", "Orient: what could it mean?", "Decide: pick one simple plan.", "Act, then start again at Notice."],
   steps: [
     "Everyone runs the same loop, over and over: notice what's happening, figure out what it means, pick a move, do it. Then notice what changed and go again.",
     "Notice. Head up, phone down in transition spots: parking lots, doorways, gas stations, stairwells. You can't decide about something you never saw.",
@@ -77,7 +77,7 @@ window.GUIDES.push(
 {
   id: "safegut", grp: "safe", title: "Trust Your Gut: The Warning Signs", short: "When someone's charm feels like a sales pitch", mins: 4, e: 1,
   voice: "Your gut isn't being dramatic. It's processing faster than you are, and it's usually right.",
-  callouts: ["The hair-raise is information.", "Unasked-for help.", "Too many details.", "Say no once, and mean it."],
+  callouts: ["That uneasy feeling is information. Take it seriously.", "Help you didn't ask for, pushed on you.", "Too many details in their story.", "Say no once, and mean it."],
   steps: [
     "Fear is a signal, not a character flaw. That sudden \"nope\" usually means your brain spotted something before you could name it. Act on it first, explain it later. Or never.",
     "Fake teamwork. \"We're in the same boat.\" \"Let's get these bags inside.\" A stranger creating a \"we\" that doesn't exist is trying to skip the trust part.",
@@ -97,7 +97,7 @@ window.GUIDES.push(
 {
   id: "safeaware", grp: "safe", title: "Awareness Without Paranoia", short: "Relaxed but awake, not on high alert", mins: 3, e: 1,
   voice: "You don't need to scan the room like you're starring in an action movie. Just don't be asleep.",
-  callouts: ["Head up in doorways.", "Know two ways out.", "Spot what doesn't fit.", "Keys in hand, phone away."],
+  callouts: ["Look up when you go through doorways.", "Know two ways out.", "Notice what seems out of place.", "Keys in your hand, phone put away."],
   steps: [
     "There are four levels. Zoned out: phone, earbuds, lost in thought. Relaxed alert: awake, easygoing, noticing. Something's off: you've spotted one thing that doesn't fit. Act now: that thing is coming at you.",
     "Live in relaxed alert when you're out. Relaxed alert isn't fear. Relaxed alert is the way you'd drive: calm, watching the road.",
@@ -117,7 +117,7 @@ window.GUIDES.push(
 {
   id: "safeapproach", grp: "safe", title: "When a Stranger Approaches", short: "Questions, distraction, and keeping distance", mins: 4, e: 2,
   voice: "Most attacks start with a conversation. Bad people ask for the time, too.",
-  callouts: ["Open hands up, palms out.", "Keep 2 arm lengths.", "Short, loud, and clear.", "Move toward people and light."],
+  callouts: ["Open hands up, palms out.", "Stay 2 arm lengths away.", "Speak short, loud, and clear: \"Stop. Back up.\"", "Move toward other people and light."],
   steps: [
     "The test. Before an attack, people often check you first. They ask for the time, a light, directions, or change. They're seeing if you're distracted, polite, and easy to get close to.",
     "Stop the approach early. Turn so you're facing them, take a step back, and raise both hands at chest height, palms out. It looks like \"whoa, hold on,\" but it also puts your hands where they can protect your face.",
@@ -137,7 +137,7 @@ window.GUIDES.push(
 {
   id: "safetalk", grp: "safe", title: "Talk It Down: De-escalation", short: "Calm an angry person without getting hurt", mins: 4, e: 2,
   voice: "Winning the argument and getting home safe are two different goals. Pick getting home.",
-  callouts: ["Stand to the side, not square on.", "Hands open and low.", "Calm face, low voice.", "Leave a way out, for both of you."],
+  callouts: ["Stand a little to the side, not straight in front of them.", "Hands open and low.", "Calm face, low voice.", "Leave a way out, for both of you."],
   steps: [
     "Your goal is to leave, not win. Pride is cheap to give up. A hospital bill isn't.",
     "Calm your body first. Breathe in slowly, then breathe out longer. They'll copy your calm, or at least have less to push against.",
@@ -157,7 +157,7 @@ window.GUIDES.push(
 {
   id: "safeflinch", grp: "safe", title: "Your Flinch Is a Tool", short: "Startled or surprised, then what", mins: 3, e: 2,
   voice: "You will flinch. Everyone does. The trick is to build your defense out of the flinch, instead of fighting it.",
-  callouts: ["Hands up, elbows in.", "Chin tucked.", "Then step and move.", "Exhale loud."],
+  callouts: ["Hands up by your face, elbows in.", "Chin tucked down.", "Then step away and keep moving.", "Breathe out loud."],
   steps: [
     "Startle is hardwired. A sudden move makes your hands come up, your chin drop, and your body curl. You can't train it away, and you shouldn't try.",
     "Make the flinch useful. Hands up by your face, elbows in, forearms like a helmet, chin tucked. That's a flinch, aimed better.",
@@ -175,7 +175,7 @@ window.GUIDES.push(
 {
   id: "safefight", grp: "safe", title: "If You Have to Fight", short: "Simple, ugly, and only long enough to escape", mins: 5, e: 3,
   voice: "This isn't a sport. There are no rounds and no points. The goal is to hurt them just enough to get away, then get away.",
-  callouts: ["Palm heel to the nose.", "Elbows up close.", "Knees to the groin and thighs.", "Fingers to the eyes."],
+  callouts: ["Push the heel of your palm into their nose.", "Elbows up, kept close to you.", "Knee to the groin and thighs.", "Fingers toward the eyes."],
   steps: [
     "Last resort only. You fight when you can't leave, can't talk, and can't hide. If you can run, run.",
     "Commit all the way. Half-hearted resistance makes things worse. Go from nothing to everything, and be loud.",
@@ -196,7 +196,7 @@ window.GUIDES.push(
 {
   id: "safecane", grp: "safe", title: "Self-Protection With a Cane or Disability", short: "When running isn't the plan", mins: 4, e: 2,
   voice: "Some people see a cane and think easy target. They're going to be disappointed.",
-  callouts: ["Plant your feet, back to a wall.", "Hand up, cane low.", "Jab the tip to the middle.", "Hook the leg or ankle."],
+  callouts: ["Feet planted, back to a wall.", "One hand up, cane held low.", "Jab the cane tip at the middle of their body.", "Hook their leg or ankle with the cane."],
   steps: [
     "The bad news first. People with disabilities face violent crime at much higher rates. Predators pick people they think can't fight back.",
     "The good news: you can carry a cane almost anywhere, including planes, courthouses, and schools. Nobody asks why you have it.",
@@ -218,7 +218,7 @@ window.GUIDES.push(
 {
   id: "safekids", grp: "safe", title: "Kids: Safe Adults and Tricky Situations", short: "What to teach kids, without the scary stuff", mins: 5, e: 2,
   voice: "\"Don't talk to strangers\" was well meant, but it backfires. Most harm to kids comes from someone they know, and a stranger might be exactly who saves them.",
-  callouts: ["Find a mom with kids or a worker.", "Yell: \"You're not my parent!\"", "Family code word.", "Kids tell, parents listen."],
+  callouts: ["Lost? Find a mom with kids or a store worker.", "Yell: \"You're not my parent!\"", "A family code word.", "Kids tell, parents listen."],
   steps: [
     "Teach behaviors, not stranger danger. The problem isn't strangers. It's any adult who asks a kid for help, offers a gift or a ride, or says \"don't tell.\"",
     "The rule: grown-ups ask grown-ups for help. An adult asking a kid to find a puppy or carry something is a red flag, every time.",
@@ -239,7 +239,7 @@ window.GUIDES.push(
 {
   id: "safeteens", grp: "safe", title: "Teens: Online, Parties, and Pressure", short: "Sextortion, location sharing, and getting home", mins: 5, e: 2,
   voice: "Teens are smart. Predators are counting on them being embarrassed, too.",
-  callouts: ["Location on, for family only.", "The \"come get me\" text.", "Screenshot, block, report.", "Watch your own drink."],
+  callouts: ["Location sharing on, for family only.", "A \"come get me\" text, set up ahead.", "Screenshot it, block them, report it.", "Keep your drink in your hand."],
   steps: [
     "The FBI reports a huge increase in sextortion of teens. Someone, usually pretending to be a cute teen, gets a picture and then demands money or more pictures. It moves fast, sometimes within hours.",
     "If it happens: don't pay, and don't send more. Paying never ends it. Screenshot everything, block them, report the account, and tell a trusted adult. It's not your fault, and you're not in trouble.",
@@ -259,7 +259,7 @@ window.GUIDES.push(
 {
   id: "safewomen", grp: "safe", title: "Women: Dates, Rides, and Drinks", short: "Practical habits, not a list of things to fear", mins: 5, e: 2,
   voice: "Blame belongs to the attacker. These are habits that tip the odds, not rules you're at fault for breaking.",
-  callouts: ["Check the plate and driver.", "Share your trip.", "Meet in public, drive yourself.", "Drink in sight."],
+  callouts: ["Check the license plate and driver match the ride app.", "Share your trip with a friend.", "Meet in public. Drive yourself.", "Keep your drink where you can see it."],
   steps: [
     "Nothing here is a rule you can be blamed for breaking. If something happens, it's on the person who did it. Every time.",
     "Rideshare. Match the license plate, car, and driver photo before you open the door. Ask \"Who are you here for?\" and don't say your name first. Sit in the back seat and share your trip in the app.",
@@ -280,7 +280,7 @@ window.GUIDES.push(
 {
   id: "safelgbt", grp: "safe", title: "LGBTQIA+ Safety: Apps, Travel, and Hate", short: "Date safely, travel smart, and know who to call", mins: 5, e: 2,
   voice: "You deserve to date, travel, and exist without a security briefing. Until then, here's the briefing.",
-  callouts: ["Video chat before meeting.", "Friend gets the details.", "Know the local laws.", "Hotlines saved."],
+  callouts: ["Video chat before meeting in person.", "A friend gets the details of where you'll be.", "Check the local laws before you travel.", "Hotline numbers saved in your phone."],
   steps: [
     "Dating apps are a known target. Fake profiles are used to rob, out, or attack people, especially gay and bi men and trans women. A quick video chat before meeting catches most fakes.",
     "Before you meet, screenshot their profile and send it to a friend with the place and time. Pick a code word: if you text it, or miss your check-in, the friend calls you or calls for help.",
@@ -300,7 +300,7 @@ window.GUIDES.push(
 {
   id: "safehate", grp: "safe", title: "Hate Incidents: Stay Safe, Document, Report", short: "Targeted for who you are, now what", mins: 5, e: 2,
   voice: "Being targeted for who you are is exhausting and wrong. You get to decide how to respond, and your safety comes first.",
-  callouts: ["Move toward people.", "Calm, short, no debate.", "Write down the exact words.", "Report: police, FBI, or community group."],
+  callouts: ["Move toward other people.", "Stay calm and short. Don't argue.", "Write down the exact words they used.", "Report it: police, FBI, or a community group."],
   steps: [
     "Safety first. If it's safe, leave or move toward other people, staff, or a store. Call 911 if you're in danger.",
     "Don't take the bait. Limit eye contact, keep your body language neutral, and don't argue. If you speak, keep it short and firm: \"Leave me alone.\" You are not there to change their mind.",
@@ -321,7 +321,7 @@ window.GUIDES.push(
 {
   id: "safebystand", grp: "safe", title: "Bystander: Help Without Becoming a Target", short: "Someone's being harassed, here's what you can do", mins: 4, e: 2,
   voice: "You don't have to be a hero. You just have to be the first person who doesn't look away.",
-  callouts: ["Distract: \"Hey, do you know what time it is?\"", "Get help from staff.", "Record, only if someone is already helping.", "Check in afterward."],
+  callouts: ["Distract: \"Hey, do you know what time it is?\"", "Get help from staff.", "Record video only if someone else is already helping.", "Check on the person afterward."],
   steps: [
     "There are five ways to help, and only one of them is confronting anyone. Pick whichever one feels safe for you.",
     "Distract. Interrupt the moment, not the person. Ask the target for directions, the time, or pretend you know them: \"Sam! There you are.\" Ignore the harasser.",
@@ -340,7 +340,7 @@ window.GUIDES.push(
 {
   id: "safedv", grp: "safe", title: "When the Danger Is Someone You Know", short: "Partner or family abuse and safety planning", mins: 5, e: 2,
   voice: "Most danger doesn't come from a stranger in an alley. It comes from someone with a key.",
-  callouts: ["The hotline, saved under a fake name.", "Go-bag stashed at a friend's.", "A code word for help.", "Check your phone and car for trackers."],
+  callouts: ["Hotline number saved under a fake name.", "Go-bag hidden at a friend's house.", "A code word that means \"I need help.\"", "Check your phone and car for tracking devices."],
   steps: [
     "Abuse isn't only hitting. Controlling money, isolating you from friends, tracking your phone, threats, choking, and threats to pets or kids all count. Advocates treat any choking as a serious danger sign.",
     "Talk to an advocate. The National Domestic Violence Hotline: call 800-799-7233 or text START to 88788. It's free, confidential, and 24/7. They help you make a plan, whether you stay or leave.",
@@ -361,7 +361,7 @@ window.GUIDES.push(
 {
   id: "safeolder", grp: "safe", title: "Older Adults: Scams, Home, and Caregivers", short: "Fraud, abuse, and staying independent safely", mins: 4, e: 1,
   voice: "Older adults are targeted because they're trusting, polite, and have savings. Two of those are virtues. All three are good reasons to slow down.",
-  callouts: ["Hang up and call back yourself.", "Peephole before the door.", "Watch for missing money.", "Hotlines on the fridge."],
+  callouts: ["Hang up and call back yourself, using a number you know.", "Look through the peephole before opening the door.", "Watch for missing money or things.", "Hotline numbers on the fridge."],
   steps: [
     "The big three scams. Grandkid in trouble (\"Grandma, I'm in jail, don't tell Mom\"). Fake government agent (the IRS, Social Security, Medicare). Tech support pop-ups. All three rush you and want gift cards, wire transfers, crypto, or cash.",
     "The fix: hang up and call back using a number you already know. A family code word stops the grandkid scam cold. See the Is This a Scam? guide.",
@@ -380,7 +380,7 @@ window.GUIDES.push(
 {
   id: "safedrills", grp: "safe", title: "Practice Drills: Flinch, Startle, and More", short: "Five-minute reps you can do sitting down", mins: 5, e: 1,
   voice: "Under stress you don't rise to the occasion. You fall back on what you've practiced. So practice the easy stuff, a little, often.",
-  callouts: ["Flinch: hands snap to your face.", "Fence: palms out, step back.", "Voice: one loud word.", "Exits: name two, every room."],
+  callouts: ["Flinch: hands snap up to your face.", "Fence: palms out in front of you, step back.", "Voice: one loud word, like \"Stop!\"", "Exits: name two in every room."],
   steps: [
     "Rules: short sessions, slow first, then normal speed. Stop if anything hurts. Most of these work sitting down, and none of them need gear. Pick two per day, not all of them.",
     "Flinch drill (partner, 2 minutes). Sit or stand relaxed. Your partner claps, waves a hand, or tosses a pillow at you at random times. Let your hands snap up to your face, elbows in, chin down. Breathe out sharply. Ten reps. The goal is a flinch that ends with your hands up, not a flinch that you stop.",
@@ -402,7 +402,7 @@ window.GUIDES.push(
 {
   id: "safehome", grp: "safe", title: "Home Safety Habits", short: "Doors, lights, packages, and who gets in", mins: 4, e: 1,
   voice: "Most break-ins are someone checking for an unlocked door. Don't be the house that passes the test.",
-  callouts: ["Lock it, even when you're home.", "Lights on a timer.", "Talk through the door.", "Phone by the bed."],
+  callouts: ["Lock the doors, even when you're home.", "Lights on a timer.", "Talk to strangers through the closed door.", "Phone by the bed at night."],
   steps: [
     "Lock up, every time. Most burglars come in through an unlocked door, window, or garage. That includes during the day while you're home.",
     "Make the outside boring to break into. Motion lights by the doors, bushes trimmed below the windows, and no ladder lying in the yard.",
@@ -422,7 +422,7 @@ window.GUIDES.push(
 {
   id: "safecar", grp: "safe", title: "Car Safety Habits", short: "Parking, stoplights, and getting in and out", mins: 4, e: 1,
   voice: "The car is a locked metal room with an engine. Use it like one.",
-  callouts: ["Park in the light.", "Keys out, look in, get in, lock.", "Leave room at stoplights.", "Bumped? Drive to a lit public place."],
+  callouts: ["Park in a lit spot.", "Keys out, look in the back seat, get in, lock the doors.", "At stoplights, leave room to pull around the car ahead.", "Bumped from behind? Drive to a lit public place before you get out."],
   steps: [
     "Doors locked, windows up, while you're driving and while you're parked.",
     "Park smart. Well-lit spots near the door, away from vans, dumpsters, and walls. Back in if you can, so you can drive straight out.",
@@ -443,7 +443,7 @@ window.GUIDES.push(
 {
   id: "safework", grp: "safe", title: "Workplace Violence", short: "Warning signs, threats, and what to do", mins: 5, e: 2,
   voice: "Workplace violence almost never comes out of nowhere. Somebody usually noticed something. Be the one who says it out loud.",
-  callouts: ["Tell a manager what you saw.", "Save threats in writing.", "Know your two exits.", "Run, hide, or fight."],
+  callouts: ["Tell a manager what you saw.", "Save threats in writing: texts, emails, notes.", "Know two ways out of your work area.", "Run, hide, or fight, in that order."],
   steps: [
     "Workplace violence covers more than shootings. Threats, intimidation, harassment, shoving, and abuse from customers or patients all count. Healthcare, retail, and anyone who handles cash or works alone at night face higher risk.",
     "Warning signs in a coworker: talking about weapons or past violence with excitement, specific threats (\"You'll all be sorry\"), fixating on a grudge, sudden isolation, angry outbursts, or a big change after a firing, divorce, or discipline.",
@@ -464,7 +464,7 @@ window.GUIDES.push(
 {
   id: "safebully", grp: "safe", title: "Bullying: Kids, Teens, and Adults", short: "In person, at school, or at work", mins: 5, e: 2,
   voice: "Bullying isn't a rite of passage, and it doesn't build character. It wears people down. Here's how to push back.",
-  callouts: ["Calm, short, walk away.", "Stick with friends.", "Write down dates and details.", "Tell an adult or HR, in writing."],
+  callouts: ["Stay calm, say little, walk away.", "Stick with friends.", "Write down dates and details.", "Tell an adult or HR, in writing."],
   steps: [
     "What it is. Repeated, deliberate harm by someone with more power: physical, verbal, social (leaving someone out, spreading rumors), or online. A single argument between equals isn't bullying. A pattern is.",
     "Kids and teens, in the moment: look them in the eye, say \"Stop\" or \"Whatever\" in a flat voice, and walk toward adults or friends. Bullies feed on a reaction. A boring target is a bad target.",
@@ -485,7 +485,7 @@ window.GUIDES.push(
 {
   id: "safecyber", grp: "safe", title: "Cyberbullying and Online Harassment", short: "Screenshot, block, report, and get it removed", mins: 4, e: 1,
   voice: "Online bullies have a big advantage: they can reach you at 2 a.m. You have one too. Everything they type leaves a record.",
-  callouts: ["Don't reply.", "Screenshot with the date.", "Block and report.", "Tell someone you trust."],
+  callouts: ["Don't reply.", "Screenshot it, with the date showing.", "Block them and report them.", "Tell someone you trust."],
   steps: [
     "What it looks like: mean messages, rumors, embarrassing photos, fake accounts pretending to be you, group chats that leave someone out on purpose, pile-ons in comments, and threats.",
     "Don't reply. A reply is what they want. Silence is boring.",
@@ -507,7 +507,7 @@ window.GUIDES.push(
 {
   id: "safeafter", grp: "safe", title: "After It Happens", short: "Attacked, threatened, or assaulted: the next hours and days", mins: 5, e: 2,
   voice: "Getting through it was step one. This part is slower, quieter, and still matters.",
-  callouts: ["Call 911 first.", "Few words to police at first.", "Write it down tonight.", "Get support. Shaky is normal."],
+  callouts: ["Call 911 first.", "Say only a few words to police at first.", "Write down what happened tonight.", "Get support. Feeling shaky is normal."],
   steps: [
     "Get safe, then call 911. Tell them where you are first, then what happened. Ask for medical help if anyone's hurt.",
     "See a doctor even if you feel fine. Adrenaline hides injuries, especially to the head and neck. After a sexual assault, you can get a medical exam whether or not you report it to police. RAINN: 800-656-4673.",

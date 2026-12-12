@@ -43,7 +43,7 @@ window.GUIDES.push(
 {
   id: "carestart", grp: "care", title: "Daily Care: The Bare Minimum", short: "The minimum that keeps you okay, in order", mins: 5, e: 1,
   voice: "On a bad day you're not trying to win. You're trying to stay above the floor.",
-  callouts: ["Meds on time.", "Water and something to eat.", "Teeth, or at least a rinse.", "Clean the spots that matter."],
+  callouts: ["Meds on time.", "Water and something to eat.", "Teeth, or at least a rinse.", "Wash the spots that matter: face, armpits, groin."],
   steps: [
     "Pick your floor: the few things that keep you safe and okay even on the worst day. For most people that's meds, water, food, teeth, toilet, and some rest.",
     "Order matters. Meds first (they're time-sensitive), then water and food, then teeth, then a quick clean.",
@@ -61,7 +61,7 @@ window.GUIDES.push(
 {
   id: "careteeth", grp: "care", title: "Teeth When It's Hard", short: "Two minutes, twice a day, any way that works", mins: 4, e: 1,
   voice: "Your teeth don't care where you brush them. They care that it happens.",
-  callouts: ["Fluoride toothpaste, pea-sized.", "Soft brush. Powered is fine.", "Two minutes: 30 seconds a side.", "Too tired? Rinse with fluoride."],
+  callouts: ["Fluoride toothpaste, pea-sized.", "Soft brush. Electric is fine.", "Two minutes: 30 seconds per section of your mouth.", "Too tired to brush? Rinse with fluoride mouthwash."],
   steps: [
     "Aim for twice a day, two minutes each, with fluoride toothpaste and a soft brush. Manual or powered both work.",
     "Two minutes is about 30 seconds for each quarter of your mouth. A song or a phone timer handles the counting.",
@@ -79,7 +79,7 @@ window.GUIDES.push(
 {
   id: "carebathe", grp: "care", title: "Getting Clean Without Wiping Out", short: "Sit, keep it lukewarm, and spot-clean between", mins: 15, e: 2,
   voice: "A shower that knocks you out for the afternoon isn't a win. Clean, then rest, is.",
-  callouts: ["Shower chair or bench.", "Handheld sprayer.", "Lukewarm, not hot.", "Robe to dry off sitting down."],
+  callouts: ["Shower chair or bench.", "Handheld shower head.", "Lukewarm water, not hot.", "A robe, so you can dry off sitting down."],
   steps: [
     "Shower when you have the most energy, or right before bed so you can rest after. Don't schedule it when you're rushed.",
     "Sit. A shower chair or tub transfer bench saves energy and lowers fall risk. Add a nonslip mat and grab bars, not towel racks.",
@@ -97,7 +97,7 @@ window.GUIDES.push(
 {
   id: "caredress", grp: "care", title: "Getting Dressed on Low Energy", short: "Lay it out, sit down, bottom half first", mins: 10, e: 1,
   voice: "Getting dressed is a workout nobody counts. Make it a short one.",
-  callouts: ["Lay clothes out the night before.", "Sit to dress.", "Pull-on and slip-on.", "Reacher and long shoehorn."],
+  callouts: ["Lay clothes out the night before.", "Sit down to get dressed.", "Pull-on pants and slip-on shoes.", "Reacher grabber and long shoehorn."],
   steps: [
     "Lay out tomorrow's clothes tonight, all in one spot near where you dress.",
     "Sit down to dress and undress. Bed edge with feet flat, or a sturdy chair with arms.",
@@ -115,7 +115,7 @@ window.GUIDES.push(
 {
   id: "careeat", grp: "care", title: "Eating Enough, On a Schedule", short: "Eat by the clock, not by hunger", mins: 5, e: 1,
   voice: "If your body forgets to tell you it's hungry, let your phone do it.",
-  callouts: ["Alarm for meals.", "Protein at each meal.", "Safe foods on hand.", "Snacks within reach."],
+  callouts: ["Phone alarm for meals.", "Some protein at each meal.", "Foods you know you can eat, kept on hand.", "Snacks within reach."],
   steps: [
     "Don't wait to feel hungry. Many people miss those signals, especially on low-energy or ND days. Eat by the clock instead.",
     "Set three meal alarms and one or two snack alarms. When one goes off, eat something, even something small.",
@@ -133,7 +133,7 @@ window.GUIDES.push(
 {
   id: "carewater", grp: "care", title: "Drink Enough Water", short: "Keep it in reach, sip on a schedule", mins: 2, e: 1,
   voice: "Low energy is sometimes just low water. It's the cheapest thing on this list to fix.",
-  callouts: ["Big bottle in reach.", "Sip on the hour.", "Refill points.", "Hot day? Drink more."],
+  callouts: ["A big bottle within reach.", "A few sips every hour.", "Refill the bottle at set times, like meals.", "Hot day? Drink more."],
   steps: [
     "Keep a big bottle where you sit, filled, every day. You'll drink more if you don't have to get up.",
     "Tie sips to things you already do: every alarm, every bathroom trip, every time you sit back down.",
@@ -151,7 +151,7 @@ window.GUIDES.push(
 {
   id: "caremeds", grp: "care", title: "Meds Every Day, No Guessing", short: "Pillbox, anchor habit, and a missed-dose rule", mins: 10, e: 1,
   voice: "You shouldn't have to remember whether you took it. The pillbox remembers for you.",
-  callouts: ["Weekly pillbox.", "Next to something you never skip.", "Phone alarm.", "Up-to-date med list."],
+  callouts: ["Weekly pill box.", "Keep it next to something you do every day, like coffee.", "Phone alarm.", "A current list of your meds."],
   steps: [
     "Fill a weekly pillbox once a week, same day, same time. Morning and evening rows if you need them.",
     "Keep the pillbox next to something you never skip: the coffee maker, your toothbrush, the dog's food. That habit becomes the reminder.",
@@ -169,7 +169,7 @@ window.GUIDES.push(
 {
   id: "carestuck", grp: "care", title: "When You Can't Make Yourself Do It", short: "For when knowing isn't the problem", mins: 5, e: 1,
   voice: "You know you should shower. Knowing was never the problem. Starting is.",
-  callouts: ["Make it smaller.", "Someone nearby.", "Pair it with something good.", "Remove one step."],
+  callouts: ["Make the task smaller.", "Do it with someone nearby.", "Pair it with something you enjoy.", "Remove one step that's in the way."],
   steps: [
     "Not being able to make yourself start is common with ADHD, autism, depression, chronic illness, and pain. The problem is starting, not caring.",
     "Make it smaller until it's silly: put the toothbrush in your hand. Turn the shower on. That's the whole task for now.",
@@ -187,7 +187,7 @@ window.GUIDES.push(
 {
   id: "carepace", grp: "care", title: "Energy Budget: Pacing Your Day", short: "Spend energy on purpose, rest before the crash", mins: 5, e: 1,
   voice: "Push-and-crash feels productive on day one. By day three it's running your life.",
-  callouts: ["Know your limit.", "Rest before you're spent.", "Split big tasks.", "Sit when you can."],
+  callouts: ["Know how much you can do in a day.", "Rest before you run out.", "Split big tasks into parts.", "Sit when you can."],
   steps: [
     "Energy is a budget. Every task costs some, including showering, eating, and talking. Bad days start with less.",
     "Find your limits with a quick log for a week or two: what you did, how long, and how you felt later and the next day.",
@@ -205,7 +205,7 @@ window.GUIDES.push(
 {
   id: "caresense", grp: "care", title: "Sensory-Friendly Self-Care", short: "Change the product, not the person", mins: 5, e: 1,
   voice: "If the shower feels like needles and the toothpaste burns, the problem is the product, not you.",
-  callouts: ["Unscented everything.", "Swap water for a washcloth or bath.", "Soft fabrics, no tags.", "Dim light, quiet room."],
+  callouts: ["Unscented products.", "Shower too much? Use a washcloth or a bath instead.", "Soft fabrics. Cut out the tags.", "Dim light, quiet room."],
   steps: [
     "Notice what's hard and why: the water, the noise, the smell, the texture, the light, or the temperature.",
     "Keep a short note for a week of what bothered you. Patterns show up fast.",
@@ -223,7 +223,7 @@ window.GUIDES.push(
 {
   id: "careroutine", grp: "care", title: "A Routine That Survives Bad Days", short: "Three sizes of the same routine", mins: 10, e: 1,
   voice: "A routine that only works on good days isn't a routine. It's a wish.",
-  callouts: ["Same cue, same order.", "Checklist where you do it.", "Three sizes: tiny, normal, full.", "Restart, don't restart over."],
+  callouts: ["Same starting signal, same order every time.", "A checklist where you do the routine.", "Three sizes: tiny, normal, full.", "Missed a day? Pick up where you are. Don't start over."],
   steps: [
     "Pick one routine to start: morning or bedtime. Not both.",
     "Anchor it to a cue you already have: waking up, coffee, the evening news, letting the dog out.",
@@ -241,7 +241,7 @@ window.GUIDES.push(
 {
   id: "carehelp", grp: "care", title: "Tools and Help for Daily Care", short: "Equipment, an OT, and who to call", mins: 10, e: 1,
   voice: "Using a shower chair isn't giving up. It's how you keep showering.",
-  callouts: ["Shower chair and grab bars.", "Reacher, sock aid, long sponge.", "Ask for an OT referral.", "Call 855-937-2372."],
+  callouts: ["Shower chair and grab bars.", "Reacher grabber, sock aid, long-handled sponge.", "Ask your doctor to refer you to an occupational therapist (OT).", "Help finding local services in the US: Eldercare Locator, 1-800-677-1116."],
   steps: [
     "Ask your doctor for an occupational therapy referral. An OT looks at how you bathe, dress, and eat, then suggests tools and easier methods.",
     "Common tools: shower chair or transfer bench, grab bars, handheld shower, long-handled sponge, reacher, sock aid, raised toilet seat, electric toothbrush.",
@@ -259,7 +259,7 @@ window.GUIDES.push(
 {
   id: "caredip", grp: "care", title: "When Self-Care Keeps Slipping", short: "When it's been weeks, check what's underneath", mins: 5, e: 1,
   voice: "When the basics slide for weeks, sometimes it's a habit problem. Sometimes it's a health problem. It's worth checking.",
-  callouts: ["Count the weeks.", "Check the signs.", "Tell someone.", "Call or text 988 if it's dark."],
+  callouts: ["Count how many weeks it's been.", "Check for signs of depression or burnout.", "Tell someone you trust.", "Dark thoughts? Call or text 988 (US)."],
   steps: [
     "A bad day or a bad week happens to everyone. Basics slipping most days for two weeks or more is worth a closer look.",
     "Depression often shows up as trouble with daily tasks, not just sadness: low energy, sleep and appetite changes, trouble deciding, losing interest.",
