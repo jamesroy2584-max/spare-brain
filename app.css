@@ -2900,3 +2900,5 @@ body:has(.trk-pop) .pt-dock, body:has(.trk-pop) .pt-float { display: none; }
 .fd-sgr > div:first-child { flex: 1 1 200px; min-width: 0; }
 .fd-sgr p { margin: 2px 0 0; }
 .fd-sgb { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.fd-h3 { font-size: 1rem; margin: 14px 0 4px; }
