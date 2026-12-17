@@ -1,0 +1,90 @@
+  id: "bumphag", grp: "bump", title: "The Old Hag (Sleep Paralysis)", short: "The weight on your chest at 3 a.m.", mins: 10, e: 1,
+  voice: "Newfoundland calls her the Old Hag. Japan calls it kanashibari, \"bound in metal.\" Medicine calls it sleep paralysis. All three agree it passes.",
+  callouts: ["You're awake but can't move.", "It can feel like someone is in the room.", "Try to wiggle a finger or toe.", "Breathe slowly. It passes in a few minutes."],
+  steps: [
+    "What it is: you wake while your body is still in dream mode. You can't move or speak, for seconds to a couple of minutes. Many people feel a presence or a weight on their chest. It's common and harmless.",
+    "The lore: in Newfoundland, being \"hagged\" meant a witch was sitting on your chest. The idea of a \"night mare\" sitting on sleepers shows up across Europe; Japan, China, and Mexico have their own versions.",
+    "In the moment: remind yourself what it is. Name it in your head: \"This is the Hag. She leaves in a minute.\"",
+    "Wiggle one finger or one toe. Small movements often break the paralysis faster than trying to sit up.",
+    "Breathe slowly. The pressure feels real but your breathing works fine.",
+    "Prevent it: steady sleep times, enough sleep, less stress, and sleeping on your side. The Hag shows up more on your back and when you're short on sleep.",
+    "See a doctor if it happens often, scares you away from sleep, or comes with falling asleep suddenly during the day."
+  ],
+  shortcut: "Wiggle a toe and count slow breaths. The Hag never stays past the count of 60.",
+  avoid: ["Don't fight to sit up. It can make the panic worse.", "Don't take on screen-heavy, late, irregular nights. The Hag loves a sleep debt."],
+  sources: [SPCC, HAG, HAG2],
+  m: B({ head: ["anxious", "tired", "sleep", "fine"], kw: ["sleep paralysis", "old hag", "can't move", "presence in room", "night terror", "kanashibari", "weight on chest", "3am"] })
+},
+{
+  id: "bumpeye", grp: "bump", title: "The Evil Eye", short: "Envy, compliments, and the blue bead", mins: 5, e: 1,
+  voice: "The world's most widespread curse needs no ritual. It just needs someone to admire your baby a little too hard.",
+  callouts: ["Blue eye charm (nazar) by the door.", "Give a compliment, then add a blessing.", "Knock on wood.", "Red string or charm."],
+  steps: [
+    "Know it. The evil eye is a harm believed to come from an envious or admiring look. Amulets against it date back about 5,000 years.",
+    "The nazar. The blue-and-white glass eye, called nazar boncuğu in Turkish, is hung on doors, cars, babies, and animals to deflect the look. It's the protection, not the curse.",
+    "The compliment rule. In many cultures, admiring something without a blessing is risky. Add one: \"mashallah,\" \"God bless,\" \"knock on wood,\" or a mock \"ptoo ptoo.\"",
+    "Other wards: a red string on the wrist, a hamsa hand, and a horn-shaped charm in Southern Italy.",
+    "A cracked or broken nazar means it did its job. Replace it with thanks.",
+    "Modern use: don't brag in front of people who are struggling. Folklore and good manners agree."
+  ],
+  shortcut: "Compliment plus blessing, every time. Free protection and you sound gracious.",
+  avoid: ["Don't accuse a real person of giving you the eye. Folklore has a long history of blaming neighbors, and it never ends well."],
+  sources: [EYE, EYE2, EYE3],
+  m: B({ who: ["alone", "family", "strangers"], kw: ["evil eye", "nazar", "jinx", "curse", "hamsa", "bad luck", "envy"] })
+},
+{
+  id: "bumpwater", grp: "bump", title: "Water Spirits: La Llorona and the Kappa", short: "Rivers after dark, Mexico to Japan", mins: 10, e: 1,
+  voice: "Two continents, one rule: stay away from the water at night. The spirits are optional; the drowning is not.",
+  callouts: ["River at night: walk away.", "Hear weeping? Go home.", "Kappa: bow deeply.", "Offer a cucumber."],
+  steps: [
+    "La Llorona. The Weeping Woman wanders canals and rivers at night, crying for her children. The Handbook of Texas and Library of Congress folklorists trace versions across Mexico, the Southwest, and back to Spain.",
+    "If you hear her: don't follow the crying toward the water. Every version agrees, and so does every lifeguard. Go inside.",
+    "Her stories warned children away from rivers and ditches at night. It's the most effective water-safety campaign in the Southwest.",
+    "The kappa. In Japanese folklore, a child-sized river creature with a beak, a shell, and a water-filled dish on its head. That water is its strength.",
+    "Kappa defense: bow. A kappa is bound to politeness and will bow back, spilling the water and losing its power. Etiquette as martial art.",
+    "Kappa diplomacy: they love cucumbers. That's why a cucumber roll is called kappa maki. Writing your name on a cucumber and tossing it in the river was said to keep you safe.",
+    "Modern rule for both: no swimming or wandering by water after dark, never alone, and keep kids within arm's reach."
+  ],
+  shortcut: "Bow to everything near the river and go home before dark. Both spirits defeated.",
+  avoid: ["Don't walk into moving or floodwater, ever. Turn around, don't drown.", "Don't treat La Llorona as only a joke. For many Mexican American families she's a story told with care."],
+  sources: [LLOR, LLOR2, KAPPA],
+  m: B({ loc: ["home", "out"], kw: ["la llorona", "weeping woman", "kappa", "river", "water spirit", "yokai", "cucumber", "ghost"] })
+},
+{
+  id: "bumpjiang", grp: "bump", title: "Hopping Vampires (Jiangshi)", short: "Hold your breath and bring rice", mins: 10, e: 1,
+  voice: "The jiangshi, literally \"stiff corpse,\" can't bend its joints, follows your breath, and has a famous weakness for counting. Plan accordingly.",
+  callouts: ["Talisman on the forehead.", "Scatter sticky rice.", "Mirror by the door.", "Hold your breath."],
+  steps: [
+    "Know it. In Chinese folklore, the jiangshi is a reanimated corpse stiff with rigor mortis. It hops with arms outstretched and drains the life force, qi, of the living.",
+    "It tracks you by breath. Hold your breath and, folklore says, it can't find you. Practice now; it's harder in the moment.",
+    "Sticky rice. Scatter glutinous rice, said to repel it and to help draw out its harm. Like European vampires, some versions say it must stop to count the grains.",
+    "Mirrors. It's said to fear its own reflection. A mirror by the door is a classic.",
+    "Peach-wood swords, rooster crows, and Taoist priests' yellow paper talismans, stuck on its forehead, all show up in the lore.",
+    "Most people meet the jiangshi through 1980s Hong Kong horror comedies. The films are a great way to study it from the couch."
+  ],
+  shortcut: "Rice on the doorstep and hold your breath. A full defense in one snack.",
+  avoid: ["Don't hold your breath until you're dizzy. Folklore didn't account for MS or a cane on a dark street.", "Don't use cooked rice outdoors. It's for the jiangshi, not the raccoons."],
+  sources: [JIANG, JIANG2, JIANG3],
+  m: B({ kw: ["jiangshi", "hopping vampire", "chinese vampire", "stiff corpse", "sticky rice", "talisman"] })
+},
+{
+  id: "bumplights", grp: "bump", title: "Lights and Lurkers: Wisps and Chupacabras", short: "Swamp lights and the goat-sucker", mins: 10, e: 1,
+  voice: "Some night visitors have been solved by science and still won't stop showing up. Respect them anyway.",
+  callouts: ["Light floating over the marsh: don't follow it.", "Stay on the trail.", "Hairless dog-like animal: keep away. It's likely a sick coyote.", "Call your state wildlife agency."],
+  steps: [
+    "Will-o'-the-wisp. Floating lights over bogs and marshes, called corpse candles or Jack-o'-lantern, were said to lead travelers off the path, sometimes to their doom.",
+    "The science: burning swamp gas from rotting plants. A recent chemistry study suggests tiny electrical sparks between methane bubbles may ignite it.",
+    "The rule hasn't changed: don't follow a light off the trail at night, especially over wet ground. Folklore and park rangers agree.",
+    "The chupacabra, \"goat-sucker.\" Grey, hairless, ridge-backed, blamed for dead livestock in Puerto Rico, Mexico, and Texas since the 1990s.",
+    "The science: Texas A&M AgriLife and Texas Parks and Wildlife say examined \"chupacabras\" have been coyotes or foxes with severe mange, a mite disease.",
+    "So keep away. A sick wild animal is a real danger. Keep pets in, never touch it, and call animal control or your state wildlife agency.",
+    "Chickens or goats missing? Secure the coop and pen at night. Coyotes are the most likely suspects, mange or not."
+  ],
+  shortcut: "Strange light: stay on the trail. Strange dog: stay inside and call animal control.",
+  avoid: ["Don't approach, feed, or corner a mangy animal. Mange can spread to pets.", "Don't follow lights over a marsh. Wet ground at night is the real monster."],
+  sources: [WISP, WISP2, CHUPA, CHUPA2],
+  m: B({ loc: ["home", "out"], kw: ["will o the wisp", "swamp lights", "ghost lights", "chupacabra", "goat sucker", "monster", "mange", "coyote"] })
+}
+);
+window.GUIDES.forEach((g) => { if (!g.cheese && g.shortcut) g.cheese = g.shortcut; });
+})();

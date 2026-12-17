@@ -1,0 +1,62 @@
+  steps: ["Turn off the burner.", "Slide a metal lid or cookie sheet over the pan from the side. Leave the lid on until the pan is fully cool. Never pour water on a grease fire.", "Oven fire? Turn the oven off and keep the oven door shut.", "Small and still burning? Dump baking soda or salt on the fire. Never use water or flour.", "Extinguisher, PASS: Pull the pin, Aim low at the base, Squeeze slowly, Sweep side to side.", "Fire past the pan or you're not sure: everyone out, close the door behind you, call 911 from outside."],
+  cheese: "Keep a lid next to the stove whenever you fry. Then the whole guide is one move.",
+  avoid: ["Never pour water on a grease fire. It explodes outward.", "Don't carry the burning pan outside or to the sink."],
+  sources: [["American Red Cross: home fire do's and don'ts", "https://www.redcross.org/about-us/news-and-events/news/2026/test-your-smoke-alarms-as-you-turn-back-your-clocks.html"], ["NFPA: Fire extinguishers (PASS)", "https://www.nfpa.org/education-and-research/home-fire-safety/fire-extinguishers"]],
+  m: { kw: ["fire", "grease", "smoke", "burning", "flames"] }
+},
+{
+  id: "gas", grp: "sos", title: "Smell Gas (or the CO Alarm Goes Off)", short: "Rotten-egg smell, CO alarm", mins: 5, e: 1,
+  voice: "Don't investigate. Don't flip anything. Walk out, then call.",
+  callouts: ["Don't touch light switches, appliances, or anything that sparks.", "Leave on foot now. Leave the door open behind you.", "Call 911 and the gas company once you're well away from the house.", "Don't go back in until they say it's clear."],
+  steps: ["Rotten-egg or sulfur smell, or a hissing sound? Leave now, on foot, with people and pets.", "Don't use switches, phones, lighters, or start a car in an attached garage on the way out.", "From a safe distance (or a neighbor's), call 911 and your gas company.", "Warn neighbors.", "CO alarm going off? Same move: get outside to fresh air, call 911. Don't hunt for the source.", "Stay out until firefighters or the gas company say the house is safe."],
+  cheese: "Save your gas company's emergency number in your phone now, labeled \"GAS LEAK.\" Future you won't have to search.",
+  avoid: ["Don't try to find or fix the leak yourself.", "Don't assume someone else already reported the leak."],
+  sources: [["American Gas Association: Smell gas? Act fast", "https://www.aga.org/natural-gas/safety/using-natural-gas-safely/"], ["NC DHHS: What to do if the CO alarm sounds", "https://www.dph.ncdhhs.gov/blog/2026/11/17/stay-safe-carbon-monoxide-simple-steps-save-lives"]],
+  m: { kw: ["gas", "smell", "rotten egg", "carbon monoxide", "co alarm"] }
+},
+{
+  id: "tornado", grp: "sos", title: "Tornado Warning", short: "Sirens, warning issued", mins: 5, e: 2,
+  voice: "Watch means be ready. Warning means move. Low, inside, away from glass.",
+  callouts: ["Warning on the radio or your phone? Move now.", "Lowest floor, smallest interior room, no windows. Basement beats everything.", "Cover your head: helmet, pillows, mattress.", "Shoes on, flashlight and phone with you."],
+  steps: ["Tornado Watch means a tornado could form. Charge your phone and decide where you'll take shelter.", "Tornado Warning means a tornado has been seen or is on radar. Go to your shelter spot now.", "Basement or safe room if you have one. Otherwise an interior bathroom, closet, or hallway on the lowest floor.", "Get down low and cover your head and neck.", "Mobile home or car? Get to the nearest sturdy building.", "Caught outside with no shelter: get low in a ditch and cover your head."],
+  cheese: "Keep a bike helmet and a pair of shoes in the closet you'd shelter in. Head injuries and broken glass are the big risks.",
+  avoid: ["Don't open windows. It doesn't help, and it costs time.", "Don't shelter under a highway overpass."],
+  sources: [["National Weather Service: During a tornado", "https://www.weather.gov/safety/tornado-during"], ["NWS: Understand tornado alerts", "https://www.weather.gov/safety/tornado-ww/"]],
+  m: { kw: ["tornado", "storm", "sirens", "warning"] }
+},
+{
+  id: "flood", grp: "sos", title: "Flooded Road: Turn Around", short: "Water over the road", mins: 2, e: 1,
+  voice: "You can't see the road under that water. Neither can your car. Turn around.",
+  callouts: ["You can't tell how deep it is, or whether the road is still there.", "Turn around and find another way.", "Get to higher ground if water's rising.", "6 inches of moving water knocks you down. 12 floats a car. 18 to 24 moves trucks."],
+  steps: ["Water over the road? Stop before you reach it.", "Turn around. Never drive around a barricade.", "Rising water where you are? Head for higher ground, away from dips, ditches, and creeks.", "Don't walk through moving water.", "Trapped by moving water? Get to the highest point you can and call 911."],
+  cheese: "Know two routes home that don't dip into low-water crossings. In flash-flood country, that is half the battle.",
+  avoid: ["Don't trust your truck. Over half of flood deaths happen in vehicles.", "Don't drive at night through areas that flood. You won't see it until you're in it."],
+  sources: [["NWS: Turn Around Don't Drown", "https://www.weather.gov/safety/flood-turn-around-dont-drown"], ["NWS: During a flood", "https://weather.gov/safety/flood-during"]],
+  m: { loc: ["car", "out"], kw: ["flood", "water on road", "rain"] }
+},
+{
+  id: "heat", grp: "sos", title: "Overheating: Exhaustion vs. Stroke", short: "Too hot, dizzy, sick", mins: 15, e: 1,
+  voice: "Sweaty and clammy means cool down now. Hot, confused, or not sweating means 911.",
+  callouts: ["Know the line: heavy sweat and clammy is exhaustion. Hot, red skin and confusion is stroke.", "Get to AC or shade. Now, not after this one thing.", "Cool cloths on the neck, armpits, and wrists. Cool shower if you can.", "Sip water if fully alert."],
+  steps: ["Heat exhaustion: heavy sweating, cold pale clammy skin, fast weak pulse, nausea, cramps, weakness.", "For exhaustion: move somewhere cool, loosen clothes, cool wet cloths, sip water.", "Get medical help if they vomit, the symptoms get worse, or the symptoms last more than an hour.", "Heat stroke: temperature 103°F or higher, hot red skin (dry or damp), fast strong pulse, confusion, passing out.", "For heat stroke: call 911. Move them somewhere cooler and cool them with wet cloths or a cool bath. No drinks."],
+  cheese: "Heat-sensitive (MS, some medications, older adults)? Pre-cool before outdoor work: cold drink, cooling towel, and go early or late.",
+  avoid: ["Don't give fluids to someone confused or passing out.", "Don't tough it out to finish the job. Heat stroke can come on in minutes."],
+  sources: [["CDC: Heat stroke and heat exhaustion", "https://stacks.cdc.gov/view/cdc/59395"], ["National MS Society: Heat and MS", "https://www.nationalmssociety.org/news-and-magazine/momentum-magazine/living-well/acing-temperature-control"]],
+  m: { loc: ["out", "car"], kw: ["hot", "heat", "overheated", "dizzy", "sun"] }
+},
+{
+  id: "fallen", grp: "sos", title: "I've Fallen", short: "On the floor, not sure I can get up", mins: 15, e: 1,
+  voice: "Don't rush it. Lie still a minute. We check, then we choose: get up the slow way, or call.",
+  callouts: ["Stay put a minute. Breathe. Check for pain, especially hip, head, or wrist.", "Can move? Roll to your side, then onto hands and knees.", "Crawl to a sturdy chair. Hands on the seat, one foot forward, push up, turn, sit.", "Hurt or can't get up? Phone, blanket, cushion. Call for help and stay warm."],
+  steps: ["Lie still for a few minutes. Catch your breath.", "Check yourself. Sharp pain, can't move a limb, or hit your head? Don't get up. Call 911.", "If you're OK: roll onto your side, then up onto your hands and knees.", "Crawl to a sturdy chair or the couch. Hands on the seat.", "Bring your stronger leg forward, foot flat. Push up, turn, and sit. Rest before standing.", "Can't get up? Get the phone, pull down a blanket or cushion, shift position every so often, and call for help.", "Tell your doctor about any fall, even if you're fine."],
+  cheese: "Keep your phone on your body, not on the counter. A cheap belt clip or a pocket counts as fall gear.",
+  avoid: ["Don't jump up fast. Blood pressure drops and you go down twice.", "Don't grab a towel bar or something that tips. Use a solid chair, couch, or bed."],
+  sources: [["Hartford HealthCare: How to get up safely after a fall", "https://hartfordhospital.org/health-wellness/health-resources/health-library/detail?id=abl3081"], ["NIH: Falls and fall prevention", "https://health.nih.gov/health-topics-a-z/fall-prevention"]],
+  m: { body: [3], kw: ["fell", "fall", "fallen", "floor", "can't get up"] }
+},
+{
+  id: "power", grp: "prep", title: "Power's Out", short: "Outage, storm, grid down", mins: 15, e: 1,
+  voice: "Lights out is an inconvenience. Generators indoors and open fridges are the actual threats.",
+  callouts: ["Flashlights, not candles.", "Fridge and freezer stay closed. Fridge holds about 4 hours.", "Unplug electronics so the surge doesn't fry them.", "Generator outside only, at least 20 feet from doors and windows."],
+  steps: ["Grab flashlights. Check on anyone who uses powered medical gear.", "Keep the fridge and freezer shut. Food stays cold about 4 hours in a closed fridge and about 48 hours in a full, closed freezer.", "Unplug TVs, computers, and appliances. Leave one lamp switched on so you can see when the power comes back.", "Report the outage to your utility.", "Generator: outdoors only, at least 20 feet from openings. Never in a garage.", "Too hot or cold to stay? Find a local cooling or warming center."],
+  cheese: "Fill a few zip bags with water and freeze them now. Future ice packs for the fridge, and drinking water later.",

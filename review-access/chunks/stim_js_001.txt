@@ -1,0 +1,115 @@
+/* v199: Caffeine and stimulants. Log coffee, tea, energy drinks, and stimulant meds (modafinil and friends) with a time,
+   then compare against the sleep the app already knows about: check-in sleep, the Sleep tracker rating, bed/up taps,
+   and Can't sleep wake-ups. Links only show with enough nights each way and a real gap. Saved on this phone only.
+   Standards: FDA (400 mg a day for most adults), Drake et al. 2013 (caffeine 6 hours before bed), drug labels. Not medical advice. */
+window.NMStim = function (H) {
+"use strict";
+const { $, $$, esc, isoOff, save, toast } = H;
+const S = () => H.S();
+const ST = () => { const s = (S().stim ||= {}); s.L ||= []; s.mg ||= {}; return s; };
+const MAX = 3000;
+const iso = (d) => d.toLocaleDateString("en-CA");
+// Caffeine at 1 AM belongs to the day before: before 4 AM counts toward the previous day's night.
+const dayOf = (ts) => { const d = new Date(ts); if (d.getHours() < 4) d.setDate(d.getDate() - 1); return iso(d); };
+const minsOf = (ts) => { const d = new Date(ts); const m = d.getHours() * 60 + d.getMinutes(); return d.getHours() < 4 ? m + 1440 : m; };
+const nextIso = (dIso) => { const d = new Date(dIso + "T12:00"); d.setDate(d.getDate() + 1); return iso(d); };
+const fmtT = (m) => { const d = new Date(2000, 0, 1, 0, Math.round(m) % 1440); return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); };
+const fmtD = (x) => new Date(x + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+const L = (k) => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`;
+const SRC = {
+  fda: ["FDA: how much caffeine is too much", "https://www.fda.gov/consumers/consumer-updates/spilling-beans-how-much-caffeine-too-much"],
+  drake: ["Drake et al. 2013, J Clin Sleep Med", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3805807/"],
+  aasm: ["AASM on afternoon caffeine", "https://aasm.org/late-afternoon-and-early-evening-caffeine-can-disrupt-sleep-at-night/"],
+  moda: ["MedlinePlus: modafinil", "https://medlineplus.gov/druginfo/meds/a602016.html"],
+  modl: ["Modafinil label (DailyMed)", "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=299a585f-fed1-49f2-8750-657b1c5e0c70"],
+  mph: ["MedlinePlus: methylphenidate", "https://medlineplus.gov/druginfo/meds/a682188.html"],
+  mphl: ["Methylphenidate label (DailyMed)", "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1bf37f9f-29cf-4b09-9c81-eb369e35a042"],
+};
+// Typical amounts. FDA gives 12 oz figures; 8 and 16 oz coffee are scaled from them. Real drinks vary a lot.
+const CAF = [
+  ["c8", "Coffee, 8 oz", 100], ["c12", "Coffee, 12 oz", 150], ["c16", "Coffee, 16 oz", 200], ["esp", "Espresso shot", 65],
+  ["bt", "Black tea, 12 oz", 71], ["gt", "Green tea, 12 oz", 37], ["soda", "Soda, 12 oz can", 40], ["en", "Energy drink, 16 oz", 160],
+  ["pre", "Pre-workout scoop", 200], ["pill", "Caffeine pill", 200], ["oth", "Other caffeine", 0],
+];
+const CK = Object.fromEntries(CAF.map((c) => [c[0], c]));
+const MEDRX = /modafinil|armodafinil|methylphenidate|amphetamine|lisdexamfetamine|solriamfetol|pitolisant|provigil|nuvigil|ritalin|concerta|adderall|vyvanse|focalin|sunosi|wakix|dexedrine|mydayis|jornay|azstarys|quillichew|daytrana/i;
+const GEN = ["Modafinil", "Armodafinil", "Methylphenidate", "Amphetamine"];
+const NOTMED = `<p class="fd-nm sm"><b>Not medical advice.</b> Patterns here are hints, not proof, and they can't tell you why. Don't change when or how much of a medicine you take without talking to your prescriber.</p>`;
+
+let from = "health", pend = null, when = "now", pickT = "", dOff = 0;
+function open(f) { from = f || "health"; pend = null; when = "now"; pickT = ""; dOff = 0; }
+function back() { if (pend) { pend = null; H.render(); return true; } return false; }
+const backLbl = () => from === "brief" ? "Today" : from === "hx" ? "History" : from === "food" ? "Food" : from === "night" ? "Can't sleep" : "Health";
+
+function myMeds() { const l = (S().meds?.list || []).filter((x) => !x.off && x.n && MEDRX.test(x.n)); return l.map((x) => ({ name: x.n, ds: x.ds || "" })); }
+function medChips() {
+  const mine = myMeds(), seen = new Set(mine.map((m) => m.name.toLowerCase()));
+  ST().L.filter((e) => e.med).slice(-60).forEach((e) => { const k = e.name.toLowerCase(); if (!seen.has(k)) { seen.add(k); mine.push({ name: e.name, ds: "" }); } });
+  if (!mine.length) GEN.forEach((g) => mine.push({ name: g, ds: "", gen: 1 }));
+  return mine;
+}
+
+// Usual bedtime in minutes after midnight (late values over 1440 for after-midnight bedtimes).
+function bedMin() {
+  const set = ST().bed; if (set) { const [h, m] = set.split(":").map(Number); return h * 60 + m + (h < 12 ? 1440 : 0); }
+  const from30 = Date.now() - 30 * 864e5, B = (S().trk?.log || []).filter((e) => e.k === "bed" && e.at >= from30).map((e) => { const d = new Date(e.at), m = d.getHours() * 60 + d.getMinutes(); return d.getHours() < 12 ? m + 1440 : m; }).sort((a, b) => a - b);
+  return B.length >= 3 ? B[B.length >> 1] : 23 * 60;
+}
+const bedSrc = () => ST().bed ? "you set" : (S().trk?.log || []).filter((e) => e.k === "bed" && e.at >= Date.now() - 30 * 864e5).length >= 3 ? "from your Sleep tracker" : "a default until you set one";
+const cutoff = () => bedMin() - 360;
+
+// What the app knows about the night after day d. Rough = bad or poor rating, under 6 hours, or Can't sleep used.
+function night(d) {
+  const nx = nextIso(d), why = []; let rough = null;
+  const mark = (r, w) => { if (r) { rough = true; why.push(w); } else if (rough == null) rough = false; };
+  const hx = (S().hx || []).filter((e) => e.d === nx && e.sleep); if (hx.length) { const s = hx[hx.length - 1].sleep; mark(s === 1, "check-in sleep: bad"); }
+  const tr = (S().trk?.log || []).filter((e) => e.k === "sleep" && e.d === nx && e.v != null); if (tr.length) { const v = tr[tr.length - 1].v; mark(v <= 2, "sleep rated poor"); }
+  const t0 = new Date(d + "T18:00").getTime(), t1 = t0 + 12 * 36e5, BU = (S().trk?.log || []).filter((e) => (e.k === "bed" || e.k === "up") && e.at >= t0 && e.at <= t1 + 16 * 36e5).sort((a, b) => a.at - b.at);
+  for (let i = 0; i < BU.length - 1; i++) if (BU[i].k === "bed" && BU[i].at <= t1 && BU[i + 1].k === "up") { const h = (BU[i + 1].at - BU[i].at) / 36e5; if (h > 1 && h < 16) { mark(h < 6, "under 6 hours"); break; } }
+  const nt = (S().nt?.L || []).filter((e) => e.n === d).length; if (nt) mark(true, "used Can't sleep"); 
+  return { rough, why };
+}
+function day(d) {
+  const E = ST().L.filter((e) => e.d === d), C = E.filter((e) => !e.med && e.k !== "none"), M = E.filter((e) => e.med);
+  const mg = C.reduce((s, e) => s + (+e.mg || 0), 0), last = C.length ? Math.max(...C.map((e) => minsOf(e.at))) : null;
+  const medLast = M.length ? Math.max(...M.map((e) => minsOf(e.at))) : null;
+  return { E, C, M, mg, last, medLast, logged: E.length > 0 };
+}
+const pct = (a) => a.length ? Math.round(100 * a.filter(Boolean).length / a.length) : 0;
+// Compare rough-night rates. Real link: 4+ nights each way and a 20-point gap. Early look: 2+ each way and a 30-point gap.
+function cmp(A, B, aLbl, bLbl) {
+  const a = pct(A), b = pct(B), gap = a - b, n = Math.min(A.length, B.length);
+  const ok = n >= 4 ? Math.abs(gap) >= 20 : n >= 2 ? Math.abs(gap) >= 30 : null;
+  if (ok == null) return { need: 1 };
+  const txt = `Rough nights after ${aLbl}: ${A.filter(Boolean).length} of ${A.length} (${a}%). After ${bLbl}: ${B.filter(Boolean).length} of ${B.length} (${b}%).`;
+  return { ok, early: n < 4, gap, txt, worse: gap > 0 };
+}
+function links(fromD = isoOff(-59)) {
+  const D = [...new Set(ST().L.filter((e) => e.d >= fromD && e.d < isoOff(0)).map((e) => e.d))].sort(), co = cutoff();
+  const R = D.map((d) => ({ d, x: day(d), n: night(d) })).filter((r) => r.n.rough != null);
+  const out = [], lateA = [], lateB = [], hiA = [], hiB = [], mA = [], mB = [];
+  R.forEach(({ x, n }) => {
+    (x.last != null && x.last >= co ? lateA : lateB).push(n.rough);
+    (x.mg > 400 ? hiA : hiB).push(n.rough);
+    if (x.medLast != null) (x.medLast >= 12 * 60 ? mA : mB).push(n.rough);
+  });
+  const add = (k, A, B, a, b, lbl) => { const c = cmp(A, B, a, b); out.push({ k, lbl, ...c }); };
+  add("late", lateA, lateB, `days with caffeine after ${fmtT(co)}`, "days with earlier or no caffeine", `Caffeine within 6 hours of bed (after ${fmtT(co)})`);
+  add("hi", hiA, hiB, "days over 400 mg of caffeine", "days at 400 mg or less", "More than 400 mg in a day");
+  if (mA.length + mB.length) add("med", mA, mB, "days with a stimulant med at noon or later", "morning-dose days", "Stimulant med at noon or later");
+  return { nights: R.length, days: D.length, out };
+}
+function findings() { return links().out.filter((o) => o.ok && o.worse); }
+const fLine = (o) => `${o.early ? "Early look, only a few nights" : "Possible link"}: ${o.txt}`;
+
+function stats(fromD) {
+  const D = [...new Set(ST().L.filter((e) => e.d >= fromD).map((e) => e.d))].sort(), X = D.map(day);
+  const C = X.filter((x) => x.C.length || x.E.some((e) => e.k === "none")), mg = C.length ? C.reduce((s, x) => s + x.mg, 0) / C.length : 0;
+  const lasts = X.map((x) => x.last).filter((v) => v != null).sort((a, b) => a - b);
+  const over = X.filter((x) => x.mg > 400).length, late = X.filter((x) => x.last != null && x.last >= cutoff()).length;
+  const meds = {}; ST().L.filter((e) => e.med && e.d >= fromD).forEach((e) => { (meds[e.name] ||= []).push(minsOf(e.at)); });
+  const medTxt = Object.entries(meds).map(([n, t]) => { t.sort((a, b) => a - b); return `${n} ${t.length}×, usually about ${fmtT(t[t.length >> 1])}`; });
+  return { n: D.length, cn: C.length, mg, last: lasts.length ? lasts[lasts.length >> 1] : null, over, late, medTxt };
+}
+
+function addEntry(o, at) {

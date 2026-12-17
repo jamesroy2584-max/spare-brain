@@ -1,0 +1,95 @@
+/* Nurse & coach guides (v107). Built for fatigue and slow processing: fewer choices, decided ahead. Not medical advice. */
+(() => {
+const CCDF = ["Cleveland Clinic: 8 signs of decision fatigue and how to cope", "https://health.clevelandclinic.org/decision-fatigue"];
+const CCDT = ["Cleveland Clinic Newsroom: Tips for combating decision fatigue", "https://newsroom.clevelandclinic.org/2024/11/04/tips-for-combating-decision-fatigue"];
+const MCC = ["Cleveland Clinic: Understanding mental load", "https://health.clevelandclinic.org/mental-load"];
+const MSTF = ["MS Trust: MS fatigue (pacing, planning, prioritising)", "https://mstrust.org.uk/a-z/fatigue"];
+const MSTP = ["MS Trust podcast: MS fatigue, the boom and bust cycle", "https://mstrust.org.uk/information-support/podcasts/ms-fatigue-practical-strategies-living-well-limited-energy"];
+const CDCPACE = ["CDC: Managing ME/CFS (pacing and the energy envelope)", "https://www.cdc.gov/me-cfs/management/index.html"];
+const LEEDS = ["Leeds Teaching Hospitals NHS: Energy conservation and daily activities", "https://www.leedsth.nhs.uk/patients/resources/energy-conservation-and-daily-activities/"];
+const SFBR = ["Sleep Foundation: Bedtime routines for adults", "https://www.sleepfoundation.org/sleep-hygiene/bedtime-routine-for-adults"];
+const SFHY = ["Sleep Foundation: Sleep hygiene", "https://www.sleepfoundation.org/sleep-hygiene"];
+const BHBA = ["Berkshire Healthcare NHS: Behavioural activation for long-term health conditions (PDF)", "https://www.berkshirehealthcare.nhs.uk/media/acoon0wk/behavioural-activation-workbook.pdf"];
+const GMBA = ["Greater Manchester Mental Health NHS: Behavioural activation", "https://www.gmmh.nhs.uk/behavioural-activation/"];
+const CHHAB = ["CHADD: Habits and routines with adult ADHD (PDF)", "https://chadd.org/wp-content/uploads/2018/06/ATTN_02_16_ADHDAndHabits.pdf"];
+const CHEF = ["CHADD: Executive function skills", "https://chadd.org/about-adhd/executive-function-skills/"];
+const CDCW = ["CDC: About water and healthier drinks", "https://www.cdc.gov/healthy-weight-growth/water-healthy-drinks/"];
+const MLROUT = ["MedlinePlus: Taking medicine at home, create a routine", "https://medlineplus.gov/ency/patientinstructions/000613.htm"];
+
+const NOTE = "Not medical advice. Your care team's plan wins.";
+const M = (o) => ({ head: ["cantstart", "overwhelmed"], loc: ["home", "bed"], who: ["alone", "family"], ...o, kw: [...new Set([...(o.kw || []), "coach", "nurse", "help me decide", "tell me what to do", "guide me"])] });
+
+window.GUIDES = window.GUIDES || [];
+window.GUIDES.push(
+{
+  id: "coachpick", grp: "coach", title: "Can't Decide? Let the App Pick", short: "When every choice feels too hard to make", mins: 2, e: 1,
+  voice: "Deciding costs energy too. On a low day, hand the choice to something else and spend what's left on doing.",
+  callouts: ["Tap \"Just tell me what to do\" on Today.", "Pick Done, Not now, or I need a break. That's all.", "No reasons needed to pass on one."],
+  steps: [
+    "Notice the stall: staring at the list, reopening the same app, or \"fries or salad\" feeling hard. That's decision fatigue, not laziness.",
+    "Go to Today and tap \"Just tell me what to do.\" The app shows one task, picked from what fits your time, energy, and place right now.",
+    "Can't face that task? Tap \"Not now.\" No guilt, no reason. The app picks another task.",
+    "Do the task badly if you have to. Starting counts.",
+    "Tap Done. The app picks the next task, and suggests a break before you crash.",
+    "Bigger choices (money, doctors, plans): write the two options down and decide tomorrow morning after you eat. Tired brains make worse calls.",
+    "Take choices off the table for good: same breakfast, same meds time, same few outfits. Every fixed thing is one less decision."
+  ],
+  shortcut: "Tap \"Just tell me what to do,\" then do the task the app shows or tap Not now. Big decisions wait until you've slept and eaten.",
+  avoid: ["Don't scroll your whole list looking for the perfect task.", "Don't make big decisions when you're wiped.", "Don't argue with the pick. Tap Not now, or do the task."],
+  sources: [CCDF, CCDT, MCC],
+  m: M({ head: ["cantstart", "overwhelmed", "scattered"], fuel: [1, 2], kw: ["cant decide", "can't decide", "decision fatigue", "too many choices", "what should i do", "dont know what to do", "don't know where to start", "pick for me", "paralyzed", "stuck"] })
+},
+{
+  id: "coachcrash", grp: "coach", title: "Crash Day: The Day After Overdoing It", short: "You had a good day and now you're paying", mins: 5, e: 1,
+  voice: "This is the bust half of boom and bust. Today's job is recovery, and recovery counts as a full day's work.",
+  callouts: ["Bare minimum only: meds, water, food, toilet, rest.", "Stay cool. Heat can make fatigue worse.", "Rest in 20-minute blocks, and note what tipped you over."],
+  steps: [
+    "Name the day: \"This is a crash day.\" That takes the guilt off. You didn't fail; you spent tomorrow's energy yesterday.",
+    "Floor only today: meds on time, water, something easy to eat, toilet, rest. Everything else moves to tomorrow. Use Skip or Snooze freely.",
+    "Rest in short planned blocks: 20 minutes lying down, somewhere cool, before you're totally out, not after.",
+    "Keep cool. Heat makes MS fatigue worse. Fan, cold drink, cool room.",
+    "If you must do one thing, sit for it and do half.",
+    "Before bed, one line in your notes: what did I do the day before the crash? That's your too-much limit.",
+    "Next good day, stop at about 70% of that, even if you feel great. That's the hard part, and the part that works.",
+    "If a crash comes with a new symptom, or an old one clearly worse for more than 24 hours, read the Relapse or Pseudo-Relapse guide and call your neurologist.",
+    NOTE
+  ],
+  shortcut: "Do only bare-minimum care, rest in 20-minute blocks, and stay cool. On your next good day, stop when you feel about 70 percent used up.",
+  avoid: ["Don't try to catch up today.", "Don't push through to prove you're fine.", "Don't spend the next good day doing everything you missed."],
+  sources: [MSTF, MSTP, CDCPACE, LEEDS],
+  m: M({ head: ["overwhelmed", "cantstart"], fuel: [1], body: [2, 3], kw: ["crash", "crashed", "overdid it", "overdo", "paying for it", "boom and bust", "wiped", "wrecked", "exhausted", "day after", "push crash"] })
+},
+{
+  id: "nursecheck", grp: "coach", title: "Daily Nurse Check: 2 Minutes", short: "A quick body scan and when to call someone", mins: 2, e: 1,
+  voice: "A nurse doesn't ask how you feel in general. She checks specific things. Do the same, once a day, same time.",
+  callouts: ["Meds taken? Water and food in?", "Pain number, compared to your usual.", "Fever or anything new? Write it down. New or worse for 24 hours or more? Call your doctor."],
+  steps: [
+    "Pick a time and stick to it, like right after morning meds. The Check in button covers most of this.",
+    "Meds: taken? If you missed one, check the label or call your pharmacist. Don't double up unless they say to.",
+    "Water and food: had a drink and something to eat in the last few hours? Dark pee means drink more.",
+    "Pain: number from 0 to 10. Same as usual, or higher? Log it in the pain tracker if it's up.",
+    "Body: anything new? Numbness, weakness, vision change, balance worse, bladder or bowel change, or a fever?",
+    "Skin: any red spot that stays red after you press it, especially where you sit or lie? Change position more and tell your doctor if it doesn't fade.",
+    "Mood and head: foggy, low, anxious? Pick one small fix (rest, food, breathe, text someone).",
+    "When to call: 911 for sudden one-sided weakness, face drooping, trouble speaking, worst headache, chest pain, or trouble breathing. Neurologist today for new or clearly worse symptoms lasting 24 hours or more without a fever or infection. Fever or burning when you pee: call your doctor; infections can make MS symptoms flare.",
+    NOTE
+  ],
+  shortcut: "Meds, water, food, pain number, anything new, skin, mood. New or worse for 24 hours or more: call. Sudden weakness, numbness, or droop on one side: 911.",
+  avoid: ["Don't compare to your best day; compare to your normal.", "Don't sit on a new symptom for a week to see.", "Don't double a missed dose without asking."],
+  sources: [MLROUT, CDCW, MSTF],
+  m: M({ head: ["fine", "overwhelmed"], body: [2, 3], kw: ["check on me", "body check", "how am i doing", "should i call", "call the doctor", "nurse check", "daily check", "symptom check", "body scan", "new symptom"] })
+},
+{
+  id: "coachmorning", grp: "coach", title: "Foggy Morning: The First Hour", short: "Get moving with zero decisions", mins: 10, e: 1,
+  voice: "Mornings with fog are not the time to plan. The plan was made last night. You just follow it.",
+  callouts: ["Meds and a full glass of water first.", "Cane or walker in reach, if you use one. Sit a minute before you stand.", "Same easy breakfast, then check in."],
+  steps: [
+    "Before you sit up: three slow breaths. Feet on the floor, sit on the edge for a minute so your balance catches up. Cane where you can reach it.",
+    "Meds and a full glass of water. Keep both next to the bed or by the coffee so you don't have to find anything.",
+    "Something easy to eat. Same breakfast most days is a feature, not a rut.",
+    "Toilet and a quick wash. Washcloth counts. Sitting counts.",
+    "Now tap Check in. Fog lifts a bit after food and water, so your answers are more honest.",
+    "Tap \"Just tell me what to do\" and do the first task the app picks.",
+    "Fog not lifting after an hour, or worse than usual for days? Note it for your neurologist. Bad sleep, heat, infection, and some meds can all add to fog.",
+    NOTE
+  ],

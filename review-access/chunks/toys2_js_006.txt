@@ -1,0 +1,74 @@
+    const w = Math.max(200, Math.floor(Math.min(cw - 12, (ch - 12) / A, 640))), h = Math.round(w * A);
+    const night = isNight(); PX = Math.min(2.5, devicePixelRatio || 1); // v127: always full resolution, night included (pixel mode read as blurry)
+    W = w; H = h; cv.style.width = w + "px"; cv.style.height = h + "px"; cv.width = Math.round(w * PX); cv.height = Math.round(h * PX);
+    bg ||= document.createElement("canvas"); bg.width = cv.width; bg.height = cv.height;
+    cv.classList.remove("px"); cx = cv.getContext("2d"); bx = bg.getContext("2d"); cx.imageSmoothingEnabled = bx.imageSmoothingEnabled = true; gDirty = true;
+  }
+  function gMsg(extra) {
+    const G = g(), n = needs(), lf = G.lf.length, mv = G.st.filter((s) => s.m).length, sg = G.sg.length;
+    const list = [lf && `${lf === 1 ? "1 leaf" : lf + " leaves"}`, mv && `${mv} stone${mv > 1 ? "s" : ""} out of place (tap to settle)`, sg && `${sg} mark${sg > 1 ? "s" : ""} in the sand`].filter(Boolean);
+    const days = streak();
+    const base = n ? `Needs tending: ${list.join(", ")}.` : isNight() ? "Settled. The old stone sleeps." : "Settled. Nice and still.";
+    const m = $("#g-msg"); if (m) m.textContent = extra ? extra : `${base}${!n && days > 1 ? ` Tended ${days} days running.` : ""}`;
+  }
+  function streak() { const T = g().tend || {}; let n = 0; for (let i = 0; i < 400; i++) { if (T[D.isoOff(-i)]) n++; else if (i) break; } return n; }
+  function settledCheck() {
+    const n = needs(); if (gNeed0 > 0 && n === 0) { const G = g(); (G.tend ||= {})[day()] = 1; tone(523, 1.4, 0.1); tone(659, 1.4, 0.08, "sine", 0.18); tone(784, 1.6, 0.07, "sine", 0.36); hap(25, 0); sess += 4; calm(10); intDo("tidy"); gMsg("All tended. +10 Calm. Nice and still."); }
+    else if (n !== gNeed0) gMsg(); gNeed0 = n;
+  }
+
+  // HUD, tools, menu
+  function hudPaint() {
+    const h = $("#g-hud"); if (!h) return; const G = g(), T = intToday(), dn = T.l.filter((k) => T.done[k]).length;
+    h.innerHTML = `<span class="g-cm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c2 3 2 7 0 10-2-3-2-7 0-10zM4 9c3 0 6 2 8 5-3 1-6 0-8-5zm16 0c-3 0-6 2-8 5 3 1 6 0 8-5zM5 17h14"/></svg><b>${G.cm}</b> Calm</span>${G.int ? `<button type="button" class="btn ghost g-intb" data-gp="int">Today ${dn}/3</button>` : ""}<span class="g-brl" id="g-brl" aria-live="off"></span>`;
+  }
+  function toolPaint() { $$("#g-stage [data-gtool]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.gtool === tool))); }
+  function autoPaint() { const b = $("#g-auto"); if (!b) return; const on = !!g().ar; b.setAttribute("aria-pressed", String(on)); b.innerHTML = `<span class="bwg-ak">Auto</span> <b>${on ? "On" : "Off"}</b>`; b.setAttribute("aria-label", `Let it rake by itself: ${on ? "on" : "off"}`); }
+  function sheetSync() {
+    const sh = $("#g-sheet"); if (!sh) return; const show = gMenu || !!gPanel;
+    sh.hidden = !show; $("#g-tiles").hidden = !!gPanel; $("#g-up").hidden = !gPanel;
+    ["int", "shed", "jr", "how"].forEach((p) => { $("#g-p-" + p).hidden = gPanel !== p; });
+    $("#g-sh-t").textContent = { int: "Today's intentions", shed: "Garden shed", jr: "Visitor journal", how: "How to play" }[gPanel] || "Menu";
+    $("#g-menu").setAttribute("aria-expanded", String(show));
+    if (show && !gPanel) tilesPaint();
+  }
+  function tilesPaint() {
+    const G = g(), T = intToday(), dn = T.l.filter((k) => T.done[k]).length, met = VIS.filter((v) => G.met[v[0]]).length;
+    $("#g-tl-int").textContent = G.int ? `Today's intentions ${dn}/3` : "Intentions: Off";
+    $("#g-tl-shed").innerHTML = `Garden shed<br><span class="g-sub">${G.cm} Calm to spend</span>`;
+    $("#g-tl-jr").textContent = `Visitor journal ${met}/${VIS.length}`;
+    $("#g-th").innerHTML = chips("gth", TH.map(([k, l]) => [k, k === "auto" ? `${l}: ${TW[phaseAt()]}` : l]), PAL[G.th] || G.th === "auto" ? G.th : "day", "Garden theme");
+    $("#g-sky").innerHTML = chips("gsky", SKY, G.sky, "Sky");
+    const b = $("#g-br"); b.textContent = `Breathe with the garden: ${G.br ? "On" : "Off"}`; b.setAttribute("aria-pressed", String(!!G.br));
+    $("#g-brs").innerHTML = chips("gbrs", [["frame", "Frame glow"], ["big", "Circle and count"], ["soft", "Soft edge glow"]], G.brs === "big" || G.brs === "soft" ? G.brs : "frame", "Breathing guide");
+    $("#g-ad").innerHTML = chips("gad", [["", `This week's: ${DN[layNow().d]}`], ...DESIGNS.filter(([k]) => k !== layNow().d)], G.adk && DN[G.adk] && G.adk !== layNow().d ? G.adk : "", "Auto design");
+    const left = layLeft(); $("#g-lay").innerHTML = `<b>${layNow().n}</b>. ${G.lay === false ? "Drifting is off, so everything stays where you put it." : left < 0.01 ? "Everything's in place." : "Stones and ornaments drift a little toward it each time you're away. Anything you move yourself stays put this week."}`;
+    $("#g-layc").innerHTML = chips("glay", [["on", "Drift slowly"], ["off", "Leave it be"]], G.lay === false ? "off" : "on", "Layout drift");
+  }
+  function panelPaint() {
+    const G = g();
+    if (gPanel === "int") { const T = intToday();
+      $("#g-p-int").innerHTML = `<p>Three gentle ideas for today. Optional. They change each day, and there's no deadline.</p><ul class="g-list">${T.l.map((k) => { const [, t, n] = IK[k], c = Math.min(n, T.c[k] || 0); return `<li class="${T.done[k] ? "done" : ""}"><span class="g-ck" aria-hidden="true">${T.done[k] ? "&#10003;" : ""}</span><span><b>${t}</b>${n > 1 && !T.done[k] ? `<br><span class="muted sm">${k === "sit" ? "Just leave the garden open." : `${c} of ${n}`}</span>` : ""}</span><span class="muted sm">+15</span></li>`; }).join("")}</ul><p class="muted sm">All three: +25 more Calm.</p><button type="button" class="btn ghost bwg-tile" id="g-int-t">${G.int ? "Turn intentions off" : "Turn intentions on"}</button>`;
+      $("#g-int-t").onclick = () => { G.int = !G.int; D.save(); hudPaint(); panelPaint(); };
+    }
+    if (gPanel === "shed") {
+      $("#g-p-shed").innerHTML = `<p>You have <b>${G.cm} Calm</b>. Earn it by raking, making ripples, tidying, and saying hello to visitors. Buy once, keep forever.</p><ul class="g-list">${DECO.map(([k, n, c, d]) => { const own = G.own[k], on = placed(k); return `<li><span class="g-dico" aria-hidden="true">${decoIcon(k)}</span><span><b>${n}</b><br><span class="muted sm">${d}</span></span>${own ? `<button type="button" class="btn ${on ? "ghost" : "primary"} g-sb" data-gdeco="${k}">${on ? "Put away" : "Place"}</button>` : `<button type="button" class="btn ${G.cm >= c ? "primary" : "ghost"} g-sb" data-gbuy="${k}"${G.cm >= c ? "" : " disabled"}>${c} Calm</button>`}</li>`; }).join("")}</ul><p class="muted sm">Placed things can be dragged anywhere. Drag one off the edge to put it back here.</p>`;
+    }
+    if (gPanel === "jr") {
+      const now = aroundNow().map((v) => v[0]), ph = phaseNow(), mo = MN[new Date().getMonth()];
+      const metL = VIS.filter((v) => now.includes(v[0]) && G.met[v[0]]).map((v) => v[1]), newN = now.length - metL.length;
+      const nowL = metL.length || newN ? [metL.join(", "), newN ? `${metL.length ? "plus " : ""}${newN} you haven't met yet` : ""].filter(Boolean) : [];
+      $("#g-p-jr").innerHTML = `<p>Everyone who's stopped by. Visitors keep their own hours and seasons, like the real thing, so the garden changes through the day and the year.</p>
+        <div class="g-now"><b>Around now</b> <span class="muted sm">${TW[ph]} in ${mo}${ph === "night" ? `, ${moonName()}` : ""}${g().th !== "auto" ? " (set by the garden theme)" : ""}</span><br>${nowL.length ? nowL.join(", ") + "." : "Nobody keeps these hours. Quiet is nice too."}</div>
+        <ul class="g-list">${VIS.map((v) => { const [k, n, d, h] = v, m = G.met[k], here = now.includes(k); return `<li class="${m ? "" : "g-un"}"><span class="g-dico" aria-hidden="true">${m ? visIcon(k) : "?"}</span><span><b>${m ? n : "Not met yet"}</b>${here ? ' <span class="g-here">around now</span>' : ""}<br><span class="muted sm">${m ? `${d} ${h}.` : h}</span></span>${m ? `<span class="muted sm">${m}x</span>` : ""}</li>`; }).join("")}</ul>`;
+    }
+    if (gPanel === "how") {
+      $("#g-p-how").innerHTML = `<p>No score to chase, nothing to lose, no timer. Do as much or as little as you like.</p><ul class="bwg-leg">
+        <li><b>Rake</b> Drag a finger across the sand to rake lines. Raking over leaves clears them.</li>
+        <li><b>Ripple</b> One tap makes a ring of ripples. Tap a stone in Ripple mode to ring the stone. Easy on the hands.</li>
+        <li><b>Stones</b> Drag to move. A stone with a dotted ring rolled while you were away: tap it once to settle it.</li>
+        <li><b>Auto</b> The garden rakes a real design by itself, slowly: it sweeps leaves and settles stones first, smooths the sand, then rakes the pattern one stroke at a time. Dotted lines show the strokes still to come. Each week has its own design, or pick one in the menu. Touch the sand anytime to join in.</li>
+        <li><b>Layout</b> Each week has a layout, like Islands in the sea or Mountain and river. While you're away, stones and ornaments drift a little toward it, so the garden rearranges itself over a few days. Anything you move yourself stays put. The Arrange it now button moves everything into the layout at once. You can also turn drifting off.</li>
+        <li><b>Visitors</b> Each keeps its own hours and seasons: cardinals in winter, fireflies on summer evenings, owls and bats after dark, a moon hare near the full moon. Tap to say hello. The visitor journal shows who's around now.</li>
+        <li><b>Real time</b> The garden's light follows your clock: dawn, day, dusk and night. Pick a fixed look in Theme if you'd rather.</li>
+        <li><b>Calm</b> You earn it by tending. Spend it in the Garden shed on a lantern, a pond, a cherry tree, and more.</li>

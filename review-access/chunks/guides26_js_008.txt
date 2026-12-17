@@ -1,0 +1,72 @@
+  steps: [
+    "Check the rules first. Cities, counties, and HOAs often limit how many hens you can keep, ban roosters, or require a permit. Search your city name plus \"backyard chickens\", or call city hall.",
+    "Know the commitment: food and water daily, eggs daily, cleaning weekly. Hens live 6 to 10 years, but laying slows a lot after year 2 or 3. Trips need a chicken sitter.",
+    "Start with 3 or 4 hens. They're social and get stressed alone. No rooster is needed for eggs.",
+    "Space: about 4 square feet (0.4 m²) per bird inside the coop and about 10 square feet (1 m²) each in the run. One nest box per 3 or 4 hens, plus a roost bar higher than the nest boxes.",
+    "Predators are the biggest danger. Use hardware cloth (stiff welded mesh) instead of chicken wire, which keeps chickens in but doesn't keep raccoons out. Bury the mesh or lay a mesh apron a foot out from the base. Lock the coop every night.",
+    "Feed: layer feed for laying hens, crushed oyster shell in a separate dish for strong eggshells, and clean water at all times. Keep treats and scraps under about a tenth of what they eat.",
+    "Don't feed them avocado, raw dried beans, chocolate, or anything moldy.",
+    "Eggs: collect every day. Leave clean eggs unwashed; they keep on the counter for a couple of weeks. Once washed, refrigerate them.",
+    "Germs: chickens can carry salmonella even when they look healthy. Wash your hands after touching birds, eggs, or anything in the coop. Keep sanitizer at the gate, wear dedicated shoes, and keep birds out of the house. Don't kiss or snuggle them.",
+    "Higher risk from those germs: kids under 5, adults over 65, and anyone with a weakened immune system, including people on immune-suppressing medication. Gloves and extra handwashing help.",
+    "Bird flu: if several birds get sick or die suddenly, don't handle them barehanded. Call your state or national agriculture department or a vet.",
+    "Weather: shade and extra water in heat. In cold, keep the coop dry and draft-free but ventilated up high. A heated water base keeps water from freezing.",
+    "Low-energy setup: a big feeder and waterer that last a week, an automatic coop door, and deep litter (keep adding shavings, then clean out twice a year)."
+  ],
+  shortcut: "Check local rules first. 3–4 hens, no rooster needed. Cover coop openings with hardware cloth (strong wire mesh) and lock the coop every night. Layer feed, oyster shell, water always. Collect eggs daily. Wash hands after.",
+  avoid: ["Don't use chicken wire alone against predators.", "Don't keep just one hen.", "Don't bring chickens indoors or kiss them.", "Don't wash eggs and then leave them on the counter.", "Don't handle sick or dead birds barehanded."],
+  sources: [CDCPOUL, WP_COOP],
+  m: G({ head: ["bored", "fine"], kw: ["chickens", "backyard chickens", "hens", "coop", "chicken coop", "eggs", "fresh eggs", "poultry", "layer feed", "rooster", "salmonella", "bird flu", "homestead", "farm animals"] })
+},
+{
+  id: "mending", grp: "grid", title: "Mending Clothes: Hems, Patches, Darning", short: "Fix hems, rips, worn knees, and holey socks, seated and simple", mins: 10, e: 1,
+  voice: "Small stitches, good light, no rush. Visible mends are in style anyway.",
+  callouts: ["Hem: tiny stitches that barely catch the front fabric.", "Patch the worn spot, like a knee.", "Fix a sock hole: stitch rows across, then weave through them.", "Magnifier and a needle threader help."],
+  steps: [
+    "Kit: a pack of assorted hand needles, a needle threader, all-purpose polyester thread in black, white, navy, and gray, small sharp scissors, pins, a seam ripper, safety pins, iron-on patches, and fusible hem tape. For buttons, see the Sew a Button guide.",
+    "Make it easy on your eyes and hands: a bright lamp or magnifier lamp, the threader, and a needle with a big eye. Sit at a table with everything in a tray.",
+    "Thread: cut a piece about as long as your arm. Use the thread single, not doubled, for hems and seams. Tie a small knot at the end.",
+    "Fallen hem: fold the hem back where it was, press the fold with an iron or your fingers, and pin it. Working from the inside, take a tiny bite of the outer fabric (one or two threads), then slide the needle along inside the fold about 1/4 to 1/2 inch (6–12 mm). Repeat. Tiny bites keep the stitches invisible from outside.",
+    "No-sew hem: fusible hem tape between the layers, then a hot iron as the package says. Good for pants and curtains. It may need redoing after many washes.",
+    "Split seam: turn the garment inside out and sew along the old stitch line with a backstitch. Take a stitch forward, come back halfway, and repeat. It's strong and easy.",
+    "Worn or torn knees: iron a patch on the inside or outside, then stitch around the edge with small stitches so it lasts through washing. A contrasting patch looks deliberate, and it is.",
+    "Sock or sweater hole: stretch the hole over a darning egg, a lightbulb, or an orange. Sew rows of running stitches across the hole, a little beyond the edges. Then weave over and under those rows the other way, like a tiny basket.",
+    "Knit holes: catch any loose loops with a stitch first so they don't keep unraveling.",
+    "Small tear in a shirt: iron a piece of fusible interfacing behind the tear, then stitch back and forth over the tear.",
+    "Stuck zipper: rub a pencil tip or bar soap along the teeth. Broken pull: clip on a replacement pull or a small key ring.",
+    "Worth taking to a tailor or dry cleaner: zippers in jeans and coats, lined jackets, and taking things in or letting them out. It often costs less than you'd guess.",
+    "Low-energy: mend one thing per sitting. Keep a pre-threaded needle stuck in a pincushion so the hard part is already done."
+  ],
+  shortcut: "Good light and a threader. Hem: tiny bites of the outside fabric, or fusible hem tape. Seams: backstitch. Knees: iron on a patch, then stitch the edge. Sock holes: sew rows of thread across the hole, then weave thread through them the other way.",
+  avoid: ["Don't pull stitches tight; the fabric puckers.", "Don't iron fusible tape or patches on fabrics the label says not to iron.", "Don't use a long thread; it tangles.", "Don't throw out good clothes over a small hole."],
+  sources: [WP_HEM, WP_DARN, WP_PW],
+  m: G({ head: ["bored", "fine"], kw: ["mend", "mending", "sewing", "sew", "hem", "hemming", "patch", "darn", "darning", "sock hole", "torn jeans", "rip", "seam", "zipper", "needle", "thread", "visible mending"] })
+},
+{
+  id: "handlaundry", grp: "grid", title: "Washing Clothes by Hand", short: "Two tubs, a plunger, and a line: laundry with no machine", mins: 8, e: 2,
+  voice: "Soak does most of the work. You just slosh and squeeze.",
+  callouts: ["Two tubs: soapy, then rinse.", "A clean plunger works as the scrubber.", "Roll clothes in a towel to squeeze out water.", "Hang on a line or rack to dry."],
+  steps: [
+    "Set up two tubs or buckets at table height so you can sit: one with warm, soapy water, one with clean rinse water.",
+    "Use much less detergent than a machine load: about a tablespoon (15 mL) per few gallons. Too much soap means extra rinsing.",
+    "Soak 15 to 30 minutes. Soaking loosens most dirt by itself.",
+    "Agitate: push a new, clean plunger (only for laundry) up and down for a couple of minutes, or knead the clothes like dough. Rub stains together or on a washboard.",
+    "Even easier: a 5-gallon bucket with a lid and a hole cut for the plunger handle. Slosh with the lid on and there's no splashing.",
+    "Rinse in the second tub, squeezing and dunking. Rinse twice if the clothing still feels soapy.",
+    "Wring without hurting your hands: roll each item in a dry towel and press or sit on it. A mop bucket with a wringer is the low-effort champion.",
+    "Dry on a line or rack in moving air and sun. Indoors, near an open window or a fan. Shake things out and hang them by the hem so they dry smoother. Heavy items like jeans and towels take a day or more.",
+    "Choose what actually needs washing: underwear, socks, and shirts first. Jeans, sweaters, and outer layers can go several wears. Sheets can wait or get aired out in the sun.",
+    "Soiled or medical laundry: wear gloves, wash it separately in the hottest water the fabric can take, and add bleach where the label allows. Wash your hands after.",
+    "Save the rinse water for flushing the toilet if your water is off (see the Toilets and Washing guide).",
+    "Pour used wash water on the ground well away from wells, gardens you eat from, and creeks, where local rules allow."
+  ],
+  shortcut: "Two tubs at table height. Little soap, soak 15–30 minutes, plunge or knead, rinse twice. Roll in a towel or use a mop wringer. Dry on a line in moving air. Wash only what needs it.",
+  avoid: ["Don't use a lot of detergent.", "Don't twist delicates or wool hard; press instead.", "Don't reuse your bathroom plunger.", "Don't dump soapy water into creeks or near wells."],
+  sources: [WP_LAUN, WP_WB, WP_CL],
+  m: G({ head: ["fine", "bored"], kw: ["laundry", "hand wash", "wash clothes", "washing clothes", "no washer", "washing machine broke", "clothesline", "drying rack", "plunger washer", "wringer", "bucket washer", "power outage laundry"] })
+},
+{
+  id: "sharpen", grp: "grid", title: "Sharpening and Caring for Tools", short: "Knives, hoes, shovels, and pruners, plus keeping rust away", mins: 10, e: 2,
+  voice: "Sharp is safer. Dull tools slip and make you push harder.",
+  callouts: ["Sharpening stone on a damp towel. Hold the blade at a low angle.", "File garden tool edges with the tool in a vise, pushing away from you.", "Brush off rust, then wipe on a little oil.", "Hang tools clean and dry."],
+  steps: [

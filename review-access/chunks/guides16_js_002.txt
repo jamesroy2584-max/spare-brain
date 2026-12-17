@@ -1,0 +1,82 @@
+  m: P({ head: ["anxious", "overwhelmed"], kw: ["heart attack", "chest pain", "chest pressure", "chest tight", "tight chest", "chest hurts", "left arm", "jaw pain", "cold sweat", "short of breath", "cant breathe", "angina", "panic attack", "elephant on my chest"] })
+},
+{
+  id: "isitstrokems", grp: "isit", urg: true, title: "Is It a Stroke or My MS?", short: "Sudden means 911. Slow means check first", mins: 3, e: 1,
+  voice: "MS doesn't make you immune to strokes. Speed is the tell. Seconds to minutes: 911. Hours to days: the relapse check.",
+  callouts: ["Came on in seconds or minutes? Call 911.", "Check the face, arms, speech, vision, and balance.", "Built up over hours or days? Do the relapse check.", "Old symptom on a hot day? Cool down first."],
+  steps: [
+    "Stroke usually hits all at once: face droop, one arm or leg weak, slurred or strange speech, sudden vision loss or double vision, sudden loss of balance, or the worst headache of your life.",
+    "Any of those, out of nowhere: call 911 and note the time you were last normal. Don't sort it out yourself. That's the hospital's job, and time matters.",
+    "MS relapses usually build up over hours to days and last over 24 hours, often a new symptom or a clearly worse old one. Call your neurologist's office, not 911, unless it's affecting breathing, swallowing, or you can't walk safely.",
+    "Pseudo-relapses are old symptoms flaring with heat, fever, infection, stress, or bad sleep. They fade once the trigger is fixed. The Relapse or Pseudo-Relapse guide explains how to tell the two apart.",
+    "Gray zone, like numbness in one arm that started this morning? Use the stroke check first. If anything is sudden or one-sided with weakness, call 911.",
+    "Tingling in hands or feet that comes and goes on a hot day is everyday MS for most people. Cool down, recheck in a few hours.",
+    NOTE
+  ],
+  shortcut: "Sudden face, arm, speech, vision, or balance change: 911. Slow over hours or days: relapse check and a call to your neurologist.",
+  avoid: ["Don't assume sudden symptoms are MS because you have MS.", "Don't wait for a sudden symptom to pass.", "Don't drive yourself to the ER with stroke signs."],
+  sources: [ASA, NMSREL],
+  m: P({ head: ["anxious", "overwhelmed"], kw: ["stroke or ms", "is it a stroke", "stroke", "relapse or stroke", "sudden numbness", "one side", "face droop", "slurred", "vision loss", "sudden weakness", "tia", "mini stroke"] })
+},
+{
+  id: "isitmole", grp: "isit", title: "Does This Mole Look Bad?", short: "The ABCDE check and the odd-one-out rule", mins: 5, e: 1,
+  voice: "Most moles are boring. You're looking for the one that's changing or doesn't match its neighbors.",
+  callouts: ["A: halves don't match.", "B: ragged or blurry edge.", "C: more than one color.", "D: bigger than a pencil eraser. E: changing."],
+  steps: [
+    "A, Asymmetry: draw an imaginary line through the middle of the mole. The halves don't match.",
+    "B, Border: ragged, notched, scalloped, or blurry edges.",
+    "C, Color: more than one color, like tan, brown, and black, or patches of red, white, or blue.",
+    "D, Diameter: bigger than a pencil eraser, about 6 mm. Melanomas can be smaller, so a small size alone doesn't mean a mole is safe.",
+    "E, Evolving: changing in size, shape, color, or height, or starting to itch, bleed, or crust.",
+    "The odd one out: most of your moles look like each other. The one that looks different from the rest is the one to show a doctor.",
+    "Also worth a visit: a sore that doesn't heal in a few weeks, a shiny or pearly bump, or a new dark streak under a nail.",
+    "Any of these: book a dermatologist or your primary doctor. Not an emergency, but don't let it slide past a few weeks.",
+    "Check monthly after a shower in good light. Full mirror plus a hand mirror, or have someone you trust check your back and scalp. Include palms, soles, between toes, and under nails.",
+    "Take a photo of anything you're watching, with a coin or ruler next to it, same light each time. Changes are easier to see side by side.",
+    NOTE
+  ],
+  shortcut: "Mismatched, ragged, multicolor, bigger than a pencil eraser, or changing? Book a skin check. Monthly look, photo with a coin.",
+  cheese: "Add a monthly repeating task on the List tab: \"Skin check after shower.\" Five minutes, one photo of anything you're watching.",
+  avoid: ["Don't trust a photo or an app to clear a mole. A dermatologist uses a lighted scope.", "Don't pick at, shave, or try to remove a mole yourself.", "Don't skip the spots the sun never sees."],
+  sources: [AADABC, AADCHK, SCF, CCSKIN],
+  m: P({ head: ["anxious", "fine"], kw: ["mole", "moles", "skin cancer", "melanoma", "spot on my skin", "dark spot", "freckle", "skin check", "birthmark", "growth on skin", "changing mole", "itchy mole", "bleeding mole"] })
+},
+{
+  id: "isitmemory", grp: "isit", title: "Is It Dementia or Just Forgetting?", short: "Normal slips vs. signs worth a doctor visit", mins: 4, e: 1,
+  voice: "Forgetting a name and remembering it later is normal. Forgetting how to do a thing you've done a hundred times is worth a visit.",
+  callouts: ["Normal: forget, then remember later.", "Worth a visit: daily life is slipping.", "Many causes are fixable.", "Bring someone who knows you."],
+  steps: [
+    "Usually normal: forgetting a name or appointment and remembering later, losing your keys sometimes, missing one bill, groping for a word now and then, a bad decision once in a while.",
+    "Worth a doctor visit: asking the same thing over and over, trouble with a familiar recipe or the monthly bills, getting lost somewhere familiar, losing track of the date or season, trouble following a conversation, putting things in odd places and not being able to retrace steps, or big mood or personality changes.",
+    "The key question: is it getting in the way of everyday life, and is it getting worse over months?",
+    "Lots of things mimic dementia and can be treated: medication side effects (some sleep, bladder, allergy, and pain meds), depression, anxiety, poor sleep, thyroid problems, low vitamin B12, infections, alcohol, and head injuries.",
+    "Already have MS, ADHD, or chronic pain? Brain fog from those is common and real. What matters is change from your own normal. The Brain Fog With MS guide covers the MS side.",
+    "Sudden confusion over hours or a day is different. That's 911 or the ER, not a memory appointment. It can be stroke, infection, or a medication problem.",
+    "Want a quick check before the visit? Ohio State has a free 15-minute pen-and-paper screening test you can take at home and bring to your doctor. It's a screen, not a diagnosis.",
+    "For the visit: bring a list of every med and supplement, examples of what's been slipping and since when, and someone who knows you well.",
+    NOTE
+  ],
+  shortcut: "Forget and remember later: normal. Daily life slipping, getting worse over months: book a visit. Sudden confusion: ER.",
+  avoid: ["Don't diagnose yourself from a list. Many causes are fixable.", "Don't wait years out of fear. Early answers mean more options.", "Don't skip mentioning every med, including over-the-counter sleep aids."],
+  sources: [ALZ10, NIAMEM, NINDSD, SAGE],
+  m: P({ head: ["anxious", "scattered", "scattered"], kw: ["dementia", "alzheimers", "memory loss", "forgetful", "forgetting things", "losing my memory", "memory", "brain fog", "confused", "keep forgetting", "cant remember", "senile"] })
+},
+{
+  id: "isitbelly", grp: "isit", title: "Is It My IBS or Something Else?", short: "Red flags that aren't a normal flare", mins: 3, e: 1,
+  voice: "IBS is miserable, but it follows a pattern. You're watching for anything that breaks your pattern.",
+  callouts: ["Your usual pattern? Likely IBS.", "Blood, black stool, or weight loss: call your doctor.", "Lower right belly pain that keeps getting worse: go to the ER.", "Can't keep fluids down: get seen today."],
+  steps: [
+    "Usually IBS: cramping, bloating, gas, diarrhea or constipation that feels like your usual flare and eases after a bowel movement or with your usual plan.",
+    "Call your doctor soon: blood in or on your stool, weight loss you can't explain, fever with belly symptoms, symptoms that wake you up at night, new or changed symptoms after 50, or a family history of colon cancer, celiac, or inflammatory bowel disease.",
+    "ER today: black or tarry stool, a lot of blood, severe or steadily worsening pain, a hard or swollen belly, vomiting so you can't keep fluids down, or dizziness and very little pee.",
+    "Appendicitis pattern: pain that starts near the belly button and moves low on the right, gets worse over hours, hurts more when you move, cough, or sneeze, often with nausea, fever, or no appetite. ER, not a wait-and-see.",
+    "Fainting, severe pain with a racing heart, or a belly that's rigid like a board: 911.",
+    "For flares that fit your pattern: your low-FODMAP plan, heat on the belly, small meals, water, and rest. Write down what you ate in the last day.",
+    NOTE
+  ],
+  shortcut: "Your usual flare: ride it out. Blood, black stool, weight loss, night symptoms: call. Worsening lower-right pain or can't keep fluids down: ER.",
+  avoid: ["Don't blame IBS for blood in your stool without a check.", "Don't take laxatives or anti-diarrhea meds for pain you've never had before until someone looks at it.", "Don't put off colon screening because your gut is always weird."],
+  sources: [NIDIBS, NIDAPP, CCAPP],
+  m: P({ head: ["pain", "anxious"], body: [2, 3], kw: ["ibs", "stomach pain", "belly pain", "stomach ache", "stomachache", "abdominal pain", "cramps", "blood in stool", "black stool", "diarrhea", "constipation", "appendix", "appendicitis", "bloated", "gut"] })
+},
+{

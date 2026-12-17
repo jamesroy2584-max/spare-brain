@@ -1,0 +1,66 @@
+    "A \"sale\" sign doesn't always mean a low price. Compare the unit price to your price book. If the price isn't at or near your lowest, skip it.",
+    "Stores sell some items very cheap (loss leaders) on the front page of the weekly ad to get you in the door. Buy those and stick to your list for the rest.",
+    "How much to buy: roughly how much you use per week times the weeks until the next sale. A family that uses one jar of peanut butter a week and sees a sale every 8 weeks buys about 8.",
+    "Check the date and your space before you buy. Canned and dry goods keep a long time. Fresh food needs a freezer plan. The FoodKeeper (in sources) shows how long things last.",
+    "Rotate: put new stock behind the old, so you use the oldest first. Write the purchase month on cans and boxes with a marker.",
+    "Warehouse clubs and bulk bins can be cheaper per unit, but not always. Check the unit price, and only buy big sizes of things you use fast. Splitting a big pack with a friend or neighbor works too.",
+    "Grow a small cushion slowly: grab one extra of a staple you use each week it's on sale. In a few months you have a pantry that also covers bad weeks and power outages.",
+    "Low on energy: online ordering shows the sale prices and keeps you on your list. Stocking up also means fewer trips."
+  ],
+  shortcut: "Sales repeat every 6–12 weeks. Track your usual items' lowest unit price. When one hits it, buy enough to reach the next sale. Check dates and space, write the month on each item, and use the oldest first.",
+  avoid: ["Don't buy a sale item you don't normally use.", "Don't stock more fresh food than your freezer holds.", "Don't trust the sign over the unit price.", "Don't overbuy so much it strains this month's budget; build up slowly."],
+  sources: [WP_PBOOK, WP_LOSS, FKEEP],
+  m: H({ head: ["anxious", "fine", "hungry"], kw: ["stock up", "stockpile", "sales cycle", "sale", "price book", "unit price", "loss leader", "weekly ad", "bulk", "warehouse", "pantry", "rotate", "first in first out", "save money", "budget"] })
+},
+{
+  id: "freezepeak", grp: "handy", title: "Freezing Food at Its Cheapest", short: "Freeze produce, meat, and bread while it's cheap, without freezer burn", mins: 10, e: 2,
+  voice: "The freezer turns a one-week sale into six months of cheap dinners.",
+  callouts: ["Fruit frozen flat on a tray first.", "Vegetables boiled briefly (blanched), then dunked in ice water.", "Flat bags with the air pressed out, labeled.", "Freezer at 0°F (−18°C) or colder."],
+  steps: [
+    "Keep the freezer at 0°F (−18°C) or colder. Food kept that cold stays safe indefinitely; only the quality fades over time. A cheap freezer thermometer tells you for sure.",
+    "Fruit: wash, dry, cut if needed, and spread in one layer on a tray. Freeze until hard (a few hours), then move to a bag. The fruit won't clump, so you can grab a handful. Berries, peaches, bananas, and mango all work.",
+    "Most vegetables need blanching first: drop into boiling water briefly (often 2 to 4 minutes, depending on the vegetable), then straight into ice water to stop cooking. This keeps color, texture, and flavor. Times for each vegetable are in the National Center for Home Food Preservation guide (in sources).",
+    "Onions, peppers, and fresh herbs can be chopped and frozen raw. Herbs freeze well in ice cube trays with a little water or oil.",
+    "Meat: freeze in meal-size portions. Wrap tightly or use freezer bags with the air pressed out. Flat bags freeze and thaw faster and stack like books.",
+    "Bread, tortillas, butter, cheese (best shredded), and cooked rice and beans freeze well. So do soups, chili, and casseroles in single portions, which makes a cheap ready meal for low-energy days.",
+    "Don't freeze well: lettuce, cucumbers, raw potatoes, eggs in the shell, and mayonnaise-based salads. They turn mushy or split.",
+    "Freezer burn (dry, pale patches) comes from air. Freezer-burned food is safe to eat but tastes flat. Press out the air, double-wrap, and use food within the suggested times.",
+    "Label every bag with what it is and the month. Keep a short list on the freezer door or in your phone, so nothing gets lost in the back.",
+    "Thaw in the fridge, in cold water in a sealed bag, or in the microwave if you cook it right away. Don't thaw meat on the counter. Food thawed in the fridge can be refrozen, though it loses some quality.",
+    "Power out: keep the door shut. A full freezer stays cold about 48 hours, a half-full one about 24. The Food Without a Fridge guide covers what to do next."
+  ],
+  shortcut: "Freezer at 0°F/−18°C. Fruit on a tray first, then bag. Blanch most vegetables, then ice water. Meat in flat, air-free portions. Label with the month. Thaw in the fridge, not on the counter.",
+  avoid: ["Don't freeze lettuce, cucumbers, raw potatoes, or eggs in the shell.", "Don't leave air in the bag.", "Don't thaw meat on the counter.", "Don't pack a warm pot straight into the freezer; cool it in the fridge first, in shallow containers."],
+  sources: [NCHFPF, WP_BLANCH, WP_FBURN, FKEEP],
+  m: H({ head: ["hungry", "fine", "bored"], kw: ["freeze", "freezing", "freezer", "freezer burn", "blanch", "blanching", "frozen fruit", "frozen vegetables", "meal prep", "batch cooking", "thaw", "save money food", "stock up", "seasonal"] })
+},
+{
+  id: "offseason", grp: "handy", title: "Off-Season Buys Beyond Food", short: "Coats in spring, fans in fall: when stores clear what nobody's buying yet", mins: 7, e: 1,
+  voice: "Buy the thing when nobody else wants it. Then wait for the weather to catch up.",
+  callouts: ["Winter coats on clearance in spring.", "Fans and grills marked down at summer's end.", "Holiday decorations the day after the holiday.", "Notes on what to buy next year."],
+  steps: [
+    "Stores clear out what's done selling to make room for the next season. Buying a season early, or right at the end, is often the cheapest time.",
+    "Clothes: winter coats, boots, and sweaters are cheapest in late winter and early spring. Shorts, sandals, and swimsuits are cheapest in late summer.",
+    "Heating and cooling: fans, window air conditioners, and pool gear go on clearance at the end of summer. Space heaters, blankets, and electric throws are cheaper in spring.",
+    "Outdoor and garden: grills, patio furniture, hoses, and garden tools get marked down at the end of summer and in early fall. Seeds and plants go cheap late in the planting season.",
+    "Home: sheets and towels often go on sale in January (\"white sales\"). Holiday decorations, wrapping paper, and cards are half price or less right after the holiday, so buy for next year then.",
+    "School and office supplies are cheapest during back-to-school sales (late summer in the U.S.). Stock up on pens, paper, and notebooks for the whole year.",
+    "Big items: TVs, appliances, and mattresses often go on sale on major holiday weekends. Electronics and appliances get cheaper when the new model comes out; last year's version is usually fine.",
+    "Gifts: pick up gifts on clearance through the year and keep them in one bin with a list. It saves money and a December crash.",
+    "How to find yours: sale timing varies by country, store, and year. Keep a note in your phone of what you saw cheap and when, and check it each season. Price-history sites and apps show whether a \"sale\" is real.",
+    "Only buy what you'll use. A cheap coat in the wrong size still costs money. Check the return policy, since clearance is often final sale."
+  ],
+  shortcut: "Buy a season early or right at the end: coats in spring, fans and grills at summer's end, heaters in spring, linens in January, decorations the day after the holiday, school supplies in back-to-school sales, last year's model of electronics. Clearance is often final sale.",
+  avoid: ["Don't buy clearance just because it's cheap.", "Don't guess sizes for next year on final-sale items.", "Don't skip checking the return policy.", "Don't trust \"was\" prices; check the price history."],
+  sources: [WP_CLEAR, WP_WSALE],
+  m: H({ head: ["fine", "bored", "anxious"], kw: ["off season", "off-season", "clearance", "end of season", "when to buy", "best time to buy", "sales", "coats", "air conditioner", "fans", "heater", "white sale", "back to school", "holiday clearance", "gifts", "save money", "budget"] })
+},
+{
+  id: "utilcut", grp: "handy", title: "Cutting Utility Bills at Home", short: "Heating, cooling, water heater, and standby power: the changes that actually move the bill", mins: 10, e: 1,
+  voice: "Heating, cooling, and hot water are most of the bill. Start there, not with the night-light.",
+  callouts: ["Set the thermostat a few degrees closer to the outside temperature.", "Water heater at 120°F (49°C).", "Weatherstrip doors and seal drafts.", "Power strip to turn off devices that use power while off."],
+  steps: [
+    "Heating and cooling are usually the biggest part of an energy bill, then water heating. Small changes there beat a dozen tiny ones elsewhere.",
+    "Thermostat: set it a few degrees cooler in winter and warmer in summer, more when you're asleep or out. A programmable or smart thermostat does it for you. Comfort and health come first. MS, heat sensitivity, and some meds make temperature a medical need, so save elsewhere if you have to.",
+    "Ceiling fans cool people, not rooms. Turn them off when you leave. In summer they let you set the thermostat a bit higher and feel the same.",
+    "Change or clean the furnace and AC filter on schedule (often every 1 to 3 months). A clogged filter makes the system work harder.",

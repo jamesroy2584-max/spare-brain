@@ -1,0 +1,29 @@
+const MINE_G = { trip: "hol1", event: "hol1", birthday: "holgift", anniv: "holgift" };
+
+window.NM_DATES = {
+  iso, addD, isoD, MINE_PREP, MINE_TXT, HOLIDAYS: H.map(([k, n, c]) => ({ key: k, name: n, cat: c })),
+  // All holiday occurrences in [from, to] (ISO strings)
+  holidays(from, to) {
+    const y0 = +from.slice(0, 4) - 1, y1 = +to.slice(0, 4), out = [];
+    for (let y = y0; y <= y1; y++) for (const [key, name, cat, fn, note, days, prep] of H) {
+      let ds = []; try { ds = [].concat(fn(y)).filter(Boolean); } catch (e) { ds = []; }
+      for (const d of ds) {
+        const end = addD(d, (days || 1) - 1);
+        if (end >= from && d <= to) out.push({ id: key + ":" + d, key, name, cat, date: d, end, note, days: days || 1, prep });
+      }
+    }
+    return out.sort((a, b) => a.date.localeCompare(b.date));
+  },
+  // Next occurrence of a personal date. Yearly dates roll forward.
+  nextMine(e, today) {
+    if (!e.yearly) return e.date;
+    const md = e.date.slice(5); let y = +today.slice(0, 4);
+    const fix = (yy) => (md === "02-29" && !(yy % 4 === 0 && (yy % 100 !== 0 || yy % 400 === 0)) ? `${yy}-02-28` : `${yy}-${md}`);
+    let d = fix(y); if (d < today) d = fix(y + 1); return d;
+  },
+  minePrep(e) {
+    const days = e.prep || MINE_PREP[e.kind] || [1], T = MINE_TXT[e.kind] || MINE_TXT.other;
+    return days.map((d) => ({ d, t: (T[d] || MINE_TXT.other[d] || `${d} days to %`).replace("%", e.name), g: MINE_G[e.kind] || null }));
+  }
+};
+})();

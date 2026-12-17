@@ -1,0 +1,81 @@
+const VAB = ["VA MS Centers of Excellence: Bladder problems and MS", "https://www.va.gov/MS/LEARN_ABOUT_MULTIPLE_SCLEROSIS/Bladder_Problems_and_Multiple_Sclerosis.asp"];
+const CCP = ["Cleveland Clinic Mellen Center: Pain in MS", "https://my.clevelandclinic.org/departments/neurological/depts/multiple-sclerosis/ms-approaches/pain-in-ms"];
+const ADA = ["ADA.gov: Introduction to the Americans with Disabilities Act", "https://www.ada.gov/topics/intro-to-ada/"];
+const JAN = ["Job Accommodation Network (free, confidential)", "https://askjan.org/"];
+const L988 = ["988 Suicide and Crisis Lifeline", "https://988lifeline.org/"];
+const FOD = ["Monash University: Low-FODMAP diet research", "https://www.monashfodmap.com/"];
+const NOTE = "Not medical advice. Your neurologist knows your MS; this is the cheat sheet you bring to them.";
+const M = (o) => ({ head: ["tired", "pain", "overwhelmed"], loc: ["home", "bed"], who: ["alone", "family"], ...o, kw: [...new Set([...(o.kw || []), "ms", "multiple sclerosis", "living with ms", "chronic illness", "neurologist"])] });
+window.GUIDES = window.GUIDES || [];
+window.GUIDES.push(
+{
+  id: "msstart", grp: "ms", title: "New to MS: The First 90 Days", short: "What it is, the types, and what to do first", mins: 4, e: 1,
+  voice: "Nobody hands you a manual at diagnosis. This is the short one. You don't have to learn it all this week.",
+  callouts: ["The immune system attacks the coating on nerves.", "Types: CIS (a first episode), relapsing, progressive.", "Starting treatment early helps.", "Build your care team."],
+  steps: [
+    "What it is. In MS, your immune system attacks myelin, the coating on nerves in your brain, spinal cord, and optic nerves. Signals slow down or misfire. Where the damage is decides the symptom.",
+    "You're not rare. About 1 million people in the U.S. and 3.1 million worldwide have MS. It isn't contagious, it isn't your fault, and most people with MS live a long life.",
+    "The types. CIS is a first episode. Relapsing-remitting (most common) means flare-ups, then partial or full recovery. Secondary progressive can follow years later. Primary progressive worsens slowly from the start. \"Active\" or \"not active\" tells you if there are new relapses or MRI spots.",
+    "Treatment early matters. Disease-modifying therapies cut relapses and new MRI lesions. They don't fix symptoms you already have, so symptoms get treated separately.",
+    "Build a team. Neurologist (an MS specialist if you can), primary doctor, and when needed: physical therapy, occupational therapy, urology, mental health, and a pharmacist you trust.",
+    "First month: get copies of your MRI reports, start a simple symptom log, and write down your meds and doses. Keep it in one folder or one phone note.",
+    "Call the MS Navigator at 1-800-344-4867. Free. They help with insurance, finding doctors, local programs, and just talking it through.",
+    "Grief and fear are normal. Give yourself a few weeks before big life decisions. " + NOTE
+  ],
+  shortcut: "MS is common and treatable. Start a treatment, keep a symptom log, and call the National MS Society at 1-800-344-4867.",
+  avoid: ["Don't trust random cure claims online.", "Don't skip treatment because you feel fine right now.", "Don't read every forum horror story in week one."],
+  sources: [WHAT, TYPES, NEWDX, DXU, NAV, MSIF, ATLAS, NINDS, WHO],
+  m: M({ head: ["anxious", "overwhelmed", "scattered"], kw: ["new diagnosis", "just diagnosed", "what is ms", "types of ms", "rrms", "relapsing remitting", "progressive", "cis", "first steps"] })
+},
+{
+  id: "msrelapse", grp: "ms", title: "Relapse or Pseudo-Relapse? The 24-Hour Check", short: "New symptom? Sort it out before you panic", mins: 3, e: 1,
+  voice: "A bad day isn't automatically a relapse. Infection and heat fake it all the time. Check first, then call.",
+  callouts: ["New or worse symptoms lasting over 24 hours?", "Check for fever, infection, or heat. Those can bring back old symptoms.", "Cool down, rest, and check again.", "Still there? Call your neurologist."],
+  steps: [
+    "A true relapse: a new symptom or an old one getting clearly worse, lasting more than 24 hours, at least 30 days after your last relapse, with no fever or infection behind it.",
+    "A pseudo-relapse looks the same but is caused by something else: heat, fever, a UTI, a cold, stress, bad sleep, or overdoing it. A pseudo-relapse fades when the trigger is fixed, usually within a day.",
+    "Check yourself. Take your temperature. Burning or urgency when you pee? Cough or sore throat? Hot day or a hot shower? Big stress? Write the answers down.",
+    "Fix what you can. Cool down, drink water, rest. If you suspect a UTI, call your primary doctor for a urine test. Infections are the most common fake-out.",
+    "Still there after 24 hours, or getting worse? Call your neurologist's office. Say: \"New symptom, started [day], lasting [hours], no fever.\"",
+    "Treatment. Not every relapse needs it. Mild relapses that only change feeling, like numbness, often get watched. For relapses that affect function, the usual is high-dose steroids (methylprednisolone) for 3 to 5 days. They speed recovery; they don't change the long run.",
+    "Steroids can cause sleep trouble, mood swings, high blood sugar, and stomach upset. Ask about taking them in the morning and with food.",
+    "Recovery takes weeks to months. Rehab (PT or OT) helps you get function back."
+  ],
+  shortcut: "Check for fever, infection, and heat. Fix those. Still new or worse after 24 hours? Call your neurologist.",
+  avoid: ["Sudden and one-sided, with face droop, slurred speech, arm weakness, or vision loss? That's not an MS sorting job. Call 911.", "Don't wait a week on a symptom that's affecting walking or vision.", "Don't assume every bad day means your MS is getting worse.", "Don't skip the urine test if you have bladder symptoms."],
+  sources: [REL, RELM, RELR, RELA, TRAV, NHSS, NICE],
+  m: M({ head: ["anxious", "tired", "pain"], kw: ["relapse", "flare", "flare up", "exacerbation", "attack", "pseudo relapse", "pseudorelapse", "steroids", "new symptom", "uti", "is this a relapse"] })
+},
+{
+  id: "msheat", grp: "ms", title: "Heat and MS: Surviving Summer", short: "Pre-cool, plan around noon, and why it's temporary", mins: 3, e: 1,
+  voice: "Heat doesn't damage anything. It just makes old symptoms act up for a while. Annoying, not permanent. Summer will try anyway.",
+  callouts: ["Cool down before you go out.", "Go out early. Be home by 10 a.m.", "Cooling vest and ice water.", "Heat symptoms fade as you cool down."],
+  steps: [
+    "Most people with MS are heat-sensitive. Even a small rise in body temperature, half a degree, can slow damaged nerves. Old symptoms flare: blurry vision, weakness, fatigue, numbness.",
+    "The good news: a heat flare isn't a relapse and doesn't cause new damage. Cool down and it usually fades.",
+    "Pre-cool. Drink ice water, take a cool shower, or sit in front of the AC for 20 minutes before you head out or exercise.",
+    "Plan the day. Do outdoor stuff before 10 am or after sunset. Humidity counts too, so check the heat index, not just the temperature.",
+    "Gear: a cooling vest, neck wrap, wet bandana, spray bottle, and a cooler with ice water in the car. Cooling gear may be tax deductible with a doctor's note.",
+    "Exercise cool. Pools under about 85°F, indoor AC, a fan pointed at you. Hot tubs and saunas are a hard no.",
+    "Fever is heat too. Treat fevers early and tell your doctor.",
+    "Overheated right now? Get to shade or AC, cool your neck, wrists, and armpits, sip cold water, and lie down. Confusion, fainting, or no sweating with hot skin is heat stroke: call 911."
+  ],
+  shortcut: "Pre-cool, get outside before 10 am, carry ice water. Symptoms fade once you cool off.",
+  avoid: ["Don't do yard work at 2 pm in July.", "Don't sit in a hot car before driving. Run the AC first.", "Don't use hot tubs or saunas."],
+  sources: [HEAT, TRAV, TH, NHSL],
+  m: M({ head: ["tired", "pain", "fine"], loc: ["home", "out", "car"], kw: ["heat", "hot", "summer", "uhthoff", "cooling vest", "overheated", "temperature", "humidity", "heat sensitive"] })
+},
+{
+  id: "msfatigue", grp: "ms", title: "MS Fatigue: Plan, Position, Prioritize, Pace", short: "The kind sleep doesn't fix, and what does help", mins: 3, e: 1,
+  voice: "This isn't regular tired. It's a dead battery with nothing plugged in. Rationing energy is a skill, not giving up.",
+  callouts: ["Do the hard stuff early in the day.", "Sit down to save energy.", "Drop what doesn't matter today.", "Rest before you crash."],
+  steps: [
+    "MS fatigue hits most people with MS. It can come on suddenly, gets worse with heat and as the day goes on, and isn't fixed by a good night's sleep.",
+    "Rule out the fakes. Ask your doctor about poor sleep, depression, anemia, thyroid, infections, and med side effects (some pain and spasm meds cause drowsiness).",
+    "Plan. Put the hard task at your best time of day, usually the morning. Spread big jobs across the week.",
+    "Position. Sit to cook, shave, or fold laundry. Sitting saves about a quarter of your energy. Keep stuff you use daily between waist and shoulder height.",
+    "Prioritize. Make a short list: must, nice, skip. Hand off or drop the skip list. Good enough is good enough.",
+    "Pace. Work, then rest before you're wiped. A 15-minute lie-down at noon beats a 3-hour crash at 5.",
+    "Move a little. Regular gentle exercise reduces fatigue over time, even if it feels backwards. Start with a few minutes.",
+    "Ask about an occupational therapist (saving energy is their specialty) and talk to your neurologist about medications. Cool your environment. " + NOTE
+  ],

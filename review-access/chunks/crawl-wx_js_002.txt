@@ -1,0 +1,30 @@
+  if (!I && !tgt) { clear(); cancelAnimationFrame(raf); raf = 0; wait = setTimeout(() => { wait = 0; kick(); }, 1000); return; } // calm spell: nothing to draw, check back in a second
+  if (t - occT > 500) { occT = t; occlude(); }
+  const D = K[kindNow]; if (!D) return;
+  cx.clearRect(0, 0, W, Hh);
+  const up = D.v[1] < 0;
+  for (let i = 0; i < P.length; i++) {
+    const p = P[i]; p.ph += dt * 1.4; p.rot += dt * p.sp * 1.2;
+    p.y += p.v * dt; p.x += ((D.x || 0) + (D.w ? Math.sin(p.ph) * D.w : 0)) * dt;
+    if ((!up && p.y > Hh + 20) || (up && p.y < -20) || p.x < -40 || p.x > W + 40) { P[i] = mk(D, false); continue; }
+    if (!hidden(p.x, p.y)) draw(D, p);
+  }
+  cx.globalAlpha = 1;
+}
+function clear() { if (cx) cx.clearRect(0, 0, W, Hh); }
+function stop() { auOff(); if (raf) cancelAnimationFrame(raf); raf = 0; if (wait) clearTimeout(wait); wait = 0; clear(); }
+// Called on every HUD repaint: picks the weather and makes sure the loop is running (or stopped).
+function kick() {
+  if (!canRun()) { stop(); if (cv && (!on() || RM.matches)) { cv.remove(); cv = null; } return; }
+  if (!ensure()) return;
+  const { k, m } = kind(), key = k + m;
+  if (key !== kindNow + (P.m || "")) { kindNow = k; seed(k, m); P.m = m; }
+  occT = 0;
+  if (!raf && !wait) { last = performance.now(); raf = requestAnimationFrame(frame); }
+}
+document.addEventListener("visibilitychange", () => (document.hidden ? stop() : kick()));
+addEventListener("resize", () => { W = 0; occT = 0; });
+RM.addEventListener?.("change", kick);
+const force = (v, fade) => { fKey = fk(); tgt = v ? 1 : 0; if (!fade) I = tgt; nextFlip = performance.now() + 9e9; kick(); }; // test hook only
+return { kick, stop, force, qa: () => ({ tgt, I: Math.round(I * 100) / 100, au: !!au, auG: au ? Math.round(au.g.gain.value * 1e4) / 1e4 : 0, k: kindNow, n: P.length, run: !!raf, rects: rects.length, circs: circs.length }) };
+};

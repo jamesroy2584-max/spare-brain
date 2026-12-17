@@ -1,0 +1,85 @@
+  return `<section class="list-h pf-h"><div><p class="eyebrow">Pain finder · your plan</p><h1>${k === "general" ? "Here's what to try" : `Most likely: ${esc(K.n)}`}</h1>${sum ? `<p class="muted sm">${esc(sum)}</p>` : ""}</div></section>
+    ${hiNote}${newNote}
+    ${hb ? `<section class="pf-wrap pf-hb"><h2>What helped last time</h2><p>${esc(fmtAgo(hb.e.at))}, for ${esc(hb.e.where?.length ? "your " + places(hb.e.where) : KIND[hb.e.k]?.n.toLowerCase() || "this")}: ${esc(hb.steps.join("; "))}.</p></section>` : ""}
+    <section class="pf-wrap"><p>${esc(K.what)}</p>${k !== "general" ? `<details class="pf-why"><summary>Why I think so</summary><ul>${top.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></details>` : ""}</section>
+    <section class="pf-wrap"><h2>Try these, in order</h2><p class="muted sm">One at a time. Tap each one when you've done it. If you only do the first one, that still helps.</p>
+      <ol class="pf-steps">${K.steps.map(([t, s, a], i) => `<li class="${d.tried.includes(i) ? "done" : ""}"><button type="button" class="pf-step" role="checkbox" aria-checked="${d.tried.includes(i)}" data-pfd="${i}"><span class="pf-box" aria-hidden="true"></span><span><b>${esc(t)}</b>${s ? `<span class="sm">${esc(s)}</span>` : ""}</span></button>${actBtn(a)}</li>`).join("")}</ol></section>
+    ${others.length ? `<section class="pf-wrap"><h2>Doesn't sound right?</h2><p class="muted sm">It could also be:</p><div class="cta-row">${others.map((o) => `<button class="btn ghost sm" data-pfk="${o.k}">${esc(KIND[o.k].n)}</button>`).join("")}${d.alt ? `<button class="btn ghost sm" data-pfk="">Back to my first guess</button>` : ""}</div></section>` : d.alt ? `<div class="cta-row"><button class="btn ghost sm" data-pfk="">Back to my first guess</button></div>` : ""}
+    ${H.nf && (k === "nerve" || d.feel.includes("nerve") || d.where.includes("skin")) ? `<section class="pf-wrap"><p class="muted sm">Burning, tingling, numb or muffled skin, touch that hurts, or restless legs? The nerve and skin check sorts those out in more detail.</p><div class="cta-row"><button class="btn ghost sm" data-pf="nf">Nerve and skin check</button></div></section>` : ""}
+    ${docBox()}
+    <section class="pf-wrap pf-call"><h2>When to call</h2><p>${esc(K.call)}</p>${K.tel ? `<div class="cta-row"><a class="btn sos sm" href="tel:911">Call 911</a></div>` : ""}</section>
+    <div class="pf-nav">${d.saved ? `<button class="btn primary lg" data-pf="done">Done</button>` : `<button class="btn ghost" data-pf="back">Back</button><button class="btn primary lg" data-pf="save">Save. Ask me later if it helped</button>`}</div>
+    <p class="muted fine">Saved on this phone only. Not medical advice.</p>`;
+}
+function docBox() {
+  return `<section class="pf-wrap pf-doc"><h2>For your doctor</h2>
+    <button type="button" class="pf-step pf-docchk${d.doc ? " on" : ""}" role="checkbox" aria-checked="${d.doc}" data-pfdoc><span class="pf-box" aria-hidden="true"></span><span><b>Add this to my doctor summary</b><span class="sm">It shows up dated, with where, what it felt like, and what you tried. Find it under Health, For your doctor.</span></span></button>
+    ${d.doc ? `<label class="fld"><span>Anything else for the doctor? <em>(optional)</em></span><textarea id="pf-note" rows="2" maxlength="200" placeholder="Like: woke me up twice, or started after the new med">${esc(d.note)}</textarea></label>` : ""}</section>`;
+}
+function fmtAgo(t) { const h = (Date.now() - t) / 36e5; return h < 1 ? "Earlier today" : h < 24 ? `${Math.round(h)} hours ago` : h < 48 ? "Yesterday" : `${Math.round(h / 24)} days ago`; }
+
+function view() {
+  if (!d) start();
+  if (d.flag) return vFlag();
+  return { safe: vSafe, where: vWhere, feel: vFeel, clue: vClue, num: vNum, plan: vPlan }[d.step]();
+}
+function toggle(arr, k) { const i = arr.indexOf(k); if (i >= 0) arr.splice(i, 1); else arr.push(k); }
+function bind(m) {
+  const re = () => { H.render(); };
+  const tog = (attr, arr, excl) => $$(`[data-${attr}]`, m).forEach((b) => b.onclick = () => {
+    const k = b.getAttribute("data-" + attr); toggle(arr, k);
+    if (excl && k === excl && arr.includes(k)) arr.splice(0, arr.length, k); else if (excl && k !== excl) { const j = arr.indexOf(excl); if (j >= 0) arr.splice(j, 1); }
+    if (attr === "pfw") { const f = $(".pf-fig", m); if (f) f.outerHTML = fig(d.where); }
+    $$(`[data-${attr}]`, m).forEach((x) => { const on = arr.includes(x.getAttribute("data-" + attr)); x.classList.toggle("on", on); x.setAttribute("aria-checked", on); });
+  });
+  tog("pfw", d.where); tog("pfe", d.feel, "dunno"); tog("pfc", d.clue); tog("pfh", d.hide);
+  $$("[data-pff]", m).forEach((b) => b.onclick = () => { d.flag = b.dataset.pff; logFlag(d.flag); re(); });
+  $$("[data-pfs]", m).forEach((b) => b.onclick = () => { const r = REG[d.scan][0], v = b.dataset.pfs; if (v === "yes") { if (!d.where.includes(r)) d.where.push(r); } else { const i = d.where.indexOf(r); if (i >= 0 && v === "no") d.where.splice(i, 1); }
+    if (d.scan < REG.length - 1) d.scan++; else { d.scan = -1; d.step = "feel"; } re(); });
+  $$("[data-pfd]", m).forEach((b) => b.onclick = () => { toggle(d.tried, +b.dataset.pfd); if (d.saved) persistTried(); const li = b.closest("li"), on = d.tried.includes(+b.dataset.pfd); li.classList.toggle("done", on); b.setAttribute("aria-checked", on); });
+  $$("[data-pfk]", m).forEach((b) => b.onclick = () => { d.alt = b.dataset.pfk || null; d.tried = []; re(); });
+  const dc = $("[data-pfdoc]", m); if (dc) dc.onclick = () => { d.doc = !d.doc; if (d.saved) persistDoc(); re(); if (d.doc) $("#pf-note")?.focus(); };
+  const nt = $("#pf-note", m); if (nt) nt.oninput = () => { d.note = nt.value.slice(0, 200); if (d.saved) persistDoc(); };
+  $$("[data-pft]", m).forEach((b) => b.onclick = () => H.toy(b.dataset.pft));
+  $$("[data-pfg]", m).forEach((b) => b.onclick = () => H.guide(b.dataset.pfg));
+  $$("[data-pfx]", m).forEach((b) => b.onclick = () => H.fit(b.dataset.pfx));
+  if ($(".pn-scale", m)) H.NMP.bindScale(m, "pfp", () => d.p, (v) => { d.p = v; const n = $('[data-pf="next"]', m); if (n) n.textContent = v == null ? "Skip" : "Next"; });
+  $$("[data-pf]", m).forEach((b) => b.onclick = () => {
+    const a = b.dataset.pf, i = STEPS.indexOf(d.step);
+    if (a === "next") { d.step = STEPS[Math.min(STEPS.length - 1, i + 1)]; d.scan = -1; return re(); }
+    if (a === "back") return back() || H.back();
+    if (a === "unflag") { d.flag = null; return re(); }
+    if (a === "hide") { d.scan = -2; return re(); }
+    if (a === "scanoff") { d.scan = -1; return re(); }
+    if (a === "scan0") { d.scan = 0; return re(); }
+    if (a === "scandone") { d.scan = -1; d.step = "feel"; return re(); }
+    if (a === "save") return saveIt();
+    if (a === "sick") return H.sick();
+    if (a === "nf") return H.nf();
+    if (a === "done") { d = null; H.back(); }
+  });
+}
+function logFlag(f) { const L = log(); L.push({ d: isoOff(0), at: Date.now(), flag: f }); trim(); save(); }
+function trim() { const L = log(); if (L.length > PF_MAX) L.splice(0, L.length - PF_MAX); }
+let lastId = null;
+function saveIt() {
+  const R = guess(d), k = d.alt || R[0].k;
+  const e = { id: Date.now().toString(36), d: isoOff(0), at: Date.now(), where: d.where.slice(), feel: d.feel.slice(), clue: d.clue.slice(), hide: d.hide.slice(), k, tried: d.tried.slice() };
+  if (d.doc) { e.doc = 1; if (d.note.trim()) e.note = d.note.trim().slice(0, 200); }
+  if (d.p != null) { e.p = d.p; const pc = (S().pc ||= []); pc.push({ d: e.d, at: e.at, p: d.p, src: "pf" }); }
+  log().push(e); trim(); save(); lastId = e.id; d.saved = true;
+  toast(d.doc ? "Saved and added to your doctor summary. I'll check on you later." : "Saved. I'll ask how it's going on the Today screen in a bit."); H.render();
+}
+function persistDoc() { const e = log().find((x) => x.id === lastId); if (!e) return; if (d.doc) { e.doc = 1; const n = d.note.trim().slice(0, 200); if (n) e.note = n; else delete e.note; } else { delete e.doc; delete e.note; } save(); }
+function persistTried() { const e = log().find((x) => x.id === lastId); if (e) { e.tried = d.tried.slice(); save(); } }
+
+// ---- Follow-up on Today: 20 minutes to 8 hours after a save, one question ----
+const pending = () => { const L = log(); for (let i = L.length - 1; i >= 0; i--) { const e = L[i]; if (e.flag) continue; if (e.res || e.skip) return null; const age = Date.now() - e.at; return age >= 20 * 6e4 && age <= 8 * 36e5 ? e : null; } return null; };
+let fu = null; // { id, ans }
+function followCard() {
+  const e = pending(); if (!e && !fu) return "";
+  if (fu && fu.ans) {
+    const x = log().find((y) => y.id === fu.id), K = KIND[x?.k] || KIND.general;
+    if (fu.ans === "better") return `<section class="share-box pf-fu"><div><h2>Good. Noted what helped</h2><p class="muted sm">${x?.tried?.length ? `Next time this shows up, I'll remind you: ${esc(x.tried.map((i) => K.steps[i]?.[0]).filter(Boolean).join("; "))}.` : "Next time, tap the steps you tried so I can remind you what worked."} Feeling better is when people overdo it. Go easy.</p></div><button class="btn ghost" data-pfu="ok">Got it</button></section>`;
+    if (fu.ans === "same") { const left = K.steps.map((s, i) => [s, i]).filter(([, i]) => !(x?.tried || []).includes(i));
+      return `<section class="share-box pf-fu"><div><h2>Still there. Next thing to try</h2>${left.length ? `<p><b>${esc(left[0][0][0])}.</b> ${esc(left[0][0][1] || "")}</p>` : `<p>You've tried the whole list for ${esc(K.n.toLowerCase())}. It may be a different kind of pain. Run the finder again, and consider calling your doctor if it's sticking around.</p>`}</div><div class="cta-row"><button class="btn primary" data-go-pf>Run the finder again</button><button class="btn ghost" data-pfu="ok">OK</button></div></section>`; }

@@ -1,0 +1,115 @@
+  <section class="clk-panel" id="clk-panel" hidden>
+    <div id="clk-stats"></div>
+    <div class="fld"><span>Sound</span><div class="chips" id="clk-snd" role="radiogroup" aria-label="Sound"></div></div>
+    <label class="fld"><span>Volume</span><input type="range" id="clk-vol" min="0" max="100" step="5"></label>
+    <label class="dt-ck"><input type="checkbox" id="clk-buzz"> Vibrate on each click (Android; iPhone on iOS 18 and up)</label>
+    <div class="fld"><span>Links</span><div class="cta-row"><button class="btn ghost sm" id="clk-link">Copy link to this toy</button><a class="btn ghost sm" href="#toys" data-go-toys>All toys</a></div></div>
+  </section>
+  <div class="bwg-bar ts-bar" id="ts-bar"><span class="ts-slot" id="ts-slot"></span><button type="button" class="btn primary bwg-big" id="ts-menu" aria-expanded="false" aria-controls="ts-sheet">Menu</button></div>
+  <div class="bwg-sheet ts-sheet" id="ts-sheet" hidden role="dialog" aria-label="Toy menu">
+    <div class="bwg-sh-top"><button type="button" class="btn ghost bwg-big" id="ts-up" hidden><span aria-hidden="true">&larr;</span> Menu</button><h2 class="bwg-sh-t" id="ts-sh-t">Menu</h2><button type="button" class="btn primary bwg-big" id="ts-back">Back to toy</button></div>
+    <div class="bwg-sh-body" id="ts-body">
+      <div class="bwg-tiles" id="ts-tiles">
+        <p class="bwg-h" id="ts-this">This toy</p><div class="bwg-grp" id="ts-x"></div><div class="ts-set" id="ts-set"></div>
+        <p class="bwg-h" id="ts-snd-h">Sound</p><div id="ts-snd"></div>
+        <p class="bwg-h">Other toys</p><div class="bwg-grp" id="ts-toys"></div>
+      </div>
+      <section class="clk-panel" id="ts-how" hidden></section>
+    </div>
+  </div>
+</dialog>
+
+<!-- Share a curated set of guides -->
+<dialog id="gs-ed" class="sheet" aria-labelledby="gs-h">
+  <form method="dialog" onsubmit="return false">
+    <header class="sheet-h"><h2 id="gs-h">Share guides</h2><button type="button" class="icon-btn" data-close aria-label="Close">&times;</button></header>
+    <div class="sheet-b">
+      <label class="fld"><span>Name it (optional)</span><input id="gs-name" maxlength="60" placeholder="Halloween for MS folks" autocomplete="off"></label>
+      <label class="fld"><span>A note for them (optional)</span><textarea id="gs-note" maxlength="200" rows="2" placeholder="Start with the cane one."></textarea></label>
+      <details class="sent"><summary>What's in it</summary><pre id="gs-list"></pre></details>
+      <p class="muted fine">The link only carries the guide list, the name, and the note. Nothing from your tasks, dates, or clicker goes with it.</p>
+    </div>
+    <footer class="sheet-f"><button type="button" class="btn ghost" id="gs-del" hidden>Delete</button><button type="button" class="btn ghost" id="gs-save">Just save it</button><button type="button" class="btn primary" id="gs-share">Share link</button></footer>
+  </form>
+</dialog>
+
+<dialog id="confirm" class="mini" aria-labelledby="cf-msg">
+  <p id="cf-msg"></p>
+  <div class="cf-b"><button class="btn ghost" id="cf-no">Cancel</button><button class="btn primary danger-fill" id="cf-yes">Yes</button></div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="store.js"></script>
+<script src="ideas.js"></script>
+<script src="guides.js"></script>
+<script src="guides2.js"></script>
+<script src="guides3.js"></script>
+<script src="guides4.js"></script>
+<script src="guides5.js"></script>
+<script src="guides6.js"></script>
+<script src="guides7.js"></script>
+<script src="guides8.js"></script>
+<script src="guides9.js"></script>
+<script src="guides10.js"></script>
+<script src="guides11.js"></script>
+<script src="guides12.js"></script>
+<script src="guides13.js"></script>
+<script src="guides14.js"></script>
+<script src="guides15.js"></script>
+<script src="guides16.js"></script>
+<script src="guides17.js"></script>
+<script src="guides18.js"></script>
+<script src="guides19.js"></script>
+<script src="guides20.js"></script>
+<script src="guides21.js"></script>
+<script src="guides22.js"></script>
+<script src="guides23.js"></script>
+<script src="guides24.js"></script>
+<script src="guides25.js"></script>
+<script src="guides26.js"></script>
+<script src="guides27.js"></script>
+<script src="dates.js"></script>
+<script src="wealth.js"></script>
+<script src="budget.js"></script>
+<script src="fig.js"></script>
+<script src="goblins.js"></script>
+<script src="visitors.js"></script>
+<script src="wing.js"></script>
+<script src="wings2.js"></script>
+<script src="wings3.js"></script>
+<script src="crawl-ev.js"></script>
+<script src="crawl-pk.js"></script>
+<script src="crawl-wx.js"></script>
+<script src="crawl.js"></script>
+<script src="sfx.js"></script>
+<script src="music.js"></script>
+<script src="chip.js"></script>
+<script src="musicbox.js"></script>
+<script src="spinners.js"></script>
+<script src="toys2.js"></script>
+<script src="pain.js"></script>
+<script src="painfind.js"></script>
+<script src="sickfind.js"></script>
+<script src="nervefind.js"></script>
+<script src="meds.js"></script>
+<script src="period.js"></script>
+<script src="night.js"></script>
+<script src="trackers.js"></script>
+<script src="dailycheck.js"></script>
+<script src="food.js"></script>
+<script src="stim.js"></script>
+<script src="steps.js"></script>
+<script src="radio.js"></script>
+<script src="pet.js"></script>
+<script src="fit.js"></script>
+<script src="health.js"></script>
+<script src="care.js"></script>
+<script src="coach.js"></script>
+<script src="kit.js"></script>
+<script src="routines.js"></script>
+<script src="share.js"></script>
+<script src="app.js"></script>
+<script src="gc.js"></script>
+</body>
+</html>

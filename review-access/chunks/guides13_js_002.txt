@@ -1,0 +1,86 @@
+  avoid: ["Don't slow down on purpose or do half your job as protest. That's unprotected.", "Don't take company files or passwords home. Your own notes are fine.", "Don't vent on social media alone. Bring the problem to coworkers first."],
+  sources: [NLRB, NLRBS, OSHA, OSHAR],
+  m: R({ head: ["anxious", "overwhelmed"], loc: ["work"], kw: ["boss", "job", "workplace", "coworkers", "underpaid", "wages", "unsafe", "union", "retaliation", "fired", "manager", "bad boss", "hostile workplace"] })
+},
+{
+  id: "resrules", grp: "resist", title: "Follow the Rules Out Loud", short: "Written orders, real questions, and safety first", mins: 3, e: 1,
+  voice: "The manual told people to demand written orders and apply every rule to the letter. Done honestly, that isn't sabotage. It's just being careful in public.",
+  callouts: ["Ask: \"Can you email that to me?\"", "Ask: \"Which policy says so?\"", "Follow the safety rules, every time.", "Keep copies of everything."],
+  steps: [
+    "Ask for instructions in writing. \"Just so I get it right, can you send that in an email?\" Bad orders rarely survive being written down.",
+    "Ask which rule. \"Which policy is that from? I want to follow it correctly.\" Sometimes the answer is \"there isn't one.\"",
+    "Ask real questions, not fake ones. The manual said to pretend to misunderstand. Don't. Honest questions protect you; fake confusion gets you written up.",
+    "Follow safety rules all the way, every time. Nobody can fairly punish you for wearing the gear and doing the checklist.",
+    "Use the official channel first: HR, the complaint form, the appeal. Then keep a copy of everything you sent and got back.",
+    "Be careful with your own work only, not as a group slowdown. Being careful about your own work is fine. A coordinated go-slow is the unprotected kind (see At work).",
+    "Stay pleasant. Careful and friendly is hard to argue with. Careful and snippy becomes \"attitude.\" " + RULES
+  ],
+  shortcut: "\"Can you put that in an email so I get it right?\" Then save the email.",
+  avoid: ["Don't fake confusion or drag things out on purpose.", "Don't skip safety steps to prove a point, ever.", "Don't use rules to make life harder for coworkers. Aim at the policy."],
+  sources: [OSS, NLRBS],
+  m: R({ head: ["anxious", "fine"], loc: ["work", "school"], kw: ["in writing", "written orders", "policy", "rules", "malicious compliance", "work to rule", "hr", "paper trail", "document", "cya"] })
+},
+{
+  id: "resgov", grp: "resist", title: "City Hall and Records: Make Them Show Their Work", short: "Records requests, public comment, and appeals", mins: 5, e: 2,
+  voice: "Government runs on paper. Every state has an open-records law, so a lot of that paper legally belongs to you. They just need you to ask in writing.",
+  callouts: ["Three minutes at the microphone at a public meeting.", "A public records request.", "Their legal reply deadlines, on your calendar.", "One signed letter, sent to the right office."],
+  steps: [
+    "Records requests. Federal agencies use FOIA; states and cities have their own open-records laws. Send a written request to the agency's records or public information officer. In most places they can't ask why you want it.",
+    "Be specific: the record, the date range, and \"electronic copies, please.\" Keep a copy of your request and proof they got it.",
+    "Deadlines and appeal steps differ by state. If they delay or refuse, ask in writing which law they're relying on. NFOIC links to open-government groups that help for free.",
+    "Public comment. City council, school board, and county commissioners court meetings usually allow a few minutes of comment. Sign up before the meeting starts, write your comment out, read it, then sit down.",
+    "Appeal what you're allowed to appeal: tax appraisals, benefit denials, permits. Write the deadline on the calendar the day you get the letter.",
+    "Write your representatives. One paragraph: who you are, where you live, the one thing you want, and why. Signed letters from people in their district get counted.",
+    "Get decisions in writing. \"Can you send me that decision and the rule it's based on?\" " + RULES
+  ],
+  shortcut: "Written records request, specific dates, keep a copy.",
+  avoid: ["Don't threaten or insult officials at the mic. You'll lose the room and the point.", "Don't miss appeal deadlines. They're usually short and strict.", "Don't ask for \"all records\" about everything. Narrow requests come back faster."],
+  sources: [PIA, PIA2],
+  m: R({ head: ["anxious", "fine", "bored"], kw: ["city hall", "government", "county", "records request", "open records", "public information", "foia", "city council", "school board", "commissioners", "appeal", "representative", "write congress", "local government"] })
+},
+{
+  id: "resbuy", grp: "resist", title: "With Your Wallet: Customer Pushback", short: "Spend elsewhere, complain where it counts", mins: 3, e: 1,
+  voice: "Companies ignore angry posts. They do not ignore regulators, chargebacks, or a lot of people quietly shopping somewhere else.",
+  callouts: ["Cancel and tell them why.", "Write an honest review.", "Dispute the charge with your bank.", "Spend at local businesses."],
+  steps: [
+    "Move the money. Switch banks, cancel the subscription, shop somewhere else. When you cancel, say why in one sentence. Exit surveys get read.",
+    "File where it counts. Banks, loans, credit reports, and debt collectors: the CFPB. Scams and bad business practices: the FTC. Local businesses: your state attorney general or consumer protection office.",
+    "Billed wrong? Dispute the charge with your card issuer, in writing, with the receipt.",
+    "Leave honest reviews. Just the facts: what happened, when, and what you asked for. Facts are harder to remove than rants.",
+    "Group boycotts work best with a clear ask and an end date: \"until they fix X.\" Endless boycotts fade.",
+    "Spend where it helps: local shops, co-ops, and businesses that treat people well. That's resistance too.",
+    "Keep it truthful. Made-up reviews or false claims can get you sued. " + RULES
+  ],
+  shortcut: "Cancel and say why, file with the right agency, and dispute bad charges in writing.",
+  avoid: ["Don't post fake reviews or exaggerate. Stick to what happened.", "Don't yell at the cashier. They didn't set the price."],
+  sources: [CFPB, FTC, TXAG],
+  m: R({ head: ["anxious", "fine", "bored"], loc: ["home", "out"], kw: ["boycott", "company", "customer", "complaint", "bank", "corporation", "refund", "scammed", "chargeback", "dispute", "price gouging", "review", "consumer"] })
+},
+{
+  id: "resstreet", grp: "resist", title: "Protest Safely and Legally", short: "Your rights, the heat, and getting home", mins: 5, e: 3,
+  voice: "Showing up in person still matters. So does getting home safe, especially in the heat with a cane.",
+  callouts: ["Bring water and find shade.", "A folding seat for when you need to rest.", "Phone locked with a passcode, not your face or fingerprint.", "Keep doorways and sidewalks clear."],
+  steps: [
+    "Where: public sidewalks, parks, and plazas are protected. You usually don't need a permit if you stay on the sidewalk and don't block people or doorways.",
+    "Keep entrances and walkways clear. Blocking them is where legal protest stops.",
+    "Pack for heat: water, hat, cooling towel, a folding stool, and an exit plan. With MS, heat symptoms are a reason to leave early, not a failure.",
+    "Bring a buddy and agree on a meeting spot. Write an emergency number on your arm in marker in case your phone dies.",
+    "Phone: turn off face and fingerprint unlock and use a passcode. Don't post other protesters' faces.",
+    "If police stop you: stay calm, keep your hands visible, don't argue or resist. Ask \"Am I free to go?\" If yes, walk away.",
+    "If you're detained: say you want to stay silent and want a lawyer. Don't consent to searches. Don't sign anything without a lawyer.",
+    "You can photograph things in plain view in public, including police. If you think your rights were violated, write down names, badge numbers, and witnesses later. " + RULES
+  ],
+  shortcut: "Stay on the sidewalk and don't block doorways. Bring water, a hat for shade, and a buddy. Lock your phone with a passcode. If police stop you, ask \"Am I free to go?\"",
+  avoid: ["Don't block doors, roads, or other people.", "Don't touch, push, or argue with officers, even if you think they're wrong.", "Don't stay past your heat limit. Leaving early is fine."],
+  sources: [ACLU, ACLUP],
+  m: R({ head: ["anxious", "fine"], loc: ["out", "home"], kw: ["protest", "rally", "march", "demonstration", "picket", "rights", "arrested", "free speech", "first amendment"] })
+},
+{
+  id: "rescouch", grp: "resist", title: "From the Couch: Low-Energy Resistance", short: "Ten minutes, no standing required", mins: 3, e: 1,
+  voice: "A lot of history was changed by people sitting down and writing letters. Couch counts.",
+  callouts: ["Vote by mail.", "Send one email with one clear request.", "Write down what's happening, with dates.", "Rest is part of it."],
+  steps: [
+    "Vote by mail if you qualify. Some states mail everyone a ballot; others require a reason, and disability or age often counts. Vote.gov links to your state's rules.",
+    "Trouble voting with a disability? Polling places must be accessible. Ask for help or an accessible machine, and call the Election Protection hotline at 866-687-8683 if you hit a wall.",
+    "Send one short email or letter to a representative. One ask, your town, your name. Five minutes.",
+    "Fill out one records request or one complaint form from the other guides. One per week is plenty.",

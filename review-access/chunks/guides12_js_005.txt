@@ -1,0 +1,90 @@
+  avoid: ["Don't stop a DMT without talking to your neurologist.", "Don't skip your labs.", "Don't choose based only on someone else's story."],
+  sources: [DMT, TXM, UDMT, NHST, NICE, NAV],
+  m: M({ head: ["anxious", "scattered", "fine"], kw: ["dmt", "treatment", "medication", "meds", "infusion", "disease modifying", "natalizumab", "ocrelizumab", "jc virus", "pml", "side effects", "copay"] })
+},
+{
+  id: "msappt", grp: "ms", title: "Neurologist Visit Prep: Make 15 Minutes Count", short: "Symptom log, top 3, and what to bring", mins: 3, e: 1,
+  voice: "The appointment is short and your memory will glitch the minute you sit down. Bring the paper. The paper doesn't get fog.",
+  callouts: ["Write down symptoms every week.", "Your top 3 concerns, written down.", "Bring your meds list and someone you trust.", "Repeat the plan back before you leave."],
+  steps: [
+    "Keep a simple log. Once a week: fatigue, pain (0 to 10), walking, bladder, mood, sleep, thinking. Note any falls, infections, or new symptoms with dates.",
+    "Write your top 3. What do you most need fixed? Put the biggest first. Hand the list to the doctor at the start.",
+    "Bring: med list with doses (including supplements), recent MRI reports, questions, and someone to take notes if you can.",
+    "Be specific. \"I can walk to the mailbox, not around the block\" beats \"walking's worse.\" Function tells the story better than adjectives.",
+    "Ask about referrals: PT, OT, urology, mental health, speech, neuropsychology, pain clinic.",
+    "Before you leave, say the plan back: \"So I'm starting X, getting Y lab, and coming back in Z months.\" Ask who to call with questions.",
+    "Use the patient portal for follow-ups and results. It's often faster than the phone.",
+    "Ask whether the clinic has a care team, like nurses, therapists, and social workers who work together. MS is a team sport."
+  ],
+  shortcut: "Bring your weekly symptom log, your top 3 questions written down, and your med list. Repeat the plan back to the doctor before you leave.",
+  avoid: ["Don't rely on memory in the exam room.", "Don't downplay symptoms to seem tough.", "Don't leave without knowing the next step."],
+  sources: [VISIT, CC, NAV],
+  m: M({ head: ["scattered", "anxious", "overwhelmed"], loc: ["home", "waiting"], kw: ["appointment", "neurologist", "doctor visit", "symptom log", "questions to ask", "prep", "checkup", "mri"] })
+},
+{
+  id: "msmoney", grp: "ms", title: "Work, Money, and Benefits With MS", short: "Your rights at work, SSDI, and where to get help", mins: 4, e: 1,
+  voice: "MS is expensive and paperwork is its own symptom. There's help. You just have to know which door to knock on.",
+  callouts: ["Ask for changes at work that help (accommodations).", "Disability forms: start early.", "Keep copies of your medical records.", "Call the MS Navigator: 1-800-344-4867."],
+  steps: [
+    "Work rights. The ADA protects workers at employers with 15 or more employees. You don't have to disclose MS in an interview. To get accommodations, you share what you need, not necessarily the diagnosis.",
+    "Accommodations: flexible hours, remote work, a closer parking spot, a fan or cooler workspace, rest breaks, written instructions. The Job Accommodation Network gives free advice.",
+    "Can't work full-time anymore? Social Security Disability (SSDI) is for people who've paid into Social Security and can't work full-time for at least 12 months. SSI is for people with low income and assets.",
+    "SSDI tips: get your doctor on board early, keep records showing how symptoms affect work, and document fatigue and thinking problems. Medicare starts 24 months after SSDI begins.",
+    "Denied? Appeal. Many claims are approved on appeal. A disability lawyer often works for a percentage of back pay only if you win.",
+    "Insurance: learn your plan's prior authorization and appeals process. Ask your DMT maker about copay help.",
+    "The MS Navigator (1-800-344-4867) helps with insurance, financial assistance, and employment questions. Free.",
+    "Home and community programs: the Eldercare Locator (1-800-677-1116) finds your local Area Agency on Aging or disability resource center."
+  ],
+  shortcut: "Ask for accommodations at work. Can't work? Apply for Social Security Disability (SSDI) with your doctor's help. The National MS Society can help: 1-800-344-4867.",
+  avoid: ["Don't quit before checking long-term disability and SSDI rules.", "Don't give up after a first denial.", "Don't overshare medical details at work."],
+  sources: [JOB, SSDI, SSDG, ADA, JAN, NAV],
+  m: M({ head: ["anxious", "overwhelmed", "scattered"], loc: ["home", "work"], who: ["coworkers", "alone", "family"], kw: ["work", "job", "money", "ssdi", "disability", "social security", "ada", "accommodations", "insurance", "copay", "benefits", "ssi", "medicare"] })
+},
+{
+  id: "msfood", grp: "ms", title: "Food, Vitamin D, and Smoking", short: "No magic MS diet, but some things matter", mins: 3, e: 1,
+  voice: "Plenty of people will sell you the MS cure diet. None has been proven. Boring healthy eating wins, and quitting smoking is the big one.",
+  callouts: ["A balanced plate. No diet cures MS.", "Plenty of fruits and vegetables.", "Ask your doctor about vitamin D.", "If you smoke, quitting helps."],
+  steps: [
+    "No specific diet has been proven to change MS. The basic advice: vegetables, fruits, whole grains, lean protein, healthy fats, and less processed food, sugar, and red meat.",
+    "Low-FODMAP for IBS? Low-FODMAP works fine with this advice. Build the healthy basics from your safe list, and work with a dietitian so you don't cut too much.",
+    "Vitamin D. Low levels are linked to MS risk and activity. Ask your doctor to test it and recommend a dose. More isn't better; too much can hurt.",
+    "Smoking is linked to faster progression and more disability. Quitting helps at any stage. Call 1-800-QUIT-NOW for free help.",
+    "Weight and heart health. Obesity, high blood pressure, diabetes, and high cholesterol can make MS worse over time. Treat them like MS treatments.",
+    "Alcohol: keep it light. It worsens balance, bladder, sleep, and mixes badly with many MS meds.",
+    "Supplements: tell your doctor everything you take. Some interact with DMTs or raise infection risk. Be wary of anything sold as an MS cure.",
+    "Low energy for cooking? Frozen vegetables, rotisserie chicken, pre-cut fruit, and a seat at the counter."
+  ],
+  shortcut: "Eat the boring basics, ask about vitamin D, and quit smoking. No miracle diet exists.",
+  avoid: ["Don't pay for a cure diet.", "Don't take high-dose vitamin D without testing.", "Don't skip meals on fatigue days. Skipping makes fatigue worse."],
+  sources: [DIET, HB, TVD, TSM, INTEG, FOD],
+  m: M({ head: ["hungry", "fine", "tired"], loc: ["home"], kw: ["diet", "food", "nutrition", "vitamin d", "smoking", "quit smoking", "supplements", "fodmap", "ibs", "weight", "alcohol", "ms diet"] })
+},
+{
+  id: "mssleep", grp: "ms", title: "Sleep and MS", short: "Night bladder, spasms, pain, and racing brain", mins: 3, e: 1,
+  voice: "Bad sleep makes every MS symptom louder. Fix what's waking you up, and the rest of the day gets easier.",
+  callouts: ["A fan for cool air.", "Dark room.", "Wake up at the same time every day.", "Ask your doctor about sleep apnea."],
+  steps: [
+    "Sleep problems are common in MS, and they make fatigue, pain, mood, and thinking worse.",
+    "Find the cause. Night bathroom trips, spasms, pain, restless legs, depression, sleep apnea, or meds (steroids, some DMTs).",
+    "Bladder: cut fluids 2 hours before bed and pee right before lying down. Ask about bladder meds if you're up a lot.",
+    "Spasms and pain: stretch before bed, use pillows for position, and ask about timing meds at night.",
+    "Keep the room cool, dark, and quiet. A fan helps both heat and noise.",
+    "Same wake time every day, even weekends. Morning light helps reset your clock.",
+    "Naps: short, early, under about 30 minutes. A long late nap steals the night.",
+    "Snoring, gasping, or still exhausted after a full night? Ask for a sleep study. Sleep apnea is common and treatable."
+  ],
+  shortcut: "Find what's waking you, keep the room cool and dark, same wake time daily, and ask about a sleep study.",
+  avoid: ["Don't drink a lot right before bed.", "Don't nap long late in the day.", "Don't use alcohol as a sleep aid."],
+  sources: [SLP, FAT, NICE],
+  m: M({ head: ["sleep", "tired", "pain"], loc: ["bed", "home"], kw: ["sleep", "insomnia", "cant sleep", "night", "restless legs", "sleep apnea", "nocturia", "nap", "waking up"] })
+},
+{
+  id: "mscare", grp: "ms", title: "For Care Partners and Family", short: "How to help without taking over", mins: 3, e: 1,
+  voice: "You love them and you're tired too. Both are true. Helping well means asking, not guessing, and keeping your own tank full.",
+  callouts: ["Offer and ask. Don't assume what they need.", "Share the load with a written list.", "Plan bad days together.", "Take care of yourself too."],
+  steps: [
+    "Ask what help the person with MS wants, and when. \"Do you want help with that, or company?\" Taking over can feel worse than struggling.",
+    "Learn invisible symptoms. Fatigue, pain, fog, and heat sensitivity don't show, but they're real. \"You looked fine yesterday\" hurts.",
+    "Plan for bad days together, on a good day: who to call, meds, food, rides, and a short code word for \"I'm done.\"",
+    "Go to appointments when you can. Two sets of ears catch more. Take notes.",
+    "Watch for urgent signs: sudden vision loss, can't walk, confusion, trouble swallowing or breathing, chest pain, or talk of suicide. Call 911 or 988.",

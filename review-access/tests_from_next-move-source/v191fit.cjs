@@ -1,0 +1,34 @@
+const { chromium } = require('/home/user/node_modules/playwright');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:412,height:917},deviceScaleFactor:2,serviceWorkers:'block'});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.stack.slice(0,300)));
+p.setDefaultTimeout(4000);await p.clock.install();const hc=()=>p.click('#hc-wrap [data-hc="ok"]',{timeout:1500}).catch(()=>{});
+const S=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('nextmove')));const r={};const w=(ms=200)=>p.waitForTimeout(ms);
+const shot=async(n,sel)=>{await p.evaluate((s)=>{document.querySelectorAll('.toast,#toast').forEach(x=>x.style.visibility='hidden');if(s){const e=document.querySelector(s);e&&e.scrollIntoView();window.scrollBy(0,-90)}else scrollTo(0,0)},sel||null);await w(150);await p.screenshot({path:'/tmp/v191/'+n+'.png'});await p.evaluate(()=>document.querySelectorAll('.toast,#toast').forEach(x=>x.style.visibility=''));};
+await p.goto('http://localhost:8777/#move');await w(700);await hc();await p.click('.tabs [data-view="fit"]').catch(()=>{});await w(300);
+r.top=await p.evaluate(()=>document.querySelector('.fx .fx-due')?.innerText.slice(0,40));
+await shot('a_top');
+await p.click('.fx-due [data-fxcheck]');await w();await shot('b_intro');await p.click('#fc-go');await w();
+await p.fill('#fc-ft','6');await p.fill('#fc-in','0');await p.fill('[data-fcb="wt"]','260');await p.fill('[data-fcb="waist"]','50');await shot('c_body');await p.click('#fc-next');await w();
+await p.fill('[data-fchr="rest"]','74');await p.click('#fc-next');await w();
+const count=async(n,ver)=>{if(ver){await p.click(`[data-fcver="${ver}"]`);await w(100);}await p.click('#fc-start');await w(100);for(let i=0;i<n;i++)await p.dispatchEvent('#fc-tap','pointerdown');await p.click('#fc-stop');await w(100);await p.click('#fc-next');await w(150);};
+r.s1=await p.textContent('h1');await count(18);r.s2=await p.textContent('h1');await count(30);
+r.s3=await p.textContent('h1');await shot('d_push');await count(20,'full');r.s4=await p.textContent('h1');await count(35,'curl');
+r.s5=await p.textContent('h1');await p.click('[data-fcopt="5"]');await w();await p.click('[data-fcopt="4"]');await w();r.s7=await p.textContent('h1');await p.click('[data-fcopt="3"]');await w();
+r.s8=await p.textContent('h1');await p.click('#fc-start');await p.clock.runFor(121000);await w(200);await p.click('#fc-next');await w();
+r.s9=await p.textContent('h1');await p.click('#fc-start');await w(100);await shot('e_step');await p.clock.runFor(181000);await w(200);await p.click('#fc-next');await w();
+r.s10=await p.textContent('h1');await p.fill('[data-fchr="post"]','132');await p.fill('[data-fchr="rec"]','104');await shot('f_hr1');await p.click('#fc-next');await w();
+await p.click('[data-fcopt="0"]');await w();await p.click('[data-fcopt="3"]');await w();
+r.res=await p.evaluate(()=>[...document.querySelectorAll('.fc-res li')].map(l=>l.innerText.replace(/\n/g,' ')).join(' | '));r.rec=await p.textContent('.fx-plan h2');await shot('g_result');
+await p.click('#fc-use');await w(300);let s=await S();r.prog=s.fit.prog.track+':'+s.fit.prog.n;r.chk=JSON.stringify({b:s.fit.checks[0].body,h:s.fit.checks[0].hr,lv:s.fit.checks[0].lv});r.tasks=s.tasks.filter(t=>t.fit).map(t=>t.fit+':'+t.due).join(' ');
+await p.clock.fastForward(192*3600e3);await p.click('.tabs [data-view="brief"]').catch(()=>{});await w(200);await p.click('.tabs [data-view="fit"]');await w(300);
+r.wk=await p.evaluate(()=>document.querySelector('.fx-wk h2')?.textContent);
+await p.click('[data-wkq="feel"][data-v="easy"]');await p.click('[data-wkq="pain"][data-v="0"]');await p.click('[data-wkq="en"][data-v="3"]');await p.click('.fx-wkx summary');await p.fill('#wk-wt','256.5');await p.fill('#wk-hr','70');await shot('h_week','.fx-wk');
+await p.click('#wk-save');await w(300);r.toast=await p.evaluate(()=>document.querySelector('.toast,#toast')?.innerText);s=await S();r.prog2=s.fit.prog.n;r.wkrec=JSON.stringify(s.fit.wk);r.wkGone=!(await p.$('.fx-wk'));
+await p.click('.fx-bodyx summary');await w();r.body=await p.evaluate(()=>document.querySelector('.fx-bodyx')?.innerText.replace(/\n/g,' ').slice(0,300));r.sparks=await p.locator('.fx-spark').count();await shot('i_body','.fx-bodyx');
+await p.click('[data-fxevery="2"]');await w();r.every=(await S()).fit.every;
+// pain flare steps back
+await p.clock.fastForward(170*3600e3);await p.click('.tabs [data-view="brief"]').catch(()=>{});await w(200);await p.click('.tabs [data-view="fit"]');await w(300);r.due2=await p.evaluate(()=>document.querySelector('.fx-due h2')?.textContent);
+await p.click('[data-wkonly]').catch(()=>{});await w();await p.click('[data-wkq="feel"][data-v="ok"]');await p.click('[data-wkq="pain"][data-v="2"]');await p.click('[data-wkq="en"][data-v="2"]');await p.click('#wk-save');await w(300);r.toast2=await p.evaluate(()=>document.querySelector('.toast,#toast')?.innerText);r.prog3=(await S()).fit.prog.n;
+// figures: new moves render
+r.figs=await p.evaluate(()=>['curlup','lunge','sideplank','brisk','runwalk'].filter(id=>{const B=NMFig.build(id);if(!B)return true;for(let t=0;t<6000;t+=137){if(/NaN|undefined/.test(NMFig.svg(id,NMFig.poseAt(B,t),'')))return true}return false}));
+r.doc=await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('nextmove'));return !!s});
+console.log(JSON.stringify(r,null,1));console.log('errs',JSON.stringify(errs));await b.close();})();

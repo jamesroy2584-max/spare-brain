@@ -1,0 +1,80 @@
+/* Spare Brain field guides, part 10: Pet health. grp "pet". First aid only; a vet comes after every one of these. */
+(() => {
+const PMD = ["PetMD: Heimlich maneuver for dogs", "https://www.petmd.com/dog/emergency/common-emergencies/e_dg_choking"];
+const PMC = ["PetMD: Heimlich maneuver for cats", "https://www.petmd.com/cat/general-health/how-to-perform-heimlich-maneuver-in-cats"];
+const AVB = ["AVMA: Pet first aid brochure (PDF)", "https://ebusiness.avma.org/files/productdownloads/mcm-client-brochures-pet-first-aid-2023.pdf"];
+const AVT = ["AVMA: First aid tips for pet owners", "https://www.avma.org/resources-tools/pet-owners/emergencycare/first-aid-tips-pet-owners"];
+const RCCPR = ["American Red Cross: Dog CPR", "https://www.redcross.org/take-a-class/resources/learn-pet-first-aid/dog/cpr"];
+const MSDE = ["MSD Veterinary Manual: What to do in a dog or cat emergency", "https://www.msdvetmanual.com/special-pet-topics/emergencies/what-to-do-in-a-dog-or-cat-emergency"];
+const ASPF = ["ASPCA: People foods to avoid feeding your pets", "https://www.aspca.org/pet-care/aspca-poison-control/people-foods-avoid-feeding-your-pets"];
+const ASPC = ["ASPCA Animal Poison Control: (888) 426-4435", "https://www.aspca.org/pet-care/aspca-poison-control"];
+const PPH = ["Pet Poison Helpline: (855) 764-7661", "https://www.petpoisonhelpline.com/"];
+const FDAX = ["FDA: Paws off xylitol, it's dangerous for dogs", "https://www.fda.gov/consumers/consumer-updates/paws-xylitol-its-dangerous-dogs"];
+const FDAL = ["FDA: Lilies and cats, a dangerous combination", "https://www.fda.gov/animal-veterinary/animal-health-literacy/lovely-lilies-and-curious-cats-dangerous-combination"];
+const RVC = ["Royal Veterinary College: Heatstroke in dogs and cats", "https://www.rvc.ac.uk/small-animal-vet/teaching-and-research/fact-files/heatstroke-in-dogs-and-cats"];
+const AVW = ["AVMA: Warm weather pet safety", "https://www.avma.org/resources-tools/pet-owners/petcare/warm-weather-pet-safety"];
+const AVV = ["AVMA: Pet safety in vehicles", "https://www.avma.org/resources-tools/pet-owners/petcare/pets-vehicles"];
+const AAHAB = ["AAHA: Understanding canine bloat (GDV)", "https://www.aaha.org/resources/understanding-canine-bloat-gdv-a-medical-emergency/"];
+const VCAB = ["VCA: Bloat (gastric dilatation and volvulus) in dogs", "https://vcahospitals.com/know-your-pet/bloat-gastric-dilatation-and-volvulus-in-dogs"];
+const ACVS = ["American College of Veterinary Surgeons: Urinary obstruction in male cats", "https://www.acvs.org/small-animal/urinary-obstruction-in-male-cats/"];
+const MSDU = ["MSD Veterinary Manual: Urinary emergencies in cats", "https://www.msdvetmanual.com/cat-owners/kidney-and-urinary-tract-disorders-of-cats/urinary-emergencies-in-cats"];
+const TAMS = ["Texas A&M Vet Med: What to do if your pet is bitten by a snake", "https://vetmed.tamu.edu/news/pet-talk/snake-bites/"];
+const WDJ = ["Whole Dog Journal: Bites from venomous snakes", "https://www.whole-dog-journal.com/care/how-to-prevent-or-treat-bites-from-poisonous-snakes/"];
+const RCS = ["American Red Cross: Dog seizures", "https://www.redcross.org/take-a-class/resources/learn-pet-first-aid/dog/seizures"];
+const CORS = ["Cornell Riney Canine Health Center: Managing seizures", "https://www.vet.cornell.edu/departments-centers-and-institutes/riney-canine-health-center/canine-health-topics/managing-seizures"];
+const RCB = ["American Red Cross: Bleeding in dogs", "https://www.redcross.org/take-a-class/resources/learn-pet-first-aid/dog/bleeding"];
+const RCAPP = ["American Red Cross: Free Pet First Aid app", "https://www.redcross.org/about-us/news-and-events/news/2024/help-keep-your-pets-safe-with-free-pet-first-aid-app.html"];
+const VCAC = ["VCA: Giving your dog a thorough home check-up", "https://vcahospitals.com/know-your-pet/giving-your-dog-a-thorough-home-check-up"];
+const AAHAV = ["AAHA: Why regular veterinary visits matter", "https://www.aaha.org/resources/why-are-regular-veterinary-visits-important/"];
+const TXHW = ["American Heartworm Society", "https://www.heartwormsociety.org/"];
+const VCAP = ["VCA: Tips and tricks to give your pet a pill", "https://vcahospitals.com/resources/conditions-cat/medications/tips-and-tricks-to-give-your-pet-a-pill"];
+const CORP = ["Cornell Vet: Giving your cat oral medications", "https://www.vet.cornell.edu/hospitals/pharmacy/consumer-clinical-care-guidelines-animals/giving-your-cat-oral-medications"];
+
+const P = (o) => ({ head: ["anxious", "overwhelmed", "fine"], loc: ["home", "out"], who: ["alone", "family"], ...o, kw: [...new Set([...(o.kw || []), "pet", "dog", "cat", "vet", "animal", "pet health", "pet first aid"])] });
+const CALLVET = "Call your vet or the nearest 24-hour emergency vet on the way so they're ready for you.";
+
+window.GUIDES.push(
+{
+  id: "petchoke", grp: "pet", title: "Pet Choking: The Heimlich for Dogs and Cats", short: "Can't breathe, pawing at the mouth", mins: 3, e: 2,
+  voice: "A coughing pet is still moving air. A silent, panicking one needs your hands right now.",
+  callouts: ["Look in the mouth. Sweep out anything you can see.", "Fist in the soft spot just under the ribs.", "Five pushes, up and forward.", "Five back blows between the shoulders."],
+  steps: [
+    "Coughing hard but still breathing? Let them cough, keep them calm, and head to the vet. Only do the steps below if they can't breathe: gasping silently, blue or white gums, panic, or collapse.",
+    "Protect your hands. A choking pet is terrified and may bite. Keep your face away from their mouth.",
+    "Look first. Open the mouth with both hands and pull the tongue forward. If you can see the object, sweep it out sideways with a finger. Don't poke straight down; you can push it deeper.",
+    "Large dog, standing: from behind, wrap your arms under the belly, fist in the soft spot just under the ribs, other hand over the fist. Give five quick thrusts, up and forward toward the ribs.",
+    "Large dog, lying down: one hand on the back, the other squeezes the belly in and up toward the ribs.",
+    "Small dog or cat: hold them with their back against your chest, head up. Give three to five quick upward thrusts under the ribs, with a fist for a big cat or fingertips for a small one.",
+    "Still stuck? Give five firm back blows between the shoulder blades with an open palm. Small pets can be held by the hips, head down, while you pat. You can also lift a big dog's back legs like a wheelbarrow.",
+    "Check the mouth again and repeat thrusts and blows until the object comes out. If they go limp and stop breathing, switch to the Pet CPR guide while someone else drives.",
+    "Even if it worked, see a vet today. Thrusts can bruise organs, and pieces can stay behind."
+  ],
+  shortcut: "Look, sweep, then 5 belly thrusts and 5 back blows. Repeat. Vet after, every time.",
+  avoid: ["Don't do thrusts on a pet that's coughing and breathing. Coughing is working.", "Don't reach blindly down the throat.", "Don't skip the vet afterward because they seem fine."],
+  sources: [PMD, PMC, AVB],
+  m: P({ head: ["anxious", "overwhelmed"], kw: ["choking", "heimlich", "dog choking", "cat choking", "can't breathe", "stuck in throat", "gagging"] })
+},
+{
+  id: "petcpr", grp: "pet", title: "Pet CPR", short: "Not breathing, no heartbeat", mins: 5, e: 3,
+  voice: "Pet CPR buys time to reach the vet. Push hard, push fast, and let someone else drive.",
+  callouts: ["Check breathing and heartbeat, 10 to 15 seconds.", "Hands on the widest part of the chest.", "30 chest pushes, at 100 to 120 a minute.", "2 breaths into the nose, mouth held shut."],
+  steps: [
+    "Check fast: watch the chest for breathing and put your hand on the left side of the chest for a heartbeat. Can't find either in about 15 seconds? Start CPR. If unsure, start anyway.",
+    "Get help moving. Someone else drives to the emergency vet while you do CPR. " + CALLVET,
+    "Position: most dogs and cats on their side. Flat-chested breeds like bulldogs and pugs go on their back.",
+    "Hand placement: small dogs and cats, wrap one hand around the chest just behind the elbows and squeeze with thumb and fingers. Most dogs, heels of both hands on the widest part of the chest. Deep, narrow chests like greyhounds, hands right over the heart, just behind the elbow.",
+    "Compress hard and fast: 100 to 120 a minute (about two pushes a second), pushing in about a third to half the chest width. Let the chest come all the way back up each time.",
+    "Every 30 compressions, give 2 breaths: close the mouth, extend the neck, and blow into the nose until the chest rises, about 1 second each.",
+    "Check for a heartbeat and breathing every 2 minutes. If two of you are doing CPR, swap every 2 minutes; it's exhausting.",
+    "Keep going until they breathe on their own or the vet team takes over."
+  ],
+  shortcut: "30 pushes, 2 breaths in the nose. Repeat all the way to the vet.",
+  avoid: ["Don't do CPR on a pet that's breathing or has a heartbeat. You can break ribs on a living animal.", "Don't stop to check every few seconds. Checks are every 2 minutes."],
+  sources: [RCCPR, AVB, MSDE],
+  m: P({ head: ["anxious", "overwhelmed"], kw: ["pet cpr", "dog cpr", "cat cpr", "not breathing", "no heartbeat", "unconscious pet", "collapsed"] })
+},
+{
+  id: "petpoison", grp: "pet", title: "Pet Ate Something Bad", short: "Poison steps and the danger list", mins: 5, e: 1,
+  voice: "Speed beats guessing. Call first, with the package in your hand.",
+  callouts: ["Grab the package or wrapper.", "Call a pet poison control line or your vet.", "Put any vomit or chewed bits in a bag for the vet.", "Keep the list of foods that are dangerous to pets on the fridge."],
+  steps: [

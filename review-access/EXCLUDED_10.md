@@ -1,0 +1,28 @@
+# Excluded binary files, part 10 of 10
+
+- img/x-squat4-2.webp: 4702 bytes, sha256 836176073a55fba47223306b8a298ccec7100bc1b02f7ff01a8bfbf0b982dbd9
+- img/x-squat4-3.webp: 4590 bytes, sha256 bcf0d1ac63dcf1aae1bf5920bb654d132ae4b5d7430da1ab9929301e7e0c5951
+- img/x-sroll2-0.webp: 6478 bytes, sha256 240820e9aee512acad13b3d0b00de671aa6d96d17ccfa56cfa6028a3ac59922e
+- img/x-sroll2-1.webp: 6330 bytes, sha256 7934a6e62552efe9a59370399cdc75f20b2733050a5eb9703f2bcd5867dcc113
+- img/x-sroll2-2.webp: 6250 bytes, sha256 6299d36762af57c94005c3d8219e01348199b1574c3a5b153e50b0862d9b0cfd
+- img/x-sroll2-3.webp: 6420 bytes, sha256 4f9f58ecd128e3af1695b80f0e3c3c4aa6bfd21d183daec0b16b1e504aa19ca2
+- img/x-stoe-0.webp: 5646 bytes, sha256 ecdaff957d6d1740c7e0b47d54d43cd16e37031931b2f7a927743373ab2969b2
+- img/x-stoe-1.webp: 5850 bytes, sha256 24b2b15e228fad416a1311537c056f687e077f7788bb42a4a2e466ecaccc1e5a
+- img/x-stoe-2.webp: 5788 bytes, sha256 86e5a00f2f14d93b92d2c2e35c23fce57c06fc51558f74c35c8972017820cb17
+- img/x-stoe-3.webp: 5820 bytes, sha256 21d7b6f3b3a8b82618d10218bc015ec40e3b424be8c208409df4ee4e21e4cab4
+- img/x-twist-0.webp: 8640 bytes, sha256 cb4c22a0aea3bfe534694ab8aaf6d8433afc2c5b1b2632f756382e322f32ec5a
+- img/x-twist-1.webp: 9002 bytes, sha256 9b1277f27f06b68fe566a308f7f87e10c0955f634a39464dfdfde507f0a12c83
+- img/x-twist-2.webp: 8474 bytes, sha256 4bc3bb4beafc2eb0a990097797c51e3e094ea8dce81ea652f10448f9f59dc704
+- img/x-twist-3.webp: 8844 bytes, sha256 3c9d152ecf0c25522be0a238c0755f28feccf8f7b7b6e9ad608cf890e48be441
+- img/x-wallpush-0.webp: 3888 bytes, sha256 a27b3d2ced1d4a1a2b154ac6475adbbd7216065d59aef6d60a81625bb41070dc
+- img/x-wallpush-1.webp: 4242 bytes, sha256 342cb05565a51c299b3d275c5b9015fd34668823f5d183a20c5e784cfada4288
+- img/x-wallpush-2.webp: 4432 bytes, sha256 56342968b304808c30f43c5b13ce517fc5597dc9bd15c6a74a0e190f1bb8216f
+- img/x-wallpush-3.webp: 4248 bytes, sha256 3aa5d954a37891cd031ea8607498bebf3709c0dc4847c23f5ead57379f41ee66
+- img/x-warrior-0.webp: 6586 bytes, sha256 8d6bc66bdf68f944ed9ca04186007114ba24ae720c2b8f7f45bf1d935baa6b15
+- img/x-warrior-1.webp: 6178 bytes, sha256 9c07b7117d7c67b98961f009c12eb18c1b7341184930d93f4e5bef9c84da3ec3
+- img/x-warrior-2.webp: 6152 bytes, sha256 5a3d69e099907e5a9f3684a42d1de3bc1ed3ae34653885ea000fd9bf4b3e8176
+- img/x-warrior-3.webp: 6406 bytes, sha256 45edbf06fd4dbb5af91861c37bf409d07d99f73d2888555679dbfcc00db9f01e
+- light/apple-touch-icon.png: 5187 bytes, sha256 f5f2c11f5aab6af0eee6383f1f8275f2e22f9c5dcf70c21cae5f3f48167831f9
+- light/icon-192.png: 8444 bytes, sha256 4e0ba36f459c1f92c2f65fe702ce404c9bdb15d531dc39d64f0f1f2fadb70357
+- light/icon-512.png: 29002 bytes, sha256 0af0062ea236d6b04b2d5e94308e59773ceb1747322c73b48f8f4525977c583c
+- light/maskable-512.png: 17849 bytes, sha256 45e26e31f8441c98e41c8d655c09d95845affd870affd408c36adf6728f2342a

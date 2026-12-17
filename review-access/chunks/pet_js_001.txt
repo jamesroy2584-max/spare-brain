@@ -1,0 +1,89 @@
+/* v220: Pocket radio buddy (Toby, Tori, Tobi, or your own name). Phases 1-3: care glow, together modes, outfits, radio, crawl visits.
+   Glows from what you've already logged today, measured against your own normal. Never dies, never drains,
+   never guilts. Resting counts on low days. Everything stays on this phone. Not medical advice. */
+window.NMPet = function (H) {
+"use strict";
+const { $, $$, esc, isoOff, save, toast } = H;
+const ltBtn = (x) => `<button class="btn ghost pt-lt" data-pt-lt="${esc(x.id)}"><span>${esc(x.title)}</span>${x.sub ? `<small>${esc(x.sub)}</small>` : ""}</button>`; // v244: due and time under each pick
+const S = () => H.S();
+const P = () => { const s = S(); s.pet ||= {}; const p = s.pet; p.pb ||= 0; p.nd ||= {}; p.got ||= {}; p.notes ||= []; if (p.corner == null) p.corner = true; return p; };
+const today = () => isoOff(0);
+const dOf = (at) => new Date(at).toLocaleDateString("en-CA");
+const NAMES = ["Toby", "Tori", "Tobi"];
+const LOOKS = [["g", "Sage"], ["y", "Sunny"], ["c", "Coral"], ["l", "Lavender"]];
+const nm = () => esc(P().name || "Your bot");
+
+// ---- drawing: one body per look, a screen face, and a light that glows warmer with care ----
+const SCR = { g: [100, 106], y: [100, 112], c: [100, 138], l: [100, 124] };
+function face(f, cx, cy) {
+  const c = 'stroke="#4a3b2f" stroke-width="3" stroke-linecap="round" fill="none"', d = 'fill="#4a3b2f"';
+  if (f === "sleepy") return `<path ${c} d="M${cx - 15} ${cy - 3}h8M${cx + 7} ${cy - 3}h8"/><circle ${d} cx="${cx}" cy="${cy + 8}" r="2.4"/>`;
+  if (f === "proud") return `<path ${c} d="M${cx - 15} ${cy}l4-5 4 5M${cx + 7} ${cy}l4-5 4 5"/><path ${d} d="M${cx - 9} ${cy + 4}Q${cx} ${cy + 15} ${cx + 9} ${cy + 4}z"/>`;
+  if (f === "calm") return `<path ${c} d="M${cx - 15} ${cy - 4}q4 4 8 0M${cx + 7} ${cy - 4}q4 4 8 0M${cx - 5} ${cy + 6}q5 3 10 0"/>`;
+  // v296: breathing faces. In: eyes closed, mouth shut (breathing in through the nose). Out: eyes closed, round mouth with two puffs.
+  if (f === "none") return "";
+  if (f === "brin") return `<path ${c} d="M${cx - 15} ${cy - 4}q4 4 8 0M${cx + 7} ${cy - 4}q4 4 8 0M${cx - 4} ${cy + 8}h8"/>`;
+  if (f === "brout") return `<path ${c} d="M${cx - 15} ${cy - 4}q4 4 8 0M${cx + 7} ${cy - 4}q4 4 8 0"/><ellipse ${c} cx="${cx}" cy="${cy + 8}" rx="3.2" ry="4"/><path stroke="#4a3b2f" stroke-width="2" stroke-linecap="round" fill="none" opacity=".55" d="M${cx + 8} ${cy + 5}q3 3 0 6M${cx + 13} ${cy + 3}q4 5 0 10"/>`;
+  // v296: hang-out faces. Open eyes blink now and then.
+  const eyes = (dx, dy, r = 3.4) => `<g class="pt-eyes"><circle ${d} cx="${cx - 11 + dx}" cy="${cy - 3 + dy}" r="${r}"/><circle ${d} cx="${cx + 11 + dx}" cy="${cy - 3 + dy}" r="${r}"/></g>`;
+  if (f === "down") return eyes(0, 4) + `<path ${c} d="M${cx - 5} ${cy + 9}q5 3 10 0"/>`;
+  if (f === "up") return eyes(0, -4) + `<path ${c} d="M${cx - 5} ${cy + 8}q5 3 10 0"/>`;
+  if (f === "side") return eyes(5, 3) + `<path ${c} d="M${cx - 4} ${cy + 8}q5 3 10 0"/>`;
+  if (f === "hum") return `<path ${c} d="M${cx - 15} ${cy - 2}q4 -5 8 0M${cx + 7} ${cy - 2}q4 -5 8 0"/><ellipse ${c} cx="${cx}" cy="${cy + 8}" rx="2.6" ry="3"/>`;
+  if (f === "listen") return `<circle ${d} cx="${cx - 11}" cy="${cy - 3}" r="4"/><circle ${d} cx="${cx + 11}" cy="${cy - 3}" r="4"/><circle ${c} cx="${cx}" cy="${cy + 8}" r="3"/>`;
+  return `<circle ${d} cx="${cx - 11}" cy="${cy - 3}" r="3.4"/><circle ${d} cx="${cx + 11}" cy="${cy - 3}" r="3.4"/><path ${c} d="M${cx - 7} ${cy + 5}Q${cx} ${cy + 11} ${cx + 7} ${cy + 5}"/>`;
+}
+function grille(x0, y0, cols, rows, gap) { let o = ""; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) o += `<circle cx="${x0 + c * gap}" cy="${y0 + r * gap}" r="2.3"/>`; return `<g fill="#3d3a33" opacity=".75">${o}</g>`; }
+const knob = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#CDBB92" stroke="#7d6c4c" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r * .55}" fill="none" stroke="#a8956d" stroke-width="1.5"/>`;
+function glow(x, y, lv, id) {
+  const op = [0, .35, .65, 1][lv] || .35, rr = [0, 14, 20, 27][lv] || 14;
+  return `<circle cx="${x}" cy="${y}" r="${rr}" fill="url(#${id})" opacity="${op}"/><circle cx="${x}" cy="${y}" r="6.5" fill="#FFD27A" stroke="#c99a3a" stroke-width="1.5" opacity="${.55 + op * .45}"/>`;
+}
+function draw(look, f, lv, cls = "", w = "", extra = "") {
+  const id = "pg" + Math.random().toString(36).slice(2, 7), [cx, cy] = SCR[look] || SCR.g;
+  const defs = `<defs><radialGradient id="${id}"><stop offset="0" stop-color="#FFE3A0"/><stop offset=".45" stop-color="#FFD27A" stop-opacity=".7"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient><linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE7A3"/><stop offset=".55" stop-color="#FFB547"/><stop offset="1" stop-color="#F07B3F" stop-opacity=".15"/></linearGradient></defs>`;
+  const ln = 'stroke="#5a5448" stroke-width="2.5"';
+  let b = "";
+  if (look === "y") b = `<ellipse cx="100" cy="222" rx="48" ry="6" fill="#000" opacity=".18"/><circle cx="76" cy="210" r="10" fill="#8a6a3a"/><circle cx="124" cy="210" r="10" fill="#8a6a3a"/>
+    <line x1="124" y1="84" x2="124" y2="54" ${ln}/>${glow(124, 50, lv, id)}
+    <rect x="55" y="82" width="90" height="124" rx="20" fill="#E3B341" stroke="#9c7a26" stroke-width="2.5"/><rect x="70" y="92" width="60" height="42" rx="9" fill="#F7EDCF" stroke="#9c7a26" stroke-width="2"/>${grille(72, 152, 5, 5, 8)}${knob(124, 168, 12)}`;
+  else if (look === "c") b = `<ellipse cx="100" cy="212" rx="62" ry="6" fill="#000" opacity=".18"/>
+    <path d="M62 108Q100 52 138 108" fill="none" stroke="#7c5236" stroke-width="7" stroke-linecap="round"/><circle cx="62" cy="107" r="4" fill="#b08a4c"/><circle cx="138" cy="107" r="4" fill="#b08a4c"/>
+    <rect x="38" y="104" width="124" height="102" rx="42" fill="#E07A5F" stroke="#9b4a35" stroke-width="2.5"/><rect x="62" y="118" width="76" height="40" rx="9" fill="#F7EDCF" stroke="#9b4a35" stroke-width="2"/>${grille(62, 172, 7, 3, 8)}${knob(136, 180, 11)}${glow(148, 140, lv, id).replace(/r="6.5"/, 'r="5"')}`;
+  else if (look === "l") { const wh = (x) => { let t = ""; for (let k = 0; k < 10; k++) { const a = k * 36; t += `<rect x="${x - 3.5}" y="193" width="7" height="8" rx="1.5" fill="#3a3632" transform="rotate(${a} ${x} 214)"/>`; } return `${t}<circle cx="${x}" cy="214" r="18" fill="#4a4540" stroke="#2e2b28" stroke-width="2"/><circle cx="${x}" cy="214" r="8" fill="#B98552" stroke="#7a5432" stroke-width="2"/><circle cx="${x}" cy="214" r="2.5" fill="#7a5432"/>`; };
+    b = `<ellipse cx="100" cy="236" rx="62" ry="6" fill="#000" opacity=".18"/>
+    <rect x="48" y="90" width="104" height="112" rx="36" fill="#A58FC4" stroke="#6c5a8a" stroke-width="2.5"/><rect x="68" y="104" width="64" height="40" rx="9" fill="#F7EDCF" stroke="#6c5a8a" stroke-width="2"/>${grille(70, 160, 4, 4, 8)}
+    ${wh(68)}${wh(132)}
+    ${knob(122, 172, 12)}${glow(122, 172, lv, id).replace(/<circle cx="122" cy="172" r="6.5"[^>]*\/>/, "")}<circle cx="122" cy="172" r="5.5" fill="#FFE08F" opacity="${[0, .6, .8, 1][lv] || .6}"/>`; }
+  else b = `<ellipse cx="100" cy="250" rx="18" ry="2" fill="#000" opacity=".15"/><g class="pt-jet"><path d="M91 218Q100 278 109 218Z" fill="url(#${id}f)"/><path d="M95 218Q100 252 105 218Z" fill="#FFF1C4" opacity=".9"/></g><path d="M84 204h32l-6 15h-20z" fill="#6b7a5e" stroke="#4d5a43" stroke-width="2" stroke-linejoin="round"/>
+    <line x1="100" y1="72" x2="100" y2="30" ${ln}/>${glow(100, 26, lv, id)}
+    <rect x="62" y="70" width="76" height="138" rx="22" fill="#9DB08A" stroke="#5f7350" stroke-width="2.5"/><rect x="72" y="84" width="56" height="44" rx="9" fill="#F7EDCF" stroke="#5f7350" stroke-width="2"/>${grille(76, 150, 4, 6, 8)}${knob(120, 168, 11)}`;
+  return `<svg class="pt-bot ${cls}" viewBox="0 0 200 252" role="img" aria-label="${nm()}, a small pocket radio with a screen face">${defs}${b}${face(f, cx, cy)}${w ? accSvg(w, look) : ""}${extra}</svg>`;
+}
+
+// ---- care: things already logged today. Nothing ever drains. ----
+const CARE = [
+  ["checkin", "did a check-in", "Check in"], ["meds", "took your meds", "Took them"], ["water", "drank water", "Had some"], ["eat", "ate something", "I ate"],
+  ["move", "moved", "Moved a bit"], ["clean", "did a care thing", ""], ["task", "got something done", ""], ["calm", "breathed with me", ""], ["rest", "rested", ""],
+  ["hang", "hung out with me", ""], ["stay", "did a task with me", ""], ["swap", "helped me out", ""], ["tell", "told me about something", ""], ["hug", "took a hug", ""]];
+const CN = Object.fromEntries(CARE.map(([k, t]) => [k, t]));
+function lowDay() {
+  const sr = S().lastSitrep, d = today();
+  if (sr && sr.fuel === 1 && Date.now() - (sr.at || 0) < 16 * 3600e3) return true;
+  return ((S().trk || {}).log || []).some((e) => e.d === d && (e.k === "flare" || e.k === "crash"));
+}
+function doneOn(d) {
+  const s = S(), out = new Set(), L = ((s.trk || {}).log || []).filter((e) => e.d === d), has = (k) => L.some((e) => e.k === k);
+  if (s.lastSitrep && s.lastSitrep.at && dOf(s.lastSitrep.at) === d) out.add("checkin");
+  const own = (P().own || {})[d] || []; own.forEach((k) => out.add(k));
+  if (has("meds")) out.add("meds");
+  if (has("water")) out.add("water");
+  if (has("eat") || ((s.food || {}).log || []).some((e) => e.d === d)) out.add("eat");
+  const mv = ((s.mv || {}).d || {})[d];
+  if (has("move") || (mv && (mv.n || mv.w || mv.su || mv.am))) out.add("move");
+  if (has("teeth") || has("bath") || has("tidy")) out.add("clean");
+  if ((s.tasks || []).some((t) => t.done && dOf(t.done) === d)) out.add("task");
+  if ((P().calm || "") === d) out.add("calm");
+  return out;
+}
+function usual() { // your own normal: average over days you used the app in the last two weeks

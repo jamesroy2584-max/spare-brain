@@ -1,0 +1,75 @@
+  shortcut: "Mix and match the same three parts all week: rice bowl, wrap, soup. Same food, different meal.",
+  avoid: ["Don't leave food out to cool all evening. Fridge it warm; that's fine.", "Don't keep fridge leftovers past 4 days."],
+  sources: [FS4, FST, ["ACL: Food Safety in Older Adults", "https://acl.gov/sites/default/files/nutrition/Food%20Safety%20in%20Older%20Adults%20Final_508.pdf"]],
+  m: { ...CK, kw: ["meal prep", "batch", "leftovers", "cooking", "cook", "rice"] }
+}
+);
+})();
+
+const TOH = (t, u) => ["This Old House: " + t, "https://www.thisoldhouse.com/" + u];
+const H = { loc: ["home"] };
+window.GUIDES.push(
+{
+  id: "runtoilet", grp: "fix", title: "Running Toilet", short: "Keeps filling, wastes water", mins: 30, e: 1,
+  voice: "Most running toilets are a tired rubber flap. Cheap part, ten-minute fix.",
+  callouts: ["Tank lid off: look inside.", "Flapper: the rubber seal at the bottom.", "Chain: a little slack, not tangled.", "Shutoff valve behind the toilet."],
+  steps: ["Take the tank lid off. Set it somewhere it can't fall.", "Dye test: a few drops of food coloring in the tank. Wait 10 minutes without flushing.", "Color in the bowl? The flapper is leaking.", "Check the chain first: tangled or too tight keeps the flapper open. Leave a little slack.", "Still leaking: turn the shutoff behind the toilet clockwise, flush to empty the tank.", "Unhook the old flapper and take it to the store to match it.", "Clip the new one on, hook the chain, turn the water back on, and test again."],
+  shortcut: "Flush after the dye test so the color doesn't stain. Then put \"Toilet dye test\" on the List tab once a year.",
+  avoid: ["Don't force a stuck shutoff valve. If it won't turn, use the main shutoff.", "Don't put cleaning tablets in the tank. Some wear out the flapper faster."],
+  sources: [["EPA WaterSense: Home Maintenance", "https://www.epa.gov/watersense/home-maintenance"], ["EPA WaterSense: Fix a Leak Week", "https://www.epa.gov/watersense/fix-leak-week"]],
+  m: { ...H, kw: ["running toilet", "toilet running", "toilet", "flapper", "plumbing", "leak"] }
+},
+{
+  id: "sinkclog", grp: "fix", title: "Clogged Sink Drain", short: "Slow or stopped sink", mins: 30, e: 2,
+  voice: "Hair, soap, grease. The clog is usually closer than you think.",
+  callouts: ["Pull the stopper and clean off the hair.", "Stuff a wet rag in the overflow hole near the top of the sink.", "Cup plunger, a few inches of water.", "Bucket under the P-trap (the curved pipe)."],
+  steps: ["Pull out the stopper. Clean off the hair and gunk. That fixes a lot of bathroom sinks.", "Still slow? Leave a few inches of water in the basin.", "Stuff a wet rag in the overflow hole.", "Cup plunger over the drain. Plunge hard for 20 to 30 seconds. Repeat a few times.", "Still stuck: bucket under the P-trap. Loosen both slip nuts by hand, pull the trap off, and clean it out.", "Put the trap back hand-tight. Run water and check for drips.", "Still clogged past the trap? Time for a drain snake or a plumber."],
+  shortcut: "Use a flat cup plunger for sinks. The toilet kind with the flap doesn't seal on a flat basin.",
+  avoid: ["Don't mix drain chemicals, or plunge after using them. Splash burns.", "Don't overtighten plastic trap nuts. They crack."],
+  sources: [TOH("How To Unclog a Bathroom Sink", "bathrooms/how-to-unclog-a-sink")],
+  m: { ...H, kw: ["clogged sink", "sink", "drain", "slow drain", "plumbing", "clog"] }
+},
+{
+  id: "faucet", grp: "fix", title: "Leaky Faucet and Shutoff Valves", short: "Drip, drip, drip", mins: 45, e: 2,
+  voice: "First skill of plumbing: turning the water off. Everything else comes after.",
+  callouts: ["Shutoff valves under the sink: hot and cold.", "Rag and towel to catch drips and small parts.", "Cartridge or stem: the part that wears out.", "Washers and screws laid out in order. Take the worn one to the store."],
+  steps: ["Find the two shutoff valves under the sink. Turn both clockwise until they stop.", "Open the faucet to drain the pressure.", "Cover the drain with a rag or stopper.", "Pop the cap, remove the handle screw, lift off the handle.", "Pull the cartridge or stem. Lay the parts out in order on a towel.", "Take the worn part to a hardware store and get an exact match.", "Reassemble in reverse order. Turn water back on slowly and check for leaks."],
+  shortcut: "Take a phone photo at every step of taking the faucet apart. Reassembly becomes a slideshow in reverse.",
+  avoid: ["Don't take apart anything that still has water pressure.", "Water coming from the wall, not the faucet? Call a plumber."],
+  sources: [TOH("How to Fix a Leaky Shut-Off Valve", "plumbing/how-to-fix-a-leaky-shut-off-valve"), ["Tualatin Valley Water District: Fix a Leaky Faucet", "https://www.tvwd.org/DocumentCenter/View/614/Even-You-Can-Fix-a-Leaky-Faucet-Brochure"]],
+  m: { ...H, kw: ["leaky faucet", "faucet", "drip", "shutoff", "plumbing", "valve"] }
+},
+{
+  id: "breaker", grp: "fix", title: "Tripped Breaker or Dead Outlet", short: "Power out in one room", mins: 10, e: 1,
+  voice: "Reset, don't repair. Anything past flipping a switch is an electrician's job.",
+  callouts: ["Breaker panel: open the small door. Don't unscrew the metal cover.", "Tripped breaker sits in the middle or off.", "Push fully off, then on.", "Check nearby outlets with Test and Reset buttons: press Reset."],
+  steps: ["Unplug or turn off things in the dead room.", "Check GFCI outlets nearby (kitchen, bath, garage, outside). Press Reset.", "Open the breaker panel door. Look for a switch in the middle or off position.", "Push that switch fully off, then back on.", "Plug things back in one at a time.", "Trips again right away? Leave the breaker off and call an electrician.", "Label the breakers while you're there. Future you will thank you."],
+  shortcut: "Trips when the microwave and hair dryer run together? That's an overloaded circuit. Plug one of them into an outlet in another room.",
+  avoid: ["Don't remove the panel cover. Ever.", "Burning smell, scorch marks, or a warm outlet: stop and call an electrician."],
+  sources: [["ESFI: Home Electrical System Guide (via NJ DCA)", "https://www.nj.gov/dca/dhcr/offices/docs/wap/Electrical_Safety_Foundation_International_ESFi_Electrical_Safety_Workbook.pdf"], ["CPSC: GFCI Fact Sheet", "https://www.cpsc.gov/s3fs-public/099_0.pdf"]],
+  m: { ...H, kw: ["breaker", "tripped", "outlet", "no power", "electrical", "power out room"] }
+},
+{
+  id: "drywall", grp: "fix", title: "Patch a Hole in Drywall", short: "Nail holes to doorknob holes", mins: 30, e: 2,
+  voice: "Thin coats, light sanding, patience. Walls forgive you if you let them dry.",
+  callouts: ["Spackle and a putty knife for small holes.", "Mesh patch for holes up to a few inches.", "Spread the edges wide and thin so they blend in.", "Sanding sponge, then paint."],
+  steps: ["Small nail holes: press spackle in with a putty knife. Scrape flush.", "Bigger holes (up to a few inches): stick a self-adhesive mesh patch over the hole.", "Spread a thin coat of compound over the patch, wider than the hole.", "Let the compound dry completely. Check the label for time.", "Sand lightly. Add a second thin coat, wider still. Dry and sand again.", "Wipe the dust, prime, then paint.", "Big holes need a new piece of drywall screwed to wood backing. That's a bigger job."],
+  shortcut: "Shine a flashlight sideways across the patch. Every bump shows. Sand the bumps, and the patch will vanish once painted.",
+  avoid: ["Don't glob on one thick coat. It cracks and takes forever to dry.", "Don't skip primer. Patches show through paint without it."],
+  sources: [TOH("How to Patch Holes in Drywall", "walls/how-to-patch-holes-in-drywall"), TOH("How To Fix a Hole in a Wall", "walls/how-to-fix-a-hole-in-the-wall")],
+  m: { ...H, kw: ["drywall", "hole in wall", "patch", "spackle", "wall"] }
+},
+{
+  id: "roompaint", grp: "fix", title: "Paint a Room", short: "Walls, not canvases", mins: 120, e: 3,
+  voice: "Prep is most of the job. The painting part is the victory lap.",
+  callouts: ["Drop cloth and painter's tape.", "Angled brush: paint a 2 to 3 inch strip along the edges first.", "Roller: W pattern, then smooth.", "Roll from dry wall back into the still-wet paint, so no lines show."],
+  steps: ["Move furniture out or to the middle. Cover with a drop cloth.", "Fill holes, sand, and wipe the walls.", "Tape trim if you need to. Take off outlet covers.", "Cut in: angled brush, 2 to 3 inch band along the ceiling, corners, and trim.", "Roll while the cut-in edge is still wet. W or M shape, then fill in with straight passes.", "Work top to bottom, one section at a time, always rolling back into wet paint.", "Let the first coat dry, then add a second coat. Pull tape while the last coat is still a little soft."],
+  shortcut: "Do one wall at a time, cut in then roll. Split the job across days on low-energy weeks; nobody's timing you.",
+  avoid: ["Don't let the roller go dry and keep pushing. Reload.", "Don't skip ventilation. Open a window."],
+  sources: [["Consumer Reports: How to Paint a Room", "https://www.consumerreports.org/home-garden/paints/how-to-paint-a-room-a2623621728/"], ["Sherwin-Williams: How to Paint a Room", "https://www.sherwin-williams.com/homeowners/education/JustforStarters/sw-video-jfs-paint-room"]],
+  m: { ...H, kw: ["paint a room", "paint walls", "painting walls", "roller", "repaint"] }
+},
+{
+  id: "carcheck", grp: "fix", title: "Basic Car Checks", short: "Five minutes, once a month", mins: 10, e: 1,
+  voice: "Cars warn you quietly before they fail loudly. Listen to the quiet part.",
+  callouts: ["Tire gauge: check cold, including the spare.", "Door sticker: the right tire pressure.", "Oil dipstick: between the two marks.", "Washer fluid and lights."],

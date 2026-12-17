@@ -1,0 +1,10 @@
+const {chromium}=require('/home/user/node_modules/playwright');
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,serviceWorkers:'block'})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('response',r=>{if(r.status()>=400)errs.push(r.status()+' '+r.url())});const o={};
+await p.goto('http://localhost:8777/#c=beard');await p.waitForTimeout(1200);
+o.tiles=await p.$$eval('.g-sec.beard .gtile',a=>a.map(x=>x.dataset.guide));o.chip=await p.$eval('.chip.beard',e=>e.textContent).catch(()=>null);
+await p.screenshot({path:'/tmp/wq3/beard-list.png'});
+await p.click('[data-guide="beardtrim"]');await p.waitForTimeout(800);
+o.h=await p.$eval('#main h1',e=>e.textContent);await p.screenshot({path:'/tmp/wq3/beard-guide.png',fullPage:true});
+o.imgs=await p.$$eval('img',a=>a.filter(i=>i.complete&&i.naturalWidth===0&&i.src.includes('beard')).map(i=>i.src));
+o.ov=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
+console.log(JSON.stringify({o,errs},null,1));await b.close()})();

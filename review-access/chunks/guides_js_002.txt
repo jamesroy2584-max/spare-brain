@@ -1,0 +1,82 @@
+  voice: "Night shift for your brain. We shut down the station one switch at a time.",
+  callouts: ["Phone charges outside the bedroom.", "Cool room: about 65–68°F.", "Dark. Blackout curtains or an eye mask.", "Dim lights for the last hour."],
+  steps: ["Phone out of the bedroom, or across the room face-down.", "Room cool, dark, and quiet.", "Dim the lights and skip screens for the last hour.", "No caffeine late in the day; no big meals or alcohol near bed.", "Awake 20+ minutes? Get up, do something quiet in dim light, come back when sleepy."],
+  cheese: "Set an alarm for when to START winding down, not just for waking up.",
+  avoid: ["Don't lie there watching the clock. Cover the clock.", "Don't nap after 3 p.m. if nights are rough."],
+  sources: [["CDC NIOSH: Tips to Improve Your Sleep", "https://www.cdc.gov/niosh/bulletin/2020/sleep.html"], ["MedlinePlus: Healthy Sleep", "https://www.medlineplus.gov/healthysleep.html"]],
+  m: { head: ["sleep"], loc: ["bed", "home"] }
+},
+{
+  id: "inbox", title: "Too Many Emails", short: "Sort a full inbox quickly", mins: 20, e: 2,
+  voice: "Every message gets one decision and one touch. Four doors, no loitering.",
+  callouts: ["Delete or archive most of them.", "Any email that takes under 2 minutes to handle: handle that email now.", "Someone else's job? Forward it to them.", "Not urgent? Put it on your list with a date."],
+  steps: ["Start a 20-minute timer.", "Newest first. For each email pick: Delete, Do, Delegate (pass to someone else), or Defer (do later).", "Takes under 2 minutes? Handle that email now.", "Defer: add the email's task to the List tab with a due date, then archive the email.", "Stop when the timer rings. Done beats perfect."],
+  cheese: "Search by sender for newsletters and archive the whole batch at once.",
+  avoid: ["Don't re-read an email and leave it. Touching an email twice is the trap."],
+  sources: [["Kanmail: Email Triage Methods Compared", "https://kanmail.io/blog/email-triage-methods-compared/"], ["Seattle Times: Get Your Inbox Under Control", "https://www.seattletimes.com/explore/careers/overwhelmed-by-email-heres-how-to-get-that-inbox-under-control/"]],
+  m: { loc: ["work"], kw: ["email", "inbox", "messages"] }
+},
+{
+  id: "call", title: "Phone Call Prep", short: "Dreading a call", mins: 10, e: 2,
+  voice: "Two minutes of prep and the call's a script, not an ambush.",
+  callouts: ["Three bullets: your goal, the key info, one question.", "Account number, ID, dates. Have them out.", "Stand up or pace while it rings.", "Pen ready. Write down names and what they promised."],
+  steps: ["Write 3 short notes: what you want, key info, and the one question you'd forget.", "Write your first sentence word for word.", "Put your cards, account numbers, and important dates in front of you.", "Stand up and dial.", "Write down who you talked to and what happens next."],
+  cheese: "Check if the task can be done online or by chat first. Sometimes the call isn't needed.",
+  avoid: ["Don't write a full essay script. You'll freeze when they go off-script."],
+  sources: [["Anxiety Aid Tools: Phone Anxiety Cheat Sheet", "https://anxietyaidtools.com/cheatsheets/phone-anxiety"], ["Conquer Social Anxiety: Phone Call Anxiety", "https://www.conquersocialanxiety.com/phone-call-anxiety/"]],
+  m: { kw: ["call", "phone", "appointment", "schedule"], loc: ["home", "work"] }
+},
+{
+  id: "waiting", title: "Stuck Waiting", short: "Things to do in a car, waiting room, or line", mins: 15, e: 1,
+  voice: "You're pinned down with a phone and nowhere to go. Perfect cover for small jobs.",
+  callouts: ["Phone-only jobs: replies, a reminder, a list.", "Water. Waiting rooms are dry.", "Earbuds: a lecture or podcast you saved.", "Notebook: brain dump or questions for later."],
+  steps: ["Do one phone-sized task from your list (replies, ordering, booking).", "Write the questions you want to ask whoever you're waiting for.", "Or listen to something you saved.", "Or just rest your eyes. That counts too.", "In a car: only do these while parked. While driving, just drive."],
+  cheese: "Keep a \"waiting list\" of 2-minute phone tasks so you never have to think of one.",
+  avoid: ["Don't do anything on your phone while driving. Not even \"just one\" reply."],
+  sources: [["Metro Parent: Ways to Be Productive in a Waiting Room", "https://www.metroparent.com/parenting/advice/ways-to-be-productive-in-a-waiting-room/"], ["The Mostly Simple Life: Use Wait Times Productively", "https://www.themostlysimplelife.com/simple-living/use-wait-times-productively/"]],
+  m: { loc: ["car", "waiting", "out"] }
+},
+{
+  id: "money", title: "15-Minute Money Check", short: "Money stress", mins: 15, e: 1,
+  voice: "Not knowing is worse than the number. We go look at the number.",
+  callouts: ["Check the balance. Just look.", "Gather the bills that are waiting.", "Put due dates on the calendar.", "Move a little to savings if you can."],
+  steps: ["Open the bank app. Look at the balance.", "List bills due in the next two weeks with dates.", "Pay anything due soon, or set the bill to pay on the due date.", "Glance at last week's spending. One thing to cut?", "If you can, put aside a small amount."],
+  cheese: "Turn on autopay for fixed bills so they stop showing up in your head.",
+  avoid: ["Don't skip the bill check because it's stressful. Late fees are worse."],
+  sources: [["CFPB: Your Money, Your Goals Toolkit", "https://files.consumerfinance.gov/f/documents/cfpb_ymyg_a-financial-empowerment-toolkit_large-print.pdf"], ["CFPB: Behind on Bills Booklet", "https://files.consumerfinance.gov/f/documents/cfpb_your-money-your-goals_behind-on-bills_booklet_cobrand.pdf"]],
+  m: { kw: ["money", "bill", "bills", "bank", "budget", "broke", "pay"], loc: ["home"] }
+},
+{
+  id: "meds", title: "Appointment & Refill Prep", short: "Get ready for a doctor visit or a refill", mins: 15, e: 1,
+  voice: "Paperwork is how you get heard in the exam room. Ten minutes now saves a wasted visit.",
+  callouts: ["Line up your meds. Check what's running low.", "Write your questions, most important first.", "Insurance card and ID in your bag.", "Bring your symptom notes: dates, levels, changes."],
+  steps: ["Check every pill bottle. Less than a week of pills left? Request the refill.", "List what you want to discuss. Put the most important first.", "Note changes since last visit: sleep, energy, appetite, new symptoms.", "Pack insurance card, ID, and med list.", "Bring the important question up first, not at the end."],
+  cheese: "Keep a running note on your phone called \"Ask the doctor.\" Add to it whenever something comes up.",
+  avoid: ["Don't save the big question for the last minute of the visit."],
+  sources: [["NIA: How to Prepare for a Doctor's Appointment", "https://www.nia.nih.gov/health/medical-care-and-appointments/how-prepare-doctors-appointment"], ["NIA: What Do I Need to Tell the Doctor?", "https://www.nia.nih.gov/health/medical-care-and-appointments/what-do-i-need-tell-doctor"]],
+  m: { kw: ["doctor", "appointment", "meds", "pill", "refill", "prescription"], loc: ["home", "waiting"] }
+},
+{
+  id: "lonely", title: "Lonely: Reach Out to Someone", short: "Small, easy ways to connect with people", mins: 10, e: 1,
+  voice: "Reaching out first feels awkward. Keep it small and do it anyway.",
+  callouts: ["Text one person. A meme counts.", "Invite someone over or out. Coffee is enough.", "Write a short note to someone.", "Look for a group or volunteer spot nearby."],
+  steps: ["Text one person you like. Low effort is fine.", "Call someone instead of scrolling.", "Make one small plan: pick a day to meet, and work out the rest later.", "Look up one local group, class, or volunteer spot.", "Lonely for weeks? Talk to a professional."],
+  cheese: "Reply to an old thread instead of starting a new one. Way less awkward.",
+  avoid: ["Don't mistake scrolling for connecting. Comment or message instead."],
+  sources: [["CDC: Loneliness (How Right Now)", "https://www.cdc.gov/howrightnow/emotion/loneliness/index.html"], ["NIA: Tips for Staying Connected", "https://www.nia.nih.gov/health/loneliness-and-social-isolation/loneliness-and-social-isolation-tips-staying-connected"]],
+  m: { head: ["lonely"], loc: ["home", "bed"] }
+},
+{
+  id: "hungry", title: "Hungry, No Plan: No-Cook Plate", short: "A quick meal with no cooking", mins: 10, e: 1,
+  voice: "You can't think on an empty tank. Assemble, don't cook.",
+  callouts: ["Protein: canned tuna, beans, eggs, cheese.", "Carbs: bread, tortillas, crackers.", "Something fresh: fruit, carrots, cucumber.", "Plate it. Sit down. Eat."],
+  steps: ["Pick one protein you already have.", "Pick one carb.", "Add one fresh thing.", "Wrap the food in bread or a tortilla, or put everything on a plate.", "Then make a 3-item grocery list for next time."],
+  cheese: "A \"snack plate\" of whatever is in the fridge is a meal. Nobody's grading this.",
+  avoid: ["Don't start a big recipe when you're already starving."],
+  sources: [["The Kitchn: Essential Ingredients for No-Cook Meals", "https://www.thekitchn.com/31-essential-ingredients-for-no-cook-meals-233948"], ["Allrecipes: No-Cook Pantry Essentials", "https://www.allrecipes.com/article/no-cook-pantry-essentials/"]],
+  m: { head: ["hungry"], loc: ["home", "work"] }
+},
+{
+  id: "weekly", title: "Weekly Reset", short: "Get ahead of the week", mins: 30, e: 2,
+  voice: "Thirty minutes once a week, and the other six days stop ambushing you.",
+  callouts: ["Gather loose papers, receipts, notes.", "Look back at last week, then ahead at next week.", "Mark off what's done; add what's new.", "Pick your top 3 for the week."],

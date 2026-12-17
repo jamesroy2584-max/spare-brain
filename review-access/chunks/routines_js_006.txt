@@ -1,0 +1,35 @@
+  if (!tasks().length) return R().offerNo || !S().started ? "" : `<section class="share-box rt-offer"><div><h2>Daily routines</h2><p class="muted sm">Teeth, meds, meals, water, pets, bedtime. Switch on what you need, at the times you pick.</p></div><div class="cta-row"><button class="btn primary" data-go-rt>Set up</button><button class="btn ghost sm" data-rt-offno>No thanks</button></div></section>`;
+  if (!L.length) return "";
+  const dn = L.filter((t) => doneOn(t, today())), open = L.filter((t) => !doneOn(t, today()) && !restOn(t, today()) && !missed(t)), miss = L.filter(missed);
+  const next = open.slice(0, 2);
+  return `<section class="rt-card" aria-label="Today's routine"><div class="rt-ch"><h2>Routine today</h2><span class="muted sm">${dn.length} of ${L.length} done</span>${roughBtn()}<button class="btn ghost sm" data-go-rt>All</button></div>
+    <div class="rt-bar" aria-hidden="true"><i style="width:${Math.round(dn.length / L.length * 100)}%"></i></div>
+    ${next.length ? todayList(next) : `<p class="sm">${miss.length ? "Nothing else coming up." : L.some((t) => restOn(t, today())) ? "That's it for today. The rest can wait." : "All done for today. Nice."}</p>`}
+    ${miss.length ? `<details class="rt-miss"><summary class="muted sm">Missed earlier (${miss.length})</summary>${todayList(miss)}</details>` : ""}</section>`;
+}
+function guideBox(id) {
+  if (id === "cleansmall") return `<section class="share-box rt-gbox"><div><h2>Small place cleaning schedule</h2><p class="muted sm">Three area days instead of six, in Daily routines.</p></div><button class="btn primary" data-rt-smallgo>${R().small ? "Open it" : "Turn on Small place"}</button></section>`;
+  if (id === "carepets") return `<section class="share-box rt-gbox"><div><h2>Pets on your daily routine</h2><p class="muted sm">Feeding times, water, walks, and litter, checked off so nobody feeds twice.</p></div><button class="btn primary" data-go-rt>Set up your pets</button></section>`;
+  if (["carestart", "careroutine"].includes(id)) return `<section class="share-box rt-gbox"><div><h2>Daily routines</h2><p class="muted sm">A ready-made list you switch on and off, with times and guides.</p></div><button class="btn primary" data-go-rt>Open Daily routines</button></section>`;
+  const ks = GUIDE_RT[id]; if (!ks) return "";
+  const on = ks.filter((k) => taskOf(k)).length;
+  return `<section class="share-box rt-gbox"><div><h2>${on === ks.length ? "On your daily routine" : "Make it a daily routine"}</h2><p class="muted sm">${ks.map((k) => { const t = taskOf(k), it = item(k); return esc((t || it).title) + ", " + esc(H.fmtAt((t || it).at)); }).join(" · ")}</p></div>${on === ks.length ? `<button class="btn ghost" data-go-rt>Change times</button>` : `<button class="btn primary" data-rt-g="${id}">Turn on</button>`}</section>`;
+}
+const gCard = () => `<section class="share-box rt-gbox"><div><h2>Daily routines</h2><p class="muted sm">${tasks().length ? `${tasks().length} on. ` : ""}These guides as a list you switch on: teeth, meds, meals, water, shower, chores, pets, bedtime.</p></div><button class="btn primary" data-go-rt>Open</button></section>`;
+function lines(from) { // doctor summary: self-care routines without their own tracker
+  const out = [], n = Math.round((new Date(today() + "T00:00") - new Date(from + "T00:00")) / 864e5) + 1;
+  let D = 0, Sc = 0, Rn = 0;
+  for (const t of tasks()) { for (let i = 0; i < n; i++) if (restOn(t, H.isoOff(-i))) Rn++; if (t.rep > 1 || t.cat === "money" || CLEAN.some((x) => x.k === t.rt)) continue; const [d, s] = record(t, n); if (!s) continue; D += d; Sc += s; if (!t.trk && !(t.rt || "").startsWith("p:")) out.push(`${t.title}: ${d} of ${s} days.`); }
+  if (!Sc) return [];
+  return ["", "Daily routines (self-reported check-offs):", `- All routines together: ${Math.round(D / Sc * 100)}% done (${D} of ${Sc}).`, ...(Rn ? [`- Rested on purpose (Not today or Rough day): ${Rn}, not counted as missed.`] : []), ...out.map((x) => "- " + x)];
+}
+const listTag = (t) => { const c = calState(t); return c === "on" ? "On your calendar" : c === "old" ? "Calendar time is old" : ""; };
+// v141: Walk is on by default for dogs; switch it on once for dogs added before that
+const walk141 = () => { const r = R(); if (r.w141) return; r.w141 = true; r.pets.filter((p) => p.kind === "dog").forEach((p) => turnOn(`p:${p.id}:walk`, true)); H.save(); };
+const tidyHook = () => { try { walk141(); } catch (_) {} try { tidy(); } catch (_) {} };
+const akOf = (t) => { if (!t?.rt) return undefined; const it = item(t.rt); return it ? it.ak ?? null : /^p:/.test(t.rt) ? (/:walk$/.test(t.rt) ? "move" : null) : undefined; };
+const moneyOn = () => MONEY_K.filter((k) => taskOf(k)).length;
+const moneyAll = (on) => { if (on) MONEY_K.forEach((k) => turnOn(k, true)); else S().tasks = S().tasks.filter((t) => !MONEY_K.includes(t.rt)); H.save(); };
+const moneyDue = () => { const t = taskOf("mdate"); return t ? t.due : null; };
+return { moneyOn, moneyAll, moneyDue, akOf, rest, restOn, view, bView, todayCard, bindRows, guideBox, gCard, lines, covers, missed, tidy: tidyHook, remKey, calState, listTag, daysTxt, todays, doneOn, tasks, icsAll, startOf };
+};

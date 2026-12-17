@@ -1,0 +1,81 @@
+/* Spare Brain field guides, part 5: outdoors. grp: "out" */
+(() => {
+const PARKS = ["America's State Parks: Find a state park", "https://www.stateparks.org/"];
+const NPST = ["NPS: Trails and hiking", "https://www.nps.gov/subjects/trails/index.htm"];
+const PASS = ["NPS: Entrance passes, including the free Access Pass", "https://www.nps.gov/planyourvisit/passes.htm"];
+const TEN = ["NPS: The Ten Essentials", "https://www.nps.gov/articles/10essentials.htm"];
+const BIBE = ["NPS Big Bend: Hike Smart", "https://www.nps.gov/bibe/planyourvisit/hike-smart.htm"];
+const HEAT = ["National Weather Service: Heat safety", "https://www.weather.gov/safety/heat"];
+const MSS = ["National MS Society: Exercise as Part of Everyday Life (PDF)", "https://nms2cdn.azureedge.net/cmssite/nationalmssociety/media/msnationalfiles/brochures/brochure-exercise-as-part-of-everyday-life.pdf"];
+const SNK = ["CDC NIOSH: Venomous snakes", "https://www.cdc.gov/niosh/outdoor-workers/about/venomous-snakes.html"];
+const TICK = ["CDC: Preventing Tick Bites", "https://www.cdc.gov/ticks/prevention/index.html"];
+const TICK2 = ["CDC: What to Do After a Tick Bite", "https://www.cdc.gov/ticks/after-a-tick-bite/index.html"];
+const CHIG = ["Texas A&M AgriLife Extension: Chiggers", "https://mytexas.ag.tamu.edu/publications/chiggers-identification-prevention-and-treatment/"];
+const ANT = ["Texas A&M AgriLife Extension: Treating fire ant stings", "https://schoolipm.tamu.edu/2013/09/20/school-pest-news-volume-12-issue-6-september-2013/"];
+const IVY = ["Poison Control: Poison ivy", "https://www.poison.org/articles/poison-ivy"];
+const TADD = ["NWS: Turn Around Don't Drown", "https://www.weather.gov/ama/tadd"];
+const TADD2 = ["NWS Tulsa: Turn Around Don't Drown", "https://www.weather.gov/tsa/hydro_tadd"];
+const LTN = ["NWS: Lightning safety outdoors", "https://www.weather.gov/safety/lightning-outdoors"];
+const HOG = ["USDA APHIS: Feral swine", "https://www.aphis.usda.gov/operational-wildlife-activities/feral-swine"];
+const LNT = ["NPS: Leave No Trace Seven Principles", "https://www.nps.gov/articles/leave-no-trace-seven-principles.htm"];
+const FIRE = ["Smokey Bear: Campfire safety", "https://smokeybear.com/en/prevention-how-tos/campfire-safety"];
+const CAMP = ["Recreation.gov: Find and book campsites on public land", "https://www.recreation.gov/"];
+const MERLIN = ["Cornell Lab: Merlin Bird ID (free app)", "https://www.merlinbirds.org/"];
+const BINO = ["Best Binoculars for Birding: beginner guide", "https://bestbinocularsforbirdwatching.com/binoculars-for-beginner-birders/"];
+const HUM = ["Audubon: Hummingbird feeding FAQs", "https://www.audubon.org/magazine/hummingbird-feeding-faqs"];
+const BCAST = ["BirdCast: Live bird migration forecasts", "https://birdcast.info/"];
+const HAWK = ["HawkCount: Hawk watch sites and counts", "https://www.hawkcount.org/"];
+const EBIRD = ["eBird: Explore hotspots and species maps", "https://ebird.org/explore"];
+const AUD = ["Audubon: Centers and chapters near you", "https://www.audubon.org/about/audubon-near-you"];
+const NWR = ["USFWS: National Wildlife Refuge System", "https://www.fws.gov/program/national-wildlife-refuge-system"];
+const DSP = ["DarkSky International: Dark Sky Places", "https://darksky.org/what-we-do/international-dark-sky-places/"];
+const NSKY = ["NPS: Night skies", "https://www.nps.gov/subjects/nightskies/index.htm"];
+const LPM = ["Light pollution map", "https://www.lightpollutionmap.info/"];
+const FFD = ["Take Me Fishing: Free fishing days by state", "https://www.takemefishing.org/how-to-fish/when-to-fish/free-fishing-days/"];
+const FLIC = ["Take Me Fishing: Get your fishing license", "https://www.takemefishing.org/get-your-fishing-license/"];
+const WATER = ["Hydration table for day hikes", "https://www.yeti.com/blog/how-much-water-for-a-day-hike.html"];
+const map = (label, q) => ["Map: " + label, "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q)];
+const O = { head: ["fine", "bored"], loc: ["out"] };
+window.GUIDES.push(
+{
+  id: "trail1", grp: "out", title: "Plan a Day Hike", short: "Pick a trail, check the park, tell someone", mins: 20, e: 1,
+  voice: "The hike starts at the kitchen table. Ten minutes of planning beats two hours of regret.",
+  callouts: ["Trail map: distance, time, and difficulty.", "Park hours, fees, and reservations checked.", "Weather check: heat, storms, flood watch.", "Text a friend your route and return time."],
+  steps: ["Find a park: search your state's park system, or the national park and forest sites, for trails near you.", "Pick a trail under your comfort distance. Park maps list miles, time, and difficulty.", "Check the park's page for hours, entry fees, and whether busy days need a reservation.", "Check the forecast the night before: heat, thunderstorms, and flood watches.", "Check park alerts for closures and fire restrictions.", "Pack the night before (see Day Pack guide).", "Text someone the park, the trail, and the time you'll be back."],
+  shortcut: "Going more than twice a year? Most state park systems sell a yearly pass that pays for itself in a few visits. Ask about disability discounts too.",
+  avoid: ["Don't pick a trail by the photo. Pick it by miles and shade.", "Don't skip the text to a friend. It's what starts a search if things go wrong."],
+  sources: [PARKS, NPST, PASS],
+  m: { ...O, kw: ["hike", "hiking", "trail", "state park", "national park", "day pass", "outdoors", "plan"] }
+},
+{
+  id: "trailpack", grp: "out", title: "Day Pack: The Ten Essentials", short: "What to carry on every hike", mins: 15, e: 1,
+  voice: "You carry it a hundred times for the one time you need it. That's the deal.",
+  callouts: ["Water and salty snacks: more than you think.", "Map, charged phone, small power bank.", "Hat, sunglasses, sunscreen.", "First aid, headlamp, whistle, knife."],
+  steps: ["Navigation: trail map (paper or downloaded) and a charged phone.", "Sun: hat, sunglasses, sunscreen.", "Extra layer: light rain shell or jacket.", "Light: headlamp, even on a day hike.", "First aid kit, plus your own meds.", "Fire: lighter or matches, for emergencies only.", "Repair: knife or multi-tool, a little duct tape.", "Food and water: more than you expect to need.", "Emergency shelter: a foil space blanket weighs almost nothing.", "Put it all in one bag that lives by the door."],
+  shortcut: "Keep the pack packed. After a hike, refill water and snacks and hang it back up. Next time, you just grab it.",
+  avoid: ["Don't count on cell signal. Download the map before you go.", "Don't leave the headlamp home because it's \"just a short one.\""],
+  sources: [TEN],
+  m: { ...O, loc: ["home", "out"], kw: ["pack", "backpack", "gear", "ten essentials", "hike", "what to bring"] }
+},
+{
+  id: "trailheat", grp: "out", title: "Hiking in the Heat", short: "Hot day, still want to go", mins: 15, e: 1,
+  voice: "Heat doesn't care how tough you are. Hike smart, not proud.",
+  callouts: ["Start at sunrise. Done by late morning.", "Water plus salty snacks, sipped often.", "Shade breaks before you need them.", "Wet bandana or cooling towel on the neck."],
+  steps: ["Check the heat index, not just the temperature. Humidity makes it feel hotter and slows sweat cooling.", "Go early. Avoid the hottest hours, roughly 10 a.m. to 4 p.m.", "Pick shady trails along creeks or under trees.", "Carry plenty: about half a liter per hour is a baseline, and more in heat.", "Drink when thirsty, and eat salty snacks too. Water alone isn't enough on long hot hikes.", "Rest in shade every 30 to 45 minutes. Wet a bandana and wear it on your neck.", "Turn back at the first sign of headache, nausea, dizziness, or cramps. Then read the Overheating guide."],
+  shortcut: "If heat makes your symptoms worse (MS and some other conditions do this), cool drinks, a cooling collar, and early starts help a lot. Heat symptoms usually fade as you cool down.",
+  avoid: ["Don't hike desert or open trails at midday in summer.", "Don't wait for thirst to get bad. In dry air, sweat evaporates so fast you don't notice it."],
+  sources: [HEAT, BIBE, MSS, WATER],
+  m: { ...O, kw: ["heat", "hot", "summer", "hike", "water", "hydration", "heat index", "ms"] }
+},
+{
+  id: "trailpace", grp: "out", title: "Hike at Your Own Pace", short: "Low energy, pain, or a cane", mins: 20, e: 1,
+  voice: "Nobody's grading you. A short walk you finish beats a long one you limp out of.",
+  callouts: ["Short loop near the parking lot.", "Cane or two trekking poles.", "Bench breaks: sit before you're tired.", "Halfway rule: turn back at half your energy."],
+  steps: ["Pick a short, flat loop near the parking lot. Park maps mark easy trails.", "Use a cane or two trekking poles. They help on uneven ground and downhill.", "Set a turnaround time before you start, and keep it.", "Halfway rule: when half your energy is gone, you're at the turnaround point.", "Sit before you're tired, not after.", "Stop to look. Birding and photos are rest that counts as hiking.", "Bring someone if you can, and say how you're doing out loud."],
+  shortcut: "Many parks have paved or flat trails; ask the front desk for the flattest one. Permanent disability? The free lifetime Access Pass covers entry to national parks and federal lands, and many state park systems have their own disability discount.",
+  avoid: ["Don't push to the end of the trail out of pride.", "Don't skip the poles on downhills. Most falls happen going down."],
+  sources: [MSS, PASS, PARKS],
+  m: { ...O, head: ["tired", "fine"], kw: ["hike", "cane", "pace", "low energy", "disability", "easy trail", "slow", "pain", "accessible"] }
+},
+{
+  id: "trailsnake", grp: "out", title: "Venomous Snakes: Know the Types", short: "Which ones to worry about", mins: 10, e: 1,

@@ -1,0 +1,35 @@
+const { chromium } = require('/home/user/node_modules/playwright');
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:412,height:917},deviceScaleFactor:2,serviceWorkers:'block'})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.stack.slice(0,300)));
+p.setDefaultTimeout(4000);const hc=()=>p.click('#hc-wrap [data-hc="ok"]',{timeout:1500}).catch(()=>{});
+const S=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('nextmove')));const r={};
+await p.goto('http://localhost:8777/');await p.waitForTimeout(600);await hc();
+await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('nextmove'))||{};const t=new Date().toLocaleDateString('en-CA');const nx=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('en-CA')};
+ s.bud={acct:[{id:'a1',name:'Checking',bal:3200,at:Date.now()}],inc:[{id:'i1',name:'SSDI',amt:1800,freq:'month',next:nx(10)},{id:'i2',name:'Pay',amt:2400,freq:'2wk',next:nx(4)}],bills:[{id:'b1',name:'Rent',amt:900,freq:'month',next:nx(6),cat:'home'},{id:'b2',name:'Visa',amt:80,freq:'month',next:nx(12),cat:'debt'}],pots:[],goals:[],log:[]};
+ localStorage.setItem('nextmove',JSON.stringify(s));});
+await p.reload();await p.waitForTimeout(700);await hc();await p.click('.tabs [data-view="tools"]');await p.waitForTimeout(200);await p.click('[data-tool="money"]');await p.waitForTimeout(300);await p.waitForTimeout(300);
+r.empty=await p.evaluate(()=>document.querySelector('.wk-card')?.innerText.slice(0,80));
+await p.click('[data-wk-rt]');await p.waitForTimeout(250);
+r.rt=(await S()).tasks.filter(t=>['mwk','mdate','mqtr','myr'].includes(t.rt)).map(t=>t.rt+':'+t.due).join(' ');
+r.rtBtnGone=!(await p.$('[data-wk-rt]'));
+await p.click('[data-wk-date]');await p.waitForTimeout(250);
+r.oweprefill=await p.inputValue('[data-wk-rows="owe"] [data-f="name"]');
+await p.fill('[data-wk-rows="own"] [data-f="name"]','401(k)');await p.fill('[data-wk-rows="own"] [data-f="val"]','12000');
+await p.fill('[data-wk-rows="owe"] [data-f="bal"]','2500');await p.fill('[data-wk-rows="owe"] [data-f="rate"]','24');
+await p.click('[data-wk-add="own"]');await p.fill('[data-wk-rows="own"] [data-row]:nth-child(2) [data-f="name"]','<b>x</b>');await p.fill('[data-wk-rows="own"] [data-row]:nth-child(2) [data-f="val"]','300');
+await p.fill('#wkd-saved','400');await p.fill('#wkd-pay','250');await p.fill('#wkd-step','Raise the 401(k) 1%');
+await p.evaluate(()=>document.querySelector('#wkd-b').scrollTop=0);await p.screenshot({path:'/tmp/wq3/v189_date.png'});
+await p.click('#wkd-form button[type=submit]');await p.waitForTimeout(300);
+const w=(await S()).bud.wk;r.snap=w.snaps.map(s=>({nw:s.nw,rate:s.rate,step:s.step}));
+// fake an older snapshot for chart
+await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('nextmove'));const z=s.bud.wk.snaps[0];s.bud.wk.snaps.unshift({...z,d:'2026-10-01',nw:z.nw-900,rate:8},{...z,d:'2026-11-01',nw:z.nw-400,rate:10});localStorage.setItem('nextmove',JSON.stringify(s));});
+await p.reload();await p.waitForTimeout(700);await hc();await p.click('.tabs [data-view="tools"]');await p.waitForTimeout(200);await p.click('[data-tool="money"]');await p.waitForTimeout(300);await p.waitForTimeout(300);
+r.card=await p.evaluate(()=>document.querySelector('.wk-card')?.innerText.replace(/\s+/g,' ').slice(0,260));
+r.xss=await p.evaluate(()=>!!document.querySelector('.wk-card b x, #wkd-b b'));
+await p.click('.wk-lg summary');await p.click('[data-wk-lg="match"]');r.lg=(await S()).bud.wk.lg;
+await p.evaluate(()=>document.querySelectorAll('.toast,#toast').forEach(e=>e.remove()));
+await p.evaluate(()=>document.querySelector('.wk-card').scrollIntoView()||window.scrollBy(0,-90));await p.screenshot({path:'/tmp/wq3/v189_card.png'});
+// guide + routines group
+await p.goto('http://localhost:8777/#routines');await p.waitForTimeout(600);await hc();
+r.grp=await p.evaluate(()=>[...document.querySelectorAll('main h2,main h3,main summary')].map(e=>e.innerText.trim()).filter(t=>/Money/.test(t)).join('|'));
+r.guides=await p.evaluate(()=>['monrich','mondate','monbenefits'].map(i=>!!window.GUIDES.find(g=>g.id===i)).join());
+console.log(JSON.stringify(r),'errs',JSON.stringify(errs));await b.close();})();

@@ -1,0 +1,86 @@
+/* Spare Brain field guides, part 11: Stay safe. grp "safe". Awareness, avoidance, de-escalation, escape, then fight only if you must. Method names live in source links only. */
+(() => {
+const BOYD = ["Wikipedia: John Boyd and the decision loop (OODA)", "https://en.wikipedia.org/wiki/OODA_loop"];
+const BOYD2 = ["Wikipedia: John Boyd, military strategist", "https://en.wikipedia.org/wiki/John_Boyd_(military_strategist)"];
+const GOF = ["Wikipedia: The Gift of Fear by Gavin de Becker", "https://en.wikipedia.org/wiki/The_Gift_of_Fear"];
+const GDB = ["Gavin de Becker and Associates", "https://gavindebecker.com/"];
+const COOP = ["Wikipedia: Jeff Cooper and the awareness color code", "https://en.wikipedia.org/wiki/Jeff_Cooper"];
+const SA = ["Wikipedia: Situation awareness", "https://en.wikipedia.org/wiki/Situation_awareness"];
+const BLAU = ["Blauer Tactical Systems: fear management and the startle-flinch approach", "https://www.blauertactical.com/"];
+const VUN = ["Paul Vunak: Rapid assault tactics (official site)", "https://paulvunak.com/"];
+const NEJM = ["New England Journal of Medicine: Sexual assault resistance program cut rape risk by about half (Senn et al., 2015)", "https://www.nejm.org/doi/full/10.1056/NEJMsa1411131"];
+const CPI = ["Crisis Prevention Institute: Top 10 de-escalation tips", "https://www.crisisprevention.com/blog/general/de-escalation-tips/"];
+const ARMY = ["U.S. Army: Dignity and protection, cane self-defense", "https://www.army.mil/article/201959/dignity_and_protection_cane_self_defense"];
+const BJS = ["Bureau of Justice Statistics: Crime against persons with disabilities (PDF)", "https://bjs.ojp.gov/content/pub/pdf/capd0915st.pdf"];
+const KIDS = ["NCMEC KidSmartz: abduction prevention for kids K-5", "https://www.kidsmartz.org/"];
+const NETS = ["NCMEC NetSmartz: online safety for kids and teens", "https://www.missingkids.org/netsmartz/home"];
+const TID = ["NCMEC Take It Down: remove explicit images of minors", "https://takeitdown.ncmec.org/"];
+const SEXT = ["FBI: Sextortion", "https://www.fbi.gov/how-we-can-help-you/scams-and-safety/common-scams-and-crimes/sextortion"];
+const LIR = ["love is respect: healthy relationships for teens and young adults", "https://www.loveisrespect.org/"];
+const DFSA = ["RAINN: Drug-facilitated sexual assault", "https://www.rainn.org/articles/drug-facilitated-sexual-assault"];
+const UBER = ["Uber: Rider safety features", "https://www.uber.com/us/en/safety/"];
+const GRND = ["Grindr Help Center: Meeting up safely", "https://help.grindr.com/hc/en-us/articles/25490100783379-Meeting-up"];
+const EFF = ["EFF: Security tips for online LGBTQ+ dating", "https://www.eff.org/deeplinks/2021/06/security-tips-online-lgbtq-dating"];
+const AVP = ["Anti-Violence Project: LGBTQ+ and HIV-affected survivor support", "https://avp.org/"];
+const TREV = ["The Trevor Project: 24/7 crisis support for LGBTQ+ young people", "https://www.thetrevorproject.org/get-help/"];
+const TLL = ["Trans Lifeline: peer support by and for trans people", "https://translifeline.org/"];
+const DOJH = ["U.S. DOJ and FBI: Hate crimes, what you need to know (PDF)", "https://www.justice.gov/d9/2024-03/hatecrimesflyer_-_general.pdf"];
+const FBIT = ["FBI: Report a tip or hate crime online", "https://tips.fbi.gov/"];
+const AAPI = ["Stop AAPI Hate: report and resources", "https://www.stopaapihate.org/"];
+const CAPAA = ["Washington Commission on Asian Pacific American Affairs: Bystander resources (the 5 D's)", "https://capaa.wa.gov/resources/report-hatediscrimination/bystander-resources"];
+const HOT = ["National Domestic Violence Hotline: 800-799-7233, text START to 88788", "https://www.thehotline.org/plan-for-safety/"];
+const TXSP = ["The Hotline: Plan for safety", "https://www.thehotline.org/plan-for-safety/"];
+const TECH = ["NNEDV Safety Net: Technology safety", "https://techsafety.org/"];
+const NCOA = ["NCOA: Get the facts on elder abuse", "https://www.ncoa.org/article/get-the-facts-on-elder-abuse"];
+const ELDC = ["Eldercare Locator: 800-677-1116", "https://eldercare.acl.gov/"];
+const FTC = ["FTC: Consumer alerts on current scams", "https://consumer.ftc.gov/consumer-alerts"];
+const VCON = ["VictimConnect Resource Center: 855-484-2846", "https://victimconnect.org/"];
+const VAPT = ["VA National Center for PTSD: Common reactions after trauma", "https://www.ptsd.va.gov/understand/what/after_trauma.asp"];
+const NIMH = ["NIMH: Coping with traumatic events", "https://www.nimh.nih.gov/health/topics/coping-with-traumatic-events"];
+const L988 = ["988 Suicide and Crisis Lifeline", "https://www.988lifeline.org/"];
+const OSHA = ["OSHA: Workplace violence", "https://www.osha.gov/workplace-violence"];
+const NIOSH = ["CDC NIOSH: Violence and work", "https://www.cdc.gov/niosh/violence/about/index.html"];
+const CISA = ["CISA: Active shooter preparedness", "https://www.cisa.gov/topics/physical-security/active-shooter-preparedness"];
+const EEOC = ["EEOC: Harassment at work", "https://www.eeoc.gov/harassment"];
+const WBI = ["Workplace Bullying Institute", "https://www.workplacebullying.org/"];
+const SBH = ["StopBullying.gov: Get help now", "https://www.stopbullying.gov/resources/get-help-now"];
+const SBC = ["StopBullying.gov: What is cyberbullying", "https://www.stopbullying.gov/cyberbullying/what-is-it"];
+const CBRC = ["Cyberbullying Research Center", "https://cyberbullying.org/what-is-cyberbullying"];
+const PACER = ["PACER's National Bullying Prevention Center", "https://www.pacer.org/bullying/"];
+const APAB = ["American Psychological Association: Bullying", "https://www.apa.org/topics/bullying"];
+const SBLAW = ["StopBullying.gov: Laws, policies, and regulations by state", "https://www.stopbullying.gov/resources/laws"];
+const NCYB = ["NCMEC NetSmartz: Cyberbullying", "https://www.missingkids.org/netsmartz/topics/cyberbullying"];
+const NCPC = ["National Crime Prevention Council: Home and neighborhood safety", "https://www.ncpc.org/resources/home-neighborhood-safety/"];
+const READY = ["Ready.gov: Home safety", "https://www.ready.gov/home-safety"];
+const S = (o) => ({ head: ["anxious", "fine", "scattered"], loc: ["out", "home"], who: ["strangers", "alone"], ...o, kw: [...new Set([...(o.kw || []), "safety", "self defense", "self-defense", "self protection", "awareness", "stay safe", "personal safety"])] });
+window.GUIDES = window.GUIDES || [];
+window.GUIDES.push(
+{
+  id: "safeloop", grp: "safe", title: "The Decision Loop: Notice, Orient, Decide, Act", short: "How fights and threats really unfold", mins: 4, e: 1,
+  voice: "A fighter pilot worked this out in the 1950s. Whoever finishes the loop first usually wins, and nobody gets an award for second place.",
+  callouts: ["Notice: something seems off.", "Orient: what could it mean?", "Decide: pick one simple plan.", "Act, then start again at Notice."],
+  steps: [
+    "Everyone runs the same loop, over and over: notice what's happening, figure out what it means, pick a move, do it. Then notice what changed and go again.",
+    "Notice. Head up, phone down in transition spots: parking lots, doorways, gas stations, stairwells. You can't decide about something you never saw.",
+    "Orient. Orienting is where people get stuck. Ask one question: \"Does this fit here?\" A guy pacing at a bus stop fits. A guy pacing next to your car does not.",
+    "Decide. Keep it simple, and decide early. \"If he crosses the street toward me, I go back inside.\" A plan made at 5 feet away is a bad plan.",
+    "Act. Do it fully. Half-leaving is how you end up in a long conversation you didn't want.",
+    "Loop again. Did they follow? Did they back off? Update and pick the next move.",
+    "Use the loop against an attacker. Anyone planning to hurt you is running the same loop. Leaving, changing direction, crossing the street, getting loud, or walking toward other people all force them to start over. Every reset buys you time.",
+    "Pre-load your loops. Decide now what you'll do if someone follows you, grabs you, or blocks your car. A decision you already made takes no time when you need it."
+  ],
+  shortcut: "Notice what's happening, ask \"does this fit?\", pick one move early, and do it all the way. Each move you make forces the other person to start their own loop over.",
+  avoid: ["Don't wait for certainty. By the time you're sure, you're late.", "Don't freeze trying to find the perfect move. A good move now beats a perfect one later.", "Don't let politeness slow your loop down."],
+  sources: [BOYD, BOYD2],
+  m: S({ kw: ["ooda", "ooda loop", "decision loop", "boyd", "observe orient decide act", "reaction time", "decide fast"] })
+},
+{
+  id: "safegut", grp: "safe", title: "Trust Your Gut: The Warning Signs", short: "When someone's charm feels like a sales pitch", mins: 4, e: 1,
+  voice: "Your gut isn't being dramatic. It's processing faster than you are, and it's usually right.",
+  callouts: ["That uneasy feeling is information. Take it seriously.", "Help you didn't ask for, pushed on you.", "Too many details in their story.", "Say no once, and mean it."],
+  steps: [
+    "Fear is a signal, not a character flaw. That sudden \"nope\" usually means your brain spotted something before you could name it. Act on it first, explain it later. Or never.",
+    "Fake teamwork. \"We're in the same boat.\" \"Let's get these bags inside.\" A stranger creating a \"we\" that doesn't exist is trying to skip the trust part.",
+    "Too much charm. Niceness is a tactic, not a personality trait. Pleasant and safe are not the same thing.",
+    "Too many details. Honest people don't over-explain. A long, unprompted story is often there to keep you from asking questions.",
+    "The little insult. \"You're probably too stuck-up to talk to me.\" The insult is bait. You don't have to prove anything.",

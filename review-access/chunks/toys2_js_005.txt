@@ -1,0 +1,108 @@
+    if (k === "owl") { v.x = isNight() ? 0.86 : rnd(0.2, 0.8); v.y = isNight() ? 0.02 : 0.1; const l = placed("lantern"); if (l && Math.random() < 0.5) { v.x = l.x; v.y = l.y - 0.07; } }
+    if (k === "moth") { const l = placed("lantern"); if (!l) return; v.x = l.x; v.y = l.y; }
+    if (k === "fireflies") v.sw = Array.from({ length: 6 }, () => ({ dx: rnd(-0.08, 0.08), dy: rnd(-0.06, 0.06), p: rnd(0, 6.28), s: rnd(0.3, 0.7) }));
+    if (k === "deer") { v.x = -0.06; v.y = rnd(0.35, A - 0.3); v.tx = 1.1; v.ty = v.y + rnd(-0.1, 0.1); v.life = 9999; }
+    if (k === "hummer" || k === "dragonfly") v.rt = rnd(1, 3);
+    if (k === "fox") { v.x = -0.05; v.y = rnd(0.3, A - 0.3); v.tx = 1.08; v.ty = v.y + rnd(-0.2, 0.2); v.life = 9999; }
+    v.tx ||= rnd(0.1, 0.9); v.ty ||= rnd(0.15, A - 0.15);
+    vis.push(v);
+    const an = k === "fireflies" ? "fireflies" : k === "owl" ? "an owl" : k === "hare" ? "the moon hare" : "a " + VK[k][1].toLowerCase(), An = an[0].toUpperCase() + an.slice(1);
+    gMsg(k === "fireflies" ? pick(["Fireflies drifted in.", "Fireflies are visiting. Tap them to say hello, or just let them be."]) : pick([`${An} wandered in.`, `Company: ${an}.`, `${An} is visiting. Tap to say hello, or just let it be.`]));
+  }
+  const SPEED = { deer: 0.012, hummer: 0.09, dragonfly: 0.12, bat: 0.05, snail: 0.006, tortoise: 0.005, cat: 0.02, fox: 0.03, crane: 0.008, hare: 0.015, butterfly: 0.03 };
+  function visStep(v, dt) {
+    v.t += dt; const RMs = RM.matches;
+    if ((v.k === "fox" || v.k === "deer") && v.x > 1.06) v.t = v.life = 1;
+    if ((v.k === "hummer" || v.k === "dragonfly" || v.k === "bat") && !RM.matches) { v.rt = (v.rt ?? 2) - dt; if (v.rt <= 0) { v.rt = v.k === "bat" ? rnd(1.5, 3) : rnd(1.5, 4); v.tx = rnd(0.1, 0.9); v.ty = rnd(0.12, A - 0.15); } }
+    const sp = RMs ? 0 : (SPEED[v.k] || 0);
+    if (sp && v.st !== "nap") {
+      const dx = v.tx - v.x, dy = v.ty - v.y, d = Math.hypot(dx, dy);
+      if (v.k === "fox" && Math.abs(v.x - 0.5) < 0.01 && !v.paused) { v.paused = 1; v.pz = 4; }
+      if (v.k === "deer" && Math.abs(v.x - 0.45) < 0.01 && !v.paused) { v.paused = 1; v.pz = v.gr ? 40 : 18; }
+      if (v.pz > 0) v.pz -= dt;
+      else if (d < 0.01) { if (v.k === "cat") v.st = "nap"; else if (v.k === "crane") v.st = "stand"; else { v.tx = rnd(0.1, 0.9); v.ty = rnd(0.15, A - 0.15); } }
+      else if (v.st !== "stand") { const m = Math.min(d, sp * dt); v.x += dx / d * m; v.y += dy / d * m; v.a = Math.atan2(dy, dx);
+        if (v.k === "snail") { const L = v.trail[v.trail.length - 1]; if (!L || Math.hypot(L[0] - v.x, L[1] - v.y) > 0.01) { v.trail.push([v.x, v.y]); if (v.trail.length > 200) v.trail.shift(); } } }
+    }
+    if ((v.k === "sparrow" || v.k === "cardinal") && !RMs) { v.hop = (v.hop || rnd(1, 2)) - dt; if (v.hop <= 0) { v.hop = rnd(1.2, 2.6); const a = rnd(0, 6.28); v.fx = v.x; v.fy = v.y; v.x = clamp(v.x + Math.cos(a) * 0.05, 0.05, 0.95); v.y = clamp(v.y + Math.sin(a) * 0.05, 0.08, A - 0.08); v.ha = 0; v.dir = Math.cos(a) < 0 ? -1 : 1; } if (v.ha !== undefined && v.ha < 1) v.ha = Math.min(1, v.ha + dt * 4); }
+    if (v.k === "frog" && !RMs) { v.jt = (v.jt ?? rnd(20, 40)) - dt; if (v.jt <= 0 && g().st.length > 1) { v.jt = rnd(20, 40); const s = pick(g().st); v.x = s.x; v.y = s.y - s.r * 0.4; } }
+    if (v.k === "butterfly" && !RMs) { v.ty += Math.sin(v.t * 0.7 + v.ph) * 0.0006; }
+    if (v.k === "bat" && !RMs) { v.ty += Math.sin(v.t * 2.2 + v.ph) * 0.0012; }
+    if (v.k === "hare" && !RMs && v.t > 20) v.st = "stand";
+  }
+  const alphaOf = (v) => Math.max(0, Math.min(1, v.t / 3, (v.life - v.t) / 3));
+  function floLabel(txt, x, y) { // v127: crisp HTML label instead of tiny canvas text
+    const w = $("#g-wrap"); if (!w) return; w.querySelectorAll(".g-flo").forEach((e) => e.remove());
+    const el = document.createElement("div"); el.className = "g-flo"; el.textContent = txt; el.setAttribute("aria-hidden", "true");
+    el.style.left = clamp(x, 0.22, 0.78) * 100 + "%"; el.style.top = clamp(y / A, 0.08, 0.95) * 100 + "%"; w.append(el);
+    setTimeout(() => el.classList.add("out"), 2600); setTimeout(() => el.remove(), 3400);
+  }
+  function greet(v) {
+    const G = g(), k = v.k, first = !G.met[k];
+    visSound(k); hap(15, 0);
+    floLabel(first ? `New friend: ${VK[k][1]}` : `Hello, ${VK[k][1].toLowerCase()}`, v.x, v.y - 0.1);
+    if (v.gr) return; v.gr = 1; G.met[k] = (G.met[k] || 0) + 1; calm(first ? 10 : 3); intDo("greet"); sess++;
+    gMsg(first ? `${VK[k][1]}: ${VK[k][2]} Added to your visitor journal.` : VK[k][2]);
+    if (k === "cat") v.life = Math.max(v.life, v.t + 40);
+    if (k === "deer" && v.pz > 0) v.pz = Math.max(v.pz, 30);
+    D.save();
+  }
+  function visSound(k) {
+    if (k === "frog") { tone(180, 0.12, 0.2, "triangle", 0, 140); tone(170, 0.12, 0.18, "triangle", 0.18, 130); }
+    else if (k === "cardinal") { tone(2600, 0.25, 0.05, "sine", 0, 1800); tone(2600, 0.25, 0.05, "sine", 0.3, 1800); tone(2200, 0.4, 0.045, "sine", 0.62, 3000); }
+    else if (k === "hummer") { noise(0.5, 180, 4, 0.12, "bandpass", 200); tone(4200, 0.05, 0.03, "sine", 0.2); }
+    else if (k === "dragonfly") { noise(0.35, 900, 3, 0.06, "bandpass", 700); }
+    else if (k === "bat") { [5200, 5600, 6000].forEach((f, i) => tone(f, 0.04, 0.02, "sine", i * 0.09, f * 0.8)); }
+    else if (k === "deer") { noise(0.5, 600, 0.8, 0.08, "lowpass", 300); tone(330, 0.5, 0.04, "sine", 0.3); }
+    else if (k === "sparrow") { tone(3200, 0.08, 0.06, "sine", 0, 4200); tone(3600, 0.08, 0.05, "sine", 0.12, 4600); }
+    else if (k === "cat") { noise(1.6, 120, 2, 0.25, "lowpass", 90); }
+    else if (k === "owl") { tone(420, 0.5, 0.12, "sine", 0, 390); tone(400, 0.7, 0.1, "sine", 0.6, 370); }
+    else if (k === "fireflies" || k === "moth" || k === "butterfly") { [1568, 1976, 2349].forEach((f, i) => tone(f, 1.2, 0.03, "sine", i * 0.15)); }
+    else if (k === "crane" || k === "hare") { [523, 659, 784, 1047].forEach((f, i) => tone(f, 1.6, 0.05, "sine", i * 0.22)); }
+    else tone(660, 0.9, 0.06, "sine", 0); 
+  }
+
+  // Calm: earned by tending, never spent by accident, never lost.
+  function calm(n) { const G = g(); G.cm = (G.cm || 0) + n; hudPaint(); }
+
+  // Today's intentions: three gentle, optional suggestions a day.
+  const INT = [
+    ["rake", "Rake 5 lines", 5], ["ripple", "Make 3 ripples", 3], ["greet", "Say hello to a visitor", 1], ["tidy", "Tidy the garden", 1],
+    ["sit", "Sit with the garden for a minute", 60], ["move", "Move a stone or decoration somewhere new", 1], ["watch", "Let the rake work for a while", 3], ["breathe", "Breathe with the garden for 3 rounds", 3],
+  ];
+  const IK = Object.fromEntries(INT.map((i) => [i[0], i]));
+  function intToday() {
+    const G = g(), d = day(); if (G.in && G.in.d === d) return G.in;
+    const R = seed(+d.replace(/-/g, "") % 9973 + 7), pool = INT.map((i) => i[0]), l = [];
+    while (l.length < 3) { const k = pool[Math.floor(R() * pool.length)]; if (!l.includes(k)) l.push(k); }
+    G.in = { d, l, c: {}, done: {} }; return G.in;
+  }
+  function intDo(k, n = 1) {
+    const G = g(); if (!G.int) return; const T = intToday(); if (!T.l.includes(k) || T.done[k]) return;
+    T.c[k] = (T.c[k] || 0) + n; if (T.c[k] < IK[k][2]) { hudPaint(); return; }
+    T.done[k] = 1; calm(15); [392, 523, 659].forEach((f, i) => tone(f, 1.4, 0.06, "sine", i * 0.2));
+    const all = T.l.every((x) => T.done[x]); if (all) calm(25);
+    gMsg(all ? "All three intentions done. A quiet day, well spent. +40 Calm." : `Intention done: ${IK[k][1]}. +15 Calm.`);
+    hudPaint(); if (gPanel === "int") panelPaint(); D.save();
+  }
+
+  function gOpen() {
+    mount(); const G = g(); G.v = 1; cv = $("#g-cv"); const away = shiftAway(); G.last = Date.now();
+    vis = []; parts = []; flo = []; auto = null; gMenu = false; gPanel = ""; sheetSync();
+    $("#g-stage").classList.toggle("night", isNight()); $("#g-stage").dataset.th = thNow();
+    toolPaint(); hudPaint(); autoPaint();
+    gSize(); gNeed0 = needs(); gMsg(away); D.save(); gDirty = true; lastT = performance.now(); brT0 = performance.now(); brRounds = 0;
+    visT = away ? rnd(4, 10) : rnd(15, 35);
+    cancelAnimationFrame(gRaf); const loop = (n) => { gFrame(n); gRaf = requestAnimationFrame(loop); }; gRaf = requestAnimationFrame(loop);
+    clearTimeout(gGust); gGustLater();
+    clearInterval(gPh); let ph0 = thNow(); gPh = setInterval(() => { if (mode !== "garden") return; const p = thNow(); if (p === ph0) return; ph0 = p; // v130: real-time light shifts while you sit
+      $("#g-stage").classList.toggle("night", isNight()); $("#g-stage").dataset.th = p; gSize(); gDirty = true; if (gMenu) tilesPaint();
+      gMsg({ dawn: "The sky's getting light. Dawn.", day: "Morning's here.", dusk: "The light's going gold. Dusk.", night: "Night's settled in." }[p]); }, 30000);
+  }
+  function gGustLater() { gGust = setTimeout(() => { if (mode !== "garden") return; const G = g(); addLeaves(Math.floor(rnd(1, 3))); if (Math.random() < 0.3) wind(); if (isNight() && Math.random() < 0.35) addSigil(); noise(2.2, 500, 0.6, 0.18, "lowpass", 1400);
+    if (placed("chime")) [784, 988, 1175, 1319].sort(() => Math.random() - 0.5).slice(0, 3).forEach((f, i) => tone(f, 2.2, 0.04, "sine", 0.3 + i * 0.35));
+    if (placed("bamboo")) noise(1.6, 2800, 0.8, 0.08, "bandpass", 1800);
+    gDirty = true; gMsg(`A breeze.${G.lf.length ? " Some leaves came down." : ""}`); gNeed0 = needs(); gGustLater(); }, rnd(90, 180) * 1000); }
+  function gClose() { cancelAnimationFrame(gRaf); clearTimeout(gGust); clearInterval(gPh); rakeSnd(0); if (mode === "garden") g().last = Date.now(); gDrag = gStroke = null; auto = null; vis = []; }
+  function gSize() {
+    const play = $("#g-play"), cw = play ? play.clientWidth : 340, ch = play ? play.clientHeight : 425;

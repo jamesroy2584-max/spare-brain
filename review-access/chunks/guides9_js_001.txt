@@ -1,0 +1,80 @@
+/* Spare Brain field guides, part 9: Things That Go Bump. grp "bump". Real folklore, delivered with a straight face. */
+(() => {
+const EPA = ["EPA: Carbon monoxide's impact on indoor air quality", "https://www.epa.gov/indoor-air-quality-iaq/carbon-monoxides-impact-indoor-air-quality"];
+const COH = ["IFLScience: A lot of hauntings can be attributed to carbon monoxide", "https://www.iflscience.com/an-awful-lot-of-hauntings-can-be-attributed-to-carbon-monoxide-poisoning-69447"];
+const HH = ["Wikipedia: Haunted house (proposed causes)", "https://en.wikipedia.org/wiki/Haunted_house"];
+const TANDY = ["Tandy and Lawrence: The Ghost in the Machine (1998, PDF)", "https://me308-siow.class.uic.edu/wp-content/uploads/sites/783/2024/11/A_Ghost_in_the_Machine.pdf"];
+const INFRA = ["Wikipedia: Infrasound and ghost sightings", "https://en.wikipedia.org/wiki/Infrasound"];
+const HE = ["Historic England: What are witches' marks?", "https://historicengland.org.uk/whats-new/features/discovering-witches-marks/what-are-witches-marks/"];
+const IRON = ["Wikipedia: Iron in folklore", "https://en.wikipedia.org/wiki/Iron_in_folklore"];
+const WB = ["Museum of Witchcraft and Magic: Spirit bottle (witch bottle)", "https://museumofwitchcraftandmagic.co.uk/object/spirit-bottle-witch-bottle/"];
+const WBMD = ["Maryland MAC Lab: A witch bottle (PDF)", "https://apps.jefpat.maryland.gov/curatorschoice/pdfs/2009-08.pdf"];
+const SALT = ["The Salt Almanac: Salt at the door", "https://saltalmanac.com/folklore/salt-at-the-door"];
+const SAMH = ["Ireland.ie: The world of Samhain in Irish folklore", "https://www.ireland.ie/en/halloween/the-world-of-samhain-in-irish-folklore/"];
+const MIRR = ["Mental Floss: Why mirrors are covered after death", "https://www.mentalfloss.com/culture/folklore-mythology/why-cover-mirrors-after-death"];
+const POLT = ["Britannica: Poltergeist", "https://www.britannica.com/topic/poltergeist-occultism"];
+const VAMP = ["New World Encyclopedia: Vampire (folk beliefs)", "https://www.newworldencyclopedia.org/entry/Vampire"];
+const VAMP2 = ["Dark Slavic Lore: The original Slavic vampire", "https://darkslaviclore.com/myths/slavic-vampires"];
+const WOLF = ["Britannica: Werewolf", "https://www.britannica.com/art/werewolf"];
+const WOLF2 = ["Wikipedia: Werewolf (folk beliefs and remedies)", "https://en.wikipedia.org/wiki/Werewolf"];
+const GHUL = ["Britannica: Ghoul", "https://www.britannica.com/topic/ghoul"];
+const GHUL2 = ["Cultural Analysis (UC Berkeley): The mythical ghoul in Arabic culture", "https://www.ocf.berkeley.edu/~culturalanalysis/volume8/vol8_article3.html"];
+const ZCDC = ["CDC Emerging Infectious Diseases: Zombies, a pop culture resource for public health", "https://wwwnc.cdc.gov/eid/article/19/5/ad-1905_article"];
+const ZHIST = ["Hoermann: The zombie and the Haitian Revolution (PDF)", "https://knowledge.lancashire.ac.uk/id/eprint/16036/1/R_Hoermann_Figures%20of%20terror_The%20zombie%20and%20the%20Haitian%20Revolution_clok.pdf"];
+const FAE = ["British Fairies: Talismans against faery folk", "https://britishfairies.wordpress.com/2017/02/06/from-fairies-guard-me-talismans-against-faery-folk/"];
+const FAE2 = ["The Emerald Isle: When fairies attack", "https://emeraldisle.ie/when-fairies-attack"];
+const BAN = ["National Geographic: Ireland's wailing banshees", "https://www.nationalgeographic.com/travel/article/the-tortured-tales-of-irelands-wailing-wraiths"];
+const BAN2 = ["Wikipedia: Banshee", "https://en.wikipedia.org/wiki/Banshee"];
+const USCCB = ["USCCB: Exorcism", "https://www.usccb.org/prayer-and-worship/sacraments-and-sacramentals/sacramentals-blessings/exorcism"];
+const DYB = ["Britannica: Dybbuk", "https://www.britannica.com/topic/dybbuk-Jewish-folklore"];
+const JINN = ["IslamQA: Protection from the jinn", "https://islamqa.info/en/answers/10513"];
+const SPCC = ["Cleveland Clinic: Sleep paralysis", "https://my.clevelandclinic.org/health/diseases/21974-sleep-paralysis"];
+const HAG = ["PubMed: The Old Hag phenomenon as sleep paralysis", "https://pubmed.ncbi.nlm.nih.gov/699620/"];
+const HAG2 = ["Wikipedia: Sleep paralysis in folklore", "https://en.wikipedia.org/wiki/Sleep_paralysis_in_folklore"];
+const EYE = ["BBC Culture: The strange power of the evil eye", "https://www.bbc.com/culture/story/20180216-the-strange-power-of-the-evil-eye"];
+const EYE3 = ["Wikipedia: Evil eye", "https://en.wikipedia.org/wiki/Evil_eye"];
+const EYE2 = ["Mental Floss: The meaning and history of the evil eye", "https://www.mentalfloss.com/culture/folklore-mythology/meaning-history-evil-eye"];
+const LLOR = ["TSHA Handbook of Texas: La Llorona", "https://www.tshaonline.org/handbook/entries/la-llorona"];
+const LLOR2 = ["Library of Congress Folklife: La Llorona, roots and branches", "https://blogs.loc.gov/folklife/2021/10/la-llorona-roots-branches-and-the-missing-link-from-spain/"];
+const KAPPA = ["Wikipedia: Kappa (folklore)", "https://en.wikipedia.org/wiki/Kappa_(folklore)"];
+const JIANG2 = ["South China Morning Post: What are Chinese hopping zombies?", "https://www.scmp.com/magazines/style/news-trends/article/3107548/halloween-special-what-are-chinese-hopping-zombies-meet"];
+const JIANG3 = ["National Geographic: Origins of vampires, zombies, and werewolves", "https://www.nationalgeographic.com/history/history-magazine/article/tracing-the-origins-of-vampires-zombies-and-werewolves"];
+const ZBRIT = ["Britannica: Zombie (Haitian origins)", "https://www.britannica.com/topic/zombie-fictional-creature"];
+const JIANG = ["Wikipedia: Jiangshi", "https://en.wikipedia.org/wiki/Jiangshi"];
+const WISP = ["American Chemical Society: Ghost lights and bog bodies", "https://www.acs.org/pressroom/tiny-matters/bog-bodies.html"];
+const WISP2 = ["Science News Explores: Swamp gas and will-o'-the-wisps", "https://www.snexplores.org/article/swamp-gas-methane-will-o-wisp-chemistry"];
+const CHUPA = ["Texas A&M AgriLife: Unmasking the chupacabra", "https://agrilifetoday.tamu.edu/2024/10/15/unmasking-the-chupacabra/"];
+const CHUPA2 = ["Texas Parks & Wildlife Magazine: What was that?", "https://tpwmagazine.com/archive/2010/sep/legend/"];
+
+const B = (o) => ({ head: ["bored", "fine", "anxious"], loc: ["home"], who: ["alone", "family"], ...o, kw: [...new Set([...(o.kw || []), "ghost", "monster", "paranormal", "folklore", "spooky", "haunted", "bump in the night"])] });
+
+window.GUIDES.push(
+{
+  id: "bumpid", grp: "bump", title: "Field ID: What Is Going Bump?", short: "Start here. Triage the night", mins: 5, e: 1,
+  voice: "Every professional begins the same way: rule out the boring killers, then identify the interesting ones.",
+  callouts: ["Check the smoke and carbon monoxide alarms first.", "Write down where and when it happens.", "Something at the window? Write it down.", "Match it to one of these guides."],
+  steps: [
+    "Step zero, non-negotiable: smell gas, hear a CO alarm, or feel dizzy, headachy, or sick and confused? Get out and call 911. Carbon monoxide has caused more \"hauntings\" than any ghost on record.",
+    "Someone inside who shouldn't be? That isn't folklore. Use the intruder guide and call 911.",
+    "Now classify. Where is it? In the house (ghost, poltergeist, hag), outside after dark (fae, ghoul, lights), by water (La Llorona, kappa), or at a graveside (vampire, zombie, jiangshi).",
+    "When? Always at night, every night: check the furnace, pipes, and attic first. Only when you're falling asleep or waking up: read The Old Hag.",
+    "What does it do? Knocks and moves things: Poltergeist. Wails before bad news: Banshee. Leads you off the path: fae or will-o'-the-wisp. Wants in: almost everything. Wants you to bow: kappa.",
+    "Count your witnesses. One person at 3 a.m. after no sleep is a sleep guide. Four people at noon is a story worth keeping.",
+    "Log it in the List: date, time, sound, weather, what was running. Patterns usually point at the furnace.",
+    "Pick the matching guide in this section. Each one gives the traditional remedy and the practical one."
+  ],
+  shortcut: "Battery-powered CO alarm, fresh batteries, every sleeping floor. Most ghosts never recover from this.",
+  avoid: ["Don't investigate a smell of gas or a beeping alarm. Leave first, wonder later.", "Don't call a ghost hunter before you call an HVAC tech. One of them carries a CO meter."],
+  sources: [EPA, COH, HH],
+  m: B({ head: ["anxious", "scattered", "fine", "bored"], kw: ["what is it", "noise at night", "strange noise", "haunting", "start", "triage", "identify", "creature"] })
+},
+{
+  id: "bumpreal", grp: "bump", title: "It's Probably Not a Ghost", short: "The real causes, ranked by likelihood", mins: 20, e: 2,
+  voice: "A good investigator respects the supernatural enough to eliminate everything else first.",
+  callouts: ["Gas or wood heaters and stoves: carbon monoxide can cause odd feelings.", "Pipes: banging (water hammer) and ticking.", "Attic: raccoons, squirrels, rats.", "Fans and vents: sound too low to hear can still make you uneasy."],
+  steps: [
+    "Carbon monoxide. In 1921 a family described footsteps, figures, and being watched in their new house. The diagnosis was a faulty furnace. If anything burns fuel in your home, have a working CO alarm.",
+    "Pipes. Bangs after a tap shuts off are water hammer. Ticks and pops at night are pipes and ducts cooling. See the Fix it guides.",
+    "Animals. Scratching at dusk and dawn, or running overhead, is usually raccoons, squirrels, or rats. Ghosts don't leave droppings.",
+    "Infrasound. In 1998 engineer Vic Tandy traced a grey figure in his lab to a new fan putting out sound near 19 Hz, too low to hear. When the fan was switched off, the ghost vanished. Check fans, vents, and appliances.",
+    "Settling and wind. Wood and drywall creak as temperatures drop. Drafts slam doors and swing hanging things.",

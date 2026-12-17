@@ -1,0 +1,47 @@
+/* v160: more side wings for Bubble Crawl, like the Haunted Wing. Original creatures, synthesized sounds, cartoon only.
+   Pop-up wings show up at random as a door. Holiday wings only show up during their holiday. */
+window.NMWings2 = function (GOB) {
+  const { voice, chirp, noiseBuf, R } = GOB.sx;
+  const SV = (inner) => `<svg viewBox="-6 -8 112 110" aria-hidden="true">${inner}</svg>`;
+  const eye = (cx, cy, r = 7, p = "#111", iris) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="#222" stroke-width="1.5"/>${iris ? `<circle cx="${cx}" cy="${cy + 1}" r="${r * 0.6}" fill="${iris}"/>` : ""}<circle cx="${cx}" cy="${cy + 1}" r="${r * 0.42}" fill="${p}"/><circle cx="${cx - r * 0.3}" cy="${cy - r * 0.3}" r="${r * 0.2}" fill="#fff"/>`;
+  const glow = (cx, cy, r, c) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}"/><circle cx="${cx}" cy="${cy}" r="${r * 0.4}" fill="#fff" opacity=".8"/>`;
+  const mouth = (cx, cy, rx, ry, c = "#3a0d1a") => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${c}"/>`;
+  const teeth = (x0, y, n, w, h, c = "#fff") => Array.from({ length: n }, (_, i) => `<path d="M${x0 + i * w} ${y} l${w / 2} ${h} l${w / 2} ${-h}Z" fill="${c}"/>`).join("");
+
+  // [key, name, skin, goo, blurb, weight (0 = only placed on purpose), tag]
+  const MON = [
+    // Flooded Cellar
+    ["c_eel", "Sock Eel", "#7A8FA6", "#B8E6FF", "A sock that went down the drain and came back long. Smells like a gym bag.", 0, "cellar"],
+    ["c_crab", "Drip Crab", "#D9774A", "#FFD0A8", "Lives under the leaky pipe. Catches every drop and keeps it.", 0, "cellar"],
+    ["c_mold", "Mildew Maw", "#6E8C5A", "#D6F2A0", "A fuzzy patch in the corner that opens a mouth when nobody's looking.", 0, "cellar"],
+    ["c_gutter", "Grandmother Gutter", "#5F7A74", "#9FF0D8", "A catfish in a knitted shawl. Owns the cellar. Very disappointed in your shoes.", 0, "cellar"],
+    // Overgrown Greenhouse
+    ["g_vine", "Snapvine", "#4E9A52", "#C8FF9E", "A houseplant that stopped waiting to be watered and started biting.", 0, "green"],
+    ["g_spore", "Spore Puff", "#C9A97A", "#FFF2C8", "A mushroom that sneezes when startled. Startled by everything.", 0, "green"],
+    ["g_snail", "Thorn Snail", "#8C6FB0", "#E6D4FF", "Slow, spiky, and completely sure it's winning.", 0, "green"],
+    ["g_queen", "The Compost Queen", "#7A5A36", "#E8FF8A", "Rules the greenhouse from a throne of eggshells and coffee grounds.", 0, "green"],
+    // Clockwork Attic
+    ["a_mouse", "Gearmouse", "#9AA0A8", "#FFE08A", "A wind-up mouse that never winds down. Squeaks in perfect quarter notes.", 0, "attic"],
+    ["a_jack", "Springjack", "#D8494E", "#FFF09A", "Popped out of a box in 1974 and never went back in.", 0, "attic"],
+    ["a_twirl", "Twirlwind", "#F0C8D8", "#FFE6F2", "The dancer from a music box. Spins until you're dizzy, then spins faster.", 0, "attic"],
+    ["a_tinker", "The Grand Tinker", "#B08A4A", "#9EF0FF", "Built the attic's clocks, then the attic, then himself. Keeps adding parts.", 0, "attic"],
+    // Frostbitten Workshop (Christmas)
+    ["x_tinsel", "Tinsel Serpent", "#C0C8D8", "#FF8AA8", "Escaped the tree. Sheds everywhere. Will be found in March.", 0, "xmas"],
+    ["x_ginger", "Gingerbrute", "#B8743E", "#FFF2E0", "A gingerbread cookie that went to the gym. Frosting abs.", 0, "xmas"],
+    ["x_crack", "Crackjaw", "#C8303A", "#FFE08A", "A wooden soldier with a jaw that cracks nuts, walnuts, and sometimes bubbles.", 0, "xmas"],
+    ["x_globe", "Old Man Snowglobe", "#A8D8F0", "#FFFFFF", "Lives in a snow globe. Shakes it himself. Every storm is a tantrum.", 0, "xmas"],
+    // Midnight Ballroom (New Year's)
+    ["n_spark", "Sparkler Sprite", "#FFB547", "#FFF6C8", "Fizzes, crackles, and writes its own name in the air. Spells it wrong.", 0, "ny"],
+    ["n_balloon", "Droopy Balloon", "#7A6AD8", "#D8D0FF", "Left over from last year's party. Lost most of its air, none of its attitude.", 0, "ny"],
+    ["n_horn", "Noisemaker Newt", "#4ECDC4", "#C8FFF8", "Has a party horn for a tongue. Uses it at midnight and every minute before.", 0, "ny"],
+    ["n_glass", "The Last Second", "#D8B860", "#FFF0B0", "An hourglass with one grain left. Refuses to let it drop.", 0, "ny"],
+  ];
+
+  const FACE = {
+    c_eel: () => SV(`<path d="M10 96 Q0 60 26 52 Q14 30 34 14 Q50 4 66 14 Q84 26 76 46 Q72 60 56 60 Q40 62 40 78 Q40 96 10 96Z" fill="#7A8FA6" stroke="#4a5a6e" stroke-width="2"/><path d="M14 90 Q20 70 34 66 M20 96 Q26 82 38 80" stroke="#D8E4F0" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M30 16 Q50 6 68 16" stroke="#E04A5A" stroke-width="6" fill="none" stroke-linecap="round"/>${eye(42, 30, 6.5)}${eye(62, 30, 6.5)}${mouth(54, 46, 10, 7)}${teeth(46, 41, 4, 4, 4)}`),
+    c_crab: () => SV(`<path d="M6 30 Q0 10 14 6 Q20 18 12 24 Q24 22 22 36Z M94 30 Q100 10 86 6 Q80 18 88 24 Q76 22 78 36Z" fill="#D9774A" stroke="#8a4424" stroke-width="2"/><ellipse cx="50" cy="60" rx="38" ry="26" fill="#D9774A" stroke="#8a4424" stroke-width="2"/><path d="M14 72 L2 88 M20 78 L12 94 M86 72 L98 88 M80 78 L88 94" stroke="#8a4424" stroke-width="4" stroke-linecap="round"/><path d="M36 40 L34 26 M64 40 L66 26" stroke="#8a4424" stroke-width="3"/>${eye(34, 22, 7)}${eye(66, 22, 7)}<path d="M38 66 Q50 76 62 66" fill="#3a0d1a"/><path d="M50 -4 Q46 6 50 10 Q54 6 50 -4Z" fill="#B8E6FF"/><circle cx="50" cy="96" r="3" fill="#B8E6FF"/>`),
+    c_mold: () => SV(`<path d="M8 70 Q0 40 20 30 Q24 8 48 12 Q70 2 82 22 Q102 32 94 60 Q100 86 74 92 Q50 100 28 92 Q4 90 8 70Z" fill="#6E8C5A" stroke="#44603a" stroke-width="2"/>${[[22, 40], [76, 34], [30, 80], [80, 76], [52, 22], [14, 62]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#A8C87A" opacity=".8"/>`).join("")}${eye(36, 44, 6, "#111", "#D6F2A0")}${eye(62, 40, 8, "#111", "#D6F2A0")}${eye(48, 30, 4)}<path d="M26 60 Q50 92 76 60 Q50 70 26 60Z" fill="#2a1a10"/>${teeth(30, 62, 7, 6.5, 6, "#E8F0C8")}`),
+    c_gutter: () => SV(`<path d="M10 28 Q50 -10 90 28 Q100 40 92 52 L8 52 Q0 40 10 28Z" fill="#B85A6A" stroke="#7a3444" stroke-width="2"/>${[20, 34, 48, 62, 76].map((x) => `<path d="M${x} 14 l4 8 l4 -8" stroke="#E8A0B0" stroke-width="2" fill="none"/>`).join("")}<ellipse cx="50" cy="62" rx="40" ry="32" fill="#5F7A74" stroke="#3a4e4a" stroke-width="2"/><path d="M24 70 Q4 72 -4 90 M28 76 Q12 84 8 100 M76 70 Q96 72 104 90 M72 76 Q88 84 92 100" stroke="#3a4e4a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="36" cy="54" r="10" fill="none" stroke="#D8C070" stroke-width="2.5"/><circle cx="64" cy="54" r="10" fill="none" stroke="#D8C070" stroke-width="2.5"/><path d="M46 54 h8" stroke="#D8C070" stroke-width="2.5"/>${glow(36, 54, 5, "#9FF0D8")}${glow(64, 54, 5, "#9FF0D8")}<path d="M26 74 Q50 90 74 74 Q50 82 26 74Z" fill="#1a2a26"/><path d="M10 52 Q50 44 90 52" stroke="#7a3444" stroke-width="5" fill="none"/>`),
+    g_vine: () => SV(`<path d="M30 100 L70 100 L76 76 L24 76Z" fill="#C0643A" stroke="#7a3a1a" stroke-width="2"/><rect x="20" y="70" width="60" height="10" rx="3" fill="#D8784A" stroke="#7a3a1a" stroke-width="2"/><path d="M50 72 Q40 50 50 40" stroke="#2f6a32" stroke-width="6" fill="none"/><path d="M50 40 Q8 30 14 6 Q40 0 50 20 Q60 0 86 6 Q92 30 50 40Z" fill="#4E9A52" stroke="#2f6a32" stroke-width="2"/><path d="M22 14 Q50 38 78 14 Q50 26 22 14Z" fill="#8a1f2e"/>${teeth(26, 15, 8, 6.5, 6)}<path d="M40 56 Q24 50 22 62 Q34 66 40 56Z M58 50 Q76 44 80 56 Q66 62 58 50Z" fill="#6CBF6A" stroke="#2f6a32" stroke-width="1.5"/>${eye(38, 10, 5)}${eye(62, 10, 5)}`),
+    g_spore: () => SV(`<path d="M6 46 Q6 4 50 4 Q94 4 94 46 Q70 56 50 52 Q30 56 6 46Z" fill="#C04A3A" stroke="#7a2a1e" stroke-width="2"/>${[[26, 22, 6], [52, 14, 5], [74, 26, 7], [40, 36, 4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#FFF2C8"/>`).join("")}<path d="M28 50 Q24 92 34 96 L66 96 Q76 92 72 50Z" fill="#C9A97A" stroke="#8a6a3a" stroke-width="2"/>${eye(40, 66, 6)}${eye(60, 66, 6)}<ellipse cx="50" cy="84" rx="6" ry="5" fill="#3a1a10"/><circle cx="50" cy="76" r="3" fill="#E0907A"/>${[[10, 60], [88, 62], [4, 80], [94, 84]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#FFF2C8" opacity=".8"/>`).join("")}`),
+    g_snail: () => SV(`<path d="M4 92 Q4 76 24 76 L84 76 Q100 80 96 92Z" fill="#B8A8D0" stroke="#6a5a88" stroke-width="2"/><circle cx="58" cy="50" r="32" fill="#8C6FB0" stroke="#5a447a" stroke-width="2"/><path d="M58 50 m-18 0 a18 18 0 1 1 18 18 a10 10 0 1 1 -8 -12" fill="none" stroke="#5a447a" stroke-width="3"/>${[[40, 20], [62, 14], [82, 26], [90, 48], [84, 70]].map(([x, y]) => `<path d="M${x} ${y} l-4 -10 l8 2Z" fill="#E6D4FF" stroke="#5a447a" stroke-width="1.5"/>`).join("")}<path d="M16 78 Q10 60 18 50" stroke="#B8A8D0" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M14 52 L8 32 M22 52 L26 32" stroke="#6a5a88" stroke-width="2.5"/>${eye(8, 30, 5)}${eye(26, 30, 5)}<path d="M8 66 Q16 72 22 66" stroke="#3a1a30" stroke-width="3" fill="none" stroke-linecap="round"/>`),

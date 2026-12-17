@@ -1,0 +1,102 @@
+/* Nerve and skin check (v175): for weird sensations you can't name. Muffled or "a layer between my skin and the world",
+   pins and needles, burning, zaps, touch that hurts, legs that need to move. One question per screen, every step
+   skippable. Safety check first, then where, what it feels like, two optional home tests, restless-legs questions,
+   and how long. It names the likely patterns (can be more than one), gives things to try, and writes the plain-words
+   version for your doctor. No timers. Saved on this phone only. Not medical advice. */
+window.NMNerveFind = function (H) {
+"use strict";
+const { $, $$, esc, save, toast, isoOff } = H;
+const S = () => H.S();
+const log = () => (S().ns ||= []);
+const NS_MAX = 200;
+
+const FLAGS = [
+  ["stroke", "Sudden numbness or weakness on one side, a drooping face, or trouble speaking", "911"],
+  ["saddle", "Numb between your legs or inner thighs, or new trouble holding pee or poop", "911"],
+  ["legs", "Both legs suddenly weak, or you suddenly can't stand or walk", "911"],
+  ["wound", "A cut, blister, or burn on a numb spot, or skin that's red, hot, or swollen", "doc"],
+  ["new", "New, spreading, or worse numbness or weakness that's lasted over a day", "ms"],
+];
+const WHERE = [
+  ["feet", "Feet or toes"], ["legs", "Legs"], ["arms", "Arms or hands"], ["trunk", "Chest, belly, or ribs"],
+  ["back", "Neck or back"], ["face", "Face"], ["all", "All over, or it moves around"],
+];
+const WS = { feet: "feet", legs: "legs", arms: "arms or hands", trunk: "chest or belly", back: "neck or back", face: "face", all: "skin all over" };
+// [key, label, example, doctor word]
+const FEEL = [
+  ["muff", "Muffled or far away", "Like a thin layer between your skin and your clothes, or wearing a stocking or glove.", "reduced sensation (hypoesthesia)"],
+  ["numb", "Numb or dead", "Like a dental shot. Less feeling, or none.", "numbness (hypoesthesia)"],
+  ["pins", "Tingling or pins and needles", "Like a foot waking up after it fell asleep.", "paresthesia"],
+  ["burn", "Burning or hot", "But the skin isn't hot to the touch.", "burning pain (dysesthesia)"],
+  ["cold", "Painfully cold or icy", "But the skin isn't actually cold.", "painful cold (dysesthesia)"],
+  ["shock", "Electric zaps or shocks", "Sudden jolts. Bending your head forward may set one off.", "electric shock pain"],
+  ["itch", "Itchy or crawling", "Bugs crawling, or itch with no rash. Scratching doesn't fix it.", "itch or crawling (dysesthesia)"],
+  ["wet", "Wet, trickling, or buzzing", "Like water dripping on you, or a phone vibrating.", "dysesthesia"],
+  ["tight", "Tight, squeezed, or swollen", "But nothing looks swollen. A band around your middle counts.", "tightness (dysesthesia)"],
+  ["touch", "Touch hurts", "Clothes, sheets, a light touch, or a breeze feels painful or wrong.", "allodynia"],
+  ["urge", "My legs need to move", "A pull to move them that's hard to ignore, mostly sitting or lying down.", ""],
+  ["dunno", "Weird, but I have no words for it", "That's fine. The next steps help sort it.", ""],
+];
+const FS = { muff: "muffled", numb: "numb", pins: "tingling", burn: "burning", cold: "painful cold", shock: "zaps", itch: "itch or crawling", wet: "wet or buzzing", tight: "tight or squeezed", touch: "touch hurts", urge: "urge to move" };
+const FD = Object.fromEntries(FEEL.map((f) => [f[0], f[3]]));
+const TESTS = [
+  ["brush", "Soft brush test", "Lightly stroke the strange spot with a tissue, soft cloth, or makeup brush. Then the same on a spot that feels normal.", [["hurt", "Hurts or feels wrong"], ["less", "Weaker or muffled"], ["same", "About the same"]]],
+  ["cool", "Cool spoon test", "Touch a spoon from the fridge (not the freezer) to the strange spot, then to a normal spot.", [["hurt", "Hurts or burns"], ["less", "Less cold, or can't tell"], ["same", "About the same"]]],
+  ["press", "Firm press", "Press a flat hand firmly on the spot for a few slow breaths.", [["better", "Feels better"], ["worse", "Worse"], ["same", "No change"]]],
+];
+const RLSQ = [
+  ["q1", "Do you get an urge to move your legs?", "Usually with an uncomfortable feeling in them."],
+  ["q2", "Does it start or get worse when you rest?", "Sitting, lying down, a long car ride."],
+  ["q3", "Does moving ease it, at least while you move?", "Walking or stretching."],
+  ["q4", "Is it worse in the evening or at night?", ""],
+  ["cramp", "Is it really a hard cramp or knot in the muscle?", "Like a charley horse you can feel tighten."],
+];
+const YN = [["y", "Yes"], ["n", "No"], ["u", "Not sure"]];
+const DUR = [["new", "Started today or yesterday"], ["days", "A few days"], ["weeks", "Weeks"], ["months", "Months or longer"], ["onoff", "Comes and goes"]];
+const BOTH = [["odd", "Odd, but it doesn't hurt"], ["hurts", "It hurts"], ["stops", "It stops me doing things or sleeping"]];
+
+// Sources shown in the app
+const SRC = [
+  ["NMSS: pain and sensory symptoms", "https://www.nationalmssociety.org/For-Professionals/Clinical-Care/Managing-MS/Symptom-Management/Pain-Sensory-Problems"],
+  ["Can Do MS: numbness in MS", "https://cando-ms.org/resource/understanding-numbness-in-multiple-sclerosis/"],
+  ["MedlinePlus: nerve damage safety and foot care", "https://medlineplus.gov/ency/article/000593.htm"],
+  ["DN4 nerve pain questionnaire", "https://aci.health.nsw.gov.au/__data/assets/pdf_file/0014/212900/DN4_Assessment_Tool.pdf"],
+  ["NHS: allodynia and desensitisation", "https://leaflets.ekhuft.nhs.uk/pain-allodynia-and-desensitisation-therapy/html/"],
+  ["NINDS: restless legs syndrome", "https://www.ninds.nih.gov/health-information/disorders/restless-legs-syndrome"],
+  ["AASM 2024 RLS guideline summary", "https://aasm.org/summary-of-new-clinical-practice-guideline-for-rls-and-plmd/"],
+  ["Restless legs in MS (review)", "https://link.springer.com/article/10.1007/s10072-022-06364-6"],
+];
+
+// ---- Draft ----
+let d = null;
+function start(o = {}) { d = { step: "safe", where: [], feel: [], t: {}, r: {}, dur: null, both: null, heat: null, flag: null, okFlag: false, saved: false, ...o }; }
+const legsy = () => d.where.some((w) => w === "legs" || w === "feet") || d.feel.includes("urge");
+const steps = () => ["safe", "where", "feel", "test", ...(legsy() ? ["rls"] : []), "when", "plan"];
+function back() {
+  if (!d) return false;
+  if (d.flag) { d.flag = null; H.render(); return true; }
+  const L = steps(), i = L.indexOf(d.step); if (i <= 0 || d.saved) return false;
+  d.step = L[i - 1]; H.render(); return true;
+}
+const head = (h, sub) => { const L = steps(), n = L.indexOf(d.step); return `<section class="list-h pf-h"><div><p class="eyebrow">Nerve and skin check · ${n + 1} of ${L.length}</p><h1>${h}</h1>${sub ? `<p class="muted">${sub}</p>` : ""}</div></section>`; };
+const nav = (label = "Next") => `<div class="pf-nav">${d.step !== "safe" ? `<button class="btn ghost" data-nf="back">Back</button>` : ""}<button class="btn primary lg" data-nf="next">${label}</button></div>`;
+const chk = (attr, k, label, on, sub) => `<button type="button" class="pf-opt${on ? " on" : ""}" role="checkbox" aria-checked="${on}" data-${attr}="${k}"><span class="pf-box" aria-hidden="true"></span><span><b>${esc(label)}</b>${sub ? `<span class="muted sm">${esc(sub)}</span>` : ""}</span></button>`;
+const rad = (grp, opts, cur) => `<div class="nf-seg" role="radiogroup">${opts.map(([k, l]) => `<button type="button" class="btn ghost sm${cur === k ? " on" : ""}" role="radio" aria-checked="${cur === k}" data-nfr="${grp}" data-v="${k}">${esc(l)}</button>`).join("")}</div>`;
+const andL = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+
+// ---- Screens ----
+function vSafe() {
+  return `${head("Weird nerve or skin feelings", "Numb, muffled, tingling, burning, zaps, touch that hurts, or legs that won't settle. First a quick safety check, then we sort out what it might be and what to try.")}
+    <section class="pf-wrap"><h2>Any of these right now?</h2><p class="muted sm">Tap one if it fits. If none do, tap "None of these."</p>
+    <div class="pf-opts">${FLAGS.map(([k, t]) => `<button type="button" class="pf-opt flag" data-nff="${k}"><span><b>${esc(t)}</b></span></button>`).join("")}</div></section>
+    <div class="pf-nav"><button class="btn primary lg" data-nf="next">None of these</button></div>
+    <p class="muted fine">Not medical advice. If something feels seriously wrong, trust that and call.</p>`;
+}
+function vFlag() {
+  const f = FLAGS.find((x) => x[0] === d.flag), lv = f[2];
+  const t = lv === "911" ? ["Call 911 now", d.flag === "saddle" ? "Numbness between the legs or new bladder or bowel trouble can mean pressure on the nerves at the base of the spine. That needs the ER now." : "These can be signs of a stroke or a spinal cord emergency. Don't drive yourself. Unlock the door if you can, then sit or lie down."]
+    : lv === "doc" ? ["Get it looked at today", "Skin you can't feel well can hide an injury or infection that gets worse fast. Call your doctor's office today, or go to urgent care. Keep weight and pressure off it."]
+    : ["Call your neurologist today", "New or worse numbness or weakness lasting over a day can be a relapse. Call today. A fever or infection can also bring old symptoms back, so mention if you feel sick."];
+  return `<section class="list-h"><div><p class="eyebrow">Safety check</p><h1>${t[0]}</h1></div></section>
+    <section class="pf-wrap pf-flag ${lv}"><p><b>You tapped:</b> ${esc(f[1])}.</p><p>${esc(t[1])}</p>
+    <div class="cta-row">${lv === "911" ? `<a class="btn sos" href="tel:911">Call 911</a>` : ""}${lv === "ms" ? `<button class="btn ghost" data-nfg="msrelapse">Is it a relapse?</button>` : ""}${d.flag === "stroke" ? `<button class="btn ghost" data-nfg="isitstrokems">Is it a stroke?</button>` : ""}</div></section>

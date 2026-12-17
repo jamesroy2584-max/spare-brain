@@ -1,0 +1,65 @@
+/* Spare Brain: Move. Exercise library by category, with set and rep tracking, a rep pacer, hold timer, and rest timer.
+   Everything stays on the device. Uses helpers from app.js at runtime. Not medical advice. */
+window.NMFit = function (H) {
+"use strict";
+const { $, $$, esc, uid, isoOff, save, render, toast } = H;
+
+const FCAT = [
+  ["seat", "Seated & adaptive", "Chair, bed, or wheelchair. Good for bad days and low energy."],
+  ["bal", "Balance", "Fewer falls. Always next to a counter, with a chair behind you."],
+  ["body", "Bodyweight", "No gear. Wall and counter versions first."],
+  ["kb", "Kettlebell", "Start lighter than you think. Form first, weight later."],
+  ["band", "Bands", "Light, cheap, and kind to joints. Most work sitting down."],
+  ["yoga", "Yoga & stretch", "Slow holds. Stretch to mild pull, never pain."],
+  ["cardio", "Easy cardio", "Get the heart going without the heat. Short bouts count."],
+  ["pt", "Lying down (physical therapy style)", "Common physical therapy home moves. All lying down, and a firm bed works. If your PT gave you a sheet, their numbers win."],
+];
+const POS = { seat: "Seated", stand: "Standing", bed: "Bed or floor", floor: "Floor" };
+// [id, cat, name, type, sets, amount, position, steps, easier, watch]
+// type: r = reps, rs = reps each side, h = hold seconds, hs = hold seconds each side
+const EX = [
+  ["smarch", "seat", "Seated march", "r", 2, 20, "seat", "Sit tall near the front of the chair. Lift one knee, then the other. Count each lift.", "Smaller lifts, or hold the seat.", ""],
+  ["slegext", "seat", "Seated leg lift", "rs", 2, 10, "seat", "Sit tall. Straighten one knee until the leg is level, hold a second, lower slowly.", "Lift partway.", ""],
+  ["sarm", "seat", "Overhead arm raise", "r", 2, 10, "seat", "Feet flat. Raise both arms out front and up over your head, then lower slowly.", "Raise to shoulder height only.", "Stop short of any shoulder pinch."],
+  ["spunch", "seat", "Seated punches", "r", 2, 20, "seat", "Sit tall, fists at your chest. Punch forward, alternating arms. Count each punch.", "Slow it down.", ""],
+  ["scatcow", "seat", "Seated cat-cow", "r", 2, 8, "seat", "Hands on knees. Breathe in and arch, chest forward. Breathe out and round your back.", "Smaller range.", ""],
+  ["sankle", "seat", "Ankle circles", "rs", 1, 10, "seat", "Lift one foot a little. Draw slow circles with your toes, then switch direction halfway.", "Rest your heel on the floor.", ""],
+  ["shand", "seat", "Hand squeeze", "rs", 2, 12, "seat", "Squeeze a soft ball or rolled towel for 2 seconds, then open your hand wide.", "Use a softer ball.", ""],
+  ["sroll", "seat", "Shoulder rolls", "r", 2, 10, "seat", "Lift shoulders toward your ears, roll them back and down. Slow.", "", ""],
+  ["slean", "seat", "Seated lean-back", "h", 3, 10, "seat", "Sit near the front, arms crossed. Lean back a few inches with a straight back and hold.", "Lean back less, or keep hands on the seat.", ""],
+  ["sdip", "seat", "Chair push-up", "r", 2, 5, "seat", "Hands on sturdy armrests. Press down to lift your weight a little, then lower slowly.", "Take only some of your weight.", "Skip if your shoulders or wrists hurt."],
+  ["shover", "seat", "Seated hover", "r", 2, 5, "seat", "Scoot to the front of the chair, feet back a little. Lean forward and lift your seat an inch, hold a second, sit softly.", "Just lean forward and press your feet down.", "Chair against a wall so it can't slide."],
+  ["stoe", "seat", "Toe raise", "r", 2, 10, "seat", "Heels on the floor. Lift your toes and the front of your feet as high as you can, lower slowly.", "One foot at a time.", ""],
+  ["sheel", "seat", "Seated heel raise", "r", 2, 10, "seat", "Feet flat. Press through the balls of your feet to lift your heels, lower slowly. Hands on knees adds weight.", "", ""],
+  ["spalm", "seat", "Palm press", "h", 2, 10, "seat", "Palms together at chest height, elbows out. Press hard and keep breathing.", "Press lighter.", "Don't hold your breath."],
+  ["sknee", "seat", "Knee squeeze", "h", 2, 10, "seat", "Pillow or folded towel between your knees. Squeeze and hold, then relax.", "Squeeze lighter.", ""],
+  ["sblade", "seat", "Shoulder blade squeeze", "r", 2, 8, "seat", "Sit tall, arms bent at your sides. Pull your elbows back and squeeze your shoulder blades together for 2 seconds.", "", ""],
+  ["spress", "seat", "Seated arm press", "r", 2, 8, "seat", "Hands at shoulders, holding water bottles or nothing. Press straight up, lower slowly.", "No bottles, or press to the front.", "Stop short of any shoulder pinch."],
+  ["heelslide", "seat", "Heel slides", "rs", 2, 10, "bed", "Lie on your back. Slide one heel toward your seat, then slide it back out.", "Shorter slides.", ""],
+  ["bstand", "bal", "Feet-together stand", "h", 3, 20, "stand", "Hands on the counter. Feet together, stand tall. Lighten your grip if you're steady.", "Feet a little apart.", "Counter in front, chair behind. Cane or a person nearby."],
+  ["bone", "bal", "One-foot stand", "hs", 2, 10, "stand", "Hold the counter. Lift one foot a few inches and hold.", "Toe touch the floor.", "Counter in front, chair behind."],
+  ["bheel", "bal", "Heel-to-toe walk", "r", 2, 10, "stand", "Along the counter, step so your heel touches the toes of the other foot. Count steps.", "Small gap between feet.", "One hand on the counter the whole way."],
+  ["bside", "bal", "Side leg raise", "rs", 2, 10, "stand", "Hold a chair back. Lift one leg out to the side, toes forward. Lower slowly.", "Lift lower.", "Keep your trunk upright."],
+  ["bback", "bal", "Back leg raise", "rs", 2, 10, "stand", "Hold a chair back. Lift one leg straight back without bending the knee or leaning forward.", "Lift lower.", ""],
+  ["bshift", "bal", "Weight shifts", "r", 2, 10, "stand", "Feet hip-width, hands on the counter. Shift your weight to one foot, pause, then the other.", "", ""],
+  ["btandem", "bal", "Tandem stand", "hs", 2, 15, "stand", "Hold the counter. One foot right in front of the other, heel to toe. Hold, then switch.", "Stagger the feet a little.", "Counter in front, chair behind."],
+  ["wallpush", "body", "Wall push-up", "r", 2, 10, "stand", "Hands on the wall at shoulder height. Bend your elbows to lean in, then push back.", "Stand closer to the wall.", ""],
+  ["cpush", "body", "Counter push-up", "r", 3, 8, "stand", "Hands on a sturdy counter. Body straight, lower your chest toward it, push back.", "Wall push-up.", ""],
+  ["pushup", "body", "Push-up", "r", 3, 8, "floor", "Hands under shoulders, body straight. Lower until your chest is close, push up.", "Knees down, or counter push-up.", ""],
+  ["sit2stand", "body", "Sit-to-stand", "r", 3, 10, "stand", "Sit on a sturdy chair. Lean forward, stand up, then sit back down slowly.", "Push off the armrests.", "Chair against a wall so it can't slide."],
+  ["squat", "body", "Squat", "r", 3, 10, "stand", "Hold the counter. Sit your hips back and down like there's a chair, then stand.", "Sit-to-stand.", ""],
+  ["split", "body", "Split squat", "rs", 2, 8, "stand", "Hold a chair back. One foot forward, one back. Lower your back knee a little, then rise.", "Shorter range.", ""],
+  ["bridge", "body", "Glute bridge", "r", 3, 10, "bed", "On your back, knees bent, feet flat. Squeeze your seat and lift your hips. Lower slowly.", "Lift partway.", "Works on a firm bed."],
+  ["calf", "body", "Calf raise", "r", 2, 12, "stand", "Hold the counter. Rise up onto your toes, pause, lower slowly.", "Seated: lift heels from a chair.", ""],
+  ["stepup", "body", "Step-up", "rs", 2, 8, "stand", "Bottom stair, hand on the rail. Step up with one foot, bring the other up, step down.", "Lower step.", "Hold the rail every time."],
+  ["plank", "body", "Plank", "h", 3, 20, "floor", "Forearms down, body straight from head to heels. Breathe and hold.", "Knees down, or hands on a counter.", ""],
+  ["deadbug", "body", "Dead bug", "rs", 2, 6, "bed", "On your back, arms up, knees bent in the air. Slowly lower the opposite arm and leg, return.", "Move legs only.", "Keep your low back down."],
+  ["kbdead", "kb", "Kettlebell deadlift", "r", 3, 8, "stand", "Bell between your feet. Push hips back with a flat back, grab it, stand by driving hips forward.", "Set the bell on a step so you bend less.", "If your back rounds, it's too heavy."],
+  ["kbgob", "kb", "Goblet squat", "r", 3, 8, "stand", "Hold the bell by the horns at your chest. Sit down between your heels, then stand.", "Squat to a chair.", ""],
+  ["kbswing", "kb", "Two-hand swing", "r", 3, 10, "stand", "Hike the bell back between your legs, then snap your hips forward to float it to chest height.", "Deadlifts until the hinge feels easy.", "It's a hip move, not an arm lift. Clear space around you."],
+  ["kbrow", "kb", "One-arm row", "rs", 3, 8, "stand", "One hand on a chair or bench, flat back. Pull the bell to your hip, lower slowly.", "Lighter bell.", ""],
+  ["kbpress", "kb", "Overhead press", "rs", 3, 6, "stand", "Bell at your shoulder, wrist straight. Press straight up, lower with control.", "Seated press.", "Skip if overhead hurts."],
+  ["kbspress", "kb", "Seated press", "rs", 3, 8, "seat", "Sit tall with the bell at your shoulder. Press up, lower slowly.", "Press partway.", ""],
+  ["kbcurl", "kb", "Kettlebell curl", "r", 3, 10, "seat", "Hold the bell by the horns, elbows at your sides. Curl up, lower slowly.", "Lighter bell.", ""],
+  ["kbhold", "kb", "Suitcase hold", "hs", 3, 30, "stand", "Hold the bell at your side like a suitcase. Stand tall without leaning. Walk only if steady.", "Lighter bell, standing still.", "Keep your cane hand free if you need it."],
+  ["kbhalo", "kb", "Halo", "r", 2, 6, "seat", "Hold the bell upside down by the horns. Circle it slowly around your head. Alternate directions.", "Lighter bell.", ""],

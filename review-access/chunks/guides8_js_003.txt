@@ -1,0 +1,106 @@
+  m: HAL({ kw: ["fog", "dry ice", "fog machine", "lights", "lighting", "strobe", "black light", "uv", "glow", "sound effects", "special effects", "practical effects", "spooky sound"] })
+},
+{
+  id: "halhaunt", grp: "hal", title: "Build a Yard Haunt", short: "Scares without the trips", mins: 45, e: 3,
+  voice: "Plan the walk path first. The scares come second.",
+  callouts: ["Clear path, lit with battery lights.", "Cords taped flat or moved out of the way.", "Scares beside the path, not on it.", "Ghost up high, out of the way."],
+  steps: [
+    "Walk the path first, at night, with the cane. That's the route guests and kids will take. It must be clear, flat, and lit.",
+    "Falls are one of the biggest Halloween injuries. Light the steps and the walkway, and move hoses, pots, and toys out of the way.",
+    "Plan zones: a graveyard on the lawn, something hanging in the tree, a creature by the door. Put the scares to the side, never in the path.",
+    "Use outdoor-rated lights and cords only. Check for frayed wires. Don't overload extension cords. Tape cords flat or run them where nobody walks.",
+    "Stake everything. Wind knocks over tombstones and ghosts.",
+    "Cheap tombstones: foam insulation board or cardboard, a dark gray paint, a lighter dry-brush. Prop with garden stakes.",
+    "Ghosts: cheesecloth draped over a balloon or ball on a stick, hung from a branch. They move in the breeze.",
+    "Keep hay bales, cornstalks, and crepe paper away from heat sources and lights. They burn fast.",
+    "Low energy: one zone per day, sitting down to assemble. Get help with ladders. Don't do ladders alone."
+  ],
+  shortcut: "Three spots of light (floodlight on the tree, flicker bulb on the porch, glow eyes in a bush) and one ghost. The dark does the rest.",
+  avoid: ["Don't use open flames or candles anywhere guests walk.", "Don't block exits or the walkway with decorations.", "Don't climb a ladder alone with MS. Wait for help."],
+  sources: [CPSC, NFPA],
+  m: HAL({ head: ["bored", "fine"], kw: ["haunt", "yard haunt", "haunted house", "yard", "outdoor decorations", "graveyard", "tombstone", "ghost", "lawn", "porch decor"] })
+},
+{
+  id: "haldecor", grp: "hal", title: "Decorate on a Budget", short: "Thrift, paint, and dollar store", mins: 30, e: 1,
+  voice: "Most great decor is spray paint and something you were going to throw away.",
+  callouts: ["Thrift store finds, painted black.", "Potion bottles from old jars.", "Torn cheesecloth for cobwebs.", "Colored lights do most of the work."],
+  steps: [
+    "Pick a color story: black and orange, black and purple, or all white-and-gray creepy. It ties random stuff together.",
+    "Thrift store: old frames, candlesticks, bottles, books, lace. Paint them flat black or gray.",
+    "Dollar store: plastic spiders, skulls, gauze, battery tea lights. Group them in odd numbers.",
+    "Potion bottles: old jars, colored water, a printed label, a drip of hot glue for wax.",
+    "Creepy cloth: cheesecloth over furniture, torn and pulled apart. Lightly spray with tea for an aged look.",
+    "Light it: swap one lamp for an orange or purple bulb and add battery tea lights. That's 80% of the mood.",
+    "Store decorations: one labeled bin per zone so next year's setup is open-and-place."
+  ],
+  shortcut: "Swap every lamp bulb in one room for orange or purple and add six tea lights. Instant set.",
+  avoid: ["Don't drape cloth over lamps or heaters.", "Don't put fake cobwebs where they can reach candles or bulbs."],
+  sources: [NFPA],
+  m: HAL({ kw: ["decorate", "decorations", "decor", "budget", "cheap", "dollar store", "thrift", "indoor decor", "spooky decor"] })
+},
+{
+  id: "haltot", grp: "hal", title: "Trick-or-Treat Porch Setup", short: "Hand out candy from a chair", mins: 20, e: 1,
+  voice: "You get to sit, they come to you, and everyone's in a good mood. Best job on Halloween.",
+  callouts: ["A chair and a side table, so you can sit.", "Two bowls: candy, and non-food treats for kids with allergies.", "Clear, lit steps.", "LED pumpkins instead of candles."],
+  steps: [
+    "Sit. Put a comfy chair and a small table by the door or at the end of the walk. You don't have to get up 80 times.",
+    "Two bowls: one for candy, one for non-food treats (stickers, glow bracelets, bubbles, pencils). Kids with food allergies and diabetes get something too. A small sign by that bowl helps.",
+    "Pick latex-free non-food treats, since latex is a common allergy.",
+    "Clear and light the path. Move the hose, the welcome mat that slides, and anything kids could trip on. They run.",
+    "LED or battery lights in pumpkins, never candles. Costumes brush right past them.",
+    "Pets inside, in a quiet room. Doorbells and screaming kids stress them out.",
+    "Have a closing sign ready: \"Out of candy, happy Halloween!\" Lights off when you're done.",
+    "Bring water, a blanket or fan, and your phone. The night can run longer than planned."
+  ],
+  shortcut: "Set up in the driveway instead of the door. No doorbell, no stairs, and you see trick-or-treaters coming.",
+  avoid: ["Don't hand out homemade treats to strangers' kids. Parents usually toss them.", "Don't use candles in jack-o'-lanterns on a busy porch."],
+  sources: [FARE, CPSC, NFPA, FDAF],
+  m: HAL({ head: ["fine", "bored", "lonely"], kw: ["trick or treat", "trick-or-treat", "candy", "porch", "treats", "trick or treaters", "doorbell", "allergy", "non-food treats", "hand out candy"] })
+},
+{
+  id: "halparty", grp: "hal", title: "Host a Halloween Party", short: "Low-energy host, big-fun party", mins: 30, e: 2,
+  voice: "Host the party you'd want to go to, then let the guests do the work.",
+  callouts: ["Potluck table: guests bring food.", "One activity, not a full schedule.", "A quiet room set up for breaks.", "Keep the exits clear."],
+  steps: [
+    "Pick a size you can handle. 8 to 12 people is a party. 40 is an event.",
+    "Put a start AND end time on the invite. It's normal, and it saves you at 11 p.m.",
+    "Make it potluck: you do the main dish and drinks, guests bring sides and desserts. Ask about allergies on the invite.",
+    "One activity is enough: a costume contest, a pumpkin-carving table, a horror movie, or a spooky board game. Not a schedule.",
+    "Set up a quiet room: dim, cool, a chair, no music. For you and anyone else who needs it.",
+    "Keep exits clear. No decorations blocking doors, no cords across walkways.",
+    "Battery candles and LED lights only. Costumes have capes and sleeves.",
+    "Put a cooler or ice tub out for drinks so you're not running to the fridge.",
+    "Assign a helper or two: someone for the door, someone to start the cleanup.",
+    "Start cleanup at the end time by turning the music down and the lights up. People get the hint."
+  ],
+  shortcut: "Pizza, a horror movie marathon, and \"wear a costume or else.\" You order, they come, you watch.",
+  avoid: ["Don't plan every minute.", "Don't overdo the fog or strobes inside. Smoke alarms and guests both object."],
+  sources: [NFPA, FDAB, USDA, EPIH],
+  m: HAL({ head: ["fine", "lonely", "bored", "anxious"], who: ["alone", "family"], kw: ["party", "host", "hosting", "halloween party", "costume party", "guests", "invite", "potluck"] })
+},
+{
+  id: "halfood", grp: "hal", title: "Spooky Food That's Easy", short: "Fun party food that won't make anyone sick", mins: 30, e: 2,
+  voice: "Spooky food is regular food with eyes on it.",
+  callouts: ["Food out two hours at most, then into the fridge.", "Ice under cold dishes.", "Pasteurized cider only (it says so on the label).", "One dish you know is safe for you to eat."],
+  steps: [
+    "Rule of thumb: perishable food goes back in the fridge after 2 hours out. If it's above 90°F (hot outdoor party), make it 1 hour.",
+    "Keep cold dishes cold by nesting them in a bowl of ice. Keep hot dishes in a slow cooker on warm.",
+    "Put out small platters and refill them, instead of one huge one sitting for hours.",
+    "Serve pasteurized cider and juice. Unpasteurized can carry bacteria.",
+    "Easy spooky ideas: deviled-egg eyeballs (olive slice pupil), mummy hot dogs in crescent dough, cheese-stick witch brooms, clementines with a celery stem as pumpkins, a dip with a plastic spider on it.",
+    "Make one dish safe for you. If you're low-FODMAP, a plate of rice crackers, cheddar, grapes, and carrots with a plain dip works. Then you're not hungry at your own party.",
+    "Label anything with nuts, gluten, or dairy. A folded index card is enough."
+  ],
+  shortcut: "Order the main dish, decorate store-bought sides with candy eyes. Nobody's checking.",
+  avoid: ["Don't leave the dip out all night.", "Don't put dry ice directly in punch you'll drink. Put it in an outer bowl under the punch bowl, if at all."],
+  sources: [FDAF, FDAB, USDA, IPC],
+  m: HAL({ head: ["hungry", "fine", "bored"], kw: ["food", "party food", "snacks", "recipes", "spooky food", "treats", "drinks", "punch", "cider", "low fodmap", "food safety"] })
+},
+{
+  id: "halpump", grp: "hal", title: "Pumpkins: Carve, Paint, or Fake", short: "Jack-o'-lanterns without the ER trip", mins: 40, e: 2,
+  voice: "The best jack-o'-lantern is the one where you still have all your fingers.",
+  callouts: ["Cut the lid hole in the back, not the top.", "Scrape the face side thin from inside.", "Saw with small strokes. Don't stab.", "LED light inside, not a candle."],
+  steps: [
+    "Choose your effort: carve (most work), paint (sit and paint, no knives), or a craft-store foam pumpkin (carve once, keep for years).",
+    "Carving: sit at a table. Put down newspaper. Use a pumpkin carving kit saw, not a kitchen knife. Saws wobble less.",
+    "Cut the lid from the back at an angle, so the lid doesn't fall in. Or cut the hole in the bottom and set the pumpkin over the light.",

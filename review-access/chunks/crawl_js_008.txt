@@ -1,0 +1,51 @@
+      <p class="sm"><b>Gravewarden set</b> <span class="muted">${setN()}/4 · ${setFull() ? "Complete: +3 health, hits do 1 less" : "Each piece blocks +4%. All four: +3 health, hits do 1 less"}</span></p><div class="cr-shelf">${SET.map(([k, nm, , sp]) => r.ws[k] ? `<button type="button" class="cr-tri" data-set="${k}" aria-label="${esc(nm)}">${SPR2(sp)}</button>` : `<span class="cr-tri un" aria-label="Not found yet">?</span>`).join("")}</div>
+      <p class="sm muted">Block chance now: ${Math.round(blockCh() * 100)}%. ${wingOpen() ? `Set pieces come from the Haunted Wing.${r.wc ? ` Wing clears: ${r.wc}.` : ""}` : "Set pieces come from the Haunted Wing, which opens at floor 15."}</p>
+      <h3 class="cr-h">Trophies</h3><ul class="cr-list">${tro}<li class="${r.tro.wing ? "" : "cr-un"}">${r.tro.wing ? SPR2(18) : `<span class="cr-spr q">?</span>`}<span><b>${r.tro.wing ? "The Hollow Butler" : "???"}</b><br><span class="muted sm">${r.tro.wing ? `Beaten ${r.tro.wing}x` : "Waits at the end of the Haunted Wing."}</span></span></li></ul>${wtro}${htro}
+      <p class="sm muted">Best floor ${r.best}. Goblins beaten ${fmt(r.kills)}. Damage per hit ${fmt(dmgOf())}.</p>
+      <h3 class="cr-h">Challenge</h3><div class="chips" role="radiogroup" aria-label="Challenge">${DIF.map(([n], i) => `<button class="chip" role="radio" aria-checked="${dif() === i}" data-cr="dif${i}">${n}</button>`).join("")}</div><p class="clk-note">${DIF[dif()][1]} Change it any time. It starts with the next goblin.</p>
+      <h3 class="cr-h">Goblins fight back</h3><div class="chips" role="radiogroup" aria-label="Goblins fight back"><button class="chip" role="radio" aria-checked="${!!r.atk}" data-cr="atk1">On</button><button class="chip" role="radio" aria-checked="${!r.atk}" data-cr="atk0">Off</button></div>
+      <p class="clk-note">${r.atk ? `When you pop (Auto-pop too), goblins on the sheet sometimes swing back. Armor can block a swing. Health ${hpNow()}/${maxHp()}. Beating a goblin heals 1, a new floor heals all. Mid-fight, Snack heals half for gold, twice per floor. A glowing goblin has a weak spot: tap it within 3 pops for triple damage. Knocked out means back one floor, gold kept.${r.ko ? ` Knockouts so far: ${r.ko}.` : ""}` : "Off: goblins just take hits. Nothing can knock you back."}</p>
+      <h3 class="cr-h">Focus</h3><p class="clk-note">Every bubble you pop yourself adds 1 Focus, up to 50. Auto-pop lets it drift down by 1 a pop. At 25 you're Focused: +25% damage and gold. At 50 you're Locked in: +50%, better treasure odds, and double the odds of rare encounters. It counts pops, never time. Wisps only show up when you're tapping: follow one for 5 hops for a prize.</p>
+      <h3 class="cr-h">Rare encounters</h3><p class="clk-note">${["mimic", "toad", "hare"].map((k) => r.rs[k] ? `<b>${esc(GOB.by[k]?.[1] || k)}</b> seen ${r.rs[k]}x` : "??? not seen yet").join(" · ")}. They show up on any floor, now and then.</p>
+      <h3 class="cr-h">Floor banner</h3><div class="chips" role="radiogroup" aria-label="Floor banner">${[[1, "On"], [0, "Off"]].map(([v, t]) => `<button class="chip" role="radio" aria-checked="${(r.ban === false ? 0 : 1) === v}" data-cr="ban${v}">${t}</button>`).join("")}</div>
+      <p class="clk-note">The big floor number and area name above the bubbles. Every 10 floors is a new area, with a boss on the last floor.</p>
+      <h3 class="cr-h">Warnings</h3>${(() => { const w = WRN(), ch = (lbl, on, a1, a0, t1 = "On", t0 = "Off") => `<p class="sm cr-wl">${lbl}</p><div class="chips" role="radiogroup" aria-label="${lbl}"><button class="chip" role="radio" aria-checked="${on}" data-cr="${a1}">${t1}</button><button class="chip" role="radio" aria-checked="${!on}" data-cr="${a0}">${t0}</button></div>`;
+        return ch("Health low", w.hp, "wh1", "wh0") + (w.hp ? ch("Warn at", w.at === 30, "wa30", "wa50", "30% health", "50% health") + ch("Beep when it starts", w.beep, "wx1", "wx0") : "") + ch("Boss ahead", w.boss, "wb1", "wb0"); })()}
+      <p class="clk-note">A plain banner above the sheet. Health low only shows mid-fight with Goblins fight back on. Boss ahead shows on the floor before a boss.</p>
+      ${EV ? EV.bag() : ""}
+      <h3 class="cr-h">New dungeon</h3><p class="clk-note">${canP() ? "Ready. Start over stronger for good." : `Unlocks at floor 20 (best so far ${r.best}).`} <button class="btn ghost sm" data-cr="pr">How it works</button></p>
+      <p class="clk-note">No timers, nothing decays, and it saves after every pop.</p>`;
+    $$("[data-eq]", box).forEach((b) => b.onclick = () => { r.eq = +b.dataset.eq; A.save(); snd("buy"); paintBag(); hud(); });
+    $$("[data-tri]", box).forEach((b) => b.onclick = () => { const t = TRI[+b.dataset.tri]; $("#cr-tri-say").textContent = `${t[1]}: ${t[2]}`; });
+    $$("[data-rel]", box).forEach((b) => b.onclick = () => { const t = REL[+b.dataset.rel]; say(`${t[1]}: ${t[2]}`); });
+    $$("[data-set]", box).forEach((b) => b.onclick = () => { const t = SET.find((x) => x[0] === b.dataset.set); say(`${t[1]}: ${t[2]}`); });
+    box.insertAdjacentHTML("beforeend", saveHtml()); if (PK) box.insertAdjacentHTML("beforeend", PK.tallyHtml()); bind(box); if (PK) PK.bindIn(box);
+  }
+  function paintAch() {
+    const r = st(), box = $("#cr-ach"), n = achN();
+    const groups = ["Treasures", "Trophies", "Milestones"].map((g) => {
+      const items = ACH.filter((a) => a[1] === g).map(([k, , nm, d, sp, f]) => {
+        const has = r.ach[k], [c, goal] = f(), cur = Math.min(c, goal), pct = Math.round(cur / goal * 100);
+        const when = has ? new Date(has).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "";
+        return `<li class="${has ? "cr-got" : "cr-un"}">${has ? SPRK(sp) : `<span class="cr-spr q">?</span>`}<span><b>${esc(nm)}</b><br><span class="sm">${esc(d)}</span>${has ? `<br><span class="sm cr-tag">Earned ${when}</span>` : `<span class="cr-bar" role="progressbar" aria-label="${esc(nm)} progress" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${cur}"><b style="width:${pct}%"></b></span><span class="sm muted">${fmt(cur)} / ${fmt(goal)}</span>`}</span></li>`;
+      }).join("");
+      const got = ACH.filter((a) => a[1] === g && r.ach[a[0]]).length, all = ACH.filter((a) => a[1] === g).length;
+      return `<h3 class="cr-h">${g} <span class="muted sm">${got}/${all}</span></h3><ul class="cr-list">${items}</ul>`;
+    }).join("");
+    box.innerHTML = `<p class="sm"><b>${n}</b> of ${ACH.length} earned.${n === ACH.length ? " All of them. The goblins are filing a complaint." : ""}</p>${groups}<p class="clk-note">Achievements stay through new dungeons. They're for bragging rights only.</p>`;
+  }
+  function paintShop() {
+    const r = st(), box = $("#cr-shop"), nx = r.own + 1;
+    const short = (c) => r.gold >= c ? "" : `<span class="cr-need">${fmt(c - r.gold)} short</span>`; // v156: say how far off a grey buy is
+    const wpn = nx < WPN.length ? `<li>${SPR(WPN[nx][4])}<span><b>${esc(WPN[nx][0])}</b> <span class="muted sm">${WPN[nx][1]} dmg</span><br><span class="sm">${esc(WPN[nx][3])}</span></span>${wOk(nx) ? `<button class="btn ${r.gold >= WPN[nx][2] ? "primary" : "ghost"} sm" data-buyw ${r.gold >= WPN[nx][2] ? "" : "disabled"}>${fmt(WPN[nx][2])}${short(WPN[nx][2])}</button>` : `<span class="sm cr-tag">Unlocks at floor ${WG[nx]}</span>`}</li>` : `<li>${SPR(5)}<span><b>Every weapon owned.</b><br><span class="sm muted">The Noodle is final. There is nothing above the Noodle.</span></span></li>`;
+    const ups = UPG.map((u) => { const l = lv(u[0]), mx = l >= u[4], c = upCost(u); return `<li><span class="cr-lv">${l}/${u[4]}</span><span><b>${esc(u[1])}</b><br><span class="sm">${esc(u[2])}</span></span>${mx ? `<span class="sm cr-tag">Maxed</span>` : `<button class="btn ${r.gold >= c ? "primary" : "ghost"} sm" data-buyu="${u[0]}" ${r.gold >= c ? "" : "disabled"}>${fmt(c)}${short(c)}</button>`}</li>`; }).join("");
+    const an = ARM[r.arm], arm = an ? `<li>${SPR2(an[4])}<span><b>${esc(an[0])}</b><br><span class="sm">${esc(an[3])}</span></span>${aOk(r.arm) ? `<button class="btn ${r.gold >= an[2] ? "primary" : "ghost"} sm" data-buya ${r.gold >= an[2] ? "" : "disabled"}>${fmt(an[2])}${short(an[2])}</button>` : `<span class="sm cr-tag">Unlocks at floor ${AG[r.arm]}</span>`}</li>` : `<li>${SPR2(12)}<span><b>Best armor owned.</b><br><span class="sm muted">The Bathrobe holds. The belt does not.</span></span></li>`;
+    box.innerHTML = `<p class="sm">You have <b>${fmt(r.gold)}</b> gold.</p><h3 class="cr-h">Next weapon</h3><ul class="cr-list">${wpn}</ul><h3 class="cr-h">Next armor</h3><ul class="cr-list">${arm}</ul><h3 class="cr-h">Upgrades</h3><ul class="cr-list">${ups}</ul>${PK ? PK.forgeHtml() : ""}`;
+    if (PK) PK.bindIn(box);
+    const bw = $("[data-buyw]", box); if (bw) bw.onclick = () => { const w = WPN[r.own + 1]; if (!w || r.gold < w[2] || !wOk(r.own + 1)) return; r.gold -= w[2]; r.own++; r.eq = r.own; st(); A.save(); snd("buy"); say(`Equipped the ${w[0]}.`); paintShop(); hud(); checkAch(); };
+    const ba = $("[data-buya]", box); if (ba) ba.onclick = () => { const a = ARM[r.arm]; if (!a || r.gold < a[2] || !aOk(r.arm)) return; r.gold -= a[2]; r.arm++; st(); A.save(); snd("buy"); say(`Wearing the ${a[0]}.`); paintShop(); hud(); checkAch(); };
+    $$("[data-buyu]", box).forEach((b) => b.onclick = () => { const u = UPG.find((x) => x[0] === b.dataset.buyu), c = upCost(u); if (r.gold < c || lv(u[0]) >= u[4]) return; r.gold -= c; r.up[u[0]] = lv(u[0]) + 1; A.save(); snd("buy"); say(`${u[1]} is now level ${r.up[u[0]]}.`); paintShop(); hud(); });
+  }
+  let pConfirm = 0;
+  // The Bag button and (v152) the Haunted stairway door both come in here.
+  function enterWing(door, id) { const r = st(); if (!wingOpen() || inW()) return;

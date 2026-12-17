@@ -1,0 +1,69 @@
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Spare Brain//Routines//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+  for (const t of tasks()) L.push(...H.icsEvent(t, startOf(t), "rt-" + t.rt.replace(/[^\w-]/g, "-")));
+  L.push("END:VCALENDAR"); return L.map(H.icsFold).join("\r\n");
+}
+let CQ = null; // calendar walk-through queue
+function calOpen() {
+  CQ = { L: tasks().filter((t) => calState(t) !== "on").sort((a, b) => minsOf(a.at) - minsOf(b.at)).map((t) => t.id), i: 0, added: 0 };
+  if (!CQ.L.length) { H.toast("Everything's already on your calendar."); return; }
+  calStep(); $("#rt-cal").showModal();
+}
+function calStep() {
+  const b = $("#rtc-b"), id = CQ.L[CQ.i], t = id && S().tasks.find((x) => x.id === id);
+  if (!t) { b.innerHTML = `<p class="rt-big">Done. ${CQ.added} added.</p><p class="muted sm">Your calendar app does the buzzing now. Change a time here later and Spare Brain will tell you which ones to update.</p><div class="cta-row"><button class="btn primary" data-close-rt>Close</button></div>`; $("[data-close-rt]", b).onclick = () => { $("#rt-cal").close(); H.render(); }; return; }
+  const st = startOf(t), c = H.cal(t, st);
+  b.innerHTML = `<p class="muted sm">${CQ.i + 1} of ${CQ.L.length}</p><p class="rt-big">${esc(t.title)}</p><p class="muted">${esc(daysTxt(t.dow))} at ${esc(H.fmtAt(t.at))}. Starts ${esc(st.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }))}.</p>
+    <p class="muted sm">${H.IS_ANDROID ? "Opens your calendar app with it filled in. Tap Save there, then come back here for the next one." : "Opens Google Calendar with it filled in. Tap Save there, then come back here for the next one."}</p>
+    <div class="cta-row stack"><a class="btn primary lg" id="rtc-go" href="${esc(H.IS_ANDROID ? c.intent : c.gUrl)}" ${H.IS_ANDROID ? "" : `target="_blank" rel="noopener"`}>Add to calendar</a><button class="btn ghost" id="rtc-skip">Skip this one</button></div>`;
+  $("#rtc-go", b).onclick = () => { t.rem = { k: remKey(t), at: Date.now() }; H.save(); CQ.added++; setTimeout(() => { CQ.i++; calStep(); }, 600); };
+  $("#rtc-skip", b).onclick = () => { CQ.i++; calStep(); };
+}
+
+/* ---- views ---- */
+let petOpen = false, petKind = "dog";
+const ICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-11"/></svg>';
+function rowState(t) {
+  if (doneOn(t, today())) return `<span class="rt-ok">${ICK}Done ${esc(tm(doneAt(t, today())))}</span><button class="btn ghost sm" data-rt-undo="${t.id}">Undo</button>`;
+  if (restOn(t, today())) return `<span class="muted sm">Resting today</span><button class="btn ghost sm" data-rt-unrest="${t.id}">Undo</button>`;
+  if (!dowOk(t, today()) || t.due !== today()) return `<span class="muted sm">Not today</span>`;
+  return `<button class="btn ghost sm rt-nt" data-rt-rest="${t.id}">Not today</button><button class="btn primary sm" data-rt-done="${t.id}">${missed(t) ? "Did it" : "Done"}</button>`;
+}
+function todayList(L) {
+  return `<ul class="rt-today">${L.map((t) => `<li class="${doneOn(t, today()) ? "ok" : restOn(t, today()) ? "rest" : missed(t) ? "miss" : ""}"><span class="rt-at">${esc(H.fmtAt(t.at))}</span><button class="rt-tt" data-rt-ed="${esc(t.rt)}">${esc(t.title)}</button><span class="rt-st">${rowState(t)}</span></li>`).join("")}</ul>`;
+}
+function entry(it) {
+  const t = taskOf(it.k), on = !!t, at = on ? t.at : it.at, dow = on ? t.dow : it.dow;
+  const rec = on ? record(t) : null, cs = on ? calState(t) : "";
+  const long = (it.rep || 1) > 1;
+  const meta = (long ? [repTxt(it), on && t.due ? "Next " + dShort(t.due) : "", cs === "on" ? "On your calendar" : ""] : [H.fmtAt(at), daysTxt(dow), on && rec[1] ? `${rec[0]} of last ${rec[1]} days` : "", cs === "on" ? "On your calendar" : cs === "old" ? "Time changed, update your calendar" : ""]).filter(Boolean);
+  return `<li class="rt-e${on ? " on" : ""}"><input type="checkbox" class="rt-sw" role="switch" data-rt-on="${esc(it.k)}" ${on ? "checked" : ""} aria-label="${esc((on ? t.title : it.title))}">
+    <button class="rt-eb" data-rt-ed="${esc(it.k)}"><b>${esc(on ? t.title : it.title)}</b><span class="muted sm${cs === "old" ? " rt-warn" : ""}">${esc(meta.join(" · "))}</span></button></li>`;
+}
+function view() {
+  const T = tasks(), L = todays(), dn = L.filter((t) => doneOn(t, today())).length, rt = R();
+  const packs = !T.length ? `<section class="pn-wrap"><h2>Quick start</h2><p class="muted sm">Tap a set to turn on all of its routines at once. You can change or turn off any routine after.</p><div class="rt-packs">${PACKS.map(([k, n, d, ks]) => `<button class="rt-pack" data-rt-pack="${k}"><b>${n}</b><span class="muted sm">${d}</span><span class="sm">${ks.map((x) => esc(item(x).title)).join(", ")}</span></button>`).join("")}</div></section>` : "";
+  const pets = rt.pets.map((p) => `<section class="rt-g"><div class="rt-gh"><h3>${esc(p.name || "Your " + (p.kind === "other" ? (p.other || "pet") : KINDS.find((x) => x[0] === p.kind)[1].toLowerCase()))}</h3><button class="btn ghost sm" data-rt-petdel="${p.id}">Remove</button></div><ul class="rt-es">${petItems(p).map(entry).join("")}</ul></section>`).join("");
+  const petForm = petOpen ? `<form class="rt-petf" id="rt-petf"><label class="fld"><span>Name (optional)</span><input id="rt-pn" maxlength="24" autocomplete="off" placeholder="Like: Biscuit"></label>
+      <div class="fld"><span>What kind?</span><div class="chips" role="radiogroup" aria-label="Kind of pet" id="rt-pk">${KINDS.map(([k, n]) => `<button type="button" role="radio" aria-checked="${petKind === k}" data-pk="${k}">${n}</button>`).join("")}</div></div>
+      <label class="fld" id="rt-po-w" ${petKind === "other" ? "" : "hidden"}><span>What animal?</span><input id="rt-po" maxlength="24" autocomplete="off" placeholder="Like: goat, chickens, hermit crab"></label>
+      <div class="cta-row"><button class="btn primary" type="submit">Add pet</button><button class="btn ghost" type="button" id="rt-petx">Cancel</button></div></form>` : `<button class="btn ghost" id="rt-petadd">Add a pet</button>`;
+  const old = T.filter((t) => calState(t) === "old"), onCal = T.filter((t) => calState(t) === "on").length;
+  return `<section class="list-h"><div><p class="eyebrow">Daily care</p><h1>Daily routines</h1><p class="muted">Turn on what you need. No streaks, no guilt.</p></div></section>
+    ${H.wit ? H.wit("rt") : ""}
+    ${L.length ? `<section class="pn-wrap rt-tw"><h2>Today <span class="muted sm">${dn} of ${L.length} done</span>${roughBtn()}</h2>${todayList(L)}</section>` : ""}
+    ${packs}
+    ${GRP.map(([g, h]) => `<section class="rt-g"><h3>${h}</h3><ul class="rt-es">${CAT.filter((x) => x.g === g).map(entry).join("")}</ul></section>`).join("")}
+    ${H.exView ? H.exView() : ""}
+    ${cleanView()}
+    <section class="rt-g rt-pets"><h3>Pets</h3><p class="muted sm">Feeding, water, walks, litter, and tanks. Checking one off shows the time, so nobody feeds twice.</p></section>${pets}${petForm}
+    ${T.length ? `<section class="share-box rt-cal"><div><h2>Reminders</h2><p class="muted sm">A web app can't buzz your phone, so your calendar does it. ${onCal ? `${onCal} of ${T.length} on your calendar.` : "Add them once and they repeat on their own."}${old.length ? ` <b class="rt-warn">Update ${old.length === 1 ? esc(old[0].title) : old.length + " of them"}: the time changed.</b>` : ""}</p></div>
+      <div class="cta-row">${H.IS_ANDROID ? `<button class="btn primary" id="rt-calgo">Add to calendar, one at a time</button><a class="btn ghost" id="rt-ics" href="#" download="spare-brain-routines.ics">One calendar file</a>` : `<a class="btn primary" id="rt-ics" href="#" download="spare-brain-routines.ics">Put them on my calendar</a><button class="btn ghost" id="rt-calgo">One at a time</button>`}</div></section>` : ""}
+    <section class="share-box"><div><h2>Trackers</h2><p class="muted sm">Checking off meds, meals, water, teeth, a shower, waking up, or bedtime also logs it in Trackers${H.trkOn() ? "" : " (turn Trackers on to see it)"}. The doctor summary in How you've been counts the rest, like "Got dressed 10 of 14 days."</p></div><button class="btn ghost" data-go-trk>Trackers</button></section>
+    <p class="muted fine">Not medical advice. Times are a starting point. Change any of them to fit your day.</p>`;
+}
+function cleanView() {
+  const small = !!R().small, n = CLEAN.filter((x) => taskOf(x.k)).length;
+  return `<details class="fold rt-clean"${n || cleanOpen ? " open" : ""}><summary><b>Cleaning schedule</b><span class="muted sm">One area a day, plus monthly and yearly jobs. ${n ? `${n} on.` : "All off until you pick."}</span></summary>
+    <div class="rt-small"><label><input type="checkbox" role="switch" class="rt-sw" data-rt-small ${small ? "checked" : ""}><span><b>Small place</b><span class="muted sm">Three area days instead of six, for a tiny house, studio, or RV.</span></span></label><button class="btn ghost sm" data-guide="cleansmall">Small-space guide</button></div>
+    ${CGRP.filter(([g]) => g !== (small ? "cw" : "cw3")).map(([g, h, d]) => { const L = CLEAN.filter((x) => x.g === g), on = L.filter((x) => taskOf(x.k)).length; return `<section class="rt-g"><div class="rt-gh"><h3>${h}</h3><button class="btn ghost sm" data-rt-all="${g}">${on === L.length ? "Turn all off" : "Turn all on"}</button></div>${d ? `<p class="muted sm">${d}</p>` : ""}<ul class="rt-es">${L.map(entry).join("")}</ul></section>`; }).join("")}
+    <div class="cta-row"><button class="btn ghost sm" data-guide="cleanlow">Cleaning on a low-energy day</button><button class="btn ghost sm" data-guide="cleanbath">Bathroom quick clean</button><button class="btn ghost sm" data-guide="cleankitchen">Kitchen quick clean</button></div>

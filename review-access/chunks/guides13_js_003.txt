@@ -1,0 +1,52 @@
+    "Give small: legal aid, a food bank, a mutual aid fund. Five dollars that keeps coming beats fifty that burns you out.",
+    "Check before you share. Spreading rumors helps nobody. If you can't find a solid source, don't post it.",
+    "Keep a dated notebook of what's happening to you or around you. Records matter later.",
+    "Check on one neighbor. People who know each other are harder to push around. Then rest; that's part of the job. " + RULES
+  ],
+  shortcut: "One email, one ask, signed. Vote by mail if you qualify. Then rest.",
+  avoid: ["Don't doomscroll for an hour and call it activism.", "Don't share anything you can't source.", "Don't spend tomorrow's energy today."],
+  sources: [VOTE, VOTE2],
+  m: R({ head: ["tired", "overwhelmed", "lonely", "fine"], loc: ["home", "bed"], kw: ["low energy", "from home", "disabled", "vote", "voting", "mail ballot", "letter", "email representative", "small things", "couch", "cant leave", "leave the house", "too tired to", "stuck at home", "resist from home"] })
+},
+{
+  id: "reslandlord", grp: "resist", title: "Landlord Won't Fix It: Tenant Pushback", short: "Repair rules, paper trails, and retaliation", mins: 5, e: 2,
+  voice: "Renter law differs by state, but the steps rhyme everywhere. Landlords count on tenants not knowing them. Know the steps.",
+  callouts: ["Take photos of the problem.", "Send a repair request by certified mail.", "Wait the time your state allows for repairs, often 7 to 30 days.", "Keep paying rent on time."],
+  steps: [
+    "First, look up your state's rules: HUD lists tenant rights by state. Then pay your rent on time. In many states repair rights only work if your rent is current, and withholding rent without following the rules gets people evicted.",
+    "Photograph the problem with the date: leaks, mold, wiring, pests, no hot water. The law covers conditions that affect an ordinary tenant's health or safety.",
+    "Send a dated repair letter by certified mail, return receipt requested. Be specific. Keep a copy. Certified mail means one letter is enough; otherwise you'll need a second notice.",
+    "Wait the time your state allows for repairs. Many states use about 7 to 30 days. Urgent things like sewage, no heat, or a roof leak usually need faster action.",
+    "Still not fixed? Depending on your state, options may include ending the lease, repair-and-deduct (strict rules), or asking a local court to order repairs. Check with legal aid before trying any of them.",
+    "Call the city or county code or health inspector. Their written findings carry weight, and some remedies require them.",
+    "Retaliation is illegal in most states. After a good-faith repair request or code complaint, a landlord generally can't evict you for it, raise your rent, or cut services. How long that protection lasts depends on the state.",
+    "Talk to your neighbors. Starting or joining a tenant group is also protected from retaliation, and ten letters land harder than one. Not legal advice; LawHelp.org can connect you with free legal aid. " + RULES
+  ],
+  shortcut: "Rent paid, photos taken, certified letter sent, your state's deadline on the calendar. Retaliation is illegal.",
+  avoid: ["Don't withhold rent. It's the fastest way to lose the argument and the apartment.", "Don't repair-and-deduct without following every rule.", "Don't rely on phone calls. If it isn't in writing, it didn't happen."],
+  sources: [RENT, TLHR],
+  m: R({ head: ["anxious", "overwhelmed"], loc: ["home"], kw: ["landlord", "renter", "tenant", "rent", "apartment", "lease", "repairs", "wont fix", "mold", "leak", "eviction", "evict", "property manager", "rental"] })
+},
+{
+  id: "resnoise", grp: "resist", title: "Noisy Neighbors: Peace Without a Feud", short: "Talk, log, mediate, and protect your ears", mins: 4, e: 1,
+  voice: "Revenge noise turns you into the noisy neighbor. The quiet way is slower, and it actually ends.",
+  callouts: ["Start with a friendly knock.", "Keep a log of noise dates and times.", "Protect your ears tonight: earplugs or a fan.", "Free mediation through your city or county."],
+  steps: [
+    "Tonight: protect yourself first. Earplugs, a white-noise machine or fan, and headphones. With sensory sensitivity, this isn't giving in; it's buying time to think.",
+    "Talk first, in daylight, when nobody's annoyed. Be specific and friendly: \"The bass comes through my bedroom wall after 11. Could you turn it down after 10 on weeknights?\" Most people honestly don't know.",
+    "Keep a short log: date, time, what kind of noise, how long. A few weeks of notes turns \"he's always loud\" into a pattern.",
+    "Renting? Tell your landlord in writing and attach the log. HOA? Check the HOA rules and send the log to the HOA.",
+    "Try mediation. Most areas have free or low-cost community mediation centers. Search your county name plus \"dispute resolution center,\" or use the NAFCM finder.",
+    "Still bad, especially late at night? Call the non-emergency police or sheriff's line. Most cities and states treat unreasonable noise near homes as an offense, often with quiet hours at night.",
+    "Barking dogs, roosters, or a business? Your city or county may have its own ordinance. Ask the city secretary or county office what applies.",
+    "Stay neighborly while you do it. Wave, say hi, bring cookies once. A neighbor who likes you turns the music down faster. " + RULES
+  ],
+  shortcut: "Earplugs tonight, a friendly specific ask in daylight, a short log, then free mediation.",
+  avoid: ["Don't retaliate with noise. Then there are two noisy neighbors.", "Don't leave angry anonymous notes.", "Don't call 911 for noise. Use the non-emergency line, unless someone's in danger."],
+  sources: [DRC],
+  m: R({ head: ["anxious", "sleep", "overwhelmed"], loc: ["home", "bed"], kw: ["noise", "noisy", "loud", "neighbor", "neighbors", "loud music", "barking", "bass", "party next door", "cant sleep noise", "noisy neighbor", "hoa", "mediation", "next door", "keeps me up", "upstairs neighbor"] })
+}
+
+);
+window.GUIDES.forEach((g) => { if (!g.cheese && g.shortcut) g.cheese = g.shortcut; });
+})();

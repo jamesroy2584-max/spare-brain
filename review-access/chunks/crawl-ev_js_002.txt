@@ -1,0 +1,94 @@
+    easter: ["The Big Bad Bunny hid an egg in 1993 and forgot where. He has been angry ever since.", "If anyone ever found that egg, he'd cry. Nobody has."],
+    july4: ["The Grillmaster has never cooked anything all the way through. He insists that's the style.", "He just wants one person to say the burgers are good."],
+    halloween: ["The Gourd Lord grew out of a jack-o'-lantern nobody threw out. He runs Halloween like a small, angry homeowners' association.", "He's terrified of pie season."],
+    thanks: ["The Turkey Tyrant escaped the pardon line and declared himself ruler of the dinner table. The Rogue Pies and the Gravy Gremlin are his court.", "All he wants is a pardon. Official. With a certificate."],
+    xmas: ["Krampus keeps the naughty list. He laminated it in 1802, before lamination existed. Nobody asks how.", "He knits. The scarves are terrible. He hands them out anyway."],
+    pirate: ["Captain Barnacle Bellow sailed the bathtub seas until the drain got him. Now he guards floor 10 and asks everyone if they've seen the ocean.", "He's never actually seen the ocean. Don't tell him it's big."],
+    wolf: ["The Moon Howler only fights people who are mean to dogs. Everyone else gets dinner. The goblins pretend to be mean just to get a fight.", "She's a good girl. She'd like to hear it."],
+  };
+  // [key, title, need(r), text, options, season]
+  const HS = [
+    ...Object.keys(LORE).map((k) => [`lore_${k}`, `Bramble's holiday history`, () => inS(k),
+      () => `An old goblin with ink-stained fingers waves you over. "Bramble, dungeon historian. You'll want to know who's on floor 10 this week." ${LORE[k][0]}`,
+      () => [
+        ["Listen to the whole thing", () => `Forty minutes. You learn the boss's tells. ${buff("weak")}`],
+        ["Ask for the short version", () => `"Fine. Big. Grumpy. Floor 10." She sighs and tips you for listening anyway. ${gold(G())}`],
+        ["Ask if the boss has a soft side", () => `"Everyone does." ${LORE[k][1]} ${stand(1)}`],
+      ], k]),
+    ["hw1", "Bramble's ghost story", () => inS("halloween"),
+      () => "Bramble has lit a candle under her chin. \"Before the Gourd Lord, Halloween belonged to Old Mother Murk. She brewed the first fog. Then a pumpkin got elected, and she went to sulk in the bog. For two hundred years.\" The candle flickers. \"She's back.\"",
+      () => [
+        ["Ask where she is", () => `"Even floors. Twenty, forty. The Gourd Lord keeps the odd ones. They don't speak." ${buff("weak")}`],
+        ["Ask what she wants", () => `"Her holiday back. And for someone to try her soup. Mostly the soup." ${stand(1)}`],
+        ["Tell Bramble a scarier story", () => `You tell her about the price of eggs. She screams and drops her coin purse. ${gold(G())}`],
+      ], "halloween"],
+    ["hw2", "Old Mother Murk's cauldron", (r) => inS("halloween") && r.jr?.hw1,
+      () => "A cauldron bubbles on the landing. An old witch in a buckled hat stirs it, humming off-key. \"Bramble sent you? Good. Taste this and tell me it beats pumpkin spice.\"",
+      () => [
+        ["Taste it", () => `It's... great, actually. Tastes like October. She cackles, delighted. ${heal()} ${freeSnack()}`],
+        ["Say the Gourd Lord sends regards", () => `She cackles so hard the fog rolls in. "Then I'll see you on floor twenty, dearie." ${buff("dmg")}`],
+        ["Help her stir", () => `Something clinks against the spoon. "Keep it. It was stuck in there since 1823." ${C.giveTri()}`],
+      ], "halloween"],
+    ["hw3", "Thistle's secret", (r) => inS("halloween") && r.jr?.hw1,
+      () => "A young goblin in a too-big witch hat is practicing spells on a pumpkin. It sneezes. She jumps. \"I'm Thistle. Bramble's little sister. Please don't tell her I'm Old Mother Murk's apprentice. She thinks I'm at choir.\"",
+      () => [
+        ["Keep her secret", () => `She pinky-swears you into the coven, honorary. Murk sends a snack. ${freeSnack()} ${stand(1)}`],
+        ["Ask her to show you a spell", () => `She turns your weapon orange for a floor. It also hits harder, she says. Mostly orange. ${buff("dmg")}`],
+        ["Say Bramble would be proud", () => `"You think?" She goes quiet, then grins. "She does love a good story. Maybe I'll tell her at dinner." ${heal()}`],
+      ], "halloween"],
+    ["pir1", "A message in a bottle", () => inS("pirate"),
+      () => "A bottle bobs in a puddle on the stairs. The note inside says: \"ARR. Seekin' crew. Must say arr. Apply floor 10. Cap'n Barnacle Bellow.\" A parrot lands on your shoulder and stares, waiting.",
+      () => [
+        ["Say arr", () => `The parrot nods. You're crew now, apparently. ${buff("gold")}`],
+        ["Say ARRRRR with feeling", () => `Somewhere below, a goblin says arr back. Then another. It's a whole thing. ${stand(1)}`],
+        ["Say \"I'd rather not\"", () => "The parrot says LANDLUBBER and flies off. Fair."],
+      ], "pirate"],
+    ["pir2", "The plank", (r) => inS("pirate") && r.jr?.pir1,
+      () => "Goblins in bandanas have laid a plank over a kiddie pool. \"Walk it,\" says the parrot, \"or sing a shanty.\" The pool is three inches deep.",
+      (r) => [
+        ["Walk the plank", () => `Splash. It's warm. You don't ask why. ${heal()}`],
+        ["Sing a shanty", () => `You make one up about snacks. Captain Bellow's crew learns all four verses. ${freeSnack()}`],
+        [`Bury treasure (${fmt(G())} gold)`, () => { gold(-G()); return `The goblins dig it up right away, feel bad, and give you a better one. ${C.giveTri()}`; }, r.gold < G()],
+      ], "pirate"],
+    ["wolf1", "Pawprints on the stairs", () => inS("wolf"),
+      () => "Big silver pawprints lead down the stairs. A puppy with a moon on its ear sits at the bottom. \"Have you been kind to dogs?\" it asks. It is very serious about this.",
+      () => [
+        ["Yes. Belly rubs on request.", () => `It checks a tiny list. You're on it. ${buff("tri")}`],
+        ["Share your snack", () => `It eats half and gives back the other half, slightly damp. ${heal()} ${stand(1)}`],
+        ["Throw a stick", () => `It brings back a bigger stick. Then a log. Then a goblin. The goblin's fine. ${gold(G())}`],
+      ], "wolf"],
+    ["wolf2", "The Moon Howler's dinner", (r) => inS("wolf") && r.jr?.wolf1,
+      () => "A huge gray wolf with a crescent moon on her forehead is carving a roast. There's a cake shaped like a wolf. \"I'm the Moon Howler. Kind to dogs? Then sit.\"",
+      () => [
+        ["Stay for dinner", () => `Roast, gravy, and wolf cake. Best floor in years. ${heal()} ${freeSnack()}`],
+        ["Ask about the other bosses", () => `"Most of us just want to be remembered," she says. "The Turkey Tyrant just wants a pardon." ${buff("weak")}`],
+        ["Howl together", () => `The whole dungeon howls back. Goblins too. Even Righty, from your bag. ${stand(1)}`],
+      ], "wolf"],
+  ];
+  const SNAME = { newyear: "New Year's", valentine: "Valentine's Day", stpat: "St. Patrick's Day", easter: "Easter", july4: "Fourth of July", halloween: "Halloween", thanks: "Thanksgiving", xmas: "Christmas", pirate: "Talk Like a Pirate Day", wolf: "Wolfenoot" };
+  // ---- Quests: multi-floor story lines. Each quest stores r[id] = {s: step 0-4, c: floors since last step, end}.
+  // Scenes are keyed id+step (sq0..sq4). Step only moves forward when you pick a choice; "Later" or "Not now"
+  // leaves it for a later floor. Nothing can fail a quest. Step 3 ends with "Onward" straight into step 4 (the reward).
+  const QN = 4, QGAP = 2;
+  const qs = (id) => st()[id] || { s: 0, c: 0 };
+  const qStep = (id, n, msg) => { const r = st(); r[id] = { ...qs(id), s: n, c: 0 }; return msg; };
+  const qEnd = (id, msg) => { const r = st(); r[id] = { ...qs(id), s: 3.5, c: 0 }; return msg + " Tap Onward."; };
+  const qDone = (id, k, name, msg) => { const r = st(); r[id] = { ...qs(id), s: 4, c: 0, end: k }; return `${msg} Quest complete: ${name}.`; };
+  const QUESTS = [
+    { id: "sq", name: "The odd sock", start: (r) => r.best >= 3,
+      hint: ["", "Righty is looking for Lefty. Mossbottom might know something.", "Lefty was traded to a rat. Find the rat.", "Lefty is in the laundry pit, a few floors down.", "Done. Righty and Lefty are back together."],
+      sc: [
+        ["A crying sock", () => "A striped sock sits on the stairs, sniffling. \"I'm Righty. I lost Lefty in the wash, years ago. Will you help me look?\"",
+          () => [
+            ["Tuck Righty in your bag", () => qStep("sq", 1, `Righty climbs in and sighs happily. Quest started: The odd sock. The Bag keeps track. ${stand(1)}`)],
+            ["Not now", () => "\"That's okay. I'll be around. Socks always are.\""],
+          ]],
+        ["The odd sock: a lead", () => "Mossbottom squints at Righty. \"Striped? Saw its twin last week. Traded it to a rat for a button.\"",
+          (r) => [
+            [`Buy the button lead (${fmt(G())} gold)`, () => { gold(-G()); return qStep("sq", 2, "He draws you a map on a napkin. The rat lives a floor or two down."); }, r.gold < G()],
+            ["Ask nicely", () => qStep("sq", 2, (r.gs || 0) >= 1 ? `"For a friend, free." He points down the stairs. ${stand(1)}` : "He sighs and points down the stairs. \"Rats like the damp.\"")],
+            ["Let Righty ask", () => qStep("sq", 2, `Righty does the big eyes. Mossbottom caves and adds a snack for the road. ${freeSnack()}`)],
+          ]],
+        ["The odd sock: the rat", () => "A rat in a bottle-cap crown guards a pile of buttons. \"The sock? Gave it away. Threw it in the laundry pit. Smelled like feet.\"",
+          (r) => [
+            [`Pay for directions (${fmt(G())} gold)`, () => { gold(-G()); return qStep("sq", 3, "The rat counts the coins twice and draws you a better map. The pit is close."); }, r.gold < G()],

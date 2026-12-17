@@ -1,0 +1,2 @@
+window.GUIDES.forEach((g) => { if (!g.cheese && g.shortcut) g.cheese = g.shortcut; });
+})();

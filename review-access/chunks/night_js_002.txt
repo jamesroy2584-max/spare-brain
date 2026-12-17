@@ -1,0 +1,24 @@
+  $$("[data-nt-del]", m).forEach((b) => b.onclick = () => { const L = N().L, j = L.findIndex((x) => String(x.at) === b.dataset.ntDel); if (j >= 0) L.splice(j, 1); save(); H.render(); toast("Wake-up entry deleted."); });
+  $$("[data-nt]", m).forEach((b) => b.onclick = () => {
+    const a = b.dataset.nt;
+    if (a === "log") { cur = null; const L = N().L; cur = { at: Date.now(), n: tonight(), why: [] }; L.push(cur); save(); H.render(); }
+    else if (a === "up") { cur.up = 1; save(); H.render(); toast("Good call. Come back to bed when your eyes get heavy."); }
+    else if (a === "bed") { cur.bed = Date.now(); cur = null; save(); H.home(); toast("Logged. Rest well."); }
+    else if (a === "undo") { const L = N().L, j = L.indexOf(cur); if (j >= 0) L.splice(j, 1); cur = null; save(); H.home(); toast("Undone. That wake-up entry was removed."); }
+  });
+  const f = m.querySelector("#nt-park");
+  if (f) f.onsubmit = (ev) => { ev.preventDefault(); const i = f.querySelector("input"), t = i.value.trim(); if (!t) { i.focus(); return; } H.park(t); parked++; i.value = ""; save(); H.render(); setTimeout(() => document.getElementById("nt-pk")?.focus({ preventScroll: true }), 0); };
+}
+// The small night-only strip on Today and Health. "Not tonight" hides it until tomorrow night.
+function strip() {
+  if (!isNight() || N().hide === tonight()) return "";
+  return `<section class="nt-strip" aria-label="Can't sleep"><button class="nt-sb" data-go-night><b>Can't sleep?</b><span>One tap logs it and helps you settle.</span></button><button class="btn ghost sm" data-nt-hide>Not tonight</button></section>`;
+}
+function bindStrip(m) { $$("[data-nt-hide]", m).forEach((b) => b.onclick = () => { N().hide = tonight(); save(); H.render(); }); }
+function row() {
+  const n = Object.keys(nights(14)).length;
+  return `<div class="hb-row"><div><b>Can't sleep</b><p class="muted sm">${n ? `Up in the night ${n} of the last 14 nights.` : "Up at night? One tap logs it and walks you through calming down."}</p></div><button class="btn ghost" data-go-night-rec>Open</button></div>`;
+}
+const qa = { N, nightOf, line, lastN, isNight };
+return { view, bind, start, back, strip, bindStrip, row, line, lastN, lastWhy, isNight, qa };
+};

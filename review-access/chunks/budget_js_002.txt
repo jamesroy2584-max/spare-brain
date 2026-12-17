@@ -1,0 +1,74 @@
+  return { base, capped, free, room, cush, saved, starter, full, stage, treatMo, saveMo, sug, debts, lumpyMo, nextLump, lumpG: b.goals.find(isLump), hold, pct, buffer, now, step, cushMo, cushTarget, cushLeft, cushMonths };
+}
+const gLink = (id, l) => `<button class="lnk sm" data-bd-guide="${id}">${l}</button>`;
+const STEPS = ["Bills covered", "Starter cushion", "Costly debt", "Full cushion", "Long game"];
+function bStepCard(c, r) {
+  const b = bud(); let h, p, btns = "", g = "monstart";
+  if (r.step === 0) { h = "Add your income"; p = "To make suggestions, the app needs to know what money comes in. Add each paycheck or benefit, after taxes."; btns = `<button class="btn primary sm" data-bd-new="inc">Add income</button>`; }
+  else if (r.step === 1) { h = "Close the gap"; p = `Bills run about ${money0(-r.free)} a month more than income. Before saving or treats, the first job is shrinking that gap: lower a bill, or find help you qualify for.`; btns = `<button class="btn primary sm" data-bd-guide="moncut">Lower your bills</button><button class="btn ghost sm" data-bd-guide="monhelp">Benefits you might be missing</button>`; g = "moncut"; }
+  else if (r.step === 2 || r.step === 4) {
+    h = r.step === 2 ? `Starter cushion: ${money0(r.starter)}` : `Grow the cushion to 3 months: ${money0(r.full)}`;
+    p = `${r.cush ? `${money0(r.saved)} saved so far. ` : ""}${r.cushMo > 0 ? `About ${money(Math.ceil(r.cushMo / 5) * 5, 0)} a month gets you there in ${r.cushMonths} month${r.cushMonths === 1 ? "" : "s"}.` : ""} ${r.step === 2 ? "This covers the common surprises without borrowing." : "Three months of bills buys you time if your income stops or your health gets worse for a while."}`;
+    btns = r.cush ? `<button class="btn primary sm" data-bd-save="${esc(r.cush.id)}">Add money</button>` : `<button class="btn primary sm" data-bd-act="cushion">Add my emergency cushion</button>`;
+    if (r.now) btns += `<button class="btn ghost sm" data-bd-act="now">Move ${money0(r.now)} now</button>`;
+    g = "moncushion";
+  } else if (r.step === 3) {
+    h = "Extra toward one debt"; g = "mondebt";
+    p = `Starter cushion done. You have ${r.debts.length} debt payment${r.debts.length === 1 ? "" : "s"} listed. Pay every minimum, then put about ${money(fl(r.saveMo / 2, 5), 0)} a month extra on one: highest rate first saves the most, smallest balance first feels fastest. The rest keeps growing the cushion. Job offers a retirement match? Get the full match too.`;
+    btns = `<button class="btn ghost sm" data-bd-act="lowdebt">My debts are all low-interest</button>`;
+  } else { h = "Retirement and goals"; g = "monretire"; p = `Cushion is at 3 months. About ${money(fl(r.saveMo, 5), 0)} a month can go to retirement and the things you're saving for.`; btns = `<button class="btn ghost sm" data-bd-guide="monretire">Retirement accounts</button><button class="btn ghost sm" data-bd-guide="moninvest">Investing basics</button>`; }
+  const dots = STEPS.map((n, i) => `<li class="${i + 1 < r.step ? "done" : i + 1 === r.step ? "on" : ""}"${i + 1 === r.step ? ' aria-current="step"' : ""}><span class="sr">${i + 1 < r.step ? "Done: " : ""}</span>${n}</li>`).join("");
+  return `<section class="also bd-step" aria-label="Your next money step"><p class="eyebrow">Your next money step${r.step ? ` · ${r.step} of 5` : ""}</p><h2>${h}</h2>${r.step ? `<ol class="bd-lad">${dots}</ol>` : ""}<p>${p}</p>${r.hold && r.step > 1 ? `<p class="bd-warn sm">Money is tight before ${c.nextPay ? esc(bFmt(c.nextPay)) : "payday"}. Hold new savings and treats until then; pick this back up after.</p>` : ""}<div class="cta-row">${btns}</div><p class="muted fine">${gLink(g === "monstart" ? "monstart" : g, g === "monstart" ? "Why this order" : "Read the guide")}${g !== "monstart" ? ` · ${gLink("monstart", "Why this order")}` : ""} · Rules of thumb, not financial advice.</p></section>`;
+}
+function bTreatSug(c, r) {
+  if (!bud().inc.length) return "";
+  if (r.free <= 0 || r.treatMo < 4) return `<p class="bd-sug sm">Suggested: keep treats tiny until bills are covered. A dollar or two still counts, and it's not a moral failing. ${gLink("montreat", "Fun money guide")}</p>`;
+  const pay = c.nextPay ? esc(bFmt(c.nextPay)) : "payday", d = (v) => money(v, v >= 10 ? 0 : 2);
+  if (r.capped && r.sug.day < 0.25) return `<p class="bd-sug sm"><b>Suggested:</b> hold off on treats until ${pay}. Safe to spend doesn't have room right now. After payday it goes back to about ${d(r.base.day)} a day. ${gLink("montreat", "Fun money guide")}</p>`;
+  const myDay = c.mPots / (365 / 12), lim = r.sug.day;
+  const fit = c.mPots ? (myDay > lim * 1.15 ? `Your treats and slush money run about ${d(myDay - lim)} a day over that${r.capped ? " until payday" : ""}.` : myDay < lim * 0.6 ? "Your treats and slush money fit, with room to spare." : "Your treats and slush money fit.") : "";
+  const why = r.capped ? ` until ${pay}, so treats stay inside safe to spend. After payday it goes back to about ${d(r.base.day)} a day.` : `${r.stage ? "" : " while the cushion builds"}.`;
+  return `<p class="bd-sug sm"><b>Suggested:</b> about ${d(r.sug.day)} a day, or ${money(r.sug.week, 0)} a week${why} ${fit}</p><div class="cta-row"><button class="btn primary sm" data-bd-act="treat">Use suggested amount</button>${gLink("montreat", "How it's worked out")}</div>`;
+}
+function bSaveSug(c, r) {
+  const b = bud(); if (!b.inc.length) return "";
+  const out = [];
+  if (r.free <= 0) out.push(`<p class="bd-sug sm">Suggested: no new savings goals until income covers bills. ${gLink("moncut", "Lower your bills")}</p>`);
+  else {
+    out.push(`<p class="bd-sug sm"><b>Suggested:</b> about ${money(fl(r.saveMo, 5), 0)} a month toward savings${r.step === 3 ? ", half of it as extra on one debt" : ""}.${c.goalMoT > r.saveMo * 1.1 + 5 ? ` <span class="bd-warn">Your goals need ${money0(c.goalMoT)} a month. Push a date back, or trim one.</span>` : ""}</p>`);
+    if (!r.cush) out.push(`<div class="cta-row"><button class="btn ghost sm" data-bd-act="cushion">Add my emergency cushion (${money0(r.starter)} to start)</button>${gLink("moncushion", "Why")}</div>`);
+  }
+  if (r.free > 0 && r.lumpyMo >= 5 && !r.lumpG) out.push(`<p class="bd-sug sm">Your yearly and every-3-months bills average ${money(Math.ceil(r.lumpyMo), 0)} a month. Set that aside and ${esc(r.nextLump.name)} won't be a surprise.</p><div class="cta-row"><button class="btn ghost sm" data-bd-act="lumpy">Set aside for yearly bills</button>${gLink("monlumpy", "How")}</div>`);
+  return out.join("");
+}
+function bGoalEta(g, c, r) {
+  if (!goalLeft(g) || g.by || +g.per) return "";
+  const b = bud(), undated = b.goals.filter((x) => goalLeft(x) && !x.by && !+x.per).length;
+  const pace = Math.max(0, r.saveMo - c.goalMoT) / Math.max(1, undated);
+  if (pace < 1) return "";
+  const n = Math.ceil(goalLeft(g) / pace);
+  return `<p class="muted sm">At the suggested pace, done in about ${n} month${n === 1 ? "" : "s"} (${esc(bD(bMonths(c.t, n)).toLocaleDateString(undefined, { month: "short", year: "numeric" }))}).</p>`;
+}
+
+/* ---------- view ---------- */
+let bWhat = "";
+function vMoney() {
+  const b = bud(), c = bCalc(), t = c.t;
+  const empty = !b.acct.length && !b.inc.length && !b.bills.length;
+  if (empty) return `<div class="dt-top"><h1 class="h-sec">Money</h1></div>
+    <section class="empty bd-empty"><h2>Know what's safe to spend.</h2><p class="muted">Three quick steps. You can fill in the rest later.</p>
+      <ol class="bd-steps"><li><button class="btn primary" data-bd-new="acct">1. What's in the bank right now?</button></li><li><button class="btn ghost" data-bd-new="inc">2. Add your income</button></li><li><button class="btn ghost" data-bd-new="bill">3. Add a bill</button></li></ol>
+      <p class="muted fine">Everything stays on this device. Numbers are what you type in; Spare Brain never connects to your bank.</p></section>`;
+  const stale = b.acct.length && b.acct.every((a) => a.at && Date.now() - a.at > 3 * 864e5);
+  const due = c.billE.filter((e) => e.d <= bAdd(t, 7)).sort((x, y) => x.due.localeCompare(y.due));
+  const up = [...c.incE, ...c.billE].filter((e) => e.d > bAdd(t, 7) && e.d <= bAdd(t, 30) || e.k === "inc" && e.d <= bAdd(t, 7)).sort((x, y) => x.d.localeCompare(y.d) || (x.k === "inc" ? -1 : 1));
+  const pay = c.nextPay ? `until payday, ${esc(bFmt(c.nextPay))}` : "for the next 30 days";
+  const tight = c.low.v < 0, r = bRec(c);
+  return `<div class="dt-top"><h1 class="h-sec">Money</h1><button class="btn primary" id="bd-bal">Update balance</button></div>
+    <section class="bd-hero ${c.safe < 0 ? "neg" : ""}" aria-label="Safe to spend"><p class="eyebrow">Safe to spend ${pay}</p>
+      <p class="bd-big">${money0(c.safe)}</p>
+      <p class="muted sm">${money0(c.avail)} available${c.held ? ` (${money0(c.onHand)} on hand, ${money0(c.held)} saved for goals)` : ""} − ${money0(c.billsBefore)} bills before payday − ${money0(c.potRes)} treats &amp; slush</p>
+      ${stale ? `<p class="bd-warn sm">Balance is ${Math.floor((Date.now() - Math.max(...b.acct.map((a) => a.at))) / 864e5)} days old. Update it so the numbers are right.</p>` : ""}
+    </section>
+    ${tight ? `<section class="bd-alert" role="status"><b>Heads up:</b> money runs short around ${esc(bFmt(c.low.d))}, about ${money0(-c.low.v)} under. To fix it, move a bill's due date, spend less on treats, or plan for it now.</section>` : c.pts.length ? `<p class="muted sm bd-ok">Lowest point in the next ${BH} days: ${money0(c.low.v)} on ${esc(bFmt(c.low.d))}.</p>` : ""}
+    <div class="cta-row bd-acts"><button class="btn ghost" data-bd-spend="">Log spending</button><button class="btn ghost" id="bd-what">Can I afford it?</button><button class="btn ghost" data-bd-new="bill">Add bill</button><button class="btn ghost" data-bd-new="inc">Add income</button></div>

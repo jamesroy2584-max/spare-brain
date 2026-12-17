@@ -1,0 +1,58 @@
+    const out = (cf) => { const w = C.w ? 1.1 : 1, c = cf * w, y = c / 27, bags = Math.ceil(c / BAGS[C.bag]); return `<b>${bags}</b> × ${C.bag} lb bags · ${c.toFixed(2)} cu ft · ${y.toFixed(2)} cu yd${C.w ? " (with 10% extra)" : ""}`; };
+    const calc = () => {
+      const slab = n("L") * n("W") * (n("T") / 12);
+      $("#cc-slab", b).innerHTML = slab ? out(slab) : "Enter length, width, and thickness.";
+      const r = n("hd") / 2, d = n("hdp"), k = Math.round(n("hn")) || 0, post = C.post === "4" ? 3.5 * 3.5 : C.post === "6" ? 5.5 * 5.5 : C.post === "r" ? Math.PI * 1.75 * 1.75 : 0;
+      const ci = Math.max(0, Math.PI * r * r * d - post * d) * k;
+      $("#cc-hole", b).innerHTML = ci ? `${out(ci / 1728)}<br><span class="muted">${k > 1 ? `About ${Math.max(1, Math.ceil((ci / 1728 / k) * (C.w ? 1.1 : 1) / BAGS[C.bag]))} bag${Math.ceil((ci / 1728 / k) * (C.w ? 1.1 : 1) / BAGS[C.bag]) === 1 ? "" : "s"} per hole.` : ""} Rule of thumb: hole about 3 times the post width, a third of the post in the ground.</span>` : "Enter hole size, depth, and count.";
+    };
+    $$("[data-cc]", b).forEach((x) => x.oninput = () => { C[x.dataset.cc] = x.value.slice(0, 8); save(); calc(); });
+    const pick = (attr, key, num) => $$(`[data-${attr}]`, b).forEach((x) => x.onclick = () => { C[key] = num ? +x.dataset[attr] : x.dataset[attr]; save(); $$(`[data-${attr}]`, b).forEach((y) => y.setAttribute("aria-checked", y === x)); calc(); });
+    pick("ccp", "post", false); pick("ccb", "bag", true); pick("ccw", "w", true);
+    calc();
+  } else {
+    const V = Sm.cv, vi = $("#cv-v", b), us = $("#cv-u", b);
+    const fmt = (x) => { const a = Math.abs(x); return a === 0 ? "0" : a >= 1e6 || a < 0.001 ? x.toExponential(3) : a >= 100 ? x.toFixed(1).replace(/\.0$/, "") : a >= 1 ? (+x.toFixed(3)).toString() : (+x.toPrecision(3)).toString(); };
+    const calc = () => {
+      V.v = vi.value.slice(0, 14); V.u = us.value; save(); const x = parseFloat(V.v), ul = $("#cv-out", b);
+      if (!isFinite(x)) { ul.innerHTML = `<li class="muted">Type a number.</li>`; return; }
+      if (V.cat === "temp") { const c = V.u === "f" ? (x - 32) * 5 / 9 : x, f = V.u === "c" ? x * 9 / 5 + 32 : x; ul.innerHTML = `<li><b>${fmt(f)}</b> °F</li><li><b>${fmt(c)}</b> °C</li>`; return; }
+      const L = CONV[V.cat][1], base = x * L.find((u) => u[0] === V.u)[2];
+      ul.innerHTML = L.filter((u) => u[0] !== V.u).map(([k, l, f]) => `<li><b>${fmt(base / f)}</b> ${l}${k === "in" ? ` <span class="muted">(${frac(base / f, 16)})</span>` : ""}</li>`).join("");
+    };
+    vi.oninput = calc; us.onchange = calc;
+    $$("[data-cvc]", b).forEach((x) => x.onclick = () => { V.cat = x.dataset.cvc; V.u = CONV[V.cat][1][0][0]; save(); rerender(); });
+    calc();
+  }
+}
+
+// =====================================================================
+// registry
+// =====================================================================
+const IC = {
+  flash: '<path d="M8 2h8l-1 6H9z"/><path d="M9 8h6v4l-1.5 2v8h-3v-8L9 12z"/><path d="M12 15v2"/>',
+  level: '<rect x="2" y="8" width="20" height="8" rx="2"/><rect x="9" y="10" width="6" height="4" rx="2"/><path d="M12 8v8"/>',
+  plumb: '<path d="M12 2v12"/><path d="M12 22l-4-6a4 4 0 0 1 8 0z"/><path d="M8 2h8"/>',
+  ruler: '<rect x="7" y="2" width="10" height="20" rx="1.5"/><path d="M7 6h4M7 10h3M7 14h4M7 18h3"/>',
+  mag: '<circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/><path d="M10 7v6M7 10h6"/>',
+  comp: '<circle cx="12" cy="12" r="9.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  snd: '<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>',
+  shop: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h2M14 19h2"/>',
+};
+const TOOLS = {
+  flash: { n: "Flashlight", d: "Turns your screen into a light in any color. Red is easiest on night eyes. Can blink SOS. On most Android phones, it can also turn on the camera light.", ic: IC.flash, view: vFlash, start: sFlash, wake: 1,
+    how: ["Night preset: turn it on once and the flashlight always opens on dim red. One big button flips to full white and back, even with the controls hidden.", "Pick a color. Red keeps your night vision and won't wake anyone. Warm is easy on tired eyes.", "Brightness slider dims the light. Turn your phone's own brightness all the way up for the most light.", "Tap the light to hide the controls. Tap again to bring them back.", "SOS sends the help signal: three short, three long, three short. Morse message sends anything you type.", "Real flashlight: on most Android phones, tap Use it too. iPhone doesn't let web apps reach it; use Control Center for that.", "Strobe flashes. It's capped below the speed most likely to trigger seizures, but skip it if flashing bothers you."] },
+  level: { n: "Level", d: "Lay the phone flat on something, or stand it on its edge, to see if it's level. Also shows the angle and slope.", ic: IC.level, view: vLevel, start: sLevel, wake: 1,
+    how: ["Flat: lay the phone screen up on the surface. The bubble goes to the high side, like a real level. It reads both directions at once.", "On edge: stand the phone on its long edge against a shelf or frame. It switches to a tube level and also tells you if the side edges are plumb.", "Green and \"Level\" means within about a quarter degree. Turn on Sound to get a soft beep when it hits level, handy when you can't see the screen.", "Hanging a picture: hold the phone's long edge on the top of the frame and nudge until it's green.", "Slopes: patios and walks usually drain 1/8 to 1/4 inch per foot away from the house. A wheelchair ramp is 1 inch per foot at most (about 4.8°).", "Angle finder: tap Set zero on one surface, then put the phone on the other. It reads the angle between them. Tap Clear zero when you're done.", "Calibrate once: two readings on any table, turned around. It cancels the phone's own error. Phone cases with a bump on the back throw it off, so take those off first.", "Hold freezes the number so you can read it after you pull the phone away."],
+    src: "Phone sensors are good to about a tenth to a quarter of a degree after calibration. For framing or a foundation, check with a real level too." },
+  plumb: { n: "Plumb bob", d: "Hold the phone against a post, wall, or door frame to see if it stands straight up and down.", ic: IC.plumb, view: vPlumb, start: sPlumb, wake: 1,
+    how: ["Hold the back of the phone flat against the post, screen facing you, phone upright.", "Side to side shows if the top leans left or right. Toward/away shows if it leans toward you or away.", "It also shows how far off that is over 4 feet. Under 1/8 inch over 4 feet is good for a fence post.", "Fence or deck post: check two sides at a right angle. Brace it when both read plumb, then check again before the concrete sets.", "Bright day turns the readout black on white with extra-big numbers, easier to read in sun. Turn your screen brightness up too.", "Camera plumb line: stand back and line the gold line up with a door frame, wall corner, or post. The gold line stays truly vertical even if you tilt the phone. Drag to slide it sideways. Freeze to compare.", "Point the camera at the middle of the thing you're checking. Looking up or down at an angle bends tall straight lines in the picture."] },
+  cam: { n: "Camera plumb line", d: "", ic: IC.plumb, view: vCam, start: sCam, wake: 1, hide: 1,
+    how: ["Stand back from the post, door, or wall. Hold the phone upright.", "The gold line is true vertical. The dashed line is true level.", "Drag on the picture to slide the line sideways onto an edge.", "Freeze holds the picture and the line so you can look closely.", "Aim at the middle height of what you're checking. Tilting the camera up or down makes tall lines look like they lean."] },
+  ruler: { n: "Ruler", d: "Measure small things against the screen in inches or centimeters. The first time, set the size with a bank card or a quarter.", ic: IC.ruler, view: vRuler, start: sRuler, wake: 1,
+    how: ["Calibrate once: hold a bank card, quarter, or dollar bill to the screen and slide until the box matches. It saves for this phone.", "Drag the two gold markers to the ends of what you're measuring. The length between them shows big.", "For things longer than the screen, measure in pieces and use Tape math in Shop math to add them up.", "Pick 1/8, 1/16, or 1/32 for how fine the inch fractions are."] },
+  rucal: { n: "Calibrate ruler", d: "", ic: IC.ruler, view: vRuCal, start: sRuCal, hide: 1,
+    how: ["Pick what you have: a bank or ID card, a US quarter, or a dollar bill.", "Hold it flat against the screen and slide until the gold box is exactly as tall.", "Use + and − for fine steps. Tap Save."] },
+  mag: { n: "Magnifier", d: "Uses the camera to make small print bigger, like pill bottle labels. Can freeze the picture and turn on a light.", ic: IC.mag, view: vMag, start: sMag, wake: 1,
+    how: ["Point the back camera at the label. Hold it about a hand's width away so it can focus.", "Pick a zoom. 2x to 4x is usually sharpest.", "Shaky hands? Tap Freeze, then read the still picture at your own pace.", "High contrast, Inverted, or Yellow on black can make small print much easier to read.", "Light turns on the camera light where the phone allows it. Most Android phones do; iPhone web apps can't."] },
+  comp: { n: "Compass", d: "Shows which direction you're facing. You can mark a direction and follow the marker.", ic: IC.comp, view: vComp, start: sComp, wake: 1,

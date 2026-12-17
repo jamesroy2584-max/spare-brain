@@ -1,0 +1,25 @@
+const {chromium}=require('/home/user/node_modules/playwright');
+(async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});const ctx=await b.newContext({viewport:{width:412,height:917},deviceScaleFactor:2,serviceWorkers:'block'});
+await ctx.addInitScript(()=>{window.__src=0;const o=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...a){window.__src++;return o.apply(this,a)};});
+const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));const o={};const W=(t=300)=>p.waitForTimeout(t);
+const S=()=>p.evaluate(()=>JSON.parse(localStorage.nextmove).t2);
+const menu=async()=>{await p.click('#ts-menu');await W(300);};
+const pick=async(sel)=>{await p.click(sel);await W(250);};
+await p.goto('http://localhost:8777/#breathe');await W(1200);
+await menu();await p.screenshot({path:'/tmp/wq3/v164-menu.png'});
+await pick('[data-brp="3"]');await pick('[data-brl="1"]');await pick('[data-mus="rain"]');
+let t=await S();o.br1={pace:t.br.pace,len:t.br.len,cue:t.br.cue,musBy:t.musBy,mus:t.mus};
+o.chk=await p.$$eval('#br-pace [aria-checked="true"], #br-len [aria-checked="true"], #br-cue-o [aria-checked="true"]',x=>x.map(e=>e.textContent));
+await pick('[data-brp="4"]');o.br4=(await S()).br.pace;
+await p.screenshot({path:'/tmp/wq3/v164-menu2.png'});
+await p.click('#ts-back');await W(200);
+const s0=await p.evaluate(()=>window.__src);await p.click('#br-go');await W(9000);o.srcDuring=await p.evaluate(()=>window.__src)-s0;o.cue=await p.$eval('#br-cue',e=>e.textContent);
+o.disabled=await p.$$eval('#br-pace button',x=>x.every(b=>b.disabled));
+await p.click('#br-go');await W(400);o.after=await p.$eval('#br-cue',e=>e.textContent);
+// focus
+await p.goto('http://localhost:8777/#focus');await W(1200);await menu();
+o.foMusChecked=await p.$eval('#t2-mus [aria-checked="true"]',e=>e.textContent);
+await pick('[data-fol="1"]');await pick('[data-mus="waves"]');t=await S();o.fo={len:t.fo.len,musBy:t.musBy};
+await p.goto('http://localhost:8777/#breathe');await W(1200);await menu();o.brMusBack=await p.$eval('#t2-mus [aria-checked="true"]',e=>e.textContent);
+await p.goto('http://localhost:8777/#spin');await W(1200);await menu();o.spMus=await p.$eval('#t2-mus [aria-checked="true"]',e=>e.textContent).catch(()=>'none');
+console.log(JSON.stringify({o,errs},null,1));await b.close();})();

@@ -1,0 +1,62 @@
+    ${crisis ? `<div class="pt-cri" role="alert"><p><b>That sounds really heavy. You deserve a real person right now.</b></p><p>If you're in danger right now, call your local emergency number. In the US, you can also call or text 988, the Suicide and Crisis Lifeline, any time, for free.</p>
+      <div class="pt-acts"><a class="btn primary sm" href="tel:988">Call 988</a><a class="btn ghost sm" href="sms:988">Text 988</a><button class="btn ghost sm" data-pt-sos>Open SOS</button></div></div>` : ""}
+    <label class="pt-own">Topic (optional) <input id="pt-tp" maxlength="40" autocomplete="off"></label>
+    <textarea id="pt-tx" class="pt-tx" rows="7" maxlength="4000" aria-label="What's on your mind" placeholder="Type away..."></textarea>
+    <button class="btn primary pt-go" data-pt-tell>Tell ${nm()}</button>
+    <p class="muted fine">Saved on this phone only. Nobody else sees it. ${nm()} doesn't judge and doesn't give advice.</p>
+    ${D.length ? `<details class="fold"><summary><b>Things you told me</b> <span class="muted sm">(${D.length})</span></summary>${D.map((e, i) => `<div class="pt-dump"><p class="sm"><b>${esc(e.tp || "No topic")}</b> <span class="muted">${new Date(e.at).toLocaleDateString()}</span></p><p class="sm">${esc(e.t)}</p><button class="btn ghost sm" data-pt-del="${i}">Delete</button></div>`).join("")}</details>` : ""}</section>`; }
+  if (mode === "hug") return `<section class="pt">${top}<p class="eyebrow">Hug</p><h1>Heavy blanket hug</h1>
+    <div class="pt-stage pt-hug">${draw(lk, "calm", 2, "", w)}<div class="pt-blk" aria-hidden="true"></div></div>
+    <p class="pt-say">“Settle in. Stay as long as you like.”</p>
+    <p class="pt-hugtip"><b>Hug ${nm()} close to your chest.</b> Wrap your hands around the phone and squeeze gently.${canBuzz() ? ` Turn on the slow buzz below to feel ${nm()} hug you back.` : ""}</p>
+    <label class="pt-chk"><input type="checkbox" id="pt-hum" ${HG().hum ? "checked" : ""}> Low hum</label>
+    ${canBuzz() ? `<label class="pt-chk"><input type="checkbox" id="pt-bz" ${HG().bz ? "checked" : ""}> Slow buzz</label>
+    <label class="pt-chk pt-sub"><input type="checkbox" id="pt-bzk" ${HG().keep ? "checked" : ""}> Keep buzzing until I turn it off</label>
+    <p class="muted fine pt-sub">${HG().keep ? "Buzzing nonstop uses more battery." : "Stops on its own after 2 minutes. Keeping it on uses more battery."}</p>` : ""}
+    ${(rad() && (rad().on() || hugRad)) || HG().rad === "pause" ? `<div class="chips pt-hgr" role="radiogroup" aria-label="Radio during the hug"><span class="muted sm">Radio during the hug:</span>${[["keep", "Keep playing"], ["pause", "Pause"]].map(([k, n]) => `<button class="chip${HG().rad === k ? " on" : ""}" role="radio" aria-checked="${HG().rad === k}" data-pt-hgr="${k}">${n}</button>`).join("")}</div>` : ""}
+    <p class="muted fine pt-hgsv">These choices are saved until you change them.</p>
+    <p class="muted sm"><b>Real pressure on your body helps more than a picture on a screen.</b> Try a heavy blanket, a pillow on your lap, wrapping your arms around yourself and squeezing, or leaning your back against a wall.</p>
+    <button class="btn ghost pt-go" data-pt-hugd>Done</button></section>`;
+  if (mode === "shop") { const own = p.acc || [], s = season();
+    return `<section class="pt">${top}<p class="eyebrow">Closet</p><h1>Pebble shop</h1>
+    <div class="pt-stage">${draw(lk, "happy", 2, "", w)}</div><p class="muted">You have <b>${p.pb}</b> pebbles to spend. Anything you buy is yours to keep. Nothing ever goes away.</p>
+    <h2 class="pt-h2">Wear</h2><div class="chips">
+      <button class="chip" aria-pressed="${!p.wear && p.season !== false}" data-pt-wr="">Season: ${SEAS_N[s]}</button>
+      ${own.map((k) => `<button class="chip" aria-pressed="${p.wear === k}" data-pt-wr="${k}">${SHOP.find((x) => x[0] === k)[1]}</button>`).join("")}
+      <button class="chip" aria-pressed="${p.wear === "none" || (!p.wear && p.season === false)}" data-pt-wr="none">Nothing</button></div>
+    <label class="pt-chk"><input type="checkbox" id="pt-sea" ${p.season === false ? "" : "checked"}> Switch to a seasonal outfit on its own when the season changes</label>
+    <h2 class="pt-h2">Shop</h2><div class="pt-shop">${SHOP.filter(([k]) => !own.includes(k)).map(([k, n, c]) => `<div class="pt-item"><svg viewBox="0 0 200 252" class="pt-bot sm" aria-hidden="true">${accPreview(k)}</svg><span><b>${n}</b><span class="muted sm">${c} pebbles</span></span><button class="btn ghost sm" data-pt-buy="${k}" ${p.pb < c ? "disabled" : ""}>${p.pb < c ? `Need ${c - p.pb} more` : "Get it"}</button></div>`).join("") || `<p class="muted sm">You have everything. Nice closet.</p>`}</div></section>`; }
+  return "";
+}
+function accPreview(k) { return draw(P().look || "g", "happy", 2, "", k).replace(/^<svg[^>]*>|<\/svg>$/g, ""); }
+function modeBind(m) {
+  const p = P();
+  $$("[data-pt-mx]", m).forEach((b) => b.onclick = () => { stopMode(); mode = null; stayT = null; H.render(); window.scrollTo(0, 0); });
+  if (mode === "book" || mode === "stamps" || mode === "card") LIFE.bind(m);
+  $$("[data-pt-tk]", m).forEach((b) => b.onclick = () => { stayK = b.dataset.ptTk; wake(); H.render(); });
+  $$("[data-pt-ct]", m).forEach((b) => b.onclick = () => { const k = b.dataset.ptCt; if (k === "checkin") { stopMode(); mode = null; H.nav("checkin"); return; } stayT = { care: k, title: CARE_ST.find((x) => x[0] === k)[1] }; wake(); H.render(); });
+  $$("[data-pt-lt]", m).forEach((b) => b.onclick = () => { const x = [...(H.top3 ? H.top3() : []), ...(H.routines ? H.routines() : [])].find((y) => y.id === b.dataset.ptLt); if (!x) return; stayT = { ...x, top: (H.top3 ? H.top3() : []).some((y) => y.id === x.id) }; if (H.startWith && H.startWith(x.id, x.title)) return; wake(); H.render(); });
+  const dn = $("[data-pt-done]", m); if (dn) dn.onclick = () => { if (dn.dataset.ptDone === "care" && stayT) { const k = stayT.care; stayT = null; H.logTrk(k); mark(k); mark("stay"); toast("Logged. Nice work. What's next?"); H.render(); window.scrollTo(0, 0); return; }
+    if (dn.dataset.ptDone === "list" && stayT) { const id = stayT.id; stayT = null; mark("stay"); H.doneTask(id); H.render(); window.scrollTo(0, 0); return; } mark("stay"); stayK = ""; toast("Nice work. That counts. What's next?"); H.render(); window.scrollTo(0, 0); };
+  const nx = $("[data-pt-next]", m); if (nx) nx.onclick = () => { stayT = null; stayK = ""; H.render(); window.scrollTo(0, 0); };
+  const pe = $("[data-pt-edit]", m); if (pe) pe.onclick = () => { if (!stayT || !stayT.id || !H.edit) return; stayEd = true; H.edit(stayT.id); };
+  const op = $("[data-pt-open]", m); if (op) op.onclick = () => { if (stayT && H.startWith) H.startWith(stayT.id, stayT.title); };
+  const bk = $("[data-pt-brk]", m); if (bk) bk.onclick = () => { stopMode(); mode = null; stayT = null; toast("Opening Toys for your break. Breaks count too."); if (H.toys) H.toys(); else H.render(); };
+  const cv = $("#pt-cv", m); if (cv) { const ctx = cv.getContext("2d"); let dr = false, lx = 0, ly = 0; ctx.lineWidth = 6; ctx.lineCap = ctx.lineJoin = "round"; ctx.strokeStyle = "#4a3b2f";
+    const pt = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+    cv.onpointerdown = (e) => { dr = true; [lx, ly] = pt(e); cv.setPointerCapture?.(e.pointerId); e.preventDefault(); };
+    cv.onpointermove = (e) => { if (!dr) return; const [x, y] = pt(e); ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(x, y); ctx.stroke(); lx = x; ly = y; };
+    // v232: the bot follows your lead, draws underneath your lines, in empty space, at a calm pace
+    const cb = $("#pt-cvb", m), bx = cb.getContext("2d"), spots = []; let nS = 0, lastUp = 0, lastAdd = Date.now(), nAdd = 0;
+    const PACE = { little: [3, 4000, 20000, 15], more: [1, 2500, 10000, 30] };
+    const empty = () => { let best = null, bs = 1e9; let img; try { img = ctx.getImageData(0, 0, cv.width, cv.height).data; } catch (e) { img = null; }
+      for (let i = 0; i < 30; i++) { const x = 50 + Math.random() * (cv.width - 100), y = 50 + Math.random() * (cv.height - 100); let sc = 0;
+        if (img) for (let dy = -40; dy <= 40; dy += 8) for (let dx = -40; dx <= 40; dx += 8) { const px = Math.round(x + dx), py = Math.round(y + dy); if (img[(py * cv.width + px) * 4 + 3] > 0) sc++; }
+        for (const [sx, sy] of spots) if (Math.hypot(sx - x, sy - y) < 70) sc += 50;
+        if (sc < bs) { bs = sc; best = [x, y]; } if (sc === 0) break; }
+      return bs < 6 ? best : null; };
+    cv.onpointerup = cv.onpointercancel = () => { if (dr) { nS++; lastUp = Date.now(); } dr = false; };
+    clearInterval(mt); mt = setInterval(() => { if (!document.getElementById("pt-cv")) { stopMode(); return; } const P2 = PACE[P().dl || "little"]; if (!P2 || dr) return;
+      const now = Date.now(); if (nS < P2[0] || now - lastUp < P2[1] || now - lastAdd < P2[2] || nAdd >= P2[3]) return;
+      const at = empty(); if (!at) return; spots.push(at); nS = 0; lastAdd = now; nAdd++; const w = dood(bx, cb.width, cb.height, at), el = document.getElementById("pt-dl"); if (el) el.textContent = `“I added ${w}.”`; }, 1000);
+    $$("[data-pt-dlv]", m).forEach((b) => b.onclick = () => { P().dl = b.dataset.ptDlv; save(); $$("[data-pt-dlv]", m).forEach((c) => { const on = c === b; c.classList.toggle("on", on); c.setAttribute("aria-checked", on); }); const el = document.getElementById("pt-dl"); if (el) el.textContent = b.dataset.ptDlv === "watch" ? "“I'll just watch. This is all yours.”" : b.dataset.ptDlv === "more" ? "“Ooh, okay. I'll join in more.”" : "“I'll add a little bit now and then.”"; });

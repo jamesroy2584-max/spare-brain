@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>if (/^#\/?(nightlight|redlight)$/i.test(location.hash)) location.replace("light/index.html");</script>
+<script>try { var nmT = (JSON.parse(localStorage.nextmove || "{}").theme) || "dark"; if (nmT === "light" || (nmT === "auto" && matchMedia("(prefers-color-scheme: light)").matches)) document.documentElement.dataset.theme = "light"; } catch (e) {}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spare Brain: for days when your brain needs backup</title>
+<meta name="description" content="For days when your brain needs backup. Tracks tasks, health, sleep, meds, and money, picks the one thing you can do right now, and carries plain-language field guides that work offline. Optional helper bot for company. Free, no account.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jamesroy2584-max.github.io/spare-brain/">
+<meta property="og:site_name" content="Spare Brain">
+<meta property="og:title" content="Spare Brain: for days when your brain needs backup">
+<meta property="og:description" content="Tracks your tasks, health, sleep, and money, and picks the one thing you can do right now. Field guides and emergency help that work with no signal. Free, no account.">
+<meta property="og:image" content="https://jamesroy2584-max.github.io/spare-brain/icons/icon-512.png?v=291">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0E0F11">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230E0F11'/%3E%3Cg fill='none' stroke='%23FFB547' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M256 116 C214 96 160 112 150 160 C112 178 104 236 132 262 C108 300 134 352 184 352 C214 400 298 400 328 352 C378 352 404 300 380 262 C408 236 400 178 362 160 C352 112 298 96 256 116 Z' stroke-width='40'/%3E%3Cg stroke-width='32'%3E%3Cpath d='M256 166v164'/%3E%3Cg%3E%3Cpath d='M150 160 C182 166 200 186 194 214'/%3E%3Cpath d='M132 262 C166 252 196 264 204 292'/%3E%3C/g%3E%3Cg transform='translate(512,0) scale(-1,1)'%3E%3Cpath d='M150 160 C182 166 200 186 194 214'/%3E%3Cpath d='M132 262 C166 252 196 264 204 292'/%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spare Brain">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <button class="nav-back" id="b-back" hidden aria-label="Go back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
+  <div class="brand">
+    <svg viewBox="0 0 512 512" width="28" height="28" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#1C1E22"/><g fill="none" stroke="#FFB547" stroke-linecap="round" stroke-linejoin="round"><path d="M256 116 C214 96 160 112 150 160 C112 178 104 236 132 262 C108 300 134 352 184 352 C214 400 298 400 328 352 C378 352 404 300 380 262 C408 236 400 178 362 160 C352 112 298 96 256 116 Z" stroke-width="40"/><g stroke-width="32"><path d="M256 166v164"/><g><path d="M150 160 C182 166 200 186 194 214"/><path d="M132 262 C166 252 196 264 204 292"/></g><g transform="translate(512,0) scale(-1,1)"><path d="M150 160 C182 166 200 186 194 214"/><path d="M132 262 C166 252 196 264 204 292"/></g></g></g></svg>
+    <span>Spare Brain</span>
+  </div>
+  <button class="sos-btn" id="b-sos" aria-label="SOS: emergency guides">SOS</button>
+  <nav class="tabs" aria-label="Sections">
+    <button data-view="brief" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12m-5-6 6 6-6 6"/></svg>Today</button>
+    <button data-view="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>List</button>
+    <button data-view="toys"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><circle cx="8" cy="16" r="3"/><circle cx="16" cy="16" r="3"/></svg>Toys</button>
+    <button data-view="fit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg>Exercise</button>
+    <button data-view="health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>Health</button>
+    <button data-view="tools"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/></svg>Toolbox</button>
+  </nav>
+</header>
+
+<div id="preview-note" class="note" hidden>Preview mode: this browser blocks saving, so changes reset when you leave. The published link saves on your device.</div>
+
+<main id="main" tabindex="-1"></main>
+
+<!-- Task editor -->
+<dialog id="editor" class="sheet" aria-labelledby="ed-title">
+  <form method="dialog" id="ed-form">
+    <header class="sheet-h">
+      <h2 id="ed-title">New task</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Close">&times;</button>
+    </header>
+    <div class="sheet-b">
+      <label class="fld"><span>What is it?</span><input id="f-title" required maxlength="120" placeholder="Tap an idea below, or type" autocomplete="off"></label>
+      <div id="f-title-s"></div>
+      <div class="fld"><span>Category</span><div class="chips" id="f-cat" role="radiogroup" aria-label="Category"></div></div>
+      <div class="row2">
+        <div><label class="fld"><span>Due <em>(optional)</em></span><input id="f-due" type="date"></label>
+          <div id="f-due-s"></div></div>
+        <div><label class="fld"><span>Exact time <em>(optional)</em></span><input id="f-at" type="time" step="300"></label>
+          <div id="f-at-s"></div></div>
+      </div>
+      <div class="fld"><span>Can it be done before its date?</span><div class="chips" id="f-early" role="radiogroup" aria-label="Can it be done before its date?"></div></div>
+      <div class="row2">
+        <label class="fld"><span>Repeats</span>
+          <select id="f-rep"><option value="0">Never</option><option value="1">Daily</option><option value="7">Weekly</option><option value="14">Every 2 weeks</option><option value="30">Monthly</option><option value="90">Every 3 months</option><option value="180">Every 6 months</option><option value="365">Yearly</option></select>
+        </label>
+      </div>
+      <div class="fld"><span>Where can you do it?</span><div class="seg" id="f-where" role="radiogroup" aria-label="Where"></div></div>
+      <div class="fld"><span>Best time of day?</span><div class="seg" id="f-tod" role="radiogroup" aria-label="Best time of day"></div></div>
+      <div class="fld"><span>How long will it take?</span><div class="seg" id="f-mins" role="radiogroup" aria-label="Minutes"></div></div>
+      <div class="row2">
+        <div class="fld"><span>How important?</span><div class="seg" id="f-imp" role="radiogroup" aria-label="Importance"></div></div>
+        <div class="fld"><span>Energy it takes</span><div class="seg" id="f-eff" role="radiogroup" aria-label="Energy needed"></div></div>
+      </div>
+      <label class="fld"><span>Steps or notes <em>(one per line)</em></span><textarea id="f-notes" rows="3" placeholder="Optional. Tap suggestions below to build steps."></textarea></label>
+      <div id="f-notes-s"></div>
+      <p class="hist muted sm" id="f-hist" hidden></p>
+      <p class="f-guide" id="f-guide" hidden></p>
+      <div class="fld">
+        <span>Reference photo <em>(optional)</em></span>
+        <div id="f-photo" class="photo-slot"></div>
+        <div class="photo-actions">
+          <label class="btn ghost sm"><input type="file" accept="image/*" capture="environment" id="f-cam" hidden><span id="f-cam-lbl">Take photo</span></label>
+          <label class="btn ghost sm"><input type="file" accept="image/*" id="f-file" hidden><span id="f-file-lbl">Choose a photo</span></label>
+          <button type="button" class="btn ghost sm" id="f-mark" hidden>Draw on photo</button>
+          <button type="button" class="btn ghost sm danger" id="f-unphoto" hidden>Remove photo</button>
+        </div>
+      </div>
+      <div id="f-done"></div>
+    </div>
+    <footer class="sheet-f">
+      <button type="button" class="btn ghost danger" id="f-del" hidden>Delete</button>
+      <span class="grow"></span>
+      <button type="button" class="btn ghost" id="f-remind" hidden>Reminder</button>
+      <button type="button" class="btn ghost" data-close>Cancel</button>
+      <button type="submit" class="btn primary" id="f-save">Save</button>
+    </footer>
+  </form>
+</dialog>
+
+<!-- Calendar reminder -->
+<dialog id="remind" class="sheet" aria-labelledby="rm-h">
+  <form method="dialog" id="rm-form">
+    <header class="sheet-h"><h2 id="rm-h">Add a reminder</h2><button type="button" class="icon-btn" data-close aria-label="Close">&times;</button></header>
+    <div class="sheet-b">
+      <p class="rm-task" id="rm-task"></p>
+      <div class="fld"><span>Which day?</span><div class="chips" id="rm-day" role="radiogroup" aria-label="Day"></div></div>
+      <label class="fld" id="rm-date-w" hidden><span>Pick a date</span><input type="date" id="rm-date"></label>
+      <div class="fld"><span>What time?</span><div class="chips" id="rm-time" role="radiogroup" aria-label="Time"></div></div>
+      <label class="fld" id="rm-clock-w" hidden><span>Pick a time</span><input type="time" id="rm-clock" value="09:00"></label>

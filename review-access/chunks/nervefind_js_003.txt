@@ -1,0 +1,104 @@
+    what: "A muscle that knots or tightens is a different problem from restless legs, with a different fix.",
+    steps: [["Gently stretch the muscle", "Slow, no bouncing.", ["fit", "yoga"]],
+      ["Read the spasm guide", "", ["guide", "msspasm"]]] },
+  general: { n: "Weird, but no clear pattern", term: "",
+    what: "That's normal. MS sensations are hard to name. Running this a few times on different days builds a picture you can show your doctor.",
+    steps: [["Cool down if you're warm", "", ["guide", "msheat"]],
+      ["Change position or move a little", ""],
+      ["Give your brain something else", "", ["toy", "wrap"]]] },
+};
+
+function actBtn(a) {
+  if (!a) return "";
+  const [t, v] = a;
+  if (t === "toy") return `<button class="btn ghost sm" data-nft="${v}">${v === "breathe" ? "Breathe with me" : "Bubble wrap"}</button>`;
+  if (t === "guide") return `<button class="btn ghost sm" data-nfg="${v}">Open guide</button>`;
+  if (t === "fit") return `<button class="btn ghost sm" data-nfx="${v}">${v === "yoga" ? "Gentle stretches" : "Balance moves"}</button>`;
+  return "";
+}
+function sayIt(x) {
+  const P = guess(x), f = x.feel.filter((k) => k !== "dunno"), t = x.t || {}, out = [];
+  const where = x.where.length ? `my ${andL(x.where.map((w) => WS[w]))}` : "my skin";
+  if (f.length) out.push(`${where[0].toUpperCase() + where.slice(1)} ${x.where.length === 1 && !["feet", "legs", "arms"].includes(x.where[0]) ? "feels" : "feel"} ${andL(f.map((k) => k === "muff" ? "muffled" : k === "touch" ? "painful to light touch" : k === "urge" ? "like they need to move" : FS[k]))}.`);
+  if (f.includes("muff")) out.push("The muffled part feels like a thin layer between my skin and the world.");
+  if (t.brush === "less") out.push("A soft touch feels weaker there than on normal skin.");
+  if (t.brush === "hurt") out.push("A soft touch there hurts.");
+  if (t.cool === "less") out.push("Cool feels less cold there.");
+  if (t.cool === "hurt") out.push("Cool hurts there.");
+  if (rlsCount(x) === 4) out.push("I get an urge to move my legs that starts at rest, eases when I move, and is worse at night.");
+  if (x.dur) out.push(`It's been ${{ new: "going on since today or yesterday", days: "going on a few days", weeks: "going on for weeks", months: "going on for months or longer", onoff: "coming and going" }[x.dur]}.`);
+  if (x.both === "stops") out.push("It's stopping me doing things or sleeping.");
+  if (x.heat === "y") out.push("It's worse when I'm hot.");
+  const terms = [...new Set([...f.map((k) => FD[k]).filter(Boolean), ...P.map((k) => PAT[k].term).filter(Boolean)])].slice(0, 5);
+  return out.join(" ") + (terms.length ? ` (Doctor words: ${terms.join("; ")}.)` : "");
+}
+function vPlan() {
+  const P = guess(d), main = P.filter((k) => k !== "general" || P.length === 1), n = dn4(d), say = sayIt(d);
+  const sum = [d.where.length ? `Where: ${andL(d.where.map((w) => WS[w]))}` : "", d.feel.filter((x) => x !== "dunno").length ? `Feels: ${andL(d.feel.filter((x) => x !== "dunno").map((x) => FS[x]))}` : ""].filter(Boolean).join(" · ");
+  const warn = [d.dur === "new" ? `<p class="pf-warn"><b>New since today or yesterday?</b> If it lasts past a day, call your neurologist. New MS symptoms that stick around can be a relapse.</p>` : "",
+    d.heat === "y" ? `<p class="pf-warn nf-note"><b>Worse when you're hot.</b> Heat turns up old MS symptoms for a while, and cooling down usually turns them back down. That isn't new damage.</p>` : ""].join("");
+  const n1 = main.length === 1, card = (k, i) => { const K = PAT[k];
+    return `<section class="pf-wrap nf-pat"><p class="eyebrow">${n1 ? "Best fit" : `Fits what you said · ${i + 1} of ${main.length}`}</p><h2>${esc(K.n)}</h2>${K.term ? `<p class="muted sm">Doctor word: ${esc(K.term)}</p>` : ""}<p>${esc(K.what)}</p>
+      ${k === "nerve" ? `<p class="muted sm">You marked ${n} of the 10 signs on the DN4, a short nerve pain questionnaire doctors use. 4 or more points toward nerve pain, but two of the signs need a pin test at the office.${d.feel.includes("shock") ? " If zaps run down your back or limbs when you bend your head forward, that's called Lhermitte's sign. Common in MS. Mention it at your next visit." : ""}</p>` : ""}
+      ${k === "nerve" && d.t.press === "better" ? `<p class="muted sm">Your firm press test helped. Start with that one.</p>` : ""}
+      <h3 class="nf-h3">Try these</h3><ol class="nf-steps">${K.steps.map(([t, s, a]) => `<li><b>${esc(t)}</b>${s ? ` <span class="muted sm">${esc(s)}</span>` : ""}${a ? `<div>${actBtn(a)}</div>` : ""}</li>`).join("")}</ol>
+      ${K.doc ? `<p class="nf-doc"><b>For your doctor:</b> ${esc(K.doc)}</p>` : ""}</section>`; };
+  return `<section class="list-h pf-h"><div><p class="eyebrow">Nerve and skin check · what it might be</p><h1>${main.length > 1 ? "A few things going on" : esc(PAT[main[0]].n)}</h1>${sum ? `<p class="muted sm">${esc(sum)}</p>` : ""}</div></section>
+    ${warn}${main.map(card).join("")}
+    ${say ? `<section class="pf-wrap pf-doc"><h2>Say it like this</h2><p class="muted sm">Copy this into a message, or read it out at your visit.</p><p class="nf-say" id="nf-say">${esc(say)}</p><div class="cta-row"><button class="btn ghost sm" data-nf="copy">Copy</button></div></section>` : ""}
+    <section class="pf-wrap pf-call"><h2>When to call</h2><p>New, spreading, or worse for more than a day: your neurologist, today. A wound you didn't feel: your doctor, today. Sudden one-sided numbness or weakness, numbness between the legs, or losing bladder or bowel control: 911.</p><div class="cta-row"><a class="btn sos sm" href="tel:911">Call 911</a></div></section>
+    <details class="pf-why nf-src"><summary>Where this comes from</summary><ul>${SRC.map(([t, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul></details>
+    <div class="pf-nav">${d.saved ? `<button class="btn primary lg" data-nf="done">Done</button>` : `<button class="btn ghost" data-nf="back">Back</button><button class="btn primary lg" data-nf="save">Save to my doctor summary</button>`}</div>
+    <p class="muted fine">Saved on this phone only. A guess to help you talk to your doctor, not a diagnosis.</p>`;
+}
+
+function view() {
+  if (!d) start();
+  if (d.flag) return vFlag();
+  return { safe: vSafe, where: vWhere, feel: vFeel, test: vTest, rls: vRls, when: vWhen, plan: vPlan }[d.step]();
+}
+function toggle(arr, k) { const i = arr.indexOf(k); if (i >= 0) arr.splice(i, 1); else arr.push(k); }
+function bind(m) {
+  const re = () => { H.render(); window.scrollTo(0, 0); };
+  const tog = (attr, arr, excl) => $$(`[data-${attr}]`, m).forEach((b) => b.onclick = () => {
+    const k = b.getAttribute("data-" + attr); toggle(arr, k);
+    if (excl && k === excl && arr.includes(k)) arr.splice(0, arr.length, k); else if (excl && k !== excl) { const j = arr.indexOf(excl); if (j >= 0) arr.splice(j, 1); }
+    $$(`[data-${attr}]`, m).forEach((x) => { const on = arr.includes(x.getAttribute("data-" + attr)); x.classList.toggle("on", on); x.setAttribute("aria-checked", on); });
+  });
+  tog("nfw", d.where); tog("nfe", d.feel, "dunno");
+  $$("[data-nfr]", m).forEach((b) => b.onclick = () => {
+    const g = b.dataset.nfr, v = b.dataset.v, T = TESTS.some((x) => x[0] === g) ? d.t : RLSQ.some((x) => x[0] === g) ? d.r : null;
+    const cur = T ? T[g] : d[g], nv = cur === v ? undefined : v;
+    if (T) { if (nv) T[g] = nv; else delete T[g]; } else d[g] = nv || null;
+    $$(`[data-nfr="${g}"]`, m).forEach((x) => { const on = x.dataset.v === nv; x.classList.toggle("on", on); x.setAttribute("aria-checked", on); });
+    const nx = $('[data-nf="next"]', m); if (nx && d.step === "test") nx.textContent = Object.keys(d.t).length ? "Next" : "Skip";
+  });
+  $$("[data-nff]", m).forEach((b) => b.onclick = () => { d.flag = b.dataset.nff; logFlag(d.flag); re(); });
+  $$("[data-nft]", m).forEach((b) => b.onclick = () => H.toy(b.dataset.nft));
+  $$("[data-nfg]", m).forEach((b) => b.onclick = () => H.guide(b.dataset.nfg));
+  $$("[data-nfx]", m).forEach((b) => b.onclick = () => H.fit(b.dataset.nfx));
+  $$("[data-nf]", m).forEach((b) => b.onclick = () => {
+    const a = b.dataset.nf, L = steps(), i = L.indexOf(d.step);
+    if (a === "next") { d.step = L[Math.min(L.length - 1, i + 1)]; return re(); }
+    if (a === "back") return back() || H.back();
+    if (a === "unflag") { d.flag = null; return re(); }
+    if (a === "goon") { d.flag = null; d.okFlag = true; d.step = "where"; return re(); }
+    if (a === "copy") { const t = $("#nf-say", m)?.textContent || ""; (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => toast("Copied."), () => toast("Couldn't copy. Press and hold the text to select it.")); return; }
+    if (a === "save") return saveIt();
+    if (a === "done") { d = null; H.back(); }
+  });
+}
+function trim() { const L = log(); if (L.length > NS_MAX) L.splice(0, L.length - NS_MAX); }
+function logFlag(f) { log().push({ d: isoOff(0), at: Date.now(), flag: f }); trim(); save(); }
+function saveIt() {
+  const e = { d: isoOff(0), at: Date.now(), where: d.where.slice(), feel: d.feel.slice(), t: { ...d.t }, r: { ...d.r }, k: guess(d) };
+  if (d.dur) e.dur = d.dur; if (d.both) e.both = d.both; if (d.heat) e.heat = d.heat;
+  log().push(e); trim(); save(); d.saved = true;
+  toast("Saved. It shows up in your doctor summary under Health."); H.render();
+}
+
+// ---- Health tab row and doctor summary ----
+function row() {
+  const n = log().filter((e) => !e.flag && e.d >= isoOff(-6)).length;
+  return `<div class="hb-row"><div><b>Nerve and skin check</b><p class="muted sm">Numb, muffled, tingling, burning, zaps, touch that hurts, restless legs. It figures out which kind you have and suggests things to try.${n ? ` ${n} this week.` : ""}</p></div><button class="btn ghost" data-go-nf>Check</button></div>`;
+}

@@ -1,0 +1,12 @@
+    "Share the load. Make a list of jobs others can take: groceries, yard, rides, a meal. People want to help; give them a task.",
+    "Take care of you. Sleep, your own friends, breaks. Caregiver burnout is real and doesn't help anyone.",
+    "The MS Navigator (1-800-344-4867) supports care partners too, including support groups and respite options."
+  ],
+  shortcut: "Ask before helping, believe invisible symptoms, share the load, and protect your own energy.",
+  avoid: ["Don't do everything for the person with MS without asking.", "Don't compare the person to other people with MS.", "Don't burn yourself out quietly."],
+  sources: [CARE, OVER, NAV, MSIFL, DISA],
+  m: M({ head: ["overwhelmed", "lonely", "fine"], who: ["family", "alone"], kw: ["caregiver", "care partner", "spouse", "family", "how to help", "partner with ms", "burnout", "support"] })
+}
+);
+window.GUIDES.forEach((g) => { if (!g.cheese && g.shortcut) g.cheese = g.shortcut; });
+})();

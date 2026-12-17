@@ -1,0 +1,75 @@
+/* Spare Brain field guides. Researched ahead of time; sources listed on each guide.
+   m = match hints used by the briefing: loc (where), head (head state), body, fuel, fire. */
+window.GUIDES = [
+{
+  id: "overwhelmed", title: "Too Much in Your Head: Write It All Down", short: "Write everything down, then pick one thing to do", mins: 15, e: 1,
+  voice: "Too many tabs open upstairs. We close them on paper, not in your head.",
+  callouts: ["Set a timer for 10 minutes. The limit keeps it from turning into a planning session.", "Dump everything, one line each. Tasks, worries, half-promises. No sorting yet.", "Sort into three piles: Act soon, Schedule for a date, Drop.", "Circle ONE item from the Act pile. That's your next move."],
+  steps: ["Start a 10-minute timer.", "Write down everything on your mind that isn't finished, one thing per line. Stuck? Check your email and calendar, and picture each room of your home.", "When the timer ends, label each line: Act, Schedule, or Drop.", "Any Act item that takes under 2 minutes: do that item now.", "Circle one Act item. Add the rest to the List tab."],
+  cheese: "Do the dump as a voice memo while pacing, then read it back. Talking is faster than writing and counts.",
+  avoid: ["Don't sort while you dump. Sorting kills the flow and you'll stop early.", "Don't try to rank 40 things. Route first (Act/Schedule/Drop), rank only the short Act pile."],
+  sources: [["Fokus: The Brain Dump Method", "https://www.getfokus.com/blog/brain-dump-method/"], ["How to Stop Procrastinating: Brain Dump", "https://howtostopprocrastinating.org/techniques/brain-dump/"]],
+  m: { head: ["overwhelmed", "scattered"], loc: ["home", "work", "school", "bed"] }
+},
+{
+  id: "cantstart", title: "Shrink the First Step", short: "Can't get started", mins: 5, e: 1,
+  voice: "You're not lazy. The first step's just too big. We shrink it until it's almost insulting.",
+  callouts: ["Step one is sitting in the chair. That's it.", "Open what the task needs: the lid, the file, or the browser tab.", "Phone face-down in a drawer. Out of reach, out of mind.", "Five-minute timer. You're allowed to quit when it rings."],
+  steps: ["Name the task, then name a first step so small it feels silly (\"open the document,\" not \"write the report\").", "Do only that tiny first step.", "Start a 5-minute timer. Keep going until it rings.", "Still stuck? Shrink again: \"sit in the chair,\" \"find the file.\"", "If you can, do the task next to someone else, in person or on a call. Having someone nearby makes starting easier. This is called body doubling."],
+  cheese: "Tell yourself you're just \"getting it ready for later.\" Setup tricks your brain into starting.",
+  avoid: ["Don't wait to feel motivated. Starting makes the motivation, not the other way round."],
+  sources: [["Brain.fm: How to Start a Task When You Have ADHD", "https://www.brain.fm/blog/adhd-task-initiation"], ["The Brain Deck: Start a Task When Overwhelmed", "https://www.thebraindeck.com/blog/how-to-start-a-task-when-overwhelmed"]],
+  m: { head: ["cantstart", "fine"], loc: ["home", "work", "school"] }
+},
+{
+  id: "mess", title: "10-Minute Room Reset", short: "Place is a wreck", mins: 10, e: 2,
+  voice: "Crime scene's one room, not the whole house. We work one room, ten minutes, then we leave.",
+  callouts: ["Drop zone: a basket for everything that lives in another room.", "Trash bag first. Fastest visible win.", "Clear one surface completely. It resets the whole room's look.", "Timer on. When it rings, you're done. Seriously."],
+  steps: ["Pick one room. Start a 10-minute timer.", "Trash bag lap: grab everything that's obviously trash.", "Basket lap: anything that belongs elsewhere goes in the basket. Don't put things away yet.", "Clear one surface (coffee table, counter) all the way.", "Timer rings: stop. Put away what's in the basket later or tomorrow."],
+  cheese: "Only do the trash lap and one surface. That's 80% of the visual difference for 30% of the work.",
+  avoid: ["Don't start deep-cleaning or organizing a drawer. That's a different mission."],
+  sources: [["Homes & Gardens: Declutter in 10 Minutes", "https://www.homesandgardens.com/solved/declutter-house-in-10-minutes"], ["Public Storage: Decluttering When Overwhelmed", "https://www.publicstorage.com/blog/organizing/decluttering-when-youre-overwhelmed-low-effort-systems-that-stick.html"]],
+  m: { loc: ["home"], kw: ["mess", "messy", "clean", "dishes", "laundry", "clutter"] }
+},
+{
+  id: "bored", title: "Bored: Find Something to Do", short: "Quick ideas for when you're bored", mins: 30, e: 1,
+  voice: "Bored means your brain's got fuel and nowhere to put it. We point it somewhere.",
+  callouts: ["Play something you already own. One round.", "Read one chapter. Or one page.", "Shoes on, door open. Outside counts even for five minutes.", "Make something: sketch, build, write. Badly is fine."],
+  steps: ["Pick one kind of activity: play, learn, move, or make.", "Play: one round or one level, no new downloads.", "Learn: one lecture or video you saved and never watched.", "Move: walk to the mailbox or around the block.", "Make: sketch, cook, or start a tiny build. Quit after 20 minutes if it's not fun."],
+  cheese: "Check your list first. Boredom plus a 10-minute chore feels better than either alone.",
+  avoid: ["Don't doomscroll. It feels like a break and leaves you more bored."],
+  sources: [["Good Housekeeping: What to Do When Bored", "https://www.goodhousekeeping.com/life/a70954141/what-to-do-bored"], ["wikiHow: Productive Things to Do When Bored", "https://www.wikihow.com/Productive-Things-to-Do-when-Bored"]],
+  m: { head: ["bored"], loc: ["home", "bed"] }
+},
+{
+  id: "fatigue", title: "Low-Energy Day", short: "What to do when your energy is low", mins: 15, e: 1,
+  voice: "Fuel's low. Today we spend energy like it's cash, only on what matters.",
+  callouts: ["Sit to do standing jobs. A stool at the counter saves real energy.", "Put the stuff you use within arm's reach.", "Hand it off: delivery, store pickup, or ask someone.", "Rest before you crash, not after. Set a timer."],
+  steps: ["Pick the one or two things that actually matter today. Drop, delegate, or move the rest.", "Do the hardest thing when you're strongest (often morning).", "Break big tasks into pieces with rests between.", "Sit when you can. Gather everything before you start so you don't walk back and forth.", "Schedule a rest break before you feel wiped."],
+  cheese: "Order groceries and supplies online. A delivery fee is cheaper than a lost afternoon.",
+  avoid: ["Don't spend a good-energy hour on low-value chores.", "Don't push through until you crash. That costs tomorrow too."],
+  sources: [["National MS Society: Tips to Conserve Energy", "https://www.nationalmssociety.org/news-and-magazine/momentum-magazine/living-well/tips-to-conserve-energy"], ["VA MS Centers: Energy Management and Daily Living", "https://www.va.gov/MS/LEARN_ABOUT_MULTIPLE_SCLEROSIS/Energy_Management_and_Daily_Living_in_Multiple_Sclerosis.asp"]],
+  m: { fuel: [1], loc: ["home", "bed", "work"] }
+},
+{
+  id: "pain", title: "Pain or Symptom Flare Day", short: "When pain or other symptoms are worse than usual", mins: 10, e: 1,
+  voice: "Bad body day. New plan: lower the bar, keep moving a little, write down what happened.",
+  callouts: ["Heat or comfort first: warm bath, heat pad, whatever helps.", "Log it: what happened, what you did, how bad.", "Water and your meds as prescribed.", "Gentle movement, only if your body allows it today."],
+  steps: ["Soothe first: heat pad, warm bath, comfortable position.", "Cut back on activity, but don't stop completely.", "Pace: take breaks before the pain forces you to stop.", "Write a quick note in a pain diary: trigger, level, what helped.", "Remind yourself that flares pass. If the pain is new, different, or severe, call your doctor or care team."],
+  cheese: "Keep a written flare plan on the fridge so you don't have to think on bad days.",
+  avoid: ["Don't change your medication on your own. Ask your care team first.", "Don't make up for lost time on the next good day. That's how the next flare starts."],
+  sources: [["NHS inform: Coping with a Flare-Up of Chronic Pain", "https://www.nhsinform.scot/illnesses-and-conditions/brain-nervs-and-spinal-cord/chronic-pain/coping-with-a-flare-up-of-chronic-pain/"], ["VA Whole Health: Pain Flare Management Plan", "https://www.va.gov/WHOLEHEALTHLIBRARY/tools/a-pain-flare-management-plan-suggestions-to-offer-patients.asp"]],
+  m: { body: [3], loc: ["home", "bed"] }
+},
+{
+  id: "anxious", title: "Anxious: 5-4-3-2-1 Grounding", short: "Calm down by naming what you see, hear, and feel", mins: 5, e: 1,
+  voice: "Your head's running a scenario that hasn't happened. We bring it back to the room.",
+  callouts: ["Five things you can see.", "Four things you can feel.", "Three things you can hear.", "Two you can smell, one you can taste."],
+  steps: ["Name 5 things you can see.", "Name 4 things you can feel (chair, feet, blanket, air).", "Name 3 things you can hear.", "Name 2 things you can smell.", "Name 1 thing you can taste. Then pick one small task from your list."],
+  cheese: "Say the things you notice out loud, even under your breath. Saying them works faster than thinking them.",
+  avoid: ["Don't make big decisions while spinning. Ground first, decide after."],
+  sources: [["Cleveland Clinic: 5-4-3-2-1 Grounding", "https://health.clevelandclinic.org/54321-grounding-technique"], ["Cleveland Clinic: Grounding Techniques", "https://health.clevelandclinic.org/grounding-techniques"]],
+  m: { head: ["anxious"], loc: ["home", "work", "school", "car", "waiting", "out", "bed"] }
+},
+{
+  id: "sleep", title: "Can't Sleep", short: "Steps to settle down and fall asleep", mins: 20, e: 1,

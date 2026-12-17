@@ -1,0 +1,116 @@
+/* Spare Brain: Money. Household budget, on-device. Balances you type in, income, bills, treat and slush money, savings goals,
+   and a day-by-day forecast that answers "how much can I safely spend before payday?" Uses helpers from app.js at runtime. */
+window.NMBudget = function (H) {
+"use strict";
+const { $, $$, esc, uid, isoOff, save, render, toast, confirmBox } = H;
+const BF = [["week", "Weekly"], ["2wk", "Every 2 weeks"], ["semi", "1st & 15th"], ["month", "Monthly"], ["quarter", "Every 3 months"], ["year", "Yearly"], ["once", "One time"]];
+const BF_INC = BF.filter(([k]) => !["quarter", "year"].includes(k));
+const BPER = [["day", "Per day"], ["week", "Per week"], ["month", "Per month"]];
+const BCAT = [["home", "Housing"], ["util", "Utilities"], ["car", "Car & gas"], ["ins", "Insurance"], ["med", "Medical"], ["food", "Groceries"], ["debt", "Debt"], ["subs", "Subscriptions"], ["pet", "Pets"], ["other", "Other"]];
+const BMO = { week: 52 / 12, "2wk": 26 / 12, semi: 2, month: 1, quarter: 1 / 3, year: 1 / 12, once: 0 };
+const BH = 60; // forecast days
+let WK = null;
+const bud = () => { H.S().bud ||= {}; const b = H.S().bud; b.acct ||= []; b.inc ||= []; b.bills ||= []; b.pots ||= []; b.goals ||= []; b.log ||= []; return b; };
+const money = (n, c) => { const v = Math.round((+n || 0) * 100) / 100; return (v < 0 ? "-" : "") + "$" + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: c === 0 ? 0 : 2, maximumFractionDigits: c === 0 ? 0 : 2 }); };
+const money0 = (n) => money(n, Math.abs(n) >= 1000 ? 0 : 2);
+const bD = (s) => new Date(s + "T12:00");
+const bIso = (d) => d.toLocaleDateString("en-CA");
+const bAdd = (s, n) => { const d = bD(s); d.setDate(d.getDate() + n); return bIso(d); };
+const bDays = (a, b) => Math.round((bD(b) - bD(a)) / 864e5);
+const bFmt = (s) => bD(s).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+const bIn = (n) => n < 0 ? `${-n} day${n === -1 ? "" : "s"} late` : n === 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n} days`;
+function bMonths(s, n, dom) { const d = bD(s), y = d.getFullYear(), m = d.getMonth() + n, last = new Date(y, m + 1, 0).getDate(); return bIso(new Date(y, m, Math.min(dom || d.getDate(), last), 12)); }
+// next occurrence after date s, on schedule f
+function bNext(s, f, dom) {
+  if (f === "week") return bAdd(s, 7);
+  if (f === "2wk") return bAdd(s, 14);
+  if (f === "semi") { const d = bD(s); return d.getDate() < 15 ? bIso(new Date(d.getFullYear(), d.getMonth(), 15, 12)) : bIso(new Date(d.getFullYear(), d.getMonth() + 1, 1, 12)); }
+  if (f === "month") return bMonths(s, 1, dom);
+  if (f === "quarter") return bMonths(s, 3, dom);
+  if (f === "year") return bMonths(s, 12, dom);
+  return null;
+}
+// all dates for item from its next date through end
+function bOcc(it, end) { const out = []; let d = it.next, n = 0; while (d && d <= end && (!it.end || d <= it.end) && n++ < 400) { out.push(d); d = bNext(d, it.freq, it.dom); } return out; }
+const bLeft = (it) => it.end && it.freq !== "once" ? bOcc(it, it.end).length : 0;
+const bEnds = (x) => x.freq === "once" ? "" : x.end ? ` · ${bLeft(x)} left, last ${esc(bFmt(x.end))}` : " · repeats";
+const potRate = (p) => (+p.amt || 0) / (p.per === "day" ? 1 : p.per === "week" ? 7 : 365 / 12);
+function potStart(p, t) { if (p.per === "day") return t; const d = bD(t); if (p.per === "week") { const k = (d.getDay() + 6) % 7; return bAdd(t, -k); } return bIso(new Date(d.getFullYear(), d.getMonth(), 1, 12)); }
+function potEnd(p, t) { if (p.per === "day") return t; if (p.per === "week") return bAdd(potStart(p, t), 6); const d = bD(t); return bIso(new Date(d.getFullYear(), d.getMonth() + 1, 0, 12)); }
+const potSpent = (p, t) => { const s = potStart(p, t); return bud().log.filter((l) => l.pot === p.id && l.d >= s && l.d <= t).reduce((a, l) => a + l.amt, 0); };
+const potLeft = (p, t) => Math.max(0, (+p.amt || 0) - potSpent(p, t));
+const goalLeft = (g) => Math.max(0, (+g.target || 0) - (+g.saved || 0));
+function goalMo(g, t) { const left = goalLeft(g); if (!left) return 0; if (!g.by) return +g.per || 0; const mo = Math.max(1, (bDays(t, g.by) / (365 / 12))); return left / mo; }
+
+function bCalc() {
+  const b = bud(), t = isoOff(0), end = bAdd(t, BH);
+  const onHand = b.acct.reduce((a, x) => a + (+x.bal || 0), 0);
+  const held = b.goals.reduce((a, g) => a + (+g.saved || 0), 0);
+  const avail = onHand - held;
+  const incE = b.inc.flatMap((i) => bOcc(i, end).map((d) => ({ d: d < t ? t : d, late: d < t, amt: +i.amt || 0, it: i, k: "inc" })));
+  const billE = b.bills.flatMap((x) => bOcc(x, end).map((d) => ({ d: d < t ? t : d, due: d, late: d < t, amt: +x.amt || 0, it: x, k: "bill" })));
+  const nextPay = b.inc.map((i) => i.next).filter((d) => d && d > t).sort()[0] || null;
+  const payDays = nextPay ? bDays(t, nextPay) : 30;
+  const payEnd = nextPay ? bAdd(nextPay, -1) : bAdd(t, 29);
+  const billsBefore = billE.filter((e) => e.d <= payEnd).reduce((a, e) => a + e.amt, 0);
+  const potRes = b.pots.reduce((a, p) => { const pe = potEnd(p, t); const rest = Math.max(0, bDays(pe, payEnd)); return a + Math.min(potLeft(p, t) + potRate(p) * rest, potRate(p) * 400); }, 0);
+  const safe = avail - billsBefore - potRes;
+  const nInc = Math.max(1, b.inc.reduce((a, i) => a + (BMO[i.freq] || 0), 0));
+  const goalMoT = b.goals.reduce((a, g) => a + goalMo(g, t), 0);
+  const goalPerPay = goalMoT / nInc;
+  // day-by-day forecast
+  const pts = []; let bal = avail, low = { v: Infinity, d: t }, set = 0;
+  for (let i = 0; i <= BH; i++) {
+    const d = bAdd(t, i);
+    for (const e of incE) if (e.d === d) { bal += e.amt; if (goalPerPay) { bal -= goalPerPay; set += goalPerPay; } }
+    for (const e of billE) if (e.d === d) bal -= e.amt;
+    for (const p of b.pots) bal -= i === 0 ? potLeft(p, t) : (p.per === "day" || d === potStart(p, d) ? +p.amt || 0 : 0);
+    pts.push({ d, v: bal }); if (bal < low.v) low = { v: bal, d };
+  }
+  const mIncome = b.inc.reduce((a, i) => a + (+i.amt || 0) * (BMO[i.freq] || 0), 0);
+  const mBills = b.bills.reduce((a, x) => a + (+x.amt || 0) * (BMO[x.freq] || 0), 0);
+  const mPots = b.pots.reduce((a, p) => a + potRate(p) * 365 / 12, 0);
+  return { t, end, onHand, held, avail, incE, billE, nextPay, payDays, billsBefore, potRes, safe, goalPerPay, goalMoT, pts, low, mIncome, mBills, mPots, mLeft: mIncome - mBills - mPots - goalMoT };
+}
+
+
+/* ---------- suggestions (rules of thumb, matched to the Money guides in guides14.js) ---------- */
+const CUSH = /emergenc|cushion|rainy/i, LUMPN = /yearly bills|sinking|lumpy/i;
+const isCush = (g) => g.kind === "cushion" || (!g.kind && CUSH.test(g.name || ""));
+const isLump = (g) => g.kind === "lumpy" || (!g.kind && LUMPN.test(g.name || ""));
+const fl = (v, s) => Math.max(0, Math.floor(v / s) * s);
+// Largest treat amount on schedule `per` whose reservation before payday fits in budget B (spent = already spent this period).
+const payEndOf = (c) => c.nextPay ? bAdd(c.nextPay, -1) : bAdd(c.t, 29);
+const potRes1 = (p, c) => { const rest = Math.max(0, bDays(potEnd(p, c.t), payEndOf(c))); return Math.min(potLeft(p, c.t) + potRate(p) * rest, potRate(p) * 400); };
+function potFit(per, B, spent, c) { const rest = Math.max(0, bDays(potEnd({ per }, c.t), payEndOf(c))), len = per === "day" ? 1 : per === "week" ? 7 : 365 / 12; return Math.max(0, (B + spent) / (1 + rest / len)); }
+function bRec(c) {
+  const b = bud(), t = c.t;
+  const free = c.mIncome - c.mBills, room = Math.max(0, free * 0.9);
+  const cush = b.goals.find(isCush), saved = cush ? +cush.saved || 0 : 0;
+  const starter = Math.round(Math.max(500, Math.min(1000, c.mBills || 1000)));
+  const full = Math.max(starter, Math.round(c.mBills * 3 / 50) * 50);
+  const stage = saved >= full ? 2 : saved >= starter ? 1 : 0;
+  const treatMo = Math.min(room * [0.25, 0.4, 0.5][stage], c.mIncome * 0.3);
+  const saveMo = Math.max(0, room - treatMo);
+  const week = treatMo / 4.35 >= 20 ? fl(treatMo / 4.35, 5) : fl(treatMo / 4.35, 1);
+  const base = { day: fl(treatMo / 30.4, 1) || Math.floor(treatMo / 30.4 * 4) / 4, week, month: fl(treatMo, 10) };
+  // Never suggest more than safe-to-spend allows before payday. Existing treat money is already taken out of safe, so add it back.
+  const B = Math.max(0, c.safe + c.potRes);
+  const fitD = potFit("day", B, 0, c), fitW = potFit("week", B, 0, c), fitM = potFit("month", B, 0, c);
+  const capped = fitD < base.day || fitW < base.week;
+  const dRound = (v) => v >= 10 ? Math.floor(v) : Math.floor(v * 4) / 4;
+  const sug = capped ? { day: dRound(Math.min(fitD, base.day)), week: Math.floor(Math.min(fitW, base.week)), month: Math.floor(Math.min(fitM, base.month)) } : base;
+  const debts = b.bills.filter((x) => x.cat === "debt");
+  const lumpy = b.bills.filter((x) => x.freq === "quarter" || x.freq === "year");
+  const lumpyMo = lumpy.reduce((a, x) => a + (+x.amt || 0) * BMO[x.freq], 0);
+  const nextLump = [...lumpy].sort((x, y) => x.next.localeCompare(y.next))[0] || null;
+  const hold = c.safe < 0 || c.low.v < 0;
+  const pct = c.mIncome ? Math.round(c.mBills / c.mIncome * 100) : 0;
+  const buffer = Math.max(100, Math.round(c.mBills * 0.1));
+  const debtOn = debts.length && !b.lowDebt;
+  const step = !b.inc.length ? 0 : free <= 0 ? 1 : stage === 0 ? 2 : debtOn ? 3 : stage === 1 ? 4 : 5;
+  const cushMo = step === 3 ? saveMo / 2 : saveMo;
+  const cushTarget = stage === 0 ? starter : full;
+  const cushLeft = Math.max(0, cushTarget - saved);
+  const cushMonths = cushMo > 0 ? Math.ceil(cushLeft / cushMo) : 0;
+  const now = !hold && stage < 2 && c.safe - buffer >= 20 ? Math.min(fl((c.safe - buffer) * 0.5, 10), Math.ceil(cushLeft)) : 0;

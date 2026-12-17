@@ -1,0 +1,78 @@
+/* Spare Brain field guides, part 14: Money. grp "money". Budgeting, cushions, debt, bills, benefits, traps, investing, retirement, taxes.
+   Guides with a `bud` field get a button that opens the matching tool in the Money tab: [label, action]. Rules of thumb here match the
+   suggestions in budget.js (bRec), so the guide and the tool never disagree. Education, not financial advice. */
+(() => {
+const EF = ["CFPB: An essential guide to building an emergency fund", "https://www.consumerfinance.gov/an-essential-guide-to-building-an-emergency-fund/"];
+const EF500 = ["CFPB: Building your savings? Start with small goals ($500 first, PDF)", "https://files.consumerfinance.gov/f/documents/cfpb_your-money-your-goals_savings_booklet_cobrand.pdf"];
+const FDIC = ["FDIC: Understanding deposit insurance", "https://www.fdic.gov/resources/deposit-insurance/understanding-deposit-insurance"];
+const B503 = ["Iowa State University Extension: Budget smarter, live better (the 50/30/20 rule)", "https://blogs.extension.iastate.edu/wellness/2026/10/20/budget-smarter-live-better/"];
+const B503C = ["CFPB: Analyzing budgets with the 50-30-20 rule", "https://www.consumerfinance.gov/consumer-tools/educator-tools/youth-financial-education/teach/activities/analyzing-budgets/"];
+const DEBT = ["CFPB: How to reduce your debt (highest rate vs. smallest balance)", "https://www.consumerfinance.gov/archive/blog/how-reduce-your-debt/"];
+const DAP = ["CFPB: Debt action plan worksheet (PDF)", "https://files.consumerfinance.gov/f/documents/cfpb_your-money-your-goals_debt-action-plan_tool_2018-11.pdf"];
+const COLL = ["CFPB: Debt collection, know your rights", "https://www.consumerfinance.gov/consumer-tools/debt-collection/"];
+const PAY = ["CFPB: What is a payday loan? (about 400% APR)", "https://www.consumerfinance.gov/ask-cfpb/what-is-a-payday-loan-en-1567/"];
+const PAY2 = ["CFPB: Should I get a payday loan if I need money now?", "https://www.consumerfinance.gov/ask-cfpb/should-i-get-a-payday-loan-if-i-need-money-now-en-1583/"];
+const TITLE = ["CFPB: Payday and car title loan research (PDF)", "https://files.consumerfinance.gov/f/documents/Payday_Loans_Highlights_From_CFPB_Research.pdf"];
+const BNPL = ["CFPB: What is a buy now, pay later loan?", "https://www.consumerfinance.gov/ask-cfpb/what-is-a-buy-now-pay-later-bnpl-loan-en-2119/"];
+const BNPLF = ["CFPB: Do buy now, pay later loans have fees?", "https://www.consumerfinance.gov/ask-cfpb/do-buy-now-pay-later-bnpl-loans-have-fees-en-2118/"];
+const SUBS = ["FTC: Getting out of free trials, auto-renewals, and subscriptions", "https://consumer.ftc.gov/articles/getting-and-out-free-trials-auto-renewals-and-negative-option-subscriptions"];
+const LIFE = ["FCC: Lifeline discount on phone or internet", "https://www.fcc.gov/lifeline-consumers"];
+const CEAP = ["HHS: LIHEAP energy bill help", "https://www.acf.hhs.gov/ocs/low-income-home-energy-assistance-program-liheap"];
+const HELP = ["211: Local help for bills, food, and housing", "https://211.org/"];
+const YTB = ["USA.gov: Find government benefits", "https://www.usa.gov/benefits"];
+const XH = ["Social Security: Apply for Medicare Part D Extra Help", "https://www.ssa.gov/medicare/part-d-extra-help"];
+const XHM = ["Medicare.gov: Help with drug costs (Extra Help limits)", "https://www.medicare.gov/basics/costs/help/drug-costs"];
+const IDX = ["Investor.gov (SEC): Investor bulletin on index funds", "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-26"];
+const FEES = ["Investor.gov (SEC): Understanding fees", "https://www.investor.gov/introduction-investing/getting-started/understanding-fees"];
+const ALLOC = ["Investor.gov (SEC): Asset allocation and diversification", "https://www.investor.gov/introduction-investing/getting-started/asset-allocation"];
+const CI = ["Investor.gov (SEC): Compound interest calculator", "https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator"];
+const SMALL = ["Investor.gov (SEC): Small savings add up to big money", "https://www.investor.gov/introduction-investing/investing-basics/save-and-invest/small-savings-add-big-money"];
+const LIS27 = ["CMS: 2027 Extra Help savings limits (PDF)", "https://www.cms.gov/files/document/cy2027-lis-resource-limits-memo-g-pdf.pdf"];
+const LIM27 = ["IRS: 2027 limits, 401(k) $25,500, IRA stays $7,500", "https://www.irs.gov/newsroom/401k-limit-increases-to-25500-for-2027-ira-limit-remains-7500"];
+const IRA = ["IRS: Individual retirement arrangements (IRAs)", "https://www.irs.gov/retirement-plans/individual-retirement-arrangements-iras"];
+const SSAGE = ["Social Security: Starting retirement benefits early (up to 30% less at 62)", "https://www.ssa.gov/benefits/retirement/planner/agereduction.html"];
+const CLAIM = ["CFPB: Planning your Social Security claiming age", "https://www.consumerfinance.gov/consumer-tools/retirement/before-you-claim/"];
+const SSRET = ["Social Security: Retirement benefits booklet (PDF)", "https://www.ssa.gov/pubs/EN-05-10035.pdf"];
+const FREE = ["IRS: File your taxes for free", "https://www.irs.gov/file-your-taxes-for-free"];
+const VITA = ["IRS: Free tax prep (VITA/TCE) for qualifying taxpayers", "https://www.irs.gov/individuals/free-tax-return-preparation-for-qualifying-taxpayers"];
+const EITC = ["IRS: Earned Income Tax Credit", "https://www.irs.gov/credits-deductions/individuals/earned-income-tax-credit-eitc"];
+const CTAX = ["CFPB: Guide to filing your taxes", "https://www.consumerfinance.gov/consumer-tools/guide-to-filing-your-taxes/"];
+const OKC = ["Oklahoma State University Extension: Couples and money, let's talk about it", "https://extension.okstate.edu/fact-sheets/couples-and-money-lets-talk-about-it.html"];
+const WIC = ["Utah State University Extension: Working on finances together without arguing", "https://extension.usu.edu/relationships/faq/working-together-on-finances-without-arguing"];
+const PSU = ["Penn State Extension: Love and money", "https://extension.psu.edu/love-and-money-how-can-money-bring-us-closer"];
+const BANK = ["CFPB: Bank accounts and services", "https://www.consumerfinance.gov/consumer-tools/bank-accounts/"];
+
+const NOTE = "Education, not financial advice. Rules of thumb, not rules.";
+const M = (o) => ({ head: ["anxious", "overwhelmed", "fine"], loc: ["home"], who: ["alone", "family"], ...o, kw: [...new Set([...(o.kw || []), "money", "finances", "budget", "bills", "broke", "savings"])] });
+
+window.GUIDES = window.GUIDES || [];
+window.GUIDES.push(
+{
+  id: "monstart", grp: "money", title: "Money: Start Here", short: "The order to do things in, one rung at a time", mins: 5, e: 1,
+  voice: "Most money advice argues about the order. Here's one order that holds up, and the Money tab follows it.",
+  callouts: ["Cover your bills first.", "Save a small cushion for surprises.", "Pay off high-interest debt.", "Build a full cushion, then save for the long term."],
+  steps: [
+    "Rung 1: Bills covered. Housing, utilities, food, medicine, transportation, minimum debt payments. If income doesn't cover these, nothing else matters yet. See Lower Your Bills and Benefits You Might Be Missing.",
+    "Rung 2: Starter cushion. Save $500, then up to $1,000 or one month of bills, whichever is smaller. That covers the common surprises without borrowing.",
+    "Rung 3: Costly debt. Anything over about 10% interest, like credit cards, gets extra money. Keep paying the minimums on the rest. If a job offers a retirement match, get the full match now too. Skipping it turns down part of your pay.",
+    "Rung 4: Full cushion. Build up to 3 months of bills. Six if income is shaky or health is unpredictable.",
+    "Rung 5: The long game. Retirement savings, investing, then other goals like a new mower, a trip, or a newer car.",
+    "Along the way: fun money. A plan with zero fun gets abandoned. A small, guilt-free amount keeps the rest on track.",
+    "The Money tab shows your current rung under \"Your next money step.\" " + NOTE
+  ],
+  shortcut: "Find which rung of the money ladder in this guide you're on. Work only on that rung. Ignore the other rungs until it's done.",
+  avoid: ["Don't invest money you'll need in the next 5 years.", "Don't skip the cushion to pay debt faster. One surprise bill puts it right back on the card.", "Don't compare your rung to anyone else's."],
+  sources: [EF, EF500, DEBT, B503],
+  bud: ["See my next money step", "open"],
+  m: M({ head: ["anxious", "overwhelmed", "fine", "bored"], kw: ["start", "where do i start", "money plan", "financial plan", "priorities", "order", "what first", "money ladder", "get my finances together"] })
+},
+{
+  id: "moncushion", grp: "money", title: "Build an Emergency Cushion", short: "$500 first, then one month, then three", mins: 5, e: 1,
+  voice: "An emergency fund is boring until the transmission goes. Then it's the best money you ever saved.",
+  callouts: ["A separate savings account.", "Move money in on payday.", "Start with a $500 goal.", "For real emergencies, like a car repair."],
+  steps: [
+    "Pick a first target: $500. CFPB uses that as a starting goal, since it covers many car repairs and copays.",
+    "Next target: $1,000 or one month of bills, whichever is smaller. Then 3 months of bills. Six if your income or health is unpredictable.",
+    "Keep the cushion in a separate savings account at a bank or credit union, insured by FDIC or NCUA. Separate means you won't spend it by accident. Insured means it's safe.",
+    "Make saving automatic. Set a transfer for payday, even $10 or $25. Habit first, amount later.",
+    "Add windfalls to the cushion: tax refunds, rebates, birthday cash, the last payment of an installment plan you just finished.",

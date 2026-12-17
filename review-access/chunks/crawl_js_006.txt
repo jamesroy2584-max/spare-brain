@@ -1,0 +1,78 @@
+    if (inW()) { const d = wDef(); return `<div class="cr-ban wing${d ? " w2" : ""}"${d ? ` style="--wt:${d.tint}"` : ""}><span class="cr-ban-n">Wing floor ${r.wg.fl}<span class="cr-ban-of"> of 5</span></span><span class="cr-ban-a">${esc(wName())}${r.wg.fl === 5 ? (d ? ` · ${esc(d.boss[1])} waits` : " · the Butler waits") : ""}</span></div>`; }
+    const inA = ((r.fl - 1) % 10) + 1, boss = isBossFl();
+    return `<div class="cr-ban${boss ? " boss" : ""}"><span class="cr-ban-n">Floor ${r.fl}</span><span class="cr-ban-a">${esc(areaOf(r.fl))}<span class="cr-ban-of"> · ${boss ? "boss floor" : `${inA} of 10`}</span></span>${r.pr ? `<span class="cr-ban-of">Dungeon ${r.pr + 1}</span>` : ""}</div>`;
+  }
+  // ---- HUD and panels ----
+  function on() { return !!st().on; }
+  function hud() {
+    const h = $("#cr-hud"); if (!h) return; const r = st(); setTimeout(() => WX?.kick(), 0);
+    if (!r.on) { h.innerHTML = `<button class="btn ghost sm" data-cr="on">Play Bubble Crawl</button>`; bind(h); A.lay?.(); return; }
+    const w = W(r.eq);
+    h.innerHTML = `${banner()}${PK ? PK.strip() : ""}<div class="cr-stats">${r.ban === false ? `<span class="cr-fl">${inW() ? `${esc(wName())} ${r.wg.fl}/5` : `Floor ${r.fl}`}${r.pr && !inW() ? ` <span class="muted sm">Dungeon ${r.pr + 1}</span>` : ""}</span>` : ""}<span class="cr-gold">${SPR(7)}<b id="cr-g">${fmt(r.gold)}</b></span><span class="cr-w">${SPRW(w)}<span class="sm">${esc(w[0])}</span>${PK && PK.wL(r.eq) ? `<b class="cr-fgl">+${PK.wL(r.eq)}</b>` : ""}</span>${r.atk ? hpHtml() : ""}<span id="cr-fc" class="cr-fc${fcTier() ? " on" : ""}">${fcHtml()}</span>${EV ? EV.chip() : ""}${PK ? PK.pill() : ""}</div>${ribbon()}${autoTxt().length ? `<p class="cr-autos" id="cr-autos"><span>On: ${autoTxt().join(" · ")}.</span><button class="btn ghost sm" data-cr="autooff">Turn off</button></p>` : ""}
+      <div class="cr-btns">${chestReady() ? `<button class="btn primary sm" data-cr="chest">${SPR(6)}Welcome back chest</button>` : ""}<button class="btn ghost sm" data-cr="bag" aria-expanded="${!$("#cr-bag").hidden}">Bag</button><button class="btn ghost sm" data-cr="shop" aria-expanded="${!$("#cr-shop").hidden}"${PK?.fgReady?.() ? ' aria-label="Shop. Forge ready"' : ""}>Shop${PK?.fgReady?.() ? ' <span class="cr-cnt cr-fgr">Forge</span>' : ""}</button><button class="btn ghost sm" data-cr="bty" aria-expanded="${!$("#cr-bty").hidden}">Bounties</button><button class="btn ghost sm" data-cr="ach" aria-expanded="${!$("#cr-ach").hidden}" aria-label="Achievements, ${achN()} of ${ACH.length}">Achievements <span class="cr-cnt">${achN()}/${ACH.length}</span></button>${r.best >= 10 || r.pr ? `<button class="btn ${canP() ? "primary" : "ghost"} sm cr-prb" data-cr="pr" aria-expanded="${!$("#cr-pr").hidden}">New dungeon${canP() ? " ready" : ""}</button>` : ""}${inW() ? `<button class="btn ghost sm" data-cr="wleave">Leave wing</button>` : wingOpen() ? `<button class="btn ghost sm" data-cr="wing">Haunted Wing</button>` : ""}<button class="btn ghost sm" data-cr="off">Just pop (no game)</button></div>`;
+    bind(h); if (PK) PK.bindIn(h); paintWarn(); A.lay?.();
+  }
+  // v144 bounty ribbon: the 3 bounties as tiny bars under the stats. Tap to open the board.
+  function ribbon() {
+    const r = st(); if (r.rib === false || inW()) return "";
+    const L = btList(), it = L.map((b) => { const p = Math.round(Math.min(b.c, b.n) / b.n * 100); return `<span class="cr-rb"><span class="cr-rb-t">${esc(btShort(b))}</span><i><b style="width:${p}%"></b></i></span>`; }).join("");
+    return `<button class="cr-rib" data-cr="bty" aria-label="Bounties: ${esc(L.map((b) => `${btName(b)}, ${Math.min(b.c, b.n)} of ${b.n}`).join("; "))}${r.bd === r.fl ? ". Counting double this floor" : ""}">${r.bd === r.fl ? `<span class="cr-rb-x">x2</span>` : ""}${it}</button>`;
+  }
+  // Snack: spend gold to heal half your health mid-fight. 2 per floor. Eating isn't a turn, so goblins don't swing.
+  const SNK_MAX = 2;
+  const snackCost = () => Math.round(6 * 1.06 ** (st().fl - 1)); // ~1 goblin of gold on floor 10; gold income grows faster than this
+  const snacksLeft = () => { const r = st(), key = inW() ? "w" + r.wg.fl : r.fl; if (r.snkFl !== key) { r.snkFl = key; r.snk = 0; } return SNK_MAX - (r.snk || 0); };
+  const hpHtml = (took) => { const r = st(), m = maxHp(), h = hpNow(), p = Math.round(h / m * 100), c = snackCost(), left = snacksLeft();
+    const fr = (r.fsn || 0) > 0, can = fr || r.gold >= c;
+    const sn = foes.length && h < m && left > 0 ? `<button class="btn ${can ? "primary" : "ghost"} sm cr-snack" data-cr="snack"${can ? "" : " disabled"} aria-label="Snack: heal ${Math.ceil(m / 2)} for ${fr ? "free" : fmt(c) + " gold"}, ${left} left this floor${can ? "" : `. ${fmt(c - r.gold)} gold short`}">Snack <span class="cr-sc">${fr ? `Free x${r.fsn}` : SPR(7) + fmt(c)}</span></button>` : "";
+    return `<span class="cr-mew" id="cr-me"><span class="cr-me${p <= 30 ? " low" : ""}" role="meter" aria-valuemin="0" aria-valuemax="${m}" aria-valuenow="${h}" aria-label="Your health ${h} of ${m}"><span class="sm">Health <b>${h}</b>/${m}${took ? ` <em class="cr-dmg">-${took}</em>` : ""}</span><i><b style="width:${p}%"></b></i></span>${sn}</span>`; };
+  // Auto-snack (Bag setting, off by default): after a goblin hit leaves you at or under the line, eat one for you. Saved snacks first.
+  function autoSnack() {
+    const r = st(), at = r.asn | 0; if (!at || !foes.length || hpNow() > maxHp() * at / 100) return false;
+    const before = r.snk || 0; snack(true); if ((r.snk || 0) === before) return false;
+    r.asnN = (r.asnN || 0) + 1; A.save(); return true;
+  }
+  // Auto-buy (Bag setting, off by default): only while auto-pop is on, after each floor. Buys the cheapest useful
+  // thing (next weapon, next armor, shop upgrades) until gold runs low, always keeping 2 snacks' worth for Auto-snack.
+  function autoBuy() {
+    const r = st(); if (!r.abuy || !A.auto?.()) return ""; const got = [];
+    for (let n = 0; n < 12; n++) {
+      const keep = 2 * snackCost(), opts = [];
+      const w = wOk(r.own + 1) && WPN[r.own + 1]; if (w) opts.push([w[2], () => { const best = r.eq === r.own; r.own++; if (best) r.eq = r.own; return w[0]; }]);
+      const a = aOk(r.arm) && ARM[r.arm]; if (a) opts.push([a[2], () => { r.arm++; return a[0]; }]);
+      UPG.forEach((u) => { if (lv(u[0]) < u[4]) opts.push([upCost(u), () => { r.up[u[0]] = lv(u[0]) + 1; return "+" + u[1]; }]); });
+      const ok = opts.filter(([c]) => r.gold - c >= keep).sort((x, y) => x[0] - y[0]); if (!ok.length) break;
+      r.gold -= ok[0][0]; got.push(ok[0][1]()); st();
+    }
+    if (!got.length) return ""; r.abN = (r.abN || 0) + got.length; A.save(); snd("buy"); hud(); checkAch();
+    const ups = got.filter((x) => x[0] === "+"), gear = got.filter((x) => x[0] !== "+");
+    const parts = [...gear, ...(ups.length === 1 ? [ups[0].slice(1)] : ups.length ? [`${ups.length} upgrades`] : [])];
+    return `Auto-buy: ${parts.length > 1 ? parts.slice(0, -1).join(", ") + " and " + parts.at(-1) : parts[0]}.`;
+  }
+  function snack(auto) {
+    const r = st(), fr = (r.fsn || 0) > 0, c = fr ? 0 : snackCost(); if (koBusy || snacksLeft() <= 0 || r.gold < c || hpNow() >= maxHp()) return;
+    const heal = Math.min(maxHp() - r.hp, Math.ceil(maxHp() / 2)); if (fr) r.fsn--; else r.gold -= c; r.snk = (r.snk || 0) + 1; r.hp += heal; A.save(); snd("buy");
+    say(`${auto ? "Auto-snack" : "Snack break"}. +${heal} health ${fr ? "from a saved snack" : `for ${fmt(c)} gold`}.${snacksLeft() ? ` ${snacksLeft()} more this floor.` : " That was the last one this floor."}`); hud();
+  }
+  // ---- Warnings (optional, set in the Bag). Plain banner above the sheet: no flashing, no timers. ----
+  const WRN = () => Object.assign({ hp: true, at: 30, beep: false, boss: true }, st().warn || {});
+  const hitSize = () => Math.max(1, Math.ceil(Math.ceil(curFl() / 10) * difHit()) - (setFull() ? 1 : 0));
+  let wasLow = false;
+  function paintWarn() {
+    const box = $("#cr-warn"); if (!box) return; const r = st(), w = WRN(); let cls = "", html = "";
+    const h = hpNow(), m = maxHp(), low = r.on && r.atk && w.hp && foes.length > 0 && h > 0 && h <= m * w.at / 100 && !bfOn("calm");
+    if (low) {
+      const fr = (r.fsn || 0) > 0, c = snackCost(), left = snacksLeft(), can = left > 0 && (fr || r.gold >= c), worst = hitSize() * foes.length;
+      cls = h <= worst ? "bad" : "low";
+      html = `<b>Health low: ${h} of ${m}.</b> <span>${h <= hitSize() ? "One more hit could knock you out." : h <= worst ? "A bad turn could knock you out." : "Heal up when you can."} ${can ? "" : left > 0 ? "Not enough gold for a snack. Beat a goblin for +1 health." : "No snacks left this floor. Beat a goblin for +1 health."}</span>${can ? `<button class="btn primary sm" data-cr="snack">Snack: +${Math.min(m - h, Math.ceil(m / 2))} health</button>` : ""}`;
+      if (!wasLow && w.beep) { snd("warn"); navigator.vibrate?.(60); }
+    } else if (r.on && w.boss && inW() && r.wg.fl === 4) {
+      cls = "info"; html = `<b>${esc(wDef() ? wDef().boss[1] : "The Hollow Butler")} is next.</b> <span>Last wing floor. Top up health first if you can.</span>`;
+    } else if (r.on && w.boss && !inW() && !isBossFl() && (r.fl + 1) % 10 === 0) {
+      cls = "info"; html = `<b>Boss on the next floor.</b> <span>Good time to check the Shop.${r.atk ? ` After it, goblins hit for ${hitSize() + 1}.` : ""}</span>`;
+    }
+    wasLow = low;
+    if (!html) { box.hidden = true; box.dataset.k = ""; return; }
+    const k = cls + html; if (box.dataset.k !== k) { box.className = "cr-warn " + cls; box.innerHTML = html; box.dataset.k = k; bind(box); }
+    box.hidden = false;
+  }

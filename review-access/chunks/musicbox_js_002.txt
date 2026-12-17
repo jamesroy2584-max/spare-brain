@@ -1,0 +1,20 @@
+    bus = ac.createGain(); bus.gain.value = v * 1.4; bus.connect(ac.destination);
+    const ph = tu.ph[pos.p], part = pos.p + 1;
+    if (mode === "note") {
+      while (pos.n < ph.length && ph[pos.n][0] == null) pos.n++;
+      const nt = ph[pos.n]; if (nt) tone(ac, bus, t0, nt[0], Math.min(nt[1], 1), tu.beat);
+      pos.n++; if (pos.n >= ph.length) { pos.p++; pos.n = 0; }
+    } else {
+      let t = t0; for (const [m, b] of ph) { if (m != null) tone(ac, bus, t, m, b, tu.beat); t += b * tu.beat; }
+      pos.p++; pos.n = 0;
+    }
+    return { id: tu.id, name: tu.name, part, of: tu.ph.length, season: id === "season" ? sk : "" };
+  }
+  function next(key, d = new Date()) { // skip to the next tune in the season list
+    const id = key.slice(4); if (id !== "season") { pos.p = 0; pos.n = 0; return; }
+    const list = seasonTunes(season(d)).map((t) => t.id); const i = list.indexOf(pos.t);
+    pos.list = list.join(","); pos.t = list[(i + 1) % list.length]; pos.p = 0; pos.n = 0; return tune(pos.t)?.name;
+  }
+  function stop() { if (bus) { try { bus.disconnect(); } catch (e) {} bus = null; } }
+  return { TUNES, SEAS, season, seasonName, seasonTunes, tune, play, next, stop, pos };
+};

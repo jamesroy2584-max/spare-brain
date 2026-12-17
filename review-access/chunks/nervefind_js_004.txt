@@ -1,0 +1,18 @@
+const btn = (cls = "ghost") => `<button class="btn ${cls}" data-go-nf>Nerve and skin check</button>`;
+function lines(from) {
+  const E = log().filter((e) => !e.flag && e.d >= from), F = log().filter((e) => e.flag && e.d >= from);
+  if (!E.length && !F.length) return [];
+  const cnt = (get, map) => { const c = {}; E.forEach((e) => get(e).forEach((k) => c[k] = (c[k] || 0) + 1)); return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, n]) => `${map[k] || k} ${n}`).join(", "); };
+  const PN = Object.fromEntries(Object.entries(PAT).map(([k, v]) => [k, v.n.toLowerCase()]));
+  const tst = (k, lab) => { const T = E.filter((e) => e.t?.[k]); if (!T.length) return ""; const c = cnt((e) => e.t?.[k] ? [e.t[k]] : [], { hurt: "hurt", less: "weaker", same: "same", better: "better", worse: "worse" }); return `${lab}: ${c}`; };
+  const R = E.filter((e) => ["q1", "q2", "q3", "q4"].some((q) => e.r?.[q]));
+  const bits = E.length ? [`Nerve and skin check (self-reported) uses: ${E.length}.`, `Areas: ${cnt((e) => e.where || [], WS) || "not marked"}.`, `Described as: ${cnt((e) => (e.feel || []).filter((k) => k !== "dunno"), FS) || "no words"}.`,
+    (() => { const x = [tst("brush", "Soft brush vs normal skin"), tst("cool", "Cool spoon"), tst("press", "Firm press")].filter(Boolean).join("; "); return x ? x + "." : ""; })(),
+    R.length ? `Restless legs questions: all 4 met on ${R.filter((e) => rlsCount(e) === 4).length} of ${R.length} checks.` : "",
+    E.some((e) => e.heat === "y") ? `Worse with heat: ${E.filter((e) => e.heat === "y").length} of ${E.length}.` : "",
+    `Patterns: ${cnt((e) => e.k || [], PN)}.`].filter(Boolean).join(" ") : "";
+  return [bits, F.length ? `Nerve and skin check safety flags tapped: ${F.length} (${[...new Set(F.map((e) => e.flag))].join(", ")}).` : ""].filter(Boolean);
+}
+const qa = { guess, sayIt, dn4, start: (o) => start(o), get: () => d };
+return { view, bind, start, back, row, btn, lines, guess, qa };
+};

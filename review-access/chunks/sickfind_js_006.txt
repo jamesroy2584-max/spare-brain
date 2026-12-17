@@ -1,0 +1,106 @@
+  if (c.has("pain")) add("pain", 4, "Pain is wearing you down.");
+  const R = Object.entries(sc).sort((a, b) => b[1] - a[1]).map(([k, n]) => ({ k, s: n, why: why[k] }));
+  if (!R.length || R[0].s < 2) R.unshift({ k: "general", s: 0, why: ["Not enough clues to say for sure."] });
+  return R;
+}
+const guess = (x) => x.m === "tired" ? guessTired(x) : guessSick(x);
+
+// Extra warnings from the details step (sick mode)
+function escalate(x) {
+  const M = x.more || {}, s = new Set(x.sym), out = [];
+  const long = (a) => a.includes(M.dur);
+  if (M.fev === "f3") out.push("A fever of 103°F or higher: call your doctor today.");
+  if (["f1", "f2", "f3"].includes(M.fev) && long(["4d", "1w", "3w"])) out.push("A fever lasting more than 3 days: call your doctor.");
+  if (M.dir === "back") out.push("Better, then worse again can mean a second infection on top of the first. Call your doctor today.");
+  if (M.flu === "no") out.push("Can't keep fluids down: call your doctor today. If you're also dizzy, confused, or not peeing, get seen now.");
+  if (s.has("cough") && M.dur === "3w") out.push("A cough lasting more than 3 weeks should be checked by your doctor.");
+  if (s.has("throat") && long(["1w", "3w"]) && M.dir !== "better") out.push("A sore throat that isn't better after a week: call your doctor.");
+  if (s.has("diarr") && long(["1w", "3w"])) out.push("Diarrhea for more than 7 days: call your doctor.");
+  if (s.has("vomit") && long(["4d", "1w", "3w"])) out.push("Throwing up for more than 2 days: call your doctor today.");
+  if ((s.has("nose") || s.has("sneeze")) && M.dur === "3w" && M.dir !== "better") out.push("Cold symptoms not improving after 3 weeks: see your doctor.");
+  if (M.dir === "worse" && long(["4d", "1w", "3w"])) out.push("Getting worse after several days: call your doctor.");
+  if (s.has("const") && M.dur === "3w") out.push("Constipation lasting more than 3 weeks: see your doctor.");
+  const fev = s.has("fever") || ["f1", "f2", "f3"].includes(M.fev);
+  if (s.has("pee") && fev) out.push("Burning when you pee plus a fever or chills can mean a kidney infection. Call your doctor today.");
+  if (s.has("itch") && fev) out.push("A rash with a fever: call your doctor today.");
+  if (s.has("throat") && fev && !s.has("cough") && !s.has("nose")) out.push("Sore throat and fever without a cough: ask your doctor about a strep test.");
+  return out;
+}
+
+// ---------- Draft and steps ----------
+const STEPS_S = ["safe", "what", "more", "plan"], STEPS_T = ["safe", "feel", "clue", "bat", "plan"];
+const STEPS = () => !d || !d.m ? ["pick"] : d.m === "tired" ? STEPS_T : STEPS_S;
+let d = null;
+function start(m = "", o = {}) { d = { m: m || "", step: m ? "safe" : "pick", sym: [], feel: [], clue: [], more: {}, b: undefined, flag: null, alt: null, tried: [], saved: false, doc: false, note: "", ...o }; }
+function back() {
+  if (!d) return false;
+  if (d.flag) { d.flag = null; H.render(); return true; }
+  const L = STEPS(), i = L.indexOf(d.step);
+  if (d.saved) return false;
+  if (i <= 0) { if (d.m && d.pickFirst) { d.m = ""; d.step = "pick"; H.render(); return true; } return false; }
+  d.step = L[i - 1]; H.render(); return true;
+}
+const NAME = () => d.m === "tired" ? "Wiped out" : "Feeling sick";
+const nav = (label = "Next") => `<div class="pf-nav"><button class="btn ghost" data-sf="back">Back</button><button class="btn primary lg" data-sf="next">${label}</button></div>`;
+const head = (h, sub) => { const L = STEPS(), i = L.indexOf(d.step); return `<section class="list-h pf-h"><div><p class="eyebrow">${NAME()} · ${i + 1} of ${L.length}</p><h1>${h}</h1>${sub ? `<p class="muted">${sub}</p>` : ""}</div></section>`; };
+const chk = (attr, k, label, on, sub) => `<button type="button" class="pf-opt${on ? " on" : ""}" role="checkbox" aria-checked="${on}" data-${attr}="${k}"><span class="pf-box" aria-hidden="true"></span><span><b>${esc(label)}</b>${sub ? `<span class="muted sm">${esc(sub)}</span>` : ""}</span></button>`;
+const rad = (attr, k, label, on) => `<button type="button" class="chip" role="radio" aria-checked="${on}" data-${attr}="${k}">${esc(label)}</button>`;
+
+function vPick() {
+  return `<section class="list-h pf-h"><div><p class="eyebrow">Home nurse</p><h1>How are you feeling?</h1><p class="muted">Tap the one closest to how you feel. Each one starts with a quick safety check, then gives you a step-by-step plan.</p></div></section>
+    <section class="pf-wrap"><div class="pf-opts sf-pick">
+      <button type="button" class="pf-opt" data-sfm="sick"><span><b>Feeling sick</b><span class="muted sm">Cold, flu, fever, stomach, skin, dizzy, allergies, and more</span></span></button>
+      <button type="button" class="pf-opt" data-sfm="tired"><span><b>Wiped out</b><span class="muted sm">Tired, foggy, drained, or crashed. Figures out which kind and what to do</span></span></button>
+      <button type="button" class="pf-opt" data-go-pf><span><b>Something hurts</b><span class="muted sm">The Pain finder</span></span></button>
+    </div></section>
+    <p class="muted fine">Not medical advice. If something feels seriously wrong, trust that and call.</p>`;
+}
+function vSafe() {
+  const t = d.m === "tired" ? ["Wiped out", "First, a quick safety check. Then we figure out what kind of tired this is and what to do about it."] : ["Feeling sick", "First, a quick safety check. Then tell me what's going on and I'll give you a nurse-style plan."];
+  return `${head(t[0], t[1])}
+    <section class="pf-wrap"><h2>Any of these right now?</h2><p class="muted sm">Tap one if it fits. If none do, tap "None of these."</p>
+    <div class="pf-opts">${FLAGS().map(([k, x]) => `<button type="button" class="pf-opt flag" data-sff="${k}"><span><b>${esc(x)}</b></span></button>`).join("")}</div></section>
+    <div class="pf-nav"><button class="btn ghost" data-sf="back">Back</button><button class="btn primary lg" data-sf="next">None of these</button></div>
+    <p class="muted fine">Not medical advice. If something feels seriously wrong, trust that and call.</p>`;
+}
+function vFlag() {
+  const f = FLAGS().find((x) => x[0] === d.flag), lv = f[2], t = LV[lv], g = FLAG_G[d.flag];
+  const tel = lv === "988" ? `<a class="btn sos" href="tel:988">Call 988</a><a class="btn ghost" href="sms:988">Text 988</a>` : lv === "911" || lv === "er" ? `<a class="btn sos" href="tel:911">Call 911</a>` : lv === "doc" ? `<a class="btn ghost" href="tel:911">Call 911 if it gets worse fast</a>` : "";
+  return `<section class="list-h"><div><p class="eyebrow">Safety check</p><h1>${t[0]}</h1></div></section>
+    <section class="pf-wrap pf-flag${lv === "neuro" || lv === "week" ? " ms" : ""}"><p><b>You tapped:</b> ${esc(f[1])}.</p><p>${esc(t[1])}</p>
+    <div class="cta-row">${tel}${g ? `<button class="btn ghost" data-sfg="${g}">Read the guide</button>` : ""}</div></section>
+    <div class="pf-nav"><button class="btn ghost" data-sf="unflag">I tapped that by mistake</button></div>`;
+}
+function vWhat() {
+  const groups = [...new Set(SYM.map((s) => s[2]))];
+  return `${head("What's going on?", "Tap everything that fits. Skip what you're not sure about.")}
+    ${groups.map((g) => `<section class="pf-wrap"><h2>${esc(g)}</h2><div class="pf-opts two">${SYM.filter((s) => s[2] === g).map(([k, l]) => chk("sfs", k, l, d.sym.includes(k))).join("")}</div></section>`).join("")}
+    <p class="muted sm">Mostly pain? <button class="linkbtn" data-go-pf>Use the Pain finder</button>. Mostly tired? <button class="linkbtn" data-sfm="tired">Try Wiped out</button>.</p>
+    ${nav(d.sym.length ? "Next" : "Skip")}`;
+}
+function vMore() {
+  const s = new Set(d.sym), M = d.more, skinOnly = d.sym.length && d.sym.every((k) => SKIN.includes(k));
+  const showFev = !skinOnly, showFlu = GUT.some((k) => s.has(k)) || s.has("fever") || ["f1", "f2", "f3"].includes(M.fev);
+  const row = (h, attr, L, cur, sub) => `<section class="pf-wrap"><h2>${h}</h2>${sub ? `<p class="muted sm">${sub}</p>` : ""}<div class="chips sf-chips" role="radiogroup" aria-label="${esc(h)}">${L.map(([k, l]) => rad(attr, k, l, cur === k)).join("")}</div></section>`;
+  return `${head("A few details", "All optional. They help me spot when it's time to call.")}
+    ${row("How long has it been going on?", "sfdur", DUR, M.dur)}
+    ${row("Which way is it going?", "sfdir", DIR, M.dir)}
+    ${showFev ? row("Temperature?", "sffev", FEV, M.fev, "100.4°F or higher counts as a fever. No thermometer? Hot and shivery counts as \"fever or chills\" on the last screen.") : ""}
+    ${showFlu ? row("Keeping fluids down?", "sfflu", FLU, M.flu) : ""}
+    ${nav()}`;
+}
+function vFeel() {
+  return `${head("What's the tired like?", "Tap any that fit. Mixed is normal.")}
+    <section class="pf-wrap"><div class="pf-opts">${TFEEL.map(([k, l, s]) => chk("sfe", k, l, d.feel.includes(k), s)).join("")}</div></section>${nav(d.feel.length ? "Next" : "Skip")}`;
+}
+function vClue() {
+  return `${head("What might be behind it?", "Tap anything that's true lately. Skip if none.")}
+    <section class="pf-wrap"><div class="pf-opts two">${TCLUE.map(([k, l]) => chk("sfc", k, l, d.clue.includes(k))).join("")}</div></section>${nav(d.clue.length ? "Next" : "Skip")}`;
+}
+function vBat() {
+  return `${head("How much is in the tank?", "Your energy right now. This sets today's budget. Optional.")}
+    <section class="pf-wrap"><div class="pf-opts sf-bat">${BAT.map(([v, l, s]) => `<button type="button" class="pf-opt${d.b === v ? " on" : ""}" role="radio" aria-checked="${d.b === v}" data-sfb="${v}"><span class="sf-cells" aria-hidden="true">${[0, 1, 2, 3].map((i) => `<i class="${i < v ? "f" : ""}"></i>`).join("")}</span><span><b>${l}</b><span class="muted sm">${s}</span></span></button>`).join("")}</div></section>${nav(d.b == null ? "Skip" : "Next")}`;
+}
+function actBtn(a) {
+  if (!a) return "";
+  const [t, v] = a;

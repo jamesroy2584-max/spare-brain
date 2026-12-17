@@ -1,0 +1,43 @@
+    <h2 class="fd-h2">Steps from your phone</h2>
+    <p class="muted sm">Most phones count steps all day on their own, in the health or fitness app. Copy ${dOff === 0 ? "today's" : "that day's"} number here whenever you think of it.</p>
+    <div class="mv-in"><input id="mv-n" aria-label="Steps" type="number" inputmode="numeric" min="0" max="200000" placeholder="Steps" value="${r.n != null ? r.n : ""}"><button type="button" class="btn ghost" data-mvsave>Save</button>${r.n != null ? `<button type="button" class="btn ghost sm" data-mvclr>Clear</button>` : ""}</div>
+    ${wk}
+    <h2 class="fd-h2">Other movement</h2>
+    <p class="muted sm">Getting up from a chair is strength work. Active minutes cover wheelchair pushing, seated exercise, and days when steps undercount.</p>
+    <div class="mv-q"><button type="button" class="btn ghost lg" data-mvsu="1">I stood up${r.su ? ` <b>${r.su}</b>` : ""}</button>${r.su ? `<button type="button" class="btn ghost sm" data-mvsu="-1" aria-label="Take one stand-up off">−1</button>` : ""}</div>
+    <div class="mv-q"><span class="sm">Active minutes${r.am ? `: <b>${r.am}</b>` : ""}</span><button type="button" class="btn ghost sm" data-mvam="5">+5</button><button type="button" class="btn ghost sm" data-mvam="10">+10</button>${r.am ? `<button type="button" class="btn ghost sm" data-mvam="-5" aria-label="Take 5 minutes off">−5</button>` : ""}</div>
+    <h2 class="fd-h2">Last 7 days</h2>${week(d)}
+    <p class="muted sm">Rest days show as rest. Your own trend matters more than any number.</p>
+    <details class="fold"><summary><b>About the counts</b></summary><p class="sm">Phones often miss slow, shuffling steps, and steps taken with a cane, walker, or rollator. The slow walking setting helps in walk mode. Active minutes count any way you move.</p><p class="sm">Walk mode stops counting if the screen turns off or you switch apps; that's a browser rule. Everything stays on this phone.</p><p class="muted fine">Rules of thumb. Not medical advice.</p></details>
+    <div class="cta-row"><button type="button" class="btn ghost" data-mvfit>Want a short routine? Exercise</button></div></section>`;
+}
+function bind(m) {
+  $$("[data-mvback]", m).forEach((b) => b.onclick = () => { leave(); H.exit(from); });
+  $$("[data-mvday]", m).forEach((b) => b.onclick = () => { dOff = Math.min(0, Math.max(-6, dOff + +b.dataset.mvday)); H.render(); });
+  const inp = $("#mv-n", m);
+  const sv = () => { const v = Math.round(+inp.value); if (!inp.value.trim() || !(v >= 0) || v > 200000) { toast("Type a number of steps."); return; } rec(dayIso(), 1).n = v; prune(); save(); H.render(); toast(`Saved ${fmt(v)} steps.`); };
+  $$("[data-mvsave]", m).forEach((b) => b.onclick = sv);
+  if (inp) inp.onkeydown = (e) => { if (e.key === "Enter") sv(); };
+  $$("[data-mvclr]", m).forEach((b) => b.onclick = () => { const r = rec(dayIso()); delete r.n; save(); H.render(); toast("Today's step count cleared."); });
+  $$("[data-mvsu]", m).forEach((b) => b.onclick = () => { const r = rec(dayIso(), 1), by = +b.dataset.mvsu; r.su = Math.max(0, (r.su || 0) + by); save(); if (by > 0) H.moved?.(); H.render(); });
+  $$("[data-mvam]", m).forEach((b) => b.onclick = () => { const r = rec(dayIso(), 1), by = +b.dataset.mvam; r.am = Math.max(0, (r.am || 0) + by); save(); if (by > 0) H.moved?.(); H.render(); });
+  $$("[data-mvsens]", m).forEach((b) => b.onclick = () => { MV().sens = +b.dataset.mvsens; save(); H.render(); });
+  $$("[data-mvwalk]", m).forEach((b) => b.onclick = wStart);
+  $$("[data-mvstop]", m).forEach((b) => b.onclick = () => wStop(true));
+  $$("[data-mvcancel]", m).forEach((b) => b.onclick = () => wStop(false));
+  $$("[data-mvfit]", m).forEach((b) => b.onclick = () => { leave(); H.goFit(); });
+  if (walk) tick();
+}
+function row() {
+  const r = rec(isoOff(0)), n = stepsOf(r);
+  const t = has(r) ? [n ? `${fmt(n)} steps today` : "", r.su ? `stood up ${r.su} time${r.su === 1 ? "" : "s"}` : "", r.am ? `${r.am} active min` : ""].filter(Boolean).join(" · ") + "." : "Steps, times you stood up, and active minutes. Your own pace, no streaks.";
+  return `<div class="hb-row"><div><b>Movement</b><p class="muted sm">${esc(t)}</p></div><button class="btn ghost" data-mv>${Object.keys(MV().d).length ? "Open" : "Start"}</button></div>`;
+}
+function lines(fromD) { // for history and the doctor summary
+  const D = MV().d, ks = Object.keys(D).filter((k) => k >= fromD && has(D[k])); if (!ks.length) return [];
+  const st = ks.map((k) => stepsOf(D[k])).filter((n) => n > 0), su = ks.reduce((a, k) => a + (D[k].su || 0), 0), am = ks.reduce((a, k) => a + (D[k].am || 0), 0);
+  return [`Movement: ${ks.length} day${ks.length === 1 ? "" : "s"} logged${st.length ? `, average ${fmt(st.reduce((a, b) => a + b, 0) / st.length)} steps on days with a count` : ""}${su ? `, stood up ${su} times` : ""}${am ? `, ${am} active minutes` : ""}. (Self-logged; phones undercount slow or cane-assisted steps.)`];
+}
+const qa = { goal, base, lowDay, note, rec, onMo, wStart, wStop, get walk() { return walk; } };
+return { view, bind, open, back, leave, row, lines, qa };
+};

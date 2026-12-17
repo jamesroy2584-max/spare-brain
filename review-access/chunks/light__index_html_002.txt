@@ -1,0 +1,30 @@
+  } catch (e) { P.torch = false; keep(); ui(); }
+}
+function torchStop() { if (!trk) return; try { trk.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {}); trk.stop(); } catch (e) {} trk = null; tOn = null; }
+if (!IOS && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  $("#trow").hidden = false;
+  $("#tb").onclick = () => { if (P.torch && trk) { P.torch = false; keep(); torchStop(); ui(); } else torchStart(); };
+  if (P.torch) torchStart();
+}
+
+// ----- keep the screen on -----
+let wl = null;
+const wake = async () => { try { if (navigator.wakeLock) wl = await navigator.wakeLock.request("screen"); } catch (e) {} };
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") { mode = "red"; ui(); run(); wake(); if (P.torch && !trk) torchStart(); }  // back on red every time it comes back
+  else { clearTimeout(tm); torchStop(); }
+});
+wake();
+
+// ----- home screen hint (only in the browser, once) -----
+if (!SOLO && !P.hint) {
+  $("#hint").hidden = false;
+  $("#hint-t").textContent = IOS ? "In Safari, tap the Share button (a square with an arrow pointing up), then Add to Home Screen. You get a separate red icon that opens straight to the red light." : "In Chrome, tap the ⋮ menu (three dots at the top right), then Add to Home screen or Install app. You get a separate red icon that opens straight to the red light.";
+  $("#hint-x").onclick = () => { P.hint = true; keep(); $("#hint").hidden = true; };
+}
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js", { scope: "../", updateViaCache: "none" }).catch(() => {});
+ui(); run();
+})();
+</script>
+</body>
+</html>

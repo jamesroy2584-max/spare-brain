@@ -1,0 +1,66 @@
+    "Check seals: press the lid center. If the lid doesn't flex or pop, the jar sealed. If the lid does flex, refrigerate that jar and eat the food within a few days. Take the rings off, label with the date, and use within about a year for best quality.",
+    "Botulism warning signs: a bulging or leaking lid, liquid spurting when opened, foam, a cloudy look, or an off smell. Don't taste the food. Bag the jar and throw it out. Bad jars can also look perfectly fine, which is why the recipe rules matter.",
+    "Drying: a dehydrator at about 135°F (57°C) for fruit and vegetables, or the oven on its lowest setting with the door cracked. Slice evenly and thin. Dry until leathery or crisp, cool, then store airtight in a cool, dark place.",
+    "Jerky: heat meat to 160°F (71°C), or 165°F (74°C) for poultry, before or after drying. Drying alone doesn't kill germs in meat.",
+    "Fermenting sauerkraut: shred cabbage and mix in non-iodized salt, about 3 tablespoons per 5 pounds (about 2% by weight). Pack the cabbage into a jar until the juice covers it, and keep the cabbage under the brine with a weight.",
+    "Leave the jar at room temperature, ideally 65–75°F (18–24°C), for 3 to 6 weeks, then refrigerate. A thin white film on top can be skimmed off. Pink, slimy, fuzzy mold, or a rotten smell means toss the batch.",
+    "Garlic or herbs in oil must stay in the fridge and be used within a few days. At room temperature they're a botulism risk.",
+    "Low-energy version: drying and fermenting can be done seated and in small batches. Canning means a heavy pot of boiling water, so have a helper lift the pot, or stick to small jars and batches."
+  ],
+  shortcut: "Tested recipes only. Water bath for high-acid, pressure canner for low-acid. Check seals. Bulging or spurting means toss the jar, no tasting. Dry low and slow. Keep ferments under the brine.",
+  avoid: ["Don't water-bath vegetables, beans, meat, or soup.", "Don't use old or untested recipes, or oven or dishwasher 'canning'.", "Don't taste a suspect jar. Throw it out.", "Don't keep garlic in oil at room temperature.", "Don't reuse flat lids for canning."],
+  sources: [NCHFP, BOT, WP_CAN, WP_SK],
+  m: G({ head: ["hungry", "fine", "bored"], kw: ["canning", "can food", "preserving", "preserve food", "pressure canner", "water bath", "jars", "botulism", "dehydrate", "dehydrator", "drying food", "jerky", "ferment", "fermenting", "sauerkraut", "pickles", "jam", "food storage"] })
+},
+{
+  id: "nopower", grp: "grid", title: "Cooking Without Power", short: "Camp stoves, grills, and retained-heat cooking, done safely", mins: 8, e: 1,
+  voice: "Flames go outside. Every time.",
+  callouts: ["Camp stove, outside only.", "Grill well away from the house.", "An insulated box keeps hot food cooking without fuel.", "Extinguisher and water close by."],
+  steps: [
+    "The rule that matters most: grills, charcoal, camp stoves, and generators go outside, never in the house or garage, even with the door open. They make carbon monoxide, which you can't see or smell.",
+    "If you have a gas range, the burners can often be lit with a match when the power is out. The oven usually won't work if it has electronic controls. Keep a battery carbon monoxide alarm running either way.",
+    "Some single-burner butane stoves are labeled for indoor use. Follow the label exactly, crack a window, and keep the alarm on. If you're unsure, cook outside.",
+    "A camp stove is the easiest outdoor setup: a sturdy table, out of the wind, nothing hanging overhead. Small propane cylinders get stored outside or in a shed, never indoors.",
+    "Charcoal or gas grill: at least 10 feet (3 m) from the house and away from eaves and overhangs. Put cooled ashes in a metal can and wait about 2 days before they go in the trash.",
+    "Retained-heat cooking saves fuel and effort: bring a lidded pot to a full boil for a few minutes, then put the pot in a cooler or box packed with blankets or towels. The food keeps cooking for hours with no flame.",
+    "Rice takes about an hour in the box. Soaked beans and stews take 3 to 4 hours. Before eating, make sure the food is still steaming hot. If the food has cooled to warm, bring it back to a boil first.",
+    "Easier still: no-cook meals. Canned food can be eaten cold from the can. Wraps, peanut butter, tuna, crackers, and cereal with shelf-stable milk all work.",
+    "One-pot meals keep it simple: pasta, rice, canned beans, and canned meat. Less fuel, fewer dishes, less standing.",
+    "Grease fire: put a lid on the pan and turn off the fuel. Never throw water on burning grease. Keep an extinguisher or a bucket of water nearby for anything else.",
+    "Seated option: set the stove on a table at a height you can reach from a chair, with everything you need on the table before you light the stove."
+  ],
+  shortcut: "Flames outside only, never in the garage. Grill 10 feet from the house. Boil, then wrap the pot in blankets to finish cooking. No-cook meals count. Lid on a grease fire, no water.",
+  avoid: ["Don't use a grill, charcoal, or camp stove indoors or in the garage.", "Don't heat the house with the oven or stove.", "Don't store propane cylinders indoors.", "Don't put water on a grease fire.", "Don't eat retained-heat food that has cooled to lukewarm without reboiling it."],
+  sources: [READYPO, CO, WP_TC, WP_CS],
+  m: G({ head: ["hungry", "fine"], kw: ["cook", "cooking", "no power", "power outage", "camp stove", "grill", "charcoal", "propane", "butane", "hay box", "retained heat", "thermal cooking", "no-cook", "outage meals", "carbon monoxide"] })
+},
+{
+  id: "sanitation", grp: "grid", title: "Toilets and Washing Without Running Water", short: "Bucket toilets, handwashing, and keeping clean when the taps stop", mins: 8, e: 1,
+  voice: "Nobody likes this one. A little prep makes it no big deal.",
+  callouts: ["Bucket with a seat and a bag liner.", "Cover each use with sawdust or litter.", "Wash station: jug, soap, basin.", "Tied bags wait in a lidded can outside."],
+  steps: [
+    "First, find out why. If only the water is off and the sewer still works, you can flush by pouring about a gallon (4 L) of saved wash water straight into the bowl.",
+    "If the sewer is broken or backing up (flooding, earthquake, a boil notice that mentions sewage), don't flush. Use a bucket toilet until you're told it's fixed.",
+    "Bucket toilet: a sturdy 5-gallon bucket, two heavy-duty trash bags as a liner, and a snap-on toilet seat lid (sold cheap at hardware and camping stores). Or bag the bowl of your existing toilet after emptying the water out of it.",
+    "Balance or mobility issues: a bucket is low and tippy. A bedside commode from a pharmacy or medical supply store is steadier, has arms, and uses the same bags. Put it next to something solid you can hold.",
+    "After each use, cover the waste with a scoop of sawdust, cat litter, peat, or shredded paper. That keeps the smell down. Keep the lid closed.",
+    "Peeing into a separate container cuts the smell and fills the bag much more slowly. Ask local officials where you're allowed to dump urine.",
+    "When the bag is about half full, tie the inner bag off, then tie the outer bag. Keep tied bags in a lidded outdoor trash can until your trash service or local emergency office says how to dispose of them.",
+    "Handwashing station: a water jug with a spigot over a basin, plus soap and a towel. Wash for 20 seconds, especially after the toilet and before food. Hand sanitizer (at least 60% alcohol) works when hands aren't visibly dirty.",
+    "Staying clean: a basin sponge bath, no-rinse wipes or body wash, and dry shampoo. Faces, armpits, and private areas first. That's plenty.",
+    "Dishes: paper plates and bowls save water. Otherwise, wash in one basin, rinse in a second, and let them air dry.",
+    "Kit to keep in one bin: bucket and seat lid, a roll of heavy bags, a bag of litter or sawdust, gloves, wipes, sanitizer, and a few gallons of water just for washing."
+  ],
+  shortcut: "Sewer working: flush with a gallon of wash water. Sewer broken: bucket or commode, double bag it, cover the waste after each use, tie the bag off at half full, lidded can outside. Wash hands 20 seconds.",
+  avoid: ["Don't flush if the sewer is backing up.", "Don't use a wobbly bucket if your balance is off. Use a commode.", "Don't mix bleach into the bags. It can react with urine and give off fumes.", "Don't use your drinking water for flushing."],
+  sources: [HYG, WP_BT, READYW],
+  m: G({ head: ["anxious", "fine"], kw: ["toilet", "bucket toilet", "no water", "sanitation", "sewer", "flush", "commode", "hygiene", "handwashing", "wash hands", "sponge bath", "camping toilet", "water outage", "boil notice", "wipes"] })
+},
+{
+  id: "tempcomfort", grp: "grid", title: "Staying Cool and Warm Without AC or Heat", short: "Shade, airflow, layers, and the danger signs, when the system is out", mins: 8, e: 1,
+  voice: "Change the room before you change your plans. Change your plans before you get sick.",
+  callouts: ["Curtains shut on the sunny side.", "Fan blowing over ice, plus a damp cloth on your skin.", "Layers, a hat, and something warm.", "Watch the room's temperature on a thermometer."],
+  steps: [
+    "Heat first. During the day, close curtains and blinds on the sunny side. Light-colored or reflective ones work best. Open windows at night, or whenever it's cooler outside than inside.",
+    "Use a fan to move cool air, not to blow hot air on you. In the high 90s°F (mid 30s°C) and up, a fan alone won't keep you safe. Add water: a damp cloth on your neck, a cool foot bath, or a spray bottle in front of the fan, with a bowl of ice nearby.",
+    "Drink water before you're thirsty. Eat lighter, cooler meals. Stay on the lowest floor. Skip the oven.",

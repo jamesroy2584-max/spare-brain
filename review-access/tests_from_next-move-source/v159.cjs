@@ -1,0 +1,10 @@
+const {chromium}=require('/home/user/node_modules/playwright');
+(async()=>{const b=await chromium.launch();const errs=[];const o={};
+const p=await (await b.newContext({viewport:{width:412,height:917},serviceWorkers:'block'})).newPage();p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:8777/');await p.waitForTimeout(800);
+o.intro=await p.$eval('.sr-intro p.muted',e=>e.textContent);
+await p.click('#sr-new');o.s1=await p.$eval('.sr-top .muted',e=>e.textContent);
+const pick=async(t)=>{await p.click(`.sr-o >> text="${t}"`);await p.waitForTimeout(250);};
+await pick('30 min');await pick('Some');await pick('Home');await pick('Feeling OK');
+o.s5=await p.$eval('.sr-top .muted',e=>e.textContent).catch(()=>null);
+console.log(JSON.stringify({o,errs},null,1));await b.close();})();

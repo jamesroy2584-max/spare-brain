@@ -1,0 +1,31 @@
+const { chromium } = require('/home/user/node_modules/playwright');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:412,height:917},deviceScaleFactor:2,serviceWorkers:'block'});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.stack.slice(0,300)));
+p.on('response',r=>{if(r.status()>=400)errs.push(r.status()+' '+r.url())});
+p.setDefaultTimeout(4000);const w=(ms=300)=>p.waitForTimeout(ms);const r={};
+await p.goto('http://localhost:8777/');await w(700);await p.click('#hc-wrap [data-hc="ok"]',{timeout:1500}).catch(()=>{});
+await p.click('.tabs [data-view="fit"]');await w();await p.click('#fx-all summary');await w();
+r.thumbs=await p.locator('.fx-th img.fb-th').count();
+const thr=p.locator('.fx-row[data-fx="bridge"]');await thr.scrollIntoViewIfNeeded();await w(400);await thr.screenshot({path:'/tmp/v195/ui_row.png'});
+const mv=p.locator('.fx-row[data-fx="smarch"]');await mv.scrollIntoViewIfNeeded();await mv.click();await w(500);
+r.fb=await p.getAttribute('figure.fig','data-fb');
+const seen=new Set();for(let i=0;i<14;i++){seen.add(await p.evaluate(()=>document.querySelector('figure[data-fb] .fb-f.on').dataset.n));await w(250);}r.seen=[...seen].sort().join('');
+r.loaded=await p.evaluate(()=>[...document.querySelectorAll('figure[data-fb] img')].every(i=>i.complete&&i.naturalWidth>0));
+await p.click('.fig-btn');await w(200);r.paused=await p.evaluate(()=>document.querySelector('figure.fig').classList.contains('paused'));const a=await p.evaluate(()=>document.querySelector('.fb-f.on').dataset.n);await w(1500);r.stays=a===await p.evaluate(()=>document.querySelector('.fb-f.on').dataset.n);await p.click('.fig-btn');
+await p.evaluate(()=>document.querySelectorAll('.toast').forEach(t=>t.style.visibility='hidden'));
+await p.locator('figure.fig').scrollIntoViewIfNeeded();await w(300);await p.locator('figure.fig').screenshot({path:'/tmp/v195/ui_smarch.png'});
+await p.goBack().catch(()=>{});await w(400);
+// clam alt view
+await p.goto('http://localhost:8777/');await w(700);await p.click('#hc-wrap [data-hc="ok"]',{timeout:1500}).catch(()=>{});
+await p.click('.tabs [data-view="fit"]');await w();await p.click('#fx-all summary');await w();
+const c=p.locator('.fx-row[data-fx="clam"]');await c.scrollIntoViewIfNeeded();await c.click();await w(500);
+r.clam0=await p.getAttribute('figure.fig','data-fb');r.chips=await p.locator('.fig-vw .chip').allInnerTexts();
+await p.locator('figure.fig').scrollIntoViewIfNeeded();await p.evaluate(()=>document.querySelectorAll('.toast').forEach(t=>t.style.visibility='hidden'));await w(300);await p.locator('figure.fig').screenshot({path:'/tmp/v195/ui_clam.png'});
+await p.click('.fig-vw [data-figv="clam@top"]');await w(500);r.clam1=await p.getAttribute('figure.fig','data-fig');
+await p.click('.fig-vw [data-figv="clam"]');await w(500);r.clam2=await p.getAttribute('figure.fig','data-fb');
+// reduced motion
+const p2=await (await b.newContext({viewport:{width:412,height:917},serviceWorkers:'block',reducedMotion:'reduce'})).newPage();p2.on('pageerror',e=>errs.push(e.stack.slice(0,300)));p2.setDefaultTimeout(4000);
+await p2.goto('http://localhost:8777/');await p2.waitForTimeout(700);await p2.click('#hc-wrap [data-hc="ok"]',{timeout:1500}).catch(()=>{});
+await p2.click('.tabs [data-view="fit"]');await p2.waitForTimeout(300);await p2.click('#fx-all summary');const m2=p2.locator('.fx-row[data-fx="bridge"]');await m2.scrollIntoViewIfNeeded();await m2.click();await p2.waitForTimeout(500);
+r.rm=await p2.textContent('.fig-steps figcaption');r.rmImgs=await p2.locator('.fig-steps img.fb-one').count();
+await p2.locator('figure.fig').screenshot({path:'/tmp/v195/ui_rm.png'});
+console.log(JSON.stringify(r));console.log('errs',JSON.stringify(errs));await b.close();})();

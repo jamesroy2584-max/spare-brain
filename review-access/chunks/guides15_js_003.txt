@@ -1,0 +1,77 @@
+  sources: [CDCPACE, CDCPEM, AMMES, LEEDS],
+  m: M({ fuel: [1], body: [2, 3], head: ["overwhelmed", "fine"], kw: ["pacing", "pace", "energy", "fatigue", "tired", "exhausted", "crash", "burnout", "spoons", "wiped out", "no energy", "energy budget"] })
+},
+{
+  id: "caresense", grp: "care", title: "Sensory-Friendly Self-Care", short: "Change the product, not the person", mins: 5, e: 1,
+  voice: "If the shower feels like needles and the toothpaste burns, the problem is the product, not you.",
+  callouts: ["Unscented products.", "Shower too much? Use a washcloth or a bath instead.", "Soft fabrics. Cut out the tags.", "Dim light, quiet room."],
+  steps: [
+    "Notice what's hard and why: the water, the noise, the smell, the texture, the light, or the temperature.",
+    "Keep a short note for a week of what bothered you. Patterns show up fast.",
+    "Swap the trigger: unscented soap and shampoo, mild or unflavored toothpaste, a softer brush, a bath instead of a shower spray.",
+    "Change the room: dim the light, close the door, wear earplugs, warm the bathroom first.",
+    "Clothes: soft fabrics, no tags, the same comfy items on repeat. That's a valid choice.",
+    "Make a calm kit: headphones, a weighted blanket, a fidget, whatever helps you reset after.",
+    "If sensory stuff blocks daily care a lot, an occupational therapist can do a sensory assessment and build a plan with you."
+  ],
+  shortcut: "Find the trigger, swap the product, change the room.",
+  avoid: ["Don't force through overload. Stop and reset.", "Don't let anyone call your sensory needs picky.", "Don't buy ten new products at once. Change one thing at a time."],
+  sources: [NAS, NASH, NHSAC, LOTH],
+  m: M({ head: ["anxious", "overwhelmed", "scattered"], kw: ["sensory", "overload", "autism", "autistic", "texture", "noise", "too loud", "smell", "tags", "scratchy", "meltdown", "shutdown"] })
+},
+{
+  id: "careroutine", grp: "care", title: "A Routine That Survives Bad Days", short: "Three sizes of the same routine", mins: 10, e: 1,
+  voice: "A routine that only works on good days isn't a routine. It's a wish.",
+  callouts: ["Same starting signal, same order every time.", "A checklist where you do the routine.", "Three sizes: tiny, normal, full.", "Missed a day? Pick up where you are. Don't start over."],
+  steps: [
+    "Pick one routine to start: morning or bedtime. Not both.",
+    "Anchor it to a cue you already have: waking up, coffee, the evening news, letting the dog out.",
+    "Write the steps in order on a checklist and put it where you do them. Laminate it or tape it to the mirror.",
+    "Make three sizes. Tiny: meds, water, rinse. Normal: add teeth and a washcloth. Full: shower, dressed, breakfast.",
+    "Each morning, pick the size that fits your energy, not the one you think you should do.",
+    "Set phone alarms to start and to switch tasks. A timer per step helps if time slips away from you.",
+    "Missed a day? Pick back up at the next cue. One missed day doesn't reset anything."
+  ],
+  shortcut: "Tie the routine to one thing you already do, like coffee. Write one checklist in three sizes: tiny, normal, and full. Pick the size that fits today's energy.",
+  avoid: ["Don't build a 15-step routine on day one.", "Don't make a missed day mean you failed.", "Don't hide the checklist in an app you never open."],
+  sources: [CHHAB, LOTH, CHEF],
+  m: M({ head: ["scattered", "cantstart", "fine"], kw: ["routine", "morning routine", "bedtime routine", "habit", "habits", "schedule", "checklist", "consistency", "every day"] })
+},
+{
+  id: "carehelp", grp: "care", title: "Tools and Help for Daily Care", short: "Equipment, an OT, and who to call", mins: 10, e: 1,
+  voice: "Using a shower chair isn't giving up. It's how you keep showering.",
+  callouts: ["Shower chair and grab bars.", "Reacher grabber, sock aid, long-handled sponge.", "Ask your doctor to refer you to an occupational therapist (OT).", "Help finding local services in the US: Eldercare Locator, 1-800-677-1116."],
+  steps: [
+    "Ask your doctor for an occupational therapy referral. An OT looks at how you bathe, dress, and eat, then suggests tools and easier methods.",
+    "Common tools: shower chair or transfer bench, grab bars, handheld shower, long-handled sponge, reacher, sock aid, raised toilet seat, electric toothbrush.",
+    "Coverage varies. Original Medicare Part B covers some equipment, like commode chairs, with a doctor's order. Bath seats and grab bars usually aren't covered. Check your plan before you buy.",
+    "Call the Eldercare Locator at 1-800-677-1116, or search it online. It connects you to your local Area Agency on Aging or Aging and Disability Resource Center, which can point you to in-home help, equipment, and meals. Many serve younger disabled adults too. 211 is another way in.",
+    "Ask about in-home personal care. Some programs help with bathing, meal prep, and housekeeping if you qualify.",
+    "Let family help with the parts that cost the most energy, like washing your hair or filling the pillbox. Save your energy for the parts you want to do yourself.",
+    NOTE
+  ],
+  shortcut: "Ask your doctor for an occupational therapy (OT) referral, and call the Eldercare Locator at 1-800-677-1116 for local help and equipment.",
+  avoid: ["Don't wait for a fall before adding grab bars.", "Don't use towel racks as grab bars.", "Don't buy expensive equipment before an OT or your plan weighs in."],
+  sources: [AOTA, MDME, MCOM, ELDER, H211],
+  m: M({ who: ["alone", "family"], kw: ["help at home", "equipment", "shower chair", "grab bar", "reacher", "occupational therapy", "ot", "home health", "aide", "caregiver", "disability services", "adrc", "medicare equipment"] })
+},
+{
+  id: "caredip", grp: "care", title: "When Self-Care Keeps Slipping", short: "When it's been weeks, check what's underneath", mins: 5, e: 1,
+  voice: "When the basics slide for weeks, sometimes it's a habit problem. Sometimes it's a health problem. It's worth checking.",
+  callouts: ["Count how many weeks it's been.", "Check for signs of depression or burnout.", "Tell someone you trust.", "Dark thoughts? Call or text 988 (US)."],
+  steps: [
+    "A bad day or a bad week happens to everyone. Basics slipping most days for two weeks or more is worth a closer look.",
+    "Depression often shows up as trouble with daily tasks, not just sadness: low energy, sleep and appetite changes, trouble deciding, losing interest.",
+    "Other things can make self-care slip too: pain, a flare, a medication change, burnout, grief, or an infection. Fatigue isn't always mood.",
+    "Tell one person: your doctor, your partner, or a friend. Say it plainly: \"I haven't been able to shower or eat right for a few weeks.\"",
+    "Mention the slipping at your next appointment, or call sooner. Ask: \"Could this be depression, a med side effect, or my condition?\"",
+    "Until then, go back to the floor: meds, water, food, teeth. Lower the bar. That isn't quitting.",
+    "Thoughts of death or suicide? Call or text 988 now. If you're in immediate danger, call 911. " + NOTE
+  ],
+  shortcut: "Two weeks of slipping? Tell your doctor. Dark thoughts? 988.",
+  avoid: ["Don't wait out a low stretch for months.", "Don't assume a low stretch is a character flaw.", "Don't stop or change meds on your own to fix a low stretch."],
+  sources: [NIMHD, NIMHH, L988],
+  m: M({ head: ["lonely", "overwhelmed", "cantstart"], fuel: [1], kw: ["depressed", "depression", "cant function", "not functioning", "given up", "dont care anymore", "weeks", "slipping", "falling apart", "hopeless", "numb"] })
+}
+);
+})();

@@ -1,0 +1,59 @@
+    "Missing the signal is common with autism, ADHD, MS, and some meds. A scheduled bathroom break every few hours helps, even if you don't feel the urge.",
+    "Go when you get the urge. Holding it makes constipation worse.",
+    "Many people go more easily after a meal, especially breakfast. A set time helps your body learn.",
+    "Put your feet on a small stool so your knees are above your hips. It makes going easier.",
+    "Wiping is hard with tired hands or a stiff back? Try flushable wipes, a long-handled wiping aid, or a bidet attachment.",
+    "Water and fiber keep things moving: fruit, vegetables, oats, and beans if they agree with you. Low-FODMAP? See the Low-FODMAP kitchen guides.",
+    "Safety: a grab bar and a raised seat cut fall risk. Keep a night light on the path.",
+    "Call your doctor about blood in your stool, black stool, a big change in habits that lasts, new leaking, or no bowel movement for several days with pain or bloating.",
+    NOTE
+  ],
+  shortcut: "Scheduled breaks, feet on a stool, water all day, wipes or a bidet.",
+  avoid: ["Don't put off bathroom trips for hours.", "Don't strain hard. Change position, breathe out slowly, or try again later.", "Don't take laxatives every day without talking to your doctor."],
+  sources: [NIDDK, NIDDKT, MSBOW, NASH, NIABATH],
+  m: M({ kw: ["bathroom", "toilet", "poop", "constipation", "constipated", "pee", "peeing", "wiping", "bidet", "regular", "bowel", "accident", "interoception", "forget to pee", "bathroom break"] })
+},
+{
+  id: "caregroom", grp: "care", title: "Hair, Skin, Deodorant, Nails", short: "The five-minute version that keeps you feeling human", mins: 5, e: 1,
+  voice: "Nobody needs a 12-step routine. Three steps you actually do beats twelve you don't.",
+  callouts: ["Deodorant where you get dressed.", "Unscented lotion in a pump bottle.", "Wide-tooth comb, or dry shampoo.", "Nail clippers with a big lever."],
+  steps: [
+    "Keep supplies where you dress: deodorant, lotion, and a comb on the dresser, not the bathroom across the house.",
+    "Deodorant on clean, dry skin. Night works too, and it's one less morning step.",
+    "Lotion after a shower while skin is still damp. Fragrance-free is gentler and easier on sensory days.",
+    "Hair: a wide-tooth comb snags less. Dry shampoo or a damp washcloth at the roots stretches the days between washes.",
+    "Face: lukewarm water and a gentle cleanser, or just water. Pat dry.",
+    "Nails: trim straight across, then round the corners a little. Trim after a shower, when nails are softer.",
+    "Big-lever clippers or a nail file are easier with weak or shaky hands. A podiatrist can trim toenails if you can't reach or have numb feet.",
+    "Shaving and facial hair: see the Facial hair guides.",
+    NOTE
+  ],
+  shortcut: "Deodorant, lotion, comb, all on the dresser. Nails after a shower.",
+  avoid: ["Don't cut cuticles. Push them back gently or leave them alone.", "Don't use hot water on dry skin. Lukewarm is kinder.", "Don't ignore a nail or foot sore that's red, warm, or not healing, especially with numb feet."],
+  sources: [AADN, AADS, AADH, NASH],
+  m: M({ kw: ["deodorant", "groom", "grooming", "hair", "brush hair", "comb", "skin", "lotion", "nails", "trim nails", "toenails", "face wash", "smell", "body odor"] })
+},
+{
+  id: "careperiod", grp: "care", title: "Period Care on Hard Days", short: "Supplies ready, changed on time, cramps handled", mins: 5, e: 1,
+  voice: "Your period doesn't check your energy level first. So have it ready ahead of time.",
+  callouts: ["A period kit in every bathroom and bag.", "Overnight pads or period underwear.", "Heat pad for cramps.", "Track the dates in the app."],
+  steps: [
+    "Stash a small kit in each bathroom, your bag, and the car: pads or tampons, a spare pair of underwear, and wipes.",
+    "Change tampons every 4 to 8 hours, and never leave one in more than 8. Use the lowest absorbency that works. Pads and cups also need regular changes.",
+    "Low-energy nights: overnight pads or period underwear mean one less thing to do at 3 AM.",
+    "Hands that don't grip well? Pads, period underwear, and tampons with applicators are often easier than cups or discs.",
+    "Cramps: a heating pad, a warm shower, and gentle movement help many people. Ask your doctor which pain reliever is right for you.",
+    "Track your dates on a calendar or in an app. Add a Dates entry for when your next one is due so you have supplies before it starts.",
+    "MS or other symptoms often flare around periods for some people. Write down when symptoms flare. It's useful for your doctor.",
+    "Get medical help right away for sudden high fever, vomiting, diarrhea, a sunburn-like rash, or feeling faint while using a tampon.",
+    "Call your doctor about soaking a pad or tampon every hour for several hours, periods longer than 7 days, or pain that stops you from doing normal things.",
+    NOTE
+  ],
+  shortcut: "Keep supply kits in your bag and each bathroom, change on time, overnight backup, heat for cramps.",
+  avoid: ["Don't leave a tampon in overnight longer than 8 hours.", "Don't push through pain that stops your day. That's worth a doctor visit.", "Don't wait until your period starts to buy supplies."],
+  sources: [FDAT, OWH, ACOG],
+  m: M({ kw: ["period", "periods", "menstrual", "menstruation", "pads", "tampon", "tampons", "cramps", "period underwear", "menstrual cup", "pms"] })
+}
+);
+window.GUIDES.forEach((g) => { if (!g.cheese && g.shortcut) g.cheese = g.shortcut; });
+})();

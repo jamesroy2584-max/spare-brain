@@ -1,0 +1,88 @@
+  callouts: ["Write things down, every time.", "One thing at a time.", "Keys always go in the same place.", "Phone alarms for everything."],
+  steps: [
+    "About half of people with MS have some change in thinking: slower processing, word-finding, memory, focus, or multitasking. Intelligence usually stays intact.",
+    "Brain fog gets worse with fatigue, heat, poor sleep, depression, pain, and some meds. Fix those and fog often lifts.",
+    "Offload your memory. One notebook or one notes app. Calendar alerts for everything. A pill organizer with alarms.",
+    "One task at a time. Close the extra tabs, literally and in your head. Hard thinking goes at your best time of day.",
+    "Home base. Keys, wallet, phone, and cane always go in the same spot. A bowl by the door works.",
+    "In conversations: \"Give me a second\" is fine. Ask people to send things in writing.",
+    "Ask your neurologist for a cognitive screening. A neuropsychologist can test you and a speech or occupational therapist can train specific skills.",
+    "Exercise and staying socially and mentally active help protect thinking. Puzzles are fine; real-world activities you enjoy count more."
+  ],
+  shortcut: "Write everything down, one task at a time, same spot for keys. Ask for a cognitive screening.",
+  avoid: ["Don't rely on remembering things later. Write them down.", "Don't multitask when you're tired.", "Don't hide memory or thinking problems from your neurologist."],
+  sources: [COG, COGH, COGM, UMT, NHSS],
+  m: M({ head: ["scattered", "overwhelmed", "cantstart"], kw: ["cog fog", "brain fog", "memory", "forgetful", "focus", "cognition", "thinking", "word finding", "concentration", "processing"] })
+},
+{
+  id: "msmood", grp: "ms", title: "Mood and MS: Depression, Anxiety, and Grief", short: "Common, part of the illness, and treatable", mins: 3, e: 1,
+  voice: "MS can hit the mood wiring directly, on top of everything else. Getting help for it counts as treating your MS.",
+  callouts: ["Common with MS. Not a weakness.", "Tell your doctor.", "Talk therapy helps.", "In crisis? Call or text 988 (US)."],
+  steps: [
+    "About half of people with MS have major depression at some point, far more than the general population. It can be a reaction to MS, a symptom of it, or both.",
+    "Signs: low mood or no interest in things for 2 weeks or more, sleep and appetite changes, hopelessness, guilt, irritability. Fatigue overlaps, so tell your doctor everything.",
+    "Anxiety is common too, especially around relapses, scans, and appointments.",
+    "Grief is normal. You lost a version of your plans. It comes in waves, often after a relapse or a new aid like a cane.",
+    "Treatment works: talk therapy (cognitive behavioral therapy has good evidence in MS), antidepressants, exercise, and support groups. Steroids and some meds can affect mood, so ask.",
+    "Sudden laughing or crying that doesn't match how you feel can be a separate MS symptom called pseudobulbar affect. It's treatable. Mention it.",
+    "Stay connected. One person, one text a day. The MS Navigator (1-800-344-4867) can connect you to counseling and peer support.",
+    "Thoughts of suicide or self-harm: call or text 988 now. If you're in immediate danger, call 911."
+  ],
+  shortcut: "Down 2 weeks or more? Tell your doctor. Therapy and meds work. Crisis: call or text 988.",
+  avoid: ["Don't blame yourself for depression. It can be the disease.", "Don't wait until low mood is unbearable.", "Don't stop antidepressants suddenly."],
+  sources: [DEP, EMO, EWB, MOOD, DEPB, TD, UMH, L988],
+  m: M({ head: ["anxious", "lonely", "overwhelmed"], kw: ["depression", "depressed", "anxiety", "mood", "grief", "sad", "hopeless", "crying", "pseudobulbar", "988", "mental health", "therapy"] })
+},
+{
+  id: "msvision", grp: "ms", title: "Vision and MS: Optic Neuritis and Double Vision", short: "Blur, eye pain, and when it's urgent", mins: 3, e: 1,
+  voice: "Eyes are often the first place MS shows up. Most vision changes improve, but some need same-day help.",
+  callouts: ["Blurry vision or pain in one eye? Call your doctor today.", "Double vision? Cover one eye with a patch.", "Regular eye exams.", "Big fonts and high contrast on your screens."],
+  steps: [
+    "Optic neuritis is inflammation of the nerve behind the eye. Signs: blurry or dim vision in one eye, faded colors, pain when you move the eye. It's often the first MS symptom.",
+    "Most people recover much of their vision over weeks to months. Steroids can speed recovery.",
+    "Double vision happens when eye muscles don't line up. Covering one eye with a patch or tape on one lens helps short term. Double vision often settles.",
+    "Jumpy or shaky vision (nystagmus) can make the world look like it's moving. Tell your neurologist; there are treatments.",
+    "Heat or fatigue can blur vision temporarily. Cool down and rest; it should clear.",
+    "Sudden vision loss, or vision change with a severe headache, weakness, or slurred speech: go to the ER or call 911. Could be a stroke, not MS.",
+    "New eye pain or blur lasting more than 24 hours: call your neurologist the same day.",
+    "Get regular eye exams. Bigger fonts, high-contrast settings, and good lighting help day to day."
+  ],
+  shortcut: "Eye pain plus blur? Call your neurologist today. Sudden loss or stroke signs? 911.",
+  avoid: ["Don't drive with double vision.", "Don't wait a week on new eye pain.", "Don't assume every vision change is MS."],
+  sources: [VIS, TON, UEY, NHSS],
+  m: M({ head: ["anxious", "scattered", "fine"], kw: ["vision", "eye", "eyes", "optic neuritis", "blurry", "double vision", "diplopia", "eye pain", "nystagmus", "blind"] })
+},
+{
+  id: "msmove", grp: "ms", title: "Walking, Balance, and Falls", short: "Move safely, exercise smart, use the right gear", mins: 4, e: 2,
+  voice: "A cane isn't defeat. It's a tool that buys you more miles. Use the gear, keep moving, and stay upright.",
+  callouts: ["Light the path, clear the floor.", "Cane handle at wrist height.", "Exercise most days. Pool workouts count.", "After a fall: crawl to a chair, kneel, push up."],
+  steps: [
+    "Walking and balance problems are common in MS: weakness, foot drop, numb feet, dizziness, spasticity, and fatigue all play a part.",
+    "Get a physical therapy (PT) evaluation. A physical therapist fits the right aid (cane, trekking poles, brace for foot drop, walker) and give you exercises that work.",
+    "Cane height: arms hanging, the top should hit your wrist crease. Hold the cane in the hand opposite the weaker leg.",
+    "Clear the house. Remove loose rugs, add night lights, grab bars in the bathroom, a shower chair, and rails on both sides of stairs.",
+    "Exercise. Aim for about 150 minutes a week of moderate activity, plus strength and balance work. Start small: 5 minutes counts. Water exercise is gentle and cool.",
+    "Overdid it? Fatigue lasting more than an hour after rest means scale back next time. Rest between sets.",
+    "If you fall: stay still, check for injury, roll to your side, crawl to a sturdy chair, kneel, then push up. Can't get up or hit your head? Call for help. A phone or watch with fall detection helps.",
+    "Ask about dalfampridine, a medication that can improve walking speed for some people. Not for everyone."
+  ],
+  shortcut: "Ask for a physical therapy (PT) evaluation, get your cane set to the right height, clear the floors, move most days, and practice getting up from the floor.",
+  avoid: ["Don't skip the cane on tired days. That's when you fall.", "Don't rush. Most falls happen when hurrying.", "Don't hide falls from your doctor."],
+  sources: [WALK, DIZ, MOB, EX, REHAB, UBD, NHSL],
+  m: M({ head: ["tired", "pain", "fine"], loc: ["home", "out"], kw: ["walking", "balance", "falls", "fall", "cane", "walker", "foot drop", "exercise", "physical therapy", "dizziness", "gait", "mobility"] })
+},
+{
+  id: "msdmt", grp: "ms", title: "MS Treatments: Your Options in Plain English", short: "What disease-modifying therapies do, and what to ask", mins: 4, e: 1,
+  voice: "There are more than 20 approved treatments. The best one is the one that works for you and that you'll actually take.",
+  callouts: ["Shots you give yourself at home.", "Pills taken by mouth.", "IV drips at an infusion center.", "Regular blood tests and scans to check safety."],
+  steps: [
+    "Disease-modifying therapies (DMTs) reduce relapses, new MRI lesions, and slow disability. They don't cure MS or fix existing symptoms.",
+    "Injections: interferon beta, glatiramer acetate, ofatumumab.",
+    "Pills: teriflunomide, dimethyl fumarate and related fumarates, fingolimod, siponimod, ozanimod, ponesimod, cladribine.",
+    "Infusions: natalizumab, ocrelizumab, ublituximab, alemtuzumab. Ocrelizumab is also approved for primary progressive MS.",
+    "Ask about each treatment: How well does it work? What are the common and serious side effects? What monitoring do I need? How does it fit my other conditions and plans (pregnancy, infections)? Can I afford it?",
+    "Monitoring. Most DMTs need blood work. Some need special checks: natalizumab, for example, needs JC virus testing because of a rare brain infection risk (PML).",
+    "Don't stop on your own. Stopping some DMTs suddenly can cause a rebound. Talk to your neurologist first, even if you feel great.",
+    "Cost help: most drug makers have copay programs, and the MS Navigator can help with appeals and assistance. " + NOTE
+  ],
+  shortcut: "Disease-modifying treatments (DMTs) slow MS. They come as shots, pills, or IV infusions. Ask about effect, side effects, monitoring, and cost. Never stop a treatment without talking to your neurologist.",

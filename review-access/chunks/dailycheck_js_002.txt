@@ -1,0 +1,67 @@
+    <ul class="hx-list">${last.map((e) => `<li><b>${esc(fmtD(e.d))}</b><span>${esc(line(e) || "answered, mostly skipped")}</span>${flag(e) ? `<em>${esc(flag(e))}</em>` : ""}</li>`).join("")}</ul>`
+    : `<p class="muted sm">Two minutes, one question at a time. Your answers show up here.</p>`}
+    ${did ? "" : `<div class="cta-row"><button class="btn ghost" data-dc>${last.length ? "Do today's check" : "Start one"}</button></div>`}</section>`;
+}
+function lines(f) {
+  const D = perDay(f); if (!D.length) return [];
+  const c = (fn) => D.filter(fn).length, F = D.filter((e) => (e.nw || []).length || e.skin === "red");
+  const pl = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`, mn = c((e) => e.meds === "no"), pw = c((e) => e.usual === "worse");
+  return [`Daily health check: done on ${pl(D.length, "day")}.${mn ? ` Meds not yet taken at check time on ${pl(mn, "day")}.` : ""}${pw ? ` Pain worse than usual on ${pl(pw, "day")}.` : ""}`,
+    ...(F.length ? ["New or worse things I flagged:", ...F.slice(-12).map((e) => `- ${e.d}: ${[...(e.nw || []).map((x) => NL[x].toLowerCase()), e.skin === "red" ? "red skin spot" : ""].filter(Boolean).join(", ")}`)] : [])];
+}
+
+function done() {
+  const A = [], nw = d.nw, worse = d.usual === "worse", L = sumL(d);
+  if (nw.includes("fever")) A.push(`<button class="btn primary" data-go-sf="sick">Feeling sick check</button>`);
+  if (nw.some((x) => NEURO.includes(x)) && H.meOn("ms")) A.push(`<button class="btn ${A.length ? "ghost" : "primary"}" data-guide="msrelapse">Flare or relapse?</button>`);
+  if (worse || (d.pain != null && d.pain >= 6)) A.push(`<button class="btn ${A.length ? "ghost" : "primary"}" data-go-pf>Pain finder</button>`);
+  if (H.wtDue?.()) A.push(`<button class="btn ${A.length ? "ghost" : "primary"}" data-food-wt>Weekly weigh-in</button>`);
+  if (d.mood && d.mood <= 2) A.push(`<a class="btn ${A.length ? "ghost" : "primary"}" href="#breathe" data-clk="breathe">Breathe with me</a>`);
+  const call = nw.length ? `<div class="dc-tip warn"><p><b>New or clearly worse for 24 hours or more?</b> Call your doctor today. If you have a fever or burning when you pee, say so; infections can make old symptoms flare.</p><p class="sm">${esc(SAFE)}</p></div>` : "";
+  const fix = d.mood && d.mood <= 2 ? `<p><b>One small fix:</b> rest 15 minutes, eat something, breathe, or text someone. Pick one, not all.</p>` : "";
+  const saved = [d.meds === "yes" && H.trkOn("meds") && "meds", (d.food === "both" || d.food === "drink") && H.trkOn("water") && "water", (d.food === "both" || d.food === "food") && H.trkOn("eat") && "food", d.pain != null && "pain", d.mood && H.trkOn("mood") && "mood"].filter(Boolean);
+  return `${head()}<h1>Done.</h1><p class="lead">${nw.length || worse ? "Thanks. A couple of things worth a look below." : "That's today's check. Nice work."}</p>
+    <ul class="dc-sum">${L.map(([a, b]) => `<li><b>${esc(a)}</b> ${esc(b)}</li>`).join("")}</ul>
+    ${call}${fix}
+    ${A.length ? `<div class="cta-row">${A.join("")}</div>` : ""}
+    <p class="muted sm">${saved.length ? `Logged: ${saved.join(", ")}. ` : ""}Same time tomorrow works best. Not medical advice.</p>
+    <div class="dc-nav"><button type="button" class="btn primary lg" data-dcend>${from === "pet" ? `Back to ${esc((H.petName && H.petName()) || "your helper bot")} to check it off` : `Back to ${from === "brief" ? "Today" : from === "hx" ? "history" : "Health"}`}</button>${H.hasTask() ? "" : `<button type="button" class="btn ghost lg" data-dcadd>Add to my list, daily</button>`}</div>`;
+}
+
+function finish() {
+  if (d.saved) return; d.saved = true;
+  const e = { d: today(), at: Date.now(), ...d }; delete e.saved; delete e.pchg;
+  const L = log(); L.push(e); if (L.length > MAX) L.splice(0, L.length - MAX);
+  if (d.pain != null) H.painAdd(d.pain);
+  if (d.mood) H.trkQuick("mood", d.mood);
+  if (d.meds === "yes") H.trkQuick("meds");
+  if (d.food === "both" || d.food === "drink") H.trkQuick("water");
+  if (d.food === "both" || d.food === "food") H.trkQuick("eat");
+  if (d.nw.includes("fever")) H.offLog(["fever"]);
+  H.taskDone();
+  save();
+}
+
+function bind(m) {
+  $$("[data-dcback]", m).forEach((b) => b.onclick = () => { if (!back()) H.exit(from); });
+  $$("[data-dcnext]", m).forEach((b) => b.onclick = next);
+  $$("[data-dcend]", m).forEach((b) => b.onclick = () => { d = null; H.exit(from); });
+  $$("[data-dcadd]", m).forEach((b) => b.onclick = () => { H.addTask(); H.render(); });
+  $$("[data-dca]", m).forEach((b) => b.onclick = () => {
+    const k = b.dataset.dca, v = b.dataset.v; d[k] = v;
+    if ((k === "meds" && v === "no") || (k === "food" && v !== "both") || (k === "skin" && v === "red")) { if (tip !== k) { tip = k; H.render(); return; } }
+    next();
+  });
+  H.bindPain(m, "dcp", () => d.pain, (v) => { d.pain = v; d.pchg = false; d.usual = undefined; H.render(); window.scrollTo(0, 0); });
+  $$("[data-dcpchg]", m).forEach((b) => b.onclick = () => { d.pchg = true; H.render(); });
+  $$("[data-dcnew]", m).forEach((b) => b.onclick = () => {
+    const x = b.dataset.dcnew, j = d.nw.indexOf(x); if (j >= 0) d.nw.splice(j, 1); else d.nw.push(x);
+    b.setAttribute("aria-pressed", j < 0); const n = $("[data-dcnext]", m); if (n) n.textContent = d.nw.length ? "Next" : "Nothing new, next";
+  });
+  $$("[data-dcmood]", m).forEach((b) => b.onclick = () => { d.mood = +b.dataset.dcmood; next(); });
+}
+
+const row = () => `<div class="hb-row"><div><b>Daily health check</b><p class="muted sm">About 2 minutes. One question at a time about meds, food, pain, skin, mood, and anything new.</p></div><button class="btn ghost" data-dc>Start</button></div>`;
+const days = (f) => log().filter((e) => !f || e.d >= f);
+return { view, bind, start, back, row, isHc, days, RE, hist, lines };
+};

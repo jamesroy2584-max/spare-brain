@@ -1,0 +1,52 @@
+    "If anyone talks about hurting themselves, call or text 988 now. Bullying and depression feed each other."
+  ],
+  shortcut: "Flat voice, walk away, stay with friends. Write down dates. Tell an adult or HR in writing, and keep telling until something happens.",
+  avoid: ["Don't tell a kid to just ignore bullying and wait for it to stop.", "Don't fight back physically unless you're in danger. It often gets the victim punished.", "Parents: don't confront the other family yourself."],
+  sources: [SBH, PACER, APAB, SBLAW, WBI, EEOC],
+  m: S({ head: ["anxious", "lonely", "overwhelmed"], loc: ["school", "work", "home"], who: ["classmates", "coworkers", "family"], kw: ["bullying", "bullied", "bully", "school bullying", "workplace bullying", "picked on", "teased", "harassed at school", "davids law", "parent of bullied child"] })
+},
+{
+  id: "safecyber", grp: "safe", title: "Cyberbullying and Online Harassment", short: "Screenshot, block, report, and get it removed", mins: 4, e: 1,
+  voice: "Online bullies have a big advantage: they can reach you at 2 a.m. You have one too. Everything they type leaves a record.",
+  callouts: ["Don't reply.", "Screenshot it, with the date showing.", "Block them and report them.", "Tell someone you trust."],
+  steps: [
+    "What it looks like: mean messages, rumors, embarrassing photos, fake accounts pretending to be you, group chats that leave someone out on purpose, pile-ons in comments, and threats.",
+    "Don't reply. A reply is what they want. Silence is boring.",
+    "Screenshot everything first, with the username, date, and time showing. Save links. Do this before you block, because blocking can hide the evidence.",
+    "Block and report. Every major app has a report button for harassment, impersonation, and threats. Reporting a fake account that pretends to be you usually gets it taken down fast.",
+    "Lock things down. Set accounts to private, limit who can message or tag you, turn off location, and change passwords if anyone might know them.",
+    "Tell someone. Kids: a parent, teacher, or counselor. Adults: a friend, and HR if it's coming from coworkers.",
+    "Explicit images of a minor? Use NCMEC's Take It Down service and report to the CyberTipline. Sharing them is a crime. Adults whose intimate images were shared can also report them to the platform and the police.",
+    "Laws vary by state. Many let schools act on off-campus cyberbullying that disrupts school, and threats or harassment can be a crime anywhere. StopBullying.gov lists your state's law.",
+    "Threats of violence, stalking, or encouraging self-harm: call the police. Those cross the line from mean to illegal almost everywhere.",
+    "Parents: don't take the phone away for being a victim. That's why kids stop telling. Ask \"Want to show me?\" and work on it together.",
+    "Take breaks. Mute, log off, and do something offline. You don't owe anyone your attention at 2 a.m."
+  ],
+  shortcut: "Don't reply. Screenshot with dates, then block and report. Lock down your privacy settings. Tell someone. Threats go to the police.",
+  avoid: ["Don't fire back. It muddies who started it.", "Don't block before you screenshot.", "Parents: don't punish the victim by taking the phone away."],
+  sources: [SBC, CBRC, NCYB, TID, SBLAW],
+  m: S({ head: ["anxious", "lonely", "overwhelmed"], loc: ["home", "school", "bed"], who: ["classmates", "alone", "family"], kw: ["cyberbullying", "online harassment", "trolls", "mean messages", "fake account", "impersonation", "doxxing", "group chat", "social media bullying", "davids law"] })
+},
+{
+  id: "safeafter", grp: "safe", title: "After It Happens", short: "Attacked, threatened, or assaulted: the next hours and days", mins: 5, e: 2,
+  voice: "Getting through it was step one. This part is slower, quieter, and still matters.",
+  callouts: ["Call 911 first.", "Say only a few words to police at first.", "Write down what happened tonight.", "Get support. Feeling shaky is normal."],
+  steps: [
+    "Get safe, then call 911. Tell them where you are first, then what happened. Ask for medical help if anyone's hurt.",
+    "See a doctor even if you feel fine. Adrenaline hides injuries, especially to the head and neck. After a sexual assault, you can get a medical exam whether or not you report it to police. RAINN: 800-656-4673.",
+    "If you defended yourself: tell police you were attacked and feared for your safety, point out evidence and witnesses, and say you'll cooperate fully after you talk with a lawyer. Shock scrambles memory, and it's normal to need time.",
+    "Self-defense law. In general, US states allow force when you reasonably believe it's needed to protect yourself from someone's unlawful force, and the rules for deadly force are stricter. Details vary a lot by state. General information, not legal advice.",
+    "Write it all down within 24 hours. Times, words said, descriptions, injuries, and witness names. Photograph injuries for several days. Bruises show up later.",
+    "Save evidence. Keep clothes in a paper bag, and keep texts, call logs, and receipts.",
+    "Your body will do weird things. Shaking, crying, laughing, not sleeping, replaying it, jumpiness, numbness. These are normal for days or weeks. For most people, they fade.",
+    "Get support. VictimConnect at 855-484-2846 can find local help, including counseling and crime victim compensation, which can pay medical and counseling bills.",
+    "Watch for reactions that don't fade. If nightmares, panic, or avoidance last more than a month, see a trauma therapist. Trauma reactions are very treatable. In crisis, call or text 988."
+  ],
+  shortcut: "Get somewhere safe, call 911, and see a doctor. Say little to police until you've talked to a lawyer. Write it down tonight. Shaky for weeks is normal. VictimConnect: 855-484-2846.",
+  avoid: ["Don't skip the doctor because you feel okay.", "Don't give a long statement while you're still in shock.", "Don't tough out symptoms that last more than a month alone."],
+  sources: [VCON, VAPT, NIMH, L988, DFSA],
+  m: S({ head: ["anxious", "overwhelmed", "scattered", "pain"], loc: ["home", "out"], kw: ["after attack", "assaulted", "victim", "police report", "self defense law", "trauma", "ptsd", "aftermath", "what to do after", "lawyer", "crime victim"] })
+}
+);
+window.GUIDES.forEach((g) => { if (!g.cheese && g.shortcut) g.cheese = g.shortcut; });
+})();

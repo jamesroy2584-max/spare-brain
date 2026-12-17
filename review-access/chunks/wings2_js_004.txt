@@ -1,0 +1,14 @@
+      pool: [["x_tinsel", 26], ["x_ginger", 26], ["x_crack", 26], ["elf", 8], ["snow", 7], ["coal", 7]], boss: ["w_xmas", "Old Man Snowglobe", "x_globe"],
+      intro: "The Frostbitten Workshop. Open for the holidays only. The toys are restless and the glue gun is still warm.",
+      lines: ["Wrapping paper rustles in the dark.", "Frost on the windows. Cookies on the floor.", "A wooden soldier salutes, then charges.", "Snow is falling indoors. It's coming from a globe."] },
+    { id: "ny", name: "Midnight Ballroom", door: ["Ballroom doors", "A holiday wing, New Year's only.", "sc-w-ny", "Ballroom"], season: "newyear", music: "newyear", tint: "#d8b860",
+      pool: [["n_spark", 30], ["n_balloon", 30], ["n_horn", 30], ["party", 10]], boss: ["w_ny", "The Last Second", "n_glass"],
+      intro: "The Midnight Ballroom. Open for New Year's only. The party never ended. It just got weird.",
+      lines: ["Confetti, ankle deep.", "A band plays the same song backward.", "Every clock in here says 11:59.", "One grain of sand left. It's waiting for you."] },
+  ];
+  const BY = Object.fromEntries(W.map((w) => [w.id, w]));
+  const pickIn = (w) => { const P = w.pool.filter(([k]) => GOB.by[k]), tot = P.reduce((a, p) => a + p[1], 0); let r = Math.random() * tot; for (const [k, n] of P) if ((r -= n) < 0) return k; return P[0][0]; };
+  // Which wings can show up as a door right now: all pop-ups, plus the holiday wing if its holiday is on.
+  const avail = () => { const s = GOB.active?.(); return W.filter((w) => !w.season || (s && s.k === w.season)); };
+  GOB.WINGS2 = { W, BY, pickIn, avail, season: () => GOB.active?.()?.k || null, h: { SV, eye, glow, mouth, teeth, hiss, drip } };
+};

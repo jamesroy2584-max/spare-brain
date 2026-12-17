@@ -1,0 +1,56 @@
+/* Spare Brain field guides, part 2: emergency + safety + life admin. grp: "sos" | "prep" */
+window.GUIDES.push(
+{
+  id: "cpr", grp: "sos", title: "Someone Collapsed: Hands-Only CPR", short: "Not responding, not breathing right", mins: 10, e: 3,
+  voice: "Two moves: call, then push. You can't make it worse. Doing nothing is the only wrong answer.",
+  callouts: ["Call 911 and put it on speaker. The dispatcher will coach you.", "Heel of one hand on the center of the chest, other hand on top. Push hard, at least 2 inches.", "Send someone for an AED, the heart shock box in many public buildings. Turn it on and do what it says.", "Keep the beat: 100 to 120 pushes a minute, about two per second."],
+  steps: ["Tap them and shout. No response, and not breathing or only gasping? Act.", "Call 911 (or point at someone: \"You, call 911\"). Put the phone on speaker.", "Kneel beside them. Heel of your hand on the center of the chest, other hand on top, arms straight.", "Push hard and fast: at least 2 inches deep, 100 to 120 a minute. Let the chest come all the way back up between pushes.", "Don't stop until help takes over, an AED (heart-shock box) is ready, or they start breathing.", "An AED (the box with a heart symbol that shocks the heart) arrives: turn the AED on and follow its spoken instructions."],
+  cheese: "Count out loud, fast: one-and-two-and-three. About two pushes per second. Counting keeps your pace steady when your brain won't.",
+  avoid: ["Don't wait to be sure. If they're not breathing normally, start.", "Hands-only is for teens and adults who suddenly collapse. For babies, kids, drowning, or overdose, breaths matter too. Take a class."],
+  sources: [["American Heart Association: What is CPR", "https://cpr.heart.org/en/resources/what-is-cpr"], ["AHA Hands-Only CPR fact sheet", "https://www.heart.org/-/media/Files/Nation-of-Lifesavers/2025-CPR-Fact-Sheet.pdf"]],
+  m: { kw: ["collapsed", "collapse", "not breathing", "cpr", "unconscious", "passed out"] }
+},
+{
+  id: "choking", grp: "sos", title: "Someone's Choking", short: "Can't breathe, can't talk", mins: 5, e: 3,
+  voice: "If they can cough hard and talk, let them cough. If they can't, you're up. Five and five.",
+  callouts: ["Hands at the throat, can't talk or cough? That's real choking.", "5 firm back blows between the shoulder blades with the heel of your hand.", "5 abdominal thrusts: fist just above the belly button, pull in and up.", "Still stuck? Call 911 and keep alternating."],
+  steps: ["Ask: \"Are you choking?\" Coughing hard and talking? Encourage coughing. Don't hit them.", "Can't talk, cough, or breathe? Stand to the side and slightly behind. Lean them forward.", "Give 5 back blows between the shoulder blades with the heel of your hand.", "Give 5 abdominal thrusts: stand behind, fist just above the belly button, other hand over it, pull sharply in and up.", "Keep repeating 5 back blows, then 5 abdominal thrusts, until the stuck object comes out. Have someone call 911.", "If they pass out: lower them to the floor, call 911, start CPR."],
+  cheese: "Alone and choking? Fist above your own belly button and thrust, or drive your upper belly hard into the back of a sturdy chair.",
+  avoid: ["Don't do thrusts on someone who's coughing forcefully. Coughing is working.", "Pregnant or larger person? Use chest thrusts instead of abdominal thrusts."],
+  sources: [["Red Cross: Adult & Child Choking", "https://www.redcross.org/take-a-class/resources/learn-first-aid/adult-child-choking"], ["MedlinePlus: Choking, adult or child over 1", "https://medlineplus.gov/ency/article/000049.htm"]],
+  m: { kw: ["choking", "choke", "can't breathe"] }
+},
+{
+  id: "stroke", grp: "sos", title: "Stroke Check: BE FAST", short: "Sudden weakness, slurring, face droop", mins: 2, e: 1,
+  voice: "Every minute counts here. Check fast, call faster. You don't need to be sure.",
+  callouts: ["Face: ask them to smile. Does one side droop?", "Arms: raise both. Does one drift down?", "Speech: say a simple sentence. Slurred or strange?", "Time: note when it started, and call 911 now."],
+  steps: ["B, Balance: sudden trouble walking, dizziness, loss of coordination?", "E, Eyes: sudden blurry, double, or lost vision?", "F, Face: smile. One side droops or goes numb?", "A, Arms: raise both. One weak or drifting?", "S, Speech: slurred, confused, can't find words?", "T, Time: any of these, call 911. Note the time symptoms started and tell the paramedics."],
+  cheese: "Say the time out loud and text it to yourself. \"Last seen normal at 2:40.\" That one detail changes what treatment they can get.",
+  avoid: ["Don't drive the person yourself. The ambulance starts care on the way and calls ahead.", "Don't give food, drinks, or pills. Swallowing may be affected."],
+  sources: [["American Stroke Association: BE FAST warning signs", "https://www.stroke.org/en/about-stroke/stroke-symptoms"], ["Cleveland Clinic: BE FAST", "https://health.clevelandclinic.org/be-fast-stroke"]],
+  m: { kw: ["stroke", "slurring", "slurred", "face droop", "drooping face", "face drooping", "cant speak", "cant talk", "cant get words out"] }
+},
+{
+  id: "bleeding", grp: "sos", title: "Stop the Bleed", short: "Bad cut, heavy bleeding", mins: 10, e: 2,
+  voice: "Pressure. Hard pressure. Don't peek. That's 90 percent of it.",
+  callouts: ["Call 911, or have someone call.", "Press hard on the wound with a cloth and both hands. Don't let up.", "Pack deep wounds with gauze or clean cloth, then press.", "Arm or leg still pouring? Tourniquet 2 to 3 inches above the wound, tight."],
+  steps: ["Make sure you're safe. Call 911 (or point at someone to call).", "Find where it's bleeding from. Gloves if you have them.", "Cover with a clean cloth and press hard with both hands, straight down.", "Soaked through? Add more cloth on top. Don't remove the first layer.", "Arm or leg and pressure isn't stopping it: tourniquet 2 to 3 inches above the wound (not on a joint). Tighten until bleeding stops. Note the time.", "Keep pressure until help takes over."],
+  cheese: "No gauze? A clean T-shirt, a towel, a sock. Pressure matters more than the material.",
+  avoid: ["Don't pull out anything stuck in the wound. Press around it.", "Don't keep lifting the cloth to check. Every peek restarts the bleeding."],
+  sources: [["Stop the Bleed Coalition: emergency steps", "https://stopthebleedcoalition.org/emergency/"], ["Mayo Clinic: Severe bleeding first aid", "https://www.mayoclinic.org/first-aid/first-aid-severe-bleeding/basics/art-20056661"]],
+  m: { kw: ["bleeding", "cut", "blood", "wound"] }
+},
+{
+  id: "seizure", grp: "sos", title: "Someone's Having a Seizure", short: "Shaking, stiff, or not responding", mins: 5, e: 2,
+  voice: "Most seizures stop on their own in a minute or two. Your job is to keep them from getting hurt and to watch the clock. Stay. Safe. Side.",
+  callouts: ["Move hard or sharp things away from them, like tables and chairs.", "Put something soft and flat under their head, like a folded jacket.", "Roll them onto their side, with their mouth pointing toward the floor.", "Time it on your phone. Seizure lasts longer than 5 minutes? Call 911."],
+  steps: ["Stay with them. Note the time it started. Check their wrist or neck for a medical ID bracelet or necklace.", "If they're standing or sitting, ease them down to the floor. Move furniture and anything hard or sharp out of reach.", "Put something soft and flat under their head, like a folded jacket or towel. Take off their glasses. Loosen anything tight around their neck, like a tie or collar.", "Gently roll them onto their side, so their mouth points toward the floor. This lets spit drain out and keeps their airway open.", "Call 911 if any of these are true: it lasts longer than 5 minutes; a second seizure starts soon after the first; they have trouble breathing or don't wake up afterward; they got hurt; it happened in water; it's their first seizure; they're pregnant; or they have diabetes.", "When the shaking stops, keep them on their side. Talk calmly and tell them what happened. People are often confused, sleepy, or embarrassed for a while afterward.", "Stay with them until they're fully awake and know where they are."],
+  cheese: "Say the start time out loud and text it to yourself, like \"Seizure started 3:12.\" Two minutes feels like ten. The phone clock doesn't lie.",
+  avoid: ["Don't hold them down or try to stop the movements.", "Don't put anything in their mouth. People can't swallow their tongue.", "Don't give food, water, or pills until they're fully awake.", "Don't do mouth-to-mouth during the seizure. Most people start breathing on their own when it ends. Not breathing after it ends? Call 911 and start CPR."],
+  sources: [["CDC: First Aid for Seizures", "https://www.cdc.gov/epilepsy/first-aid-for-seizures/index.html"], ["Epilepsy Foundation: Seizure First Aid", "https://www.epilepsy.com/recognition/first-aid-resources"]],
+  m: { kw: ["seizure", "seizing", "convulsion", "convulsing", "epilepsy", "shaking on the floor"] }
+},
+{
+  id: "overdose", grp: "sos", title: "Opioid Overdose: Naloxone", short: "Won't wake up, slow or no breathing", mins: 5, e: 2,
+  voice: "Not sure if it's an overdose? Treat it like one. Naloxone can't hurt someone who hasn't taken opioids, so there's no downside to using it.",
+  callouts: ["Won't wake up, slow or no breathing, blue or gray lips? Treat it as an overdose.", "Call 911. Put the phone on speaker so your hands are free.", "Naloxone nasal spray: tip all the way into one nostril, press the plunger firmly.", "Still not breathing after 2 to 3 minutes? Give a second spray in the other nostril."],

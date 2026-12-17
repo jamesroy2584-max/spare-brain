@@ -1,0 +1,122 @@
+      br.ph = i; if (i && ph === 0) { br.rounds++; dd().br++; sess += 3; }
+      if (b.len && i >= Math.ceil((b.len * 60) / (side * 4)) * 4) { brStop(); return; }
+      brCue(ph, side); hap(ph % 2 ? 10 : 25, 0);
+      $("#br-cue").textContent = PH[ph][0];
+    }
+    $("#br-n").textContent = String(side - Math.floor(el % side));
+    brDraw(ph, f); br.raf = requestAnimationFrame(brLoop);
+  }
+  function brStop(quiet) {
+    if (!br.on) return; br.on = false; cancelAnimationFrame(br.raf); D.wake(false); D.save(); breathCut();
+    if (quiet) return;
+    const r = br.rounds; $("#br-cue").textContent = r ? "Nice." : "Stopped"; $("#br-n").textContent = r ? `${r} round${r === 1 ? "" : "s"}. ${dd().br} today.` : "Start again whenever.";
+    if (r) tone(523, 1.2, 0.12, "sine", 0), tone(659, 1.2, 0.1, "sine", 0.15), tone(784, 1.4, 0.08, "sine", 0.3);
+    brDraw(3, 0); $("#br-go").textContent = "Start"; $$("#br-pace button, #br-len button").forEach((x) => x.disabled = false);
+  }
+
+  // ---------- focus light ----------
+  const fo = { on: false, t0: 0, raf: 0, glow: 0, next: 0, caught: 0, shown: 0 };
+  function foPaint() {
+    $("#fo-len").innerHTML = chips("fol", [[1, "1 min"], [3, "3 min"], [5, "5 min"]], st().fo.len, "How long");
+    $("#fo-go").textContent = fo.on ? "Stop" : "Start";
+    if (!fo.on) { const o = $("#fo-orb"); o.style.left = "50%"; o.style.top = "50%"; o.classList.remove("gold"); }
+  }
+  function foStart() { fo.on = true; fo.t0 = performance.now(); fo.caught = fo.shown = 0; fo.glow = 0; fo.next = 5000 + Math.random() * 5000; $("#fo-msg").textContent = ""; foPaint(); D.wake(true); foLoop(); }
+  function foLoop() {
+    if (!fo.on) return; const el = performance.now() - fo.t0, s = el / 1000, o = $("#fo-orb");
+    const k = RM.matches ? 0.35 : 1, x = 50 + 36 * Math.sin(s * 0.21 * k), y = 50 + 34 * Math.sin(s * 0.29 * k + 1.2);
+    o.style.left = x + "%"; o.style.top = y + "%";
+    if (!fo.glow && el > fo.next) { fo.glow = el; fo.shown++; o.classList.add("gold"); }
+    if (fo.glow && el - fo.glow > 2600) { fo.glow = 0; o.classList.remove("gold"); fo.next = el + 6000 + Math.random() * 8000; }
+    if (el >= st().fo.len * 60000) { foStop(); return; }
+    fo.raf = requestAnimationFrame(foLoop);
+  }
+  function foTap(e) {
+    e.preventDefault(); if (!fo.on || !fo.glow) return;
+    fo.caught++; sess += 2; fo.glow = 0; const o = $("#fo-orb"); o.classList.remove("gold"); o.classList.add("caught"); setTimeout(() => o.classList.remove("caught"), 400);
+    fo.next = performance.now() - fo.t0 + 6000 + Math.random() * 8000; tone(784, 0.7, 0.12); tone(1175, 0.5, 0.05, "sine", 0.05); hap(18, 0);
+  }
+  function foStop(quiet) {
+    if (!fo.on) return; fo.on = false; cancelAnimationFrame(fo.raf); D.wake(false);
+    const mins = Math.round((performance.now() - fo.t0) / 6000) / 10; dd().fo += mins; D.save(); sess += Math.round(mins * 4);
+    if (quiet) return;
+    $("#fo-msg").textContent = mins >= 0.5 ? `${mins} min on one thing. Caught ${fo.caught} of ${fo.shown}.` : "Stopped. Start again whenever.";
+    if (mins >= 0.5) tone(523, 1, 0.1), tone(784, 1.2, 0.08, "sine", 0.2);
+    foPaint();
+  }
+
+  // ---------- fidget spinner ----------
+  const sp = { a: 0, w: 0, drag: false, hist: [], raf: 0, last: 0, det: 0, t0: 0, tk: 0 };
+  let DET = (Math.PI * 2) / 12, SKIN = null;
+  function spSkin() {
+    const k = st().sp.skin || "classic", sk = SKINS.find((x) => x[0] === k) || SKINS[0]; if (!sk) return; SKIN = sk;
+    DET = (Math.PI * 2) / sk[3]; sp.det = Math.floor(sp.a / DET);
+    $("#sp-rot").innerHTML = sk[4](); $("#sp-skin-b").textContent = "Spinner: " + sk[1];
+    $("#sp-field").setAttribute("aria-label", `${sk[1]} spinner. Press Space to flick it.`);
+  }
+  function spSkinsPaint() {
+    const box = $("#sp-skins"), cur = SKIN && SKIN[0], groups = [...new Set(SKINS.map((x) => x[2]))];
+    box.innerHTML = groups.map((g) => `<div class="fld"><span>${g}</span><div class="chips" role="radiogroup" aria-label="${g} spinners">${SKINS.filter((x) => x[2] === g).map((x) => `<button type="button" role="radio" aria-checked="${x[0] === cur}" data-spk="${x[0]}"><svg viewBox="-110 -110 220 220" class="sp-mini" aria-hidden="true">${x[4]().replace(/id="spx-/g, 'id="spm-' + x[0] + '-').replace(/url\(#spx-/g, "url(#spm-" + x[0] + "-")}<circle r="20" fill="#9AA0A8" stroke="#2A2E33" stroke-width="3"/></svg>${x[1]}</button>`).join("")}</div></div>`).join("");
+    $$("[data-spk]", box).forEach((b) => b.onclick = () => { st().sp.skin = b.dataset.spk; D.save(); spSkin(); spSkinsPaint(); D.audio(); if (SKIN) SKIN[5](SA, 0, 10, 1); });
+  }
+  function spOpen() { spSkin(); $("#sp-best").textContent = fmtS(st().sp.best || 0); $("#sp-buzz").checked = !!(D.S().clk || {}).buzz; spRun(); }
+  const fmtS = (s) => s < 60 ? `${Math.round(s)}s` : `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+  function spBind() {
+    const f = $("#sp-field"), c = () => { const r = f.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; };
+    const ang = (e) => { const [x, y] = c(); return Math.atan2(e.clientY - y, e.clientX - x); };
+    f.addEventListener("pointerdown", (e) => {
+      e.preventDefault(); D.audio(); const [x, y, wd] = c(), dist = Math.hypot(e.clientX - x, e.clientY - y);
+      if (dist < wd * 0.12 && Math.abs(sp.w) > 0.5) { sp.w *= 0.15; thud(); hap(30, 0); return; }
+      try { f.setPointerCapture(e.pointerId); } catch (x) {}
+      sp.drag = true; sp.pa = ang(e); sp.hist = [[performance.now(), sp.a]]; sp.w = 0;
+    });
+    f.addEventListener("pointermove", (e) => {
+      if (!sp.drag) return; const a = ang(e); let d = a - sp.pa; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
+      sp.pa = a; sp.a += d; const n = performance.now(); sp.hist.push([n, sp.a]); while (sp.hist.length > 2 && n - sp.hist[0][0] > 90) sp.hist.shift(); spDet();
+    });
+    const up = () => {
+      if (!sp.drag) return; sp.drag = false; const h = sp.hist; if (h.length > 1) { const [t0, a0] = h[0], [t1, a1] = h[h.length - 1]; sp.w = t1 > t0 ? ((a1 - a0) / (t1 - t0)) * 1000 : 0; }
+      sp.w = Math.max(-90, Math.min(90, sp.w)); if (Math.abs(sp.w) > 2) { sp.t0 = performance.now(); D.count(); sess++; }
+    };
+    f.addEventListener("pointerup", up); f.addEventListener("pointercancel", up);
+    f.tabIndex = 0; f.setAttribute("role", "button"); f.setAttribute("aria-label", "Fidget spinner. Press Space to flick it.");
+    f.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); D.audio(); sp.w += 25; if (!sp.t0) sp.t0 = performance.now(); D.count(); sess++; } });
+    $("#sp-skin-b").onclick = () => { const b = $("#sp-skins"), o = b.hidden; b.hidden = !o; $("#sp-skin-b").setAttribute("aria-expanded", String(o)); if (o) spSkinsPaint(); };
+    $("#sp-buzz").onchange = (e) => { D.S().clk.buzz = e.target.checked; D.save(); if (e.target.checked) D.hap(25); };
+  }
+  function spDet() {
+    const k = Math.floor(sp.a / DET); if (k === sp.det) return; sp.det = k;
+    const n = performance.now(), dir = k > sp.det0 ? 1 : -1; sp.det0 = k;
+    const gap = SKIN && SKIN[3] <= 4 ? 60 : 28; // big blades ring longer, so space them out
+    if (n - sp.tk > gap) { sp.tk = n; if (SKIN && SKIN[0] !== "classic") SKIN[5](SA, k, Math.abs(sp.w), dir); else tick(k % 3 === 0); } hap(6, 55);
+  }
+  function spRun() {
+    cancelAnimationFrame(sp.raf); sp.last = performance.now();
+    const step = (n) => {
+      const dt = Math.min(0.05, (n - sp.last) / 1000); sp.last = n;
+      if (!sp.drag && sp.w) {
+        sp.a += sp.w * dt; const s = Math.abs(sp.w); sp.w *= Math.exp(-0.18 * dt); sp.w -= Math.sign(sp.w) * Math.min(s, 0.35 * dt);
+        spDet();
+        if (Math.abs(sp.w) < 0.05) { sp.w = 0; if (sp.t0) { const t = (n - sp.t0) / 1000; if (t > (st().sp.best || 0)) { st().sp.best = t; D.save(); $("#sp-best").textContent = fmtS(t); if (t > 5) tone(659, 0.6, 0.1); } dd().sp++; sp.t0 = 0; } }
+      }
+      $("#sp-rot").setAttribute("transform", `rotate(${((sp.a * 180) / Math.PI).toFixed(2)})`);
+      $("#sp-rpm").textContent = Math.round((Math.abs(sp.w) * 60) / (2 * Math.PI));
+      $("#sp-t").textContent = sp.t0 ? fmtS((n - sp.t0) / 1000) : "0s";
+      sp.raf = requestAnimationFrame(step);
+    };
+    sp.raf = requestAnimationFrame(step);
+  }
+  function spStop() { cancelAnimationFrame(sp.raf); sp.w = 0; sp.drag = false; sp.t0 = 0; }
+
+  // ---------- rock garden (v126: a full-screen calm game) ----------
+  // State in normalized units: x 0..1 across, y 0..A down (A = aspect). Strokes, stones, decorations survive reloads.
+  // Nothing here can be lost or failed. Calm only goes up. Visitors come and go on their own.
+  const A = 1.25;
+  function gNew() {
+    return { th: "auto", thv: 130, st: [{ x: 0.3, y: 0.42, r: 0.075, k: 1 }, { x: 0.68, y: 0.78, r: 0.058, k: 2 }, { x: 0.74, y: 0.3, r: 0.042, k: 3 }], rk: [], lf: [], sg: [], last: Date.now(), tend: {}, eye: 0 };
+  }
+  let cv, cx, bg, bx, W = 0, H = 0, PX = 1, gRaf = 0, gDirty = true, gDrag = null, gStroke = null, gGust = 0, gPh = 0, rake = null, gNeed0 = 0, gLastP = null;
+  let tool = "rake", vis = [], parts = [], flo = [], auto = null, autoT = 0, visT = 0, sitMs = 0, brT0 = 0, brRounds = 0, brPh = -1, lastT = 0, gMenu = false, gPanel = "", gTouch = 0;
+  const g = () => { const G = st().g; G.cm ??= 0; G.dc ||= []; G.own ||= {}; G.met ||= {}; G.sky ||= "clear"; G.int ??= true; if (G.thv !== 130) { G.th = "auto"; G.thv = 130; } return G; };
+  const needs = (G = g()) => G.lf.length + G.st.filter((s) => s.m).length + G.sg.length;
+  function gPending() { const G = g(); if (!G.v && !G.rk.length && !Object.keys(G.tend || {}).length) return 0; const h = (Date.now() - (G.last || Date.now())) / 3.6e6; return needs(G) + (h >= 5 ? 1 : 0); }

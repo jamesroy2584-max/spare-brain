@@ -1,0 +1,11 @@
+const {chromium,devices}=require('/home/user/node_modules/playwright');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({...devices['Pixel 7'],serviceWorkers:'block'});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+const T=(ms=300)=>p.waitForTimeout(ms);const out={};
+await p.goto('http://localhost:8777/?qa#meds');await T(1200);
+out.ph=await p.$eval('#mm-an',e=>e.placeholder);
+await p.tap('#mm-af [type=submit]');await T(200);out.empty=await p.$eval('#toast',e=>e.textContent);out.focus=await p.evaluate(()=>document.activeElement.id);
+await p.keyboard.type('Latex');await p.tap('#mm-af [type=submit]');await T(300);out.ok=await p.$eval('#toast',e=>e.textContent);
+out.list=await p.$$eval('.mm-list b',L=>L.map(e=>e.textContent));
+await p.tap('[data-mm="add"]');await T();await p.tap('#mm-f [type=submit]');await T(200);out.medEmpty=await p.$eval('#toast',e=>e.textContent);
+await p.goto('http://localhost:8777/?qa#meds');await T(800);await p.screenshot({path:'/tmp/wq3/allg2.png'});
+console.log(JSON.stringify(out,null,1),errs);await b.close();})();

@@ -1,0 +1,107 @@
+    call: "Can't put weight on it, it's very swollen or looks wrong, or you hit your head: get seen today." },
+  stiff: { n: "Stiffness", what: "Joints and muscles get stiff from staying still, bad sleep, or MS. Gentle movement is usually the fix.", steps: [
+    ["Move slowly for 2 to 5 minutes", "Ankle circles, shoulder rolls, a seated march.", ["fit", "seat"]],
+    ["Warm shower or warm cloth, if heat is OK for you", "Warm, not hot."],
+    ["Shift position whenever you notice", "No timer needed. Just change it up when you catch yourself frozen."]],
+    call: "Stiffness with a hot, red, swollen joint, or stiffness that's suddenly much worse: call your doctor." },
+  tension: { n: "Tension headache or neck tension", what: "Tight muscles in your neck, shoulders, scalp, and jaw. Stress, screens, hunger, and bad sleep set it off.", steps: [
+    ["Glass of water and a small snack", "Hunger and thirst headaches are common and easy to fix."],
+    ["Drop your shoulders, unclench your jaw", "Teeth apart, tongue resting, shoulders down. Do it 3 times."],
+    ["Cool cloth on your forehead or the back of your neck", "5 to 10 minutes."],
+    ["Rest your eyes off screens for 10 minutes", "Look at something far away, or close your eyes."]],
+    call: "Sudden worst headache of your life, headache with fever and a stiff neck, or after hitting your head: 911 or the ER.", tel: true },
+  throbhead: { n: "Pounding headache", what: "A throbbing headache, sometimes with light or sound bothering you. Can be a migraine-type headache.", steps: [
+    ["Dark, quiet room. Lie down", "Cut light and noise as much as you can."],
+    ["Cool cloth on your forehead or neck", "10 minutes."],
+    ["Water", "Small sips if you feel queasy."],
+    ["Your usual headache medicine, as directed", "Follow the label or your doctor's plan."]],
+    call: "Sudden worst headache of your life, with fever and a stiff neck, vision loss, weakness, or after a head bump: 911 or the ER.", tel: true },
+  jaw: { n: "Jaw clenching", what: "Clenching or grinding tires out your jaw muscles. Stress and focus make it worse. You often don't notice you're doing it.", steps: [
+    ["Lips together, teeth apart", "Tongue resting on the floor of your mouth. Check a few times today."],
+    ["Warm cloth on your jaw", "5 to 10 minutes, if heat is OK for you."],
+    ["Soft foods today", "Skip gum, jerky, and tough stuff."]],
+    call: "Tooth pain, swelling, or fever: see a dentist soon, same day if your face is swelling. Jaw pain with chest pressure or shortness of breath: call 911." },
+  belly: { n: "Belly cramps (IBS-type)", what: "Gut cramps, gas, and bloating. Food, stress, and bathroom timing are the usual triggers.", steps: [
+    ["Bathroom first, if you need it", "Don't rush it."],
+    ["Warm pack on your belly, 10 to 15 minutes", "Warm, not hot."],
+    ["Peppermint tea, or small sips of water", "Peppermint is low-FODMAP and calms gut cramps for many people."],
+    ["Loosen your waistband. Lie on your left side or walk slowly", "Either can help gas move."],
+    ["Think back: anything high-FODMAP today?", "Jot it in your notes so you can spot the pattern later.", ["guide", "isitbelly"]]],
+    call: "Severe pain that won't let up, fever, vomiting, blood, black stool, or a hard belly: get seen today, or call 911 if it's bad." },
+  basics: { n: "Running on empty", what: "Hunger, thirst, missed meds, and bad sleep all turn up the pain volume. Fix the basics first. It often helps more than you'd think.", steps: [
+    ["Eat something with protein", "Even a few bites."],
+    ["Drink a glass of water", ""],
+    ["Missed meds? Take them if it's OK to", "Don't double up unless your pharmacist says to."],
+    ["Bathroom, then rest 15 minutes", "Lie down somewhere cool."]],
+    call: "If fixing the basics doesn't help and it's getting worse, call your doctor." },
+  general: { n: "Not sure yet", what: "That's OK. Not knowing is normal, especially if pain is hard for you to read. This kit helps most pain a little and won't make anything worse.", steps: [
+    ["Cool down if you're warm", "Heat makes most things worse with MS."],
+    ["Water and a small snack", ""],
+    ["Change position", "Sit if you're standing, lie down if you're sitting, or the other way around."],
+    ["Six slow breaths", "In for 4, out for 6.", ["toy", "breathe"]],
+    ["Check again in a while", "I'll ask how it's going on the Today screen."]],
+    call: "If it's getting worse, it's new and strong, or something feels wrong, call your doctor. Trust that feeling even if you can't name it." },
+};
+
+// ---- Guessing engine: plain scores, so the "why" is easy to say ----
+function guess(d) {
+  const w = new Set(d.where), f = new Set(d.feel), c = new Set(d.clue), sc = {}, why = {};
+  const add = (k, n, r) => { sc[k] = (sc[k] || 0) + n; (why[k] ||= []).push(r); };
+  const any = (set, keys) => keys.some((k) => set.has(k));
+  const headish = any(w, ["head", "neck", "shoulders", "face"]);
+  if (c.has("hot")) add("heat", 4, "You got hot. MS symptoms flare with heat.");
+  if (f.has("nerve")) add("nerve", 4, "Burning, zinging, or tingling sounds like nerves.");
+  if (f.has("nerve") && any(w, ["arms", "legs", "feet", "face", "skin"])) add("nerve", 1, `It's in your ${w.has("feet") ? "feet" : w.has("legs") ? "legs" : w.has("arms") ? "arms or hands" : w.has("face") ? "face" : "skin"}, a common spot for nerve pain.`);
+  if (f.has("nerve") && c.has("hot")) add("heat", 1, "Nerve pain plus heat is a classic MS heat flare.");
+  if (f.has("hug")) add("hug", 5, "A squeezing band is how people describe the MS hug.");
+  if (f.has("hug") && any(w, ["chest", "belly", "upback"])) add("hug", 1, "It's around your chest or ribs, where the hug usually lands.");
+  if (f.has("tight")) add("spasm", 3, "Tight or cramping points to a muscle clamping down.");
+  if (f.has("tight") && any(w, ["legs", "lowback", "upback", "neck", "shoulders", "feet"])) add("spasm", 1, "That's a common spot for spasms.");
+  if (f.has("tight") && (c.has("sat") || c.has("cold"))) add("spasm", 1, "Sitting still or getting cold tightens muscles.");
+  if (f.has("tight") && c.has("food")) add("spasm", 1, "Low fluids make cramps worse.");
+  if (c.has("moved")) add("strain", 4, "It started after moving, lifting, or twisting.");
+  if (c.has("fell")) add("strain", 4, "You fell or bumped it.");
+  if (f.has("sharp")) add("strain", 2, "Sharp pain with movement is typical of a strain.");
+  if (f.has("ache") && !headish && !w.has("belly")) add("strain", 1, "Achy and sore fits a tired or strained muscle.");
+  if (f.has("stiff")) add("stiff", 4, "You said stiff.");
+  if (c.has("sat")) add("stiff", 2, "You've been in one spot too long.");
+  if (c.has("sleep") && !headish) add("stiff", 1, "Bad sleep leaves you stiff.");
+  if (headish && (f.has("ache") || f.has("tight") || f.has("press") || f.has("dunno") || !f.size)) add("tension", 3, "Head, neck, or shoulders with an ache or tightness is classic tension.");
+  if (headish && c.has("stress")) add("tension", 2, "Stress tightens neck and jaw muscles.");
+  if (headish && c.has("screen")) add("tension", 2, "Long screen time strains your neck and eyes.");
+  if (headish && c.has("food")) add("tension", 1, "Hunger and thirst cause headaches.");
+  if (w.has("head") && f.has("throb")) add("throbhead", 5, "Pounding in your head.");
+  if (w.has("face") && (f.has("ache") || f.has("tight") || f.has("dunno") || !f.size)) add("jaw", 3, "Jaw or face ache is often clenching.");
+  if (w.has("face") && (c.has("stress") || (d.hide || []).includes("clench"))) add("jaw", 2, "Stress or a clenched jaw.");
+  if (w.has("belly")) add("belly", 2, "It's in your belly.");
+  if (f.has("press")) add("belly", 3, "Bloated or crampy belly.");
+  if (w.has("belly") && f.has("tight")) add("belly", 1, "Crampy belly.");
+  if (c.has("meal")) add("belly", 2, "It started after eating.");
+  if (c.has("potty")) add("belly", 2, "Bathroom timing is off.");
+  if (c.has("food")) add("basics", 2, "You haven't eaten or had water in a while.");
+  if (c.has("meds")) add("basics", 3, "Meds are late or missed.");
+  if (c.has("sleep")) add("basics", 1, "Bad sleep turns up pain.");
+  const R = Object.entries(sc).sort((a, b) => b[1] - a[1]).map(([k, s]) => ({ k, s, why: why[k] }));
+  if (!R.length || R[0].s < 2) R.unshift({ k: "general", s: 0, why: [d.where.length || d.feel.length ? "Not enough clues to say for sure." : "You couldn't pin it down yet. That's OK."] });
+  return R;
+}
+
+// ---- "Did it help?" memory: what worked last time for the same kind or the same spot ----
+function helpedBefore(k, where) {
+  const L = log().filter((e) => e.res === "better" && (e.tried || []).length && (e.k === k || (e.where || []).some((x) => where.includes(x))));
+  const e = L[L.length - 1]; if (!e) return null;
+  const K = KIND[e.k]; return { e, steps: (e.tried || []).map((i) => K?.steps[i]?.[0]).filter(Boolean) };
+}
+
+// ---- Draft and steps ----
+const STEPS = ["safe", "where", "feel", "clue", "num", "plan"];
+let d = null;
+function start(o = {}) { d = { step: "safe", where: [], feel: [], clue: [], hide: [], p: undefined, flag: null, scan: -1, alt: null, tried: [], saved: false, doc: false, note: "", ...o }; }
+function back() { // in-app back: one step at a time
+  if (!d) return false;
+  if (d.flag) { d.flag = null; H.render(); return true; }
+  if (d.step === "where" && d.scan >= 0) { d.scan = d.scan === 0 ? -2 : d.scan - 1; H.render(); return true; }
+  if (d.step === "where" && d.scan === -2) { d.scan = -1; H.render(); return true; }
+  const i = STEPS.indexOf(d.step); if (i <= 0 || d.saved) return false;
+  d.step = STEPS[i - 1]; H.render(); return true;
+}

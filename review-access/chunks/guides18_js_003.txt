@@ -1,0 +1,99 @@
+    "Turn on automatic cloud backup for your phone's photos. That's one copy off-site.",
+    "Buy an external drive bigger than what you're backing up. Set the computer's built-in backup tool to run on it automatically.",
+    "That gives you the 3-2-1 rule. Three copies: the original, a drive at home, and the cloud. Two kinds of storage, one away from the house.",
+    "Test the backup: delete a junk file, then restore it from the backup. A backup you've never restored from is a guess.",
+    "Keep the external drive unplugged when it isn't backing up, or at least away from the computer, so a storm surge or ransomware can't hit both.",
+    "Put a monthly reminder: 'Plug in backup drive.'",
+    "Spare Brain's own list: use its Back up button, which saves a file. Put that file in the same cloud folder."
+  ],
+  shortcut: "Phone photos to the cloud, computer to an external drive, test one restore.",
+  cheese: "Put a sticky note on the backup drive with the date of the last backup. A glance tells you if it's been too long.",
+  avoid: ["Don't count a synced folder as your only backup. Delete on one, delete on all.", "Don't keep the only backup drive plugged into the same power strip as the computer.", "Don't wait for the drive to start clicking."],
+  sources: [CISABK],
+  m: P({ kw: ["back up photos", "photo backup", "back up computer", "back up files", "external drive", "cloud backup", "3-2-1", "lost photos"] })
+},
+{
+  id: "pcslow", grp: "tech", title: "Slow Computer: Fix It in Order", short: "Restart, updates, startup apps, space", mins: 30, e: 2,
+  voice: "Before you buy a new one, try these in order. Most slow computers are just carrying too much.",
+  callouts: ["Restart fully, not just sleep.", "Install updates.", "Turn off startup apps you don't need.", "Free up storage space."],
+  steps: [
+    "Restart the computer. Not sleep, not lid closed: Start, Power, Restart. Then open only what you need.",
+    "Install updates: Windows Update or the Mac's Software Update. Restart again after.",
+    "Turn off startup apps. On Windows press Ctrl + Shift + Esc, choose Startup apps, and disable the High impact ones you recognize and don't need right away. Leave security software and drivers alone.",
+    "Uninstall programs you don't use.",
+    "Free up space. On Windows: Settings, System, Storage, Temporary files. Aim to keep at least 10 to 20 percent of the drive free.",
+    "Run a virus scan with the built-in security app.",
+    "Close extra browser tabs. Each one eats memory.",
+    "Still slow and 7+ years old, or the drive is the old spinning kind? An upgrade to a solid-state drive (SSD) or more memory may be cheaper than a new machine. Get a quote."
+  ],
+  shortcut: "Restart, update, disable startup apps, clear space, scan.",
+  cheese: "In Task Manager, sort by Memory and CPU while it's slow. The top line is usually the culprit, and it's often a browser with 40 tabs.",
+  avoid: ["Don't install 'PC cleaner' or 'speed booster' apps from ads. Many are junk or worse.", "Don't end Windows system processes in Task Manager.", "Don't call a number from a pop-up that says your computer is infected. That's a scam."],
+  sources: [MSPERF, MSSTART],
+  m: P({ kw: ["slow computer", "slow laptop", "computer slow", "laptop slow", "pc slow", "computer frozen", "speed up computer", "startup apps"] })
+},
+{
+  id: "printer", grp: "tech", title: "Printer Won't Print", short: "Offline, stuck, or missing", mins: 15, e: 1,
+  voice: "Printers are the most dramatic devices in the house. Here's the calm-down routine.",
+  callouts: ["Turn off the printer. Restart the computer and router.", "Printer on the same Wi-Fi network as the computer.", "Clear the list of stuck print jobs (print queue).", "Uncheck 'Use Printer Offline.'"],
+  steps: [
+    "Check the obvious: paper, ink or toner, a blinking error light, a jam.",
+    "Turn the printer off and unplug it. Restart the computer. Restart the router if Wi-Fi's been flaky. Plug the printer back in.",
+    "Make sure the printer and computer are on the same Wi-Fi network. Printers often fall back to a different network or lose Wi-Fi after a router change.",
+    "On Windows: Settings, Bluetooth & devices, Printers & scanners. Open the print queue, cancel all stuck documents, and make sure 'Use Printer Offline' is unchecked.",
+    "Set the right printer as default. Duplicate names? Pick the one that says idle or online.",
+    "Still nothing? Remove the printer in Printers & scanners and add it again.",
+    "Run the maker's own app or diagnostic tool; most have a 'diagnose and fix' button.",
+    "Rarely print? Run a test page once a month so the ink doesn't dry out."
+  ],
+  shortcut: "Restart the printer, computer, and router, same network, clear the queue, uncheck offline.",
+  cheese: "Need one page now? Email it to the library or a store copy center, or plug in by USB cable. Fix the Wi-Fi printer tomorrow.",
+  avoid: ["Don't download printer 'support' software from ads. Use the maker's site.", "Don't call a 'printer help' number from a search ad. Many are scams."],
+  sources: [HPOFF, HPFAQ],
+  m: P({ kw: ["printer", "printer offline", "printer not working", "won't print", "can't print", "print queue", "printer jam"] })
+},
+{
+  id: "smartplug", grp: "tech", title: "Smart Plugs and Gadgets That Won't Connect", short: "Usually fixed by joining the 2.4 GHz Wi-Fi network", mins: 15, e: 1,
+  voice: "Cheap smart gadgets only speak the older 2.4 GHz Wi-Fi. Your phone is probably on 5 GHz. That's the whole fight.",
+  callouts: ["Put the gadget in pairing mode (fast blink).", "Set it up next to the router.", "Phone on the 2.4 GHz Wi-Fi network during setup.", "Then move it to its real spot."],
+  steps: [
+    "Check the box: most smart plugs, bulbs, and cameras say 2.4 GHz only.",
+    "Put the gadget in pairing mode, usually by holding its button until the light blinks fast. Hold 5 to 10 seconds to reset if it was set up before.",
+    "Plug the gadget in near the router and stand next to the gadget with your phone.",
+    "Turn off any VPN on your phone during setup. Allow the app Bluetooth and local network access if it asks.",
+    "If the router uses one name for both bands, it may steer your phone to 5 GHz. In the router app, turn off 'smart connect' or 'band steering' for a few minutes, or temporarily turn off 5 GHz.",
+    "Run setup again. When setup works, turn the setting back on. The gadget stays on 2.4 GHz.",
+    "Move the gadget to where you'll use it. Drops offline later? That's signal reach; see the placement guide.",
+    "Put smart gadgets on the guest network when the app allows it. They don't need to see your computer."
+  ],
+  shortcut: "Pairing mode, next to the router, phone on 2.4 GHz, then move the plug where you want it.",
+  cheese: "Set up gadgets one at a time. Powering five at once and pairing them in a row is how you end up with two named 'Plug 3.'",
+  avoid: ["Don't keep buying new plugs. It's the network setting, not the plug.", "Don't leave 5 GHz turned off afterward; everything else slows down."],
+  sources: [FTCIOT, CISAWIFI],
+  m: P({ kw: ["smart plug", "smart bulb", "smart home", "won't connect", "2.4 ghz", "band steering", "smart camera", "doorbell camera"] })
+},
+{
+  id: "cables", grp: "tech", title: "Cables and Ports Decoder", short: "Which plug is which, and which cable to buy", mins: 10, e: 1,
+  voice: "Half the junk drawer is cables nobody can identify. Here's the cheat sheet.",
+  callouts: ["USB-C: small oval, plugs in either way up.", "HDMI: flat and wide, for TVs and game consoles.", "Ethernet (network cable): like a wide phone plug. Clicks in.", "Coax (TV cable): round, screws on."],
+  steps: [
+    "USB-C: small, oval, plugs in either way. Phones, laptops, controllers, new chargers. Not all USB-C cables are equal: certified ones are labeled 60W or 240W for charging power. Buy 240W for laptops.",
+    "USB-A: the old flat rectangle that never goes in right the first time. Still on chargers and computers.",
+    "Lightning and micro-USB: older phone and gadget plugs. Keep one each if you still own the devices.",
+    "HDMI: flat and wide, with slanted corners. TV, console, streaming stick. For 4K at high frame rates, buy one labeled Ultra High Speed.",
+    "Ethernet: looks like a fat phone jack and clicks in. Cat 5e or Cat 6 is plenty for home internet, up to 328 feet.",
+    "Coax: round, screws on, from the wall to the cable modem or TV.",
+    "Label both ends with masking tape when you plug something in: 'TV', 'modem', 'router'.",
+    "Sort the junk drawer: keep one of each type you use, recycle the rest at an electronics drop-off."
+  ],
+  shortcut: "Oval is USB-C, wide flat is HDMI, clicky is Ethernet, screw-on is coax.",
+  cheese: "Toilet paper tubes or zip bags labeled by cable type turn the junk drawer into a 30-second grab.",
+  avoid: ["Don't charge a laptop on a random thin USB-C cable; it may charge slowly or not at all.", "Don't pay extra for gold-plated or 'audiophile' HDMI. Certified and correct length is what matters.", "Don't toss cables in the trash. Recycle them."],
+  sources: [USBIF, FCCHOME],
+  m: P({ kw: ["usb-c", "usb c", "hdmi", "ethernet cable", "which cable", "cable drawer", "junk drawer cables", "charger cable", "coax"] })
+},
+{
+  id: "surge", grp: "tech", title: "Surge Protectors and Battery Backup", short: "Storms vs. your electronics", mins: 15, e: 1,
+  voice: "Not every power strip is a surge protector. And none of them stop a direct lightning hit.",
+  callouts: ["UL 1449 on the label, or it's just a power strip.", "Let-through voltage: 330 V is best. Lower numbers are better.", "1,000 joules or more for computers and TVs.", "Battery backup (UPS) for the router and modem."],
+  steps: [

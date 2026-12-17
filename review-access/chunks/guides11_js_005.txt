@@ -1,0 +1,72 @@
+    "Direct. Speak up briefly, only if you're physically safe and it seems unlikely to escalate: \"That's not okay. Leave them alone.\" Then turn to the target and stop talking to the harasser.",
+    "Stand near them. Just moving closer to the target, between them and the harasser if it's safe, changes the situation.",
+    "Your safety counts. If it's violent, call 911 and be a good witness. Getting hurt yourself doesn't help anyone."
+  ],
+  shortcut: "Distract, get help from staff, record if someone's already helping, check in afterward, or speak up briefly. Pick the safe one.",
+  avoid: ["Don't film instead of helping when no one else is stepping in.", "Don't post anyone's video without their consent.", "Don't lecture the harasser. Focus on the person being targeted."],
+  sources: [CAPAA, DOJH],
+  m: S({ head: ["anxious", "fine"], loc: ["out", "work", "school"], kw: ["bystander", "intervene", "harassment", "help someone", "5 ds", "witness", "upstander", "public transit"] })
+},
+{
+  id: "safedv", grp: "safe", title: "When the Danger Is Someone You Know", short: "Partner or family abuse and safety planning", mins: 5, e: 2,
+  voice: "Most danger doesn't come from a stranger in an alley. It comes from someone with a key.",
+  callouts: ["Hotline number saved under a fake name.", "Go-bag hidden at a friend's house.", "A code word that means \"I need help.\"", "Check your phone and car for tracking devices."],
+  steps: [
+    "Abuse isn't only hitting. Controlling money, isolating you from friends, tracking your phone, threats, choking, and threats to pets or kids all count. Advocates treat any choking as a serious danger sign.",
+    "Talk to an advocate. The National Domestic Violence Hotline: call 800-799-7233 or text START to 88788. It's free, confidential, and 24/7. They help you make a plan, whether you stay or leave.",
+    "Leaving is the most dangerous time. Plan it quietly and don't announce it. An advocate can help you time it.",
+    "Go-bag: ID, birth certificates, Social Security cards, medicines, cash, spare keys, phone charger, and copies of important papers. Keep it at a trusted friend's place or at work.",
+    "Code word. Pick a word or text that means \"call 911\" with a friend, a neighbor, or your kids.",
+    "During a fight, stay out of the kitchen, bathroom, and garage, which have hard surfaces and weapons, and avoid rooms with only one exit. Know your way out.",
+    "Tech safety. Assume your phone may be monitored. Use a safe device, like a library computer or a friend's phone, to look things up. Check for shared location, unfamiliar apps, and tracking tags in your bag or car.",
+    "Protective orders. Courts can order the abuser to stay away. The Hotline (1-800-799-7233) and local shelters can help you through it.",
+    "Pets. Many shelters take pets now, or know who will. Ask.",
+    "If you're the friend: believe them, don't push them to leave on your timeline, and offer something specific, like \"You can keep a bag here.\""
+  ],
+  shortcut: "Call the National Domestic Violence Hotline at 800-799-7233 or text START to 88788. Plan quietly. Keep a packed bag at a friend's house. Code word. Check your phone and car for trackers.",
+  avoid: ["Don't announce that you're leaving.", "Don't search for help on a device they can check.", "Friends: don't give ultimatums. They isolate people more."],
+  sources: [HOT, TXSP, TECH, GOF],
+  m: S({ head: ["anxious", "overwhelmed", "scattered"], loc: ["home"], who: ["family", "alone"], kw: ["domestic violence", "abuse", "abusive partner", "safety plan", "leaving", "protective order", "stalking", "stalkerware", "tracker", "airtag", "family violence", "coercive control"] })
+},
+{
+  id: "safeolder", grp: "safe", title: "Older Adults: Scams, Home, and Caregivers", short: "Fraud, abuse, and staying independent safely", mins: 4, e: 1,
+  voice: "Older adults are targeted because they're trusting, polite, and have savings. Two of those are virtues. All three are good reasons to slow down.",
+  callouts: ["Hang up and call back yourself, using a number you know.", "Look through the peephole before opening the door.", "Watch for missing money or things.", "Hotline numbers on the fridge."],
+  steps: [
+    "The big three scams. Grandkid in trouble (\"Grandma, I'm in jail, don't tell Mom\"). Fake government agent (the IRS, Social Security, Medicare). Tech support pop-ups. All three rush you and want gift cards, wire transfers, crypto, or cash.",
+    "The fix: hang up and call back using a number you already know. A family code word stops the grandkid scam cold. See the Is This a Scam? guide.",
+    "Nobody legitimate wants gift cards. Ever.",
+    "At the door. Look first. Talk through the door. Real utility workers carry ID and don't mind if you call their company to check. You don't have to let anyone in.",
+    "Elder abuse is usually by someone close. Watch for an older adult who seems newly scared, isolated, or confused about money, has unexplained bruises, is missing medications, or has a caregiver who won't let them talk alone.",
+    "Money red flags: big withdrawals, new names on accounts, changed wills, or a sudden new \"best friend.\"",
+    "Report it. The Eldercare Locator at 800-677-1116 connects you to your local Adult Protective Services. In danger right now? Call 911.",
+    "Stay independent and safe. Medical alert button, good lighting, a daily check-in call with someone, and keys with one trusted neighbor."
+  ],
+  shortcut: "Rushed, secret, or paid in gift cards? Hang up and call back. Use a family code word. To report elder abuse, call the Eldercare Locator at 800-677-1116.",
+  avoid: ["Don't confirm personal info to anyone who called you.", "Don't let a stranger rush you into paying.", "Don't brush off sudden money changes in an older relative."],
+  sources: [NCOA, ELDC, FTC],
+  m: S({ head: ["anxious", "fine"], loc: ["home"], who: ["family", "alone"], kw: ["elderly", "seniors", "older adult", "elder abuse", "grandparent scam", "elder fraud", "caregiver abuse", "adult protective services", "aging parent"] })
+},
+{
+  id: "safedrills", grp: "safe", title: "Practice Drills: Flinch, Startle, and More", short: "Five-minute reps you can do sitting down", mins: 5, e: 1,
+  voice: "Under stress you don't rise to the occasion. You fall back on what you've practiced. So practice the easy stuff, a little, often.",
+  callouts: ["Flinch: hands snap up to your face.", "Fence: palms out in front of you, step back.", "Voice: one loud word, like \"Stop!\"", "Exits: name two in every room."],
+  steps: [
+    "Rules: short sessions, slow first, then normal speed. Stop if anything hurts. Most of these work sitting down, and none of them need gear. Pick two per day, not all of them.",
+    "Flinch drill (partner, 2 minutes). Sit or stand relaxed. Your partner claps, waves a hand, or tosses a pillow at you at random times. Let your hands snap up to your face, elbows in, chin down. Breathe out sharply. Ten reps. The goal is a flinch that ends with your hands up, not a flinch that you stop.",
+    "Solo startle drill (2 minutes). Set a random-interval timer, or have a playlist with a loud sound hidden in it. When it hits, hands up, breathe out, and say \"BACK.\" Then look left and right. That last part trains you to scan for a second person instead of locking on one.",
+    "Fence drill (1 minute). Imagine someone walking up. Step back at an angle, raise both open hands to chest height, and say \"Stop right there.\" Do it in a mirror. Check: are your palms out and elbows bent, not locked?",
+    "Voice drill (1 minute, warn the neighbors). One word, from the belly, as loud as you can: \"NO.\" \"BACK.\" \"STOP.\" Most people have never yelled at full volume, and the first time in a real crisis is a bad time to find out you can't.",
+    "Freeze-breaker breath (1 minute). Breathe in for 4, hold for 4, out for 6. Five rounds. Then add one small move at the end of each exhale, like opening your hands or shifting one foot. This teaches your body that it can move while it's scared.",
+    "Exit game (anytime, zero energy). Every new room: name two ways out, and the closest person who looks like staff. Do it in the waiting room, the restaurant, the pharmacy. It becomes automatic in a couple of weeks.",
+    "\"What if\" walk (anytime). Pick one spot on your route, like a parking garage, and ask: if someone came from there, what would I do? Decide one move. That's a decision already made.",
+    "Palm and elbow shadow (2 minutes, seated is fine). Slow palm-heel pushes forward, then slow elbow swings across. Five each side. Then five at normal speed into a couch cushion or pillow. No jumping, no kicks needed.",
+    "Getting up from the floor (only if it's safe for your body). Practice getting from the ground to standing while keeping one hand up to protect your face. Use a couch for support. If falls are a risk, skip this and practice the seated drills instead.",
+    "Log it. Put \"2 drills\" on your list three times a week. Small and boring is the whole point."
+  ],
+  shortcut: "Two drills a day, 5 minutes: flinch with hands to your face, hands up in front of you, one loud word, breathe in for 4, hold for 4, out for 6, and name two exits. Seated is fine.",
+  avoid: ["Don't drill at full speed on day one.", "Don't practice ground work if falls are a medical risk for you.", "Don't make the drills a big workout. Short and often beats long and rare."],
+  sources: [BLAU, NEJM, BOYD, SA],
+  m: S({ head: ["bored", "fine", "anxious", "cantstart"], loc: ["home"], who: ["alone", "family"], kw: ["drills", "practice", "flinch drill", "startle drill", "training at home", "self defense practice", "freeze", "breathing", "fence drill", "exit game", "rehearse"] })
+},
+{

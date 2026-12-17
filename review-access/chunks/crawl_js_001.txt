@@ -1,0 +1,110 @@
+/* Bubble Crawl: a tiny no-lose RPG on top of the bubble wrap goblins.
+   Each sheet is a floor. Goblins fight back by having health. Pops hit them. Loot, shop, bosses, prestige.
+   Rules: no timers, nothing decays, saves every action, works offline. Goblins only swing back when you pop
+   (and that can be turned off). A knockout drops you back one floor with your gold kept. */
+window.NMCrawl = function (A) {
+  const { esc, $, $$, GOB } = A;
+  const S = () => A.S();
+  let PK = null; // v144 crawl-pk.js, set at the bottom
+  let WX = null; // v176 crawl-wx.js weather, set at the bottom
+  // Sprite sheet img/cr-sprites.webp: 128px cells, 8 columns. Row 0 weapons 0-5, chest 6, coins 7. Row 1 trinkets 0-7, row 2 trinkets 8-11, cup 12 (col 4).
+  const SPR = (i) => `<span class="cr-spr" style="background-position:${((i % 8) / 7 * 100).toFixed(3)}% ${(Math.floor(i / 8) / 2 * 100)}%" aria-hidden="true"></span>`;
+  // [name, damage, cost, perk text, sprite]
+  const WPN = [
+    ["Bent Spoon", 1, 0, "It tries. It really does.", 0],
+    ["Rusty Fork", 2, 25, "Double poke: 1 in 4 hits land twice.", 1],
+    ["Butter Knife", 3, 90, "Crits: 1 in 5 hits do triple damage.", 2],
+    ["Garden Trowel", 5, 250, "Splash: hits also pop a nearby bubble.", 3],
+    ["Fence Post", 8, 700, "Heavy: every 5th hit on a goblin does 4x.", 4],
+    ["Legendary Pool Noodle", 13, 2000, "Bonk: double gold and double treasure luck.", 5],
+  ];
+  // [key, name, desc, base cost, max level]
+  const UPG = [
+    ["luck", "Lucky Coin", "+20% gold per level.", 30, 5],
+    ["whet", "Whetstone", "+25% damage per level.", 50, 5],
+    ["sack", "Loot Sack", "+4% treasure chance per level.", 40, 5],
+    ["pet", "Bubble Pet", "Sometimes pops a bubble for you.", 120, 3],
+    ["armor", "Bubble Armor", "+3 max health per level.", 60, 5],
+  ];
+  // [key, name, blurb]; rows of 4 make sets
+  const TRI = [
+    ["lint", "Pocket Lint of Destiny", "Fluffy. Prophetic. Mostly fluffy."],
+    ["clip", "Bent Paperclip", "Held a tax form together in 1997. Retired with honors."],
+    ["key", "Mystery Key", "Opens something. Nobody knows what. Probably a shed."],
+    ["coupon", "Half a Coupon", "Expired, half missing, still emotionally valuable."],
+    ["sock", "Cursed Sock", "Its partner is lost forever. It knows."],
+    ["spork", "Haunted Spork", "Whispers about soup at night."],
+    ["button", "Whispering Button", "Says 'press me' in a voice you don't like."],
+    ["duck", "Moody Rubber Duck", "Floats. Judges."],
+    ["crown", "Tiny Crown", "Fits a goblin. Or a very confident hamster."],
+    ["teeth", "Goblin Tooth Necklace", "Freely given. Goblins lose teeth like confetti."],
+    ["eye", "Glass Eye Marble", "Watches the room so you don't have to."],
+    ["map", "Map to Nowhere", "X marks the spot. The spot is also nowhere."],
+  ];
+  // Second sheet img/cr-sprites2.webp, same grid: row 0 relics 0-7, row 1 armor 8-12 + set 13-15, row 2 set 16, candelabra 17, bell 18.
+  const SPR2 = (i) => SPR(i).replace('class="cr-spr"', 'class="cr-spr s2"');
+  const SPRK = (sp) => (typeof sp === "string" ? SPR2(+sp.slice(3)) : SPR(sp));
+  // Relics: super rare, kept forever (even through a new dungeon). Each one: +4% damage and gold.
+  const REL = [
+    ["moon", "Moon in a Jar", "A whole moon. A small one. Glows brighter on bad days."],
+    ["watch", "Grandpa's Stopped Watch", "Stopped at 3:17. Insists it is still 3:17."],
+    ["sockmate", "The Other Sock", "The Cursed Sock's long-lost partner. The curse is lifting. Slowly."],
+    ["thunder", "Jar of Thunder", "Rattles before storms. And during. And after."],
+    ["phoenix", "Phoenix Feather Duster", "Dusts things back to life. Mostly lamps."],
+    ["retainer", "Dragon's Retainer", "Somewhere, a dragon's teeth are drifting. Big teeth."],
+    ["globe", "Snow Globe That Snows Up", "Defies gravity. Refuses to explain."],
+    ["candle", "Candle That Won't Go Out", "You've tried everything. It just waits."],
+  ];
+  // Armor from the shop: [name, block chance, cost, blurb, sprite]. Your best one is always worn. Resets with a new dungeon.
+  const ARM = [
+    ["Cardboard Box Plate", 0.1, 120, "It's a box. You're in it. Blocks 10% of hits.", 8],
+    ["Oven Mitt Gauntlets", 0.18, 450, "Heat-proof, goblin-resistant, smell like toast. Blocks 18%.", 9],
+    ["Colander Helm", 0.26, 1500, "Holes for ventilation. Pasta optional. Blocks 26%.", 10],
+    ["Couch Cushion Shield", 0.34, 5000, "Had 40 cents inside. Keep it. Blocks 34%.", 11],
+    ["Bathrobe of Warding", 0.42, 15000, "Fluffy. Enchanted. The belt keeps coming undone. Blocks 42%.", 12],
+  ];
+  // Gravewarden set: one piece per Haunted Wing floor. Kept forever. Each piece blocks +4%; all four: +3 health and hits do 1 less.
+  const SET = [["hood", "Gravewarden Hood", "Keeps the rain and the whispers out.", 13], ["cloak", "Cobweb Cloak", "Mostly cobweb. Some cloak.", 14], ["lantern", "Lantern of Small Hours", "Burns blue-green from 2 to 4 a.m. Off duty otherwise.", 15], ["boots", "Iron-Toe Boots", "For kicking open crypt doors and stubbing nothing ever again.", 16]];
+  const CAND = ["Haunted Candelabra", 10, 0, "Haunted: 1 in 3 hits echo for double. Triple damage in the Haunted Wing. Kept forever.", 17];
+  const W = (i) => (i === 6 ? CAND : WPN[i]);
+  // v144: better gear unlocks by depth (best floor this dungeon), so you can't buy your way to the top on floor 6.
+  const WG = [0, 0, 0, 8, 15, 30], AG = [0, 0, 8, 15, 25];
+  const wOk = (i) => (st().best || 1) >= (WG[i] || 0), aOk = (i) => (st().best || 1) >= (AG[i] || 0);
+  const SPRW = (w) => (w === CAND ? SPR2(17) : SPR(w[4]));
+  const ROWS = [["Junk drawer", "+10% gold"], ["Cursed closet", "+10% damage"], ["Royal vault", "+5% treasure chance"]];
+  const BOSS = [["king", "The Goblin King", "gold"], ["hag", "The Bog Hag", "bog"], ["glitchma", "Glitchmother", "glitch"]];
+  const HPM = { squib: 0, grum: 1, shriek: 1, bog: 2, glitch: 2, nan: 3, gold: 4, moth: 1, doll: 2, wraith: 2, mirror: 3, butler: 4, c_eel: 1, c_crab: 2, c_mold: 2, c_gutter: 4, g_vine: 2, g_spore: 1, g_snail: 3, g_queen: 4, a_mouse: 1, a_jack: 2, a_twirl: 2, a_tinker: 4, x_tinsel: 1, x_ginger: 2, x_crack: 3, x_globe: 4, n_spark: 1, n_balloon: 2, n_horn: 2, n_glass: 4 };
+  const st = () => { const c = S().clk; const r = (c.rpg ??= {}); r.on ??= true; r.fl ??= 1; r.best ??= 1; r.gold ??= 0; r.own ??= 0; r.eq ??= 0; r.up ??= {}; r.tr ??= {}; r.tro ??= {}; r.pr ??= 0; r.kills ??= 0; r.seen ??= Date.now(); r.ach ??= {}; r.atk ??= true; r.ko ??= 0; r.rel ??= {}; r.ws ??= {}; r.fc ??= 0; r.rs ??= {}; r.wt ??= 0; r.fcMax = Math.max(r.fcMax || 0, r.fc); r.arm ??= 0; r.wc ??= 0; r.kb ??= {}; r.bt ??= { L: [], n: 0 }; if (r.eq === 6 && !r.cand) r.eq = 0; r.armMax = Math.max(r.armMax || 0, r.arm); r.top = Math.max(r.top || 1, r.best); r.ownMax = Math.max(r.ownMax || 0, r.own); return r; };
+  const lv = (k) => st().up[k] || 0;
+  const inW = () => !!st().wg;
+  // v160: other side wings (wings2.js). wDef() is null in the Haunted Wing.
+  const W2 = () => GOB.WINGS2 || null;
+  const wDef = () => { const id = st().wg?.id; return (id && W2()?.BY[id]) || null; };
+  const wName = () => wDef()?.name || "Haunted Wing";
+  const isWB = (b) => !!b && (b === "wing" || /^w_/.test(b)); // a wing boss trophy key
+  const w2Clr = () => (W2() ? W2().W.filter((w) => !w.season && st().tro[w.boss[0]]).length : 0);
+  const w2Hol = () => (W2() ? W2().W.filter((w) => w.season && st().tro[w.boss[0]]).length : 0);
+  const curFl = () => (inW() ? Math.max(st().fl, 15) + 2 * (st().wg.fl - 1) : st().fl); // difficulty floor
+  const wingOpen = () => st().top >= 15 || st().pr > 0;
+  const relN = () => REL.filter(([k]) => st().rel[k]).length;
+  const relMul = () => 1 + 0.04 * relN() + (PK ? PK.relB() : 0); // v147: polished relics add more
+  const setN = () => SET.filter(([k]) => st().ws[k]).length;
+  const setFull = () => setN() === SET.length;
+  const blockCh = () => Math.min(0.6, (st().arm ? ARM[st().arm - 1][1] : 0) + 0.04 * setN() + (PK ? PK.blockB() : 0));
+  // Focus: your own pops build it (+1 each), Auto-pop lets it drift down (-1 each). Counted in pops, never in time.
+  // 25 = Focused, 50 = Locked in. Bonuses only apply while Auto-pop is off.
+  const FC_MAX = 50;
+  const fcTier = () => (A.auto?.() ? 0 : st().fc >= 50 ? 2 : st().fc >= 25 ? 1 : 0);
+  const fcMul = () => [1, 1.25, 1.5][fcTier()];
+  const maxHp = () => 10 + 3 * lv("armor") + 2 * st().pr + (st().sq?.end === "hp" ? 1 : 0) + (setFull() ? 3 : 0) + (PK ? PK.hpB() : 0);
+  const hpNow = () => { const r = st(); if (r.hp == null || r.hp > maxHp()) r.hp = maxHp(); return r.hp; };
+  const canP = () => st().best >= 20;
+  const rowDone = (i) => TRI.slice(i * 4, i * 4 + 4).every(([k]) => st().tr[k]);
+  const pm = () => 1 + 0.25 * st().pr;
+  const bfOn = (k) => { const r = st(); return r.bf && r.bf.fl === r.fl && r.bf.k === k; };
+  // v154 Challenge: Gentle is the old balance. Normal and Tough cancel most or all of the new-dungeon damage boost, so gear and forging matter.
+  const DIF = [["Gentle", "The easiest setting. Goblins go down fast. Relaxed."], ["Normal", "Goblins are sturdier and hit a bit harder, more so in deeper dungeons. You'll likely need to make gear at the forge (in the Shop)."], ["Tough", "Much sturdier, hit harder, swing more. +25% gold and XP."]];
+  const dif = () => { const d = st().dif; return d === 0 || d === 2 ? d : 1; };
+  const difHp = () => { const pr = st().pr || 0; return [1, 1.25 * (1 + 0.2 * pr), 1.6 * (1 + 0.25 * pr)][dif()]; };
+  const difSw = () => [0, 0.05, 0.1][dif()], difHit = () => [1, 1.5, 2][dif()], difRw = () => (dif() === 2 ? 1.25 : 1);
+  const dmgOf = () => (bfOn("dmg") ? 1.5 : 1) * W(st().eq)[1] * (1 + 0.25 * lv("whet")) * (rowDone(1) ? 1.1 : 1) * pm() * relMul() * (st().eq === 6 && inW() ? 3 : 1) * fcMul() * (PK ? PK.dmgM() : 1);

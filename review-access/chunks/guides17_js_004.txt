@@ -1,0 +1,115 @@
+  shortcut: "Exhausted, skills slipping, senses louder: cut demands now, not later.",
+  cheese: "Pick three early-warning signs that are yours, like 'stop answering texts' or 'eat the same thing daily.' Write them in a phone note and share them with someone you trust.",
+  avoid: ["Don't push harder to 'get through' burnout. That's how burnout gets longer.", "Don't call burnout a character flaw. Burnout is load versus capacity."],
+  sources: [RAY, NASB, NASF],
+  m: P({ kw: ["burnout", "autistic burnout", "burned out", "burnt out", "losing skills", "audhd", "autism"] })
+},
+{
+  id: "ndshut", grp: "nd", title: "Meltdown or Shutdown: What Helps", short: "Fewer words, less input, more space", mins: 3, e: 1,
+  voice: "Neither one is a choice. It's an overload response. The fix is less, not more.",
+  callouts: ["Dim the lights, cut the noise.", "Headphones or earplugs.", "Water and a snack, after.", "No questions until later."],
+  steps: [
+    "A meltdown is overload going outward: crying, yelling, pacing. A shutdown goes inward: going quiet, freezing, losing words.",
+    "Both are involuntary. They aren't tantrums or attention-seeking.",
+    "During: get to a quieter, dimmer place. Headphones or earplugs. Stim if it helps.",
+    "Fewer words from everyone. Yes-or-no questions only, or none at all.",
+    "After: water, a snack, rest. Talking it over can wait until tomorrow.",
+    "Write an 'after plan' on a good day: what helps, what doesn't, and what you want others to do. Share it with the people around you.",
+    "If anyone's in danger, safety first. Call for help if needed."
+  ],
+  shortcut: "Less input, fewer words, space. Water and rest after. Talk tomorrow.",
+  cheese: "A text you can send with one tap: 'Overloaded. Not mad at you. Need quiet for an hour.' Save it somewhere you can send it fast, like a pinned note you can copy.",
+  avoid: ["Don't ask 'what's wrong?' over and over.", "Don't touch without asking.", "Don't make a plan mid-meltdown."],
+  sources: [MELT, NASF],
+  m: P({ kw: ["meltdown", "shutdown", "overload", "sensory overload", "can't talk", "nonverbal"] })
+},
+{
+  id: "ndrecover", grp: "nd", title: "Burnout Recovery Weeks", short: "Drop demands, then come back slowly", mins: 5, e: 1,
+  voice: "Recovery is mostly subtraction. Fewer demands, less input, more of what refills you.",
+  callouts: ["Cut your list down to the bare minimum.", "Sensory breaks: dark, quiet, soft.", "Spend time on favorite interests, on purpose.", "Company that asks nothing of you."],
+  steps: [
+    "Cut demands to the floor: meds, food, water, sleep. Everything else waits or gets handed off.",
+    "Use the Low-Energy Day guide and 'Done for now' on Today. Both are built for low-energy days.",
+    "Reduce input: dim lights, headphones, fewer outings, fewer calls.",
+    "Spend time on your special interests on purpose. They recharge you. That's not wasted time.",
+    "Stim more, not less.",
+    "Autistic adults describe 'gentle re-engagement': being around people without demands, like a movie with your partner or a quiet coffee with a friend, before full social plans.",
+    "Add things back one at a time. If signs return, step back again.",
+    "Recovery can take weeks to months. If the burnout isn't lifting or you're feeling hopeless, talk to a doctor or therapist. Crisis line: 988."
+  ],
+  shortcut: "Floor-level demands, low input, special interests, low-demand company, add back slowly.",
+  cheese: "Make a 'recharge menu' of 5 things that refill you. When you can't think of what to do, pick from it.",
+  avoid: ["Don't jump back to full speed the first good day.", "Don't fill recovery time with 'catching up'."],
+  sources: [BURNREC, BURNPOST, NASF],
+  m: P({ kw: ["burnout recovery", "rest week", "special interest", "low demand"] })
+},
+{
+  id: "ndexplain", grp: "nd", title: "Explain It Without a Lecture", short: "Short scripts for family, friends, and work", mins: 5, e: 1,
+  voice: "You don't owe anyone a TED talk. One sentence and one request usually does it.",
+  callouts: ["One sentence: what's happening.", "One sentence: what you need.", "Texts saved ahead, ready to send.", "A card to hand people for longer explanations."],
+  steps: [
+    "Formula: what's happening, that it's not about them, and what you need. Three short pieces.",
+    "Family: 'My brain's out of battery. I'm not upset with you. I need quiet tonight.'",
+    "Friends: 'I want to come, but I can only do an hour. Can we do the coffee place instead of the bar?'",
+    "Work or appointments: 'I process better in writing. Can you email me the steps?'",
+    "Masking burnout: 'I've been holding it together all week. I need a weekend with no plans.'",
+    "Ask for one specific thing: text instead of call, a heads-up before plans change, lights down.",
+    "Have a longer talk on a good day, not mid-overload."
+  ],
+  shortcut: "Say what's happening, that it's not about them, and what you need. Done.",
+  cheese: "Save 3 scripts as phone text shortcuts so you don't have to come up with words when words are hard.",
+  avoid: ["Don't apologize for having needs.", "Don't explain at length mid-shutdown."],
+  sources: [NASF, MELT],
+  m: P({ kw: ["explain autism", "explain adhd", "tell family", "how to explain", "need space"] })
+},
+{
+  id: "ndmask", grp: "nd", title: "Masking Budget", short: "Spend it on purpose, recover after", mins: 5, e: 1,
+  voice: "Masking costs energy, like a heavy backpack. You get to choose when to carry it.",
+  callouts: ["Mark events where you'll have to act \"normal\" a lot.", "Plan recovery time after them.", "With safe people, you can drop the act.", "Exit plan ready in your pocket."],
+  steps: [
+    "Masking means hiding or copying behavior to fit in: forcing eye contact, scripting, holding still. Masking works, but it drains you.",
+    "Research links long stretches of masking with burnout.",
+    "Look at your week. Mark the high-mask events: appointments, family gatherings, calls.",
+    "After each one, schedule recovery: quiet time, a nap, no plans.",
+    "Find places to unmask fully, like home, with your partner, or with friends who get it. Stim, skip small talk, wear the comfy clothes.",
+    "Partial unmasking counts too: sunglasses, headphones, a fidget, sitting near the exit.",
+    "No more than one or two high-mask events a day."
+  ],
+  shortcut: "Count masking as spending energy. Plan recovery after every big spend.",
+  cheese: "Add a 30-minute 'decompress' task right after appointments. The app can then pick it for your Top 3 on the Today tab.",
+  avoid: ["Don't stack three social things in one day.", "Don't spend the recovery time doing chores."],
+  sources: [BURNREC, RAY, NASB],
+  m: P({ kw: ["masking", "social energy", "people tired", "after socializing"] })
+},
+/* ---------- Mobility & access ---------- */
+{
+  id: "acccane", grp: "access", title: "Cane, Rollator, or Wheels?", short: "When to step up, and why it isn't giving up", mins: 5, e: 1,
+  voice: "The right aid gives you more of your day, not less. Pick by the trip, not your pride.",
+  callouts: ["Cane handle at the crease of your wrist.", "Rollator (walker with wheels) with a seat and brakes.", "Scooter or wheelchair for long trips.", "Have a physical therapist fit it to you."],
+  steps: [
+    "Cane fit: arm hanging down, the handle meets the crease of your wrist. Hold the cane in the hand opposite your weaker leg and move the cane with that leg.",
+    "Stairs: rail in your free hand. Up with the good leg, down with the bad.",
+    "Signs a cane isn't enough: grabbing furniture and walls, near-falls, both legs weak, or needing to stop and rest a lot.",
+    "Rollator: four wheels, hand brakes, and a seat for rest stops. Lock the brakes before you sit. Set handles at wrist height.",
+    "Scooter or wheelchair for long distances: the store, the zoo, the airport. Saving energy for what matters is the point.",
+    "Lots of people use more than one: cane at home, rollator for errands, a store scooter for big trips.",
+    "Ask for a physical therapy evaluation. A physical therapist fits the aid to you and teaches you to use it.",
+    "Medicare Part B covers walkers and rollators with a prescription, at 20% after the deductible."
+  ],
+  shortcut: "Cane at wrist height, opposite hand. Grabbing walls? Rollator. Long trips? Wheels.",
+  cheese: "Try a store's scooter on a big shopping trip once. If you finish with energy left, that's your answer.",
+  avoid: ["Don't sit on a rollator without the brakes locked.", "Don't use a cane that's too short. You'll lean and it'll throw off your balance."],
+  sources: [MAYOCANE, MAYOWALK, NMSSMOB, VAWALK, MCWALK],
+  m: P({ kw: ["rollator", "wheelchair", "scooter", "mobility aid", "walking aid"] })
+},
+{
+  id: "accplac", grp: "access", title: "Disabled Parking Placard", short: "A form, a provider's signature, your state's DMV", mins: 20, e: 1,
+  voice: "Usually cheap or free and good for years. The hard part is the form, and that's often one page.",
+  callouts: ["Your state's placard form.", "Your doctor or provider signs the disability part.", "Turn it in to the DMV or county office.", "Permanent and temporary placards are both available."],
+  steps: [
+    "Find your state's motor vehicle office (USA.gov lists them all) and search \"disabled parking placard.\"",
+    "Download the application. Most states have one short form.",
+    "Have your doctor or other licensed provider fill out the medical part. Some states accept a prescription or need a notary; the form says.",
+    "Submit the form with your ID where the form says: DMV, county tax or license office, or by mail.",
+    "Most states offer a permanent placard (renewed every few years, often free) and a temporary one for short-term conditions.",
+    "Ask about disability license plates too.",

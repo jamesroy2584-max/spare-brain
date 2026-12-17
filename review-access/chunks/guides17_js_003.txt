@@ -1,0 +1,116 @@
+  voice: "Low-FODMAP is a test, not a life sentence. Cut back, then find out which foods actually bother you.",
+  callouts: ["Step 1: swap high-FODMAP foods for low ones, 2 to 6 weeks.", "Step 2: test one food group at a time.", "Step 3: eat as many kinds of food as you can.", "Write down symptoms every day."],
+  steps: [
+    "FODMAPs are carbs some guts handle badly: they ferment and pull in water, which means gas, bloating, pain, and bathroom trouble.",
+    "Step 1: swap high-FODMAP foods for low ones for 2 to 6 weeks. Not a fast. Just swaps.",
+    "Step 2: if you feel better, bring foods back one group at a time over a few days each, and note what happens.",
+    "Step 3: keep only the triggers out and eat everything else. A wider diet is better for your gut long term.",
+    "Portion matters. Some foods are fine in a small serving and a problem in a big one.",
+    "The Monash University FODMAP app uses a traffic light for thousands of foods. The app is the reference most dietitians use.",
+    "A dietitian makes this a lot easier. Ask your doctor for a referral.",
+    "Red flags aren't a diet problem: blood, weight loss without trying, fever, or symptoms that wake you up. See the 'Is It My IBS' guide.",
+    "Not medical advice."
+  ],
+  shortcut: "Swap for 2 to 6 weeks, test one group at a time, keep only the triggers out.",
+  cheese: "Start on a calm week. Holidays and flares make the elimination test useless.",
+  avoid: ["Don't stay on step 1 for months.", "Don't cut whole food groups without a plan. Protein and fiber still matter."],
+  sources: [MON3, MONSTART, MLFOD],
+  m: P({ kw: ["fodmap", "low fodmap", "ibs diet", "ibs food", "bloating", "elimination diet"] })
+},
+{
+  id: "fodswap", grp: "fod", title: "Swap List and Grocery Run", short: "The swaps that do the heavy lifting", mins: 10, e: 1,
+  voice: "Garlic and onion are in everything. Learn their stand-ins and half the battle's over.",
+  callouts: ["Garlic-infused oil instead of garlic.", "Green onion tops and chives instead of onion.", "Lactose-free milk and hard cheese.", "Rice, oats, potatoes."],
+  steps: [
+    "Garlic: use garlic-infused oil. The problem carbs don't dissolve into oil, so you get the flavor without the trouble.",
+    "Onion: use the green tops of scallions and chives. Skip onion and garlic powder in rubs and seasoning mixes. Read labels.",
+    "Milk: lactose-free milk and yogurt. Hard cheeses like cheddar and parmesan are usually fine.",
+    "Grains: rice, oats, potatoes, quinoa, corn tortillas, gluten-free pasta. Wheat bread in big portions is a common trigger.",
+    "Protein: plain meat, fish, eggs, firm tofu. Watch marinades and sausages.",
+    "Veg that's usually fine: carrots, zucchini, bell pepper, spinach, cucumber, tomato, green beans, lettuce.",
+    "Fruit that's usually fine: strawberries, oranges, grapes, kiwi, firm bananas. Apples, pears, mango, and watermelon are common triggers.",
+    "Sweet: maple syrup over honey or agave. Skip sugar alcohols like sorbitol and xylitol.",
+    "Not medical advice. Check portions in the Monash app."
+  ],
+  shortcut: "Garlic oil, scallion tops, lactose-free milk, rice or potatoes, plain protein.",
+  cheese: "Make one 'safe seasoning' jar: salt, pepper, paprika, cumin, oregano, no garlic or onion powder. Use it on everything.",
+  avoid: ["Don't trust 'natural flavors' or 'spices' blindly. Often garlic and onion.", "Don't make your own garlic-in-oil and store it. Buy it. Homemade can grow botulism."],
+  sources: [MLFOD, MONSTART, MON3],
+  m: P({ kw: ["fodmap swap", "fodmap grocery", "fodmap list", "safe foods", "ibs grocery"] })
+},
+{
+  id: "fodmeals", grp: "fod", title: "10 Easy Low-FODMAP Meals", short: "Low-energy, low-trouble dinners", mins: 30, e: 1,
+  voice: "Ten meals you can make tired. None of them need a recipe card.",
+  callouts: ["Sheet pan meal: salmon, potatoes, zucchini.", "Rice bowl with garlic-infused oil.", "Eggs with spinach and cheddar.", "A jar of seasoning mix you know is safe."],
+  steps: [
+    "Scrambled eggs with spinach and cheddar, plus a potato or gluten-free toast.",
+    "Rice bowl: chicken, carrots, cucumber, a spoon of garlic-infused oil, soy sauce, sesame.",
+    "Oatmeal with strawberries, a few walnuts, and maple syrup.",
+    "Baked potato with cheddar, chives, and leftover meat.",
+    "Corn tortilla tacos: ground beef with your safe seasoning jar, lettuce, tomato, cheddar.",
+    "Fried rice: day-old rice, eggs, carrots, scallion tops, garlic oil.",
+    "Gluten-free pasta with canned tomatoes, garlic oil, basil, parmesan.",
+    "Sheet pan: salmon or chicken thighs, potatoes, zucchini, olive oil, 400F for about 25 minutes.",
+    "Chicken and rice soup with carrots and garlic oil instead of onion.",
+    "Snack plate: cheddar, rice crackers, grapes, cucumber, peanut butter."
+  ],
+  shortcut: "Protein plus rice or potato plus a safe veg plus garlic oil.",
+  cheese: "Cook one sheet-pan meal and eat it twice. Leftovers become a rice bowl the next day.",
+  avoid: ["Don't use store broth without checking for onion and garlic. Look for low-FODMAP labels.", "Don't overdo portions on a test week."],
+  sources: [MLFOD, MONSTART],
+  m: P({ kw: ["fodmap meals", "fodmap dinner", "ibs meals", "what to eat ibs", "fodmap recipes"] })
+},
+{
+  id: "fodout", grp: "fod", title: "Eating Out Low-FODMAP", short: "BBQ, Tex-Mex, and asking without a speech", mins: 5, e: 1,
+  voice: "You don't have to explain your gut to a server. Just know your top two triggers and ask plainly.",
+  callouts: ["Check the menu online first.", "Ask: no garlic or onion.", "Sauce on the side.", "Plain protein plus rice or potato."],
+  steps: [
+    "Look at the menu online before you go. Pick two safe-ish options so you're not deciding hungry.",
+    "Know your worst triggers and ask for those left out: 'No garlic or onion, please. It's a food intolerance.'",
+    "Sauces, dressings, and gravies on the side. They're where the garlic and onion hide.",
+    "Safest default: grilled meat or fish, rice or a plain potato, a simple salad with oil and vinegar.",
+    "BBQ: rubs often contain garlic and onion. Ask for a plainer cut, skip the sauce, and watch beans and slaw.",
+    "Tex-Mex: corn tortillas, grilled meat, rice, lettuce, cheese. Beans, onion, and salsa are the risks.",
+    "Portion control works: half to-go from the start.",
+    "One slip isn't a disaster. Note what happened and move on."
+  ],
+  shortcut: "Plan ahead, ask for no garlic or onion, sauce on the side, plain protein plus rice or potato.",
+  cheese: "Save a note on your phone with the line you'll say to the server, like 'No garlic or onion, please,' so you don't have to think of it at the table.",
+  avoid: ["Don't skip eating all day to 'save up'. You'll overdo it.", "Don't feel bad asking. Kitchens handle requests all night."],
+  sources: [MONOUT, MLFOD],
+  m: P({ kw: ["eating out", "fodmap restaurant", "ibs restaurant"] })
+},
+{
+  id: "fodflare", grp: "fod", title: "IBS Flare Day: What to Eat", short: "Small, plain, warm, and patient", mins: 5, e: 1,
+  voice: "A flare day isn't the day to fix your diet. It's the day to be boring and kind to your gut.",
+  callouts: ["Small, plain meals.", "Warm drinks, sipped.", "Heat pad on the belly.", "Write down what you ate before the flare."],
+  steps: [
+    "Eat small and plain: rice, eggs, plain chicken, oatmeal, a banana if it's firm, toast you know is OK.",
+    "Sip water and warm drinks through the day. Big gulps and fizzy drinks add bloating.",
+    "Go easy on fat, spice, and coffee until the flare settles.",
+    "A heating pad on the belly helps a lot of people with cramping.",
+    "Rest counts. Stress and poor sleep make guts louder. Lie down if you can.",
+    "Write a quick note: what you ate in the last 24 hours, sleep, stress. Patterns show up after a few flares.",
+    "Call your doctor if the flare doesn't match your usual pattern: blood, fever, weight loss, vomiting, pain that keeps getting worse, or symptoms that wake you up.",
+    "Not medical advice."
+  ],
+  shortcut: "Small and plain, warm sips, heating pad, rest, write it down.",
+  cheese: "Keep a 'flare shelf': rice, oats, plain crackers, broth without onion. No thinking needed.",
+  avoid: ["Don't skip eating entirely. An empty gut can cramp too.", "Don't try new foods on a flare day."],
+  sources: [NIDIBS, MLFOD],
+  m: P({ kw: ["ibs flare", "stomach cramps", "upset stomach", "gut flare"] })
+},
+/* ---------- Autistic & ADHD ---------- */
+{
+  id: "ndburn", grp: "nd", title: "Autistic Burnout: Spot It Early", short: "Exhausted, losing skills, everything's too loud", mins: 5, e: 1,
+  voice: "Burnout isn't laziness and it isn't only sadness. It's a battery that's been overdrawn for months.",
+  callouts: ["Exhaustion that sleep doesn't fix.", "Skills slipping: words, plans, chores.", "Sound and light hurt more.", "Shutdowns more often."],
+  steps: [
+    "Researchers describe autistic burnout as long-lasting exhaustion, loss of skills, and lower tolerance for sensory input, often lasting months.",
+    "Early signs: talking takes more effort, routines fall apart, plans you'd normally manage feel impossible, and noise or light starts to hurt.",
+    "More meltdowns or shutdowns, more time needed alone, and stimming more are common.",
+    "Usual causes: masking for long stretches, big changes, too many demands, and not enough recovery time.",
+    "Autistic burnout overlaps with depression and with MS fatigue. More than one can happen at once. If you're thinking about not being here, call or text 988.",
+    "Catch burnout early and recovery is usually faster. Cut demands at the first signs, not after the crash.",
+    "Tell one person what you're seeing. Burnout is easier to spot from the outside."
+  ],

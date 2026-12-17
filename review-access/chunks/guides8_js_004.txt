@@ -1,0 +1,34 @@
+    "Scoop out seeds and thin the face wall to about an inch. Thinner walls carve easier and glow more.",
+    "Tape a printed pattern on, poke along the lines with a pin, then saw from dot to dot.",
+    "Saw in short up-and-down strokes. Keep your other hand behind the blade, not in front.",
+    "Light the pumpkin with an LED or battery light. Never candles on a porch with costumes walking by.",
+    "Painting: acrylic paint, a sealant spray, and a fat brush. Kids can do it without a blade.",
+    "Rub petroleum jelly on cut edges to slow drying. A carved pumpkin lasts 3 to 5 days in the heat."
+  ],
+  shortcut: "Paint two eyes and a mouth with black acrylic. 10 minutes, no knives, lasts weeks.",
+  avoid: ["Don't carve if your hands are shaky or tired that day. Paint instead.", "Don't carve too early. Carved pumpkins rot fast in warm weather."],
+  sources: [NFPA, CPSC],
+  m: HAL({ kw: ["pumpkin", "carve", "carving", "jack o lantern", "jack-o-lantern", "paint pumpkin", "gourd"] })
+},
+{
+  id: "halgo", grp: "hal", title: "Going to a Halloween Party", short: "Show up, have fun, leave on your terms", mins: 15, e: 1,
+  voice: "Wear the costume, enjoy the costumes, and know where the door is.",
+  callouts: ["Costume you tried on and moved in at home.", "Pocket kit packed: earplugs, fidget, snack.", "Find a quiet spot when you arrive.", "A ride home planned ahead."],
+  steps: [
+    "Wear the costume at home for 30 minutes first. Fix anything that pinches, itches, or overheats.",
+    "Pack a pocket kit: meds, water, a snack you can eat, earplugs, makeup wipes, a safety pin, a phone charger.",
+    "Ask the host ahead if there'll be strobes, fog, or loud music. Bring earplugs or sunglasses if there will be.",
+    "Costume talk is easy small talk: \"What are you?\" \"How'd you make that?\" Everyone wants to be asked.",
+    "Know your exit: how you're getting home, about what time, and your one-line goodbye. See the Leave a Conversation guide.",
+    "Find the quiet spot early: the porch, the kitchen, the backyard. That's your reset spot.",
+    "Drive or ride with someone, and go home when you're ready. Leaving early at a costume party is completely normal.",
+    "Plan tomorrow as a rest day."
+  ],
+  shortcut: "Go early when it's still quiet, leave when it gets loud. You get the best part of the party.",
+  avoid: ["Don't wear a mask that blocks your view while driving or walking in the dark.", "Don't stay in heat or flashing lights to be polite."],
+  sources: [FDA, EPIH, NMSS],
+  m: HAL({ head: ["anxious", "lonely", "fine", "bored"], loc: ["home", "out", "car"], who: ["alone", "family", "strangers"], kw: ["party", "go to a party", "costume party", "invited", "social", "halloween party", "attend"] })
+}
+);
+window.GUIDES.forEach((g) => { if (!g.cheese && g.shortcut) g.cheese = g.shortcut; });
+})();

@@ -1,0 +1,79 @@
+/* Spare Brain field guides, part 17 (v82): insurance & benefits, low-FODMAP kitchen, autistic & ADHD burnout,
+   mobility & access, meds & side effects, plus Woodworking 2 and Concrete 1. Not medical, legal, or financial advice. */
+(() => {
+// Insurance & benefits
+const HCAPP = ["HealthCare.gov: Internal appeals (180 days to file)", "https://www.healthcare.gov/appeal-insurance-company-decision/internal-appeals/"];
+const HCEXT = ["HealthCare.gov: External review", "https://www.healthcare.gov/appeal-insurance-company-decision/external-review/"];
+const NAIC = ["NAIC: Find your state insurance department", "https://content.naic.org/state-insurance-departments"];
+const CMSRED = ["CMS: Original Medicare appeals, first level (120 days)", "https://www.cms.gov/medicare/appeals-grievances/fee-for-service/first-level-appeal-redetermination-medicare-contractor"];
+const PAF = ["Patient Advocate Foundation (merged with PAN Foundation in 2026): Copay and premium grants", "https://www.panfoundation.org/financial-assistance-from-the-pan-foundation/"];
+const NMSSFIN = ["National MS Society: Finding financial help", "https://www.nationalmssociety.org/resources/get-support/find-doctors-and-resources/financial-assistance-guide"];
+const KFFACC = ["KFF: Copay adjustment programs and what they mean for you", "https://www.kff.org/health-costs/copay-adjustment-programs-what-are-they-and-what-do-they-mean-for-consumers/"];
+const MCD = ["Medicare.gov: Drug coverage costs ($2,400 out-of-pocket cap in 2027)", "https://www.medicare.gov/health-drug-plans/part-d/basics/costs"];
+const CRSB = ["Congressional Research Service: Medicare Part B drugs (20% coinsurance)", "https://www.congress.gov/crs-product/IF13237"];
+const MSP = ["Medicare.gov: Save money on your Medicare costs (Savings Programs and Extra Help)", "https://www.medicare.gov/publications/12132-save-money-on-your-medicare-costs.pdf"];
+const SHIP = ["SHIP: Free Medicare counseling in every state, 1-877-839-2675", "https://www.shiphelp.org/"];
+const CRS24 = ["Congressional Research Service: SSDI and the 24-month Medicare wait", "https://www.congress.gov/crs-product/RS22195"];
+const SGA = ["SSA Red Book: What's new in 2027 ($1,770 a month SGA)", "https://www.ssa.gov/redbook/eng/whatsnew.htm"];
+const SSA1109 = ["SSA: Neurological listings, 11.09 Multiple sclerosis", "https://www.ssa.gov/disability/professionals/bluebook/11.00-Neurological-Adult.htm"];
+const SSARECON = ["SSA: Request reconsideration (60 days)", "https://www.ssa.gov/apply/appeal-decision-we-made/request-reconsideration"];
+// Low-FODMAP
+const MON3 = ["Monash FODMAP: The 3 steps of the FODMAP diet", "https://monashfodmap.com/blog/3-phases-low-fodmap-diet/"];
+const MONSTART = ["Monash FODMAP: Starting the low FODMAP diet (2 to 6 weeks)", "https://www.monashfodmap.com/ibs-central/i-have-ibs/starting-the-low-fodmap-diet/"];
+const MONOUT = ["Monash FODMAP: Eating out tips and tricks", "https://www.monashfodmap.com/blog/eating-out-tips-and-tricks/"];
+const MLFOD = ["MedlinePlus: Low FODMAP diet (food lists)", "https://medlineplus.gov/ency/patientinstructions/000984.htm"];
+const NIDIBS = ["NIDDK: IBS symptoms and causes", "https://www.niddk.nih.gov/health-information/digestive-diseases/irritable-bowel-syndrome/symptoms-causes"];
+// Autistic & ADHD
+const RAY = ["Raymaker et al. 2020: Defining autistic burnout (Autism in Adulthood)", "https://pmc.ncbi.nlm.nih.gov/articles/PMC7313636/"];
+const NASB = ["National Autistic Society: Understanding autistic burnout", "https://www.autism.org.uk/learn/knowledge-hub/professional-practice/autistic-burnout"];
+const NASF = ["National Autistic Society: Autistic fatigue, a guide for autistic adults", "https://www.autism.org.uk/advice-and-guidance/mental-health/autistic-fatigue/autistic-adults"];
+const MELT = ["Ambitious about Autism: Meltdowns and shutdowns", "https://www.ambitiousaboutautism.org.uk/understanding-autism/behaviour/meltdowns-and-shutdowns"];
+const BURNPOST = ["Mantzalas et al.: What is autistic burnout? Prevention and recovery", "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8992925/"];
+const BURNREC = ["Beyond exhaustion: masking and gentle re-engagement in autistic burnout", "https://pmc.ncbi.nlm.nih.gov/articles/PMC13187221/"];
+// Mobility & access
+const MAYOCANE = ["Mayo Clinic: Tips for choosing and using canes", "https://www.mayoclinic.org/healthy-lifestyle/healthy-aging/in-depth/canes/art-20548206"];
+const MAYOWALK = ["Mayo Clinic: Tips for choosing and using walkers", "https://www.mayoclinic.org/healthy-lifestyle/healthy-aging/in-depth/walker/art-20546805"];
+const NMSSMOB = ["National MS Society: Taking the next step, mobility devices", "https://www.nationalmssociety.org/news-and-magazine/momentum-magazine/living-well/taking-the-next-step"];
+const VAWALK = ["VA / National MS Society: Walking difficulties and mobility aids", "https://www.va.gov/MS/RESOURCES/Brochures/NMSS_flyer_walking.pdf"];
+const MCWALK = ["Medicare.gov: Walkers, including rollators (Part B, 20%)", "https://www.medicare.gov/coverage/walkers"];
+const DMV = ["USA.gov: Find your state motor vehicle office", "https://www.usa.gov/state-motor-vehicle-services"];
+const ADAPK = ["ADA.gov: Accessible parking", "https://www.ada.gov/topics/parking/"];
+const NIAROOM = ["National Institute on Aging: Preventing falls at home, room by room", "https://www.nia.nih.gov/health/falls-and-falls-prevention/preventing-falls-home-room-room"];
+const STEADI = ["CDC STEADI: Check for Safety, home fall checklist (PDF)", "https://www.cdc.gov/steadi/pdf/STEADI-Brochure-CheckForSafety-508.pdf"];
+const STEADI4 = ["CDC STEADI: What you can do to prevent falls (PDF)", "https://www.cdc.gov/steadi/pdf/STEADI-Brochure-WhatYouCanDo-508.pdf"];
+const ABLE = ["AbleGamers: Adaptive gaming equipment for players with disabilities", "https://ablegamers.org/get-help/equipment-resources/"];
+const REMAP = ["GameAccess: How to remap controllers on console", "https://gameaccess.info/how-to-remap-controllers-on-console-video/"];
+const HOPEYE = ["Johns Hopkins Sjogren's Center: Managing dry eye", "https://www.hopkinssjogrens.org/disease-information/treatment/management-of-dry-eye/"];
+// Meds
+const MLPREG = ["MedlinePlus: Pregabalin", "https://www.medlineplus.gov/druginfo/meds/a605045.html"];
+const FDAGABA = ["FDA 2019: Gabapentin and pregabalin, serious breathing problems with opioids", "https://www.fda.gov/safety/medical-product-safety-information/neurontin-gralise-horizant-gabapentin-and-lyrica-lyrica-cr-pregabalin-drug-safety-communication"];
+const CCGLP = ["Cleveland Clinic: How to manage GLP-1 digestive side effects", "https://health.clevelandclinic.org/how-to-manage-glp-1-side-effects"];
+const FDACOMP = ["FDA: Concerns with unapproved and compounded GLP-1 drugs", "https://www.fda.gov/drugs/drug-alerts-and-statements/fdas-concerns-unapproved-glp-1-drugs-used-weight-loss"];
+const SJTIPS = ["Sjogren's Foundation: Simple solutions for dry mouth (PDF)", "https://sjogrens.org/sites/default/files/inline-files/Dry%20Mouth%20Patient%20Education%20Sheet.pdf"];
+const SJEYE = ["Sjogren's Foundation: Dry eye and Sjogren's", "https://sjogrens.org/understanding-sjogrens/how-sjogrens-disease-affects-the-body/ocular-eye-health-dry-eye-and-sjogrens"];
+const NIDCR = ["NIDCR: Dry mouth", "https://www.nidcr.nih.gov/health-info/dry-mouth"];
+const MEDWATCH = ["FDA MedWatch: Report a side effect", "https://www.fda.gov/safety/medwatch-fda-safety-information-and-adverse-event-reporting-program"];
+// Make
+const OSHA = ["OSHA: Hand and power tools", "https://www.osha.gov/hand-power-tools"];
+const CEDAR = ["The Backyard Style: DIY cedar planter boxes from fence pickets", "https://thebackyardstyle.com/diy-cedar-planter-boxes/"];
+const SPRUCEST = ["The Spruce: How to make garden stepping stones", "https://www.thespruce.com/how-to-make-garden-stepping-stones-2132016"];
+const LOWESST = ["Lowe's: Concrete stepping stones (eye protection, respirator, gloves)", "https://www.lowes.com/n/how-to/textured-concrete-stepping-stones"];
+
+const MED = "Not medical advice. Your doctor or pharmacist knows your full list.";
+const P = (o) => ({ kw: o.kw || [] });
+
+window.GUIDES = window.GUIDES || [];
+window.GUIDES.push(
+/* ---------- Insurance & benefits ---------- */
+{
+  id: "papdeny", grp: "paper", title: "Insurance Said No: Appeal It", short: "Denied claim or med? You have 180 days", mins: 30, e: 2,
+  voice: "A denial is an opening offer. A lot of them get flipped by someone who simply asked in writing.",
+  callouts: ["The denial letter: find the exact reason.", "Ask your doctor for a letter saying why you need it (letter of medical necessity).", "Calendar: you usually have 180 days to appeal.", "Call log: date, name, and reference number for each call."],
+  steps: [
+    "Read the denial letter for three things: the exact reason, the deadline, and who regulates your plan. Keep the envelope.",
+    "Ask the plan, in writing, for your claim file and the medical criteria they used. You're allowed to see it.",
+    "Call your doctor's office. Ask for a letter of medical necessity and a peer-to-peer review, where your doctor talks to their doctor. These two fix a lot of denials.",
+    "File the internal appeal within 180 days of the notice. Short is fine: what was denied, why it's needed, what's attached.",
+    "Urgent? Say so. Urgent appeals move in days, and you can ask for an outside review at the same time.",
+    "Still no? Ask for an external review by an independent reviewer. The denial letter says how. Their decision binds the plan.",
+    "Plan regulated by your state? Your state insurance department can help or take a complaint. Employer self-funded plans and Medicare have their own routes; the letter says which.",

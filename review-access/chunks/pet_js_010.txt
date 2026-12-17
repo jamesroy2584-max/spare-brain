@@ -1,0 +1,47 @@
+  const c2 = $("#pt-c2", m); if (c2) c2.onchange = () => { p.corner = c2.checked; save(); };
+  hbBind(m); LIFE.bind(m);
+  $$("[data-pt-nd]", m).forEach((b) => b.onchange = () => { p.nd[b.dataset.ptNd] = b.checked; save(); });
+  $$("[data-pt-do]", m).forEach((b) => b.onclick = () => { const a = b.dataset.ptDo; if (a.startsWith("trk:")) { const k = a.slice(4), d = today(); H.logTrk(k); p.own ||= {}; (p.own[d] ||= []).includes(k) || p.own[d].push(k); Object.keys(p.own).sort().slice(0, -21).forEach((x) => delete p.own[x]); save(); toast("Logged. Thanks for telling me."); H.render(); } else H.nav(a); });
+  const br = $("[data-pt-br]", m); if (br) br.onclick = () => { stopBr(); brN = 0; brk = setInterval(tick, 1000); brT = 0; H.render(); window.scrollTo(0, 0); };
+  $$("[data-pt-m]", m).forEach((b) => b.onclick = () => openMode(b.dataset.ptM));
+  const cw = $("#pt-cw", m); if (cw) cw.onchange = () => { p.crawl = cw.checked; save(); };
+  const ak = $("[data-pt-ask]", m); if (ak) ak.onclick = () => { const k = askNow()[0]; p.ask = today(); mark("swap"); if (k === "water" || k === "tidy") { H.logTrk(k); mark(k === "water" ? "water" : "clean"); } if (k === "stand") mark("move"); if (k === "window") mark("calm");
+    if (k === "breath") { save(); stopBr(); brN = 0; brT = 0; brk = setInterval(tick, 1000); H.render(); window.scrollTo(0, 0); return; } save(); toast("Thanks. I feel better. You helped me out."); H.render(); };
+  const an = $("[data-pt-askno]", m); if (an) an.onclick = () => { p.ask = today(); save(); toast("No problem. Maybe another day."); H.render(); };
+  $$("[data-pt-st]", m).forEach((b) => b.onclick = () => { p.st = b.dataset.ptSt; save(); const r = rad(); if (r && r.on()) { r.setVol(p.vol ?? .5); r.play(p.st); } H.render(); });
+  const pl = $("[data-pt-play]", m); if (pl) pl.onclick = () => { const r = rad(); if (!r) return; if (r.on()) { r.stop(); p.ron = false; } else { r.setVol(p.vol ?? .5); r.play(p.st || "hop"); p.ron = true; } save(); H.render(); };
+  const vo = $("#pt-vol", m); if (vo) vo.oninput = () => { p.vol = vo.value / 100; const r = rad(); if (r) r.setVol(p.vol); }; if (vo) vo.onchange = () => save();
+  if (brk && $("#pt-bst", m)) setTimeout(brPhase, 60);
+  const bx = $("[data-pt-brx]", m); if (bx) bx.onclick = () => { stopBr(); H.render(); };
+  $$("[data-pt-brp]", m).forEach((b) => b.onclick = () => { P().brp = +b.dataset.ptBrp; save(); stopBr(); brT = 0; brk = setInterval(tick, 1000); H.render(); });
+}
+let brT = 0;
+// v295: pick the pace. Seconds in, seconds out. Slower (5 in, 7 out) is the default; Quicker is the old 4 and 6.
+const BRP = { 4: [4, 6, "Quicker"], 5: [5, 7, "Slower"], 6: [6, 8, "Slowest"] };
+const brP = () => BRP[P().brp] || BRP[5];
+function brPick() { const c = brP()[0];
+  return `<p class="muted sm pt-brl">Breathing pace (tap one to change it):</p><div class="pt-brp" role="radiogroup" aria-label="Breathing pace">${Object.values(BRP).map(([i, o, l]) => `<button class="btn ghost sm${i === c ? " on" : ""}" role="radio" aria-checked="${i === c}" data-pt-brp="${i}">${l}<span class="muted sm">In ${i} sec</span><span class="muted sm">Out ${o} sec</span></button>`).join("")}</div>`; }
+// v296: both faces sit in the drawing and swap with the phase. Close on the in-breath, farther and a few shades darker on the out-breath.
+function brDraw(lk) { const [cx, cy] = SCR[lk] || SCR.g; return draw(lk, "none", 2, "", wear(), `<g class="pf-in">${face("brin", cx, cy)}</g><g class="pf-out">${face("brout", cx, cy)}</g>`); }
+function brPhase() { const s = document.getElementById("pt-bst"); if (!s) return; const inn = brT < brP()[0]; s.classList.toggle("bin", inn); s.classList.toggle("bout", !inn); }
+function tick() { // gentle, no count shown
+  const el = document.getElementById("pt-br"); if (!el) { stopBr(); return; }
+  const [i, o] = brP();
+  brT = (brT + 1) % (i + o); if (brT === 0) { brN++; if (brN === 3) { P().calm = today(); save(); } }
+  el.textContent = brT < i ? "Breathe in…" : "Breathe out…"; brPhase();
+}
+function leave() { stopBr(); stopMode(); mode = null; }
+function corner() { // small hello on the Today screen
+  return ""; // v229: the docked bot on every screen replaces this hello
+  const p = P(); if (!p.name || !p.corner || hb() !== "around") return "";
+  const st = state(); award(st);
+  return `<section class="pt-corner"><button class="pt-cbtn" data-pet aria-label="Visit ${nm()}">${draw(p.look || "g", mood(st), st.lv, "xs", wear())}<span><b>${nm()}</b><span class="muted sm">${esc(line(st))}</span></span></button></section>`;
+}
+function tile() {
+  if (hb() === "off" || (hb() === "around" && P().name)) return ""; // v229: docked bot covers this
+  const p = P(), st = p.name ? state() : null;
+  return `<button class="pt-tile" data-pet>${draw(p.look || "g", st ? mood(st) : "happy", st ? st.lv : 2, "xs", p.name ? wear() : "")}<span><b>${p.name ? nm() : "Pocket radio buddy"}</b><span class="muted sm">${p.name ? esc(line(st)) : "A little friend that glows when you take care of yourself. Rest counts."}</span></span><span class="pt-tgo">${p.name ? "Visit" : "Meet"}</span></button>`;
+}
+radBoot();
+return { say: (w, r = "") => say(w, r, true), lifeTick: (t) => LIFE.tick(t), view, bind, leave, dock, tuck, timerBot, corner, tile, crawlVisit, pop, strip, setStay, floatBtn, rawName, edTag, t3btn, openStay, hbBox, hbBind, hb, back: () => { if (brk) { stopBr(); H.render(); return true; } if (mode) { const ext = mode === "stay" && stayExt; stopMode(); mode = null; stayExt = false; if (ext) return false; H.render(); return true; } return false; }, qa: { radOn: () => !!(rad() && rad().on()), state, doneOn, usual, draw, P, season, accSvg, crisis: (t) => CRISIS.test(t) } };
+};

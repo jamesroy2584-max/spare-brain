@@ -1,0 +1,46 @@
+      wsClose(); S.sh = { key: joinKey, id: joinInfo.id, name: joinInfo.name, me: ($("#sh-me").value || "").trim().slice(0, 40) };
+      joinKey = null; joinInfo = null; items = null; H.save(); start(); H.render(); H.toast("Joined. You'll both see changes live.");
+    };
+    const mk = $("#sh-make"); if (mk) mk.onclick = async () => {
+      const nm = ($("#sh-name")?.value || "").trim() || "Home", who = (me?.value || "").trim().slice(0, 40);
+      busy = true; H.render();
+      try { const r = await rpc("nm_create", { p_name: nm }); S.sh = { key: r.key, id: r.id, name: r.name, me: who }; items = []; H.save(); start(); H.toast("List made. Send the invite next."); }
+      catch (e) { H.toast(navigator.onLine === false ? "No signal. Try again when you're online." : "Couldn't make the list. Try again in a minute."); }
+      busy = false; H.render();
+    };
+    const f = $("#sh-add"); if (f) {
+      const t = $("#sh-t"); t.oninput = () => { addVal = t.value; };
+      f.onsubmit = async (e) => {
+        e.preventDefault(); const v = t.value.trim(); if (!v) return;
+        try { const r = await rpc("nm_add", { p_key: st().key, p_title: v, p_by: st().me || null }); addVal = ""; items = [...(items || []), r]; cacheSave(); ping(); H.render(); const n = document.getElementById("sh-t"); if (n) n.focus(); }
+        catch (x) { H.toast(navigator.onLine === false ? "No signal. Try again when you're online." : String(x.message).includes("list full") ? "This list is full (500). Clear some done items." : "Couldn't add it. Try again."); }
+      };
+    }
+    $$("[data-sh-done]").forEach((b) => b.onchange = async () => {
+      const it = (items || []).find((x) => x.id === b.dataset.shDone); if (!it) return;
+      const on = b.checked; it.done_at = on ? new Date().toISOString() : null; it.done_by = on ? st().me || null : null; H.render();
+      try { await rpc("nm_done", { p_key: st().key, p_id: it.id, p_done: on, p_by: st().me || null }); cacheSave(); ping(); } catch (x) { H.toast("Couldn't save that. Check your signal."); refresh(); }
+    });
+    $$("[data-sh-del]").forEach((b) => b.onclick = async () => {
+      const it = (items || []).find((x) => x.id === b.dataset.shDel); if (!it) return;
+      if (!(await H.confirm(`Delete "${it.title}" for everyone?`, "Delete"))) return;
+      items = items.filter((x) => x !== it); H.render();
+      try { await rpc("nm_del", { p_key: st().key, p_id: it.id }); cacheSave(); ping(); } catch (x) { H.toast("Couldn't delete it. Check your signal."); refresh(); }
+    });
+    $$("[data-sh-mine]").forEach((b) => b.onclick = () => { const it = (items || []).find((x) => x.id === b.dataset.shMine); if (it) { H.addTask(it.title); H.toast("Copied to your own list."); } });
+    const inv = $("#sh-inv"); if (inv) inv.onclick = () => H.shareLink(`Join our ${st().name} list`, `Here's our shared ${st().name} list in Spare Brain. Open this to join:`, link());
+    const cp = $("#sh-copy"); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(link()); H.toast("Link copied."); } catch (e) { window.prompt("Copy this link:", link()); } };
+    const lv = $("#sh-leave"); if (lv) lv.onclick = async () => { if (!(await H.confirm("Leave this list on this phone? The list stays for everyone else. You'd need the invite link to come back.", "Leave"))) return; wsClose(); delete S.sh; items = null; H.save(); H.render(); };
+  }
+
+  /* #join=KEY from an invite link */
+  function fromHash() {
+    const k = (location.hash.match(/^#join=([\w-]{20,64})/) || [])[1]; if (!k) return false;
+    joinKey = k; joinInfo = null; err = "";
+    if (st() && st().key === k) { joinKey = null; return true; }
+    rpc("nm_join", { p_key: k }).then((r) => { if (r && r.id) joinInfo = r; else err = "bad"; H.render(); }).catch(() => { err = "bad"; H.render(); });
+    return true;
+  }
+
+  window.NMSH = { init(h) { H = h; start(); }, card, view, bind, fromHash, refresh, openN, _rpc: rpc };
+})();

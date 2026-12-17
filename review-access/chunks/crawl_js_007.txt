@@ -1,0 +1,56 @@
+  function paintHp(ouch) { paintWarn(); const e = $("#cr-me"); if (!e) return; e.outerHTML = hpHtml(ouch); const n = $("#cr-me"); bind(n); if (ouch) { const mt = n.querySelector(".cr-me"); mt.classList.add("ouch"); setTimeout(() => mt.classList.remove("ouch"), 400); } }
+  const chestReady = () => { const r = st(); return r.chest || (Date.now() - r.seen > 8 * 36e5 && (r.chest = 1)); };
+  function claimChest() {
+    const r = st(), days = Math.min(3, Math.max(1, Math.floor((Date.now() - r.seen) / 864e5) + 1));
+    const g = Math.round(20 * 1.12 ** (r.fl - 1) * goldMul() * days); r.gold += g; r.chest = 0; r.seen = Date.now(); A.save();
+    snd("chest"); say(`Welcome back. The chest had ${fmt(g)} gold in it.`); hud();
+  }
+  const PANELS = { bty: () => paintBty(), bag: () => paintBag(), shop: () => paintShop(), ach: () => paintAch(), pr: () => paintPr() };
+  // Prestige, explained for people who've never heard the word.
+  function paintPr() {
+    const r = st(), box = $("#cr-pr"), n = r.pr, pct = (k) => `+${k * 25}%`;
+    box.innerHTML = `<h3 class="cr-h">New dungeon <span class="muted sm">(games call this prestige)</span></h3>
+      <p>Start over at floor 1, but stronger for good. Every new dungeon stacks.</p>
+      <ul class="cr-pr-l"><li><b>You keep</b> treasures, relics, trophies, achievements, the Gravewarden set, and the Candelabra.</li><li><b>You reset</b> floor, gold, weapons, armor, shop upgrades, and forge levels. Your level goes back to 1; each stat keeps 1 trained point, and you start with extra stat points (up to 8).</li><li><b>Also kept</b> forge materials, charms, relic polish, and mini boss keepsakes. Each new dungeon raises the stat cap by 2.</li><li><b>You gain</b> +25% damage, +25% gold, and +2 max health. Forever.</li></ul>
+      <p class="sm muted">Why: on deep floors, goblins hit hard and take many hits to beat. Starting a new dungeon makes you stronger for good, so you get back to deep floors faster.</p>
+      <p class="sm">Now: dungeon ${n + 1}, ${n ? `${pct(n)} damage and gold, +${2 * n} health` : "no bonus yet"}. After: dungeon ${n + 2}, ${pct(n + 1)} damage and gold, +${2 * (n + 1)} health.</p>
+      ${canP() ? `<button class="btn primary" data-cr="prestige">Start dungeon ${n + 2}</button><p class="sm muted">Asks once more before it resets.</p>` : `<p class="clk-note">Unlocks at floor 20. Your best so far: floor ${r.best}.</p>`}`;
+    bind(box);
+  }
+  // Keep the eyes in one place: opening a panel scrolls to it, closing scrolls back to the bubbles.
+  // A pinned "Back to bubbles" button shows while any panel is open, since the HUD is off screen by then.
+  const PIDS = ["cr-bty", "cr-bag", "cr-shop", "cr-ach", "cr-pr", "bw-log", "bw-snd"];
+  function center(el) { // v125: panels live in the game menu sheet; the play area never scrolls
+    if (!el || el.hidden) return;
+    const b = el.closest(".bwg-sh-body"); if (b) b.scrollTop = 0;
+  }
+  const toBubbles = () => center($("#cr-ev")?.hidden === false ? $("#cr-ev") : $("#bw-grid"));
+  function syncBack() { const b = $("#cr-back"); if (b) b.hidden = !PIDS.some((id) => $("#" + id) && !$("#" + id).hidden); A.lay?.(); }
+  function closeAll() { PIDS.forEach((id) => { const p = $("#" + id); if (p) p.hidden = true; }); $("#bw-gob")?.setAttribute("aria-expanded", "false"); $("#bw-sndb")?.setAttribute("aria-expanded", "false"); syncBack(); hud(); toBubbles(); }
+  function panel(which) {
+    const show = $("#cr-" + which), open = show.hidden;
+    for (const k in PANELS) { const p = $("#cr-" + k); if (p) p.hidden = true; }
+    show.hidden = !open; if (open) PANELS[which]();
+    $("#bw-log").hidden = true; if ($("#bw-snd")) $("#bw-snd").hidden = true; $("#bw-gob")?.setAttribute("aria-expanded", "false"); $("#bw-sndb")?.setAttribute("aria-expanded", "false"); hud(); syncBack();
+    if (open) center(show); else toBubbles();
+  }
+  function paintBag() {
+    const r = st(), box = $("#cr-bag");
+    const WL = r.cand ? [...WPN, CAND] : WPN;
+    const wl = WL.map((w, i) => i <= r.own || i === 6 ? `<li class="${i === r.eq ? "on" : ""}">${SPRW(w)}<span><b>${esc(w[0])}</b>${PK && PK.wL(i) ? ` <b class="cr-fgl">+${PK.wL(i)}</b>` : ""} <span class="muted sm">${w[1]} dmg</span><br><span class="sm">${esc(w[3])}</span></span>${i === r.eq ? `<span class="sm cr-tag">Equipped</span>` : `<button class="btn ghost sm" data-eq="${i}">Equip</button>`}</li>` : `<li class="cr-un"><span class="cr-spr q">?</span><span><b>???</b><br><span class="muted sm">Unlock in the shop.</span></span></li>`).join("");
+    const shelf = [0, 1, 2].map((row) => `<div class="cr-row"><p class="sm"><b>${ROWS[row][0]}</b> <span class="muted">${rowDone(row) ? "Complete: " : "Set bonus: "}${ROWS[row][1]}</span></p><div class="cr-shelf">${TRI.slice(row * 4, row * 4 + 4).map(([k, nm, bl], j) => r.tr[k] ? `<button type="button" class="cr-tri" data-tri="${row * 4 + j}" aria-label="${esc(nm)}">${SPR(8 + row * 4 + j)}${r.tr[k] > 1 ? `<i>x${r.tr[k]}</i>` : ""}</button>` : `<span class="cr-tri un" aria-label="Not found yet">?</span>`).join("")}</div></div>`).join("");
+    const tro = BOSS.map(([k, nm]) => `<li class="${r.tro[k] ? "" : "cr-un"}">${r.tro[k] ? SPR(20) : `<span class="cr-spr q">?</span>`}<span><b>${r.tro[k] ? esc(nm) : "???"}</b><br><span class="muted sm">${r.tro[k] ? `Beaten ${r.tro[k]}x` : "Waits on a floor ending in 0."}</span></span></li>`).join("");
+    const hs = GOB.active?.(), HB = GOB.HBOSS || [];
+    const WL2 = W2() ? W2().W : [], hsN = (k) => GOB.SEASON_NAMES?.[k] || k;
+    const wtro = WL2.length ? `<h3 class="cr-h">Wing trophies <span class="muted sm">${WL2.filter((w) => r.tro[w.boss[0]]).length}/${WL2.length}</span></h3><p class="sm muted">Other wings show up at random as a door once the Haunted Wing is open. Holiday wings only open during their holiday.</p><ul class="cr-list">${WL2.map((w) => { const c = r.tro[w.boss[0]]; return `<li class="${c ? "" : "cr-un"}">${c ? SPR(20) : `<span class="cr-spr q">?</span>`}<span><b>${c ? esc(w.boss[1]) : "???"}</b><br><span class="muted sm">${c ? `Beaten ${c}x · ${esc(w.name)}` : w.season ? `Waits in a holiday wing (${esc(hsN(w.season))}).` : "Waits at the end of a wing that comes and goes."}</span></span></li>`; }).join("")}</ul>` : "";
+    const htro = HB.length ? `<h3 class="cr-h">Holiday trophies <span class="muted sm">${hTro()}/${HB.length}</span></h3><p class="sm muted">${hs ? (hs.alt ? `For ${esc(hs.name)}, ${esc(hs.boss[1])} guards floors 10, 30, 50 and up. ${esc(hs.alt[1])} guards 20, 40, 60 and up.` : `${esc(hs.boss[1])} is guarding floors ending in 0 for ${esc(hs.name)}.`) : "Holiday bosses replace the regular ones around holidays."}</p><ul class="cr-list">${HB.map(([k, nm, fk, , sn]) => { const c = r.tro["h_" + k]; return `<li class="${c ? "" : "cr-un"}">${c ? SPR(20) : `<span class="cr-spr q">?</span>`}<span><b>${c ? esc(nm) : "???"}</b><br><span class="muted sm">${c ? `Beaten ${c}x · ${esc(sn)}` : `Visits around ${esc(sn)}.`}</span></span></li>`; }).join("")}</ul>` : "";
+    const autos = `<h3 class="cr-h" id="cr-autoh">Auto helpers <span class="muted sm">${autoTxt().length ? autoTxt().length + " on" : "all off"}</span></h3>
+      <p class="clk-note">Both start off. Nothing turns them on for you.${autoTxt().length ? ` <button class="btn ghost sm" data-cr="autooff">Turn all off</button>` : ""}</p>
+      <p class="sm cr-wl">Auto-buy</p><div class="chips" role="radiogroup" aria-label="Auto-buy">${[[0, "Off"], [1, "On"]].map(([v, t]) => `<button class="chip" role="radio" aria-checked="${(r.abuy ? 1 : 0) === v}" data-cr="abuy${v}">${t}</button>`).join("")}</div>
+      <p class="clk-note">Only while Auto-pop is on. After each floor it buys the cheapest useful thing: next weapon, next armor, or a shop upgrade. It always keeps enough gold for 2 snacks. It never starts a new dungeon.${r.abN ? ` Bought so far: ${fmt(r.abN)}.` : ""}</p>
+      <p class="sm cr-wl">Auto-snack (auto health)</p><div class="chips" role="radiogroup" aria-label="Auto-snack">${[[0, "Off"], [30, "At 30%"], [50, "At 50%"]].map(([v, t]) => `<button class="chip" role="radio" aria-checked="${(r.asn | 0) === v}" data-cr="asn${v}">${t}</button>`).join("")}</div>
+      <p class="clk-note">Eats a snack for you when a goblin hit drops your health to the level you pick. It uses saved free snacks first, then gold. The limit is still 2 snacks per floor.${r.atk ? "" : " Goblins fight back is off, so it has nothing to do right now."}${r.asnN ? ` Auto-snacks so far: ${fmt(r.asnN)}.` : ""}</p>`;
+    box.innerHTML = `${PK ? PK.bag() : ""}${autos}<h3 class="cr-h">Weapons</h3><ul class="cr-list">${wl}</ul>
+      <h3 class="cr-h">Treasure shelf</h3><p class="cr-tri-say sm muted" id="cr-tri-say">Tap a treasure to read it. Fill a row for a permanent bonus.</p>${shelf}
+      <h3 class="cr-h">Relics <span class="muted sm">${relN()}/${REL.length}</span></h3><p class="sm muted">Very rare. You keep them forever, even after a new dungeon. Each one gives +4% damage and +4% gold. Make them stronger with Moon Gems at the forge (in the Shop).</p><div class="cr-shelf cr-rel">${REL.map(([k, nm], j) => r.rel[k] ? `<button type="button" class="cr-tri" data-rel="${j}" aria-label="${esc(nm)}">${SPR2(j)}${r.rel[k] > 1 ? `<i>x${r.rel[k]}</i>` : ""}${PK && st().rup?.[k] ? `<b class="cr-rupl">+${st().rup[k]}</b>` : ""}</button>` : `<span class="cr-tri un" aria-label="Not found yet">?</span>`).join("")}</div>
+      <h3 class="cr-h">Armor</h3><ul class="cr-list">${r.arm ? `<li class="on">${SPR2(ARM[r.arm - 1][4])}<span><b>${esc(ARM[r.arm - 1][0])}</b><br><span class="sm">${esc(ARM[r.arm - 1][3])}</span></span><span class="sm cr-tag">Worn</span></li>` : `<li class="cr-un"><span class="cr-spr q">?</span><span><b>No armor yet</b><br><span class="muted sm">Buy some in the Shop.</span></span></li>`}</ul>

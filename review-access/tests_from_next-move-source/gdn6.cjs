@@ -1,0 +1,14 @@
+const { chromium } = require('/home/user/node_modules/playwright');
+(async()=>{const b=await chromium.launch();const r={};const errs=[];
+const ctx=await b.newContext({viewport:{width:412,height:917},deviceScaleFactor:2,serviceWorkers:'block',hasTouch:true,isMobile:true});const p=await ctx.newPage();
+p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
+await p.clock.install({time:new Date(2026,10,30,13)});
+await p.goto('http://localhost:8777/?qa#garden');await p.clock.runFor(1500);
+await p.click('#g-menu');await p.waitForTimeout(100);r.chips=await p.$$eval('#g-brs [data-gbrs]',e=>e.map(x=>x.textContent+(x.getAttribute('aria-checked')==='true'||x.classList.contains('on')?'*':'')));
+await p.click('#g-br');await p.click('#g-back');
+const k=()=>p.evaluate(()=>{const w=document.querySelector('#g-wrap');return [w.classList.contains('br-frame'),w.style.getPropertyValue('--brk'),getComputedStyle(document.querySelector('#g-cv')).boxShadow.slice(0,60)];});
+await p.clock.runFor(6000);r.full=await k();await p.screenshot({path:'/tmp/wq3/gdn6_full.png'});
+await p.clock.runFor(8000);r.empty=await k();await p.screenshot({path:'/tmp/wq3/gdn6_empty.png'});
+await p.click('#g-menu');await p.click('[data-gbrs=big]');await p.click('#g-back');await p.clock.runFor(2000);r.big=await k();await p.screenshot({path:'/tmp/wq3/gdn6_big.png'});
+await p.click('#g-menu');await p.click('#g-br');await p.click('#g-back');await p.clock.runFor(500);r.off=await k();
+console.log(JSON.stringify(r,null,1));console.log('errs',errs);await b.close();})();

@@ -1,0 +1,72 @@
+    $$("#bw-grid .bw-b.pk").forEach((b) => { b.classList.remove("pk"); b.querySelector(".cr-pk")?.remove(); });
+    if (!pkB) return; const b = $(`#bw-grid [data-bw="${pkB.i}"]`); if (!b || b.classList.contains("pp")) { pkB = null; return; }
+    b.classList.add("pk"); b.insertAdjacentHTML("beforeend", `<span class="cr-pk" style="background-image:url(img/${PER[pkB.k][1]}.webp)" aria-hidden="true"></span>`);
+    b.setAttribute("aria-label", `Peril bubble: ${PER[pkB.k][0]}. Pop it to take a look.`);
+  }
+  function place(k, safe) {
+    const fr = C.free(); if (!fr.length) return false;
+    pkB = { i: pick(fr), k, safe: !!safe }; paint(); return true;
+  }
+  // New sheet: maybe one peril. Never on boss floors, in the Wing, or while Auto-pop runs.
+  function onSheet() {
+    pkB = null; lastFg = lastCh = lastRu = null; const r = st();
+    if (!perilsOn() || C.auto() || C.inW() || C.isBossFl() || !r.on) return;
+    if (Math.random() < 0.3) place(pick(okPerils()), false);
+  }
+  const at = () => pkB?.i;
+  // A regular pop landed. True if it was the peril bubble.
+  function popped(b, from) {
+    if (!pkB || +b.dataset.bw !== pkB.i) return false;
+    const k = pkB.k, safe = pkB.safe; b.querySelector(".cr-pk")?.remove(); b.classList.remove("pk"); pkB = null;
+    if (from === "auto") { say(`Auto-pop took the safe way around the ${PER[k][0].toLowerCase()}.`); return true; }
+    if (from) return true; // a pet or splash popped it: it's gone, no harm
+    const r = st(); r.pk = { t: "peril", k, sc: k === "chest" ? "chest" : k, b: +b.dataset.bw, safe };
+    if (k === "mb") { const ok = MB.map((m, j) => j).filter((j) => MB[j].min <= C.curFl()), nw = ok.filter((j) => !ks(MB[j].k)); r.pk.m = pick(nw.length && Math.random() < 0.6 ? nw : ok); } // new faces come first
+    if (k === "chest") r.pk.mim = !safe && Math.random() < 0.3;
+    if (k === "statue") Object.assign(r.pk, { ri: Math.floor(Math.random() * SRID.length), ord: [0, 1, 2].sort(() => Math.random() - 0.5) });
+    save(); render(); return true;
+  }
+
+  // ---- outcome helpers ----
+  const hurt = (n) => { const r = st(), h = C.hpNow(), d = Math.min(n, h - 1); if (d <= 0) return " No harm done."; r.hp = h - d; return ` -${d} health.`; };
+  const gold = (n) => { const r = st(); n = Math.round(n); if (n < 0) n = -Math.min(r.gold, -n); r.gold += n; return n ? (n > 0 ? ` +${fmt(n)} gold.` : ` -${fmt(-n)} gold.`) : ""; };
+  const BUFF = { dmg: "Pumped: +50% damage this floor.", gold: "Lucky: +50% gold this floor.", tri: "Sharp-eyed: more treasure this floor.", weak: "Hawk-eyed: more weak spots this floor." };
+  const buff = (k) => { const r = st(); r.bf = { k, fl: r.fl }; return " " + BUFF[k]; };
+  const ck = (k, label, base) => `${label} (${SN[k]} ${sv(k)}): ${pct(k, base)}%`;
+  const gate = (k, n, label, fn) => [sv(k) >= n ? `${label} (${SN[k]} ${n}+)` : `${label} (needs ${SN[k]} ${n}, you have ${sv(k)})`, fn, sv(k) < n];
+  const done = (t) => ({ t });
+  const peril = () => { C.bEv("peril"); };
+  // Each scene: art, title, text, and options [label, fn -> {t} or {next}, disabled]
+  function scene(p) {
+    const r = st(), mb = MB[p.m || 0];
+    const S = {
+      ladder: () => ["sc-ladder", "Rickety ladder", "A ladder made of popsicle sticks and hope leads down through the floor. It would skip the next floor. It creaks when you look at it.", [
+        [ck("hop", "Climb down", 0.5), () => { peril(); if (roll("hop", 0.5)) { r.lad = r.fl; return done("You make it down, every rung complaining. When this floor clears, you skip the next one." + mat("gl", 1) + train("hop", true) + xp(3)); } return done("A rung snaps and you slide back up." + hurt(1) + gold(-G()) + train("hop", false)); }],
+        gate("sm", 3, "Wedge it steady first", () => { peril(); r.lad = r.fl; return done("You wedge the feet with a bottle cap. Solid. When this floor clears, you skip the next one." + train("sm", true) + xp(3)); }),
+        ["Leave it", () => done("You leave the ladder for someone braver. Or lighter.")]]],
+      hole: () => ["sc-hole", "A hole", "A gap in the bubble floor, a short hop across. A little pouch sits on the far side.", [
+        [ck("hop", "Jump it"), () => { peril(); if (roll("hop")) { C.bEv("jump"); return done("You land it. The pouch is yours." + gold(3 * G()) + mat("gl", 2) + train("hop", true) + xp(3)); } return done("You land short and climb out the hard way." + hurt(1) + train("hop", false)); }],
+        gate("sm", 4, "Toss a rope across", () => { peril(); C.bEv("jump"); return done("You loop a rope over the pouch and reel it in. Easy." + gold(2 * G()) + mat("gl", 1) + train("sm", true) + xp(2)); }),
+        ["Go around", () => done("You take the long way. Nothing lost.")]]],
+      beast: () => ["sc-beast", "Sleeping beast", "A huge furry beast snores on a pile of coins. One tuft of that fur would make great armor padding.", [
+        [ck("hop", "Pick its pocket", 0.4), () => { peril(); if (roll("hop", 0.4)) { C.bEv("pick"); return done("Light fingers. It doesn't even twitch." + mat("tf", 1 + (Math.random() < 0.4 ? 1 : 0)) + gold(2 * G()) + train("hop", true) + xp(4)); } return { next: "awake", t: "A coin clinks. One eye opens." + train("hop", false) }; }],
+        gate("hu", 4, "Read its dreams first", () => { peril(); C.bEv("pick"); return done("It's dreaming about snacks. You wait for the big snore, then take a tuft." + mat("tf", 1) + train("hu", true) + xp(3)); }),
+        ["Sneak past", () => done("You tiptoe by. It keeps snoring. Probably for the best.")]]],
+      awake: () => ["sc-beast-awake", "It's awake", "The beast sits up on its coins and stares at you, very unimpressed.", [
+        [ck("gab", "Talk it down", 0.45), () => { if (roll("gab", 0.45)) return done("You compliment its coin pile. It yawns, decides you're fine, and sheds a tuft." + mat("tf", 1) + train("gab", true) + xp(3)); return done("It does not care for your tone, and swipes your coin purse." + gold(-Math.max(G(), Math.round(st().gold * 0.1))) + train("gab", false)); }],
+        ["Fight it", () => { C.spawnFoe(p.b, { k: "grum", name: "The Grumpy Beast", mult: 4, mb: true, beast: true, mk: "beast" }); return done(`It rolls off the coins and squares up. It's on the sheet now: tap it to fight. Win for Beast Tufts and Goblin Scrap${ks("beast") ? "" : ", plus a keepsake"}. Lose and you just back off with less gold.`); }],
+        ["Back away slowly", () => done("You back away. It keeps a few coins as rent." + gold(-G()))]]],
+      chest: () => ["sc-chest", "A lone chest", "A chest sits on the bubbles, all alone. Chests in here aren't always chests.", [
+        ["Open it", () => { peril(); if (p.mim) return { next: "mimic", t: "The lid opens. So does a mouth." }; return done("Just a chest. A nice one." + " " + C.giveTri() + mat("gl", 2) + xp(2)); }],
+        [p.ins ? "Inspect it (already looked)" : ck("sm", "Inspect it first", 0.55), () => { if (roll("sm", 0.55)) { peril(); if (p.mim) return { next: "mimic", t: "You spot teeth marks on the inside of the lid. It's a mimic, and it knows you know." + train("sm", true) }; return done("Hinges, wood, no teeth. You open it safely." + " " + C.giveTri() + mat("gl", 3) + train("sm", true) + xp(2)); } p.ins = 1; save(); return { stay: "Can't tell. It looks like a chest. That's the problem." + train("sm", false) }; }, !!p.ins],
+        ["Leave it", () => done("You leave the chest alone. It seems disappointed. Suspicious.")]]],
+      mimic: () => ["sc-mimic", "Mimic!", "The chest has teeth, a tongue, and opinions. It's stuffed with loot.", [
+        ["Fight it for double loot", () => { C.spawnFoe(p.b, { k: "mimic", name: "Mimic Chest", mult: 3, pk: true }); return done("The mimic hops onto the sheet. Tap it to fight. It bites back."); }],
+        [ck("oo", "Slam the lid shut", 0.45), () => { if (roll("oo", 0.45)) return done("You slam it shut and sit on it until it gives up a little loot." + gold(2 * G()) + mat("sc", 1) + train("oo", true) + xp(3)); return done("It wriggles free and nips you." + hurt(1) + train("oo", false)); }],
+        ["Run", () => done("You leave. It grumbles and goes back to pretending.")]]],
+      mb: () => [mb.art, mb.name, mb.text, [
+        ["Fight it", () => { peril(); C.spawnFoe(p.b, { k: mb.base, name: mb.name, mult: mb.min >= 20 ? 6 : 5, mb: true, mk: mb.k }); return done(`${mb.name} steps onto the sheet. Tap to fight. Win: Goblin Scrap, a treasure, lots of gold${ks(mb.k) ? "" : ", and a keepsake (first win only)"}. Lose: you just retreat with a little less gold, no knockout.`); }],
+        [ck("gab", "Bluff your way past", 0.4), () => { peril(); if (roll("gab", 0.4)) return done(`${mb.name} believes you're much scarier than you look, and leaves a gift to stay friends.` + mat("sc", 1) + gold(2 * G()) + train("gab", true) + xp(3)); return done(`${mb.name} laughs, pats your head, and wanders off with some of your gold.` + gold(-Math.max(G(), Math.round(st().gold * 0.08))) + train("gab", false)); }],
+        ["Let it pass", () => done(`${mb.name} nods and wanders on. You might see them again.`)]]],
+      bridge: () => ["sc-bridge", "Rope bridge", "A bridge of shoelaces and popsicle sticks sways over a gap in the floor. One stick in the middle is missing. A coin purse is tied to the far post.", [
+        [ck("hop", "Hop across", 0.55), () => { peril(); if (roll("hop", 0.55)) { C.bEv("jump"); return done("Over the gap in three bouncy steps. The purse is yours." + gold(3 * G()) + mat("gl", 1) + (Math.random() < 0.3 ? mat("em", 1) : "") + train("hop", true) + xp(3)); } return done("The bridge bucks like a pony. You scramble back to the start." + hurt(1) + train("hop", false)); }],

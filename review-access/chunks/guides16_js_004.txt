@@ -1,0 +1,12 @@
+    "Skin checks and memory checks aren't routine screenings, but ask if you notice changes. The mole and memory guides here cover what to look for.",
+    "On Medicare? The yearly wellness visit is free and builds you a screening plan. HHS also has a free tool that makes your personal list by age and sex.",
+    "Not medical advice. Your doctor may change these based on your history, like MS, family history, or meds."
+  ],
+  shortcut: "Blood pressure always. Hep C and HIV once. Colon 45 to 75. Diabetes 35 to 70 if overweight. Ask for a yearly wellness visit.",
+  cheese: "Add one task on the List tab: \"Ask my doctor what screenings I'm due for.\" Bring this list. Done in one visit.",
+  avoid: ["Don't skip colon screening because the prep sounds bad. Ask about the at-home stool test.", "Don't assume your specialist is tracking general screenings. Usually that's your primary doctor.", "Don't stop screenings without asking when you get older. Some end at 75, some don't."],
+  sources: [USPSTF, MHF, MCWELL],
+  m: P({ head: ["fine"], kw: ["screening", "screenings", "checkup", "check up", "physical", "wellness visit", "colonoscopy", "colon cancer", "blood pressure", "cholesterol", "diabetes test", "what tests", "preventive", "health check"] })
+}
+);
+})();

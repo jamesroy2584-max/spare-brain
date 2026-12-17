@@ -1,0 +1,97 @@
+  function paintWisp() { $$("#bw-grid .bw-b.wisp").forEach((b) => { b.classList.remove("wisp"); b.setAttribute("aria-label", "Bubble"); }); if (!wisp) return; const b = $(`#bw-grid [data-bw="${wisp.i}"]`); if (b) { b.classList.add("wisp"); b.setAttribute("aria-label", `Glowing wisp bubble, hop ${wisp.n + 1} of 5. Tap to follow it.`); } }
+  function wispPop(b, from) {
+    if (!wisp || +b.dataset.bw !== wisp.i) return;
+    if (from === "auto") { wisp = null; paintWisp(); say("The wisp drifts off. Wisps only follow people who tap."); return; }
+    if (from) { moveWisp(); return; } // a pet or splash popped it: it just hops, no credit
+    wisp.n++; const r = st(); r.fc = Math.min(FC_MAX, r.fc + 2);
+    if (wisp.n >= 5) {
+      wisp = null; paintWisp(); r.wt++; bEv("wisp"); const g = Math.round(8 * 1.12 ** (curFl() - 1) * goldMul()); r.gold += g; let msg = `Wisp trail followed. +${fmt(g)} gold${PK ? PK.mat("em", 1).replace(/[.]$/, "") : ""}`;
+      if (Math.random() < 0.5) msg += `. ${giveTri()}`; else msg += ".";
+      if (Math.random() < 0.04) msg += ` ${giveRel(false)}`;
+      A.save(); snd("treasure"); floatAt(b, "+" + fmt(g), "gold"); say(msg); hud(); checkAch(); return;
+    }
+    snd("coin"); say(`Wisp ${wisp.n} of 5. It hopped. Find the glow.`); moveWisp(); A.save();
+  }
+  function moveWisp() { const n = $$("#bw-grid .bw-b:not(.pp):not(.foe)").filter((x) => (!curM || !(x.dataset.bw in curM)) && !x.classList.contains("pk")); if (!n.length) { wisp = null; paintWisp(); return; } wisp.i = +n[Math.floor(Math.random() * n.length)].dataset.bw; paintWisp(); }
+  function fcBump(from) {
+    const r = st(), was = fcTier(); if (!from) r.fc = Math.min(FC_MAX, r.fc + 1); else if (from === "auto") r.fc = Math.max(0, r.fc - 1); else return;
+    r.fcMax = Math.max(r.fcMax || 0, r.fc); const now = fcTier();
+    if (now > was) { say(now === 2 ? "Locked in. +50% damage and gold, and better treasure and rare odds while you tap." : "Focused. +25% damage and gold while you tap."); checkAch(); }
+    paintFc();
+  }
+  function paintFc() { const e = $("#cr-fc"); if (!e) return; const r = st(), t = fcTier(); e.innerHTML = fcHtml(); e.className = "cr-fc" + (t ? " on" : ""); }
+  const fcHtml = () => { const r = st(), t = fcTier(); return `Focus <b>${r.fc}</b>/${FC_MAX}<span class="cr-fct">${A.auto?.() ? " · paused" : t === 2 ? " · Locked in" : t === 1 ? " · Focused" : ""}</span>`; };
+  function hpFor(k) { const fl = curFl(), el = st().el === st().fl && !inW() ? 1.5 : 1; return Math.max(2, Math.round((3 + (HPM[k] ?? 1)) * 1.17 ** (fl - 1) * el * difHp())); }
+  function reveal(b, k, gobPop, from) {
+    wispPop(b, from); // a wisp sharing a goblin's bubble still counts, then hops clear
+    const fl = st().fl;
+    if (k === "boss") {
+      const wd = inW() ? wDef() : null, wb = inW() && (wd || GOB.by.butler), hs = wb ? null : GOB.active?.(), hb = hs ? (hs.alt && Math.floor(fl / 10) % 2 === 0 ? hs.alt : hs.boss) : null, bs = wb ? (wd ? wd.boss : ["wing", "The Hollow Butler", "butler"]) : hb ? ["h_" + hb[0], hb[1], hb[2]] : BOSS[(Math.floor(fl / 10) - 1) % BOSS.length], base = GOB.by[bs[2]];
+      b.classList.add("pp", "gob"); b.style.setProperty("--goo", base[3]);
+      b.insertAdjacentHTML("beforeend", `<span class="gb-splat"></span>`);
+      if (S().clk.snd !== "off") { snd("roar"); const ac = A.audio(); if (ac && S().clk.gob?.odds !== "off") setTimeout(() => GOB.scream(ac, bs[2], S().clk.vol), 250); }
+      const max = Math.round(hpFor(bs[2]) * 8);
+      const f = { b, k: bs[2], name: bs[1], hp: max, max, boss: bs[0], hits: 0 }; foes.push(f); paintFoe(f, true); paintHp();
+      say(wd ? `${bs[1]} is in charge down here. Pop away.` : wb ? "The Hollow Butler rings his bell. Nobody comes. Pop away." : hs ? `${bs[1]} is visiting for ${hs.name}. Pop away.` : `${bs[1]} blocks the stairs. Pop away.`); return;
+    }
+    // Normal goblin: the scream and splat come from the classic reveal, silenced if goblin odds are Off.
+    gobPop(b, k);
+    b.querySelector(".gb-face")?.remove();
+    const haunted = k === hauntK && !inW(); if (haunted) hauntK = null;
+    const RM = { mimic: 3, toad: 1, hare: 2 }, rare = k in RM, max = Math.round(hpFor(k) * (RM[k] || (haunted ? 2 : 1))), f = { b, k, name: GOB.by[k][1], hp: max, max, hits: 0, rare, haunt: haunted };
+    if (haunted) say(`${GOB.by[k][1]} followed you here. Beat it for 4x gold and a treasure.`); foes.push(f); paintFoe(f, true); paintHp();
+    if (rare) { const r = st(); r.rs[k] = (r.rs[k] || 0) + 1; A.save(); snd("treasure"); say({ mimic: "A Mimic Chest! It bites, but it's full of loot.", toad: "A Wishing Toad. It won't fight back. Beat it for a full heal and a saved snack.", hare: "A Moon Hare. Very rare. It won't fight back. It might have a relic." }[k]); }
+  }
+  function paintFoe(f, fresh) {
+    const b = f.b; b.classList.add("foe"); if (f.boss) b.classList.add("boss");
+    let el = b.querySelector(".cr-foe");
+    if (!el) { b.insertAdjacentHTML("beforeend", `<span class="cr-foe${fresh ? " in" : ""}">${f.boss ? `<svg class="cr-crown" viewBox="0 0 40 20" aria-hidden="true"><path d="M2 18 L4 4 L12 12 L20 2 L28 12 L36 4 L38 18Z" fill="#F2C94C" stroke="#7a5a10" stroke-width="1.5"/><circle cx="20" cy="12" r="2.4" fill="#d6455d"/></svg>` : ""}${GOB.face(f.k)}<i class="cr-hp"><b></b></i></span>`); el = b.querySelector(".cr-foe"); }
+    el.querySelector(".cr-hp b").style.width = Math.max(0, (f.hp / f.max) * 100) + "%";
+    b.classList.toggle("weak", f.weak > 0); let wk = el.querySelector(".cr-wk");
+    if (f.weak > 0) { if (!wk) { el.insertAdjacentHTML("beforeend", `<span class="cr-wk" aria-hidden="true"></span>`); wk = el.querySelector(".cr-wk"); } wk.textContent = f.weak; } else wk?.remove();
+    b.setAttribute("aria-label", `${f.name}, ${fmt(Math.max(0, f.hp))} of ${fmt(f.max)} health.${f.weak > 0 ? ` Weak spot open for ${f.weak} more pop${f.weak > 1 ? "s" : ""}: tap it for triple damage.` : " Tap to hit."}`);
+  }
+  const near = (a, b) => { const r1 = a.getBoundingClientRect(), r2 = b.getBoundingClientRect(); return Math.hypot(r1.x - r2.x, r1.y - r2.y) < r1.width * 1.6; };
+
+  // ---- Combat ----
+  function hit(f, mult, from) {
+    const w = st().eq; let d = dmgOf() * mult, crit = false; f.hits++;
+    if (w === 1 && Math.random() < 0.25) d *= 2;
+    if (w === 2 && Math.random() < 0.2) { d *= 3; crit = true; }
+    if (w === 4 && f.hits % 5 === 0) { d *= 4; crit = true; }
+    if (w === 6 && Math.random() < 1 / 3) { d *= 2; crit = true; }
+    let weak = false; if (from === "tap" && f.weak > 0) { d *= 3; weak = crit = true; f.weak = 0; weakCd = WEAK_POPS; }
+    if (!f.boss) d *= 1 + 0.05 * mst(f.k); if (weak) bEv("weak");
+    d = Math.max(1, Math.round(d)); f.hp -= d;
+    snd(crit ? "crit" : "hit"); floatAt(f.b, (weak ? "WEAK SPOT " : crit ? "CRIT " : "") + "-" + fmt(d), crit ? "crit" : "");
+    const el = f.b.querySelector(".cr-foe"); if (el) { el.classList.remove("in", "ow"); void el.offsetWidth; el.classList.add("ow"); }
+    if (f.hp <= 0) return kill(f);
+    paintFoe(f); say(`${f.name}: ${fmt(f.hp)} / ${fmt(f.max)} health`);
+    if (w === 3 && !splashBusy && from !== "splash") { const n = $$("#bw-grid .bw-b:not(.pp)").filter((x) => near(x, f.b)); if (n.length) { splashBusy = true; A.popAt(n[Math.floor(Math.random() * n.length)], "splash"); splashBusy = false; } }
+  }
+  function pickTri() { // commons more likely; the vault row is rare
+    const w = TRI.map((_, i) => i < 4 ? 6 : i < 8 ? 3 : 1), tot = w.reduce((a, b) => a + b, 0); let r = Math.random() * tot;
+    for (let i = 0; i < TRI.length; i++) if ((r -= w[i]) < 0) return TRI[i]; return TRI[0];
+  }
+  function giveTri() {
+    const r = st(), t = pickTri(), first = !r.tr[t[0]]; r.tr[t[0]] = (r.tr[t[0]] || 0) + 1;
+    let msg = first ? `New treasure: ${t[1]}.` : `Found another ${t[1]}.`; setTimeout(() => bEv("tri"), 0);
+    const row = Math.floor(TRI.indexOf(t) / 4); if (first && rowDone(row)) msg += ` ${ROWS[row][0]} set complete: ${ROWS[row][1]}.`;
+    return msg;
+  }
+  // Relics: super rare. A first-time Hollow Butler win always gives one you don't have.
+  function giveRel(fresh) {
+    const r = st(), pool = fresh ? REL.filter(([k]) => !r.rel[k]) : REL, t = (pool.length ? pool : REL)[Math.floor(Math.random() * (pool.length || REL.length))];
+    const first = !r.rel[t[0]]; r.rel[t[0]] = (r.rel[t[0]] || 0) + 1;
+    return first ? `RELIC: ${t[1]}. Super rare. +4% damage and gold, forever.` : `Another ${t[1]}. Still super rare. Still yours.`;
+  }
+  const relChance = (f) => (f.boss ? (isWB(f.boss) ? 0.15 : 0.03) : inW() ? 0.01 : 0.0025) * (1 + 0.1 * lv("sack"));
+  function kill(f) {
+    const r = st(), fl = curFl(); foes = foes.filter((x) => x !== f); r.kills++;
+    let g = Math.round((2 + (HPM[f.k] ?? 1)) * 1.12 ** (fl - 1) * goldMul()); if (f.boss) g *= 15; if (f.k === "mimic") g *= f.pk ? 12 : 6; if (f.mb) g *= 5; if (st().el === st().fl && !inW()) g *= 2; if (f.k === "hare") g *= 3; if (f.haunt) { g *= 4; r.hk = (r.hk || 0) + 1; r.hkBy = r.hkBy || {}; r.hkBy[f.k] = (r.hkBy[f.k] || 0) + 1; }
+    r.gold += g; let msg = `${f.name} is out. +${fmt(g)} gold.`, treasure = false;
+    if (!f.boss && GOB.by[f.k]) { const m0 = mst(f.k); r.kb[f.k] = (r.kb[f.k] || 0) + 1; const m1 = mst(f.k); if (m1 > m0 && BASE().includes(f.k)) msg += ` ${f.name} mastery rank ${m1}: +${m1 * 5}% damage against them.`; }
+    if (f.boss) bEv("boss"); else if (f.mb) { bEv("mb"); bEv("kill", f.k); } else bEv("kill", f.k);
+    if (r.atk && !f.boss && hpNow() < maxHp()) r.hp++;
+    if (f.boss) { r.tro[f.boss] = (r.tro[f.boss] || 0) + 1; msg = `${f.name} defeated. Trophy and +${fmt(g)} gold.`; }
+    if (f.k === "toad") { r.hp = maxHp(); r.fsn = (r.fsn || 0) + 1; msg += " Wish granted: full health and a saved snack."; }

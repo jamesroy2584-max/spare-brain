@@ -1,0 +1,94 @@
+  const n = []; for (let i = 1; i <= 14; i++) { const c = doneOn(isoOff(-i)).size; if (c) n.push(c); }
+  if (n.length < 3) return 2;
+  return Math.max(1, Math.min(4, Math.round(n.reduce((a, b) => a + b, 0) / n.length)));
+}
+function state() {
+  const low = lowDay(), got = doneOn(today()); if (low) got.add("rest");
+  const aim = low ? 1 : usual(), n = got.size, lv = n >= aim ? 3 : n * 2 >= aim ? 2 : 1;
+  return { low, got, aim, n, lv };
+}
+const NOTES = ["A smooth gray one. Reminded me of you.", "This one has a tiny white stripe.", "Found it by the bubble wrap.", "It's warm from my little light.",
+  "Flat enough to skip, but I kept it for you.", "A little speckled one.", "It's shaped kind of like a heart if you squint.", "Round and boring, in a good way.",
+  "This one fits right in a pocket.", "Picked it up on a slow day. Still counts.", "It hums if you hold it close. Or that's me.", "Sparkly in the light."];
+function award(st) { // one pebble per new care thing, up to 3 a day
+  const p = P(), d = today(); if (p.got.d !== d) p.got = { d, k: [] };
+  let n = 0;
+  for (const k of st.got) { if (p.got.k.includes(k) || p.got.k.length >= 3) continue; p.got.k.push(k); p.pb++; n++; p.notes.unshift({ d, t: NOTES[(p.pb * 7) % NOTES.length], k }); }
+  if (p.notes.length > 30) p.notes.length = 30;
+  if (n) { p.fresh = Date.now(); save(); }
+  return n;
+}
+function mood(st, brk) {
+  if (brk) return "calm";
+  const h = new Date().getHours();
+  if (P().fresh && Date.now() - P().fresh < 8000) return "proud";
+  if (h >= 22 || h < 6) return "sleepy";
+  if (st.low && st.n <= 1) return "sleepy";
+  return "happy";
+}
+function line(st) {
+  { const wl = H.wind?.(); if (wl) return wl; } // v253 wind-down hour
+  const h = new Date().getHours(), g = [...st.got].filter((k) => k !== "rest");
+  if (h >= 22 || h < 6) return "It's late. I'll keep a soft light on.";
+  if (st.low) return g.length ? `Low battery day, and you still ${CN[g[0]]}. I'm proud of you.` : "Low battery day? Same. Resting counts. My light's on anyway.";
+  if (st.lv === 3) return g.length > 1 ? "That's a good day for you. I'm all lit up." : `You ${CN[g[0]]}. That's your kind of day. Full signal.`;
+  if (g.length) { const x = CN[g[g.length - 1]]; return [`Picked up a signal: you ${x}.`, `Coming in loud and clear: you ${x}.`, `My light came on. You ${x}.`][(g.length + new Date().getDate()) % 3]; }
+  return "Hi. I'm here whenever. No rush.";
+}
+function nudges(st) {
+  if (st.low) return [];
+  const p = P(), h = new Date().getHours(), L = [];
+  const want = [["checkin", "No check-in yet today. Want to?", "Check in", "checkin"], ["meds", "Meds aren't logged yet. Took them already?", "Took them", "trk:meds"],
+    ["water", "Had some water lately?", "Had some", "trk:water"], ["eat", "Eaten anything yet?", h < 11 ? "Not yet" : "I ate", h < 11 ? "" : "trk:eat"], ["move", "Want to log some movement?", "Open Movement", "mv"]];
+  for (const [k, q, b, act] of want) { if (p.nd[k] === false || st.got.has(k)) continue; if (k === "eat" && h < 11) continue; L.push({ k, q, b, act }); if (L.length >= 2) break; }
+  return L;
+}
+
+// ---- v256: the bot's life. Scrapbook, postcards, stamps, notes from while you were away, things it noticed, little good things, quiet days.
+// Rules: the bot gives and remembers. Nothing decays, nothing is lost, nothing can be missed. Rest counts the same as work.
+const LIFE = (() => {
+  const WD = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const dObj = (d) => { const [y, m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd); };
+  const dLbl = (d) => dObj(d).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  const F = () => { const p = P(); p.fun ||= {}; p.fun.on ||= { smile: true, laugh: true, bird: false, book: false }; p.fun.L ||= []; return p.fun; };
+  const FUN = [["smile", "Something made me smile", "Something made you smile"], ["laugh", "I laughed", "You laughed"], ["bird", "Saw a bird", "You saw a bird"], ["book", "Finished a book", "You finished a book"]];
+  const dones = () => { const o = []; for (const t of (S().tasks || [])) for (const l of (t.log || [])) if (l.a === "done") o.push({ t, at: l.at, m: l.mins || t.mins || 0 }); return o.sort((a, b) => a.at - b.at); };
+  const low = (d) => ((S().trk || {}).log || []).some((e) => e.d === d && (e.k === "crash" || e.k === "flare")) || (S().hx || []).some((e) => e.d === d && e.fuel === 1);
+  function day(d, D = dones()) { // what happened on day d, from what's already logged
+    const td = D.filter((x) => dOf(x.at) === d), care = [...doneOn(d)].filter((k) => k !== "task" && CN[k]);
+    const firsts = td.filter((x) => (x.t.rep || 0) !== 1 && !D.some((y) => y.t.id === x.t.id && y.at < x.at && x.at - y.at < 25 * 864e5)).filter((x) => D.some((y) => y.t.id === x.t.id && y.at < x.at) || (x.t.created || 0) < x.at - 25 * 864e5);
+    const dips = (S().drn?.R || []).filter((r) => r.d === d).length, fun = F().L.filter((e) => e.d === d), lw = low(d);
+    return { d, n: td.length, m: td.reduce((s, x) => s + x.m, 0), names: td.slice(-3).map((x) => x.t.title), care, firsts: firsts.map((x) => x.t.title), dips, fun, low: lw };
+  }
+  const list = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+  function lines(x) {
+    const L = [];
+    if (x.n) L.push(`Did ${x.n} task${x.n > 1 ? "s" : ""}${x.m ? ` (about ${x.m >= 60 ? Math.round(x.m / 6) / 10 + " hours" : x.m + " minutes"})` : ""}: ${list(x.names)}${x.n > 3 ? " and more" : ""}.`);
+    if (x.care.length) L.push(`You ${list(x.care.slice(0, 5).map((k) => CN[k]))}.`);
+    x.firsts.slice(0, 2).forEach((t) => L.push(`First time in a while: ${t}.`));
+    if (x.dips) L.push(x.dips > 1 ? `Got through ${x.dips} energy dips. That counts.` : "Got through an energy dip. That counts.");
+    if (x.low && (x.n || x.care.length)) L.push("Low battery day, and you still showed up.");
+    x.fun.forEach((e) => { const f = FUN.find((z) => z[0] === e.k); if (f) L.push(f[2] + (e.note ? `: ${e.note}` : ".")); });
+    return L;
+  }
+  // ---- stamps: added, never taken away ----
+  const STAMPS = [["rest", "Couch Knight", "Rested on a low-battery day", "#7FB8E6"], ["meds", "Pill Pilot", "Logged your meds", "#E89BB5"], ["water", "Water Wizard", "Logged some water", "#56CCF2"],
+    ["eat", "Snack Captain", "Ate something", "#F2A65A"], ["move", "On the Move", "Moved a bit", "#7BD389"], ["checkin", "Signal Sent", "Did a check-in", "#FFB547"],
+    ["clean", "Fresh Start", "Teeth, bath, or tidying", "#9AD0C2"], ["task", "Got One Done", "Finished a task", "#FFD27A"], ["five", "Busy Bee", "Finished 5 tasks in one day", "#F4C542"],
+    ["first", "Long Time No See", "Did a task you hadn't done in a while", "#C49BE8"], ["dip", "Rode the Dip", "Got through an energy dip", "#8FA8FF"], ["calm", "Slow Breather", "Breathed with your bot", "#A6E3E9"],
+    ["hang", "Good Company", "Hung out with your bot", "#F7B2A1"], ["hug", "Hug Received", "Took a hug from your bot", "#F59CA9"], ["swap", "Lent a Hand", "Helped your bot out", "#B5D99C"],
+    ["tell", "Said It Out Loud", "Told your bot about something", "#D7B4F3"], ["smile", "Smile Spotter", "Noted something that made you smile", "#FFE08A"], ["laugh", "Good Laugh", "Noted a laugh", "#FFC48A"],
+    ["bird", "Bird Watcher", "Saw a bird", "#9CCB86"], ["book", "Page Turner", "Finished a book", "#C9A27E"]];
+  function earned(x) { const s = new Set(x.care); if (x.n) s.add("task"); if (x.n >= 5) s.add("five"); if (x.firsts.length) s.add("first"); if (x.dips) s.add("dip"); if (x.low && (x.care.includes("rest") || x.care.includes("hang") || x.dips)) s.add("rest"); x.fun.forEach((e) => s.add(e.k)); return s; }
+  function stampsUp() { // count each stamp once per day. Looks back up to 30 days the first time.
+    const p = P(), T = (p.stp ||= {}), D = dones(); let from = p.stpTo ? Math.max(0, Math.round((dObj(today()) - dObj(p.stpTo)) / 864e5)) : 30;
+    from = Math.min(from, 30); let ch = false;
+    for (let i = from; i >= 0; i--) { const d = isoOff(-i), x = day(d, D); if (!x.low && x.care.includes("rest")) x.care = x.care.filter((k) => k !== "rest");
+      for (const k of earned(x)) { const r = (T[k] ||= { n: 0, f: d, l: "" }); if (r.l === d || !STAMPS.some((z) => z[0] === k)) continue; r.n++; r.l = d; ch = true; } }
+    p.stpTo = today(); if (ch) save(); return T;
+  }
+  const stampSvg = (s, on) => `<svg viewBox="0 0 60 60" class="lf-stamp${on ? "" : " off"}" aria-hidden="true"><rect x="4" y="4" width="52" height="52" rx="6" fill="${on ? s[3] : "none"}" stroke="${on ? "#2a2114" : "currentColor"}" stroke-width="3" stroke-dasharray="${on ? "0" : "4 4"}"/>${on ? `<rect x="10" y="10" width="40" height="40" rx="3" fill="none" stroke="#2a2114" stroke-width="1.5" stroke-dasharray="3 3"/><text x="30" y="36" text-anchor="middle" font-size="16" font-weight="800" fill="#2a2114">${s[1].split(" ").filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).join("").slice(0, 2)}</text>` : ""}</svg>`;
+  // ---- notes from while you were away ----
+  const AWAY = ["I tuned my radio to a station that only plays rain sounds.", "I sorted my pebbles by color. Then by size. Then I gave up and admired them.", "I practiced blinking my light in slow waves.",
+    "I found a dust bunny and named it. It left without saying goodbye.", "I polished my antenna. Very shiny now.", "I listened to the fridge hum. Good rhythm.", "I counted ceiling dots. Lost count at 40, so I started over. Fun.",
+    "I doodled a cloud that looks like a sock.", "I organized my static into neat little piles.", "I watched a sunbeam move across the floor. Slow show, good ending.", "I hummed the same three notes for a while. Still working on the fourth.",

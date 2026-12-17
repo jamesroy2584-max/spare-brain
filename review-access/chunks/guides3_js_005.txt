@@ -1,0 +1,29 @@
+  steps: ["Put the phone away and face them.", "Let them finish. Count to two before you answer.", "Reflect: \"It sounds like you're really frustrated about ___.\"", "Ask open questions: \"What happened next?\" \"How are you doing with it?\"", "Ask before advising: \"Do you want ideas, or do you just need to vent?\"", "Thank them for telling you."],
+  shortcut: "When stuck for words, repeat their last few words as a question. \"...and then she left?\" They'll keep going.",
+  avoid: ["Don't one-up with your own story.", "Don't jump to solutions they didn't ask for."],
+  sources: [["Barnard College: Active listening", "https://barnard.edu/active-listening"], ["HelpGuide: Active listening tips", "https://www.helpguide.org/relationships/communication/active-listening"]],
+  m: { head: ["lonely"], kw: ["listen", "vent", "friend upset", "partner"] }
+},
+{
+  id: "criticism", grp: "eq", title: "Take Criticism Without Spiraling", short: "Got feedback that stings", mins: 15, e: 2,
+  voice: "Feedback is data about your work, not a ruling on your worth. Sort it, don't swallow it.",
+  callouts: ["Breathe. Resist the first reaction.", "Write it down. Ask for a specific example.", "Thank them for taking the time.", "Sort it later: keep what's useful, toss what isn't."],
+  steps: ["Pause before reacting. Breathe.", "Listen to the whole thing without defending yourself.", "Ask: \"Can you give me an example?\" or \"What would better look like?\"", "Thank them. It costs nothing and keeps the door open.", "Later, calm: what's true here? What's useful? What's just style or mood?", "Pick one thing to act on."],
+  shortcut: "Say \"Let me think about that\" and leave the room with your dignity. Decide later.",
+  avoid: ["Don't argue in the moment.", "Don't replay the criticism at 2 a.m. Write it down and close the notebook."],
+  sources: [["UN Ombudsman: Dealing with criticism constructively", "https://www.un.org/ombudsman/resources/tips/dealing-with-criticism"], ["Greatist: How to handle criticism", "https://greatist.com/happiness/how-handle-criticism-pro"]],
+  m: { head: ["anxious"], kw: ["criticism", "feedback", "criticized", "review", "boss said"] }
+},
+{
+  id: "support", grp: "eq", title: "Help a Friend in Crisis", short: "Someone you care about isn't OK", mins: 30, e: 2,
+  voice: "You don't need perfect words. Showing up and asking directly is most of it.",
+  callouts: ["Be with them. Sit beside them. Your presence matters.", "988 is the US crisis line. Call or text, any time, for them or for you.", "Small comforts: something to drink, a quiet place.", "Keep the door open. Check in again tomorrow."],
+  steps: ["Ask how they're doing and really listen.", "Worried about suicide? Ask directly: \"Are you thinking about killing yourself?\" Asking doesn't put the idea there.", "Listen without judging. Don't argue them out of their feelings.", "Help them connect: call or text 988 together.", "If they're in immediate danger, call 911 and stay with them.", "Follow up the next day, and the day after."],
+  shortcut: "Not sure what to say? \"I'm here. You don't have to go through this alone.\"",
+  avoid: ["Don't promise to keep it secret if their life is at risk.", "Don't leave them alone if they're in danger."],
+  sources: [["988 Lifeline: Help someone else", "https://988lifeline.org/help-someone-else/"], ["Utah 988: Help for someone else", "https://988.utah.gov/help-for-someone-else/"]],
+  m: { kw: ["suicide", "crisis", "friend struggling", "struggling", "not okay", "depressed", "988"] }
+}
+);
+/* new guides use "shortcut"; older ones use "cheese". Normalize. */
+window.GUIDES.forEach((g) => { if (!g.cheese && g.shortcut) g.cheese = g.shortcut; });

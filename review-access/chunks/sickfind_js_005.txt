@@ -1,0 +1,108 @@
+  pain: { n: "Pain wearing you down", g: "mspain", what: "Chronic pain takes a lot of energy, even when you're not thinking about it. Treating the pain often helps the tiredness.", steps: [
+    ["Run the Pain finder", "Figure out what kind of pain and what to try.", ["pf"]],
+    ["Rest in a supported position", "Pillows under knees or between them."],
+    ["Basics first: water, food, meds if due", "Pain gets louder when you're empty."]],
+    call: "Pain keeping you up most nights, or pain plus fatigue getting worse: tell your doctor. Pain management can be adjusted." },
+  general: { n: "Just plain tired", g: "fatigue", what: "Sometimes it's a mix of things, or nothing obvious. This kit helps most tiredness.", steps: [
+    ["Water and a small snack", ""],
+    ["Cool down if you're warm", ""],
+    ["Rest lying down for 15 to 20 minutes", "No phone."],
+    ["Do one small thing, then decide", "Energy sometimes shows up after you start, sometimes it doesn't. Both are fine."]],
+    call: "Tired most days for weeks without a clear reason: see your doctor. Fatigue has a lot of fixable causes." },
+};
+const K_OF = () => d.m === "tired" ? TKIND : KIND;
+
+// ---------- Guessing ----------
+const mon = () => new Date().getMonth();
+const coldSeason = () => { const m = mon(); return m >= 9 || m <= 2; }; // Oct to Mar
+const cedar = () => { const m = mon(); return m === 11 || m <= 1; };
+const RESP = ["nose", "sneeze", "itcheye", "throat", "cough", "phlegm", "sinus", "ear"];
+// v206: weights reworked. Allergy only wins on allergy-specific clues (itchy eyes, long and steady, no bug signs).
+// Bug signs (sore throat, phlegm, aches, wiped out, brain fog, fever, new and getting worse) count against allergies.
+// Close calls are flagged (R.close) and the infection plan goes first, since it has the sick-day log and the check-in.
+function guessSick(x) {
+  const s = new Set(x.sym), sc = {}, why = {}, M = x.more || {};
+  const add = (k, n, r) => { sc[k] = (sc[k] || 0) + n; if (r && n > 0) (why[k] ||= []).push(r); };
+  const has = (k) => s.has(k);
+  const fev = has("fever") || ["f1", "f2", "f3"].includes(M.fev);
+  const resp = RESP.some(has), newish = ["today", "2d"].includes(M.dur), long = ["1w", "3w"].includes(M.dur);
+  const tired = has("wiped") || has("fog");
+  if (has("nose")) { add("cold", 3, "Stuffy or runny nose is the classic cold start."); add("allergy", 1, "Runny nose can also be allergies."); }
+  if (has("sneeze")) { add("cold", 2, "Sneezing and watery eyes are common with colds."); add("allergy", 2, "Sneezing and watery eyes also go with allergies."); }
+  if (has("itcheye")) add("allergy", 4, "Itchy eyes are the strongest allergy clue.");
+  if (has("throat")) { add("throat", 3, "You have a sore or scratchy throat."); add("cold", 2, "A scratchy throat is often how a cold starts."); add("allergy", -2); }
+  if (has("cough")) { add("cough", 3, "You have a cough."); add("cold", 1, "Colds often bring a cough."); }
+  if (has("phlegm")) { add("cold", 2, "Phlegm or thick mucus fits a cold."); if (has("cough")) add("cough", 1, "A cough bringing up phlegm."); if (has("sinus")) add("sinus", 1, "Thick mucus with face pressure."); add("allergy", -2); }
+  if (has("cough") && long) add("cough", 2, "The cough has lasted a while, so the cough itself is the main thing.");
+  if (has("sinus")) add("sinus", 4, "Face or sinus pressure.");
+  if (has("ear")) { add("sinus", 2, "Plugged ears often go with sinus congestion."); add("cold", 1, "Colds can plug your ears."); }
+  if (resp && tired) { add("cold", 1, "Feeling wiped out or foggy with it points to a bug, not allergies."); add("flu", 1, "Being knocked flat can be flu or COVID, even without a fever."); add("allergy", -1); }
+  if (resp && newish && !has("itcheye")) add("cold", 1, "It started recently. Colds come on over a day or two.");
+  if (resp && M.dir === "worse" && newish) { add("cold", 1, "It's new and getting worse, which fits a bug more than allergies."); add("allergy", -1); }
+  if (resp && coldSeason()) add("cold", 1, "It's cold and flu season.");
+  if ((has("nose") || has("sneeze") || has("itcheye")) && !fev && long && !has("throat") && !has("phlegm")) add("allergy", 2, "It's lasted a while with no fever or bug signs. Colds usually ease in a week or so.");
+  if (has("itcheye") && cedar() && !fev) add("allergy", 1, "Winter brings indoor allergies, and winter tree pollen in some areas.");
+  if (fev) { add("flu", 3, "Fever or chills. Colds rarely cause a real fever."); add("allergy", -3); }
+  if (fev && resp) { add("flu", 2, "A fever with cold symptoms leans toward flu or COVID."); add("cold", -2); }
+  if (fev && has("aches")) add("flu", 2, "Fever plus body aches is classic flu.");
+  if (has("aches")) { add("flu", 2, "Body aches."); add("allergy", -2); }
+  if (has("aches") && tired) add("flu", 1, "Aches and wiped out together. Flu doesn't always bring a fever.");
+  if (has("aches") && M.dur === "today") add("flu", 1, "It hit fast. Flu tends to come on suddenly.");
+  if (has("wiped") && fev) add("flu", 1, "Knocked flat with a fever.");
+  if (["f2", "f3"].includes(M.fev)) add("flu", 2, "Your fever is 102°F or higher.");
+  if (has("head") && fev) add("flu", 1, "Headache with fever.");
+  if (has("head") && !fev && s.size <= 2) add("headache", 4, "Mostly a headache.");
+  if (has("throat") && fev && !has("cough") && !has("nose")) add("throat", 2, "Sore throat and fever without a cough or runny nose. Worth asking about strep.");
+  if (has("vomit")) add("stomach", 4, "Throwing up.");
+  if (has("diarr")) add("stomach", 4, "Diarrhea.");
+  if (fev && (has("vomit") || has("diarr"))) add("stomach", 1, "Fever with stomach trouble fits a stomach bug.");
+  if (has("nausea")) { add("nausea", 3, "Queasy."); if (has("vomit") || has("diarr")) add("stomach", 1, "Nausea goes with a stomach bug."); }
+  if (has("nausea") && has("reflux")) add("reflux", 1, "Queasy with a sour taste can be reflux.");
+  if (has("const")) add("const", 5, "Constipated.");
+  if (has("reflux")) add("reflux", 5, "Heartburn or a sour taste.");
+  if (has("reflux") && has("cough")) add("reflux", 1, "Reflux can cause a cough, especially at night.");
+  if (has("cut")) add("cut", 6, "Cut or scrape.");
+  if (has("burn")) add("burn", 6, "Small burn.");
+  if (has("bite")) add("bite", 6, "Bug bite or sting.");
+  if (has("itch")) add("itch", 5, "Itchy rash or hives.");
+  if (has("itch") && fev) add("itch", 1, "Rash with a fever needs a call today.");
+  if (has("sun")) add("sun", 6, "Sunburn.");
+  if (has("dizzy")) add("dizzy", 4, "Dizzy or lightheaded.");
+  if (has("spin")) add("dizzy", 5, "The room spinning.");
+  if (has("nosebl")) add("nosebl", 6, "Nosebleed.");
+  if (has("sleep")) add("sleep", 3, "Can't sleep.");
+  if (has("pee")) add("uti", 7, "Burning or pain when you pee is the classic bladder infection sign.");
+  if (has("wiped") && s.size === 1) add("general", 1, "Just wiped out. The Wiped out finder may fit better.");
+  if (has("fog") && !resp && !fev && s.size <= 2) add("general", 1, "Brain fog on its own. The Wiped out finder may fit better.");
+  let R = Object.entries(sc).filter(([k, n]) => k !== "general" && n > 0).map(([k, n]) => ({ k, s: n, why: why[k] || [] }));
+  R.sort((a, b) => b.s - a.s || (KIND[b.k]?.inf ? 1 : 0) - (KIND[a.k]?.inf ? 1 : 0));
+  if (!R.length || R[0].s < 2) { R.unshift({ k: "general", s: 0, why: ["Not enough clues to say for sure."] }); return R; }
+  // Close call: runner-up within 1 point and a real contender. Infection kinds go first.
+  if (R[1] && R[1].s >= 3 && R[0].s - R[1].s <= 1) {
+    if (!KIND[R[0].k]?.inf && KIND[R[1].k]?.inf) [R[0], R[1]] = [R[1], R[0]];
+    R.close = R[1].k;
+  }
+  return R;
+}
+function guessTired(x) {
+  const f = new Set(x.feel), c = new Set(x.clue), sc = {}, why = {};
+  const add = (k, n, r) => { sc[k] = (sc[k] || 0) + n; (why[k] ||= []).push(r); };
+  if (c.has("hot")) add("heat", 5, "You got hot. Heat drains people with MS fast.");
+  if (c.has("pm")) add("msfat", 3, "Worse as the day goes on is typical MS fatigue.");
+  if (f.has("heavy")) add("msfat", 2, "A heavy, lead-coat feeling is how many people describe MS fatigue.");
+  if (f.has("weak")) add("msfat", 3, "Muscles giving out with use is a common MS fatigue pattern.");
+  if (f.has("fog")) { add("msfat", 1, "Brain fog often comes with MS fatigue."); add("over", 1, "Fog can also be overload."); }
+  if (f.has("sleepy")) { add("sleepd", 2, "Sleepy, eyes closing."); add("meds", 1, "Drowsiness is also a common med side effect."); }
+  if (c.has("sleep")) add("sleepd", 4, "You slept badly or not enough.");
+  if (c.has("did")) add("crash", 5, "You did a lot in the last day or two. Crashes often land a day later.");
+  if (c.has("meds")) add("meds", 5, "A med changed. Fatigue and drowsiness are common side effects.");
+  if (c.has("fuel")) add("fuel", 5, "You haven't eaten or had much water.");
+  if (c.has("people")) add("over", 4, "Lots of people, noise, or masking.");
+  if (f.has("wired")) { add("over", 2, "Wired but tired often means an overloaded nervous system."); add("sleepd", 1, "It can also come from short sleep."); }
+  if (f.has("sickish") && coldSeason()) add("sick", 1, "It's cold and flu season.");
+  if (c.has("sick") || f.has("sickish")) add("sick", 4, c.has("sick") ? "You're fighting a bug, or just were." : "Achy and run down, like you're getting sick.");
+  if (c.has("mood")) add("mood", 5, "Down or hopeless most days lately.");
+  if (f.has("flat")) add("mood", 3, "Flat, with no interest in things.");
+  if (c.has("weeks") && (f.has("flat") || c.has("mood"))) add("mood", 2, "It's been 2 weeks or more.");
+  if (c.has("weeks")) add("msfat", 1, "Long-lasting fatigue is common with MS, but worth a doctor visit too.");
+  if (f.has("stand")) add("stand", 5, "Worse when you stand up.");

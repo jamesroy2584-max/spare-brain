@@ -1,0 +1,100 @@
+const BDEF = { acct: { name: "Checking", bal: "" }, inc: { name: "", amt: "", freq: "2wk", next: () => isoOff(7) }, bill: { name: "", amt: "", freq: "month", next: () => isoOff(7), cat: "other", auto: false, endMode: "never", end: "" }, pot: { name: "Daily treat", amt: 5, per: "day" }, goal: { name: "", target: "", saved: 0, by: "" } };
+function bEdit(k, it, pre) {
+  const F = BFORM[k], d = BDEF[k];
+  BE = { k, isNew: !it || !!(it && !bud()[F.list].some((x) => x.id === it.id)), it: { ...(it ? it : Object.fromEntries(Object.entries(d).map(([a, v]) => [a, typeof v === "function" ? v() : v]))), ...(pre || {}) } };
+  $("#bd-h").textContent = (it ? "Edit " : "Add ") + F.h.toLowerCase();
+  $("#bd-b").innerHTML = F.f.map(([key, lab, ty, opt]) => ty === "chips" ? `<div class="fld"><span>${lab}</span><div class="chips" role="radiogroup" aria-label="${lab}" data-bk="${key}">${opt.map(([v, n]) => `<button type="button" role="radio" aria-checked="${BE.it[key] === v}" data-v="${esc(v)}">${n}</button>`).join("")}</div></div>`
+    : ty === "check" ? `<label class="dt-ck"><input type="checkbox" data-bk="${key}" ${BE.it[key] ? "checked" : ""}> ${lab}</label>`
+    : `<label class="fld"><span>${lab}</span><input data-bk="${key}" ${ty === "money" ? `type="number" inputmode="decimal" step="0.01" placeholder="0.00"` : ty === "date" ? `type="date"` : `maxlength="60" autocomplete="off" placeholder="${esc(opt || "")}"`} value="${esc(BE.it[key] ?? "")}"></label>`).join("")
+    + (k === "acct" ? `<p class="muted fine">Add each account you spend from. Savings you don't touch can go in a savings goal instead.</p>` : k === "pot" ? `<p class="muted fine">Treats and slush come out of "safe to spend" automatically, so spending them is already planned. Unspent daily treat money doesn't roll over.</p>` : k === "goal" ? `<p class="muted fine">Money in "already saved" is set aside: it stays in your accounts but isn't counted as spendable.</p>` : "");
+  if (k === "bill") bEndsUI();
+  $$("#bd-b .chips").forEach((g) => $$("button", g).forEach((bt) => bt.onclick = () => { BE.it[g.dataset.bk] = bt.dataset.v; $$("button", g).forEach((x) => x.setAttribute("aria-checked", x === bt)); if (BE.k === "bill") bEndsSync(); }));
+  if (k === "bill") { bEndsSync(); $('#bd-b [data-bk="next"]').addEventListener("input", bEndsSync); }
+  $("#bd-del").hidden = BE.isNew; $("#bd-ed").showModal(); setTimeout(() => $("#bd-b input")?.focus(), 50);
+}
+const BEND = [["never", "Never, until I delete it"], ["date", "On a date"], ["count", "After a number of payments"]];
+function bEndsUI() {
+  const o = BE.it; o.endMode ||= o.end ? "date" : "never";
+  const left = o.end ? bLeft(o) : "";
+  const fr = $('#bd-b [data-bk="freq"]').closest(".fld");
+  fr.insertAdjacentHTML("afterend", `<div id="bd-ends"><div class="fld"><span>Ends</span><div class="chips" role="radiogroup" aria-label="Ends" data-bk="endMode">${BEND.map(([v, n]) => `<button type="button" role="radio" aria-checked="${o.endMode === v}" data-v="${v}">${n}</button>`).join("")}</div></div>
+    <label class="fld" id="bd-end-d"><span>Last payment date</span><input type="date" id="bd-end" value="${esc(o.end || "")}"></label>
+    <label class="fld" id="bd-end-n"><span>Payments left, counting the next one</span><input type="number" id="bd-left" inputmode="numeric" min="1" max="360" step="1" value="${esc(left || "")}" placeholder="6"></label>
+    <p class="muted fine" id="bd-end-p" aria-live="polite"></p></div>`);
+  $("#bd-left").oninput = $("#bd-end").oninput = bEndsSync;
+}
+function bEndsSync() {
+  const o = BE.it, box = $("#bd-ends"); if (!box) return;
+  box.hidden = o.freq === "once";
+  $("#bd-end-d").hidden = o.endMode !== "date"; $("#bd-end-n").hidden = o.endMode !== "count";
+  const nx = $('#bd-b [data-bk="next"]')?.value || o.next, e = bEndCalc(o.endMode, nx, o.freq);
+  $("#bd-end-p").textContent = o.endMode === "never" ? "Stays in your bills until you delete it." : e ? `${bOcc({ next: nx, freq: o.freq, dom: bD(nx).getDate(), end: e }, e).length} payments, last one ${bFmt(e)}. Then it drops off on its own.` : "";
+}
+function bEndCalc(mode, nx, freq) {
+  const ok = (v) => /^\d{4}-\d\d-\d\d$/.test(v || "");
+  if (!ok(nx)) return "";
+  if (mode === "date") { const v = $("#bd-end")?.value || ""; return ok(v) && v >= nx ? v : ""; }
+  if (mode === "count") { const n = Math.floor(+$("#bd-left")?.value || 0); if (n < 1 || n > 360) return ""; let d = nx; for (let i = 1; i < n; i++) d = bNext(d, freq, bD(nx).getDate()); return d; }
+  return "";
+}
+function bEdBind() {
+  $("#bd-form").onsubmit = (ev) => {
+    ev.preventDefault();
+    const F = BFORM[BE.k], o = BE.it;
+    for (const [key, , ty] of F.f) { const el = $(`#bd-b [data-bk="${key}"]`); if (!el || ty === "chips") continue; o[key] = ty === "check" ? el.checked : ty === "money" ? (el.value === "" ? "" : Math.round(+el.value * 100) / 100) : el.value.trim(); }
+    if (!o.name) return toast("Type a name first.");
+    const needAmt = { acct: "bal", inc: "amt", bill: "amt", pot: "amt", goal: "target" }[BE.k];
+    if (o[needAmt] === "" || isNaN(o[needAmt])) return toast("Add an amount.");
+    if ((BE.k === "inc" || BE.k === "bill") && !/^\d{4}-\d\d-\d\d$/.test(o.next || "")) return toast("Pick a date.");
+    if (BE.k === "acct") o.at = Date.now();
+    if (o.next) o.dom = bD(o.next).getDate();
+    if (BE.k === "bill") {
+      if (o.freq === "once" || !o.endMode || o.endMode === "never") { o.end = ""; o.endMode = "never"; }
+      else { const e = bEndCalc(o.endMode, o.next, o.freq); if (!e) return toast(o.endMode === "date" ? "Pick a last payment date on or after the next due date." : "Enter how many payments are left."); o.end = e; }
+    }
+    if (BE.k === "goal") o.saved = +o.saved || 0;
+    const L = bud()[F.list]; o.id ||= uid();
+    const i = L.findIndex((x) => x.id === o.id); if (i >= 0) L[i] = o; else L.push(o);
+    save(); $("#bd-ed").close(); render(); toast(i >= 0 ? "Changes saved." : "Added to your budget.");
+  };
+  $("#bd-del").onclick = async () => { if (!(await confirmBox(`Delete ${BE.it.name}?`, "Delete"))) return; const L = bud()[BFORM[BE.k].list]; const j = L.findIndex((x) => x.id === BE.it.id); if (j >= 0) L.splice(j, 1); save(); $("#bd-ed").close(); render(); toast(`${BE.it.name} deleted.`); };
+  $("#bdb-form").onsubmit = (ev) => {
+    ev.preventDefault(); const b = bud();
+    $$("#bdb-b input[data-acct]").forEach((el) => { const a = b.acct.find((x) => x.id === el.dataset.acct); if (a && el.value !== "") { a.bal = Math.round(+el.value * 100) / 100; a.at = Date.now(); } });
+    save(); $("#bd-balx").close(); render(); toast("Balance updated.");
+  };
+  $("#bds-form").onsubmit = (ev) => {
+    ev.preventDefault(); const amt = Math.round(+$("#bds-amt").value * 100) / 100; if (!amt || amt < 0) return toast("Add an amount.");
+    const b = bud(), pot = $("#bds-pots [aria-checked=true]")?.dataset.v || "", what = $("#bds-what").value.trim(), take = $("#bds-take").checked;
+    const rec = { id: uid(), d: isoOff(0), amt, pot, what, take }; b.log.push(rec); if (b.log.length > 500) b.log.splice(0, b.log.length - 500);
+    if (take && b.acct[0]) b.acct[0].bal = Math.round((b.acct[0].bal - amt) * 100) / 100;
+    save(); $("#bd-sp").close(); render(); toast(`Logged ${money(amt)}.`, () => bUnlog(rec.id));
+  };
+}
+function bUnlog(id) { const b = bud(), i = b.log.findIndex((l) => l.id === id); if (i < 0) return; const l = b.log[i]; if (l.take && b.acct[0]) b.acct[0].bal = Math.round((b.acct[0].bal + l.amt) * 100) / 100; b.log.splice(i, 1); save(); render(); }
+function bBalOpen() {
+  const b = bud(); if (!b.acct.length) return bEdit("acct");
+  $("#bdb-b").innerHTML = b.acct.map((a) => `<label class="fld"><span>${esc(a.name)}</span><input type="number" inputmode="decimal" step="0.01" data-acct="${esc(a.id)}" value="${esc(a.bal)}"></label>`).join("") + `<p class="muted fine">Check your bank app and type what it says. Pending charges (ones that haven't finished going through) count. If your bank's balance doesn't subtract them yet, subtract them yourself.</p>`;
+  $("#bd-balx").showModal(); setTimeout(() => $("#bdb-b input")?.select(), 50);
+}
+function bSpendOpen(pot) {
+  const b = bud();
+  $("#bds-pots").innerHTML = [["", "Regular spending"], ...b.pots.map((p) => [p.id, p.name])].map(([v, n]) => `<button type="button" role="radio" aria-checked="${v === pot}" data-v="${esc(v)}">${esc(n)}</button>`).join("");
+  $$("#bds-pots button").forEach((bt) => bt.onclick = () => $$("#bds-pots button").forEach((x) => x.setAttribute("aria-checked", x === bt)));
+  $("#bds-amt").value = ""; $("#bds-what").value = ""; $("#bds-take").checked = true; $("#bds-take-l").hidden = !b.acct.length;
+  $("#bd-sp").showModal(); setTimeout(() => $("#bds-amt").focus(), 50);
+}
+function bMoney(m) {
+  const b = bud();
+  $$("[data-bd-new]", m).forEach((x) => x.onclick = () => bEdit(x.dataset.bdNew));
+  $$("[data-bd-ed]", m).forEach((x) => x.onclick = () => { const [k, id] = x.dataset.bdEd.split(":"); bEdit(k, b[BFORM[k].list].find((y) => y.id === id)); });
+  $("#bd-bal", m) && ($("#bd-bal", m).onclick = bBalOpen);
+  $$("[data-bd-spend]", m).forEach((x) => x.onclick = () => bSpendOpen(x.dataset.bdSpend));
+  $$("[data-bd-unlog]", m).forEach((x) => x.onclick = () => bUnlog(x.dataset.bdUnlog));
+  $$("[data-bd-paid]", m).forEach((x) => x.onclick = () => {
+    const it = b.bills.find((y) => y.id === x.dataset.bdPaid); if (!it) return;
+    const copy = JSON.stringify(b), take = true, a = b.acct[0];
+    if (take && a) a.bal = Math.round((a.bal - it.amt) * 100) / 100;
+    let nx = bNext(it.next, it.freq, it.dom); if (nx && it.end && nx > it.end) nx = null;
+    const fin = !nx && it.freq !== "once";
+    if (nx) it.next = nx; else b.bills.splice(b.bills.indexOf(it), 1);

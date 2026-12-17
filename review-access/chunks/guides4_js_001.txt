@@ -1,0 +1,75 @@
+/* Spare Brain field guides, part 4: make & fix. grp: "make" */
+(() => {
+const GOLD = ["Golden: Color Mixing Guide", "https://goldenartistcolors.com/resources/color-mixing-guide"];
+const GOLDC = ["Golden: Clean Color Mixing", "https://goldenartistcolors.com/resources/clean-color-mixing"];
+const VAL = ["Fine Art Tutorials: Value in Art", "https://finearttutorials.com/guide/value-in-art/"];
+const LOUVRE = ["Louvre: Portrait of Lisa Gherardini (Mona Lisa)", "https://collections.louvre.fr/en/ark:/53355/cl010062370"];
+const OSHA = ["OSHA 3080: Hand and Power Tools", "https://www.osha.gov/sites/default/files/publications/OSHA3080.pdf"];
+const P = { head: ["bored", "fine"], loc: ["home"] };
+window.GUIDES.push(
+{
+  id: "paint1", grp: "make", title: "Painting 1: Color by Numbers", short: "Learn brush control first", mins: 30, e: 1,
+  voice: "Level one. The thinking's done for you, so your hand can learn the job.",
+  callouts: ["Kit panel: each shape has a number.", "Paint pot with the matching number.", "Small round brush. Tip only, light pressure.", "Water cup and paper towel. Rinse between colors."],
+  steps: ["Work in good light. Prop the panel at a slight angle.", "Start with the darkest or largest number.", "Load the tip only. Paint the edges of a shape first, then fill the middle.", "Thin coat. If the number shows through, do a second coat after it dries.", "Rinse and blot the brush before switching colors.", "Close each pot as you finish. They dry out fast.", "Stop while it's still fun. Finish one area per session."],
+  shortcut: "Squint at the finished panel. That blurry version is what real painters look for, and you just practiced it.",
+  avoid: ["Don't soak the brush up to the metal. Paint dries in there and ruins it.", "Don't fix wet mistakes. Let the paint dry, then paint over."],
+  sources: [["Smithsonian: Paint by Number exhibition", "https://www.si.edu/exhibitions/paint-number-accounting-taste-1950s:event-exhib-2662"], GOLDC],
+  m: { ...P, kw: ["paint", "painting", "color by numbers", "paint by number", "art", "hobby"] }
+},
+{
+  id: "paint2", grp: "make", title: "Painting 2: Draw What You See", short: "Shapes, lines, and darks", mins: 30, e: 1,
+  voice: "You don't draw a cup. You draw the shapes a cup makes. Different thing.",
+  callouts: ["Simple object: a mug or an apple, one light from the side.", "Pencil and cheap paper.", "Light lines first: big shapes only.", "Shade in three levels: light, middle, dark."],
+  steps: ["Set one object on a table with one lamp from the side.", "Look for big shapes: circle, box, cylinder. Sketch them lightly.", "Measure: hold your pencil at arm's length to compare height and width.", "Fix the outline. Erase the guide lines you don't need.", "Squint. Find the darkest dark and the lightest light.", "Shade three values only: light, middle, dark.", "Do one 10-minute drawing a day for a week. Keep them all."],
+  shortcut: "Grid method: draw a grid over a photo and a matching grid on paper. Copy one square at a time. Painters have used it for centuries.",
+  avoid: ["Don't draw what you think the object looks like. Look up more than down.", "Don't press hard early. Light lines are easy to fix."],
+  sources: [VAL, GOLD],
+  m: { ...P, kw: ["drawing", "draw", "sketch", "paint", "painting", "art"] }
+},
+{
+  id: "paint3", grp: "make", title: "Painting 3: Mixing Color", short: "Three tubes and white", mins: 45, e: 2,
+  voice: "Three colors and white make nearly everything. The rest is practice.",
+  callouts: ["Primaries: a warm red, a yellow, a blue, plus white.", "Palette knife for clean mixes.", "Light-to-dark strip: white to dark in steps.", "Swatch chart: paint a dab of every mix and label it."],
+  steps: ["Use acrylic: water cleanup, dries fast, cheap.", "Mix with a knife, not a brush. Cleaner color, less waste.", "Make a value strip: one color plus white, from light to dark in 5 to 9 steps.", "Mix secondaries: red+yellow, yellow+blue, blue+red. Note the amounts.", "Dull a color by adding a bit of its opposite (red with green, blue with orange).", "Paint each mix as a swatch on card and write the recipe under it.", "Let swatches dry before judging. Acrylic dries a bit darker."],
+  shortcut: "Add dark to light in tiny amounts, never light to dark. A speck of blue changes white; a lot of white barely changes blue.",
+  avoid: ["Don't add black to darken everything. It turns colors muddy. Use the opposite color or a dark blue.", "Don't over-stir. Fewer strokes, cleaner color."],
+  sources: [GOLD, GOLDC, ["Atelier School of Art: Color Mixing Guide", "https://atelierschoolofart.com/color-mixing-guide/"]],
+  m: { ...P, kw: ["color mixing", "mix colors", "paint", "painting", "acrylic"] }
+},
+{
+  id: "paint4", grp: "make", title: "Painting 4: Your First Real Painting", short: "Simple still life", mins: 60, e: 2,
+  voice: "No numbers this time. Big brush, big shapes, small details last.",
+  callouts: ["Setup: two or three simple objects, one light.", "Thin sketch in a single color.", "Paint the big shapes first, darkest ones first.", "Small brush only at the end for highlights."],
+  steps: ["Pick two or three simple objects: fruit, a mug, a cloth.", "Sketch the shapes with thin paint, one color.", "Block in the darks and shadows with a big brush.", "Add middle values, then the lights.", "Keep edges soft where shapes turn away from the light.", "Last 10 minutes: small brush, brightest highlights only.", "Step back across the room. Fix the one thing that looks most wrong. Stop."],
+  shortcut: "Paint on a small canvas board, about 8x10. Small means finished, and finished teaches more than perfect.",
+  avoid: ["Don't start with details. Eyes on the big shapes.", "Don't keep fiddling. Overworked paint looks worse."],
+  sources: [GOLDC, VAL],
+  m: { ...P, kw: ["still life", "first painting", "paint", "painting", "canvas"] }
+},
+{
+  id: "paint5", grp: "make", title: "Painting 5: Light, Edges, and Landscapes", short: "Depth and atmosphere", mins: 60, e: 2,
+  voice: "Far things are lighter, bluer, and softer. Learn that and you can paint distance.",
+  callouts: ["Distant hills: lighter, bluer, softer.", "Middle distance: medium darkness and some detail.", "Foreground: darkest darks, sharpest edges.", "Sky first, then work forward."],
+  steps: ["Use a photo or a window view. Simplify the scene to 3 or 4 zones.", "Paint the sky first, lighter near the horizon.", "Distant shapes: mix in white and a bit of blue. Soft edges.", "Middle ground: more color, a little more detail.", "Foreground: strongest darks and sharpest edges.", "Blend some edges, leave others sharp. That contrast is what draws the eye.", "Do small studies, 20 minutes each. Ten small beats one big."],
+  shortcut: "Leonardo painted the far landscape behind the Mona Lisa fading into blue haze. Practicing that haze here sets up Painting 7.",
+  avoid: ["Don't paint every leaf. Suggest them with shapes.", "Don't make the sky one flat color."],
+  sources: [LOUVRE, VAL],
+  m: { ...P, kw: ["landscape", "paint", "painting", "sky", "trees"] }
+},
+{
+  id: "paint6", grp: "make", title: "Painting 6: Faces and Portraits", short: "Proportions and skin", mins: 60, e: 3,
+  voice: "Faces are just shapes with opinions. Measure, then trust the measuring.",
+  callouts: ["Egg shape for the head.", "Eyes sit about halfway down.", "Nose about halfway from eyes to chin; mouth a third from nose to chin.", "Skin mix: red, yellow, white, a touch of blue to cool."],
+  steps: ["Start from a clear photo with one light source.", "Draw an egg shape. Mark a line halfway down: that's the eye line.", "Head is about five eyes wide. Place the eyes on the line.", "Place the nose and mouth with the proportions shown in the picture above. Check against the photo.", "Mix a base skin color: red, yellow, white. Cool shadows with a touch of blue or green.", "Paint big light and shadow shapes first. Features last.", "Compare to the photo upside down. Errors jump out."],
+  shortcut: "Paint a few public-domain master portraits from museum websites. Copying is how painters have trained for centuries.",
+  avoid: ["Don't outline features with dark lines. Faces have edges, not outlines.", "Don't make skin pink-plus-white. It goes doll-like."],
+  sources: [VAL, GOLD],
+  m: { ...P, kw: ["portrait", "face", "faces", "paint", "painting"] }
+},
+{
+  id: "paint7", grp: "make", title: "Painting 7: Copy the Mona Lisa", short: "A master copy, layer by layer", mins: 120, e: 3,
+  voice: "Final level. Leonardo took years. You get to take months, and nobody's grading.",
+  callouts: ["Panel coated with gesso, a smooth white primer.", "Transfer the drawing with a grid or tracing.", "First layer in one brown, showing all the lights and darks.", "Thin see-through layers, each left to dry, for soft, smoky edges (sfumato)."],
+  steps: ["Get a high-resolution image from the Louvre's collection site. The painting is public domain.", "Prepare a rigid panel with several thin coats of gesso. Sand smooth.", "Grid and transfer the drawing. Check the face proportions twice.", "Underpaint in one warm brown: the whole picture in values only.", "Switch to oil for the color layers. Thin glazes: color plus medium, very transparent.", "Let each layer dry before the next. Days, sometimes a week.", "Build the soft smoky edges (sfumato) slowly, layer on layer. No hard lines on the face.", "Landscape last: blue haze in the distance, like in Painting 5.", "Sign the back as a copy, with the date. Museum copyist programs often require copies to be a different size and clearly marked."],
+  shortcut: "Want to copy in a real museum? Big museums run copyist programs. Search your nearest major museum's copyist rules.",

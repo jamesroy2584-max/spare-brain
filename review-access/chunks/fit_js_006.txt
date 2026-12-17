@@ -1,0 +1,53 @@
+  if (scrollTo_) { const t = scrollTo_; scrollTo_ = null; setTimeout(() => $(t)?.scrollIntoView({ block: "start" }), 30); }
+  $$("[data-pfeel]", m).forEach((b) => b.onclick = () => {
+    const P = prog(), was = JSON.stringify(P), f = b.dataset.pfeel, last = P.hist[P.hist.length - 1], prev = P.hist[P.hist.length - 2]; last.feel = f; P.ask = false; let msg;
+    if (f === "hard") { P.n = Math.max(0, P.n - 1); P.done = []; msg = "We'll repeat that session. Steady beats fast."; }
+    else if (f === "easy" && prev?.feel === "easy" && pWeek(P.n) < 3) { P.n = (pWeek(P.n) + 1) * 3; P.done = []; msg = `Two easy sessions in a row, so you're moving up to week ${pWeek(P.n) + 1}.`; }
+    else msg = f === "easy" ? "Noted. One more easy one and you move up a week." : "Good. That's the right spot.";
+    save(); render(); $(".fx-plan")?.scrollIntoView({ block: "start" }); toast(msg, () => { fit().prog = JSON.parse(was); save(); render(); });
+  });
+  const pf = $("#fx-pfin", m); if (pf) pf.onclick = () => pFinish();
+  const pr = $("#fx-prep", m); if (pr) pr.onclick = () => { const P = prog(), was = P.n; P.n = pWeek(P.n) * 3 - (pDay(P.n) === 0 && P.n > 0 ? 3 : 0); P.n = Math.max(0, P.n); P.done = []; save(); render(); toast(`Back to week ${pWeek(P.n) + 1}, session 1. No shame in a second lap.`, () => { P.n = was; save(); render(); }); };
+  const pq = $("#fx-pquit", m); if (pq) pq.onclick = () => { const was = fit().prog; delete fit().prog; save(); render(); toast("Plan stopped. Your logged sets stay.", () => { fit().prog = was; save(); render(); }); };
+  const pa = $("#fx-pagain", m); if (pa) pa.onclick = () => { const P = prog(); P.n = 9; P.done = []; P.lap = (P.lap || 0) + 1; save(); render(); };
+  const e = fEx && exBy(fEx); if (!e) return;
+  $("#fx-list", m).onclick = () => { const back = fSess; leave(); fEx = null; fSess = null; render(); if (back) $(".fx-plan")?.scrollIntoView({ block: "start" }); else scrollTo(0, 0); };
+  const go = $("#fx-go", m); if (go) go.onclick = () => begin(e);
+  const tap = $("#fx-tap", m); if (tap) tap.onpointerdown = (ev) => { ev.preventDefault(); R.n++; beep(R.n >= R.amt ? 880 : 440, 0.06); buzz(20); paint(); setTimeout(() => $("#fx-tap")?.focus(), 0); };
+  const side = $("#fx-side", m); if (side) side.onclick = () => { R.side = 1; beep(660, 0.15); paint(); };
+  const end = $("#fx-end", m); if (end) end.onclick = () => { stopTick(); if (sided(e) && !R.pace && !isHold(e)) R.side = 1; if (isHold(e)) { const n = R.n; R.amt0 = R.amt; R.amt = n; R.side = 1; afterWork(e); R.amt = R.amt0; } else { R.side = 1; afterWork(e); } };
+  const pause = $("#fx-pause", m); if (pause) pause.onclick = () => { stopTick(); R.prev = R.phase; R.phase = "paused"; paint(); };
+  const res = $("#fx-resume", m); if (res) res.onclick = () => { R.phase = R.prev || "work"; startTick(e); paint(); };
+  const toss = $("#fx-toss", m); if (toss) toss.onclick = () => { stopTick(); R.phase = R.set > 1 || fit().log.some((l) => l.ex === e.id && l.d === today()) ? "ready" : "idle"; R.n = 0; R.side = 0; wake(false); paint(); };
+  const more = $("#fx-more15", m); if (more) more.onclick = () => { R.left += 15; paintRun(); };
+  const skip = $("#fx-skip", m); if (skip) skip.onclick = () => { stopTick(); R.set++; R.side = 0; R.n = 0; R.phase = "ready"; paint(); };
+  const again = $("#fx-again", m); if (again) again.onclick = () => { R.sets++; R.set++; R.phase = "ready"; paint(); };
+  const fin = $("#fx-fin", m); if (fin) fin.onclick = () => { const back = fSess; R = null; fEx = null; fSess = null; render(); if (back) $(".fx-plan")?.scrollIntoView({ block: "start" }); else scrollTo(0, 0); };
+  $$("[data-fxstep]", m).forEach((b) => b.onclick = () => { const i = $("#fx-" + b.dataset.fxstep, m); if (i.disabled) return; i.value = Math.max(+i.dataset.min, Math.min(+i.dataset.max, (+i.value || 0) + +b.dataset.d)); i.dispatchEvent(new Event("change")); });
+  ["sets", "amt", "wt"].forEach((k) => { const i = $("#fx-" + k, m); if (!i) return; i.onchange = () => { const v = Math.max(+i.dataset.min, Math.min(+i.dataset.max, Math.round(+i.value || 0))); i.value = v; if (R[k] === v) return; R[k] = v; setPlan(e, k, v); if (k === "sets" && R.set > v) R.sets = R.set; setTimeout(paint, 0); }; });
+  $$("[data-fxpace]", m).forEach((b) => b.onclick = () => { R.pace = +b.dataset.fxpace; setPlan(e, "pace", R.pace); paint(); });
+  $$("[data-fxrest]", m).forEach((b) => b.onclick = () => { fit().rest = +b.dataset.fxrest; save(); paint(); });
+  const snd = $("[data-fxsnd]", m); if (snd) snd.onclick = () => { fit().snd = !fit().snd; save(); paint(); };
+  const bz = $("[data-fxbuzz]", m); if (bz) bz.onclick = () => { fit().buzz = !fit().buzz; save(); paint(); };
+  $$("[data-fxdel]", m).forEach((b) => b.onclick = () => { const f = fit(), i = f.log.findIndex((l) => l.id === b.dataset.fxdel); if (i < 0) return; const [x] = f.log.splice(i, 1); save(); paint(); toast("Set deleted.", () => { f.log.splice(i, 0, x); save(); paint(); }); });
+}
+function leave() { cStop(); fSess = fEx ? fSess : null; stopTick(); wake(false); if (R && !["idle", "done", "ready"].includes(R.phase)) R = null; }
+// 28-day activity calendar, Monday first
+function calH() {
+  const L = fit().log, P = prog(), days = new Set(L.map((l) => l.d)), pd = new Set((P?.hist || []).map((h) => h.d));
+  const t0 = new Date(today() + "T12:00"), back = (t0.getDay() + 6) % 7 + 21, cells = [];
+  for (let i = back; i >= -(6 - (t0.getDay() + 6) % 7); i--) { const d = isoOff(-i), fut = i < 0; cells.push(`<i class="${fut ? "fut" : pd.has(d) ? "plan" : days.has(d) ? "on" : ""}${d === today() ? " now" : ""}" title="${esc(dayLbl(d))}">${+d.slice(8)}</i>`); }
+  const n = [...new Set([...days, ...pd])].filter((d) => d >= isoOff(-27)).length;
+  return `<section class="fx-cal fx-sec"><h2>Last 4 weeks</h2><p class="muted sm">${n} active day${n === 1 ? "" : "s"}. <span class="fx-key on"></span> moved <span class="fx-key plan"></span> plan session</p><div class="fx-calg" aria-label="Activity calendar"><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><b>S</b>${cells.join("")}</div></section>`;
+}
+// ---- Fitness check (v191): adapts to you. Everyone starts with the gentle tests; maxing one unlocks a harder version.
+// Gentle tests adapted for home use from CDC STEADI's chair stand and 4-stage balance tests. Harder tests follow common field tests
+// (timed squats, push-ups, curl-ups, sit-and-reach, a 3-minute step test). Body measurements and pulse are optional and stay on this phone.
+const CHK_SRC = [["CDC: 30-second chair stand", "https://www.cdc.gov/steadi/media/pdfs/STEADI-Assessment-30Sec-508.pdf"], ["CDC: 4-stage balance test", "https://www.cdc.gov/steadi/media/pdfs/STEADI-Assessment-4Stage-508.pdf"], ["American Heart Association: target heart rates and how to take your pulse", "https://www.heart.org/en/healthy-living/fitness/fitness-basics/target-heart-rates"], ["CDC: measuring physical activity intensity", "https://www.cdc.gov/physical-activity-basics/measuring/index.html"]];
+const CHK = [
+  { k: "body", kind: "body", h: "Body measurements", how: "All optional. Same time of day each check if you can, before eating. A soft tape measure for the rest. Skip anything you don't have. These stay on this phone." },
+  { k: "hr0", kind: "pulse", h: "Resting pulse", fig: null, how: "Sit quietly for a few minutes first. Two fingers on the inside of your wrist or the side of your neck. Count beats for 15 seconds and multiply by 4, or read a watch. Optional.", fields: [["rest", "Resting pulse, beats per minute"]] },
+  { k: "legs", kind: "count", t: 30, hands: true, cant: true, h: "Legs: chair stands", setup: "Sturdy chair without wheels, back against a wall. Sit in the middle, feet flat. Arms crossed on your chest if you can.", how: "Tap Start, then stand all the way up and sit back down, as many times as you comfortably can in 30 seconds. Tap the big button each time you stand. Pushing off with your hands is OK; just tick the box.", unit: "stands" },
+  { k: "squat", kind: "count", t: 60, h: "Legs, harder: squats", fig: "squat", show: (a) => a.legs && !a.legs.cant && !a.legs.hands && a.legs.n >= 15, setup: "You maxed the chair stands, so here's the harder version. Feet shoulder-width. A counter in reach is fine.", how: "Squat until your thighs are about level with a chair seat, then stand all the way up. As many good ones as you can in 60 seconds. Stop when your form breaks.", unit: "squats" },
+  { k: "push", kind: "count", t: 60, h: "Upper body: push-ups", vers: [["chair", "Chair push-up", "sdip"], ["wall", "Wall", "wallpush"], ["knee", "Knees down", "pushup"], ["full", "Full", "pushup"]], setup: "Pick the hardest version you can do at least a few of with your body straight.", how: "As many as you can in 60 seconds. Resting at the top is fine. Stop when your form breaks or anything pinches.", unit: "push-ups" },
+  { k: "core", kind: "count", t: 60, h: "Core: curl-ups", vers: [["lean", "Seated lean-back", "slean"], ["bug", "Dead bug", "deadbug"], ["curl", "Curl-up", "curlup"]], setup: "Pick a version. Seated lean-back: lean back a few inches and return. Dead bug: each side counts as one. Curl-up: hands slide up your thighs to your knees.", how: "Slow and controlled for 60 seconds. Stop if your neck or low back complains.", unit: "reps" },

@@ -1,0 +1,136 @@
+      <p class="muted sm" id="rm-when"></p>
+      <details class="sent"><summary>See what goes in the calendar</summary><pre id="rm-prev"></pre></details>
+      <p class="muted fine">Opens your calendar app with everything filled in. Tap Save there. Your calendar's alert does the reminding, even when Spare Brain is closed.</p>
+    </div>
+    <footer class="sheet-f rm-f">
+      <a class="btn primary" id="rm-android" href="#" hidden>Open my calendar</a>
+      <a class="btn ghost" id="rm-ics" href="#" download="reminder.ics">Calendar file (.ics)</a>
+      <a class="btn ghost" id="rm-google" href="#" target="_blank" rel="noopener">Google Calendar</a>
+    </footer>
+  </form>
+</dialog>
+
+<!-- Add from calendar -->
+<dialog id="cal" class="sheet" aria-labelledby="cal-h">
+  <form method="dialog" id="cal-form">
+    <header class="sheet-h"><h2 id="cal-h">Add from your calendar</h2><button type="button" class="icon-btn" data-close aria-label="Close">&times;</button></header>
+    <div class="sheet-b" id="cal-b">
+      <div id="cal-start">
+        <label class="fld"><span>Paste an event</span><textarea id="cal-text" rows="4" placeholder="Copy the event from any calendar app and paste it here. Title, date and time get picked out for you."></textarea></label>
+        <div class="cta-row"><button type="button" class="btn primary" id="cal-paste-go">Make it a task</button><button type="button" class="btn ghost" id="cal-clip" hidden>Paste from clipboard</button></div>
+        <div class="cal-or"><span>or</span></div>
+        <div class="fld"><span>Calendar file (.ics)</span>
+          <p class="muted sm">Event invites, exported calendars and downloaded events. You pick which ones to add.</p>
+          <label class="btn ghost cal-file"><input type="file" id="cal-file" accept=".ics,text/calendar,.ical,.ifb,.vcs" hidden>Choose a calendar file</label>
+        </div>
+        <p class="muted fine">Tip: in your calendar app, open an event and tap Share, then pick Spare Brain. Nothing leaves your phone.</p>
+      </div>
+      <div id="cal-pick" hidden>
+        <p class="muted sm" id="cal-pick-h"></p>
+        <div class="cal-all"><button type="button" class="btn ghost sm" id="cal-all">Select all</button><button type="button" class="btn ghost sm" id="cal-none">Select none</button></div>
+        <ul class="cal-list" id="cal-list"></ul>
+      </div>
+    </div>
+    <footer class="sheet-f" id="cal-f" hidden>
+      <button type="button" class="btn ghost" id="cal-back">Back</button>
+      <button type="button" class="btn primary" id="cal-add">Add</button>
+    </footer>
+  </form>
+</dialog>
+
+<!-- Photo markup -->
+<dialog id="marker" class="full" aria-label="Draw on photo">
+  <div class="mk-bar">
+    <div class="mk-tools" role="radiogroup" aria-label="Markup tool">
+      <button data-tool="arrow" aria-pressed="true" title="Arrow: drag from tail to tip"><svg viewBox="0 0 24 24"><path d="M5 19 19 5m0 0h-8m8 0v8"/></svg><span>Arrow</span></button>
+      <button data-tool="circle" title="Circle: drag across the thing"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8" ry="7"/></svg><span>Circle</span></button>
+      <button data-tool="box" title="Box: drag corner to corner"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1"/></svg><span>Box</span></button>
+      <button data-tool="num" title="Step number: tap to place"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M11 9l2-1v8"/></svg><span>Step #</span></button>
+      <button data-tool="text" title="Label: type, then tap to place"><svg viewBox="0 0 24 24"><path d="M5 6h14M12 6v13"/></svg><span>Label</span></button>
+    </div>
+    <div class="mk-colors" role="radiogroup" aria-label="Color">
+      <button data-color="#FFB547" aria-pressed="true" aria-label="Amber" style="--c:#FFB547"></button>
+      <button data-color="#FF4D4D" aria-label="Red" style="--c:#FF4D4D"></button>
+      <button data-color="#FFFFFF" aria-label="White" style="--c:#FFFFFF"></button>
+      <button data-color="#4DD8FF" aria-label="Blue" style="--c:#4DD8FF"></button>
+    </div>
+    <input id="mk-text" class="mk-text" maxlength="40" placeholder="Label text, then tap photo" hidden>
+    <span class="grow"></span>
+    <button class="btn ghost sm" id="mk-undo">Undo</button>
+    <button class="btn ghost sm" id="mk-clear">Clear</button>
+    <button class="btn primary sm" id="mk-done">Done</button>
+  </div>
+  <p class="mk-hint" id="mk-hint">Drag from where the arrow starts to what it points at.</p>
+  <div class="mk-stage"><div class="anno" id="mk-anno"></div></div>
+</dialog>
+
+<!-- Focus timer -->
+<dialog id="focus" class="full focus" aria-labelledby="fo-title">
+  <div class="fo-wrap">
+    <p class="eyebrow">Doing it</p>
+    <h2 id="fo-title"></h2>
+    <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="r-bg"/><circle cx="60" cy="60" r="52" class="r-fg" id="fo-ring"/></svg><div class="fo-time" id="fo-time" role="timer" aria-live="off">0:00</div></div>
+    <p class="muted" id="fo-sub"></p>
+    <div class="fo-btns">
+      <button class="btn ghost" id="fo-pause">Pause</button>
+      <button class="btn primary" id="fo-done">Done</button>
+      <button class="btn ghost" id="fo-stop">Stop for now</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Photo viewer -->
+<dialog id="stepper" class="full stepper" aria-labelledby="st-title">
+  <div class="st-top">
+    <button class="btn ghost sm" id="st-close">Close</button>
+    <p class="st-count" id="st-count" aria-live="polite"></p>
+    <button class="btn ghost sm st-say" id="st-say" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span>Read aloud</span></button>
+  </div>
+  <div class="st-bar" aria-hidden="true"><span id="st-fill"></span></div>
+  <div class="st-body" id="st-body"></div>
+  <div class="st-nav"><button class="btn ghost lg" id="st-prev">Back</button><button class="btn primary lg" id="st-next">Next</button></div>
+</dialog>
+<dialog id="soc" class="full stepper soc" aria-labelledby="soc-title">
+  <div class="st-top">
+    <button class="btn ghost sm" id="soc-close">Close</button>
+    <p class="st-count" id="soc-count" aria-live="polite"></p>
+    <button class="btn ghost sm st-say" id="soc-say" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span>Read aloud</span></button>
+  </div>
+  <div class="st-bar" aria-hidden="true"><span id="soc-fill"></span></div>
+  <div class="st-body" id="soc-body"></div>
+  <div class="st-nav"><button class="btn ghost lg" id="soc-prev">Back</button><button class="btn primary lg" id="soc-next">Next</button></div>
+</dialog>
+<dialog id="viewer" class="full viewer" aria-label="Reference photo">
+  <button class="icon-btn vw-x" data-close aria-label="Close">&times;</button>
+  <div class="vw-stage" id="vw-stage"></div>
+  <div class="vw-acts"><button class="btn primary" id="vw-save">Save picture</button><button class="btn ghost" id="vw-share">Share</button><button class="btn ghost" id="vw-ask" hidden>Ask Perplexity</button>
+    <p class="vw-askn sm" id="vw-askn" hidden>Ask Perplexity sends this photo to the Perplexity app, outside Spare Brain. It can't diagnose from a photo. A mole that's changing, bleeding, or looks different from your others, or a rash with fever or that spreads fast: see a doctor.</p></div>
+</dialog>
+
+<!-- Confirm -->
+<!-- Dates: add/edit a personal date -->
+<dialog id="dt-ed" class="sheet" aria-labelledby="dt-h">
+  <form method="dialog" id="dt-form">
+    <header class="sheet-h"><h2 id="dt-h">Add a date</h2><button type="button" class="icon-btn" data-close aria-label="Close">&times;</button></header>
+    <div class="sheet-b">
+      <label class="fld"><span>What is it?</span><input id="dt-name" maxlength="80" placeholder="Mom's birthday, Dentist, Beach trip" autocomplete="off"></label>
+      <label class="fld"><span>When?</span><input type="date" id="dt-date"></label>
+      <div class="fld"><span>Kind</span><div class="chips" id="dt-kind" role="radiogroup" aria-label="Kind"></div></div>
+      <label class="dt-ck"><input type="checkbox" id="dt-yearly"> Every year</label>
+      <div class="fld"><span>Prep reminders</span><div class="chips" id="dt-prep" aria-label="Prep reminders"></div></div>
+      <label class="fld"><span>Note (optional)</span><input id="dt-note" maxlength="120" placeholder="Likes dark chocolate. Hates surprises."></label>
+      <div class="fld"><span>Photo (optional)</span><div id="dt-pic" class="dt-pic"></div>
+        <div class="photo-actions">
+          <label class="btn ghost sm"><input type="file" accept="image/*" capture="environment" id="dt-cam" hidden><span id="dt-cam-lbl">Take photo</span></label>
+          <label class="btn ghost sm"><input type="file" accept="image/*" id="dt-file" hidden><span id="dt-file-lbl">Choose a photo</span></label>
+          <button type="button" class="btn ghost sm danger" id="dt-unpic" hidden>Remove photo</button>
+        </div></div>
+      <p class="muted fine"><b>How reminders work:</b> on each reminder day, it shows at the top of your List when you open the app. Your phone won't buzz or pop up an alert.</p>
+      <p class="muted fine">For birthdays, put the real birth year and it'll show the age they're turning. Don't know it? Use this year.</p>
+    </div>
+    <footer class="sheet-f"><button type="button" class="btn ghost" id="dt-del" hidden>Delete</button><button class="btn primary" type="submit">Save</button></footer>
+  </form>
+</dialog>
+<!-- Daily routines: one entry -->
+<dialog id="rt-ed" class="sheet" aria-labelledby="rte-h">
+  <form method="dialog" id="rte-form">

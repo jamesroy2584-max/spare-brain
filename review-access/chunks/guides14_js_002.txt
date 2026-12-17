@@ -1,0 +1,98 @@
+    "What counts as an emergency: car repair, medical bills, urgent home repair, lost income. Not a sale.",
+    "Used the cushion? Good, that's its job. Refill the cushion before going back to other goals.",
+    "In Money: tap \"Add my emergency cushion.\" The app suggests a target and a monthly amount from your real bills. " + NOTE
+  ],
+  shortcut: "Automatic transfer on payday into a separate account. Then forget about it.",
+  avoid: ["Don't keep the cushion in investments that can drop right when you need it.", "Don't wait for a big amount to start. $10 counts.", "Don't feel guilty using the cushion for a real emergency."],
+  sources: [EF, EF500, FDIC],
+  bud: ["Add my emergency cushion", "cushion"],
+  m: M({ kw: ["emergency fund", "emergency savings", "cushion", "rainy day", "save money", "savings account", "nest egg", "safety net", "unexpected expense"] })
+},
+{
+  id: "montreat", grp: "money", title: "Fun Money Without Guilt", short: "A small allowance beats a strict diet", mins: 4, e: 1,
+  voice: "A budget with no fun in it is a crash diet. You'll quit by Thursday. Plan the fun and it stops being a problem.",
+  callouts: ["A set amount each month.", "Put it on a wishlist, then wait a few days.", "Spend it guilt-free.", "Money left over? Move it to a savings goal."],
+  steps: [
+    "Pick an amount the plan can afford. The Money tab suggests one from what's left after bills, so you don't have to guess.",
+    "Rough guide: the 50/30/20 rule puts up to 30% of take-home pay toward wants. On a tight budget that's unrealistic, so start smaller. A real number you stick to beats a big one you don't.",
+    "Pick a rhythm: a daily treat, a weekly slush fund, or a monthly fun budget. Weekly is easiest to track for most people.",
+    "Inside the amount, no guilt and no justifying. That's the deal.",
+    "Bigger wants go on a wishlist. Wait 48 hours, or a week for anything over $100. If you still want it, save for it as a goal.",
+    "Impulse-prone brain? Delete saved cards from shopping apps and turn off sale notifications. Every bit of friction helps.",
+    "Money left at the end of the week? Move it to a goal, or let it roll over. Either way it's a win.",
+    "In Money: \"Use suggested amount\" fills in a treat allowance that fits. " + NOTE
+  ],
+  shortcut: "One weekly fun number. Spend it freely, and wait 48 hours on anything else.",
+  avoid: ["Don't set fun money to zero. You'll blow the budget in one bad week instead.", "Don't use a card for fun money if you carry a balance.", "Don't count buy now, pay later as \"not spending yet.\""],
+  sources: [B503, B503C, BNPL],
+  bud: ["Use suggested fun money", "treat"],
+  m: M({ head: ["anxious", "bored", "fine"], kw: ["fun money", "treat", "allowance", "slush", "impulse", "impulse buying", "spending", "shopping", "guilt", "wants", "splurge"] })
+},
+{
+  id: "monlumpy", grp: "money", title: "Yearly Bills Without the Ambush", short: "Save a little each month for the big ones", mins: 4, e: 1,
+  voice: "Car registration isn't an emergency. It shows up every year on the same date. It only feels like an ambush.",
+  callouts: ["List the once-a-year bills.", "Divide by 12.", "Set it aside each payday.", "Pay it in full when it's due."],
+  steps: [
+    "List what doesn't come monthly: car registration and inspection, insurance paid every 6 or 12 months, property tax, memberships, holidays and birthdays, vet checkups.",
+    "Add them up and divide by 12. That's what to set aside every month.",
+    "Add each one in Money as a bill with Yearly or Every 3 months, so the forecast sees it coming.",
+    "Set the monthly amount aside as a savings goal named \"Yearly bills.\" Money set aside this way stops looking spendable.",
+    "When the bill comes, pay it from that goal. No scramble, no card.",
+    "Bonus: many insurers charge less if you pay 6 or 12 months at once. This is how you afford the cheaper option.",
+    "In Money: \"Set aside for yearly bills\" adds the goal and works out the monthly amount from your yearly and quarterly bills. " + NOTE
+  ],
+  shortcut: "Total the yearly bills, divide by 12, and set that aside each month.",
+  avoid: ["Don't forget holidays. They come every year too.", "Don't raid this money for fun. It's already spoken for."],
+  sources: [B503, EF],
+  bud: ["Set aside for yearly bills", "lumpy"],
+  m: M({ kw: ["yearly bills", "annual bills", "registration", "car registration", "insurance premium", "property tax", "irregular expenses", "sinking fund", "christmas money", "holiday budget"] })
+},
+{
+  id: "mondebt", grp: "money", title: "Pay Down Debt, One at a Time", short: "Minimums on all, extra on one", mins: 5, e: 2,
+  voice: "Spreading extra money across every debt feels fair. Piling it on one is faster.",
+  callouts: ["List every debt.", "Pay the minimum on all of them.", "Put any extra money on one debt.", "When it's paid off, move that money to the next debt."],
+  steps: [
+    "List every debt: who, balance, interest rate (APR), minimum payment. The statement or app has all four.",
+    "Pay every minimum, every month. Missing one costs fees and hurts your credit.",
+    "Pick one target for the extra money. Highest rate first saves the most money. Smallest balance first gets quick wins. Either one works if you stick with it.",
+    "ADHD tip: if motivation is the problem, go smallest first. A debt disappearing is fuel.",
+    "When the target is paid off, add its whole payment to the next one. The payment snowballs.",
+    "Call and ask for a lower rate. Say: \"I've been a customer for [X] years. Can you lower my APR?\" It works more often than you'd think.",
+    "Debt collector calling? You have rights, like asking them to verify the debt in writing. See the CFPB page in Sources.",
+    "In Money: add each debt payment as a bill with the kind set to Debt. Next money step will point at them once your starter cushion is done. " + NOTE
+  ],
+  shortcut: "Minimums on everything. Every extra dollar to one debt. Repeat.",
+  avoid: ["Don't stop the minimums on the others.", "Don't close paid-off cards right away. It can lower your score.", "Don't pay a company to \"settle\" debt before talking to a nonprofit credit counselor."],
+  sources: [DEBT, DAP, COLL],
+  bud: ["Add a debt payment", "debt"],
+  m: M({ head: ["anxious", "overwhelmed"], kw: ["debt", "credit card", "credit card debt", "pay off", "loans", "owe", "minimum payment", "interest", "apr", "collector", "debt collector", "snowball", "avalanche"] })
+},
+{
+  id: "moncut", grp: "money", title: "Lower Your Bills", short: "Ten phone calls worth real money", mins: 30, e: 2,
+  voice: "The quickest raise you'll ever get is a phone call to a company that would rather keep you than lose you.",
+  callouts: ["Get your last 3 months of bank statements.", "Circle charges that repeat.", "Call and ask for a lower price.", "Cancel what you don't use."],
+  steps: [
+    "Pull 3 months of bank and card statements. Circle every charge that repeats.",
+    "Subscriptions first. Cancel anything you forgot you had. The FTC says canceling has to be simple, and you can dispute charges that keep coming after you cancel.",
+    "Phone and internet: call and say \"I'm thinking of switching. What's the best rate you can give me?\" Ask about cheaper plans and low-income discounts.",
+    "Lifeline takes up to $9.25 a month off phone or internet if you're on SNAP, SSI, Medicaid, or have low income.",
+    "Insurance: get two other quotes once a year. Ask about raising the deductible, but only if your cushion can cover it.",
+    "Electric and gas: ask about budget billing so seasonal bills don't spike. Some areas let you shop electric plans. Bill help: LIHEAP, through 211.",
+    "Medical and prescriptions: ask about generics, 90-day supplies, and the hospital's financial assistance policy.",
+    "Each win: update the bill amount in Money and watch \"Left over each month\" go up. " + NOTE
+  ],
+  shortcut: "Open your bank statements, circle the charges that repeat every month, and make one call a day to lower or cancel them until you've called about all of them.",
+  avoid: ["Don't cancel insurance to save money. One bad day costs more than years of premiums.", "Don't accept the first \"no.\" Ask for retention or loyalty.", "Don't do all the calls in one day. One a day is plenty."],
+  sources: [SUBS, LIFE, CEAP],
+  bud: ["Open my bills", "open"],
+  m: M({ head: ["anxious", "overwhelmed", "fine"], kw: ["lower bills", "cut costs", "save money", "subscriptions", "cancel", "phone bill", "internet bill", "electric bill", "insurance", "negotiate", "too expensive", "can't afford"] })
+},
+{
+  id: "monhelp", grp: "money", title: "Benefits You Might Be Missing", short: "Help you already qualify for", mins: 30, e: 2,
+  voice: "These programs exist and are funded. Not using them doesn't save anyone money. It just leaves it on the table.",
+  callouts: ["Your state's benefits website.", "Help paying utility bills.", "Discount phone and internet service.", "Property tax break for disability or age."],
+  steps: [
+    "Food and health: SNAP and Medicaid are run by your state. USA.gov's benefits finder points you to the right site, or call 211.",
+    "Utilities: LIHEAP helps with heating and cooling bills, and sometimes repairs. Call 211 to find your local office.",
+    "Phone or internet: Lifeline gives up to $9.25 a month off. If you get SNAP, SSI, or Medicaid, you likely qualify automatically.",
+    "On Medicare? Extra Help lowers drug plan costs. In 2026 the yearly income limit was about $23,940 for one person or $32,460 for a married couple. The 2027 income limits come out in early 2027. The 2027 savings limits are $18,710 for one person and $37,340 for a couple. Apply through Social Security.",

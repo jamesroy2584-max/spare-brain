@@ -1,0 +1,21 @@
+const { chromium } = require('/home/user/node_modules/playwright');
+(async () => {
+  const b = await chromium.launch(); const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' })).newPage();
+  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.goto('http://localhost:8777/'); await p.waitForTimeout(700);
+  await p.click('#t3-demo'); await p.waitForTimeout(300);
+  const id = await p.evaluate(() => { const k = Object.keys(localStorage).find(k => (localStorage.getItem(k) || '').includes('"tasks"')); const S = JSON.parse(localStorage.getItem(k)); const t = S.tasks[0]; t.rep = 1; t.due = new Date().toLocaleDateString('en-CA'); t.title = 'Daily pills'; localStorage.setItem(k, JSON.stringify(S)); return t.id; });
+  await p.reload(); await p.waitForTimeout(500);
+  await p.click('.tabs [data-view="list"]'); await p.waitForTimeout(300);
+  const before = await p.$$eval('ol.tasks:first-of-type .task-t', x => x.map(e => e.textContent));
+  await p.click(`[data-done="${id}"]`); await p.waitForTimeout(400);
+  const main = await p.$$eval('section.list-h ~ ol.tasks .task-t', x => x.map(e => e.textContent));
+  const restTxt = await p.$eval('#rep-rest', e => e.textContent.replace(/\s+/g, ' ')).catch(() => '');
+  console.log('main has?', main.some(t => t.includes('Daily pills')), '| rest:', restTxt.slice(0, 160));
+  await p.click('#rep-rest summary'); await p.screenshot({ path: '/tmp/wq3/rep.png', fullPage: true });
+  await p.click(`[data-repundo="${id}"]`); await p.waitForTimeout(400);
+  const back = await p.$$eval('section.list-h ~ ol.tasks .task-t', x => x.map(e => e.textContent));
+  const restGone = !(await p.$('#rep-rest'));
+  console.log('back', back.some(t => t.includes('Daily pills')), restGone, 'errs', errs);
+  if (errs.length || main.some(t => t.includes('Daily pills')) || !/Done today · back tomorrow/.test(restTxt) || !back.some(t => t.includes('Daily pills')) || !restGone) process.exit(1); await b.close();
+})();

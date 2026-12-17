@@ -1,0 +1,85 @@
+        h = `${tabs}${art("sc-merchant")}<p class="cr-ev-k">Door</p><h3>Mossbottom's cart</h3><p>"Materials, snacks, and a forge out back. Gold only, no IOUs."${bn("gab") > 0 ? ` <span class="sm muted">Gab discount: ${Math.round((1 - priceM()) * 100)}%.</span>` : ""}</p><p class="cr-ev-res" role="status">${esc(p.msg || "\"What'll it be?\"")}</p><p class="sm">You have <b>${fmt(r.gold)}</b> gold.</p>
+          <div class="cr-ev-o">${o.map(([l, , dis, k], i) => `<button class="btn ghost" data-pko="${i}"${dis ? " disabled" : ""}>${k ? ic(k) : ""}${esc(l)}${typeof dis === "string" ? ` <span class="sm muted">(${esc(dis)})</span>` : ""}</button>`).join("")}</div><button class="btn primary" data-pkgo>Onward</button>`; }
+    } else if (p.t === "peril") {
+      const [a, title, text, opts] = scene(p);
+      if (p.res != null) h = `${art(a)}<p class="cr-ev-k">Peril</p><h3>${esc(title)}</h3><p class="cr-ev-res">${esc(p.res)}</p><button class="btn primary" data-pkgo>Onward</button>`;
+      else h = `${art(a)}<p class="cr-ev-k">Peril</p><h3>${esc(title)}</h3>${p.pre ? `<p class="cr-ev-pre">${esc(p.pre)}</p>` : ""}<p>${esc(text)}</p><div class="cr-ev-o">${opts.map(([l, , dis], i) => `<button class="btn ghost" data-pko="${i}"${dis ? " disabled" : ""}>${esc(l)}${typeof dis === "string" ? ` <span class="sm muted">(${esc(dis)})</span>` : ""}</button>`).join("")}</div>`;
+    }
+    box.innerHTML = h;
+    $$("[data-pkd]", box).forEach((b) => b.onclick = () => { snd("buy"); const m = door(b.dataset.pkd); if (!st().pk) close(m); else render(); });
+    $$("[data-pkgo]", box).forEach((b) => b.onclick = () => (p.t === "stats" && p.back ? stats() : close()));
+    $$("[data-pkv]", box).forEach((b) => b.onclick = () => { const v = b.dataset.pkv, was = p.v || "shop"; if (v === was) return; tabY[was] = box.scrollTop; p.v = v; save(); render(true); box.scrollTop = Math.min(tabY[v] || 0, box.scrollHeight); box.querySelector(`[data-pkv="${v}"]`)?.focus({ preventScroll: true }); });
+    $$("[data-pko]", box).forEach((b) => b.onclick = () => choose(+b.dataset.pko));
+    bindIn(box);
+    if (quiet) return true; // v147b: refreshed from the Bag or Shop (new stat points), no focus jump
+    box.querySelector("button:not([disabled])")?.focus({ preventScroll: true }); C.center?.(box); box.scrollTop = 0;
+    return true;
+  }
+  // v168: redraw in place after a purchase or forge, so several buys in a row don't jump back to the top of the cart.
+  // Keeps the scroll position and puts focus back on the same button (or the next usable one).
+  const tabY = {};
+  function keep() {
+    const box = $("#cr-ev"); if (!box || box.hidden) return render();
+    const sc = []; for (let el = box; el; el = el.parentElement) if (el.scrollTop) sc.push([el, el.scrollTop]);
+    const f = document.activeElement, key = f && box.contains(f) ? (f.dataset.pko != null ? `[data-pko="${f.dataset.pko}"]` : f.dataset.pk ? `[data-pk="${f.dataset.pk}"]` : "") : "";
+    const y0 = key ? box.querySelector(key)?.getBoundingClientRect().top : null;
+    render(true); sc.forEach(([el, t]) => el.scrollTop = t);
+    const b = key && box.querySelector(key);
+    if (b && y0 != null) box.scrollTop += b.getBoundingClientRect().top - y0; // the Forged! banner grows above: shift so the button doesn't move
+    (b && !b.disabled ? b : box.querySelector("[data-pko]:not([disabled]), [data-pk]:not([disabled])"))?.focus({ preventScroll: true });
+  }
+  function choose(i) {
+    const r = st(), p = r.pk; if (!p) return;
+    const opts = p.t === "shop" ? shopOpts(p) : scene(p)[3], o = opts[i]; if (!o || o[2]) return;
+    const g0 = r.gold, h0 = C.hpNow(), res = o[1]() || {};
+    if (p.t === "peril") { const t = tl().p, key = `${p.sc}:${i}`; t[key] ??= [0, 0, 0]; t[key][0]++; t[key][1] += r.gold - g0; t[key][2] += C.hpNow() - h0; }
+    if (p.t === "shop") { const v0 = p.v; p.msg = res.stay || ""; save(); C.hud(); return p.v !== v0 ? render() : keep(); }
+    if (res.next) { p.sc = res.next; p.pre = res.t; delete p.ins; save(); snd("buy"); return render(); }
+    if (res.stay != null) { p.pre = res.stay; save(); return render(); }
+    p.res = (res.t || "").trim(); save(); snd("buy"); C.hud(); C.checkAch(); render();
+  }
+  function close(m) {
+    const r = st(); r.pk = null; save();
+    if (C.evPending?.()) { C.evRender(); C.hud(); return; } // strange stairs led to a stairwell story
+    const box = $("#cr-ev"); if (box) { box.hidden = true; box.innerHTML = ""; } const g = $("#bw-grid"); if (g) g.hidden = false;
+    C.hud(); paint(); say(typeof m === "string" && m ? m : `Floor ${r.fl}. Pop to fight.`); C.center?.($("#bw-grid"));
+    if (!C.left() && !C.busy()) C.done(400);
+  }
+  // v147b: the Lv button opens stats over any card (a peril, a door). Back returns to that card, with options re-checked.
+  function stats() { const r = st();
+    if (r.pk?.t === "stats") { const back = r.pk.back || null; r.pk = back; save(); if (back) render(); else close(); return; }
+    r.pk = { t: "stats", back: r.pk || null }; save(); render(); }
+  function bindIn(root) {
+    // v166: redraw where the click came from, and the other view too. Before, a forge in the Shop panel
+    // redrew the merchant cart behind it (when one was open), so the Shop kept showing old costs and a lit button.
+    const inEv = root.id === "cr-ev";
+    $$("[data-pk]", root).forEach((b) => b.onclick = () => {
+      const a = b.dataset.pk, r = st(), after = () => { C.repaint?.(); if (r.pk) inEv ? keep() : render(true); };
+      if (a.startsWith("st_")) { addPt(a.slice(3)); C.hud(); if (r.pk?.t === "stats") { if (!inEv) C.repaint?.(); keep(); } else // v182: stats card stays put after +1
+        { C.repaint?.(); if (r.pk) render(true); } return; }
+      if (/^ch[mwx]_/.test(a)) { charm(a[2], a.slice(4)); after(); return; }
+      if (a === "trd") { trade(); after(); return; }
+      if (a.startsWith("ru_")) { polish(a.slice(3)); after(); return; }
+      if (a === "fgw" || a === "fga") { forge(a[2]); after(); const bn2 = !inEv && root.querySelector(".cr-fgd"); if (bn2) bn2.scrollIntoView({ block: "nearest", behavior: "smooth" }); return; }
+      if (/^(drs|pks|pic|rib|wxs|wxa)[01]$/.test(a)) { r[a.slice(0, 3)] = a[3] === "1"; if (a === "pks0") { pkB = null; paint(); } save(); C.repaint?.(); C.hud(); return; }
+      if (a === "stats") stats();
+      if (a === "tlc") { const t = root.querySelector(".cr-tlt"); if (t) { t.select(); navigator.clipboard?.writeText(t.value).then(() => { b.textContent = "Copied"; }, () => { b.textContent = "Select and copy"; }); } }
+    });
+  }
+  // HUD pill: level and unspent points. Opens the stats card over the sheet, no menu needed.
+  const pill = () => { const p = ps(); return `<button class="btn ${p.pts ? "primary" : "ghost"} sm cr-lvb" data-pk="stats" aria-label="Level ${p.lv}${p.pts ? `, ${p.pts} stat points to spend` : ""}. Open stats">Lv ${p.lv}${p.pts ? ` <span class="cr-cnt">+${p.pts}</span>` : ""}</button>`; };
+  // Bag: stats, materials, and the on/off switches.
+  function bag() {
+    const r = st(), sw = (lbl, k, on, note) => `<p class="sm cr-wl">${lbl}</p><div class="chips" role="radiogroup" aria-label="${lbl}"><button class="chip" role="radio" aria-checked="${on}" data-pk="${k}1">On</button><button class="chip" role="radio" aria-checked="${!on}" data-pk="${k}0">Off</button></div><p class="clk-note">${note}</p>`;
+    return `<h3 class="cr-h">Stats</h3>${statsHtml()}
+      <h3 class="cr-h">Materials</h3><ul class="cr-list">${MAT.map(([k, n, d]) => `<li>${ic(k, " big")}<span><b>${esc(n)}</b> <span class="cr-sv">${fmt(mats()[k])}</span><br><span class="sm muted">${esc(d)}</span></span></li>`).join("")}</ul><p class="clk-note">For the forge in the Shop, or at Mossbottom's cart. Kept through new dungeons.</p>
+${(() => { const c = chm(); return c.on.length ? `<p class="sm">Charms on: ${c.on.map((k) => { const d = CH.find((x) => x[0] === k); return `<b>${esc(d[1])}</b> <span class="muted">(${esc(d[2])})</span>`; }).join(", ")}. Make and swap them at the forge.</p>` : ""; })()}
+      ${mbHtml()}
+      <h3 class="cr-h">Perils and doors</h3>${sw("Perils on the sheet", "pks", perilsOn(), "Now and then one bubble has a picture in it: a ladder, a hole, a sleeping beast. Pop it to choose what to do. Odds always shown. Auto-pop walks around them.")}${sw("Doors between floors", "drs", doorsOn(), "When on, you pick a door into the next floor: treasure, a goblin camp, a campfire, the merchant, and more. When off, you just take the stairs.")}${sw("Pictures", "pic", pic(), "Illustrations on story and peril cards.")}${sw("Weather", "wxs", st().wxs !== false, "Faint rain, snow, leaves, and the like behind the bubbles, to match the floor, wing, or holiday. It comes and goes, and boss floors always get some. Never over buttons or bubbles. Stays off if your phone is set to reduce motion.")}${st().wxs !== false ? sw("Weather sound", "wxa", st().wxa === true, "A very quiet rain or wind sound. It plays only when the floor's weather is rain, drips, or snow, at the same volume as your pops. Off unless you turn it on.") : ""}${sw("Bounty bars", "rib", st().rib !== false, "Shows your 3 bounties (small jobs that pay gold) as small bars under your health. Tap the bars to open the bounty list.")}`;
+  }
+  // New dungeon: levels reset, each stat keeps 1 trained point, forge levels on regular gear reset. Materials stay.
+  function prestige() {
+    const p = ps(); STATS.forEach(([k]) => { p.s[k] = p.s[k] >= 2 ? 2 : 1; p.tu[k] = 0; }); Object.assign(p, { lv: 1, xp: 0, pts: 2 + Math.min(6, st().pr || 0) }); // v148: deeper dungeons start with more points
+    const f = fg(); f.w = f.w[6] ? { 6: f.w[6] } : {}; f.a = 0; const r = st(); r.dq = null; r.lad = r.el = r.bd = null; r.pk = null;
+  }
+  const tallyHtml = () => { const t = tl(), r = st();

@@ -1,0 +1,76 @@
+  steps: [
+    "Expect the crash. Being wiped out after a big event is common, especially for neurodivergent folks. It's recovery, not failure.",
+    "First: quiet, dim, and no demands. Phone on do not disturb. Skip the group chat.",
+    "Basics next: water, easy food, meds, a shower if it helps.",
+    "Do something that fully holds your attention: a favorite show, a hobby, a game, a special interest.",
+    "Postpone decisions, chores, and hard replies until tomorrow.",
+    "Book the rest day ahead next time. Put it on the calendar like an appointment.",
+    "Reconnect when you're ready. A short \"thanks for having me\" text the next day is plenty.",
+    "Watch the trend. If the crash lasts weeks, or everyday skills keep slipping, that's beyond a hangover. Talk to your doctor."
+  ],
+  shortcut: "Prep your recovery before you leave: easy food in the fridge, show queued up, comfy clothes out. Future you walks in and just collapses.",
+  avoid: ["Don't schedule another event for the next day.", "Don't spend recovery time replaying every conversation. If one keeps looping, try the Cringe guide or Pocket Socrates."],
+  sources: [BURN, NASX],
+  m: HOL({ head: ["fine", "lonely", "overwhelmed"], loc: ["home", "bed"], who: ["alone", "family"], kw: ["social hangover", "exhausted", "drained", "recover", "recovery", "after party", "burnout", "wiped out", "tired after"] })
+},
+{
+  id: "holchange", grp: "hol", title: "Plans Changed Last Minute", short: "New time, new place, new people", mins: 10, e: 1,
+  voice: "The plan changed. You didn't fail. The calendar did.",
+  callouts: ["Pause: don't answer right away.", "Get the new facts.", "Find one thing that stays the same.", "Switch to a backup plan you made ahead of time."],
+  steps: [
+    "Pause before you reply. \"Got it, give me a minute\" buys you time.",
+    "Get the new facts: what time, where, who, how long.",
+    "Find what stays the same. Same people? Same food? Same end time? Hold onto that.",
+    "Decide if the new version still works for you. You're allowed to say, \"That doesn't work for me this time.\"",
+    "Use Plan B. Keep a backup activity in your pocket for every plan, like a book, an errand, or a walk. If plans fall through, switch to the backup.",
+    "Add buffer time to holiday plans. Travel runs late, food runs late, everyone runs late.",
+    "Tell your people, kindly and once: \"Changes are hard for me. A day's notice really helps.\""
+  ],
+  shortcut: "When you put a plan on the calendar, add a second entry at the same time: your Plan B. If the first falls through, the second is already waiting.",
+  avoid: ["Don't decide while you're still mad. Give it 10 minutes.", "Don't cancel everything because one piece moved."],
+  sources: [NASR, NASX],
+  m: HOL({ head: ["anxious", "overwhelmed", "scattered"], loc: ["home", "car", "out", "work"], who: ["family", "alone", "coworkers"], kw: ["plans changed", "change of plans", "cancelled", "canceled", "last minute", "routine", "change", "rescheduled", "late"] })
+},
+
+/* ---------- Hydration ---------- */
+{
+  id: "hydrate", grp: "out", title: "Hydration: Before, During, After a Hike", short: "Water and salt, start to finish", mins: 10, e: 1,
+  voice: "Thirst is your body's check-engine light. Don't ignore it, and don't panic-chug either.",
+  callouts: ["Before: a big glass with breakfast.", "During: sips plus salty snacks.", "After: water and a salty meal.", "Pee check: pale yellow is the goal."],
+  steps: [
+    "The night before: drink normally. No need to chug.",
+    "Before: drink a big glass of water (about 16 ounces) a couple of hours before a hard hike, plus a little more when you start.",
+    "During: sip often instead of chugging at stops. About half a liter (16 ounces) an hour is a common baseline for moderate hiking. Heat and hills can double that.",
+    "During, part two: eat salty snacks like pretzels, salted nuts, jerky, or crackers. On long or hot hikes, add an electrolyte drink.",
+    "Drink when you're thirsty. Wilderness medicine guidelines say thirst is a good guide for most people.",
+    "Check your pee: pale yellow is good. Dark yellow means drink more.",
+    "After: drink water, then eat a normal meal with some salt. That covers most of your recovery.",
+    "Danger sign: headache, nausea, or confusion after drinking lots of plain water and eating little. That could be low sodium, not dehydration. Stop drinking plain water, eat something salty, and get help if you don't feel better."
+  ],
+  shortcut: "Set a 20-minute timer on your phone or watch. When it buzzes, take a few sips and eat a bite of something salty. No thinking required.",
+  avoid: ["Don't force down water when you're not thirsty, just to hit a number. Overdrinking is dangerous too.", "Don't skip the salty snacks on long, hot hikes. Water alone isn't enough."],
+  sources: [WMS, REI, BIBE],
+  m: { head: ["fine", "bored"], loc: ["out", "home"], kw: ["water", "hydration", "hydrate", "dehydrated", "electrolytes", "thirsty", "hike", "hiking", "salt", "hyponatremia"] }
+},
+{
+  id: "water2", grp: "life", title: "Drink Water on Bad Brain Days", short: "Forgot to drink again", mins: 5, e: 1,
+  voice: "Your brain forgot to tell you you're thirsty. Outsource the job.",
+  callouts: ["A bottle you can see, everywhere you sit.", "Tie drinks to habits: meds, meals, bathroom.", "Pee check: pale yellow.", "Taper off in the evening."],
+  steps: [
+    "Many brains are bad at noticing thirst, hunger, or needing the bathroom. That's normal. Build reminders instead of relying on the feeling.",
+    "Put a full bottle where you sit: your chair, the car, your desk, your bedside.",
+    "Tie drinks to things you already do: a glass with meds, with each meal, and after each bathroom trip.",
+    "Check your pee: pale yellow is the goal. Dark means drink more.",
+    "Bladder issues, like with MS? Don't cut back on fluids all day. MS groups warn that cutting back raises infection risk and can make urgency worse.",
+    "Instead, time your drinks: sip steadily through the day, ease off about two hours before bed, and ease off before long stretches without a bathroom.",
+    "Go easy on caffeine and alcohol. Both can irritate the bladder.",
+    "Feeling foggy, cranky, or headachy? Try a glass of water before anything else. It's the cheapest fix there is."
+  ],
+  shortcut: "Fill tomorrow's bottle tonight and leave it next to your keys or meds. Morning you just has to pick it up.",
+  avoid: ["Don't cut fluids to avoid bathroom trips all day. Talk to your doctor about bladder help instead.", "Don't try to catch up by chugging a liter at night."],
+  sources: [MSB, MSAA],
+  m: { head: ["scattered", "fine", "overwhelmed"], loc: ["home", "work", "car", "school", "bed"], kw: ["water", "drink", "hydration", "hydrate", "thirsty", "dehydrated", "headache", "bladder", "ms", "forgot to drink"] }
+}
+);
+window.GUIDES.forEach((g) => { if (!g.cheese && g.shortcut) g.cheese = g.shortcut; });
+})();

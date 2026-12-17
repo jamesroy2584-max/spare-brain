@@ -1,0 +1,83 @@
+  if (!c) return `<p class="muted sm fx-chkl">Not sure where to start? <button class="linkish" data-fxcheck>Take the fitness check</button>. It picks a plan and starting week.</p>`;
+  const days = Math.round((new Date(today() + "T12:00") - new Date(c.d + "T12:00")) / 864e5);
+  return `<p class="muted sm fx-chkl">Last fitness check: ${esc(dayLbl(c.d))}${c.tired ? " (tired day)" : ""}${days > 6 ? ` (${days} days ago)` : ""}. ${Object.keys(CLBL).filter((k) => c.lv[k] != null).map((k) => `${CLBL[k]} ${LVW[c.lv[k]].toLowerCase()}`).join(", ")}. <button class="linkish" data-fxcheck>${days >= 7 * every() - 3 ? "Time to recheck" : "Recheck"}</button></p>`;
+}
+/* v196: daily stretch. A morning and a night routine, one move at a time, inspired by the
+   stretch-in-bed-first habit. Next when you're ready, no countdown, no streak. The bad day version
+   is only the in-bed part. Finishing logs one entry and checks off the matching list task. */
+const DAY = {
+  am: { name: "Morning stretch", sub: "Wake up and warm up. Starts in bed.", short: "In bed", steps: [
+    ["pbreath", "In bed", "5 slow breaths", "On your back. One hand on your chest, one on your belly. Breathe in slowly so the belly hand rises and the chest hand stays still. Breathe out slowly."],
+    ["reach", "In bed", "3 long reaches", "Arms up overhead along the bed. Reach long, point your toes, breathe in. Then relax."],
+    ["sankle", "In bed", "5 circles each way, each foot", "Lying down is fine. Slow circles with your toes, then the other way."],
+    ["heelslide", "In bed", "5 each leg", "Slide one heel toward your seat, then back out."],
+    ["kneechest", "In bed", "3 breaths each leg", "Hug one knee in gently. The other leg rests long."],
+    ["kneerock", "In bed", "5 slow rocks each way", "Knees together. Let them tip side to side. Shoulders stay down."],
+    ["bridge", "In bed", "5", "Feet flat. Squeeze your seat, lift your hips a little, lower slowly."],
+    ["sroll", "Edge of bed", "5 rolls", "Sit up slowly and sit on the edge, feet flat. Shoulders up, back, and down."],
+    ["neck", "Edge of bed", "3 breaths each side", "Tip your ear toward your shoulder. Don't lift the shoulder."],
+    ["scatcow", "Edge of bed", "5", "Hands on knees. Breathe in and arch. Breathe out and round your back."],
+    ["twist", "Edge of bed", "3 breaths each side", "Sit tall. Turn gently to one side, a hand on the bed behind you."],
+    ["sarm", "Edge of bed", "5", "Raise both arms up overhead, then lower slowly."],
+    ["smarch", "Edge of bed", "10", "Lift one knee, then the other."],
+    ["sit2stand", "Standing, if you want", "3", "A hand on something steady. Lean forward, stand up, sit back down slowly."],
+    ["calf", "Standing, if you want", "5", "Hold a counter or dresser. Up on your toes, down slowly."],
+  ] },
+  pm: { name: "Night stretch", sub: "Unwind before bed. Slower, with holds. Ends lying down.", short: "Lying down", steps: [
+    ["sroll", "Edge of bed", "5 slow rolls", "Sit on the edge of the bed, feet flat. Shoulders up, back, and down."],
+    ["neck", "Edge of bed", "3 breaths each side", "Tip your ear toward your shoulder. Let it be heavy."],
+    ["sbend", "Edge of bed", "3 breaths each side", "One arm up and over. Lean gently the other way."],
+    ["ham", "Edge of bed", "3 breaths each leg", "One leg out straight, heel down. Lean forward with a flat back."],
+    ["fig4", "Edge of bed", "3 breaths each side", "Ankle over the other knee. Sit tall, lean forward a little."],
+    ["sfold", "Edge of bed", "3 breaths", "Let your chest fold slowly toward your knees. Hands slide down your shins."],
+    ["kneechest", "Lying down", "3 breaths each leg", "Lie back. Hug one knee in gently. The other leg rests long."],
+    ["kneerock", "Lying down", "5 slow rocks each way", "Knees together. Let them tip side to side. Slower than the morning."],
+    ["pbreath", "Lying down", "10 slow breaths", "One hand on your chest, one on your belly. Only the belly hand should rise. Breathe out longer than you breathe in. Then sleep, if it comes."],
+  ] },
+};
+const daySteps = (D) => fDay.short ? DAY[D].steps.filter((s) => s[1] === DAY[D].short) : DAY[D].steps;
+function dayCard() {
+  const did = (k) => fit().log.some((l) => l.ex === "day:" + k && l.d === today());
+  const btn = (k, lbl) => `<button class="btn ${new Date().getHours() < 15 === (k === "am") ? "primary" : "ghost"}" data-day="${k}">${lbl}${did(k) ? " ✓" : ""}</button>`;
+  return `<section class="fx-sec fx-day"><p class="eyebrow">Daily stretch</p><h2>Morning and night, about 10 minutes</h2><p class="muted sm">One move at a time, starting in bed. Bad day? There's a short version that never leaves the bed.</p><div class="cta-row">${btn("am", "Morning")}${btn("pm", "Night")}</div></section>`;
+}
+function vDay() {
+  const D = DAY[fDay.k], L = daySteps(fDay.k), n = L.length, linked = H.hasLinked("day:" + fDay.k);
+  const top = `<div class="g-toprow"><button class="btn ghost sm" id="dy-x" hidden>← Exercise</button><span class="fx-tr">${linked ? `<span class="muted sm">On your list</span>` : `<button class="btn ghost sm" id="dy-list">Add to my list, daily</button>`}</span></div>`;
+  if (fDay.i < 0) return `<section class="fx dy">${top}<p class="eyebrow">Daily stretch</p><h1>${esc(D.name)}</h1><p class="muted">${esc(D.sub)}</p>
+    <div class="chips dy-len" role="radiogroup" aria-label="Which version"><button role="radio" aria-checked="${!fDay.short}" data-dylen="0">Full, about 10 min</button><button role="radio" aria-checked="${fDay.short}" data-dylen="1">Bad day, ${esc(D.short.toLowerCase())} only</button></div>
+    <ol class="dy-ol">${L.map((s) => `<li><b>${esc(exBy(s[0]).name)}</b> <span class="muted sm">${esc(s[1])} · ${esc(s[2])}</span></li>`).join("")}</ol>
+    <p class="muted sm">Slow and easy. Mild stretch, never sharp pain. Skip anything that hurts today. Not medical advice.</p>
+    <div class="cta-row"><button class="btn primary lg" id="dy-go">Start</button></div></section>`;
+  if (fDay.i >= n) return `<section class="fx dy">${top}<p class="eyebrow">${esc(D.name)}</p><h1>Done.</h1><p>${fDay.k === "am" ? "Body's awake. Water next, if you haven't yet." : "That's it for today. Lights down, phone away."}</p><p class="muted sm">Logged on Exercise${linked ? " and checked off your list" : ""}. Doing part of it counts too.</p><div class="cta-row"><button class="btn primary lg" id="dy-x2">Back to Exercise</button></div></section>`;
+  const s = L[fDay.i], e = exBy(s[0]), opt = /if you want/.test(s[1]);
+  return `<section class="fx dy">${top}<p class="eyebrow">${esc(D.name)} · ${fDay.i + 1} of ${n}</p><p class="dy-sec">${esc(s[1])}</p><h1>${esc(e.name)}</h1>
+    ${window.NMFig ? NMFig.html(e.id, "How to do " + e.name) : ""}
+    <p class="dy-dose"><b>${esc(s[2])}</b></p><p>${esc(s[3])}</p>${e.easy ? `<p class="muted sm">Easier: ${esc(e.easy)}</p>` : ""}
+    <div class="cta-row dy-nav">${fDay.i ? `<button class="btn ghost lg" id="dy-prev">Back</button>` : ""}<button class="btn primary lg" id="dy-next">${fDay.i === n - 1 ? "Done" : "Next"}</button></div>
+    <p class="muted sm dy-stop">${opt ? `Standing is optional. <button class="lnk" id="dy-end">Finish here</button>` : `Had enough? <button class="lnk" id="dy-end">Stop here, it still counts</button>`}</p></section>`;
+}
+function dayFinish() {
+  const k = fDay.k; fDay.i = daySteps(k).length;
+  if (!fit().log.some((l) => l.ex === "day:" + k && l.d === today())) { H.moved?.(); fit().log.push({ id: uid(), ex: "day:" + k, d: today(), t: Date.now(), ...(fDay.short ? { short: 1 } : {}) }); }
+  H.linkDone?.("day:" + k); save();
+}
+function bDay(m) {
+  const go = () => { render(); scrollTo(0, 0); };
+  const x = () => { fDay = null; go(); };
+  $("#dy-x", m).onclick = x; const x2 = $("#dy-x2", m); if (x2) x2.onclick = x;
+  const li = $("#dy-list", m); if (li) li.onclick = () => { const D = DAY[fDay.k]; H.addLinked({ fit: "day:" + fDay.k, title: `${D.name} (10 min)`, rep: 1, mins: 10, eff: 1, notes: fDay.k === "am" ? "Starts in bed. Opens the stretch on Exercise, one move at a time." : "Ends lying down. Opens the stretch on Exercise, one move at a time." }); paint(); };
+  $$("[data-dylen]", m).forEach((b) => b.onclick = () => { fDay.short = b.dataset.dylen === "1"; paint(); });
+  const g = $("#dy-go", m); if (g) g.onclick = () => { fDay.i = 0; go(); };
+  const nx = $("#dy-next", m); if (nx) nx.onclick = () => { if (fDay.i >= daySteps(fDay.k).length - 1) dayFinish(); else fDay.i++; go(); };
+  const pv = $("#dy-prev", m); if (pv) pv.onclick = () => { fDay.i--; go(); };
+  const en = $("#dy-end", m); if (en) en.onclick = () => { dayFinish(); go(); };
+}
+let scrollTo_ = null;
+function open(o = {}) { fDay = o.day && DAY[o.day] ? { k: o.day, short: false, i: -1 } : null; cStop(); wkOnly = !!o.week; if (o.week) delete fit().later; fChk = o.check ? { i: -1, a: {} } : null; fEx = o.ex && exBy(o.ex) ? o.ex : null; fSess = null; R = null; if (o.cat != null) fCat = o.cat; if (o.cat || (o.plan && !prog()) || o.check) fAll = true; scrollTo_ = o.week ? ".fx-due" : o.plan ? ".fx-plan" : o.cat ? ".fx-sec" : null; }
+// v258: Exercise group on the Routines screen. Each switch puts one linked entry on the List.
+function rtDef(k) {
+  const lastC = checks()[checks().length - 1], nextC = lastC ? H.isoOff(Math.max(0, 7 * every() - dAgo(lastC.d))) : isoOff(0);
+  return {
+    "day:am": { fit: "day:am", title: "Morning stretch (10 min)", rep: 1, mins: 10, eff: 1, at: "07:15", notes: "Starts in bed. Opens the stretch on Exercise, one move at a time." },
+    "day:pm": { fit: "day:pm", title: "Night stretch (10 min)", rep: 1, mins: 10, eff: 1, at: "21:00", notes: "Ends lying down. Opens the stretch on Exercise, one move at a time." },

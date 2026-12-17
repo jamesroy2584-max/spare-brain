@@ -1,0 +1,68 @@
+    "Test drive at least 20 minutes, including a highway. Check for a straight pull, firm brakes, smooth shifting, and no clunks, grinding, or burning smells.",
+    "Get an independent pre-purchase inspection from a mechanic you choose. It costs a little and can save thousands. If a seller won't allow one, walk away.",
+    "Dealers: in the U.S., they must post a Buyers Guide showing whether the car is sold \"as is\" or with a warranty. There's no automatic 3-day right to return. Get every promise in writing, and say no to add-ons you didn't ask for.",
+    "Private sellers: the title should be in the seller's name with a VIN that matches the car, and no lien. Meet somewhere safe, write a bill of sale, and pay by cashier's check at a bank.",
+    "Scam signs: a price far below market, a seller who can't meet, \"shipping from out of state\", or payment by gift card or wire. Walk away.",
+    "Accessibility: if you need hand controls, a ramp, or a lift, a driver rehabilitation specialist can evaluate you before you buy. Seat height and door size matter more than you'd think with a cane, so try getting in and out a few times.",
+    "Outside the U.S., the checks are similar. Your country's transport agency has its own history and recall lookups."
+  ],
+  shortcut: "Budget everything, including insurance. Get loan pre-approval. Free VIN checks for recalls, theft, and title. Daylight look, coin in the tread, 20-minute drive with highway. Independent inspection, or walk. Promises in writing.",
+  avoid: ["Don't skip the independent inspection.", "Don't shop by monthly payment; compare total cost.", "Don't pay by gift card, wire, or cash to a stranger.", "Don't sign anything with blank spaces.", "Don't buy a car whose title isn't in the seller's name."],
+  sources: [FTCCAR, FTCUC, NHTSAR, NICB, VHIST],
+  m: H({ head: ["anxious", "fine"], kw: ["used car", "buy a car", "car buying", "car shopping", "vin", "vin check", "car history", "recall", "test drive", "inspection", "mechanic", "dealer", "buyers guide", "car title", "car loan", "car scam"] })
+},
+{
+  id: "govpapers", grp: "handy", title: "Replacing ID, Birth Certificates, and Cards", short: "Which office, what to bring, and how to avoid fake sites and wasted trips", mins: 10, e: 1,
+  voice: "Get the papers in order once. Then every office after that gets easier.",
+  callouts: ["A certified copy of your birth certificate.", "Two papers that prove your address, like bills.", "Your current ID or old card.", "Keep it all in one folder."],
+  steps: [
+    "Start with the birth certificate. Most other papers need it. Order a certified copy from the vital records office of the state or country where you were born. The CDC list in sources has every U.S. state's office and fee.",
+    "Social Security card: replacements are free. Many people can request one online through Social Security; others apply at an office. You rarely need the card itself; knowing the number is usually enough.",
+    "State ID or driver's license: go to your state's motor vehicle office. Usually bring proof of identity (birth certificate or passport), your Social Security number, and two proofs of address, like utility bills, bank statements, or official mail.",
+    "REAL ID (U.S.): you now need a REAL ID, a passport, or another accepted ID to fly within the U.S. A REAL ID is marked with a star. Ask for it when you renew.",
+    "Ask about discounts. Many states offer free or reduced-fee ID cards for seniors, people with disabilities, veterans, or people experiencing homelessness.",
+    "Disability parking placard: usually a form your doctor signs, turned in at the motor vehicle office. Some states let you mail it in.",
+    "Name changed? Bring the chain of documents that links the names: marriage certificates, divorce decrees, or court orders.",
+    "Before you go: check the office's website for the exact document list, make an appointment if they offer one, and bring originals, not photocopies.",
+    "Accessibility: you can ask for an accommodation, like a seat while you wait, help with forms, or a home visit for a photo ID in some places. Call ahead.",
+    "Use official government sites only (ending in .gov in the U.S.). Look-alike sites charge extra fees for the same free forms.",
+    "Keep everything in one folder or envelope, and add copies to your important papers (see the Important Papers guide).",
+    "Outside the U.S., your national civil registry handles birth records, and the national or regional ID office handles cards. The order is the same: birth record first."
+  ],
+  shortcut: "Birth certificate first, from the vital records office where you were born. Social Security card replacements are free. For a license or ID: identity, SSN, and two proofs of address, all originals. Ask about disability discounts. Only use .gov sites.",
+  avoid: ["Don't pay a look-alike website for forms the government gives free.", "Don't bring photocopies when originals are required.", "Don't carry your Social Security card in your wallet.", "Don't go without checking the document list and appointment rules online first."],
+  sources: [W2W, USABC, SSACARD, REALID, USADMV],
+  m: H({ head: ["anxious", "fine", "overwhelmed"], kw: ["id", "state id", "driver license", "replace id", "birth certificate", "social security card", "real id", "dmv", "motor vehicle", "vital records", "proof of address", "name change", "disability placard", "parking placard", "lost id", "paperwork"] })
+},
+{
+  id: "smallclaims", grp: "handy", title: "Small Claims Court, Step by Step", short: "When someone owes you and won't pay: the letter, the filing, and the hearing", mins: 12, e: 2,
+  voice: "Facts, receipts, and a calm two-minute story. No lawyer needed.",
+  callouts: ["A neat folder of proof.", "The judge just wants the facts.", "Photos of the damage.", "The court clerk's office helps with forms."],
+  steps: [
+    "This guide is general information, not legal advice. For your situation, free legal aid (in sources) can help.",
+    "What it's for: getting money back from a person or business, like a security deposit, a bad repair, unpaid wages, or damaged property. Most places have a dollar limit. In the U.S., it ranges by state from a few thousand dollars up to about $25,000.",
+    "Lawyers aren't required, and some states don't allow them. The process is built for regular people.",
+    "Step 1: send a demand letter. Say what happened, how much you're owed, and a deadline (for example, 14 days). Keep a copy and send it in a way you can prove, like certified mail or email. Many cases end here.",
+    "Step 2: find the right court. Usually it's the county or district where the other person lives or where the problem happened. Search your county name plus \"small claims\". The clerk's office can explain the forms but can't give legal advice.",
+    "Step 3: file the claim. Fees are often under $100 in the U.S., and you can ask for a fee waiver if money is tight. Use the person's or business's exact legal name and address.",
+    "Step 4: the other side gets served (officially notified). The court explains how; often it's a sheriff, certified mail, or a process server.",
+    "Step 5: prepare. Put everything in order in a folder: contracts, receipts, texts, emails, photos, estimates, and a short timeline. Make three copies: you, the judge, the other side.",
+    "Write a one-page summary: what happened, what you're asking for, and how you got that number. Practice saying it in about two minutes.",
+    "At the hearing: arrive early, dress neatly, call the judge \"Your Honor\", and speak to the judge, not the other person. Stick to facts. Let them talk without interrupting.",
+    "Accessibility: you can ask the court ahead of time for accommodations like a seat, breaks, an interpreter, or attending remotely if the court allows it.",
+    "Winning is step one. If they don't pay, the clerk can explain collection options, like wage garnishment or a bank levy, which depend on your state.",
+    "Outside the U.S.: many countries have a small claims track, and some run it online. Search your country plus \"small claims\"."
+  ],
+  shortcut: "Demand letter with a deadline first. File in the right county and ask about a fee waiver. Folder of proof, three copies. A two-minute facts-only story. Ask for accommodations. If the other side doesn't pay what the court orders, ask the clerk about collection.",
+  avoid: ["Don't skip the demand letter.", "Don't miss the hearing date; you'll usually lose automatically.", "Don't argue with the other side in court. Talk to the judge.", "Don't sue for more than the limit, or you may give up the rest."],
+  sources: [LAWHELP, WP_SCC],
+  m: H({ head: ["anxious", "fine", "overwhelmed"], kw: ["small claims", "small claims court", "sue", "lawsuit", "court", "owed money", "deposit back", "security deposit", "demand letter", "judge", "file a claim", "contractor", "refund", "dispute", "legal"] })
+},
+{
+  id: "budgetgrocery", grp: "handy", title: "Grocery Shopping on a Tight Budget", short: "Lists, unit prices, cheap staples, and help when money runs short", mins: 8, e: 1,
+  voice: "The list is the budget. The store's job is to make you forget it.",
+  callouts: ["Shop from a list.", "Compare the unit price (price per ounce) on the shelf tag.", "Store brands and basics, often on the lower shelves.", "Frozen vegetables count as vegetables."],
+  steps: [
+    "Check what you have first, then plan a few simple meals around it. Write the list and stick to it.",
+    "Shop once a week, not hungry. Every extra trip adds impulse buys.",
+    "Online ordering with pickup or delivery saves energy and stops impulse buys. Pickup is often free over a minimum.",

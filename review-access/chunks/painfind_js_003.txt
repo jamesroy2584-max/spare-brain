@@ -1,0 +1,90 @@
+const nav = (n, label = "Next") => `<div class="pf-nav">${n > 0 ? `<button class="btn ghost" data-pf="back">Back</button>` : ""}<button class="btn primary lg" data-pf="next">${label}</button></div>`;
+const head = (n, h, sub) => `<section class="list-h pf-h"><div><p class="eyebrow">Pain finder · ${n + 1} of 6</p><h1>${h}</h1>${sub ? `<p class="muted">${sub}</p>` : ""}</div></section>`;
+const chk = (attr, k, label, on, sub) => `<button type="button" class="pf-opt${on ? " on" : ""}" role="checkbox" aria-checked="${on}" data-${attr}="${k}"><span class="pf-box" aria-hidden="true"></span><span><b>${esc(label)}</b>${sub ? `<span class="muted sm">${esc(sub)}</span>` : ""}</span></button>`;
+
+// Body figure, front and back. Shows what you've picked; the buttons do the picking.
+function fig(sel) {
+  const on0 = (k) => (sel.includes(k) || sel.includes("skin") ? " on" : "");
+  return figW((k) => `class="pf-z${on0(k)}"`, `Body outline, front and back${sel.length ? ". Marked: " + esc(sel.map((k) => RL[k]).join(", ")) : ""}`, "pf-fig");
+}
+// z(k) returns the attributes for zone k. Shared by the picker figure and the doctor-summary heat map.
+function figW(z, label, cls) {
+  const body = (ox, back) => `
+    <circle ${z("head")} cx="${ox}" cy="22" r="16"/>${back ? "" : `<ellipse ${z("face")} cx="${ox}" cy="29" rx="10" ry="7"/>`}
+    <rect ${z("neck")} x="${ox - 6}" y="37" width="12" height="10" rx="3"/>
+    <rect ${z(back ? "upback" : "chest")} x="${ox - 20}" y="46" width="40" height="40" rx="9"/>
+    <rect ${z(back ? "lowback" : "belly")} x="${ox - 18}" y="87" width="36" height="28" rx="7"/>
+    <ellipse ${z("shoulders")} cx="${ox - 25}" cy="52" rx="9" ry="7"/><ellipse ${z("shoulders")} cx="${ox + 25}" cy="52" rx="9" ry="7"/>
+    <rect ${z("arms")} x="${ox - 37}" y="59" width="11" height="58" rx="5.5"/><rect ${z("arms")} x="${ox + 26}" y="59" width="11" height="58" rx="5.5"/>
+    <circle ${z("arms")} cx="${ox - 31.5}" cy="124" r="6"/><circle ${z("arms")} cx="${ox + 31.5}" cy="124" r="6"/>
+    <rect ${z("hips")} x="${ox - 20}" y="116" width="40" height="22" rx="8"/>
+    <rect ${z("legs")} x="${ox - 18}" y="139" width="15" height="84" rx="7"/><rect ${z("legs")} x="${ox + 3}" y="139" width="15" height="84" rx="7"/>
+    <ellipse ${z("feet")} cx="${ox - 11}" cy="229" rx="9" ry="5"/><ellipse ${z("feet")} cx="${ox + 11}" cy="229" rx="9" ry="5"/>
+    <text x="${ox}" y="250" text-anchor="middle" class="pf-fl">${back ? "Back" : "Front"}</text>`;
+  return `<svg class="${cls}" viewBox="0 0 240 258" role="img" aria-label="${label}">${body(60, false)}${body(180, true)}</svg>`;
+}
+
+function vSafe() {
+  return `${head(0, "Something hurts", "First, a quick safety check. Then we figure out what kind of pain it is and what to try.")}
+    <section class="pf-wrap"><h2>Any of these right now?</h2><p class="muted sm">Tap one if it fits. If none do, tap "None of these."</p>
+    <div class="pf-opts">${FLAGS.map(([k, t]) => `<button type="button" class="pf-opt flag" data-pff="${k}"><span><b>${esc(t)}</b></span></button>`).join("")}</div></section>
+    <div class="pf-nav"><button class="btn primary lg" data-pf="next">None of these</button></div>
+    ${H.sick ? `<p class="muted sm">Not really pain? <button class="linkbtn" data-pf="sick">Feeling sick or wiped out instead</button></p>` : ""}
+    ${H.nf ? `<p class="muted sm">Numb, tingling, or weird skin feelings? <button class="linkbtn" data-pf="nf">Nerve and skin check</button></p>` : ""}
+    <p class="muted fine">Not medical advice. If something feels seriously wrong, trust that and call.</p>`;
+}
+function vFlag() {
+  const f = FLAGS.find((x) => x[0] === d.flag), lv = f[2];
+  const t = lv === "911" ? ["Call 911 now", "Don't drive yourself. Unlock the door if you can, and sit or lie down. If you're alone, call first, then text someone close."]
+    : lv === "doc" ? ["Get seen today", "Call your doctor's office now and tell them exactly what you tapped. If they're closed or you can't reach them, go to urgent care or the ER. If it gets worse fast, call 911."]
+    : ["Call your neurologist today", "New or worse MS symptoms lasting over a day can be a relapse. Call your neurologist's office today. Sudden vision loss, sudden weakness on one side, or trouble speaking: call 911."];
+  return `<section class="list-h"><div><p class="eyebrow">Safety check</p><h1>${t[0]}</h1></div></section>
+    <section class="pf-wrap pf-flag ${lv}"><p><b>You tapped:</b> ${esc(f[1])}.</p><p>${esc(t[1])}</p>
+    <div class="cta-row">${lv === "911" || lv === "doc" ? `<a class="btn sos" href="tel:911">Call 911</a>` : ""}${lv === "ms" ? `<button class="btn ghost" data-pfg="msrelapse">Is it a relapse?</button>` : ""}${d.flag === "chest" ? `<button class="btn ghost" data-pfg="isitheart">Is it a heart attack?</button>` : ""}${d.flag === "stroke" ? `<button class="btn ghost" data-pfg="isitstrokems">Is it a stroke?</button>` : ""}${d.flag === "head" ? `<button class="btn ghost" data-pfg="isithead">Hit my head</button>` : ""}${d.flag === "belly" ? `<button class="btn ghost" data-pfg="isitbelly">IBS or something else?</button>` : ""}</div></section>
+    <div class="pf-nav"><button class="btn ghost" data-pf="unflag">I tapped that by mistake</button></div>`;
+}
+function vWhere() {
+  if (d.scan === -2) return `${head(1, "Pain can hide", "If you can't feel pain clearly, your body may still be showing it. Any of these going on?")}
+    <section class="pf-wrap"><div class="pf-opts">${HIDE.map(([k, t]) => chk("pfh", k, t, d.hide.includes(k))).join("")}</div>
+    <p class="muted sm">Did you tap two or more? Then something is probably bothering your body. Next, the app checks one body area at a time.</p></section>
+    <div class="pf-nav"><button class="btn ghost" data-pf="scanoff">Back to the list</button><button class="btn primary lg" data-pf="scan0">Start the body scan</button></div>`;
+  if (d.scan >= 0) {
+    const r = REG[d.scan], has = d.where.includes(r[0]);
+    return `<section class="list-h pf-h"><div><p class="eyebrow">Body scan · ${d.scan + 1} of ${REG.length}</p><h1>${esc(r[1])}</h1><p class="muted">${esc(r[2])}</p></div></section>
+      <section class="pf-wrap pf-scan"><p class="muted sm">Take 2 slow breaths and just notice. No right answer.</p>
+      <div class="pf-opts"><button class="pf-opt${has ? " on" : ""}" data-pfs="yes"><span><b>Something's there</b><span class="muted sm">Hurts, or feels off or weird</span></span></button>
+      <button class="pf-opt" data-pfs="no"><span><b>Nothing here</b></span></button><button class="pf-opt" data-pfs="unsure"><span><b>Not sure</b><span class="muted sm">Skip it for now</span></span></button></div>
+      ${d.where.length ? `<p class="muted sm">Marked so far: ${esc(d.where.map((k) => RL[k]).join(", "))}.</p>` : ""}</section>
+      <div class="pf-nav"><button class="btn ghost" data-pf="back">Back</button><button class="btn ghost" data-pf="scandone">Done scanning</button></div>`;
+  }
+  return `${head(1, "Where is it?", "Tap every spot that hurts or feels off. Can't tell? Try the slow body scan.")}
+    <section class="pf-wrap pf-where">${fig(d.where)}
+      <div class="pf-opts two">${REG.map(([k, l]) => chk("pfw", k, l, d.where.includes(k))).join("")}</div>
+      <button class="btn ghost pf-scanbtn" data-pf="hide">I can't tell. Help me check</button></section>${nav(1)}`;
+}
+function vFeel() {
+  return `${head(2, "What's it like?", `Tap any that fit. Pick more than one if it's mixed.${d.where.length ? ` Thinking about: your ${esc(places(d.where))}.` : ""}`)}
+    <section class="pf-wrap"><div class="pf-opts">${FEEL.map(([k, l, s]) => chk("pfe", k, l, d.feel.includes(k), s)).join("")}</div></section>${nav(2)}`;
+}
+function vClue() {
+  return `${head(3, "What might have set it off?", "Tap any that happened today. Skip if none.")}
+    <section class="pf-wrap"><div class="pf-opts two">${CLUE.map(([k, l]) => chk("pfc", k, l, d.clue.includes(k))).join("")}</div></section>${nav(3)}`;
+}
+function vNum() {
+  return `${head(4, "How much is it getting in the way?", "Rate it by what it stops you doing, not by how tough you are. Optional.")}
+    <section class="pf-wrap">${H.NMP.scale(d.p, "pfp", "Pain right now, 0 to 10")}</section>${nav(4, d.p == null ? "Skip" : "Next")}`;
+}
+function actBtn(a) {
+  if (!a) return "";
+  const [t, v] = a;
+  if (t === "toy") return `<button class="btn ghost sm" data-pft="${v}">${v === "breathe" ? "Breathe with me" : v === "wrap" ? "Bubble wrap" : "Open a toy"}</button>`;
+  if (t === "guide") return `<button class="btn ghost sm" data-pfg="${v}">Open guide</button>`;
+  if (t === "fit") return `<button class="btn ghost sm" data-pfx="${v}">${v === "yoga" ? "Gentle stretches" : "Seated moves"}</button>`;
+  return "";
+}
+function vPlan() {
+  const R = guess(d), k = d.alt || R[0].k, K = KIND[k], top = R.find((x) => x.k === k) || R[0], others = R.filter((x) => x.k !== k && x.k !== "general" && x.s >= 2).slice(0, 2);
+  const hb = helpedBefore(k, d.where), p = d.p;
+  const sum = [d.where.length ? `Where: ${places(d.where)}` : "", d.feel.filter((x) => x !== "dunno").length ? `Feels: ${andL(d.feel.filter((x) => x !== "dunno").map((x) => FS[x]))}` : "", p != null ? `Pain ${p}` : ""].filter(Boolean).join(" · ");
+  const hiNote = p != null && p >= 7 ? `<p class="pf-warn"><b>Pain at ${p} is severe.</b> Do the first step, then rest. If it's new, sudden, or keeps climbing, call your doctor.</p>` : "";
+  const newNote = d.clue.includes("new") ? `<p class="pf-warn"><b>New pain you've never had before</b> is worth a call to your doctor, even if it's not severe. Try these in the meantime.</p>` : "";

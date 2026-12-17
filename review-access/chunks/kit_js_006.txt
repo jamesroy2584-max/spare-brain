@@ -1,0 +1,96 @@
+        $("#snd", b).dataset.z = sm >= 85 ? "hi" : sm >= 70 ? "mid" : "lo"; $("#sd-safe", b).textContent = safeFor(sm); }, 250);
+    } catch (e) { $("#sd-safe", b).textContent = e && e.name === "NotAllowedError" ? (IOS ? "Microphone access was blocked. In iPhone Settings, open Safari, then Microphone, and allow it. Then reopen this tool." : "Microphone access was blocked. Allow it from the icon next to the web address, then reopen this tool.") : "Couldn't open the microphone."; }
+  };
+  $("#sd-rs", b).onclick = () => { mx = 0; sum = 0; n = 0; $("#sd-mx", b).textContent = "--"; $("#sd-av", b).textContent = "--"; };
+  $$("[data-sda]", b).forEach((x) => x.onclick = () => { st.off = clamp((st.off || 0) + +x.dataset.sda, -20, 20); save(); offTxt(); });
+}
+
+// =====================================================================
+// SHOP MATH: tape-measure calculator, concrete, unit converter
+// =====================================================================
+// Tape math parser: 5' 3 7/16" + 2 1/8 - 3/4 x 2 / 3 ( ). Plain numbers are inches. Result in inches.
+function tapeParse(src) {
+  const s = String(src).replace(/[×xX*]/g, "*").replace(/÷/g, "/").replace(/[−–]/g, "-").replace(/”|''/g, '"').replace(/[’′]/g, "'");
+  let i = 0; const peek = () => { while (s[i] === " ") i++; return s[i]; };
+  const num = () => { while (s[i] === " ") i++; const m = /^\d+(\.\d+)?|^\.\d+/.exec(s.slice(i)); if (!m) return null; i += m[0].length; return parseFloat(m[0]); };
+  // A measurement: [feet'] [whole] [a/b] ["], or a bare number. Plain numbers are inches.
+  const inch = (a) => {
+    // "7/16" written tight (no spaces) is a fraction
+    if (s[i] === "/" && /\d/.test(s[i + 1] || "") && Number.isInteger(a)) { const sv = i; i++; const d = num(); if (d && Number.isInteger(d)) { if (peek() === '"') i++; return a / d; } i = sv; }
+    // "3 7/16" is a mixed number
+    const sv = i; const n2 = num();
+    if (n2 != null && Number.isInteger(a) && Number.isInteger(n2) && s[i] === "/" && /\d/.test(s[i + 1] || "")) { i++; const d = num(); if (d && Number.isInteger(d)) { if (peek() === '"') i++; return a + n2 / d; } }
+    i = sv; if (peek() === '"') i++; return a;
+  };
+  const meas = () => {
+    const a = num(); if (a == null) return null;
+    if (peek() === "'") { i++; const sv = i; const b2 = num(); if (b2 == null) { i = sv; return a * 12; } return a * 12 + inch(b2); }
+    return inch(a);
+  };
+  const fac = () => { const c = peek(); if (c === "(") { i++; const v = expr(); if (peek() === ")") i++; return v; } if (c === "-") { i++; return -fac(); } const m = meas(); if (m == null) throw new Error("bad"); return m; };
+  const term = () => { let v = fac(); for (;;) { const c = peek(); if (c === "*") { i++; v *= fac(); } else if (c === "/") { i++; const d = fac(); if (!d) throw new Error("div0"); v /= d; } else return v; } };
+  const expr = () => { let v = term(); for (;;) { const c = peek(); if (c === "+") { i++; v += term(); } else if (c === "-") { i++; v -= term(); } else return v; } };
+  const v = expr(); if (peek() !== undefined) throw new Error("bad"); return v;
+}
+const sm = () => (K().sm ||= { tab: "tape", den: 16, ex: "", c: { L: "", W: "", T: "4", hd: "10", hdp: "24", hn: "1", post: "4", bag: 80, w: 1 }, cv: { cat: "len", v: "1", u: "in" } });
+const CONV = {
+  len: ["Length", [["in", "inches", 1], ["ft", "feet", 12], ["yd", "yards", 36], ["mi", "miles", 63360], ["mm", "millimeters", 1 / 25.4], ["cm", "centimeters", 1 / 2.54], ["m", "meters", 39.3700787]]],
+  wt: ["Weight", [["oz", "ounces", 1], ["lb", "pounds", 16], ["g", "grams", 0.0352739619], ["kg", "kilograms", 35.2739619]]],
+  vol: ["Volume", [["tsp", "teaspoons", 1 / 6], ["tbsp", "tablespoons", 0.5], ["floz", "fluid ounces", 1], ["cup", "cups", 8], ["qt", "quarts", 32], ["gal", "gallons", 128], ["ml", "milliliters", 0.033814], ["l", "liters", 33.814]]],
+  area: ["Area", [["sqin", "square inches", 1 / 144], ["sqft", "square feet", 1], ["sqyd", "square yards", 9], ["acre", "acres", 43560], ["sqm", "square meters", 10.7639104]]],
+  temp: ["Temperature", [["f", "°F"], ["c", "°C"]]],
+};
+const BAGS = { 40: 0.30, 50: 0.375, 60: 0.45, 80: 0.60 };
+function vShop() {
+  const Sm = sm();
+  const tabs = `<div class="chips kit-c kit-tabs" role="radiogroup" aria-label="Shop math">${[["tape", "Tape math"], ["conc", "Concrete"], ["conv", "Convert"]].map(([k, l]) => `<button role="radio" aria-checked="${Sm.tab === k}" data-smt="${k}">${l}</button>`).join("")}</div>`;
+  if (Sm.tab === "tape") return `${tabs}<div class="kit-shop">
+    <label class="fld"><span>Type a measurement or math</span><input id="tm-in" class="kit-in big" inputmode="text" autocomplete="off" spellcheck="false" placeholder="5' 3 7/16 + 2 1/8" value="${esc(Sm.ex)}"></label>
+    <div class="kit-keys">${["'", '"', "/", "+", "−", "×", "÷", "(", ")", "⌫"].map((k) => `<button class="btn ghost" data-tk="${esc(k)}">${esc(k)}</button>`).join("")}<button class="btn ghost" data-tk="half">Half (center)</button><button class="btn ghost" data-tk="clr">Clear</button></div>
+    <div class="kit-res" aria-live="polite"><b id="tm-r">--</b><span id="tm-r2"></span></div>
+    <div class="chips" role="radiogroup" aria-label="Round to">${[[8, "1/8"], [16, "1/16"], [32, "1/32"]].map(([v, l]) => `<button role="radio" aria-checked="${Sm.den === v}" data-tmd="${v}">${l}</button>`).join("")}</div>
+    <p class="muted sm">Plain numbers are inches. Use ' for feet. Examples: 8' - 3 5/8 · 96 / 3 · 2' 4 1/2 x 3</p></div>`;
+  if (Sm.tab === "conc") { const C = Sm.c;
+    return `${tabs}<div class="kit-shop"><h3>Slab or pad</h3><div class="kit-grid3">
+      <label class="fld"><span>Length (ft)</span><input class="kit-in" inputmode="decimal" data-cc="L" value="${esc(C.L)}"></label>
+      <label class="fld"><span>Width (ft)</span><input class="kit-in" inputmode="decimal" data-cc="W" value="${esc(C.W)}"></label>
+      <label class="fld"><span>Thick (in)</span><input class="kit-in" inputmode="decimal" data-cc="T" value="${esc(C.T)}"></label></div>
+      <p class="kit-res sm" id="cc-slab"></p>
+      <h3>Post holes</h3><div class="kit-grid3">
+      <label class="fld"><span>Hole across (in)</span><input class="kit-in" inputmode="decimal" data-cc="hd" value="${esc(C.hd)}"></label>
+      <label class="fld"><span>Depth (in)</span><input class="kit-in" inputmode="decimal" data-cc="hdp" value="${esc(C.hdp)}"></label>
+      <label class="fld"><span>How many</span><input class="kit-in" inputmode="numeric" data-cc="hn" value="${esc(C.hn)}"></label></div>
+      <div class="chips" role="radiogroup" aria-label="Post">${[["0", "No post"], ["4", "4x4 post"], ["6", "6x6 post"], ["r", "Round 3 in pipe"]].map(([v, l]) => `<button role="radio" aria-checked="${C.post === v}" data-ccp="${v}">${l}</button>`).join("")}</div>
+      <p class="kit-res sm" id="cc-hole"></p>
+      <h3>Bag size</h3><div class="chips" role="radiogroup" aria-label="Bag size">${[40, 50, 60, 80].map((v) => `<button role="radio" aria-checked="${C.bag === v}" data-ccb="${v}">${v} lb</button>`).join("")}</div>
+      <div class="chips" role="radiogroup" aria-label="Extra">${[[1, "Add 10% extra"], [0, "Exact"]].map(([v, l]) => `<button role="radio" aria-checked="${C.w === v}" data-ccw="${v}">${l}</button>`).join("")}</div>
+      <p class="muted sm">Typical bag yields: 40 lb about 0.30 cu ft, 60 lb about 0.45, 80 lb about 0.60. Check the bag; mixes vary. Over a yard or so, ready-mix delivery usually beats bags.</p></div>`; }
+  const V = Sm.cv, cat = CONV[V.cat];
+  return `${tabs}<div class="kit-shop"><div class="chips" role="radiogroup" aria-label="Kind">${Object.entries(CONV).map(([k, [l]]) => `<button role="radio" aria-checked="${V.cat === k}" data-cvc="${k}">${l}</button>`).join("")}</div>
+    <div class="kit-grid2"><label class="fld"><span>Amount</span><input id="cv-v" class="kit-in big" inputmode="decimal" value="${esc(V.v)}"></label>
+    <label class="fld"><span>From</span><select id="cv-u" class="kit-in">${cat[1].map(([k, l]) => `<option value="${k}" ${V.u === k ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
+    <ul class="kit-cvl" id="cv-out" aria-live="polite"></ul></div>`;
+}
+function sShop(b) {
+  const Sm = sm();
+  $$("[data-smt]", b).forEach((x) => x.onclick = () => { Sm.tab = x.dataset.smt; save(); rerender(); });
+  if (Sm.tab === "tape") {
+    const inp = $("#tm-in", b);
+    const calc = () => {
+      Sm.ex = inp.value; save(); const r = $("#tm-r", b), r2 = $("#tm-r2", b);
+      if (!inp.value.trim()) { r.textContent = "--"; r2.textContent = ""; return; }
+      try { const v = tapeParse(inp.value); r.textContent = ftIn(v, Sm.den); r2.textContent = `${frac(v, Sm.den)} in · ${(v * 25.4).toFixed(1)} mm · ${(v / 12).toFixed(3)} ft`; }
+      catch (e) { r.textContent = "--"; r2.textContent = e.message === "div0" ? "Can't divide by zero." : "Keep typing, or check the format."; }
+    };
+    inp.oninput = calc;
+    $$("[data-tk]", b).forEach((x) => x.onclick = () => {
+      const k = x.dataset.tk;
+      if (k === "clr") inp.value = ""; else if (k === "⌫") inp.value = inp.value.slice(0, -1);
+      else if (k === "half") { try { const v = tapeParse(inp.value); inp.value = frac(v / 2, 32).replace(/^(\d+) (\d+\/\d+)$/, "$1 $2"); } catch (e) {} }
+      else inp.value += k === "/" ? "/" : ["+", "−", "×", "÷"].includes(k) ? ` ${k} ` : k;
+      calc(); inp.focus();
+    });
+    $$("[data-tmd]", b).forEach((x) => x.onclick = () => { Sm.den = +x.dataset.tmd; save(); rerender(); });
+    calc();
+  } else if (Sm.tab === "conc") {
+    const C = Sm.c, n = (k) => { const v = parseFloat(C[k]); return isFinite(v) && v > 0 ? v : 0; };

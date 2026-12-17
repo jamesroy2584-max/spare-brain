@@ -1,0 +1,90 @@
+/* Feeling sick? and Wiped out? (v135). Home-nurse style finders that sit next to the Pain finder.
+   Same pattern: one question per screen, big buttons, everything skippable, safety check first.
+   "sick": safety check, what's going on, a few details, then a nurse plan with steps, what to watch, when to call,
+   and an optional sick-day log (fluids, pee, temperature, fever medicine times).
+   "tired": safety check, what the tiredness feels like, likely causes, battery level, then a plan and an energy budget.
+   Saved on this phone only. Not medical advice. */
+window.NMSickFind = function (H) {
+"use strict";
+const { $, $$, esc, save, toast, isoOff } = H;
+const S = () => H.S();
+const log = () => (S().sf ||= []);
+const dlog = () => (S().sfd ||= []);
+const SF_MAX = 300;
+const andL = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+const lc = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+const NURSE = "Not sure? Call your doctor's after-hours line, or the 24-hour nurse line on the back of your insurance card. Describing it to a nurse is free and fast.";
+
+// ---------- Safety checks. Levels: 911, er (ER now), doc (today), week (this week), neuro, 988 ----------
+const SICK_FLAGS = [
+  ["breath", "Hard to breathe, short of breath sitting still, or lips or face turning blue or gray", "911"],
+  ["chest", "Chest pain or pressure that won't go away", "911"],
+  ["confuse", "Confused, very hard to wake up, or had a seizure", "911"],
+  ["stroke", "Face drooping, sudden weakness on one side, or slurred speech", "911"],
+  ["allergy", "Swollen lips, tongue, or throat, or hives with trouble breathing or feeling faint", "911"],
+  ["blood", "Throwing up blood or something like coffee grounds, or black or bloody poop", "911"],
+  ["neck", "Fever with a stiff neck, a bad headache, or a new rash", "er"],
+  ["belly", "Severe belly pain that won't let up", "er"],
+  ["fluids", "Can't keep any fluids down, or haven't peed in 8 hours or more", "doc"],
+  ["worse", "Got better, then came back worse with fever or cough", "doc"],
+  ["immune", "Fever while on an MS drug that affects your immune system, like an infusion", "doc"],
+  ["ms", "New or worse MS symptoms (vision, weakness, numbness, balance) lasting more than a day", "neuro"],
+];
+const TIRED_FLAGS = [
+  ["stroke", "Face drooping, sudden weakness on one side, or slurred speech", "911"],
+  ["chest", "Tired with chest pain, shortness of breath, or a racing or skipping heartbeat", "911"],
+  ["self", "Thoughts of hurting yourself, or of not wanting to be here", "988"],
+  ["faint", "Fainted or nearly fainted", "doc"],
+  ["fever", "Exhausted with a fever, or so drowsy you can't stay awake", "doc"],
+  ["ms", "New or worse MS symptoms (vision, weakness, numbness, balance) lasting more than a day", "neuro"],
+  ["weeks", "Tired for weeks along with weight loss you can't explain, night sweats, or being very thirsty", "week"],
+];
+const FLAGS = () => d.m === "tired" ? TIRED_FLAGS : SICK_FLAGS;
+const LV = {
+  "911": ["Call 911 now", "Don't drive yourself. Unlock the door if you can, and sit or lie down. If you're alone, call first, then text someone."],
+  er: ["Go to the ER now", "Have someone drive you, or call 911 if you can't get there safely. Bring your med list. Tell them about your MS and your MS medicine."],
+  doc: ["Call your doctor today", "Call your doctor's office now and tell them exactly what you tapped. Closed, or can't reach them? Use the after-hours line, urgent care, or the ER. If it gets worse fast, call 911."],
+  week: ["Book a doctor visit this week", "Not an emergency, but worth a real look. Call your doctor's office and say how long it's been going on. Bring the doctor summary from the Health tab."],
+  neuro: ["Call your neurologist today", "New or worse MS symptoms lasting over a day can be a relapse. Being sick or overheated can also make old symptoms flare for a while. Either way, call your neurologist's office today and tell them if you're sick. Sudden vision loss, weakness on one side, or trouble speaking: call 911."],
+  "988": ["Call or text 988 now", "988 is the Suicide and Crisis Lifeline. Free, any time, call or text. If you're in danger right now, call 911. You don't have to feel this alone."],
+};
+const FLAG_G = { chest: "isitheart", stroke: "isitstrokems", allergy: "isitallergy", belly: "isitbelly", ms: "msrelapse", immune: "isitinfect", worse: "isitinfect", neck: "isitinfect", fluids: "homestomach", self: "msmood" };
+
+// ---------- Feeling sick: symptoms [key, label, group] ----------
+const SYM = [
+  ["nose", "Stuffy or runny nose", "Nose, throat, chest"], ["sneeze", "Sneezing or watery eyes", "Nose, throat, chest"], ["itcheye", "Itchy eyes", "Nose, throat, chest"], ["throat", "Sore or scratchy throat", "Nose, throat, chest"],
+  ["cough", "Cough", "Nose, throat, chest"], ["phlegm", "Phlegm or thick mucus", "Nose, throat, chest"], ["sinus", "Face or sinus pressure", "Nose, throat, chest"], ["ear", "Ear pain or plugged ears", "Nose, throat, chest"],
+  ["fever", "Fever or chills", "Whole body"], ["aches", "Body aches", "Whole body"], ["wiped", "Wiped out", "Whole body"], ["fog", "Brain fog", "Whole body"], ["head", "Headache", "Whole body"],
+  ["nausea", "Queasy", "Stomach"], ["vomit", "Throwing up", "Stomach"], ["diarr", "Diarrhea", "Stomach"], ["const", "Constipated", "Stomach"], ["reflux", "Heartburn or sour taste", "Stomach"],
+  ["cut", "Cut or scrape", "Skin"], ["burn", "Small burn (stove, pan, hot water)", "Skin"], ["bite", "Bug bite or sting", "Skin"], ["itch", "Itchy rash or hives", "Skin"], ["sun", "Sunburn", "Skin"],
+  ["dizzy", "Dizzy or lightheaded", "Other"], ["spin", "Room spinning", "Other"], ["nosebl", "Nosebleed", "Other"], ["sleep", "Can't sleep", "Other"], ["pee", "Burning or pain when I pee", "Other"],
+];
+const SL = Object.fromEntries(SYM.map((s) => [s[0], s[1]]));
+const SKIN = ["cut", "burn", "bite", "itch", "sun", "nosebl"];
+const GUT = ["nausea", "vomit", "diarr"];
+const DUR = [["today", "Started today"], ["2d", "2 to 3 days"], ["4d", "4 to 7 days"], ["1w", "1 to 3 weeks"], ["3w", "More than 3 weeks"]];
+const DIR = [["better", "Getting better"], ["same", "About the same"], ["worse", "Getting worse"], ["back", "Got better, then worse"]];
+const FEV = [["none", "No fever, or didn't check"], ["lo", "Under 100.4°F"], ["f1", "100.4 to 101.9°F"], ["f2", "102 to 102.9°F"], ["f3", "103°F or higher"]];
+const FLU = [["ok", "Keeping fluids down"], ["sips", "Small sips only"], ["no", "Can't keep anything down"]];
+const lbl = (L, k) => (L.find((x) => x[0] === k) || [])[1] || "";
+
+// ---------- Feeling sick: nurse plans ----------
+// steps [title, detail, action?]  action: ["guide", id] | ["toy", k] | ["fit", cat] | ["pf"] | ["tired"]
+// watch: things to keep an eye on. call: when to call. trk: show the sick-day log. inf: infection, so MS notes apply.
+const KIND = {
+  cold: { n: "Common cold", g: "homecold", trk: 1, inf: 1, what: "A virus in your nose and throat. Annoying, not dangerous for most people. It usually runs about a week, sometimes two. Antibiotics don't help colds.", steps: [
+    ["Rest more than you think you need", "Your body fights better lying down. Cancel what you can."],
+    ["A drink every hour you're awake", "Water, warm tea, broth. Use the glass counter below."],
+    ["Ease the stuffiness", "Steam from a shower or a bowl of hot water, or salt-water nose spray. A humidifier helps dry noses too."],
+    ["Warm tea with honey for a cough or throat", "Honey soothes and calms a cough for many adults."],
+    ["Cold medicine only if you need it", "Many contain acetaminophen, so don't double up. Some make you drowsy, and that stacks with nerve pain meds. Ask the pharmacist which one fits your med list."]],
+    watch: ["Fever over 102°F, or any fever lasting more than 3 days", "Getting better, then suddenly worse", "Ear pain, face pain, or thick mucus with fever after a week", "Trouble breathing or wheezing"],
+    call: "Not improving after 3 weeks, sudden worsening, a high fever, or trouble breathing: call your doctor. On an immune-affecting MS drug? Tell your neurologist's office you're sick." },
+  flu: { n: "Flu or COVID-like illness", g: "homeflu", trk: 1, inf: 1, what: "Fever, body aches, and being knocked flat point to flu, COVID, or another bug like them. Most people get through it at home. People with health conditions like MS should call early, because antiviral medicine works best when it's started in the first day or two.", steps: [
+    ["Call your doctor's office today", "Say you have flu-like symptoms, MS, and what MS medicine you're on. Ask about a test and antiviral medicine. It's a phone call, not a visit, most of the time."],
+    ["Stay home and rest", "Away from other people, including in the house if you can. A mask helps if you have to be around others."],
+    ["Fluids all day", "Small and often. Use the counter below. Pale pee means you're keeping up."],
+    ["Fever medicine for comfort, if it's OK for you", "Acetaminophen or ibuprofen, as the label says. Log the time below so you don't double-dose."],
+    ["Cool the room, light layers", "Fever plus MS heat sensitivity can make old symptoms flare. Cool cloths help."]],
+    watch: ["Trouble breathing, chest pain, confusion, can't stay awake", "Not peeing, or can't keep fluids down", "Better, then fever or cough comes back worse", "MS symptoms getting worse"],
+    call: "Any emergency sign (trouble breathing, chest pain or pressure, confusion, seizures, not peeing, severe weakness): get emergency care. You can go back to normal life when you've been fever-free for 24 hours without fever medicine and are getting better overall." },

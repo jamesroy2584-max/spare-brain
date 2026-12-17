@@ -1,0 +1,92 @@
+/* Spare Brain field guides, part 15: Daily care. grp "care". Teeth, washing, dressing, food, water, meds, getting started,
+   pacing, sensory needs, routines, equipment and help, and when self-care keeps slipping. Written for low-energy days,
+   neurodivergent brains, and disabled bodies. Not medical advice. */
+(() => {
+const ADA = ["American Dental Association: Home oral care (2 minutes, twice a day, fluoride)", "https://www.ada.org/resources/ada-library/oral-health-topics/home-care"];
+const MH = ["MouthHealthy (ADA): Toothbrushes, manual or powered both work", "https://www.mouthhealthy.org/all-topics-a-z/toothbrushes"];
+const NASH = ["National Autistic Society: Keeping healthy (sensory-friendly washing and dressing)", "https://www.autism.org.uk/advice-and-guidance/physical-health/keeping-healthy"];
+const NAS = ["National Autistic Society: Autism and sensory processing", "https://www.autism.org.uk/advice-and-guidance/about-autism/sensory-processing"];
+const NHSAC = ["NHS Autism Central: Personal care", "https://www.autismcentral.nhs.uk/guidance/personal-care"];
+const LOTH = ["NHS Lothian: Daily living and sensory differences for autistic adults (PDF)", "https://policyonline.nhslothian.scot/wp-content/uploads/2023/03/ASD_PDP_S2_Daily_Living-Sensory_Differences.pdf"];
+const MSFALL = ["National MS Society: Brochures list (open Minimizing Your Risk of Falls)", "https://www.nationalmssociety.org/article/national-ms-society-brochures"];
+const MSCAN = ["MS Canada: Daily living and energy saving", "https://mscanada.ca/daily-living"];
+const NIAFALL = ["National Institute on Aging: Preventing falls at home, room by room", "https://www.nia.nih.gov/health/falls-and-falls-prevention/preventing-falls-home-room-room"];
+const MLBATH = ["MedlinePlus: Bathroom safety for adults", "https://medlineplus.gov/ency/patientinstructions/000021.htm"];
+const LEEDS = ["Leeds Teaching Hospitals NHS: Energy conservation and daily activities", "https://www.leedsth.nhs.uk/patients/resources/energy-conservation-and-daily-activities/"];
+const WAYNE = ["Wayne State University OT: Energy conservation for daily living (PDF)", "https://applebaum.wayne.edu/occupational-therapy/resources/lifestyle_-_energy_conservation_techniques_for_daily_living.pdf"];
+const MYPLATE = ["MyPlate (USDA): Healthy eating for adults", "https://www.myplate.gov/tip-sheet/healthy-eating-adults"];
+const CDCW = ["CDC: About water and healthier drinks", "https://www.cdc.gov/healthy-weight-growth/water-healthy-drinks/"];
+const NIHW = ["NIH News in Health: Hydrating for health", "https://newsinhealth.nih.gov/2023/05/hydrating-health"];
+const NIAMED = ["National Institute on Aging: Taking medicines safely", "https://www.nia.nih.gov/health/medicines-and-medication-management/taking-medicines-safely-you-age"];
+const MLROUT = ["MedlinePlus: Taking medicine at home, create a routine", "https://medlineplus.gov/ency/patientinstructions/000613.htm"];
+const MLORG = ["MedlinePlus: Keeping your medicines organized (missed doses)", "https://medlineplus.gov/ency/patientinstructions/000600.htm"];
+const CHEF = ["CHADD: Executive function skills", "https://chadd.org/about-adhd/executive-function-skills/"];
+const CHHAB = ["CHADD: Habits and routines with adult ADHD (PDF)", "https://chadd.org/wp-content/uploads/2018/06/ATTN_02_16_ADHDAndHabits.pdf"];
+const CCBD = ["Cleveland Clinic: Body doubling for ADHD", "https://health.clevelandclinic.org/body-doubling-for-adhd"];
+const CDCPACE = ["CDC: Managing ME/CFS (pacing and the energy envelope)", "https://www.cdc.gov/me-cfs/management/index.html"];
+const CDCPEM = ["CDC: Strategies to prevent worsening of symptoms (pacing)", "https://www.cdc.gov/me-cfs/hcp/clinical-care/treating-the-most-disruptive-symptoms-first-and-preventing-worsening-of-symptoms.html"];
+const AMMES = ["American ME and CFS Society: Pacing", "https://ammes.org/pacing/"];
+const AOTA = ["AOTA: What is occupational therapy?", "https://www.aota.org/about/what-is-ot"];
+const MDME = ["Medicare.gov: Coverage of durable medical equipment (PDF)", "https://www.medicare.gov/publications/11045-medicare-coverage-of-dme-and-other-devices.pdf"];
+const MCOM = ["Medicare.gov: Commode chairs coverage", "https://www.medicare.gov/coverage/commode-chairs"];
+const ELDER = ["Eldercare Locator: local aging and disability help, 1-800-677-1116", "https://eldercare.acl.gov/home"];
+const H211 = ["211: Local help for bills, food, and services", "https://211.org/"];
+const NIMHD = ["NIMH: Depression", "https://www.nimh.nih.gov/health/publications/depression"];
+const NIMHH = ["NIMH: My mental health, do I need help?", "https://www.nimh.nih.gov/health/publications/my-mental-health-do-i-need-help"];
+const L988 = ["988 Suicide & Crisis Lifeline", "https://988lifeline.org/"];
+
+const NOTE = "Not medical advice. Your care team's plan wins.";
+const M = (o) => ({ head: ["cantstart", "overwhelmed", "fine"], loc: ["home", "bed"], who: ["alone", "family"], ...o, kw: [...new Set([...(o.kw || []), "self care", "self-care", "adl", "adls", "daily care", "hygiene", "routine"])] });
+
+window.GUIDES = window.GUIDES || [];
+window.GUIDES.push(
+{
+  id: "carestart", grp: "care", title: "Daily Care: The Bare Minimum", short: "The minimum that keeps you okay, in order", mins: 5, e: 1,
+  voice: "On a bad day you're not trying to win. You're trying to stay above the floor.",
+  callouts: ["Meds on time.", "Water and something to eat.", "Teeth, or at least a rinse.", "Wash the spots that matter: face, armpits, groin."],
+  steps: [
+    "Pick your floor: the few things that keep you safe and okay even on the worst day. For most people that's meds, water, food, teeth, toilet, and some rest.",
+    "Order matters. Meds first (they're time-sensitive), then water and food, then teeth, then a quick clean.",
+    "Write a bad-day version of each item. Teeth: a fluoride rinse. Shower: a washcloth on face, pits, and privates. Food: a no-cook plate.",
+    "Put the list where you'll see it: bathroom mirror, phone lock screen, or as repeating tasks here.",
+    "Hit the floor first. Anything above it is a bonus, not a requirement.",
+    "Good day? Do the full versions. Bad day? Floor only, and that counts as a full win.",
+    NOTE
+  ],
+  shortcut: "Do the bare minimum first: meds, water, food, teeth, quick clean. Everything else is extra credit.",
+  avoid: ["Don't skip the whole thing because you can't do the full version.", "Don't measure yourself against a good-day you.", "Don't stack your floor so high it stops being a floor."],
+  sources: [WAYNE, LEEDS, NIMHD],
+  m: M({ head: ["overwhelmed", "cantstart", "scattered"], fuel: [1], body: [2, 3], kw: ["where do i start", "basic needs", "bare minimum", "taking care of myself", "cant take care of myself", "falling apart", "neglecting myself", "low energy day"] })
+},
+{
+  id: "careteeth", grp: "care", title: "Teeth When It's Hard", short: "Two minutes, twice a day, any way that works", mins: 4, e: 1,
+  voice: "Your teeth don't care where you brush them. They care that it happens.",
+  callouts: ["Fluoride toothpaste, pea-sized.", "Soft brush. Electric is fine.", "Two minutes: 30 seconds per section of your mouth.", "Too tired to brush? Rinse with fluoride mouthwash."],
+  steps: [
+    "Aim for twice a day, two minutes each, with fluoride toothpaste and a soft brush. Manual or powered both work.",
+    "Two minutes is about 30 seconds for each quarter of your mouth. A song or a phone timer handles the counting.",
+    "Sit down to brush. On the bed with a cup to spit in counts. So does the shower.",
+    "Hate the taste or foam? Try a mild or unflavored toothpaste. Hate the feel? Try a different brush head or a powered brush.",
+    "Can't manage it tonight? Rinse with water or a fluoride rinse, and brush in the morning. Once is better than none.",
+    "Clean between teeth once a day when you can. Floss picks are easier one-handed.",
+    "Keep a second kit where you crash: a brush, a tube, and a cup by the bed or couch."
+  ],
+  shortcut: "Keep a tooth kit by the bed. Brush for the length of one two-minute song. Rinse if that's all you've got.",
+  avoid: ["Don't scrub hard. Soft and thorough beats hard and fast.", "Don't skip both brushings because you missed one.", "Don't brush right after something acidic. Rinse with water and wait a bit."],
+  sources: [ADA, MH, NASH],
+  m: M({ kw: ["teeth", "brush teeth", "brushing teeth", "toothbrush", "toothpaste", "floss", "dental", "teeth not brushed", "havent brushed"] })
+},
+{
+  id: "carebathe", grp: "care", title: "Getting Clean Without Wiping Out", short: "Sit, keep it lukewarm, and spot-clean between", mins: 15, e: 2,
+  voice: "A shower that knocks you out for the afternoon isn't a win. Clean, then rest, is.",
+  callouts: ["Shower chair or bench.", "Handheld shower head.", "Lukewarm water, not hot.", "A robe, so you can dry off sitting down."],
+  steps: [
+    "Shower when you have the most energy, or right before bed so you can rest after. Don't schedule it when you're rushed.",
+    "Sit. A shower chair or tub transfer bench saves energy and lowers fall risk. Add a nonslip mat and grab bars, not towel racks.",
+    "Keep water lukewarm. Hot water can make fatigue and heat-sensitive symptoms worse for a while.",
+    "Set everything within reach before you start: soap, shampoo, washcloth, towel. A long-handled sponge reaches feet and back.",
+    "Short on energy? Spot-clean: face, armpits, privates, and feet with a washcloth at the sink. That's a real wash.",
+    "Dry off sitting down in a terry robe instead of rubbing with a towel. Then rest before you get dressed.",
+    "Full showers two or three times a week with spot-cleaning between works for many people. You pick the rhythm. " + NOTE
+  ],
+  shortcut: "Seated, lukewarm, everything in reach. Washcloth days count.",

@@ -1,0 +1,75 @@
+    const cl = $("[data-pt-clr]", m); if (cl) cl.onclick = () => { ctx.clearRect(0, 0, cv.width, cv.height); bx.clearRect(0, 0, cb.width, cb.height); spots.length = 0; nAdd = 0; nS = 0; lastAdd = Date.now(); }; }
+  const tl = $("[data-pt-tell]", m); if (tl) tl.onclick = () => { const t = $("#pt-tx", m).value.trim(), tp = $("#pt-tp", m).value.trim(); if (!t) return; p.dump ||= []; p.dump.unshift({ at: Date.now(), tp: tp.slice(0, 40), t: t.slice(0, 4000) }); if (p.dump.length > 50) p.dump.length = 50;
+    crisis = CRISIS.test(t + " " + tp); said = crisis ? "I'm really glad you told me. Please reach a person too." : HEARD[Math.floor(Math.random() * HEARD.length)]; mark("tell"); H.render(); window.scrollTo(0, 0); };
+  const tx = $("#pt-tx", m); if (tx) tx.oninput = () => { if (CRISIS.test(tx.value) && !crisis) { crisis = true; said = "I'm here. Please reach a person too."; const v = tx.value, tp = $("#pt-tp", m).value; H.render(); const t2 = $("#pt-tx"); if (t2) { t2.value = v; t2.focus(); } const p2 = $("#pt-tp"); if (p2) p2.value = tp; } };
+  $$("[data-pt-del]", m).forEach((b) => b.onclick = () => { if (!confirm("Delete this note?")) return; p.dump.splice(+b.dataset.ptDel, 1); save(); H.render(); });
+  const so = $("[data-pt-sos]", m); if (so) so.onclick = () => { stopMode(); mode = null; H.nav("sos"); };
+  const hm = $("#pt-hum", m); if (hm) hm.onchange = () => { HG().hum = hm.checked; save(); hm.checked ? humOn() : humOff(); };
+  const bzc = $("#pt-bz", m); if (bzc) bzc.onchange = () => { HG().bz = bzc.checked; save(); bzc.checked ? buzzOn() : buzzOff(); };
+  const bzk = $("#pt-bzk", m); if (bzk) bzk.onchange = () => { HG().keep = bzk.checked; save(); if (bzk.checked && HG().bz) { buzzOff(); buzzOn(); } const n = bzk.closest("label").nextElementSibling; if (n) n.textContent = bzk.checked ? "Buzzing nonstop uses more battery." : "Stops on its own after 2 minutes. Keeping it on uses more battery."; };
+  $$("[data-pt-hgr]", m).forEach((b) => b.onclick = () => { const v = b.dataset.ptHgr; HG().rad = v; save(); const r = rad(); if (v === "pause" && r && r.on()) { r.stop(); hugRad = true; } else if (v === "keep" && hugRad) { hugRad = false; radResume(); } $$("[data-pt-hgr]", m).forEach((c) => { const on = c === b; c.classList.toggle("on", on); c.setAttribute("aria-checked", on); }); });
+  const hd = $("[data-pt-hugd]", m); if (hd) hd.onclick = () => { mark("hug"); stopMode(); mode = null; H.render(); };
+  $$("[data-pt-wr]", m).forEach((b) => b.onclick = () => { const k = b.dataset.ptWr; p.wear = k || undefined; if (!k) p.season = true; save(); H.render(); });
+  const se = $("#pt-sea", m); if (se) se.onchange = () => { p.season = se.checked; save(); H.render(); };
+  $$("[data-pt-buy]", m).forEach((b) => b.onclick = () => { const it = SHOP.find((x) => x[0] === b.dataset.ptBuy); if (!it || p.pb < it[2]) return; p.pb -= it[2]; p.acc ||= []; p.acc.push(it[0]); p.wear = it[0]; save(); toast(`${it[1]}: yours to keep.`); H.render(); });
+}
+// ---- Helper bot mode: off (gone everywhere), quiet (Toys only), around (small spots on main screens) ----
+const hb = () => (P().hb || "around");
+// ---- Bubble Crawl visits: small perks now and then, a rare big one, care perks once each a day, and a welcome-back treat after a break ----
+function crawlVisit(r, mx) {
+  const p = P(); if (!p.name || p.crawl === false || hb() === "off" || !r) return "";
+  const now = Date.now(), d = today(), G = 20 * Math.pow(1.12, Math.max(0, (r.fl || 1) - 1)), fmt = (n) => Math.round(n).toLocaleString(), nmx = P().name;
+  if (!p.cv || p.cv.d !== d) p.cv = { d, n: 0, care: [], f: 0 };
+  p.cv.care ||= []; const gap = p.cl ? now - p.cl : 0; p.cl = now;
+  bigV = false; lastV = null;
+  const say = (why, rew) => { lastV = { why, rew }; return `${nmx} beeps in: “${why}” ${rew}`; };
+  if (gap >= 30 * 60e3 && gap < 8 * 36e5) { // breaks of 8+ hours already get the welcome-back chest
+    const h = gap / 36e5, g = Math.round(G * (1.5 + Math.min(h, 8) * 1.5)); r.gold = (r.gold || 0) + g; r.hp = mx; p.ses = now; p.brk = 0; bigV = true; save();
+    return say("Welcome back. While you were away I went exploring on my own, and look what I saved for you.", `+${fmt(g)} gold, health refilled.`); }
+  if (!p.ses || gap >= 30 * 60e3) { p.ses = now; p.brk = 0; }
+  if (!p.brk && now - p.ses > 45 * 60e3) { p.brk = 1; save(); return say("We've been at it a while. If you take a break, I'll save up a treat for when you're back. No rush.", ""); }
+  if (p.cv.f > 0) { p.cv.f--; save(); return ""; }
+  if (Math.random() > (p.__qaVisit ? 1 : .25)) return "";
+  p.cv.f = 2; p.cv.n++;
+  const st = state(), bfBusy = r.bf && r.bf.fl === r.fl;
+  let out;
+  if (Math.random() < .06) { const g = Math.round(G * 5); r.gold = (r.gold || 0) + g; r.hp = mx; const bf = !bfBusy; if (bf) r.bf = { k: "dmg", fl: r.fl };
+    bigV = true; out = say("Ooh, I found something shiny!", `+${fmt(g)} gold, health refilled${bf ? ", and +50% damage this floor" : ""}.`); }
+  else {
+    const order = st.low ? ["rest"] : ["water", "meds", "move", "eat", "checkin", "task", "clean", "calm", "stay", "hang", "tell", "hug", "swap"];
+    const k = order.find((x) => st.got.has(x) && !p.cv.care.includes(x)) || (st.low && !p.cv.care.includes("rest") ? "rest" : "");
+    if (k) { p.cv.care.push(k);
+      const P2 = { rest: ["Low battery day. Here's a cozy blanket.", "blanket"], water: ["You drank water today. Here's a sip for you.", "heal"], meds: ["You took your meds today. I'll keep the goblins calm.", "calm"], move: ["You moved today. Borrow some of my energy.", "dmg"], eat: ["You ate today. Lucky snack.", "gold"] }[k] || ["You took care of yourself today. Sharp eyes.", "weak"];
+      let [why, kk] = P2; if (["calm", "dmg", "gold", "weak"].includes(kk) && bfBusy) kk = "heal";
+      const REW = { heal: "Health refilled.", calm: "Goblins won't swing this floor.", dmg: "+50% damage this floor.", gold: "+50% gold this floor.", weak: "More weak spots this floor.", blanket: "Health refilled, and goblins won't swing this floor." };
+      if (kk === "heal") r.hp = mx; else if (kk === "blanket") { r.hp = mx; if (!bfBusy) r.bf = { k: "calm", fl: r.fl }; } else r.bf = { k: kk, fl: r.fl };
+      out = say(why, REW[kk]); }
+    else { const g = Math.max(2, Math.round(G * (.3 + Math.random() * .3))); r.gold = (r.gold || 0) + g; out = say(["I went poking around on my own and scrounged up a few coins.", "Found these behind a loose brick while I was exploring.", "I wandered down a side tunnel. Came back with pocket change.", "Look what I dug out of a bubble while you weren't looking.", "Just stopping by. Oh, and I found these."][Math.floor(Math.random() * 5)], `+${fmt(g)} gold.`); }
+  }
+  save(); return out;
+}
+// small spots used in Around mode
+let lastV = null, bigV = false;
+function pop(anchor) { // v223: the helper bot pops in during Bubble Crawl
+  const v = lastV; lastV = null; const big = bigV; bigV = false; if (!v || hb() === "off") return;
+  const host = (anchor && (anchor.closest(".bw-stage") || anchor.closest("dialog"))) || document.body; host.querySelector(".pt-pop")?.remove();
+  const el = document.createElement("button"); el.type = "button"; el.className = "pt-pop" + (big ? " big" : ""); el.setAttribute("aria-label", `${nm()} visit. Tap to close.`);
+  el.innerHTML = `${big ? '<span class="pt-pop-sp" aria-hidden="true">✦ ✧ ✦</span>' : ""}${draw(P().look || "g", "happy", state().lv, "sm", wear())}<span class="pt-pop-b"><b class="pt-pop-n">${nm()} says:</b>“${esc(v.why)}”<span class="pt-pop-r">${esc(v.rew)}</span><span class="pt-pop-x">Tap to close</span></span>`;
+  host.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("in")));
+  const bye = () => { el.classList.remove("in"); el.classList.add("out"); setTimeout(() => el.remove(), 450); };
+  el.onclick = bye; } // v231: stays until tapped, so slow readers can finish
+let saidOpen = false;
+function say(why, rew = "", once = false) { if (hb() !== "around" || !P().name || (once && saidOpen)) return false; if (once) saidOpen = true; lastV = { why, rew }; pop(); return true; } // v253: one-off line, tap to close. v256: only lines you did not ask for (once) are limited to one per open; game visits are not
+function strip() {
+  const p = P(); if (hb() !== "around") return "";
+  if (!p.name) return `<button class="pt-strip" data-pet>${draw("g", "happy", 2, "xxs")}<span>Want company? <b>Meet your helper bot.</b></span><span class="pt-tgo">Meet</span></button>`;
+  return ""; // v229: the docked bot already shows; only new users get the strip
+  const st = state();
+  return `<button class="pt-strip" data-pet>${draw(p.look || "g", mood(st), st.lv, "xxs", wear())}<span><b>${nm()}</b> is here if you want company.</span><span class="pt-tgo">Open</span></button>`;
+}
+function t3btn() { const p = P(); return hb() === "around" && p.name ? `<button class="btn ghost sm pt-t3b" data-pet-stay>Do one with ${nm()}</button>` : ""; }
+let stayExt = false;
+function setStay(x) { stopBr(); stopMode(); mode = "stay"; stayK = ""; stayT = x; stayExt = !!(x && x.ext); crisis = false; said = ""; mT0 = Date.now(); }
+function floatBtn(title) { const p = P(); if (hb() === "off" || !p.name) return "";
+  return `<button class="pt-float" data-pt-float aria-label="Back to ${nm()} to check off ${esc(title)}">${draw(p.look || "g", "happy", state().lv, "xs", wear())}<span>With ${nm()}<small>Tap here when you're done</small></span></button>`; }
+function edTag() { const p = P(); if (hb() === "off" || !p.name) return ""; return `<div class="pt-edtag">${draw(p.look || "g", "happy", state().lv, "xxs", wear())}<span>${nm()} is waiting right here. Save and you're back together.</span></div>`; }

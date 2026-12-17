@@ -1,0 +1,109 @@
+  avoid: ["Don't use a towel bar to pull yourself up.", "Don't take long hot showers on a heat-sensitive day.", "Don't lock the bathroom door if falls are a risk."],
+  sources: [MSFALL, MSCAN, NIAFALL, MLBATH],
+  m: M({ body: [2, 3], kw: ["shower", "bath", "bathe", "bathing", "wash", "hygiene", "smell", "stink", "havent showered", "need a shower", "shower chair", "wash my hair"] })
+},
+{
+  id: "caredress", grp: "care", title: "Getting Dressed on Low Energy", short: "Lay it out, sit down, bottom half first", mins: 10, e: 1,
+  voice: "Getting dressed is a workout nobody counts. Make it a short one.",
+  callouts: ["Lay clothes out the night before.", "Sit down to get dressed.", "Pull-on pants and slip-on shoes.", "Reacher grabber and long shoehorn."],
+  steps: [
+    "Lay out tomorrow's clothes tonight, all in one spot near where you dress.",
+    "Sit down to dress and undress. Bed edge with feet flat, or a sturdy chair with arms.",
+    "Do your bottom half first while you have the most energy. Pull underwear and pants to your knees, then stand once to pull both up.",
+    "Bring your foot to you instead of bending: cross it over your knee or rest it on a stool.",
+    "Pick easy clothes: elastic waists, front openings, soft fabrics, slip-on shoes or elastic laces.",
+    "If one side is weaker or sore, dress that side first and undress it last.",
+    "Tools that help: a reacher, a sock aid, a long-handled shoehorn, a button hook. An OT can show you which ones fit you."
+  ],
+  shortcut: "Clothes out tonight. Sit. Bottom half first. Slip-on shoes.",
+  avoid: ["Don't stand on one leg to pull on pants.", "Don't fight buttons on a bad hand day. Pick a pull-over.", "Don't dress in a hot, steamy bathroom right after a shower."],
+  sources: [LEEDS, WAYNE, NASH],
+  m: M({ body: [2, 3], kw: ["dressed", "get dressed", "getting dressed", "clothes", "pajamas", "socks", "shoes", "still in pajamas"] })
+},
+{
+  id: "careeat", grp: "care", title: "Eating Enough, On a Schedule", short: "Eat by the clock, not by hunger", mins: 5, e: 1,
+  voice: "If your body forgets to tell you it's hungry, let your phone do it.",
+  callouts: ["Phone alarm for meals.", "Some protein at each meal.", "Foods you know you can eat, kept on hand.", "Snacks within reach."],
+  steps: [
+    "Don't wait to feel hungry. Many people miss those signals, especially on low-energy or ND days. Eat by the clock instead.",
+    "Set three meal alarms and one or two snack alarms. When one goes off, eat something, even something small.",
+    "Build plates loosely: some protein, some carbs, something fresh. Over a day, aim for variety across food groups.",
+    "Keep a short list of safe foods you'll actually eat on a bad day, and keep them stocked.",
+    "Put grab-and-eat options where you sit: nuts, cheese sticks, crackers, fruit, a shake.",
+    "Cook once, eat three times. Make a double batch on a good day and freeze portions.",
+    "Have a food plan for a condition, like low-FODMAP? Keep your safe list inside it, and ask a dietitian to help you build it."
+  ],
+  shortcut: "Meal alarms, a safe-food list, and snacks within reach.",
+  avoid: ["Don't skip meals and then rely on willpower.", "Don't start a big recipe when you're already starving.", "Don't let fear of eating perfectly stop you from eating at all."],
+  sources: [MYPLATE, NAS, NHSAC],
+  m: M({ head: ["hungry", "cantstart"], kw: ["eat", "eating", "food", "meal", "meals", "hungry", "forgot to eat", "skipped meals", "havent eaten", "appetite", "safe foods", "nutrition"] })
+},
+{
+  id: "carewater", grp: "care", title: "Drink Enough Water", short: "Keep it in reach, sip on a schedule", mins: 2, e: 1,
+  voice: "Low energy is sometimes just low water. It's the cheapest thing on this list to fix.",
+  callouts: ["A big bottle within reach.", "A few sips every hour.", "Refill the bottle at set times, like meals.", "Hot day? Drink more."],
+  steps: [
+    "Keep a big bottle where you sit, filled, every day. You'll drink more if you don't have to get up.",
+    "Tie sips to things you already do: every alarm, every bathroom trip, every time you sit back down.",
+    "Rough average for total fluids is about 9 cups a day for women and 13 for men. Food counts too. Heat and activity raise it.",
+    "Plain water, unsweetened tea, coffee, sparkling water, and milk all count. Go easy on sugary drinks.",
+    "Hot day or heat-sensitive? Drink before you're thirsty and keep it cold.",
+    "Pale yellow pee is a decent sign you're on track. Dark yellow means drink more.",
+    "Have a heart or kidney condition, or a fluid limit? Follow that plan instead. " + NOTE
+  ],
+  shortcut: "Full bottle in reach. Sip every time you sit down.",
+  avoid: ["Don't wait for thirst on a hot day.", "Don't count energy drinks as water.", "Don't chug a huge amount at once to catch up."],
+  sources: [CDCW, NIHW],
+  m: M({ kw: ["water", "drink", "drinking water", "hydrate", "hydration", "thirsty", "dehydrated", "havent had water"] })
+},
+{
+  id: "caremeds", grp: "care", title: "Meds Every Day, No Guessing", short: "Pillbox, anchor habit, and a missed-dose rule", mins: 10, e: 1,
+  voice: "You shouldn't have to remember whether you took it. The pillbox remembers for you.",
+  callouts: ["Weekly pill box.", "Keep it next to something you do every day, like coffee.", "Phone alarm.", "A current list of your meds."],
+  steps: [
+    "Fill a weekly pillbox once a week, same day, same time. Morning and evening rows if you need them.",
+    "Keep the pillbox next to something you never skip: the coffee maker, your toothbrush, the dog's food. That habit becomes the reminder.",
+    "Set a phone alarm for each dose time. Turn the alarm off only after the pill is in your mouth.",
+    "Not sure if you took a dose? The pillbox answers. If the slot is empty, you took it.",
+    "Know your missed-dose rule for each med. For many meds, you skip the missed dose and take the next one on time. Never double up unless your doctor or pharmacist says to.",
+    "Keep a med list with names, doses, and times in your wallet and phone. Bring it to every appointment.",
+    "Ask your pharmacist to line up refill dates so you make one trip instead of five. Never stop a med suddenly without asking. " + NOTE
+  ],
+  shortcut: "Pillbox by the coffee maker, alarm on your phone, list in your wallet.",
+  avoid: ["Don't double a dose to catch up unless you've been told to.", "Don't take meds in the dark.", "Don't stop a prescription on your own because you feel better."],
+  sources: [NIAMED, MLROUT, MLORG],
+  m: M({ kw: ["meds", "medication", "medicine", "pills", "pill", "pillbox", "forgot my meds", "missed dose", "meds not taken", "refill", "prescription"] })
+},
+{
+  id: "carestuck", grp: "care", title: "When You Can't Make Yourself Do It", short: "For when knowing isn't the problem", mins: 5, e: 1,
+  voice: "You know you should shower. Knowing was never the problem. Starting is.",
+  callouts: ["Make the task smaller.", "Do it with someone nearby.", "Pair it with something you enjoy.", "Remove one step that's in the way."],
+  steps: [
+    "Not being able to make yourself start is common with ADHD, autism, depression, chronic illness, and pain. The problem is starting, not caring.",
+    "Make it smaller until it's silly: put the toothbrush in your hand. Turn the shower on. That's the whole task for now.",
+    "Get company. Having someone nearby, in the room or on a call, makes starting easier for a lot of people. It's called body doubling.",
+    "Pair it with something you like: a podcast only during showers, a favorite song only while brushing.",
+    "Remove one step. Toothpaste already on the brush. Clothes already out. Shower chair already in.",
+    "Use a cue, not willpower: \"After coffee, I brush.\" Same place, same time, every day.",
+    "Done? Mark the task done in the app. Seeing it checked off is a small reward, and small rewards add up."
+  ],
+  shortcut: "Make the task tiny, get company, remove one step.",
+  avoid: ["Don't call being stuck laziness. It isn't.", "Don't wait to feel motivated. Start first and the motivation tends to follow.", "Don't turn one missed day into a missed week."],
+  sources: [CHEF, CHHAB, CCBD],
+  m: M({ head: ["cantstart", "overwhelmed", "scattered"], kw: ["no motivation", "unmotivated", "cant make myself", "cant get started", "executive function", "executive dysfunction", "avoiding", "putting it off", "body doubling", "lazy"] })
+},
+{
+  id: "carepace", grp: "care", title: "Energy Budget: Pacing Your Day", short: "Spend energy on purpose, rest before the crash", mins: 5, e: 1,
+  voice: "Push-and-crash feels productive on day one. By day three it's running your life.",
+  callouts: ["Know how much you can do in a day.", "Rest before you run out.", "Split big tasks into parts.", "Sit when you can."],
+  steps: [
+    "Energy is a budget. Every task costs some, including showering, eating, and talking. Bad days start with less.",
+    "Find your limits with a quick log for a week or two: what you did, how long, and how you felt later and the next day.",
+    "Rest before you're spent, not after. Short breaks before fatigue peaks prevent the big crash.",
+    "Split big tasks into short pieces with rest between. Showering and getting dressed can be two separate events.",
+    "Spread heavy and light tasks across the day and the week. One big outing a day is plenty.",
+    "Sit whenever you can. Sitting saves a lot of energy over standing.",
+    "Plan extra rest before and after a big day, like an appointment or a holiday. " + NOTE
+  ],
+  shortcut: "Log your energy use, split big tasks, sit down, rest before the crash.",
+  avoid: ["Don't spend a good day doing everything. You'll pay for it tomorrow.", "Don't wait until you're wiped out to stop.", "Don't stack two big tasks on one day."],

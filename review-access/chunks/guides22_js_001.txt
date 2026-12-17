@@ -1,0 +1,97 @@
+/* Spare Brain field guides, part 22 (v132): Mutual aid. grp "aid". Friends, family, neighbors, and community.
+   Small asks, small offers, no guilt. Written for low-energy days, neurodivergent brains, and disabled bodies. */
+(() => {
+const BDB = ["Big Door Brigade: What is mutual aid?", "https://bigdoorbrigade.com/what-is-mutual-aid/"];
+const POD = ["Mia Mingus, Bay Area Transformative Justice Collective: Pods and pod mapping worksheet", "https://batjc.wordpress.com/resources/pods-and-pod-mapping-worksheet/"];
+const SPADE = ["Dean Spade, Mutual Aid: Building Solidarity During This Crisis (and the Next) (Verso)", "https://www.versobooks.com/products/2722-mutual-aid"];
+const BUYN = ["The Buy Nothing Project: About", "https://buynothingproject.org/about"];
+const TOOLS = ["Local Tools / Tool Library Alliance: Find a tool library", "https://localtools.org/find/"];
+const CERT = ["FEMA: Community Emergency Response Team (CERT)", "https://www.fema.gov/cert"];
+const PLAN = ["Ready.gov: Make a plan", "https://www.ready.gov/plan"];
+const FTCC = ["FTC: Donating through crowdfunding, social media, and fundraising platforms", "https://consumer.ftc.gov/articles/donating-through-crowdfunding-and-fundraising-platforms"];
+const FTCS = ["FTC: Donating safely and avoiding scams", "https://consumer.ftc.gov/features/donating-safely-and-avoiding-scams"];
+const IRSG = ["IRS: Frequently asked questions on gift taxes", "https://www.irs.gov/businesses/small-businesses-self-employed/frequently-asked-questions-on-gift-taxes"];
+const NIAS = ["National Institute on Aging: Sharing caregiving responsibilities", "https://www.nia.nih.gov/health/caregiving/sharing-caregiving-responsibilities"];
+const NIAW = ["National Institute on Aging: Caregiver worksheets", "https://www.nia.nih.gov/health/caregiving/caregiver-worksheets"];
+const MEAL = ["MealTrain.com: Organize meals for a friend", "https://www.mealtrain.com/"];
+const LOTSA = ["Lotsa Helping Hands: Coordinate meals and help", "https://www.lotsahelpinghands.com/"];
+const FS4 = ["FoodSafety.gov: 4 steps to food safety", "https://www.foodsafety.gov/keep-food-safe/4-steps-to-food-safety"];
+const U211 = ["United Way 211: Essential community services", "https://www.211.org/"];
+
+const M = (o) => ({ head: ["overwhelmed", "anxious", "fine"], loc: ["home"], who: ["family", "alone", "strangers"], ...o, kw: [...new Set([...(o.kw || []), "mutual aid", "help", "community", "neighbors", "neighbor", "friends", "support"])] });
+
+window.GUIDES = window.GUIDES || [];
+window.GUIDES.push(
+{
+  id: "aidwhat", grp: "aid", title: "Mutual Aid in Plain Words", short: "What it is, and the smallest way to start", mins: 5, e: 1,
+  voice: "You help me, I help you, we both get through Tuesday.",
+  callouts: ["Something you have: a ride, a skill, a spare chair.", "Something you need, said out loud.", "A short list of people you can count on.", "Small and often beats big and once."],
+  steps: [
+    "Mutual aid means people meeting each other's needs directly. Rides, food, rent help, a ladder, someone to sit with you at the ER. Nobody has to be a saint or an organization.",
+    "Mutual aid isn't charity. Charity runs one way and often has strings: prove you deserve it. Mutual aid runs both ways. Today you need, next month you give. Both count.",
+    "You already do mutual aid. Lending a truck, watching a neighbor's dog, texting a friend after their appointment. This series makes it a little more deliberate.",
+    "Start with what you have, not what you lack. Time, a car, a skill, a spare room, patience on the phone with insurance, or just being good at research.",
+    "Disabled, broke, or tired still counts. Calling someone who's lonely, sharing a coupon, or knowing who to call is real help.",
+    "Pick one small thing this week. One offer to one person, or one ask you've been putting off.",
+    "If it goes well, do it again. That's the whole system. Groups, swaps, and meal trains are this, scaled up."
+  ],
+  shortcut: "One offer or one ask this week. That's mutual aid.",
+  avoid: ["Don't wait until you have enough to give. Small counts.", "Don't keep score down to the dollar. Over time it evens out, or it doesn't, and that's fine too.", "Don't take on everyone's crisis. Your capacity is real. See Helping Without Burning Out."],
+  sources: [BDB, SPADE],
+  m: M({ head: ["fine", "bored"], kw: ["what is mutual aid", "solidarity", "help each other", "giving back", "volunteer"] })
+},
+{
+  id: "aidask", grp: "aid", title: "Asking for Help", short: "Make it small, specific, and easy to say no to", mins: 5, e: 1,
+  voice: "Vague asks get vague help. Specific asks get groceries.",
+  callouts: ["One clear thing: what, when, where.", "Give them an easy way to say no.", "Send it to someone who's good at that thing.", "Say thanks, then let it go."],
+  steps: [
+    "Pick one thing. Not \"I'm struggling.\" Try \"Could you pick up my prescription Thursday?\" Specific asks are easier to say yes to.",
+    "Match the ask to the person. The friend with the truck gets the moving ask. The friend who loves phone calls gets the lonely-evening ask. See Map Your People.",
+    "Add an easy out. \"Totally fine if not.\" It makes yes feel like a choice and no feel safe, and people say yes more when no is allowed.",
+    "Give the details up front: time, place, what it involves, how long. A yes shouldn't turn into ten follow-up questions.",
+    "Use the message builder below if words are hard. The builder writes the text, and you send it.",
+    "If they say no, it's about their week, not your worth. Ask someone else, or ask again later.",
+    "Thank them once, warmly. You don't owe a speech or a matching favor right away.",
+    "Chronic illness note: ask on a good day for the bad days. \"If I text you 'flare,' could you bring soup?\" Pre-arranged help takes no energy when you need it."
+  ],
+  shortcut: "\"Could you [one thing] [when]? Totally fine if not.\"",
+  avoid: ["Don't apologize three times. One thank-you does more.", "Don't hint and hope. People can't read hints, especially if they're autistic or ADHD too.", "Don't wait until it's an emergency. Small asks early keep things small."],
+  sources: [BDB, NIAS],
+  m: M({ head: ["overwhelmed", "cantstart", "tired", "pain"], loc: ["home", "bed"], kw: ["ask for help", "asking for help", "need help", "can't do it alone", "hard to ask", "burden", "help me"] })
+},
+{
+  id: "aidoffer", grp: "aid", title: "Offering Help That Lands", short: "Skip \"let me know.\" Name the thing.", mins: 5, e: 1,
+  voice: "\"Let me know if you need anything\" is homework. Hand them a yes instead.",
+  callouts: ["A specific offer with a day.", "Ask a yes-or-no question.", "Do the thing you offered. Don't make the person tell you how.", "Follow up once, later."],
+  steps: [
+    "\"Let me know if you need anything\" puts the work on them. Make the offer specific: \"I'm going to the store Tuesday. Want me to grab anything?\"",
+    "Make it a yes or no question. Choosing is easier than inventing.",
+    "Offer what you'll actually do. A small promise you keep beats a big one you drop.",
+    "Ask before fixing. \"Do you want help, or do you want me to listen?\" Both are help.",
+    "When they say yes, handle the details yourself. Don't make a sick or grieving person coordinate you.",
+    "Drop-off beats visit when people are wiped out. Leave the food or item at the door and text.",
+    "Check in again later, when everyone else has gone quiet. Week three after a funeral or surgery is when help disappears.",
+    "If they say no, believe them. Offer once more another time, then leave the door open."
+  ],
+  shortcut: "\"I'm doing [thing] on [day]. Want me to [specific help]?\"",
+  avoid: ["Don't offer help you'll resent. It shows.", "Don't show up unannounced with a casserole and a long visit.", "Don't post their crisis on social media without asking."],
+  sources: [BDB, NIAS],
+  m: M({ head: ["fine", "bored"], loc: ["home", "out"], kw: ["offer help", "how to help", "help a friend", "friend is sick", "grieving friend", "what to say", "support a friend"] })
+},
+{
+  id: "aidpod", grp: "aid", title: "Map Your People", short: "Who you can call, for what", mins: 15, e: 1,
+  voice: "Most of us have two or three real people. Know who they are before you need them.",
+  callouts: ["You in the middle.", "People you'd call in a crisis.", "People for one kind of help.", "Room to add more people later. No pressure."],
+  steps: [
+    "Write your name in the middle. This is based on Mia Mingus's pod mapping idea: the few people you'd actually turn to, not a whole \"community.\"",
+    "Inner ring: people you'd call at 2 a.m. Two or three is normal. One is a start.",
+    "Outer ring: people for one kind of help. The neighbor with the ladder, the cousin who's good with insurance, the friend who'll drive.",
+    "Next to each person, write what they're good for: rides, meals, errands, talking, chores, pets, money questions, tech, emergencies.",
+    "Leave empty spots. They're not failures, they're room. Maybe a neighbor, a support group, or a mutual aid group fills one later.",
+    "Use the map below. It stays on this phone. When you need a ride, it shows who you marked for rides.",
+    "Look at your map every few months. People move, get sick, or get closer. Update the map.",
+    "Ask yourself the other side too: whose map are you on? Who might call you?"
+  ],
+  shortcut: "Two names for emergencies, one name each for rides, food, and talking. That's a working map.",
+  avoid: ["Don't count followers or contacts. Count who'd show up.", "Don't put all your needs on one person, even a spouse. Spread your needs out so nobody burns out.", "Don't feel bad about a small map. Small and real beats big and imaginary."],
+  sources: [POD, NIAW],

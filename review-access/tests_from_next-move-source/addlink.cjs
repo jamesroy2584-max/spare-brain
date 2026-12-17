@@ -1,0 +1,12 @@
+const {chromium}=require('/home/user/node_modules/playwright');
+const fake=(iso)=>`(()=>{const R=Date,T=new R('${iso}').getTime(),o=R.now();class D extends R{constructor(...a){if(a.length)super(...a);else super(T+(R.now()-o));}static now(){return T+(R.now()-o);}};window.Date=D;})()`;
+(async()=>{const b=await chromium.launch();const errs=[];const o={};
+const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,serviceWorkers:'block',timezoneId:'America/Chicago'});await ctx.addInitScript(fake('2026-11-28T21:00:00'));
+const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
+const S=()=>p.evaluate(()=>JSON.parse(localStorage.nextmove||'{}'));
+const U='http://localhost:8777/#add=coachweek&rep=7&dow=0&tod=pm';
+await p.goto(U);await p.waitForTimeout(1200);o.toast=await p.$eval('.toast',e=>e.innerText).catch(()=>null);o.view=await p.evaluate(()=>document.body.dataset.view);
+await p.screenshot({path:'/tmp/wq3/addlink.png'});
+let s=await S();o.t=s.tasks.filter(t=>t.guide==='coachweek').map(t=>({due:t.due,rep:t.rep,tod:t.tod}));
+await p.goto('http://localhost:8777/');await p.goto(U);await p.waitForTimeout(1000);s=await S();o.count=s.tasks.filter(t=>t.guide==='coachweek').length;o.url=await p.evaluate(()=>location.href);
+console.log(JSON.stringify({o,errs},null,1));await b.close()})();

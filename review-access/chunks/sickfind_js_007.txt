@@ -1,0 +1,65 @@
+  if (t === "toy") return `<button class="btn ghost sm" data-sft="${v}">${v === "breathe" ? "Breathe with me" : v === "garden" ? "Rock garden" : "Open a toy"}</button>`;
+  if (t === "guide") return `<button class="btn ghost sm" data-sfg="${v}">Open guide</button>`;
+  if (t === "fit") return `<button class="btn ghost sm" data-sfx="${v}">Seated moves</button>`;
+  if (t === "pf") return `<button class="btn ghost sm" data-go-pf>Pain finder</button>`;
+  if (t === "sick") return `<button class="btn ghost sm" data-sfm="sick">Feeling sick finder</button>`;
+  return "";
+}
+const MS_INF = `<section class="pf-wrap sf-ms"><h2>With MS</h2><ul><li>Infections and fever can make old MS symptoms flare for a while (a pseudo-relapse). It usually settles as you get better. New symptoms, or ones lasting past the illness, call your neurologist.</li><li>On an MS drug that affects your immune system, like an infusion? Tell your neurologist's office you're sick, and mention it before your next dose.</li></ul></section>`;
+
+// ---------- Sick-day log ----------
+const todayLog = (make) => { const L = dlog(), t = isoOff(0); let e = L.find((x) => x.d === t); if (!e && make) { e = { d: t, gl: 0, pee: 0, t: [], med: [] }; L.push(e); if (L.length > 30) L.splice(0, L.length - 30); } return e; };
+const hm = (at) => new Date(at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+const TEMPS = [["98", "Normal"], ["100", "99 to 100.3"], ["101", "100.4 to 101.9"], ["102", "102 to 102.9"], ["103", "103 or higher"]];
+function tracker(compact) {
+  const e = todayLog(false) || { gl: 0, pee: 0, t: [], med: [] }, lt = e.t[e.t.length - 1], lm = e.med[e.med.length - 1];
+  const tl = (v) => (TEMPS.find((x) => x[0] === v) || [])[1] || v;
+  return `<section class="pf-wrap sf-trk"><h2>Sick-day log</h2>${compact ? "" : `<p class="muted sm">Tap as you go. It's dated, so you can tell the doctor exactly what happened.</p>`}
+    <div class="sf-trk-row"><button class="btn ghost" data-sfl="gl">+ Glass of fluid</button><span class="sf-n"><b>${e.gl}</b> today</span></div>
+    <div class="sf-trk-row"><button class="btn ghost" data-sfl="pee">+ Peed</button><span class="sf-n"><b>${e.pee}</b> today</span></div>
+    <div class="sf-trk-row"><button class="btn ghost" data-sfl="med">Took a fever or pain reducer</button><span class="sf-n">${lm ? `Last: <b>${esc(hm(lm))}</b>` : "None logged"}</span></div>
+    ${compact ? "" : `<p class="sm"><b>Temperature</b> ${lt ? `<span class="muted">Last: ${esc(tl(lt[1]))}°F at ${esc(hm(lt[0]))}</span>` : ""}</p><div class="chips sf-chips">${TEMPS.map(([v, l]) => `<button class="chip" data-sftemp="${v}">${esc(l)}</button>`).join("")}</div>`}
+    ${e.gl < 4 && new Date().getHours() >= 14 ? `<p class="muted sm">Aim for a glass every hour or two while you're sick. Pale yellow pee means you're keeping up.</p>` : ""}
+    ${lm ? `<p class="muted sm">Check the label before the next dose. Many cold medicines also contain acetaminophen, so count those too.</p>` : ""}</section>`;
+}
+function bindTracker(m) {
+  $$("[data-sfl]", m).forEach((b) => b.onclick = () => { const e = todayLog(true), k = b.dataset.sfl; if (k === "med") e.med.push(Date.now()); else e[k]++; save(); toast(k === "gl" ? `Glass ${e.gl}. Nice.` : k === "pee" ? "Logged." : `Logged at ${hm(Date.now())}.`, () => { if (k === "med") e.med.pop(); else e[k] = Math.max(0, e[k] - 1); save(); H.render(); }); H.render(); });
+  $$("[data-sftemp]", m).forEach((b) => b.onclick = () => { const e = todayLog(true), v = b.dataset.sftemp; e.t.push([Date.now(), v]); save();
+    toast(v === "103" ? "Logged. 103°F or higher: call your doctor today." : v === "102" ? "Logged. Fever medicine can help comfort; keep drinking." : "Logged.", () => { e.t.pop(); save(); H.render(); }); H.render(); });
+}
+
+function vPlan() {
+  const R = guess(d), KK = K_OF(), k = d.alt && KK[d.alt] ? d.alt : R[0].k, K = KK[k], top = R.find((x) => x.k === k) || R[0], others = R.filter((x) => x.k !== k && x.k !== "general" && x.s >= 2).slice(0, 3);
+  const tired = d.m === "tired", esc8 = tired ? [] : escalate(d);
+  const sum = tired ? [d.feel.filter((x) => x !== "dunno").map((x) => lc(TFL[x])).join(", "), d.b != null ? `Energy: ${BAT[d.b][1].toLowerCase()}` : ""].filter(Boolean).join(" · ")
+    : [d.sym.map((x) => lc(SL[x])).join(", "), lbl(DUR, d.more.dur), d.more.fev && d.more.fev !== "none" ? lbl(FEV, d.more.fev) : ""].filter(Boolean).join(" · ");
+  const hb = helpedBefore(k);
+  const NN = { cold: "a cold", flu: "flu or COVID", allergy: "allergies", throat: "a sore throat", cough: "a cough", sinus: "sinus congestion", stomach: "a stomach bug", reflux: "reflux", uti: "a bladder infection", dizzy: "dizziness", itch: "a rash" };
+  const nn = (x) => NN[Object.keys(KK).find((q) => KK[q] === x)] || lc(x.n.replace(/ \(.*\)/, ""));
+  const close = !tired && !d.alt && R.close && KK[R.close] ? KK[R.close] : null;
+  const closeBox = close ? `<section class="pf-wrap sf-close"><p><b>Too close to call yet.</b> It could be ${esc(nn(K))} or ${esc(nn(close))}. This plan covers ${esc(nn(K))}, since that's the one to keep an eye on. If new symptoms show up, run this again.</p><div class="cta-row"><button class="btn ghost sm" data-sfk="${R.close}">See the ${esc(nn(close))} plan</button></div></section>` : "";
+  const sset = new Set(d.sym), bugK = ["cold", "flu", "throat", "cough", "sinus", "general"].includes(k), bugS = RESP.some((q) => sset.has(q)) || ["fever", "aches"].some((q) => sset.has(q)) || ["f1", "f2", "f3"].includes(d.more.fev);
+  const hot = ["wiped", "fog", "aches", "fever"].some((q) => sset.has(q)) || ["f1", "f2", "f3"].includes(d.more.fev);
+  const testTip = !tired && bugK && bugS ? `<details class="sf-tip"${hot ? " open" : ""}><summary><b>When to test for COVID or flu</b></summary><ul>
+      <li><b>Test as soon as symptoms start.</b> Don't wait to see if it gets worse. Any cold or flu symptoms count, fever or not.</li>
+      <li><b>Negative home test? Test again in 48 hours.</b> One negative doesn't rule COVID out, especially early on.</li>
+      <li><b>Flu-and-COVID home tests</b> from the pharmacy check both at once. Follow the box for timing.</li>
+      <li><b>MS or another health condition?</b> Call your doctor the day symptoms start, even before you test. Flu medicine works best within 2 days and doctors can start it without a test. COVID medicine also needs to start in the first few days.</li>
+      <li><b>Around someone sick, but you feel fine?</b> Wait 5 full days, then test.</li>
+    </ul><p class="muted sm">From the <a href="https://www.cdc.gov/covid/testing/self-testing.html" target="_blank" rel="noopener">CDC on home testing</a> and <a href="https://www.cdc.gov/flu/treatment/antiviral-drugs.html" target="_blank" rel="noopener">CDC on flu medicine</a>. Not medical advice.</p></details>` : "";
+  const extra = !tired && others.length && d.sym.length > 1 && !close ? `<p class="muted sm">You picked more than one thing. This plan covers ${esc(K.n.toLowerCase())}. The others are under "Also going on" below.</p>` : "";
+  return `<section class="list-h pf-h"><div><p class="eyebrow">${NAME()} · your nurse plan</p><h1>${k === "general" ? "Here's what to try" : close ? `${esc(K.n)}, or maybe ${esc(nn(close))}` : d.alt ? esc(K.n) : `Most likely: ${esc(K.n)}`}</h1>${sum ? `<p class="muted sm">${esc(sum)}</p>` : ""}</div></section>
+    ${esc8.length ? `<section class="pf-warn"><b>Call your doctor</b><ul>${esc8.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>` : ""}
+    ${tired && d.clue.includes("mood") ? `<p class="pf-warn"><b>If you've had thoughts of not wanting to be here,</b> call or text 988 any time. <a href="tel:988">Call 988</a></p>` : ""}
+    ${hb ? `<section class="pf-wrap pf-hb"><h2>What helped last time</h2><p>${esc(fmtAgo(hb.e.at))}: ${esc(hb.steps.join("; "))}.</p></section>` : ""}
+    ${closeBox}
+    <section class="pf-wrap"><p>${esc(K.what)}</p>${testTip}${extra}${k !== "general" ? `<details class="pf-why"><summary>Why I think so</summary><ul>${top.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></details>` : ""}</section>
+    ${tired ? `<section class="pf-wrap sf-budget"><h2>Today's energy budget</h2><p>${esc(BUDGET[d.b == null ? 1 : d.b])}</p></section>` : ""}
+    <section class="pf-wrap"><h2>Do these, in order</h2><p class="muted sm">One at a time. Tap each one when it's done. If you only do the first one, that still helps.</p>
+      <ol class="pf-steps">${K.steps.map(([t, s, a], i) => `<li class="${d.tried.includes(i) ? "done" : ""}"><button type="button" class="pf-step" role="checkbox" aria-checked="${d.tried.includes(i)}" data-sfd="${i}"><span class="pf-box" aria-hidden="true"></span><span><b>${esc(t)}</b>${s ? `<span class="sm">${esc(s)}</span>` : ""}</span></button>${actBtn(a)}</li>`).join("")}</ol></section>
+    ${!tired && K.trk ? tracker() : ""}
+    ${!tired && K.inf ? MS_INF : ""}
+    ${K.watch ? `<section class="pf-wrap"><h2>Watch for</h2><ul class="sf-watch">${K.watch.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></section>` : ""}
+    ${others.length ? `<section class="pf-wrap"><h2>${tired ? "Doesn't sound right?" : "Also going on, or doesn't sound right?"}</h2><p class="muted sm">${tired ? "It could also be:" : "Tap one to see its plan:"}</p><div class="cta-row">${others.map((o) => `<button class="btn ghost sm" data-sfk="${o.k}">${esc(KK[o.k].n)}</button>`).join("")}${d.alt ? `<button class="btn ghost sm" data-sfk="">Back to my first guess</button>` : ""}</div></section>` : d.alt ? `<div class="cta-row"><button class="btn ghost sm" data-sfk="">Back to my first guess</button></div>` : ""}
+    ${K.g ? `<div class="cta-row"><button class="btn ghost" data-sfg="${K.g}">Read the full guide</button></div>` : ""}
+    ${docBox()}

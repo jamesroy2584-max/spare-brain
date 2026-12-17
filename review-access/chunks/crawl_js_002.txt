@@ -1,0 +1,89 @@
+  const goldMul = () => difRw() * (bfOn("gold") ? 1.5 : 1) * (st().sf?.end === "gold" && st().sf.s >= 4 ? 1.1 : 1) * (1 + 0.2 * lv("luck")) * (rowDone(0) ? 1.1 : 1) * pm() * (st().eq === 5 ? 2 : 1) * relMul() * fcMul() * (PK ? PK.goldM() : 1);
+  const triChance = () => (0.12 + (bfOn("tri") ? 0.12 : 0) + 0.04 * lv("sack") + (rowDone(2) ? 0.05 : 0)) * (st().eq === 5 ? 2 : 1) * (fcTier() === 2 ? 1.5 : 1);
+  const upCost = (u) => Math.round(u[3] * 2.2 ** lv(u[0]));
+  const isBossFl = () => (inW() ? st().wg.fl === 5 : st().fl % 10 === 0);
+  const fmt = (n) => Math.floor(n).toLocaleString();
+  // ---- Goblin mastery: beat one kind of goblin enough and you learn its tells. +5% damage vs that kind per rank. ----
+  const MST = [10, 50, 250];
+  const mst = (k) => { const n = st().kb[k] || 0; return MST.filter((x) => n >= x).length; };
+  const BASE = () => (GOB.TYPES || []).map((t) => t[0]).filter((k) => !["gold"].includes(k));
+  const mstAll = (lvl) => BASE().filter((k) => mst(k) >= lvl).length;
+  // ---- Bounty board: 3 small jobs at a time. No timers, no expiry, swap any you don't like for free. ----
+  // Each one done pays gold. Every 5th one done also opens a bounty chest (a treasure, small relic chance).
+  const BT_N = 3;
+  function btMake(have) {
+    const r = st(), ks = BASE().filter((k) => GOB.by[k]), used = new Set(have.map((b) => b.t + (b.k || "")));
+    const T = [
+      () => { const k = ks[Math.floor(Math.random() * ks.length)]; return { t: "kill", k, n: 3 + Math.floor(Math.random() * 4) }; },
+      () => ({ t: "any", n: 12 + 3 * Math.floor(Math.random() * 3) }),
+      () => ({ t: "floor", n: 2 + Math.floor(Math.random() * 3) }),
+      () => ({ t: "tri", n: 2 }),
+      () => ({ t: "weak", n: 3 }),
+      () => ({ t: "pop", n: 50 + 10 * Math.floor(Math.random() * 3) }),
+      () => ({ t: "boss", n: 1 }),
+      () => (r.atk ? { t: "nohit", n: 1 } : null),
+      () => ({ t: "wisp", n: 1 }),
+      () => (r.pks !== false ? { t: "jump", n: 2 } : null),
+      () => (r.pks !== false ? { t: "pick", n: 1 } : null),
+      () => (r.pks !== false && r.best >= 6 ? { t: "mb", n: 1 } : null),
+      () => (r.pks !== false ? { t: "peril", n: 3 } : null),
+    ];
+    for (let i = 0; i < 40; i++) { const b = T[Math.floor(Math.random() * T.length)](); if (b && !used.has(b.t + (b.k || ""))) return Object.assign(b, { c: 0 }); }
+    return { t: "any", n: 15, c: 0 };
+  }
+  function btList() { const r = st(); while (r.bt.L.length < BT_N) r.bt.L.push(btMake(r.bt.L)); return r.bt.L; }
+  const btName = (b) => { const nm = b.k && GOB.by[b.k] ? GOB.by[b.k][1] : "goblin";
+    return { kill: `Beat ${b.n} ${nm}${b.n > 1 && !/s$/.test(nm) ? "s" : ""}`, any: `Beat ${b.n} goblins of any kind`, floor: `Clear ${b.n} floors`, tri: `Find ${b.n} treasures`, weak: `Land ${b.n} weak-spot hits`, pop: `Pop ${b.n} bubbles yourself`, boss: "Beat a boss", nohit: "Clear a floor without getting hit", wisp: "Follow a wisp trail to the end", jump: `Jump ${b.n} holes`, pick: "Pick a sleeping beast's pocket", mb: "Beat a wandering mini boss", peril: `Face ${b.n} perils` }[b.t]; };
+  const btShort = (b) => ({ kill: `${b.n} ${b.k && GOB.by[b.k] ? GOB.by[b.k][1] : "goblin"}`, any: `${b.n} goblins`, floor: `${b.n} floors`, tri: `${b.n} treasures`, weak: `${b.n} weak spots`, pop: `${b.n} pops`, boss: "Boss", nohit: "No-hit floor", wisp: "Wisp trail", jump: `${b.n} jumps`, pick: "Pick a pocket", mb: "Mini boss", peril: `${b.n} perils` }[b.t] || "Bounty");
+  const btGold = () => Math.round(25 * 1.12 ** (curFl() - 1) * goldMul());
+  function bEv(t, k) {
+    const r = st(); if (!r.on) return; const L = btList(), out = [];
+    for (let i = 0; i < L.length; i++) { const b = L[i]; if (b.t !== t && !(t === "kill" && b.t === "any")) continue; if (b.t === "kill" && b.k !== k) continue;
+      b.c += r.bd === r.fl && !inW() ? 2 : 1; if (b.c < b.n) continue;
+      const g = btGold(); r.gold += g; r.bt.n++; let m = `Bounty done: ${btName(b)}. +${fmt(g)} gold.`;
+      if (r.bt.n % 5 === 0) { m += ` Bounty chest! ${giveTri()}`; if (Math.random() < 0.1) m += " " + giveRel(false); }
+      out.push(m); L[i] = btMake(L); }
+    if (!out.length) return; A.save(); setTimeout(() => { const e = $("#bw-say"); if (e) e.textContent = `${e.textContent} ${out.join(" ")}`.trim(); snd("chest"); hud(); checkAch(); if (!$("#cr-bty")?.hidden) paintBty(); }, 60);
+  }
+  function paintBty() {
+    const r = st(), box = $("#cr-bty"), L = btList(), left = 5 - (r.bt.n % 5);
+    const rows = L.map((b, i) => `<li><span class="cr-lv">${Math.min(b.c, b.n)}/${b.n}</span><span><b>${esc(btName(b))}</b><span class="cr-bar" role="progressbar" aria-label="${esc(btName(b))}" aria-valuemin="0" aria-valuemax="${b.n}" aria-valuenow="${Math.min(b.c, b.n)}"><i style="width:${Math.round(Math.min(b.c, b.n) / b.n * 100)}%"></i></span></span><button class="btn ghost sm" data-bsw="${i}" aria-label="Swap ${esc(btName(b))} for a different bounty">Swap</button></li>`).join("");
+    const mrow = BASE().map((k) => { const n = r.kb[k] || 0, m = mst(k), nx = MST[m], g = GOB.by[k]; if (!g) return ""; return n ? `<li><span class="gob-mini">${GOB.face(k)}</span><span><b>${esc(g[1])}</b> <span class="cr-stars" aria-hidden="true">${"★".repeat(m)}${"☆".repeat(3 - m)}</span><br><span class="sm">Rank ${m} of 3 · beaten ${fmt(n)}${nx ? ` · next rank at ${nx}` : " · mastered"}</span>${m ? `<br><span class="sm muted">+${m * 5}% damage against them</span>` : ""}</span></li>` : `<li class="cr-un"><span class="cr-spr q">?</span><span><b>???</b><br><span class="muted sm">Not beaten yet.</span></span></li>`; }).join("");
+    box.innerHTML = `<p class="sm">Three small jobs. Each one pays <b>${fmt(btGold())}</b> gold right now. Every 5th one opens a bounty chest: ${left} more to go.</p>
+      <ul class="cr-list">${rows}</ul>
+      <p class="clk-note">No timers and nothing expires. Swap any bounty you don't feel like, as often as you like. Bounties done so far: ${fmt(r.bt.n)}.</p>
+      <h3 class="cr-h">Goblin mastery <span class="muted sm">${mstAll(1)}/${BASE().length}</span></h3><p class="sm muted">Beat one kind of goblin 10, 50, and 250 times to rank up against it. Each rank gives +5% damage against that kind of goblin, forever, even after a new dungeon.</p>
+      <ul class="cr-list">${mrow}</ul>`;
+    $$("[data-bsw]", box).forEach((b) => b.onclick = () => { const i = +b.dataset.bsw, L2 = btList(), old = L2[i]; L2[i] = btMake(L2.filter((x) => x !== old).concat(old)); A.save(); snd("buy"); paintBty(); $(`[data-bsw="${i}"]`, box)?.focus(); say(`Swapped. New bounty: ${btName(L2[i])}.`); });
+  }
+  const autoTxt = () => { const r = st(), a = []; if (r.abuy) a.push("Auto-buy"); if (r.asn) a.push(`Auto-snack at ${r.asn}%`); return a; };
+  // ---- Achievements: [key, group, name, desc, sprite, () => [current, goal]] ----
+  const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+  const nTri = () => TRI.filter(([k]) => st().tr[k]).length;
+  const inRow = (i) => TRI.slice(i * 4, i * 4 + 4).filter(([k]) => st().tr[k]).length;
+  const ACH = [
+    ["t1", "Treasures", "First find", "Find any treasure.", 8, () => [nTri(), 1]],
+    ["t6", "Treasures", "Half a shelf", "Find 6 different treasures.", 13, () => [nTri(), 6]],
+    ["t12", "Treasures", "Full shelf", "Find all 12 treasures.", 19, () => [nTri(), 12]],
+    ["row0", "Treasures", "Junk drawer", "Complete the top row.", 9, () => [inRow(0), 4]],
+    ["row1", "Treasures", "Cursed closet", "Complete the middle row.", 12, () => [inRow(1), 4]],
+    ["row2", "Treasures", "Royal vault", "Complete the bottom row.", 16, () => [inRow(2), 4]],
+    ["dup5", "Treasures", "Matching set", "Own 5 of the same treasure.", 15, () => [Math.max(0, ...Object.values(st().tr)), 5]],
+    ["t25", "Treasures", "Pack rat", "Find 25 treasures in total.", 7, () => [sum(st().tr), 25]],
+    ["rel1", "Treasures", "Relic hunter", "Find a super-rare relic.", "s2:0", () => [relN(), 1]],
+    ["rel8", "Treasures", "Relic hoard", "Find all 8 relics.", "s2:6", () => [relN(), 8]],
+    ["king", "Trophies", "Goblin King", "Beat the Goblin King.", 20, () => [Math.min(1, st().tro.king || 0), 1]],
+    ["hag", "Trophies", "Bog Hag", "Beat the Bog Hag.", 20, () => [Math.min(1, st().tro.hag || 0), 1]],
+    ["glitchma", "Trophies", "Glitchmother", "Beat Glitchmother.", 20, () => [Math.min(1, st().tro.glitchma || 0), 1]],
+    ["b3", "Trophies", "Full set", "Beat all three bosses.", 20, () => [BOSS.filter(([k]) => st().tro[k]).length, 3]],
+    ["b3x", "Trophies", "Old rivals", "Beat each boss 3 times.", 20, () => [Math.min(...BOSS.map(([k]) => st().tro[k] || 0)), 3]],
+    ["b10", "Trophies", "Regular customer", "Beat 10 bosses in total.", 20, () => [sum(st().tro), 10]],
+    ["wing", "Trophies", "Hollow Butler", "Clear the Haunted Wing.", "s2:18", () => [Math.min(1, st().tro.wing || 0), 1]],
+    ["w2a", "Trophies", "Wanderer", "Clear a wing that comes and goes.", 20, () => [Math.min(1, w2Clr()), 1]],
+    ["w2b", "Trophies", "Every odd door", "Clear all three wings that come and go.", 20, () => [w2Clr(), 3]],
+    ["w2h", "Trophies", "Holiday hall", "Clear a holiday wing.", 20, () => [Math.min(1, w2Hol()), 1]],
+    ["w2y", "Trophies", "All year round", "Clear every holiday wing. That takes a full year of holidays.", 40, () => [w2Hol(), W2() ? W2().W.filter((w) => w.season).length : 9]],
+    ["h1", "Trophies", "Seasonal guest", "Beat a holiday boss.", 20, () => [Math.min(1, hTro()), 1]],
+    ["h4", "Trophies", "Holiday regular", "Beat 4 different holiday bosses.", 20, () => [hTro(), 4]],
+    ["mb1", "Trophies", "Keepsake", "Beat a wandering mini boss.", 20, () => [Math.min(1, PK ? PK.mbN() : 0), 1]],
+    ["mb6", "Trophies", "Keepsake collector", "Beat all 6 mini bosses once.", 20, () => [PK ? PK.mbN() : 0, 6]],

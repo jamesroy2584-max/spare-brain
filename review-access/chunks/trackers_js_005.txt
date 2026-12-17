@@ -1,0 +1,33 @@
+    <div class="fld"><span>Yes/no questions after a rough check-in</span><div class="chips" role="radiogroup" aria-label="Yes/no questions">${chip("ask1", !!t.ask, "Yes")}${chip("ask0", !t.ask, "No")}</div></div>
+    ${U.some((p) => p[4]) ? `<section class="pn-wrap"><h2>Link to your list</h2><p class="muted sm">Adds a daily task. Checking it off logs the tracker, and logging the tracker checks it off.</p><div class="cta-row">${U.filter((p) => p[4]).map((p) => H.taskFor("trk:" + p[0]) ? `<span class="muted sm">${esc(p[4])}: on your list</span>` : `<button class="btn ghost sm" data-tlink="${p[0]}">Add "${esc(p[4])}"</button>`).join("")}</div></section>` : ""}
+    <section class="fx-sec"><h2>Patterns, last 14 days</h2>${(() => { const L = [...all().map((p) => lineFor(p, 14)), H.nightLine?.(14) || ""].filter(Boolean), A = ansLines(14); return L.length || A.length || sh ? `<ul class="hx-pat">${L.map((x) => `<li>${esc(x)}</li>`).join("")}${sh ? `<li>Sleep: about ${sh.avg.toFixed(1)} hours a night, from ${sh.n} bed-and-wake pairs.</li>` : ""}${A.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${(() => { const F = offFlags(30); return F.length ? `<div class="trk-worth"><h3>Worth mentioning</h3><ul class="hx-pat">${F.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""; })()}<p class="muted fine">From your own taps. A hint worth mentioning to your doctor, not proof. These also go in the doctor summary.</p>` : `<p class="muted sm">Nothing yet. Tap a few logs and check back in a few days.</p>`; })()}</section>
+    ${recent.length ? `<section class="fx-sec"><h2>Recent</h2><ul class="trk-recent">${recent.map((e) => { const p = def(e.k); return `<li>${e.pic && window.NMPic ? window.NMPic.thumb(e.pic, "Felt off " + (e.d === today() ? "today" : e.d), e.par, "", "skin") : ""}<span><b>${esc(p ? p[2] : e.k)}</b> <span class="muted sm">${esc(e.d === today() ? "Today" : e.d)} ${esc(tm(e.at))}${e.auto ? " · auto" : ""}${e.k === "off" && e.s?.length ? ` · ${esc(e.s.map((k) => OL[k]?.toLowerCase() || k).join(", "))}` : ""}${e.k === "off" && e.sev ? ` · ${SEV[e.sev - 1].toLowerCase()}` : ""}${e.v != null && p?.[5] ? ` · ${+e.v} ${esc(p[5][e.v - 1].toLowerCase())}` : ""}${Object.entries(e.a || {}).filter(([, v]) => v != null).map(([q, v]) => ` · ${esc((p?.[3].find((x) => x[0] === q)?.[1] || q).replace(/\?$/, "").toLowerCase())}: ${v ? "yes" : "no"}`).join("")}</span></span><button class="icon-btn" data-tdel="${e.at}" aria-label="Delete this log">&times;</button></li>`; }).join("")}</ul></section>` : ""}
+    <button class="btn ghost sm" id="trk-del">Delete tracker data</button>`;
+}
+function bView(m) {
+  const t = T(); bind(m);
+  $$("[data-tset]", m).forEach((b) => b.onclick = () => { const v = b.dataset.tset; t.offerNo = 1; if (v === "on") { t.on = true; if (!used().length) DEF_ON.forEach((k) => t.use[k] = true); } else if (v === "off") { t.on = false; hidePop(); } else if (v.startsWith("today")) t.today = v === "today1"; else if (v.startsWith("ask")) t.ask = v === "ask1"; save(); H.render(); });
+  $$("[data-tuse]", m).forEach((b) => b.onclick = () => { const k = b.dataset.tuse; t.use[k] = !t.use[k]; save(); H.render(); });
+  const a = $("#trk-add", m); if (a) a.onclick = () => { addOpen = !addOpen; H.render(); if (addOpen) $("#trk-name")?.focus(); };
+  const f = $("#trk-addf", m); if (f) f.onsubmit = (e) => { e.preventDefault(); const n = $("#trk-name", m).value.trim(); if (!n) return; const k = "c" + Date.now().toString(36); t.custom.push({ k, name: n.slice(0, 20) }); t.use[k] = true; addOpen = false; save(); H.render(); toast(`Tracking ${n}.`); };
+  $$("[data-tlink]", m).forEach((b) => b.onclick = () => { const p = def(b.dataset.tlink); H.addTask({ title: p[4], trk: "trk:" + p[0], rep: 1, cat: "selfcare", mins: 5, eff: 1 }); H.render(); });
+  $$("[data-tdel]", m).forEach((b) => b.onclick = () => { const at = +b.dataset.tdel; t.log = t.log.filter((e) => { if (e.at === at && e.pic) window.NMPic?.del(e.pic); return e.at !== at; }); save(); H.render(); });
+  const d = $("#trk-del", m); if (d) d.onclick = () => { if (!confirm("Delete all tracker logs and yes/no answers? Your settings stay.")) return; t.log = []; t.ans = []; save(); H.render(); toast("Tracker data deleted."); };
+}
+function card() {
+  const t = T(), n = t.log.filter((e) => e.d === today()).length;
+  return `<section class="share-box"><div><h2>Trackers</h2><p class="muted sm">${t.on ? `On. ${used().length} tracked${n ? `, ${n} logged today` : ""}.` : "Off. One-tap logs for sleep, meals, meds, and bathroom trips, plus yes/no questions to find what's behind pain or fatigue."}</p></div><button class="btn primary" data-go-trk>${t.on ? "Open" : "Set up"}</button></section>`;
+}
+function hrow() { // v157: one row inside the Health tab's "Your record" card
+  const t = T(), n = t.log.filter((e) => e.d === today()).length;
+  return `<div class="hb-row"><div><b>Trackers</b><p class="muted sm">${t.on ? `On. ${used().length} tracked${n ? `, ${n} logged today` : ""}.` : "Off right now. Turn on for one-tap logs of sleep, meals, meds, and bathroom trips."}</p></div><button class="btn ghost" data-go-trk>${t.on ? "Open" : "Set up"}</button></div>`;
+}
+function quick(k, v, src = "dc") { // v196: daily health check answers. Only for trackers you use; one per check, not doubled.
+  if (!on() || !T().use[k] || !def(k)) return null; const now = Date.now(), L = T().log;
+  if (L.some((e) => e.k === k && e.auto === src && now - e.at < 36e5)) return null;
+  const e = { k, at: now, d: today(), a: {}, auto: src }; if (v != null) e.v = v; L.push(e); if (L.length > LOG_MAX) L.splice(0, L.length - LOG_MAX);
+  const tk = H.taskFor("trk:" + k); if (tk) H.doneTask(tk); save(); return e;
+}
+const uses = (k) => on() && !!T().use[k];
+return { quick, uses, log, fromTask, auto, offFrom, unauto, kindOf, todayRow, bind, planCard, bindPlan, view, bView, card, hrow, lines, on, hidePop };
+};

@@ -1,0 +1,57 @@
+      <ul class="hx-stats"><li><b>${D.filter((d) => d.body === 3).length}</b><span>bad days</span></li><li><b>${D.filter((d) => d.fuel === 1).length}</b><span>low-energy days</span></li><li><b>${P.length ? (P.reduce((s, x) => s + x, 0) / P.length).toFixed(1) : "–"}</b><span>average pain</span></li><li><b>${[...fitDays()].filter((d) => d >= isoOff(-29)).length}</b><span>days you moved</span></li></ul></section>
+    <section class="fx-sec"><h2>Patterns</h2>${!pats.length && early.length ? `<p class="eyebrow">Early look</p><ul class="hx-pat">${early.map((p) => `<li>${esc(p)}</li>`).join("")}</ul><p class="muted fine">Based on only a few check-ins, so these could flip. They turn into real patterns with numbers once there's more data. Left out of the doctor summary until then.</p>` : pats.length ? `<ul class="hx-pat">${pats.map((p) => `<li>${esc(p)}</li>`).join("")}</ul><p class="muted fine">From your own check-ins and quick logs. A hint worth mentioning to your doctor, not proof.</p>` : `<p class="muted sm">Needs about two weeks of check-ins with sleep or heat info before anything shows up. A pattern only shows up when the difference is big enough to matter.</p>`}</section>
+    <section class="fx-sec"><h2>Recent check-ins</h2><ul class="hx-list">${last.map((d) => `<li><b>${esc(fmt(d.d).replace(/, \d{4}$/, ""))}</b><span>${[d.body ? "Body " + BODYW[d.body].toLowerCase() : "", d.pain != null ? "pain " + d.pain : "", d.fuel ? "energy " + FUELW[d.fuel].toLowerCase() : "", d.sleep ? "sleep " + SLEEPW[d.sleep].toLowerCase() + (d.s5 ? ` (${d.s5}/5)` : "") : "", d.feels != null ? `felt like ${d.feels}°F` : ""].filter(Boolean).join(" · ")}</span>${d.notes.length ? `<em>${esc(d.notes.join("; "))}</em>` : ""}</li>`).join("")}</ul></section>` : ""}
+    ${H.dcHist?.() || ""}
+    <section class="fx-sec hx-doc"><h2>For your doctor</h2><p class="muted sm">A one-page summary of your check-ins, exercise, and fitness checks. Copy it into a patient portal message or print it.</p>
+      <div class="chips" role="radiogroup" aria-label="How far back">${[[30, "30 days"], [90, "3 months"], [180, "6 months"]].map(([v, l]) => `<button role="radio" aria-checked="${hxRange === v}" data-hxr="${v}">${l}</button>`).join("")}</div>
+      <label class="fld"><span>Questions for the visit <em>(optional)</em></span><textarea id="hx-q" rows="3" placeholder="One per line">${esc(S().hxQ || "")}</textarea></label>
+      ${H.pfPick?.(isoOff(-hxRange + 1)) || ""}
+      ${viz(hxRange)}
+      <pre class="hx-sum" id="hx-sum">${esc(summary(hxRange))}</pre>
+      ${hxPics(hxRange)}
+      <div class="cta-row"><button class="btn primary" id="hx-copy">Copy</button>${navigator.share ? `<button class="btn ghost" id="hx-share">Share</button>` : ""}<button class="btn ghost" id="hx-print">Print</button>${viz(hxRange) ? `<button class="btn ghost" id="hx-pic">${navigator.share ? "Share as picture" : "Save as picture"}</button>` : ""}</div></section>
+    <section class="fx-sec"><h2>Heat warnings</h2>
+      ${w && w.on ? `<p class="sm">On for <b>${esc(w.name)}</b>. ${wxToday() ? `Today feels like up to ${w.max}°F.` : "Checking the forecast when you're online."}</p><div class="cta-row"><button class="btn ghost sm" id="wx-off">Turn off</button><button class="btn ghost sm" id="wx-chg">Change town</button></div>`
+      : `<p class="muted sm">Shows a warning on the Today tab when it will feel 88°F or hotter, plus the cooler hours of the day. Heat makes symptoms worse for many people, including people with MS. Off unless you turn it on. Turning it on sends only your town's location (latitude and longitude) to <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, a free weather service, a few times a day.</p>`}
+      ${!w || !w.on || wxRes ? `<form class="wx-f" id="wx-f"><label class="fld"><span>Your town</span><input id="wx-q" autocomplete="off" placeholder="City or ZIP" value="${esc(w?.name?.split(",")[0] || "")}"></label><button class="btn primary" type="submit">Find</button></form>
+      ${wxRes ? (wxRes.length ? `<div class="fx-tracks">${wxRes.map((r, i) => `<button class="fx-track" data-wxp="${i}"><b>${esc(r.name)}</b><span>${esc([r.admin1, r.country_code].filter(Boolean).join(", "))}</span></button>`).join("")}</div>` : `<p class="muted sm">No match. Try just the town name.</p>`) : ""}` : ""}
+    </section>
+  </section>`;
+}
+function bHx(m) {
+  $("#hx-back", m).onclick = () => H.back();
+  $$("[data-hxr]", m).forEach((b) => b.onclick = () => { hxRange = +b.dataset.hxr; render(); $(".hx-doc")?.scrollIntoView({ block: "start" }); });
+  const q = $("#hx-q", m); if (q) q.oninput = () => { S().hxQ = q.value; save(); $("#hx-sum").textContent = summary(hxRange); };
+  H.pfBind?.(m, () => { $("#hx-sum").textContent = summary(hxRange); });
+  const txt = () => summary(hxRange);
+  $("#hx-copy", m).onclick = async () => { try { await navigator.clipboard.writeText(txt()); toast("Copied. Paste it into a portal message or email."); } catch (_) { const r = document.createRange(); r.selectNodeContents($("#hx-sum")); getSelection().removeAllRanges(); getSelection().addRange(r); toast("Summary selected. Tap Copy in the menu that pops up."); } };
+  const sh = $("#hx-share", m); if (sh) sh.onclick = async () => { try { await navigator.share({ title: "Symptom summary", text: txt() }); } catch (_) {} };
+  const pc = $("#hx-pic", m); if (pc) pc.onclick = async () => { if (pc.disabled) return; pc.disabled = true; try { await vizPic(); } catch (_) { toast("Couldn't make the picture here. Print works instead."); } pc.disabled = false; };
+  $("#hx-print", m).onclick = () => { document.body.classList.add("print-hx"); setTimeout(() => { print(); document.body.classList.remove("print-hx"); }, 50); };
+  const f = $("#wx-f", m); if (f) f.onsubmit = async (e) => { e.preventDefault(); const v = $("#wx-q", m).value.trim(); if (!v) return; if (!navigator.onLine) { toast("You're offline. Try again with a connection."); return; }
+    try { const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(v)}&count=5&language=en&format=json`); const j = await r.json(); wxRes = (j.results || []).map((x) => ({ name: x.name, admin1: x.admin1, country_code: x.country_code, lat: +x.latitude.toFixed(2), lon: +x.longitude.toFixed(2) })); } catch (_) { wxRes = null; toast("Couldn't reach the weather service."); } render(); $(".wx-f")?.scrollIntoView({ block: "center" }); };
+  $$("[data-wxp]", m).forEach((b) => b.onclick = () => { const r = wxRes[+b.dataset.wxp]; S().wx = { on: true, name: `${r.name}${r.admin1 ? ", " + r.admin1 : ""}`, lat: r.lat, lon: r.lon }; wxRes = null; save(); render(); toast(`Heat warnings on for ${r.name}.`); wxFetch(true); });
+  const off = $("#wx-off", m); if (off) off.onclick = () => { const w = wx(); w.on = false; save(); render(); toast("Heat warnings off. Nothing gets sent."); };
+  const chg = $("#wx-chg", m); if (chg) chg.onclick = () => { wxRes = []; render(); };
+}
+function prompt() {
+  const D = days(isoOff(-13)); if (!D.length) return "";
+  const P = D.filter((d) => d.pain != null).map((d) => d.pain);
+  return `\nLast 2 weeks: ${D.filter((d) => d.body === 3).length} bad body days, ${D.filter((d) => d.fuel === 1).length} low-energy days${P.length ? `, average pain ${(P.reduce((s, x) => s + x, 0) / P.length).toFixed(1)}/10` : ""}.${heatLine() ? " " + heatLine() : ""}`;
+}
+function card() { // small Today card
+  const D = days(isoOff(-6)); if (hx().length < 3) return "";
+  return `<section class="also hx-card"><h2>How you've been</h2><p>Last 7 days: ${D.filter((d) => d.body === 3).length} bad, ${D.filter((d) => d.body === 2).length} so-so, ${D.filter((d) => d.body === 1).length} OK.</p><div class="cta-row"><button class="btn ghost" data-go-hx>See history and doctor summary</button></div></section>`;
+}
+// v157: one pattern a week for the Today screen. Rotates if there's more than one. Null until there's enough data.
+function weekNote() {
+  const D = days(isoOff(-27)), wk = Math.floor(new Date(isoOff(0) + "T12:00").getTime() / 6048e5), n = D.length;
+  let P = patterns(D); if (P.length) return { tier: "full", text: P[wk % P.length], n };
+  P = patterns(D, true); if (P.length) return { tier: "early", text: P[wk % P.length], n };
+  if (!n) return null;
+  const pn = D.filter((d) => d.pain != null).map((d) => d.pain), mv = D.filter((d) => fitDays().has(d.d)).length;
+  const bits = [`${n} day${n === 1 ? "" : "s"} checked in`]; if (mv) bits.push(`${mv} day${mv === 1 ? "" : "s"} you moved`); if (pn.length) bits.push(`pain rated ${pn.length} time${pn.length === 1 ? "" : "s"}`);
+  return { tier: "start", text: `So far: ${bits.join(", ")}.`, n };
+}
+return { log, vHx, bHx, heatCard, heatLine, wxFetch, prompt, card, summary, days, weekNote, ttDays };
+};

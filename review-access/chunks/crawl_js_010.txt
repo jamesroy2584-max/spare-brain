@@ -1,0 +1,2 @@
+  return { PK, wx: () => WX?.kick(), wxQa: () => WX?.qa(), wxForce: (v, f) => WX?.force(v, f), qa: () => ({ m: curM, wisp, pk: PK?.at() }), center, toBubbles, syncBack, closeAll, on, spawn, reveal, onPop, tap, cleared, hud, show, busy: () => foes.length > 0 || !!PK?.open(), ACH, reset: () => { foes = []; weakCd = 0; }, maxHp, WPN, TRI, BOSS, st, _hp: hpFor };
+};

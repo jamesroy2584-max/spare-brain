@@ -1,0 +1,72 @@
+    "I tried to whistle. Radios can't whistle. Still tried.", "I picked a favorite pebble. Then a new favorite. Then the first one again.", "I rested my light for a bit. Resting counts for radios too.",
+    "I wrote a very short poem. It goes: beep.", "I made a list of nice sounds. Rain is on top.", "I practiced my welcome-back face. How's this one?", "I dusted my dials. One of them squeaks now. I like it.",
+    "I listened for you. Here you are.", "I stacked two pebbles. Then three. Then two again.", "I found a station that plays only crickets. Very calming."];
+  function tick(isToday) { // returns a note when you come back after 3 or more hours, once per return
+    const p = P(), now = Date.now(); if (!p.name || hb() === "off") return "";
+    const gone = p.seen && now - p.seen >= 3 * 36e5; p.seen = now;
+    if (!gone || p.away === false) return "";
+    p.lifeN = { at: now, t: AWAY[Math.floor(now / 6e5) % AWAY.length] }; save();
+    return isToday && hb() === "around" ? p.lifeN.t : "";
+  }
+  // ---- things it noticed (plain words, with how much data it's based on) ----
+  function noticed() {
+    const D = dones().filter((x) => x.at > Date.now() - 21 * 864e5), out = [], hh = (h) => h === 0 ? "midnight" : h === 12 ? "noon" : h < 12 ? `${h} AM` : `${h - 12} PM`;
+    if (D.length >= 12) { const W = [6, 9, 12, 15, 18, 21], c = W.map((a) => D.filter((x) => { const h = new Date(x.at).getHours(); return h >= a && h < a + 3; }).length), mi = c.indexOf(Math.max(...c));
+      if (c[mi] / D.length >= .4) out.push(`You get the most done between ${hh(W[mi])} and ${hh((W[mi] + 3) % 24)}. If you have a hard task, that may be the easiest time to try it. (From ${D.length} finished tasks in the last 3 weeks.)`); }
+    const sl = H.sleep?.(); if (sl && sl.n >= 5) out.push(sl.hrs < 7 ? `You've been sleeping about ${Math.round(sl.hrs * 10) / 10} hours a night. Most adults need 7 or more, so a little earlier to bed may help. (From ${sl.n} nights of Bed and Up taps.)` : `You've been sleeping about ${Math.round(sl.hrs * 10) / 10} hours a night. That's in the healthy range for most adults. (From ${sl.n} nights.)`);
+    const R = (S().drn?.R || []).slice(-10); if (R.length >= 3) { const hv = R.filter((r) => r.heavy).length, sh = R.filter((r) => r.short).length;
+      if (hv >= 2) out.push(`${hv} of your last ${R.length} energy dips came on days busier than usual. Spreading tasks out may help.`); else if (sh >= 2) out.push(`${sh} of your last ${R.length} energy dips came after short or poor sleep.`); }
+    const A = dones().filter((x) => x.at > Date.now() - 28 * 864e5); if (A.length >= 20) { const c = [0, 0, 0, 0, 0, 0, 0]; A.forEach((x) => c[new Date(x.at).getDay()]++); const mi = c.indexOf(Math.max(...c)); if (c[mi] / A.length >= .25) out.push(`${WD[mi]}s are your busiest day for tasks. (From the last 4 weeks.)`); }
+    return out.slice(0, 3);
+  }
+  // ---- home sections ----
+  function home(st) {
+    const p = P(), f = F(), T = stampsUp(), got = STAMPS.filter((s) => T[s[0]]), dl = (p.lifeN && Date.now() - p.lifeN.at < 12 * 36e5) ? p.lifeN.t : "";
+    if (st.low) return `${dl ? `<p class="lf-away"><b>While you were away:</b> ${esc(dl)}</p>` : ""}<section class="lf-sec"><h2 class="pt-h2">Your scrapbook and stamps</h2><div class="pt-acts"><button class="btn ghost sm" data-pt-m="book">Scrapbook</button><button class="btn ghost sm" data-pt-m="stamps">Stamps (${got.length})</button></div></section>`;
+    const N = noticed(), on = FUN.filter((z) => f.on[z[0]]), tdF = f.L.filter((e) => e.d === today());
+    return `${dl ? `<p class="lf-away"><b>While you were away:</b> ${esc(dl)}</p>` : ""}
+    ${on.length ? `<section class="lf-sec"><h2 class="pt-h2">Little good things</h2><p class="muted sm">Tap a button below when one of these happens. This is optional. Each tap is saved in your scrapbook.</p>
+      <div class="pt-acts">${on.map((z) => `<button class="btn ghost sm" data-lf-fun="${z[0]}">${z[1]}</button>`).join("")}</div>
+      <div class="lf-note" hidden><label>Want to say what? (optional) <input id="lf-note" maxlength="80" autocomplete="off"></label><button class="btn primary sm" data-lf-save>Save</button></div>
+      ${tdF.length ? `<p class="muted sm">Today: ${tdF.length} little good thing${tdF.length > 1 ? "s" : ""}.</p>` : ""}</section>` : ""}
+    <section class="lf-sec"><h2 class="pt-h2">Things I've noticed</h2>${N.length ? `<ul class="lf-n">${N.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="muted sm">I'm still getting to know you. After a couple of weeks of use, I'll share what I notice here.</p>`}</section>
+    <section class="lf-sec"><h2 class="pt-h2">Scrapbook, postcards, and stamps</h2><p class="muted sm">I keep the good stuff from each day, so you don't have to. Make a postcard from any day to send to someone.</p>
+      <div class="lf-row">${got.slice(0, 6).map((s) => stampSvg(s, true)).join("")}</div>
+      <div class="pt-acts"><button class="btn ghost sm" data-pt-m="book">Scrapbook</button><button class="btn ghost sm" data-pt-m="stamps">Stamps (${got.length} of ${STAMPS.length})</button><button class="btn ghost sm" data-lf-card="${today()}">Make a postcard</button></div></section>`;
+  }
+  function settings() { const p = P(), f = F();
+    return `<h2 class="pt-h2">Little good things</h2>${FUN.map((z) => `<label class="pt-chk"><input type="checkbox" data-lf-on="${z[0]}" ${f.on[z[0]] ? "checked" : ""}> ${z[1]}</label>`).join("")}
+      <label class="pt-chk"><input type="checkbox" id="lf-away" ${p.away === false ? "" : "checked"}> A short note from ${nm()} when you come back after a few hours</label>`; }
+  // ---- full screens ----
+  let page = 0, cardD = null, cardI = 0, cardTxt = "";
+  function opts(d) { const x = day(d), w = WD[dObj(d).getDay()], O = [];
+    if (x.low && (x.n || x.care.length)) O.push(`We got through a rough ${w}. Rest counted.`);
+    if (x.n >= 3) O.push(`We got ${x.n} things done on ${w}. I'm all lit up.`);
+    if (x.fun.some((e) => e.k === "smile")) O.push(`Something made us smile on ${w}.`);
+    if (x.dips) O.push(`We rode out an energy dip on ${w}. Still here.`);
+    O.push(`Checking in from ${w}. All good here.`, `Just saying hi. Hope your ${w} is kind to you.`);
+    return O.slice(0, 4); }
+  function modeV(md, top) {
+    const p = P();
+    if (md === "book") { const D = dones(), days = []; for (let i = 0; i < 60 && days.length < (page + 1) * 7; i++) { const d = isoOff(-i), L = lines(day(d, D)); if (L.length) days.push([d, L]); }
+      const shown = days.slice(page * 7, page * 7 + 7);
+      return `<section class="pt">${top}<p class="eyebrow">${nm()}'s scrapbook</p><h1>The good stuff</h1><p class="muted sm">The app fills this in from things you already logged. You don't need to write anything. Saved on this phone only.</p>
+        ${shown.length ? shown.map(([d, L]) => `<article class="lf-day"><h2>${esc(d === today() ? "Today" : dLbl(d))}</h2><ul>${L.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><button class="btn ghost sm" data-lf-card="${d}">Make a postcard</button></article>`).join("") : `<p>Nothing here yet. Finish a task, log some water, or tap a little good thing, and I'll keep it here.</p>`}
+        <div class="pt-acts">${page ? `<button class="btn ghost sm" data-lf-pg="-1">Newer</button>` : ""}${days.length > (page + 1) * 7 - 1 && shown.length === 7 ? `<button class="btn ghost sm" data-lf-pg="1">Older</button>` : ""}</div>
+        <button class="btn ghost pt-go" data-pt-mx>Back to ${nm()}</button></section>`; }
+    if (md === "stamps") { const T = stampsUp();
+      return `<section class="pt">${top}<p class="eyebrow">Stamps</p><h1>Your stamp book</h1><p class="muted sm">Stamps get added, never taken away. Rest earns them the same as work. Nothing expires.</p>
+        <div class="lf-grid">${STAMPS.map((s) => { const r = T[s[0]]; return `<div class="lf-st">${stampSvg(s, !!r)}<b>${esc(s[1])}</b><span class="muted sm">${esc(s[2])}${r ? ` · ${r.n}×` : ""}</span></div>`; }).join("")}</div>
+        <button class="btn ghost pt-go" data-pt-mx>Back to ${nm()}</button></section>`; }
+    if (md === "card") { const d = cardD || today(), O = opts(d), msg = cardI < 0 ? cardTxt : O[cardI] || O[0];
+      return `<section class="pt">${top}<p class="eyebrow">Postcard</p><h1>From ${nm()}, ${esc(d === today() ? "today" : dLbl(d))}</h1>
+        <canvas id="lf-cv" width="1080" height="1080" class="lf-cv" aria-label="Postcard preview"></canvas>
+        <h2 class="pt-h2">Pick a message</h2><div class="lf-opts">${O.map((o, i) => `<button class="chip${cardI === i ? " on" : ""}" data-lf-o="${i}" aria-pressed="${cardI === i}">${esc(o)}</button>`).join("")}</div>
+        <label class="lf-own">Or write your own: <input id="lf-own" maxlength="90" autocomplete="off" value="${esc(cardTxt)}"></label>
+        <div class="pt-acts"><button class="btn primary" data-lf-share>Share postcard</button><button class="btn ghost" data-pt-mx>Back</button></div>
+        <p class="muted fine">Nothing leaves your phone unless you share it. The card shows only the message above, ${nm()}, and the app's name. No health details.</p></section>`; }
+    return "";
+  }
+  function paint(m) { const cv = $("#lf-cv", m); if (!cv) return; const c = cv.getContext("2d"), d = cardD || today(), O = opts(d), msg = (cardI < 0 ? cardTxt : O[cardI] || O[0]) || O[0], p = P();
+    c.fillStyle = "#2a2114"; c.fillRect(0, 0, 1080, 1080); c.strokeStyle = "#FFB547"; c.lineWidth = 14; c.setLineDash([]); c.strokeRect(40, 40, 1000, 1000); c.lineWidth = 4; c.setLineDash([18, 14]); c.strokeRect(70, 70, 940, 940); c.setLineDash([]);
+    const svg = draw(p.look || "g", "happy", 3, "", wear()).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="504" ');

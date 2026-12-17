@@ -1,0 +1,122 @@
+:root[data-theme="light"] .g-sec.hol h2:not(dialog.full *) { color: #C73800; }
+:root[data-theme="light"] .g-sec.hal h2:not(dialog.full *) { color: #B74900; }
+:root[data-theme="light"] .g-sec.pet h2:not(dialog.full *) { color: #297C4C; }
+:root[data-theme="light"] .g-sec.safe h2:not(dialog.full *) { color: #AB570C; }
+:root[data-theme="light"] .g-sec.ms h2:not(dialog.full *) { color: #87680A; }
+:root[data-theme="light"] .g-sec.resist h2:not(dialog.full *) { color: #377A4C; }
+:root[data-theme="light"] .sec-card.ms summary h3:not(dialog.full *) { color: #87680A; }
+:root[data-theme="light"] .sec-card summary h3:not(dialog.full *) { color: #AB570C; }
+:root[data-theme="light"] .bd-warn:not(dialog.full *) { color: #93620D; }
+:root[data-theme="light"] .bd-wr.no:not(dialog.full *) { color: #D81900; }
+:root[data-theme="light"] .mic.on:not(dialog.full *) { color: #DC0008; }
+:root[data-theme="light"] #g-stage.night .g-msg:not(dialog.full *) { color: #107A62; }
+:root[data-theme="light"] .g-sec.isit h2:not(dialog.full *) { color: #0C7799; }
+:root[data-theme="light"] .sec-card.isit summary h3:not(dialog.full *) { color: #0C7799; }
+:root[data-theme="light"] .cr-gold b:not(dialog.full *) { color: #87680A; }
+:root[data-theme="light"] .cr-float.crit:not(dialog.full *) { color: #CB3100; }
+:root[data-theme="light"] .cr-float.gold:not(dialog.full *) { color: #87680A; }
+:root[data-theme="light"] .cr-float.pet:not(dialog.full *) { color: #0071B3; }
+:root[data-theme="light"] .cr-me.low b:not(dialog.full *) { color: #B25000; }
+:root[data-theme="light"] .cr-float.swing:not(dialog.full *) { color: #C13E00; }
+:root[data-theme="light"] .cr-ev-k:not(dialog.full *) { color: #8A6800; }
+:root[data-theme="light"] .cr-warn b:not(dialog.full *) { color: #B25000; }
+:root[data-theme="light"] .cr-warn.bad b:not(dialog.full *) { color: #DC0000; }
+:root[data-theme="light"] .cr-warn.info b:not(dialog.full *) { color: #155FFF; }
+:root[data-theme="light"] .cr-fc.on:not(dialog.full *) { color: #00748A; }
+:root[data-theme="light"] .cr-ban-n:not(dialog.full *) { color: #87680A; }
+:root[data-theme="light"] .cr-ban.boss .cr-ban-n:not(dialog.full *) { color: #CB3100; }
+:root[data-theme="light"] .cr-ban.wing .cr-ban-n:not(dialog.full *) { color: #0071B3; }
+:root[data-theme="light"] .night-btn:not(dialog.full *) { color: #D61A00; }
+:root[data-theme="light"] .bwg-leg b:not(dialog.full *) { color: #87680A; }
+:root[data-theme="light"] #bw-auto[aria-pressed="true"]:not(dialog.full *) { color: #87680A; }
+:root[data-theme="light"] .g-cm b:not(dialog.full *) { color: #87680A; }
+:root[data-theme="light"] .g-brl:not(dialog.full *) { color: #946200; }
+:root[data-theme="light"] #g-stage.night .g-brl:not(dialog.full *) { color: #107A62; }
+:root[data-theme="light"] .cal-ev.now .cal-w b:not(dialog.full *) { color: #87680A; }
+:root[data-theme="light"] #bw-cal-hol[aria-pressed="true"]:not(dialog.full *) { color: #87680A; }
+:root[data-theme="light"] { --good: #17703F; }
+:root[data-theme="light"] .tabs button[aria-current]:not(dialog.full *) { color: #1B1A17; }
+:root[data-theme="light"] .nd-s, :root[data-theme="light"] .pn-t span { color: var(--mu); }
+:root[data-theme="light"] .pn-gh { color: color-mix(in srgb, var(--gc) 55%, #000); }
+:root[data-theme="light"] .cat:not(dialog.full *) { color: color-mix(in srgb, var(--cc) 45%, #000); }
+/* v138: Shared list */
+.sh-card h2 { font-size: 1.05rem; }
+.sh-how { margin: 0 0 16px; padding-left: 20px; display: grid; gap: 6px; }
+.sh-add { display: flex; gap: 8px; align-items: flex-end; margin: 4px 0 14px; }
+.sh-add .fld { flex: 1; margin: 0; }
+.sh-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.sh-row { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--s1); }
+.sh-chk { flex: 1; display: flex; gap: 12px; align-items: flex-start; cursor: pointer; min-width: 0; }
+.sh-chk input { width: 24px; height: 24px; margin: 1px 0 0; accent-color: var(--good); flex: none; }
+.sh-chk > span { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.sh-row.done b { text-decoration: line-through; color: var(--mu); }
+.sh-x { flex: none; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--mu); font-size: 1.4rem; cursor: pointer; }
+.sh-x:hover { background: var(--s2); color: var(--tx); }
+/* v139: auto helpers strip, bounty board */
+.cr-autos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 6px 0 0; padding: 6px 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,.22); background: rgba(0,0,0,.25); font-size: .95rem; }
+.cr-autos .btn { min-height: 40px; }
+.cr-stars { color: #F2C94C; letter-spacing: 1px; }
+:root[data-theme="light"] .cr-autos { background: rgba(0,0,0,.06); border-color: rgba(0,0,0,.2); }
+
+/* v144 Bubble Crawl: pictures, doors, perils, stats, forge, bounty bars. Nothing flashes or pulses. */
+.cr-ev-art { width: 100%; aspect-ratio: 2.1 / 1; object-fit: cover; border-radius: 12px; display: block; background: rgba(255,211,77,.08); }
+.cr-doors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.cr-door { display: flex; flex-direction: column; gap: 4px; align-items: stretch; text-align: left; padding: 6px; border-radius: 12px; border: 1px solid rgba(255,211,77,.35); background: rgba(255,255,255,.04); color: inherit; font: inherit; cursor: pointer; min-height: 44px; }
+.cr-door img { width: 100%; aspect-ratio: 1.3; object-fit: cover; border-radius: 8px; display: block; }
+.cr-door b { font-size: .92rem; line-height: 1.2; }
+.cr-door .sm { line-height: 1.25; opacity: .85; }
+.cr-door:focus-visible { outline: 2px solid #ffd34d; outline-offset: 2px; }
+.bw-b.pk { position: relative; }
+.bw-b.pk .cr-pk { position: absolute; inset: 12%; border-radius: 50%; background-size: cover; background-position: center; box-shadow: 0 0 0 2px #ffd34d; pointer-events: none; }
+.cr-route { display: flex; align-items: center; gap: 6px; margin: 2px 0 4px; flex-wrap: nowrap; overflow: hidden; }
+.cr-rt { display: inline-flex; gap: 2px; }
+.cr-rt img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; display: block; border: 1px solid rgba(255,211,77,.4); }
+.cr-rt.dim { opacity: .55; }
+.cr-ic { width: 20px; height: 20px; vertical-align: -4px; display: inline-block; margin-right: 2px; }
+.cr-ic.big { width: 36px; height: 36px; flex: none; margin: 0; }
+.cr-costs { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; }
+.cr-cost { white-space: nowrap; }
+.cr-cost.no { opacity: .55; }
+.cr-mats { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.cr-mats span { white-space: nowrap; }
+.cr-statl li { align-items: center; }
+.cr-pts { color: #ffd34d; }
+.cr-lvb { white-space: nowrap; }
+.cr-un { opacity: .8; }
+.cr-rib { display: flex; align-items: center; gap: 8px; width: 100%; margin: 4px 0 0; padding: 4px 6px; border-radius: 10px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.03); color: inherit; font: inherit; cursor: pointer; min-height: 32px; }
+.cr-rb { flex: 1 1 0; min-width: 0; display: grid; gap: 2px; text-align: left; }
+.cr-rb-t { font-size: .72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .85; }
+.cr-rb i { display: block; height: 5px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; }
+.cr-rb i b { display: block; height: 100%; background: #ffd34d; border-radius: 3px; }
+.cr-rb-x { font-size: .72rem; font-weight: 700; color: #ffd34d; flex: none; }
+
+/* v145 forge feedback: a result banner, a gold "just forged" row, and a lasting +N on the weapon. One gentle pop, no flashing. */
+.cr-fgd { display: grid; gap: 6px; margin: 6px 0 10px; padding: 10px; border-radius: 14px; border: 1px solid #ffd34d; background: rgba(255,211,77,.10); }
+.cr-fgd .cr-ev-art { aspect-ratio: 2.6 / 1; }
+.cr-fgd-t { margin: 0; font-size: 1.05rem; }
+.cr-fgd-t b { color: #ffd34d; }
+.cr-fgd p.sm { margin: 0; }
+.cr-fgd-l { display: inline-block; padding: 0 6px; border-radius: 6px; background: rgba(255,255,255,.08); font-weight: 700; }
+.cr-fgd-l.on { background: #ffd34d; color: #221d10; }
+.cr-list li.cr-fgj { box-shadow: 0 0 0 2px #ffd34d inset; border-radius: 12px; }
+.cr-fgb { background: #ffd34d !important; color: #221d10 !important; animation: cr-fgpop .45s ease-out 1; }
+@keyframes cr-fgpop { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .cr-fgb { animation: none; } }
+.cr-fgl { flex: none; color: #ffd34d; font-size: .85rem; }
+:root[data-theme="light"] .cr-fgd-t b, :root[data-theme="light"] .cr-fgl { color: #8A6800; }
+
+/* v146: tighter door card, word labels for doors ahead, story stat choices, tally box */
+.cr-door-art { aspect-ratio: 3.2 / 1; }
+.cr-door img { aspect-ratio: 1.6; }
+.cr-route .cr-rt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cr-route .cr-rt.dim { flex: 1 1 auto; min-width: 0; opacity: .7; }
+.cr-stx { border-color: rgba(255,211,77,.5); text-align: left; }
+.cr-stx .cr-ic { margin-right: 6px; }
+.cr-tl { margin-top: 12px; }
+.cr-tl summary { cursor: pointer; min-height: 32px; }
+.cr-tlt { width: 100%; font: inherit; font-size: .75rem; background: rgba(255,255,255,.04); color: inherit; border: 1px solid rgba(255,255,255,.15); border-radius: 8px; padding: 6px; margin: 6px 0; }
+
+/* v147: mini boss keepsakes, locked doors, charms, relic polish */
+.cr-ks { margin: 8px 0; padding: 8px 10px; border-radius: 12px; border: 1px solid #ffd34d; background: rgba(255,211,77,.10); }
+.cr-ks b { color: #ffd34d; }
+.cr-mbt { flex: none; width: 56px; height: 40px; object-fit: cover; border-radius: 8px; }

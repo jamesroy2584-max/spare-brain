@@ -1,0 +1,70 @@
+  sources: [["CDC: Make water safe in an emergency", "https://www.cdc.gov/water-emergency/about/index.html"], ["CDC fact sheet (PDF)", "https://www.cdc.gov/water-emergency/media/pdfs/make-water-safe-during-emergency-p.pdf"]],
+  m: { kw: ["water", "boil", "drinking water", "boil notice"] }
+},
+{
+  id: "hypothermia", grp: "surv", title: "Too Cold: Hypothermia", short: "Shivering, fumbling, slurring", mins: 30, e: 1,
+  voice: "Shivering is the warning light. Confused and clumsy means it's getting serious.",
+  callouts: ["Know the signs: shivering, exhaustion, fumbling hands, confusion, slurred speech.", "Wet clothes off. Wet steals heat fast.", "Warm the center first: chest, neck, head, groin. Dry blankets, layered.", "Warm, sweet, non-alcohol drinks if fully awake."],
+  steps: ["Get the person somewhere warm and out of wind.", "Remove wet clothing.", "Warm the center of the body first: chest, neck, head, groin. Use blankets, an electric blanket, or skin-to-skin under loose dry layers.", "Give warm drinks only if they're alert. No alcohol.", "Once warmer, keep them dry and wrapped, including head and neck.", "Body temperature below 95°F, confused, or very drowsy: call 911."],
+  shortcut: "Cotton kills in cold rain. Wool or synthetic layers keep you warm even when wet.",
+  avoid: ["Don't give drinks to someone who's not fully awake.", "Don't rub their arms and legs hard. Warm the core first."],
+  sources: [["CDC: Extreme cold guide (PDF)", "https://stacks.cdc.gov/view/cdc/5689/cdc_5689_DS1.pdf"], ["CDC: Hypothermia warning signs", "https://archive.cdc.gov/www_cdc_gov/media/pressrel/fs050224.htm"]],
+  m: { loc: ["out", "home"], kw: ["cold", "freezing", "hypothermia", "shivering"] }
+},
+{
+  id: "wildfire", grp: "surv", title: "Wildfire Nearby", short: "Smoke, evacuation alert", mins: 15, e: 2,
+  voice: "When they say go, go. Houses get rebuilt. People don't.",
+  callouts: ["Alerts on. Follow official instructions, not rumors.", "Park facing the street, with a full gas tank.", "Go-bag in the car early.", "N95 mask for smoke. Cloth masks don't block it."],
+  steps: ["Turn on emergency alerts and local news.", "Told to evacuate? Leave immediately. Take pets.", "Back the car in facing the road so you can leave fast.", "Pack the go-bag, meds, documents, and chargers.", "Smoky air: stay inside with windows shut, or wear an N95 outside.", "See a fire or get trapped: call 911."],
+  shortcut: "Know two ways out of your neighborhood. Fires close roads.",
+  avoid: ["Don't wait to see how close the fire gets.", "Don't go back until officials say it's safe."],
+  sources: [["Ready.gov: Wildfires", "https://www.ready.gov/wildfires"], ["Ready.gov: Evacuation", "https://www.ready.gov/evacuation"]],
+  m: { kw: ["wildfire", "smoke", "evacuate", "evacuation", "brush fire"] }
+},
+{
+  id: "followed", grp: "surv", title: "Being Followed", short: "Same car, same face, again", mins: 10, e: 2,
+  voice: "Rule one: don't go home. Never lead them to your door.",
+  callouts: ["Same car after three or four turns? Treat it as real.", "Test it: make several turns down busy streets.", "Drive to a police or fire station, or a busy open business. Honk.", "Get the plate and description if it's safe. Call 911."],
+  steps: ["On foot: cross the street and head for a well-lit, busy place.", "Walk into an open business and tell the staff. Call 911.", "Really scared? Yell for help. Loud is good.", "In a car: make several turns. Same car still behind you? That car is following you on purpose.", "Don't go home. Drive to a police station, fire station, or busy store, and honk.", "Note the plate, make, and color. Stay on with 911."],
+  shortcut: "Save the address of your nearest 24-hour police or fire station in your maps now.",
+  avoid: ["Don't confront the person following you.", "Don't pull over somewhere empty to \"see what they do.\""],
+  sources: [["Palo Alto Police: Personal safety", "https://www.paloalto.gov/Departments/Police/Crime-Prevention-Tips/Personal-Safety"], ["NYPD: Driving and parking safety (PDF)", "https://www.nyc.gov/assets/nypd/downloads/pdf/crime_prevention/NYPDcptips_DrivingParking.pdf"]],
+  m: { kw: ["followed", "following me", "stalked", "stalker", "hunted"] }
+},
+{
+  id: "attacker", grp: "surv", title: "Active Attacker: Run, Hide, Fight", short: "Shots fired, attacker in the building", mins: 5, e: 3,
+  voice: "Run if you can. Hide if you can't. Fight only if you must. In that order.",
+  callouts: ["Know your exits. Notice them anywhere new.", "RUN: leave everything. Warn others if it's safe.", "HIDE: lock and block the door, lights off, out of sight.", "Phone silent. Call or text 911 when safe."],
+  steps: ["RUN: get out. Leave your things. Help others if you can, but go.", "Once safe, call 911: location, number of attackers, description, weapons.", "HIDE if you can't get out: a room that locks. Block the door. Lights off. Silence your phone.", "Stay quiet and out of sight until police say it's clear.", "FIGHT only as a last resort: commit fully, use anything at hand, work as a group.", "When police arrive: hands up and empty. Do what they say."],
+  shortcut: "Make a habit of spotting two exits when you walk into a store, theater, or office. Takes two seconds.",
+  avoid: ["Don't stop to grab belongings.", "Don't run toward police with anything in your hands."],
+  sources: [["Ready.gov: Active shooter info sheet (PDF)", "https://www.ready.gov/sites/default/files/2024-03/ready.gov_active-shooter_hazard-info-sheet.pdf"], ["Ready.gov: Mass gathering incidents", "https://www.ready.gov/mass-gatherings-incidents"]],
+  m: { kw: ["shooter", "shots", "gunfire", "gun", "attacker"] }
+},
+{
+  id: "nuclear", grp: "surv", title: "Nuclear or Radiation Alert", short: "Blast or fallout warning", mins: 30, e: 2,
+  voice: "Get inside. Stay inside. Stay tuned. The walls do the work.",
+  callouts: ["Get inside the nearest solid building. Brick or concrete is best.", "Go to the basement or middle of the building, away from walls and roof.", "Stay tuned: battery radio, alerts, official instructions.", "Were you outside? Bag your outer clothes and shower."],
+  steps: ["Warning or flash: get inside the nearest sturdy building right away.", "Go to the basement or the center of the building. Stay away from outer walls and the roof.", "Stay inside for at least 24 hours unless officials say otherwise. Stay where you are; don't go collect family.", "If you were outside, take off outer clothes, bag them, and shower or wipe down. Don't use conditioner.", "Listen for official instructions on a radio or phone.", "Eat and drink only packaged food and water."],
+  shortcut: "The basement of a big brick or concrete building beats driving away. Fallout is most dangerous in the first hours.",
+  avoid: ["Don't get in the car to outrun fallout.", "Don't go outside to look."],
+  sources: [["Ready.gov: Radiation emergencies", "https://www.ready.gov/radiation"], ["Ready.gov: Nuclear explosion info sheet (PDF)", "https://www.ready.gov/sites/default/files/2020-03/nuclear-explosion-information-sheet.pdf"]],
+  m: { kw: ["nuclear", "radiation", "fallout", "nuke"] }
+},
+{
+  id: "intruder", grp: "surv", title: "Someone Broke In", short: "Noise downstairs, door forced", mins: 10, e: 2,
+  voice: "Your stuff is insured. You aren't replaceable. Get out or lock in, then call.",
+  callouts: ["Lock yourself in a room. Block the door if you can.", "Call 911. Can't talk? Leave the line open or text 911 if your area supports it.", "Safe way out, like a ground-floor window? Use it.", "Stay quiet and stay put until police arrive."],
+  steps: ["If you can get out safely, leave and call 911 from outside.", "If not, get into a room that locks, with your phone. Lock and block the door.", "Call 911. Give your address first. If you can't talk, leave the line open.", "Stay quiet. Don't go investigate.", "Stay put until police tell you it's clear.", "Don't touch anything afterward. Police need everything left as it was."],
+  shortcut: "Keep your phone and a charger by the bed at night. It's the most important tool in this guide.",
+  avoid: ["Don't confront the intruder to protect property.", "Don't walk in if you come home to a door forced open. Back away and call."],
+  sources: [["SafeHome.org: Surviving a home invasion", "https://www.safehome.org/home-safety/survive-home-invasion/"], ["ADT: If someone breaks in", "https://www.adt.com/resources/what-to-do-if-someone-breaks-into-your-house"]],
+  m: { loc: ["home"], kw: ["intruder", "break in", "broke in", "burglar", "someone in the house"] }
+},
+{
+  id: "grabbed", grp: "surv", title: "Grabbed or Carjacked", short: "Someone wants your car, or you", mins: 5, e: 3,
+  voice: "Give them the car. Never give them you. Noise, distance, light.",
+  callouts: ["Carjacking: give up the keys. Toss them away from you and move the other way.", "Hands visible, no sudden moves.", "Grabbed by the wrist: rotate toward their thumb and pull out hard.", "Run toward light and people. Yell. Call 911."],
+  steps: ["Someone wants your car: don't argue. Hand over or toss the keys and step away.", "Keep your hands visible. Don't make sudden moves.", "Someone grabs you: yell loud and specific. \"Back off! Call 911!\"", "Wrist grab: twist your arm toward their thumb, the weakest part of the grip, and pull free.", "Grabbed from behind: drop your weight, turn into them, and break toward an exit.", "Get to a lit, busy place. Call 911 with a description."],
+  shortcut: "Walk to your car with keys in hand and look inside before you get in. Lock doors the moment you sit down.",
+  avoid: ["Don't fight over a car.", "Don't let anyone move you to a second location. Fight and make noise to prevent it."],

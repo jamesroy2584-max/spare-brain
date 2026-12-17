@@ -1,0 +1,70 @@
+/* Spare Brain field guides, part 3: Survival, Adulting, People skills. grp: "surv" | "adult" | "eq" */
+window.GUIDES.push(
+/* ---------------- SURVIVAL ---------------- */
+{
+  id: "bear", grp: "surv", title: "Bear Encounter", short: "Bear on the trail", mins: 5, e: 2,
+  voice: "Don't run. You're not faster, and running says \"prey.\" Be a calm, loud, boring human.",
+  callouts: ["Read the bear. Calm and unaware? Back off quietly. Watching you? Talk.", "Stand your ground. Talk low and calm, wave your arms slowly.", "Bear spray out, safety off. Aim low; it's your best tool.", "Keep the pack on. If a brown bear makes contact, it shields your back."],
+  steps: ["Stop. Don't run, don't climb a tree, don't scream.", "Talk calmly so it knows you're human. Wave your arms slowly. Pick up small kids.", "Back away slowly, sideways if you can, never turning your back. Give it a way out.", "Bear spray ready. If it charges, spray at the face when it's close; many charges are bluffs.", "Brown or grizzly makes contact: play dead. Flat on your stomach, hands behind your neck, legs spread, pack on. Stay still until it leaves.", "Black bear attacks, or any bear attacks you in a tent or stalks you: fight back hard. Punch and kick at the face."],
+  shortcut: "Make noise on the trail. Most attacks are surprise encounters. A bear that hears you coming usually leaves.",
+  avoid: ["Don't play dead with a black bear.", "Don't run. Bears are much faster than people."],
+  sources: [["National Park Service: Staying safe around bears", "https://home.nps.gov/subjects/bears/safety.htm"], ["National Park Service: Bear attacks", "https://home.nps.gov/articles/bearattacks.htm"]],
+  m: { loc: ["out"], kw: ["bear"] }
+},
+{
+  id: "lion", grp: "surv", title: "Mountain Lion Encounter", short: "Big cat watching you", mins: 5, e: 2,
+  voice: "Cats chase things that run. So you get big, loud, and stubborn instead.",
+  callouts: ["Face it. Keep eye contact. Never turn your back.", "Get big: jacket open and over your head, arms up.", "Pick up small kids right away, without bending low.", "Rocks and sticks are fair game if it acts aggressive."],
+  steps: ["Stop. Do not run.", "Face the lion and hold your ground, or back away slowly while facing it.", "Pick up small children without crouching down.", "Make yourself look bigger: raise your arms, open your jacket, stand on something.", "Speak loudly and firmly. If it moves toward you, throw rocks or branches without bending over.", "If it attacks, fight back. Stay standing. Protect your head and neck."],
+  shortcut: "Hike with others and keep kids in the middle of the group, not running ahead.",
+  avoid: ["Don't crouch or bend over. It makes you look smaller, more like prey.", "Don't play dead. Fight."],
+  sources: [["National Park Service: Mountain lion safety", "https://www.nps.gov/articles/mountain-lion-safety.htm"], ["Point Reyes NPS: Mountain lion habitat", "https://www.nps.gov/pore/planyourvisit/yoursafety_mountainlions.htm"]],
+  m: { loc: ["out"], kw: ["mountain lion", "cougar", "puma", "big cat"] }
+},
+{
+  id: "dog", grp: "surv", title: "Aggressive Dog", short: "Dog coming at you", mins: 5, e: 2,
+  voice: "Be a tree. Boring trees don't get chased.",
+  callouts: ["Read it: stiff body, hackles up, growling, staring.", "Be still. Arms in, turn sideways, eyes down. Calm, firm voice.", "Give it something else to bite: jacket, bag, anything.", "Knocked down? Curl into a ball, hands over the back of your neck."],
+  steps: ["Don't scream and don't run.", "Stand still, sideways, arms close. Avoid direct eye contact.", "Say \"No\" or \"Go home\" in a calm, low voice.", "When it loses interest, back away slowly until it's out of sight.", "If it attacks, \"feed\" it your jacket, bag, or anything between you and the dog.", "If you go down: curl into a ball, protect your face and neck.", "Bitten: wash the wound with soap and water, get medical care, and report the dog."],
+  shortcut: "Walking a route with a known problem dog? Change the route. Not fair, but effective.",
+  avoid: ["Don't throw things at the dog unless it's already attacking.", "Don't turn your back and run."],
+  sources: [["LA County: Preventing dog bites", "https://file.lacounty.gov/SDSInter/ceo/rmo/1204042_SafetyBulletin-PreventingDogBites-2026.pdf"], ["AVMA: Dog bite prevention", "https://www.avma.org/resources-tools/pet-owners/dog-bite-prevention"]],
+  m: { kw: ["dog", "dog bite", "pit bull", "growling"] }
+},
+{
+  id: "snake", grp: "surv", title: "Snakebite", short: "Bitten by a snake", mins: 10, e: 1,
+  voice: "Forget the movies. Nobody's sucking anything out. Still, calm, hospital.",
+  callouts: ["Back away. Don't try to catch or kill it.", "Keep the bitten limb still. Stay calm and stay put.", "Photo from a safe distance, if it's easy. Helps doctors choose treatment.", "Rings, watch, tight clothes off now, before swelling."],
+  steps: ["Move away from the snake.", "Call 911.", "Keep still and calm. Movement spreads venom faster.", "Remove rings, watches, and tight clothing near the bite.", "Keep the bite at or below heart level if you can.", "Wait for help, or have someone else drive you. Don't drive yourself."],
+  shortcut: "Remember the snake's color and shape. That's enough; you don't need to identify the species.",
+  avoid: ["Don't cut the wound, suck it, ice it, or use a tourniquet.", "Don't drive yourself. You could get dizzy or pass out."],
+  sources: [["CDC: Venomous snakes, first aid", "https://www.cdc.gov/niosh/outdoor-workers/about/venomous-snakes.html"], ["Mayo Clinic: Snakebites first aid", "https://www.mayoclinic.org/first-aid/first-aid-snake-bites/basics/art-20056681"]],
+  m: { loc: ["out"], kw: ["snake", "rattlesnake", "snakebite"] }
+},
+{
+  id: "bees", grp: "surv", title: "Bee Swarm Attack", short: "Stung by a lot of bees", mins: 5, e: 3,
+  voice: "This is the one time running is correct. Straight line, face covered, find a door.",
+  callouts: ["Attacking bees? Go. Don't swat. Swatting makes it worse.", "Pull your shirt over your nose and mouth while you run.", "Get inside a car or building and shut the door.", "Scrape stingers out with a card or fingernail."],
+  steps: ["Run away in a straight line. Don't stop.", "Cover your face and nose with your shirt or jacket.", "Get into a car or building. A few bees may follow you in. Getting inside is still better.", "Scrape stingers out sideways with a card or fingernail.", "Call 911 if there are many stings, trouble breathing, swelling of face or throat, or a known allergy."],
+  shortcut: "Hear loud buzzing from a wall, tree, or ground hole? Leave quietly. Most attacks start with a disturbed nest.",
+  avoid: ["Don't jump into water. They wait for you to come up.", "Don't swat or flail. It draws more bees."],
+  sources: [["University of Arizona via Arizona Highways", "https://www.arizonahighways.com/blog/how-bee-safe-during-swarm-season"], ["City of La Verne: Bees", "https://www.laverneca.gov/180/Bees"]],
+  m: { loc: ["out", "home"], kw: ["bee", "bees", "wasp", "hornet", "stung"] }
+},
+{
+  id: "lost", grp: "surv", title: "Lost in the Woods", short: "No idea where the trail went", mins: 30, e: 1,
+  voice: "Lost people walk. Found people sit. STOP: Stop, Think, Observe, Plan.",
+  callouts: ["Stop moving. Sit against a tree. Drink some water.", "Whistle: three blasts, pause, repeat. Carries farther than a voice.", "Make yourself visible. Bright jacket out, space blanket open.", "Signal? Call 911. Save battery between calls."],
+  steps: ["Stop the moment you think you're lost. Walking makes searches harder.", "Sit, breathe, drink water. Let the panic pass.", "Call 911 or text if you have any signal. Then lower your screen brightness and close apps.", "Stay put near an open spot where you can be seen.", "Signal: three whistle blasts, bright clothing, a space blanket.", "Stay warm and dry. Get out of wind and off cold ground before dark."],
+  shortcut: "Before any hike, text someone your route and the time you'll be back. That one text starts the search.",
+  avoid: ["Don't keep walking to \"find the trail.\"", "Don't wait until dark to get shelter sorted."],
+  sources: [["Arrive Outdoors: STOP and stay put", "https://arriveoutdoors.com/what-to-do-if-you-get-lost-in-the-woods/"], ["Ultimate Survival Tips: If you get lost", "https://ultimatesurvivaltips.com/blogs/ready-answers/what-should-i-do-if-i-get-lost-in-the-woods"]],
+  m: { loc: ["out"], kw: ["lost", "woods", "trail", "hike"] }
+},
+{
+  id: "water", grp: "surv", title: "Make Water Safe to Drink", short: "Tap water is iffy", mins: 30, e: 2,
+  voice: "Clear first, then kill the germs. Boiling wins. Bleach is backup.",
+  callouts: ["Boil: rolling boil for 1 minute. 3 minutes above 6,500 feet.", "Bleach: 8 drops per gallon of plain unscented bleach. Wait 30 minutes.", "Store in clean containers with tight lids.", "Cloudy? Filter through a cloth or coffee filter first, or let it settle."],
+  steps: ["Cloudy water: filter through a clean cloth, paper towel, or coffee filter, or let it settle and pour off the clear part.", "Best: bring to a rolling boil for 1 minute (3 minutes above 6,500 ft). Let cool.", "No way to boil: use plain unscented bleach (5 to 9%). 8 drops per gallon, 2 drops per quart.", "Cloudy, colored, or very cold water: double the bleach.", "Stir and wait at least 30 minutes before drinking.", "Store in clean, covered containers."],
+  shortcut: "Boiled water tastes flat. Pour it back and forth between two containers to fix it.",
+  avoid: ["Don't use scented or splash-less bleach.", "Boiling and bleach won't remove fuel or chemicals. Use bottled water if you suspect those."],

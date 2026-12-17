@@ -1,0 +1,92 @@
+  voice: "Some of the best costumes ever made came with a walking stick. Yours is already built in.",
+  callouts: ["Pick a character who'd carry one.", "Light decoration below the handle.", "Leave the grip and height as they are.", "Reflective tape near the tip."],
+  steps: [
+    "Pick a costume where the cane belongs: wizard staff, gentleman vampire, plague doctor, ringmaster, shepherd, wandering old sage, reaper, steampunk explorer, top-hat magician.",
+    "Leave the business end alone. Keep the rubber tip, the grip, and the height exactly as they are. The top should still land at your wrist crease with your arm hanging loose.",
+    "Check the rubber tip first. If it's worn smooth, replace it before a long night on unfamiliar ground.",
+    "Decorate the shaft: wrap ribbon, faux vines, or paper tape spirals. Use washi tape or painter's tape so it peels off clean.",
+    "Add a topper only if it's light: a foam crystal, a foam skull, a small LED light. Attach below the handle so your grip doesn't change, and keep the topper under a few ounces.",
+    "Add reflective tape near the bottom. Cars see it and so does anyone walking behind you.",
+    "Practice with the decorated cane for 10 minutes at home, especially stairs and curbs.",
+    "If you're carrying a bag of candy too, use a crossbody bag. Keep your cane hand free."
+  ],
+  shortcut: "Wizard. A thrift-store robe, a pointy hat, ribbon wrapped around the cane, and an LED crystal. Done in an hour, and the cane is the hero piece.",
+  avoid: ["Don't add top weight. It changes your balance and how the cane lands.", "Don't wrap the grip or the tip. Slippery grip, slippery tip.", "Don't swap in a decorative staff for the real cane."],
+  sources: [CANE, CANE2],
+  m: HAL({ head: ["fine", "bored", "anxious"], kw: ["cane", "walking stick", "mobility aid", "staff", "disability costume", "wheelchair costume", "accessible costume", "walker"] })
+},
+{
+  id: "halcool", grp: "hal", title: "Heat-Safe Costumes for MS", short: "Stay cool under all that costume", mins: 15, e: 1,
+  voice: "Heat makes MS symptoms louder. The costume should work around that, not fight it.",
+  callouts: ["Cooling vest on 30 to 60 minutes before you go.", "Breathable layers, no sealed mask.", "Sip ice water every 20 minutes.", "Mask-off breaks somewhere cool."],
+  steps: [
+    "Plan for heat. A warm room, a crowd, and layers can make MS symptoms worse fast. The extra symptoms usually fade once you cool down, but plan so they don't start.",
+    "Skip sealed full-head masks and rubber hoods. Use makeup, a hat, or a half mask you can push up.",
+    "Use light, breathable layers: cotton or moisture-wicking base, costume pieces on top that come off easily.",
+    "Pre-cool: wear a cooling vest for 30 to 60 minutes before you go. The effect can last a couple of hours.",
+    "Hide cooling inside the costume: a gel or phase-change vest under a robe or coat, a wet cooling towel around the neck under a collar.",
+    "Carry ice water and sip every 20 minutes or so. A small spray bottle for your face and wrists helps too.",
+    "Schedule cool-down breaks: step outside, find a fan or AC, take the hat off for 10 minutes.",
+    "Know your early warning signs: blurry vision, weakness, heavier legs, more fatigue. That's your signal to cool down now, not later.",
+    "Do a 30-minute dress rehearsal at home to see how hot the costume actually runs."
+  ],
+  shortcut: "Any costume with a coat, cape, or robe can hide a cooling vest. Choose those and the problem mostly solves itself.",
+  avoid: ["Don't push through. Heat symptoms are a sign to cool off.", "Don't wear thick foam armor directly on your torso all night."],
+  sources: [NMSS, VAC, VAB, FDA],
+  m: HAL({ head: ["fine", "anxious", "pain"], kw: ["ms", "multiple sclerosis", "heat", "hot", "overheat", "cooling vest", "cool", "uhthoff", "heat sensitive", "costume heat"] })
+},
+{
+  id: "halfx", grp: "hal", title: "SFX Makeup: Wounds, Bruises, Aging", short: "Practical effects for skin", mins: 45, e: 2,
+  voice: "Movie wounds are just wax, color, and confidence.",
+  callouts: ["Test makeup on a small patch of skin first.", "Wax wound: blend the edges into your skin.", "Bruise colors in layers, dark to light.", "Remove gently with the right remover."],
+  steps: [
+    "Patch test everything 24 to 48 hours ahead: makeup, wax, glue, blood. Put a dab inside your arm. If you have sensitive skin, wait longer. Any itching, redness, or bumps means don't use that product.",
+    "Latex allergy? Skip liquid latex completely. Use scar wax or silicone-free products.",
+    "Start on clean skin with a thin barrier layer (a skin-safe primer or a light moisturizer).",
+    "Scar wax wound: warm a bit of wax in your fingers, press it on, blend the edges flat into the skin. Cut a groove with a spoon handle, add dark red in the groove, then fake blood.",
+    "Bruise: dab colors with a sponge in layers. Fresh bruise is red and purple. Older bruise adds blue, then yellow-green at the edges. Keep it blotchy, not a circle.",
+    "Aging: frown, squint, and smile, then shade the creases with brown-gray and highlight just beside them. Gray the brows and temples with a little cream or powder.",
+    "Spirit gum holds things to skin. Use its matching remover. Never just pull a piece off.",
+    "Takeoff: oil-based cleanser or the product's remover, warm water, and patience. Moisturize after.",
+    "Near the eyes, use only products made for eyes. Skip colored contacts unless an eye doctor fitted them."
+  ],
+  shortcut: "Bruise colors on a cheekbone and dark circles under the eyes. Five minutes, no special products, and it reads as \"rough night\" from across a room.",
+  avoid: ["Don't skip the patch test, especially with sensitive skin.", "Don't buy non-prescription colored contacts. They can seriously damage your eyes.", "Don't sleep in makeup or glue."],
+  sources: [FDA, FDAM, FDAC, SKIN, SKIN2],
+  m: HAL({ kw: ["makeup", "sfx", "special effects", "fx makeup", "wound", "scar", "bruise", "aging", "old age makeup", "zombie", "scar wax", "spirit gum", "liquid latex", "face paint", "contacts"] })
+},
+{
+  id: "halblood", grp: "hal", title: "Fake Blood & Gore", short: "Kitchen recipe, three kinds", mins: 20, e: 1,
+  voice: "Good fake blood is a little darker and a little thicker than you'd guess.",
+  callouts: ["Corn syrup as the base.", "Red plus a drop of blue or green.", "Cocoa powder to thicken it.", "Test it on fabric first. It can stain."],
+  steps: [
+    "Basic recipe: 1 cup corn syrup, 1 tablespoon red food coloring, and a tiny drop of blue or green to darken it. Real blood isn't bright red.",
+    "Thicker, more opaque: stir in a spoon of cocoa powder or cornstarch. Thin the blood with water for drips.",
+    "Mouth-safe: this kitchen recipe is the only kind for in the mouth. Don't put store blood in your mouth unless the label says it's mouth-safe.",
+    "Scab or dried blood: mix a little coffee grounds and cocoa into a dab of the thick version.",
+    "Patch test on your arm first. Food coloring can stain skin for a day.",
+    "Stains: corn syrup blood stains fabric, grout, and carpet. Test on a hidden spot of the costume. Lay old towels in the car and on chairs.",
+    "Wash the blood off with warm soapy water. Pre-treat clothes with dish soap and wash in cold."
+  ],
+  shortcut: "Drip a few drops from a spoon held high. Splatter looks more real than a wide smear.",
+  avoid: ["Don't wear fake blood to a friend's house with light carpet or a white couch.", "Don't use fake blood near the eyes."],
+  sources: [FDAM, SKIN2],
+  m: HAL({ kw: ["fake blood", "blood", "gore", "zombie", "recipe", "corn syrup", "horror makeup", "splatter"] })
+},
+{
+  id: "hallight", grp: "hal", title: "Practical Effects: Fog, Light, Sound", short: "Low fog, flicker, glow, and creaks", mins: 30, e: 2,
+  voice: "Fog and a flickering light do more than a $200 animatronic.",
+  callouts: ["Dry ice in warm water. Handle with gloves and tongs.", "Flicker bulb instead of real flames.", "UV light makes glow paint shine.", "Hidden speaker playing a low creak."],
+  steps: [
+    "Dry ice fog: put warm or hot water in a bucket or cauldron, then add dry ice with tongs or thick gloves. Never touch dry ice bare-handed. Roughly a pound gives a few minutes of fog, so add chunks as you go.",
+    "Dry ice rules: use dry ice in a ventilated space, never seal dry ice in a closed container, keep it out of drinks, and keep kids and pets away. The fog sinks, so don't let little ones lie in it.",
+    "Fog machine: use a fog chiller (a cooler box of ice the fog passes through) to keep the fog low to the ground.",
+    "Lighting: cheap flicker LED bulbs in a porch light, orange and purple floodlights from below, and one green spotlight for anything creepy.",
+    "Glowing eyes in a bush: two small LED tea lights behind cardboard with two eye holes. Spooky with no electricity bill.",
+    "UV (black light): highlighter-yellow paint, white fabric, and fluorescent tape glow. A UV flashlight is cheap.",
+    "Sound: a Bluetooth speaker hidden in a bush with a creaking-door or low drone track on loop, at low volume. A creak surprises more than a scream.",
+    "Strobes: keep any flashing slow, under about 2 to 3 flashes per second, or skip them. Fast flashing can trigger seizures in photosensitive people. Put a sign up if you use any."
+  ],
+  shortcut: "One fog machine, one green floodlight, one creak on loop. That's a haunted porch.",
+  avoid: ["Don't put dry ice in drinks or sealed bottles. It can burn and it can explode.", "Don't use candles in decorations. LED only.", "Don't use fast strobes."],
+  sources: [IPC, ICE, EPI, EPIH, NFPA],

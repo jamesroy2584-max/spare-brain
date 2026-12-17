@@ -1,0 +1,60 @@
+  ["cfridge", "cm", "Clean out the fridge", 10, 20, 2, 30, 3, "One shelf at a time: out, toss, wipe, back in\nDoor shelves\nCrisper drawers", "One shelf counts", "cleankitchen"],
+  ["cpantry", "cm", "Clean out the pantry", 10, 15, 1, 30, 10, "Toss what's expired\nOldest stuff to the front\nAdd what's low to the grocery list", "One shelf counts", "cleankitchen"],
+  ["cfilter", "cm", "Check the AC filter", 10, 5, 1, 30, 17, "Hold it to the light\nCan't see through it? Swap it\nMost thin filters need a swap every 1 to 3 months, thick ones every 6 to 12\nPets or allergies mean sooner", "", null],
+  ["csmoke", "cm", "Test the smoke alarms", 10, 5, 1, 30, 1, "Press and hold the test button on each one\nNo beep? New battery, or replace it if it's 10 years old", "A broom handle reaches the button from the floor\nStep stool with a rail, never a chair", null],
+  ["ctouch", "cm", "Wipe switches, doorknobs, and doors", 10, 10, 1, 30, 24, "Disinfecting wipe or a damp cloth\nLight switches\nDoorknobs and cabinet handles\nSmudges on the doors", "", null],
+  ["ccloset", "cm", "Declutter one closet", 10, 20, 2, 30, 27, "One shelf or one rod\nDon't wear it, don't love it: donate bag\nBag goes in the car", "Sort sitting on the bed", "cleansmall"],
+  ["coven", "cs", "Deep clean the oven and microwave", 10, 30, 2, 90, 14, "Oven: baking soda paste, sit overnight, wipe\nOr the self-clean setting with a window open\nMicrowave: lemon water steam, turntable in the sink", "Paste tonight, wipe tomorrow: two short jobs", "cleankitchen"],
+  ["cfans", "cs", "Fans, blinds, and behind the TV", 10, 20, 2, 90, 45, "Ceiling fan blades: old pillowcase over each blade, pull it off\nBlinds: duster or a damp sock on your hand\nBehind the TV and cords", "Extension duster from the floor, no climbing", null],
+  ["cwin", "cs", "Wash the windows", 10, 30, 2, 180, 30, "Inside first, one room is fine\nSpray, wipe with a microfiber cloth\nTracks: vacuum hose, then a damp cloth", "One window counts", null],
+  ["cporch", "cs", "Porch and outdoor areas", 10, 30, 2, 180, 60, "Sweep it\nCobwebs off with a broom\nPut away what's broken or not used", "", null],
+  ["cdecor", "cs", "Refresh one room", 10, 20, 1, 180, 90, "Swap a pillow cover, blanket, or picture\nMove one thing that bugs you", "Purely optional", null],
+  ["cy1", "cy", "Wash the walls", 10, 30, 2, 365, 0, "Spot clean: marks by switches, doors, and the trash can\nDamp cloth, a drop of dish soap", "", null],
+  ["cy2", "cy", "Clean out the freezer", 10, 20, 2, 365, 1, "Toss freezer-burned and mystery bags\nWipe the shelves\nThick frost? Defrost day, towels on the floor", "", "cleankitchen"],
+  ["cy3", "cy", "Reassess your stuff", 10, 30, 2, 365, 2, "One room\nKeep, donate, toss\nDonate bag goes in the car right away", "One drawer counts", "cleansmall"],
+  ["cy4", "cy", "Replace burned-out bulbs", 10, 15, 1, 365, 3, "Flip every switch\nWrite down the dead ones\nReplace them", "High ceiling? Ask for help, don't climb", null],
+  ["cy5", "cy", "Put away winter things", 10, 30, 2, 365, 4, "Wash heavy blankets and coats first\nBins with a label\nBring the summer stuff out", "", "cleansmall"],
+  ["cy6", "cy", "Clean behind the furniture", 10, 30, 3, 365, 5, "Pull it out, vacuum behind and under, push it back\nCheck for lost stuff", "Get help with anything heavy\nA vacuum hose reaches without moving it", null],
+  ["cy7", "cy", "Clean the dryer vent", 10, 30, 2, 365, 6, "Unplug the dryer\nVacuum the lint trap slot with a crevice tool\nClear the lint at the outside vent flap\nClean the lint screen every load the rest of the year", "", null],
+  ["cy8", "cy", "Wash pillows and the comforter", 10, 20, 2, 365, 7, "Check the tags first\nBig ones may need a laundromat machine\nDry all the way", "", "carelaundry"],
+  ["cy9", "cy", "Rotate and vacuum the mattress", 10, 20, 3, 365, 8, "Turn it end to end\nVacuum the top\nWash the mattress cover", "Get help turning it", null],
+  ["cy10", "cy", "Smoke alarm batteries and dates", 10, 15, 1, 365, 9, "9-volt or backup batteries: new ones, once a year\nDate's printed on the back. Smoke alarms: replace at 10 years\nCO alarms: check the label, often 5 to 10 years", "", null],
+  ["cy11", "cy", "Clean under the fridge and stove", 10, 20, 2, 365, 10, "Pull off the bottom grille if it has one\nCoil brush or vacuum hose for the dust", "Don't pull out anything heavy alone", null],
+  ["cy12", "cy", "Dust the light fixtures", 10, 20, 2, 365, 11, "Lights off and cool first\nDuster on each fixture\nWash glass covers you can reach safely", "Extension duster from the floor", null],
+].map((row) => (Array.isArray(row[6]) && row.length === 10 ? [...row.slice(0, 7), null, ...row.slice(7)] : row)) // v259: weekly rows have no x; without this their steps shifted into "Easier way" and the guide id showed as a step
+.map(([k, g, title, hh, mins, eff, r, x, steps, easy, guide]) => { const wk = Array.isArray(r), it = { k, g, title, at: String(hh).padStart(2, "0") + ":00", mins, eff, cat: "home", guide, trk: null, dow: wk ? r : null, rep: wk ? 1 : r, steps: easy ? steps + "\n\nEasier way:\n" + easy : steps, plain: steps, easy, imp: 1, ak: "tidy" };
+  if (!wk) { if (r === 365) it.mon = x; else it.off = x; } return it; });
+CAT.push(...CLEAN);
+/* v189: the money workout. Four check-ins that pair with the Money tab: a weekly look, a monthly money date, a quarterly raise, a yearly review.
+   Same tuple as CLEAN: [k, title, hour, mins, eff, dow-array or repeat days, off days or month index, steps, easier way, guide]. */
+const MONEY = [
+  ["mwk", "Money minute", 18, 5, 1, [0], 0, "Open Money and update the balance\nLook at safe to spend\nAnything due this week? Mark it paid\nThat's it", "Just opening Money and looking counts", "mondate"],
+  ["mdate", "Money date", 19, 30, 2, 30, 5, "Do it together if you share money\nIn Money, tap Money date\nUpdate what you own and what you owe\nTalk through the five questions\nPick one step for this month", "One phone, on the couch\nSkip any question. Numbers first, talk another night is fine", "mondate"],
+  ["mqtr", "Raise the rate", 19, 15, 1, 90, 45, "Raise automatic saving or retirement by 1%\nCancel one subscription nobody uses\nCheck fund fees (the expense ratio). Lower is better", "Any one of these counts", "monrich"],
+  ["myr", "Money year check", 19, 45, 2, 365, 0, "Free credit reports at AnnualCreditReport.com\nShop the car and home insurance\nCheck the beneficiaries on retirement accounts and life insurance\nPlan this year's IRA contributions (due by Tax Day next year)\nOn benefits? Report income or savings changes they ask about\nUpdate this year's bill and income amounts in Money", "Split it over a few nights\nOne item a week in January works too", "monrich"],
+].map(([k, title, hh, mins, eff, r, x, steps, easy, guide]) => { const wk = Array.isArray(r), it = { k, g: "money", title, at: String(hh).padStart(2, "0") + ":00", mins, eff, cat: "money", guide, trk: null, dow: wk ? r : null, rep: wk ? 1 : r, steps: easy ? steps + "\n\nEasier way:\n" + easy : steps, plain: steps, easy, imp: 2, ak: null };
+  if (!wk) { if (r === 365) it.mon = x; else it.off = x; } return it; });
+CAT.push(...MONEY);
+const MONEY_K = MONEY.map((x) => x.k);
+const REPN = { 30: "Once a month", 90: "Every 3 months", 180: "Every 6 months" };
+const repTxt = (it) => it.mon != null ? "Every " + MON[it.mon] : REPN[it.rep] || "Repeats";
+const dShort = (iso) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: "short", day: "numeric" }); };
+// first date for a monthly-or-longer entry: its month of the year, or a few days out so they spread
+function firstRep(it) {
+  if (it.mon != null) { const n = new Date(); if (n.getMonth() === it.mon) return H.isoOff(0); let y = n.getFullYear(); if (it.mon < n.getMonth()) y++; return new Date(y, it.mon, 1).toLocaleDateString("en-CA"); }
+  return H.isoOff(it.off || 0);
+}
+const PACKS = [
+  ["floor", "Bad-day basics", "The six routines that matter most on a bad day.", ["medsam", "teetham", "breakfast", "wateram", "teethpm", "bedtime"]],
+  ["full", "A full day", "Meals, water, dressed, shower, dishes, and the floor.", ["up", "medsam", "teetham", "dress", "breakfast", "wateram", "lunch", "watermid", "dinner", "shower", "dishes", "tomorrow", "teethpm", "bedtime"]],
+];
+// Guide page button: guide id -> the entries it turns on
+const GUIDE_RT = { mondate: ["mwk", "mdate", "mqtr", "myr"], monrich: ["mqtr", "myr"], careteeth: ["teetham", "teethpm"], caremeds: ["medsam"], careeat: ["breakfast", "lunch", "dinner"], carewater: ["wateram", "watermid"], carebathe: ["shower"], caredress: ["dress"], caregroom: ["groom"], caretoilet: ["toilet"], carekitchen: ["dishes"], carelaundry: ["laundry"], cleanbath: ["ctue"], cleankitchen: ["cwed"], cleanlow: ["tidy"], coachmorning: ["up"], coachevening: ["tomorrow"], sleep: ["bedtime"], mess: ["tidy"] };
+const KINDS = [["dog", "Dog"], ["cat", "Cat"], ["fish", "Fish"], ["bird", "Bird"], ["small", "Rabbit or small pet"], ["reptile", "Reptile"], ["other", "Other"]];
+
+/* ---- pets ---- */
+const petName = (p) => p.name || "the " + (p.kind === "other" ? (p.other || "pet") : p.kind === "small" ? "rabbit" : p.kind).toLowerCase();
+const petPos = (p) => { const n = petName(p); return n + (/s$/i.test(n) ? "'" : "'s"); };
+function petItems(p) {
+  const N = petName(p), P = petPos(p), cap = (s) => s.charAt(0).toUpperCase() + s.slice(1), k = (s) => `p:${p.id}:${s}`;
+  const it = (sub, title, at, mins, eff, dow, def, steps, guide = "carepets") => ({ k: k(sub), g: "pet", pet: p.id, title: cap(title), at, mins, eff, cat: "home", guide, trk: null, dow, steps, imp: sub === "meds" ? 3 : 2, def, ak: sub === "walk" ? "move" : null });

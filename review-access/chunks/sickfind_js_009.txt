@@ -1,0 +1,60 @@
+  if (s) { const K = KIND[s.k]; return `<section class="share-box sf-today"><div><p class="eyebrow">Sick day</p><h2>${esc(K.n)}: rest and fluids</h2><p class="muted sm">${esc(K.steps[0][0])}. Log as you go.</p></div>${tracker(true)}<div class="cta-row"><button class="btn ghost sm" data-sfopen="${s.id}">Open my plan</button><button class="btn ghost sm" data-sfu="well">I'm better now</button></div></section>`; }
+  return "";
+}
+function bindFollow(m) {
+  $$("[data-sfu]", m).forEach((b) => b.onclick = () => {
+    const a = b.dataset.sfu;
+    if (a === "ok") { fu = null; return H.render(); }
+    if (a === "well") { const s = sickNow(); if (s) { s.res = "better"; s.resAt = Date.now(); save(); fu = { id: s.id, ans: "better" }; } return H.render(); }
+    const e = pending(); if (!e) { fu = null; return H.render(); }
+    if (a === "skip") { e.skip = 1; save(); fu = null; return H.render(); }
+    e.res = a; e.resAt = Date.now(); save(); fu = { id: e.id, ans: a }; H.render();
+  });
+  $$("[data-sfre]", m).forEach((b) => b.onclick = () => { const e = log().find((x) => x.id === b.dataset.sfre); fu = null; H.open(() => { if (!e) return start("sick");
+    start(e.m, { step: "safe", sym: (e.sym || []).slice(), feel: (e.feel || []).slice(), clue: (e.clue || []).slice(), more: { ...(e.more || {}), dir: e.m === "tired" ? undefined : "worse" }, b: e.b }); }); });
+  $$("[data-sfopen]", m).forEach((b) => b.onclick = () => { const e = log().find((x) => x.id === b.dataset.sfopen); if (!e) return; H.open(() => { start(e.m, { step: "plan", sym: e.sym || [], feel: e.feel || [], clue: e.clue || [], more: { ...(e.more || {}) }, b: e.b, alt: e.k, tried: (e.tried || []).slice(), saved: true, doc: !!e.doc, note: e.note || "" }); lastId = e.id; }); });
+  bindTracker(m);
+}
+
+// ---------- Health tab hub, Today button, doctor summary ----------
+function hub(pfCount) {
+  const L = log().filter((e) => !e.flag && e.d >= isoOff(-6));
+  return `<section class="share-box sf-hub"><div><p class="eyebrow">Home nurse</p><h2>How are you feeling?</h2><p class="muted sm">Tap the one closest to how you feel. Each one starts with a quick safety check, then gives you a step-by-step plan.${L.length + (pfCount || 0) ? ` Used ${L.length + (pfCount || 0)} time${L.length + (pfCount || 0) === 1 ? "" : "s"} this week.` : ""}</p></div>
+    <div class="sf-hub-b"><button class="btn primary" data-go-pf>Something hurts</button><button class="btn primary" data-go-sf="sick">Feeling sick</button><button class="btn primary" data-go-sf="tired">Wiped out</button></div></section>`;
+}
+const btn = (cls = "ghost") => `<button class="btn ${cls}" data-go-sf="">Sick or wiped out?</button>`;
+const dayS = (iso) => new Date(iso + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
+function entryLine(e) {
+  const KK = e.m === "tired" ? TKIND : KIND, K = KK[e.k], t = (e.tried || []).map((i) => K?.steps[i]?.[0]).filter(Boolean), M = e.more || {};
+  const bits = e.m === "tired" ? ["wiped out", (e.feel || []).filter((x) => x !== "dunno").map((x) => lc(TFL[x])).join(", "), (e.clue || []).length ? `possible causes: ${e.clue.map((x) => lc(TCL[x])).join(" / ")}` : "", e.b != null ? `energy ${BAT[e.b][1].toLowerCase()}` : ""]
+    : ["sick", (e.sym || []).map((x) => lc(SL[x])).join(", "), M.dur ? lc(lbl(DUR, M.dur)) : "", M.dir ? lc(lbl(DIR, M.dir)) : "", M.fev && M.fev !== "none" ? `temp ${lbl(FEV, M.fev)}` : "", M.flu ? lc(lbl(FLU, M.flu)) : ""];
+  return `- ${dayS(e.d)}: ${[...bits, K && e.k !== "general" ? `my guess: ${K.n.toLowerCase()}` : "", t.length ? `tried: ${t.map(lc).join(" + ")}` : "", e.res ? `later: ${{ better: "better", same: "no change", worse: "worse" }[e.res] || e.res}` : ""].filter(Boolean).join("; ")}.${e.note ? ` Note: ${e.note}` : ""}`;
+}
+function lines(from) {
+  const E = log().filter((e) => !e.flag && e.d >= from), out = [];
+  const cnt = (L, KK) => { const c = {}; L.forEach((e) => c[e.k] = (c[e.k] || 0) + 1); return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, n]) => `${KK[k]?.n.toLowerCase() || k} ${n}`).join(", "); };
+  const Si = E.filter((e) => e.m === "sick"), Ti = E.filter((e) => e.m === "tired");
+  if (Si.length) out.push(`Sick-day check-ins: ${Si.length}. Best guess: ${cnt(Si, KIND)}.`);
+  if (Ti.length) { const bs = Ti.filter((e) => e.b != null); out.push(`Fatigue check-ins: ${Ti.length}. Best guess: ${cnt(Ti, TKIND)}.${bs.length ? ` Energy was low or empty ${bs.filter((e) => e.b <= 1).length} of ${bs.length} times.` : ""}`); }
+  const D = dlog().filter((x) => x.d >= from && (x.gl || x.pee || x.t.length || x.med.length));
+  if (D.length) out.push("Sick-day log:", ...D.slice(-10).map((x) => { const hi = x.t.reduce((a, b) => Math.max(a, +b[1]), 0); return `- ${dayS(x.d)}: ${[x.gl ? `${x.gl} glasses of fluid` : "", x.pee ? `peed ${x.pee} times` : "", hi ? `highest temp ${(TEMPS.find((t) => +t[0] === hi) || [])[1]}°F` : "", x.med.length ? `fever or pain reducer ${x.med.length} time${x.med.length === 1 ? "" : "s"} (${x.med.map(hm).join(", ")})` : ""].filter(Boolean).join(", ")}.`; }));
+  const Dc = E.filter((e) => e.doc).slice(-15);
+  if (Dc.length) out.push("Sick and fatigue entries I picked for this visit:", ...Dc.map(entryLine));
+  const F = log().filter((e) => e.flag && e.d >= from);
+  if (F.length) out.push(`Safety flags tapped (sick or fatigue finder): ${F.map((e) => `${e.d} ${((e.m === "tired" ? TIRED_FLAGS : SICK_FLAGS).find((x) => x[0] === e.flag)?.[1] || e.flag).split(",")[0].toLowerCase()}`).join("; ")}.`);
+  return out;
+}
+function docPick(from) {
+  const E = log().filter((e) => !e.flag && e.d >= from).slice(-10).reverse();
+  if (!E.length) return "";
+  return `<div class="pf-pick"><p class="sm"><b>Sick and fatigue entries</b> <span class="muted">Tap to add or remove from the summary.</span></p><div class="pf-opts">${E.map((e) => { const KK = e.m === "tired" ? TKIND : KIND;
+    return `<button type="button" class="pf-step${e.doc ? " on" : ""}" role="checkbox" aria-checked="${!!e.doc}" data-sfdk="${esc(e.id)}"><span class="pf-box" aria-hidden="true"></span><span><b>${esc(dayS(e.d))}: ${esc(e.m === "tired" ? "Wiped out" : "Feeling sick")}</b><span class="sm">${esc(KK[e.k]?.n || "")}</span></span></button>`; }).join("")}</div></div>`;
+}
+function bindPick(m, changed) {
+  $$("[data-sfdk]", m).forEach((b) => b.onclick = () => { const e = log().find((x) => x.id === b.dataset.sfdk); if (!e) return; if (e.doc) delete e.doc; else e.doc = 1; save();
+    b.classList.toggle("on", !!e.doc); b.setAttribute("aria-checked", !!e.doc); changed?.(); });
+}
+
+const qa = () => ({ d, guess, escalate, KIND, TKIND, start });
+return { view, bind, start, back, hub, btn, lines, docPick, bindPick, followCard, bindFollow, guess, KIND, TKIND, qa };
+};

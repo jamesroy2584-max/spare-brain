@@ -1,0 +1,90 @@
+/* Spare Brain field guides, part 8: Halloween. grp "hal". */
+(() => {
+const FDA = ["FDA: Halloween safety tips for costumes, candy, and contact lenses", "https://www.fda.gov/consumers/consumer-updates/halloween-safety-tips-costumes-candy-and-colored-contact-lenses"];
+const FDAC = ["FDA: Decorative contact lenses for Halloween and more", "https://www.fda.gov/medical-devices/contact-lenses/decorative-contact-lenses-halloween-and-more"];
+const FDAM = ["FDA: Novelty makeup", "https://www.fda.gov/cosmetics/cosmetic-products/novelty-makeup"];
+const FDAF = ["FDA: Halloween food safety tips for parents", "https://www.fda.gov/food/buy-store-serve-safe-food/halloween-food-safety-tips-parents"];
+const FDAB = ["FDA: Serving up safe buffets", "https://www.fda.gov/food/buy-store-serve-safe-food/serving-safe-buffets"];
+const USDA = ["USDA: Don't let bacteria crash your party", "https://www.usda.gov/about-usda/news/blog/dont-let-bacteria-crash-your-party"];
+const NFPA = ["NFPA: Halloween fire safety", "https://www.nfpa.org/Education-and-Research/Home-Fire-Safety/Halloween"];
+const CPSC = ["CPSC: Keep hazards from haunting your Halloween", "https://www.cpsc.gov/Newsroom/News-Releases/2023/CPSC-Offers-Safety-Tips-to-Keep-Hazards-from-Haunting-Your-Halloween"];
+const FARE = ["FARE: Non-food treats for kids with food allergies", "https://www.foodallergy.org/resources/about-teal-pumpkin-project"];
+const IPC = ["Iowa Poison Control: Halloween safety (dry ice, glow sticks)", "https://www.iowapoison.org/prevention/seasonal-hazards/fall-safety/halloween-safety"];
+const ICE = ["Nippon Sanso: Consumer dry ice and fog", "https://dryice.us.nipponsanso.com/consumer-dry-ice/"];
+const EPI = ["Epilepsy Foundation: Photosensitivity and seizures", "https://www.epilepsy.com/stories/shedding-light-photosensitivity-one-epilepsys-most-complex-conditions-0"];
+const EPIH = ["Epilepsy Foundation: Celebrating Halloween while managing seizures", "https://www.epilepsy.com/stories/celebrating-halloween-while-managing-seizures"];
+const NMSS = ["National MS Society: Temperature control", "https://www.nationalmssociety.org/news-and-magazine/momentum-magazine/living-well/acing-temperature-control"];
+const VAC = ["VA MS Center: Keep cool, MS and heat tolerance", "https://www.va.gov/MS/LEARN_ABOUT_MULTIPLE_SCLEROSIS/Keep_Cool_Multiple_Sclerosis_and_Heat_Tolerance.asp"];
+const VAB = ["VA MS Centers of Excellence: Keep cool, MS and heat tolerance", "https://www.va.gov/MS/LEARN_ABOUT_MULTIPLE_SCLEROSIS/Keep_Cool_Multiple_Sclerosis_and_Heat_Tolerance.asp"];
+const FOAM = ["Punished Props: Foamsmith armor basics (PDF)", "https://www.punishedprops.com/wp-content/uploads/2020/07/foamsmith_1_armor_bill_doran.pdf"];
+const FOAM2 = ["Cosplay Advice: EVA foam FAQ", "https://cosplayadvice.com/how-to-use-eva-foam-for-cosplay-faq/"];
+const SKIN = ["Island Dermatology: Preventing a Halloween makeup skin reaction", "https://islanddermatology.net/2026/10/26/halloween-skin-safety-how-to-prevent-a-halloween-makeup-skin-reaction/"];
+const SKIN2 = ["Dermal Guide: Halloween makeup skin safety", "https://dermalguide.com/articles/halloween-makeup-skin-safety/"];
+const CANE = ["Mayo Clinic: Choosing and using a cane", "https://www.mayoclinic.org/healthy-lifestyle/healthy-aging/in-depth/canes/art-20548206"];
+const CANE2 = ["MedlinePlus: Using a cane", "https://medlineplus.gov/ency/patientinstructions/000343.htm"];
+const HAL = (o) => ({ head: ["bored", "fine", "cantstart"], loc: ["home"], who: ["alone", "family"], ...o, kw: [...new Set([...(o.kw || []), "halloween", "spooky", "october"])] });
+
+window.GUIDES.push(
+{
+  id: "halplan", grp: "hal", title: "Halloween Game Plan", short: "Six weeks out to the day after", mins: 15, e: 1,
+  voice: "The best Halloweens are planned in September and enjoyed in October.",
+  callouts: ["Calendar: start planning six weeks ahead.", "Costume sketched first.", "Supplies and decor boxed up.", "Rest day booked after."],
+  steps: [
+    "Pick your Halloween. Hosting, going out, handing out candy, or a yard haunt. Two is plenty. All four is a second job.",
+    "6 weeks out: pick the costume and sketch it. See Design a Costume That Reads.",
+    "4 to 6 weeks: order supplies and start building, 20 to 30 minutes a session. Foam and paint need days to cure.",
+    "4 weeks: set the party date and send invites. Weekends fill fast.",
+    "3 weeks: put up decor and the yard haunt. Test every light and cord now, not on the night.",
+    "10 days: patch-test any makeup, glue, or fake blood on your arm.",
+    "1 week: dress rehearsal. Wear the full costume for 30 minutes, sit, walk, use the bathroom. Fix what bugs you.",
+    "3 days: buy candy, non-food treats, and party food.",
+    "Day before: charge everything, lay out the costume, fill the cooler. Day after: nothing scheduled.",
+    "Dates, in the Toolbox, can remind you of each of these steps on the right day."
+  ],
+  shortcut: "Put the whole plan in once using Dates, in the Toolbox. Then just do whatever today's reminder says.",
+  avoid: ["Don't start the costume the week of. Glue and paint cure on their own schedule, not yours.", "Don't plan the party for the night after a big event. You'll be running on fumes."],
+  sources: [NFPA, CPSC],
+  m: HAL({ head: ["overwhelmed", "scattered", "fine", "cantstart"], kw: ["plan", "timeline", "schedule", "countdown", "checklist", "halloween plan"] })
+},
+{
+  id: "halcos", grp: "hal", title: "Design a Costume That Reads", short: "Recognizable from across the room", mins: 30, e: 2,
+  voice: "If people have to ask what you are, the costume needs one bolder choice.",
+  callouts: ["Outline first: people should know who you are from your shape alone.", "Three colors at most.", "One standout detail.", "Comfort check: sit, walk, pee."],
+  steps: [
+    "Start with a type, not a famous character: wizard, vampire, ghost, pirate, mad scientist, scarecrow, robot, plague doctor. Types are cheaper, easier, and nobody nitpicks.",
+    "Silhouette first. Squint at your sketch. Is the outline recognizable? A tall hat, a cape, a big collar, or wide shoulders do most of the work.",
+    "Pick three colors: one main, one accent, one dark. More than that turns to mud in dim light.",
+    "Choose one hero detail and spend your effort there: a staff, a mask, a prop, glowing eyes. Everything else can be thrift-store basic.",
+    "Build from clothes you already own. A black outfit plus a cape and makeup is half the costumes on earth.",
+    "Weather check: an outdoor October night can be 85 or 45. Plan layers you can take off.",
+    "Comfort check before you commit: can you sit, walk with the cane, see your feet, drink, and use the bathroom?",
+    "Write it down: a quick sketch, a parts list, and what you're buying versus making."
+  ],
+  shortcut: "Thrift-store base outfit plus one great hat or prop. The hat does more for the costume than a $60 store-bought costume in a bag.",
+  avoid: ["Don't cover your whole face with a hard mask. Makeup or a hat sees better and breathes better.", "Don't pick a costume built around something trailing on the floor. Trip hazard, fire hazard, and it'll get stepped on."],
+  sources: [FDA, NFPA],
+  m: HAL({ kw: ["costume", "costume idea", "design", "what to be", "dress up", "cosplay", "outfit"] })
+},
+{
+  id: "halcraft", grp: "hal", title: "Costume Crafting 101", short: "Foam, cardboard, glue, paint", mins: 45, e: 2,
+  voice: "A craft knife, contact cement, and patience build most props you've ever admired.",
+  callouts: ["Make a paper pattern first.", "Fresh blade, cut on a mat.", "Contact cement on both pieces. Wait until tacky, then press.", "Seal the foam, then paint."],
+  steps: [
+    "Kit: EVA foam floor mats or craft sheets, a craft knife with spare blades, a cutting mat, contact cement, a hot glue gun, Velcro, elastic, and acrylic paint.",
+    "Make a paper or poster-board pattern first. Tape it to yourself and check the fit before you cut foam.",
+    "Cut with a fresh blade, held straight up, in a few light passes. A dull blade tears foam. Snap off or swap blades often.",
+    "Contact cement: thin coat on BOTH edges, wait until it's tacky (about 5 to 15 minutes), then press together. It grabs instantly, so line the pieces up first.",
+    "Ventilation matters. Use contact cement outside or with a window open and a fan pulling air out. A respirator rated for organic vapors is the real protection.",
+    "Heat gun (optional): warms foam so it bends and holds a curve. Keep the heat gun moving, keep fingers off the hot nozzle, and set the gun down on a stand.",
+    "Cardboard is fine too. Layer the cardboard, hot glue the layers, and coat them with a mix of white glue and water to stiffen it.",
+    "Seal foam before painting (flexible primer or a few coats of white glue mix), then paint. Dry-brush a lighter color on the edges to make it look real.",
+    "Attach with elastic, Velcro, or straps to clothes you already own. Nothing glued to skin.",
+    "Low energy: work sitting down, 20 minutes a session, and leave pieces drying overnight between steps."
+  ],
+  shortcut: "Buy one sheet of foam and make the hero piece only. A great collar or crown beats a whole mediocre armor set.",
+  avoid: ["Don't use contact cement in a closed room. The fumes are strong and flammable.", "Don't cut toward your other hand. Ever.", "Don't use a heat gun near the fabric you're wearing."],
+  sources: [FOAM, FOAM2],
+  m: HAL({ kw: ["craft", "crafting", "foam", "eva foam", "cardboard", "prop", "armor", "build costume", "glue", "contact cement", "heat gun", "diy costume"] })
+},
+{
+  id: "halcane", grp: "hal", title: "Make Your Cane Part of the Costume", short: "Your mobility aid, but make it spooky", mins: 20, e: 1,

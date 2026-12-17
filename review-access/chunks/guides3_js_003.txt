@@ -1,0 +1,68 @@
+  sources: [["Metropolitan Police DC: Carjacking", "https://mpdc.dc.gov/page/vehicle-theft-and-carjacking"], ["City of Hialeah: Self-defense basics", "https://www.hialeahfl.gov/844/Personal-Safety-Self-Defense"]],
+  m: { loc: ["car", "out"], kw: ["carjack", "grabbed", "attacked", "mugged", "robbed"] }
+},
+/* ---------------- ADULTING ---------------- */
+{
+  id: "budget", grp: "money", title: "Make a Simple Budget", short: "Where does the money go?", mins: 45, e: 2,
+  voice: "A budget is just telling your money where to go instead of asking where it went.",
+  callouts: ["Money in: list every paycheck and benefit, per month.", "Money out: rent, bills, debts, groceries, gas.", "Two columns: needs and wants. Check off as you pay.", "Something to savings, even $10. Habit first, amount later."],
+  steps: ["Write down monthly income from every source.", "List fixed bills: rent, utilities, phone, insurance, loan payments.", "Look at last month's bank statement for the rest: groceries, gas, eating out, subscriptions.", "Subtract out from in. That's your gap or your cushion.", "Pick one or two goals: an emergency fund, one debt.", "Check the budget once a week for a month. Adjust the guesses."],
+  shortcut: "Use your bank's spending view instead of tracking by hand. The spending view sorts most purchases for you.",
+  avoid: ["Don't aim for perfect on the first try.", "Don't forget once-a-year costs like car registration. Divide by 12."],
+  sources: [["CFPB: Create a budget and stick with it", "https://www.consumerfinance.gov/archive/blog/budgeting-how-to-create-a-budget-and-stick-with-it/"], ["CFPB: Your Money, Your Goals toolkit (PDF)", "https://files.consumerfinance.gov/f/documents/cfpb_your-money-your-goals_financial-empowerment_toolkit.pdf"]],
+  m: { loc: ["home"], kw: ["budget", "money", "spending", "broke", "paycheck"] }
+},
+{
+  id: "credit", grp: "money", title: "Check Your Credit Report", short: "Free, weekly, legit", mins: 30, e: 1,
+  voice: "Free means free. You never need a paid service just to see your report.",
+  callouts: ["Go to AnnualCreditReport.com. That's the official free site.", "Pull all three bureaus: Equifax, Experian, TransUnion.", "Look for accounts you don't recognize or wrong balances.", "Not applying for credit soon? A free freeze blocks new accounts."],
+  steps: ["Go to AnnualCreditReport.com (type it yourself; skip ads and look-alikes).", "Request reports from all three bureaus. Free weekly.", "Check names, addresses, and every account.", "Something wrong? Dispute the error online with the bureau that shows it.", "Consider a free credit freeze at each bureau. Lift the freeze when you need credit."],
+  shortcut: "Put \"Check credit\" on the List tab as a repeating task every 3 months.",
+  avoid: ["Don't pay for a report. The official one is free.", "Don't click credit-report links in emails or texts."],
+  sources: [["FTC: Free credit reports", "https://consumer.ftc.gov/articles/free-credit-reports"], ["AnnualCreditReport.com", "https://annualcreditreport.com/"]],
+  m: { kw: ["credit", "credit score", "credit report", "identity"] }
+},
+{
+  id: "medbill", grp: "adult", title: "Fight a Medical Bill", short: "Bill looks wrong or huge", mins: 45, e: 2,
+  voice: "The first bill is an opening offer, not a verdict. Ask questions.",
+  callouts: ["Ask for an itemized bill. Look for duplicates and things you didn't get.", "Call the billing office. Calm, specific, and take notes.", "Compare it to your insurer's Explanation of Benefits, the letter that shows what they paid.", "Ask about payment plans and financial assistance."],
+  steps: ["Don't pay yet. Ask the provider for an itemized bill.", "Compare the itemized bill to the Explanation of Benefits from your insurer.", "Circle duplicates, wrong dates, or services you didn't get.", "Call billing. Write down the date, the name, and what they said.", "Disagree? Ask how to dispute the bill, and ask your insurer to review.", "Can't pay? Ask about financial assistance, discounts, or a payment plan."],
+  shortcut: "Uninsured or self-pay and the bill is $400+ over your good faith estimate? You may be able to dispute the bill through CMS, the federal agency that runs Medicare.",
+  avoid: ["Don't ignore the bill. Ask for a hold while it's disputed.", "Don't put the bill on a credit card before you've checked it."],
+  sources: [["CFPB: If you can't pay a medical bill", "https://www.consumerfinance.gov/ask-cfpb/what-should-i-do-if-i-cant-pay-a-medical-bill-en-2125/"], ["CMS: Dispute a medical bill", "https://www.cms.gov/initiatives/your-patient-rights/medical-bill-rights/get-help/dispute-bill"]],
+  m: { kw: ["medical bill", "hospital bill", "bill", "insurance", "eob"] }
+},
+{
+  id: "complaint", grp: "adult", title: "Complain and Actually Get Results", short: "Broken product, bad service", mins: 30, e: 2,
+  voice: "Calm and specific beats loud and angry. Know what you want before you call.",
+  callouts: ["Gather proof: receipt, order number, photos.", "Write down what happened and what you want: refund, repair, or replacement.", "Stay calm and polite. The rep isn't the problem.", "No luck? Go up the chain in writing."],
+  steps: ["Decide what would fix the problem: refund, replacement, repair, or credit.", "Gather the receipt, order number, dates, and photos.", "Contact customer service. Say what happened in two sentences and what you want.", "Get the rep's name and a reference number.", "Not fixed? Ask for a supervisor, or email a manager or the company's executive office.", "Still stuck? Dispute the charge with your card company, or file with your state attorney general."],
+  shortcut: "End with: \"What can you do for me today?\" Then go quiet and let the person answer.",
+  avoid: ["Don't vent at the rep.", "Don't accept \"there's nothing we can do\" on the first call."],
+  sources: [["Checkbook: How to complain", "https://www.checkbook.org/puget-sound-area/how-to-complain/"], ["Checkbook (Boston): Go to the top", "https://www.checkbook.org/boston-area/how-to-complain/"]],
+  m: { kw: ["complain", "complaint", "refund", "customer service", "broken"] }
+},
+{
+  id: "jump", grp: "adult", title: "Jump-Start a Car", short: "Click click, nothing", mins: 20, e: 2,
+  voice: "Red to dead, red to good, black to good, black to metal. Say it out loud.",
+  callouts: ["Red clamp on the dead battery's + terminal.", "Other red clamp on the good battery's +.", "Black clamp on the good battery's −.", "Last black clamp on bare metal on the dead car, away from the battery."],
+  steps: ["Park the good car close, but not touching. Both off, parking brakes on.", "Red to the dead battery +, then red to the good battery +.", "Black to the good battery −, then black to unpainted metal on the dead car.", "Start the good car. Let it run a few minutes.", "Try the dead car. Once running, remove cables in reverse order.", "Drive the jumped car 20 minutes or more to recharge its battery."],
+  shortcut: "A portable jump starter pack means you don't need a second car. Keep it charged in the trunk.",
+  avoid: ["Don't let the clamps touch each other once connected.", "Don't jump a cracked or leaking battery."],
+  sources: [["Kelley Blue Book: How to jump-start a car", "https://www.kbb.com/car-advice/how-to-jump-start-battery/"], ["State Farm: Jump-start a car", "https://www.statefarm.com/simple-insights/auto-and-vehicles/how-to-jump-start-a-car"]],
+  m: { loc: ["car", "out", "home"], kw: ["dead battery", "jump", "won't start", "battery"] }
+},
+{
+  id: "flat", grp: "adult", title: "Change a Flat Tire", short: "Tire's flat", mins: 30, e: 3,
+  voice: "Loosen on the ground, lift, swap, tighten in a star. That's the whole job.",
+  callouts: ["Flat ground, hazards on, parking brake on. Block a wheel with a rock or brick.", "Loosen lug nuts a half turn while the tire is still on the ground.", "Put the jack under the lift point shown in your car's manual.", "Spare on. Tighten opposite nuts in turn, in a star pattern."],
+  steps: ["Get far off the road on flat ground. Hazards and parking brake on.", "Put a wedge or rock against the wheel diagonally opposite the flat.", "Remove the hubcap. Loosen the lug nuts about a half turn. Don't remove yet.", "Jack the car up at the frame point until the tire is off the ground.", "Remove nuts and flat. Put the spare on. Hand-tighten the nuts.", "Lower the car. Tighten nuts fully in a star pattern. Check spare pressure soon."],
+  shortcut: "Small \"donut\" spares are for short, slow trips. Check the limits printed on the spare and get the real tire fixed soon.",
+  avoid: ["Don't change a tire on a busy shoulder. Call roadside instead.", "Don't put any part of your body under a car on a jack."],
+  sources: [["Allstate: Change a flat in 9 steps", "https://www.allstate.com/resources/car-insurance/how-to-change-a-flat-tire"], ["Car and Driver: How to change a tire", "https://www.caranddriver.com/features/a26012411/how-to-change-tire/"]],
+  m: { loc: ["car", "out"], kw: ["flat", "tire", "flat tire"] }
+},
+{
+  id: "toilet", grp: "adult", title: "Clogged Toilet", short: "Water's rising", mins: 15, e: 2,
+  voice: "Stop the water first. Panic flushing is how floors get ruined.",
+  callouts: ["Water rising? Lift the tank lid and push the rubber flap at the bottom down to stop it.", "Use a flange plunger, the kind with the extra cup underneath.", "Shutoff valve behind the toilet. Turn it clockwise.", "Towels down, bucket ready."],

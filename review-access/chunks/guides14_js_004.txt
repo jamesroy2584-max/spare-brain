@@ -1,0 +1,44 @@
+  m: M({ kw: ["taxes", "tax", "file taxes", "irs", "refund", "tax refund", "free file", "vita", "eitc", "w2", "1099", "tax return", "owe taxes"] })
+},
+{
+  id: "monlow", grp: "money", title: "Money on a Low-Energy Day", short: "Systems that run without you", mins: 4, e: 1,
+  voice: "Willpower runs out by 2 p.m. Systems don't. Set it up once on a good day, and bad days can't wreck it.",
+  callouts: ["Autopay pays bills for you.", "One 10-minute money check each week.", "Set bill due dates for just after payday.", "Bank alerts for low balance and big charges."],
+  steps: [
+    "Autopay at least the minimum on every bill. Late fees are a tax on bad days. You can still pay extra by hand.",
+    "Ask companies to move due dates to just after payday. Most will. Then the money is there before the bill.",
+    "Set bank alerts: low balance, large purchase, deposit arrived. Let the bank watch so you don't have to.",
+    "One money check a week, 10 minutes, same day each week. Update the balance in Money, tap Paid on anything done, and you're finished.",
+    "Too fried for even that? Open Money and look at one number: Safe to spend. That's the whole check.",
+    "Make impulse buying harder: delete saved cards, log out of shopping apps, and leave things in the cart for 48 hours.",
+    "Paper pile? One folder, \"Money to-do.\" Everything goes in it. Empty it during the weekly check.",
+    "Partner willing? Share the weekly check. Two people catch what one tired brain misses. " + NOTE
+  ],
+  shortcut: "Set up autopay for minimum payments, turn on bank alerts, and look at your money for 10 minutes once a week.",
+  avoid: ["Don't let autopay run unchecked on an account that's often low. Overdraft fees add up.", "Don't do money tasks when you're exhausted or upset. Wait for a good day.", "Don't shame yourself for a late fee. Fix the system instead."],
+  sources: [BANK, SUBS, WIC],
+  bud: ["Open Money", "open"],
+  m: M({ head: ["overwhelmed", "anxious", "tired"], kw: ["autopay", "late fee", "forgot to pay", "adhd", "executive function", "low energy", "too tired", "money system", "automate", "bank alerts", "overdraft"] })
+},
+{
+  id: "moncouple", grp: "money", title: "Money Talks With Your Partner", short: "Same team, same numbers", mins: 5, e: 2,
+  voice: "Money fights usually aren't about money. They're about feeling unheard. Same team, same numbers, no blame.",
+  callouts: ["Pick a calm time.", "Look at the same screen together.", "Say \"I feel\" and \"I need\" instead of blaming.", "Fun money for each of you."],
+  steps: [
+    "Pick a time: once a month to start, maybe with a treat after. Not right after a bad bill, not when either of you is fried.",
+    "Look at the same numbers together. Open Money on one screen. Safe to spend, what's coming up, Monthly plan.",
+    "Each person shares one goal and one worry. No fixing yet, just listen.",
+    "Talk in \"I feel\" and \"I need,\" not \"you always.\" Disagreeing is fine. Blame isn't.",
+    "Agree on a check-in amount, like any purchase over $100, where you talk first.",
+    "Give each person their own fun money, no questions asked. It prevents a lot of fights.",
+    "Split the jobs: who pays bills, who updates the balance, who handles insurance. Write it down.",
+    "Getting heated? Either person can call a break. Pick a time to come back to it. " + NOTE
+  ],
+  shortcut: "Monthly 20-minute money date: same screen, one goal each, one worry each.",
+  avoid: ["Don't ambush with money talk.", "Don't keep secret debts or accounts. That damages trust more than the debt.", "Don't keep score over who earns more."],
+  sources: [OKC, WIC, PSU],
+  bud: ["Open Money", "open"],
+  m: M({ head: ["anxious", "fine"], who: ["family"], kw: ["partner", "spouse", "wife", "husband", "couple", "marriage", "money fight", "argue about money", "joint account", "household budget"] })
+}
+);
+})();

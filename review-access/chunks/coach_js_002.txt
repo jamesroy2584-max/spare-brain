@@ -1,0 +1,28 @@
+    if (n.ans === "better") return `<section class="nurse good"><p class="eyebrow">Checking on you</p><h2>Good. Keep it easy anyway.</h2>
+      <p class="sm">${n.cleared ? `Cleared from your list: ${esc(n.cleared)}. ` : ""}Feeling better is when people overdo it and pay tomorrow. Pick one thing, then rest.</p><div class="nurse-b">${btn("ghost")}${x}</div></section>`;
+    if (n.ans === "same") { const g = C.guide(Q[n.k][2]);
+      return `<section class="nurse"><p class="eyebrow">Checking on you</p><h2>Same is OK. Try the next thing.</h2>
+      <p class="sm">I'll ask again in 2 hours.${g ? ` Next step: the guide below.` : ""}</p><div class="nurse-b">${g ? `<button class="btn primary lg" data-guide="${esc(g.id)}">${esc(g.title)}</button>` : ""}${x}</div></section>`; }
+    return `<section class="nurse bad" role="alert"><p class="eyebrow">Checking on you</p><h2>Worse. Here's when to call.</h2>
+      <ul class="nurse-l"><li><b>Call 911 now</b> for sudden weakness or numbness on one side, face drooping, trouble speaking, sudden vision loss, the worst headache of your life, chest pain, or trouble breathing.</li>
+      ${window.meOn && !window.meOn("ms") ? `<li><b>Call your doctor today</b> if a new symptom, or an old one clearly worse, has lasted more than 24 hours.</li>` : `<li><b>Call your neurologist today</b> if a new symptom, or an old one clearly worse, has lasted more than 24 hours with no fever or infection. That can be a relapse.</li>`}
+      <li><b>Hot, sick, or have an infection?</b> Old symptoms can flare and fade once you cool down or get treated. Cool off first, then recheck.</li>
+      <li><b>Pain 8 or more and nothing helps?</b> Call your doctor's after-hours line.</li></ul>
+      <div class="nurse-b"><a class="btn sos lg" href="tel:911">Call 911</a>${window.meOn && !window.meOn("ms") ? "" : `<button class="btn ghost lg" data-guide="msrelapse">Relapse or not?</button>`}<button class="btn ghost lg" data-guide="stroke">Stroke check</button>${x}</div>
+      <p class="muted sm">Not medical advice. If you're unsure, calling is the right call.</p></section>`;
+  }
+  function bindCard(m) {
+    m.querySelectorAll("[data-nu]").forEach((b) => b.onclick = () => {
+      const S = C.S(), sr = S.lastSitrep, a = b.dataset.nu;
+      if (a === "ok") { S.nurse = { ...(S.nurse || {}), show: false }; C.save(); C.render(); return; }
+      const k = ISSUE(sr), n = { for: sr.at, k, t: Date.now(), show: true };
+      if (a === "better") { const ids = Q[k][1], gone = S.tasks.filter((t) => t.care && !t.done && ids.includes(t.care)); S.tasks = S.tasks.filter((t) => !gone.includes(t)); n.ans = "better"; n.cleared = gone.map((t) => t.title).join(", "); }
+      else if (a === "same") { n.ans = "same"; n.snooze = Date.now() + 2 * 3600e3; }
+      else n.ans = "worse";
+      S.nurse = n; C.save(); C.render();
+    });
+    m.querySelectorAll("[data-coach]").forEach((b) => b.onclick = open);
+    C.bindGuides(m);
+  }
+  return { view, bind, open, btn, card, bindCard, due, _reset: () => { skip = new Set(); pin = null; brk = 0; nDone = 0; paceAsk = false; } };
+};

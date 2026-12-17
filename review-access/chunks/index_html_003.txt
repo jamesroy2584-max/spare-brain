@@ -1,0 +1,92 @@
+    <header class="sheet-h"><h2 id="rte-h">Routine</h2><button type="button" class="icon-btn" data-close aria-label="Close">&times;</button></header>
+    <div class="sheet-b" id="rte-b"></div>
+    <footer class="sheet-f" id="rte-f"></footer>
+  </form>
+</dialog>
+<!-- Daily routines: calendar, one at a time -->
+<dialog id="rt-cal" class="sheet" aria-labelledby="rtc-h">
+  <div>
+    <header class="sheet-h"><h2 id="rtc-h">Put routines on your calendar</h2><button type="button" class="icon-btn" data-close aria-label="Close">&times;</button></header>
+    <div class="sheet-b" id="rtc-b"></div>
+  </div>
+</dialog>
+<!-- Money: edit item -->
+<dialog id="bd-ed" class="sheet" aria-labelledby="bd-h">
+  <form method="dialog" id="bd-form">
+    <header class="sheet-h"><h2 id="bd-h">Add</h2><button type="button" class="icon-btn" data-close aria-label="Close">&times;</button></header>
+    <div class="sheet-b" id="bd-b"></div>
+    <footer class="sheet-f"><button type="button" class="btn ghost" id="bd-del" hidden>Delete</button><button class="btn primary" type="submit">Save</button></footer>
+  </form>
+</dialog>
+<!-- Money: update balances -->
+<dialog id="bd-balx" class="sheet" aria-labelledby="bdb-h">
+  <form method="dialog" id="bdb-form">
+    <header class="sheet-h"><h2 id="bdb-h">Update balance</h2><button type="button" class="icon-btn" data-close aria-label="Close">&times;</button></header>
+    <div class="sheet-b" id="bdb-b"></div>
+    <footer class="sheet-f"><button class="btn primary" type="submit">Save</button></footer>
+  </form>
+</dialog>
+<!-- Money: monthly money date -->
+<dialog id="wk-date" class="sheet" aria-labelledby="wkd-h">
+  <form method="dialog" id="wkd-form">
+    <header class="sheet-h"><h2 id="wkd-h">Money date</h2><button type="button" class="icon-btn" data-close aria-label="Close">&times;</button></header>
+    <div class="sheet-b" id="wkd-b"></div>
+    <footer class="sheet-f"><button class="btn primary" type="submit">Save snapshot</button></footer>
+  </form>
+</dialog>
+<!-- Money: log spending -->
+<dialog id="bd-sp" class="sheet" aria-labelledby="bds-h">
+  <form method="dialog" id="bds-form">
+    <header class="sheet-h"><h2 id="bds-h">Log spending</h2><button type="button" class="icon-btn" data-close aria-label="Close">&times;</button></header>
+    <div class="sheet-b">
+      <label class="fld"><span>How much?</span><input id="bds-amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label>
+      <div class="fld"><span>From</span><div class="chips" id="bds-pots" role="radiogroup" aria-label="From"></div></div>
+      <label class="fld"><span>What for? (optional)</span><input id="bds-what" maxlength="60" autocomplete="off" placeholder="Coffee, Gas, Sonic run"></label>
+      <label class="dt-ck" id="bds-take-l"><input type="checkbox" id="bds-take" checked> Take it out of my balance now</label>
+    </div>
+    <footer class="sheet-f"><button class="btn primary" type="submit">Log it</button></footer>
+  </form>
+</dialog>
+<!-- Dates: choose holidays -->
+<dialog id="dt-pk" class="sheet" aria-labelledby="dtp-h">
+  <form method="dialog">
+    <header class="sheet-h"><h2 id="dtp-h">Choose holidays</h2><button type="button" class="icon-btn" data-close aria-label="Close">&times;</button></header>
+    <div class="sheet-b" id="dtp-b"></div>
+    <footer class="sheet-f"><button class="btn primary">Done</button></footer>
+  </form>
+</dialog>
+
+<!-- Stim clicker -->
+<dialog id="clk" class="full clk" aria-label="Stim clicker">
+  <div class="clk-top"><button class="btn ghost sm" id="clk-close">Close</button><p class="clk-today"><b id="clk-n">0</b><span>today</span></p><button class="btn ghost sm" id="clk-more" aria-expanded="false" aria-controls="clk-panel">Stats &amp; feel</button></div>
+  <div class="chips clk-modes" role="radiogroup" aria-label="Stim toy"><button type="button" role="radio" data-cm="click">Clicker</button><button type="button" role="radio" data-cm="wrap">Bubble wrap</button><button type="button" role="radio" data-cm="spin">Spinner</button><button type="button" role="radio" data-cm="game">Tap game</button><button type="button" role="radio" data-cm="breathe">Breathe</button><button type="button" role="radio" data-cm="focus">Focus</button><button type="button" role="radio" data-cm="garden">Rock garden</button></div>
+  <div class="bwg-top ts-top" id="ts-top"><button type="button" class="btn ghost bwg-big" data-go-toys aria-label="Back to all fidget toys"><span aria-hidden="true">&larr;</span> Toys</button><h2 class="bwg-ttl" id="ts-ttl" tabindex="-1">Clicker</h2><button type="button" class="btn ghost bwg-big" id="ts-help" aria-label="How to use">?</button></div>
+  <div class="ts-hud" id="ts-hud"></div>
+  <div class="bw-stage" id="bw-stage" hidden>
+    <div class="bwg-top"><button type="button" class="btn ghost bwg-big" data-go-toys aria-label="Back to all fidget toys"><span aria-hidden="true">&larr;</span> Toys</button><h2 class="bwg-ttl" id="bwg-ttl" tabindex="-1">Bubble wrap</h2><button type="button" class="btn ghost bwg-big" id="bwg-help" aria-label="How to play">?</button></div>
+    <div class="cr-hud" id="cr-hud"></div>
+    <div class="bwg-play" id="bwg-play"><div class="bwg-frame" id="bwg-frame"><div class="bw" id="bw-grid" aria-label="Bubble wrap sheet"></div><p class="bwg-cap"><span class="muted sm" id="bw-left"></span></p></div><section class="cr-ev" id="cr-ev" hidden aria-live="polite" aria-label="Stairwell story"></section></div>
+    <div class="bwg-msg"><div class="cr-warn" id="cr-warn" role="status" aria-live="polite" hidden></div><p class="bw-say" id="bw-say" aria-live="polite"></p></div>
+    <div class="bwg-bar" id="bwg-bar"><button class="btn ghost bwg-big" id="bw-auto" aria-pressed="false">Auto-pop: Off</button><span class="bwg-slot" id="bwg-slot"></span><button type="button" class="btn primary bwg-big" id="bwg-menu" aria-expanded="false" aria-controls="bwg-sheet">Menu</button></div>
+    <div class="bwg-sheet" id="bwg-sheet" hidden role="dialog" aria-label="Bubble menu">
+      <div class="bwg-sh-top"><button type="button" class="btn ghost bwg-big" id="bwg-up" hidden><span aria-hidden="true">&larr;</span> Menu</button><h2 class="bwg-sh-t" id="bwg-sh-t">Menu</h2><button class="btn primary bwg-big cr-back" id="cr-back" type="button">Back to game</button></div>
+      <div class="bwg-sh-body" id="bwg-body">
+        <div class="bwg-tiles" id="bwg-tiles">
+          <p class="bwg-h" id="bwg-crh">Bubble Crawl</p><div class="bwg-grp" id="bwg-crawl"></div>
+          <p class="bwg-h">Bubble sheet</p>
+          <div class="bwg-grp"><button class="btn ghost bwg-tile" id="bw-gob" aria-expanded="false" aria-controls="bw-log">Goblins found: 0</button><button class="btn ghost bwg-tile" id="bw-calb" aria-controls="bw-cal">Events calendar</button><button class="btn ghost bwg-tile" id="bw-musb" aria-controls="bw-mus">Music</button><button class="btn ghost bwg-tile" id="bw-sndb" aria-expanded="false" aria-controls="bw-snd">Pop sound</button><button class="btn ghost bwg-tile" id="bw-new">New sheet</button><button class="btn ghost bwg-tile" id="bwg-swipe" aria-pressed="true">Swipe to pop: On</button><button class="btn ghost bwg-tile" id="bwg-size">Bubble size: Normal</button><button class="btn ghost bwg-tile" id="bwg-help2">How to play</button></div>
+          <p class="bwg-h">Other toys</p>
+          <div class="bwg-grp" id="bwg-toys"></div>
+        </div>
+        <section class="clk-panel" id="bw-log" hidden></section><section class="clk-panel" id="bw-cal" hidden aria-label="Events calendar"></section><section class="clk-panel" id="bw-mus" hidden aria-label="Music"></section><section class="clk-panel" id="bw-snd" hidden aria-label="Pop sound"></section><section class="clk-panel cr-panel" id="cr-bty" hidden aria-label="Bounty board"></section><section class="clk-panel cr-panel" id="cr-bag" hidden aria-label="Bag"></section><section class="clk-panel cr-panel" id="cr-shop" hidden aria-label="Shop"></section><section class="clk-panel cr-panel" id="cr-ach" hidden aria-label="Achievements"></section><section class="clk-panel cr-panel" id="cr-pr" hidden aria-label="New dungeon"></section><section class="clk-panel" id="bwg-how" hidden aria-label="How to play"></section>
+      </div>
+    </div>
+  </div>
+  <div class="tg-stage" id="tg-stage" hidden>
+    <div class="tg-bar"><span class="tg-stat"><b id="tg-score">0</b><span>score</span></span><span class="tg-stat"><b id="tg-time">30</b><span id="tg-tl">seconds</span></span><span class="tg-stat"><b id="tg-best">0</b><span>best</span></span></div>
+    <div class="tg-field" id="tg-field"><button type="button" class="tg-dot" id="tg-dot" aria-label="Target" hidden></button><div class="tg-msg" id="tg-msg"></div></div>
+    <div class="tg-foot"><div class="chips" role="radiogroup" aria-label="Round"><button type="button" role="radio" data-tgm="30">30 seconds</button><button type="button" role="radio" data-tgm="0">No timer</button></div><div id="tg-snd-o"><p class="bwg-h ts-sh">Hit sound</p><div class="chips" id="tg-snd" role="radiogroup" aria-label="Hit sound"></div></div><button class="btn primary" id="tg-go">Start</button></div>
+  </div>
+  <div class="clk-stage" id="clk-stage"><button class="clk-btn" id="clk-btn" aria-label="Click"><span class="clk-cap"></span></button><div class="clk-tools"><button class="btn ghost sm clk-look" id="clk-look" aria-expanded="false" aria-controls="clk-skins">Look</button><button class="btn ghost sm clk-look" id="clk-sb" aria-expanded="false" aria-controls="clk-board">Sound</button></div><p class="clk-now" id="clk-now" aria-live="polite"></p></div>
+  <section class="clk-panel" id="clk-skins" hidden aria-label="Button look"></section>
+  <section class="clk-panel" id="clk-board" hidden aria-label="Soundboard"></section>

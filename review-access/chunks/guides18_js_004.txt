@@ -1,0 +1,17 @@
+    "Look at the label. A real surge protector says UL 1449. A plain power strip only adds outlets.",
+    "Check the let-through (clamping) voltage: 330 V is the best common rating. Higher numbers protect less.",
+    "Joules is how much the protector can absorb over its life. 1,000 or more for computers, TVs, and consoles.",
+    "Pick one with a 'protected' light. When that light goes out, the protection is used up even if the outlets still work. Replace the protector.",
+    "Coax and Ethernet ports on the protector cover the modem and TV lines too. Surges come in on those.",
+    "A battery backup (UPS) for the modem and router keeps internet and phone calls going through short outages and gives the computer time to shut down cleanly.",
+    "Big storm coming? Unplug the expensive stuff. That's the only sure protection from a nearby strike.",
+    "Whole-house surge protection at the breaker panel exists. An electrician installs it."
+  ],
+  shortcut: "UL 1449, 330 V, 1,000+ joules, a working light. Unplug for big storms.",
+  cheese: "Write the purchase date on the protector with a marker. If it's 3 to 5 years old or went through a big surge, retire it.",
+  avoid: ["Don't plug a space heater, fridge, or window unit into a surge strip. Straight into the wall.", "Don't chain power strips together.", "Don't trust a strip whose protected light is out."],
+  sources: [SURGE, EATON, READYPWR],
+  m: P({ kw: ["surge protector", "power strip", "battery backup", "lightning", "power surge", "storm electronics", "protect electronics"] })
+}
+);
+})();

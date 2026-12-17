@@ -1,0 +1,21 @@
+const {chromium}=require('/home/user/node_modules/playwright');
+(async()=>{const b=await chromium.launch();const errs=[];const o={};
+const p=await (await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,serviceWorkers:'block'})).newPage();p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:8777/');await p.waitForTimeout(500);
+await p.click('.tabs [data-view=health]');await p.waitForTimeout(200);await p.click('[data-go-trk]');await p.waitForTimeout(200);await p.click('[data-tset=on]');await p.waitForTimeout(200);
+o.freshOn=await p.evaluate(()=>{const u=JSON.parse(localStorage.nextmove).trk.use;return [u.mood,u.stress]});
+// simulate v89 user: trackers on, no mood/stress, no v90
+await p.evaluate(()=>{const s=JSON.parse(localStorage.nextmove);delete s.trk.v90;delete s.trk.use.mood;delete s.trk.use.stress;localStorage.nextmove=JSON.stringify(s);});
+await p.reload();await p.waitForTimeout(600);
+o.migrated=await p.evaluate(()=>{const t=JSON.parse(localStorage.nextmove).trk;return [t.v90,t.use.mood,t.use.stress]}).catch(e=>e.message);
+await p.click('.tabs [data-view=brief]');await p.waitForTimeout(300);
+o.row=await p.$$eval('.trk-today .trk-b',a=>a.map(x=>x.textContent.trim()));
+await p.click('.trk-today [data-trk=mood]');await p.waitForTimeout(200);
+await p.click('.trk-pop [data-tv="2"]');await p.click('.trk-pop [data-yn="tq-pain"][data-v="1"]');
+await p.screenshot({path:'/tmp/wq3/m-pop.png'});
+await p.click('.trk-pop [data-tp=ok]');await p.waitForTimeout(200);
+await p.click('.trk-today [data-trk=stress]');await p.click('.trk-pop [data-tv="4"]');await p.screenshot({path:'/tmp/wq3/m-pop2.png'});await p.click('.trk-pop [data-tp=ok]');
+o.log=await p.evaluate(()=>JSON.parse(localStorage.nextmove).trk.log.map(e=>[e.k,e.v,e.a]));
+await p.click('.tabs [data-view=health]');await p.click('[data-go-trk]');await p.waitForTimeout(200);
+o.pat=await p.$$eval('.hx-pat li',a=>a.map(x=>x.textContent));o.recent=await p.$$eval('.trk-recent li',a=>a.map(x=>x.innerText.replace(/\n/g,' ')));
+console.log(JSON.stringify({o,errs},null,1));await b.close()})();

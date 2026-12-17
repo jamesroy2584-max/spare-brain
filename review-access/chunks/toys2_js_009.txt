@@ -1,0 +1,93 @@
+      if (gDrag) { const nx = x + gDrag.dx, ny = y + gDrag.dy; if (Math.hypot(nx - gDrag.x0, ny - gDrag.y0) > 0.015) gDrag.mv = true; if (gDrag.mv) { gDrag.s.x = nx; gDrag.s.y = ny; gDirty = true; } return; }
+      const [lx, ly, lt] = gLastP, d = Math.hypot(x - lx, y - ly); if (d < 0.012) return;
+      const n = performance.now(), sp = d / Math.max(1, n - lt) * 1000; gLastP = [x, y, n]; rakeSnd(Math.min(1, sp / 1.2));
+      if (gStroke.p.length < 800) gStroke.p.push(+x.toFixed(4), +y.toFixed(4)); rakeAt(x, y); gDirty = true;
+    });
+    const up = () => {
+      if (gDrag) { const { s, deco, mv } = gDrag, G = g(); gDrag = null;
+        if (!mv) { // a tap, not a drag
+          if (!deco && s.m) { s.m = 0; thud(); hap(25, 0); gMsg("Pressed back into the sand."); settledCheck(); }
+          else if (!deco && tool === "ripple") { ripple(s.x, s.y, s.r + 0.012); settledCheck(); }
+          else noise(0.08, 900, 1, 0.12);
+          gDirty = true; D.save(); return; }
+        if (s.x < -0.02 || s.x > 1.02 || s.y < -0.02 || s.y > A + 0.02) { if (deco) { G.dc = G.dc.filter((z) => z !== s); D.toast(`${DK[s.k][1]} back in the shed.`); } else { G.st = G.st.filter((z) => z !== s); D.toast("Stone put away."); } noise(0.25, 600, 0.8, 0.2); }
+        else { const r = deco ? DK[s.k][4] : s.r; s.x = clamp(s.x, r, 1 - r); s.y = clamp(s.y, r, A - r); if (!deco) s.m = 0; s.pin = layNow().k; thud(); hap(25, 0); intDo("move"); }
+        sess++; gDirty = true; settledCheck(); D.save(); }
+      if (gStroke) { if (gStroke.p.length > 4) { sess++; dd().g++; calm(1); intDo("rake"); } gStroke = null; rakeSnd(0); settledCheck(); D.save(); }
+    };
+    c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
+    const st0 = $("#g-stage");
+    $("#g-add").onclick = () => { const G = g(); if (G.st.length >= 7) { D.toast("The rock garden holds up to 7 stones. Drag one off the edge to add another."); return; } const r = +rnd(0.038, 0.07).toFixed(3); G.st.push({ x: +rnd(0.2, 0.8).toFixed(3), y: +rnd(0.25, A - 0.25).toFixed(3), r, k: Math.floor(rnd(1, 99)) }); thud(); hap(25, 0); gDirty = true; D.save(); gMenu = false; sheetSync(); gMsg("A new stone. Drag it wherever it wants to be."); };
+    $("#g-smooth").onclick = () => { const G = g(); G.rk = []; G.sg = []; noise(1.4, 1800, 0.6, 0.22, "bandpass", 600); gDirty = true; settledCheck(); D.save(); gMenu = false; sheetSync(); };
+    $("#g-menu").onclick = () => { if (!$("#g-sheet").hidden) return gBack(); gMenu = true; gPanel = ""; sheetSync(); $("#g-body").scrollTop = 0; $("#g-back").focus(); };
+    $("#g-back").onclick = gBack;
+    $("#g-up").onclick = () => { gPanel = ""; gMenu = true; sheetSync(); $("#g-body").scrollTop = 0; };
+    $("#g-help").onclick = () => openPanel("how");
+    $("#g-auto").onclick = () => { const G = g(); G.ar = !G.ar; autoT = 1; auto = null; rakeSnd(0); D.save(); autoPaint(); gMsg(G.ar ? `Auto on. It tidies first, then rakes ${DN[designK()]}. The dotted lines show where it's headed. Touch the sand anytime to join in.` : "Rake's yours again."); };
+    $("#g-arr").onclick = () => { const G = g(); if (G.lay === false) G.lay = true; G.st.forEach((s) => delete s.pin); G.dc.forEach((d) => delete d.pin); gMenu = false; gPanel = ""; sheetSync(); layNowAnim(); };
+    $("#g-br").onclick = () => { const G = g(); G.br = !G.br; brT0 = performance.now(); brRounds = 0; D.save(); tilesPaint(); const l = $("#g-brl"); if (l && !G.br) l.textContent = ""; };
+    st0.addEventListener("click", (e) => {
+      const t = e.target.closest("[data-gth]"); if (t) { g().th = t.dataset.gth; D.save(); const keep = gMenu; gOpen(); gMenu = keep; sheetSync(); return; }
+      const bs = e.target.closest("[data-gbrs]"); if (bs) { g().brs = bs.dataset.gbrs; D.save(); tilesPaint(); return; }
+      const ad = e.target.closest("[data-gad]"); if (ad) { const G = g(); G.adk = ad.dataset.gad || ""; G.ad = null; adSteps = null; auto = null; rakeSnd(0); D.save(); tilesPaint(); gMsg(`Auto design: ${DN[designK()]}.${G.ar ? " It'll start fresh." : " Turn on Auto to watch it."}`); return; }
+      const ly = e.target.closest("[data-glay]"); if (ly) { g().lay = ly.dataset.glay !== "off"; D.save(); tilesPaint(); return; }
+      const s = e.target.closest("[data-gsky]"); if (s) { g().sky = s.dataset.gsky; parts = []; D.save(); tilesPaint(); return; }
+      const tl = e.target.closest("[data-gtool]"); if (tl) { tool = tl.dataset.gtool; toolPaint(); gMsg(tool === "ripple" ? "Ripple: tap the sand for a ring. Tap a stone to ring it." : "Rake: drag across the sand."); return; }
+      const p = e.target.closest("[data-gp]"); if (p) { openPanel(p.dataset.gp); return; }
+      const b = e.target.closest("[data-gbuy]"); if (b) { const G = g(), d = DK[b.dataset.gbuy]; if (G.own[d[0]] || G.cm < d[2]) return; G.cm -= d[2]; G.own[d[0]] = 1; placeDeco(d[0]); [523, 659, 784].forEach((f, i) => tone(f, 1.2, 0.06, "sine", i * 0.15)); D.save(); hudPaint(); gPanel = ""; gMenu = false; sheetSync(); gMsg(`${d[1]} placed. Drag it wherever it looks right.`); return; }
+      const dc = e.target.closest("[data-gdeco]"); if (dc) { const G = g(), k = dc.dataset.gdeco; if (placed(k)) G.dc = G.dc.filter((z) => z.k !== k); else { placeDeco(k); gPanel = ""; gMenu = false; sheetSync(); gMsg(`${DK[k][1]} placed.`); } gDirty = true; D.save(); if (gPanel) panelPaint(); return; }
+    });
+    $("#clk").addEventListener("cancel", (e) => { if (mode === "garden" && !$("#g-sheet").hidden) { e.preventDefault(); gBack(); } });
+    if (window.ResizeObserver) new ResizeObserver(() => { if (mode === "garden" && cv) gSize(); }).observe($("#g-play")); else addEventListener("resize", () => { if (mode === "garden") gSize(); });
+  }
+  function placeDeco(k) { const G = g(), r = DK[k][4]; if (placed(k)) return; G.dc.push({ k, x: +rnd(r + 0.05, 1 - r - 0.05).toFixed(3), y: +rnd(0.25, A - 0.25).toFixed(3) }); gDirty = true; }
+  function openPanel(p) { gPanel = p; panelPaint(); sheetSync(); $("#g-body").scrollTop = 0; $("#g-up").focus(); }
+  function gBack() { gMenu = false; gPanel = ""; sheetSync(); $("#g-menu").focus(); }
+  function rakeAt(x, y, quiet, R0) {
+    const G = g(), R = R0 || 0.06, b = G.lf.length; G.lf = G.lf.filter((l) => Math.hypot(l.x - x, l.y - y) > R);
+    if (G.lf.length < b) { noise(0.12, 2600, 1.2, quiet ? 0.06 : 0.15); if (!quiet) hap(8, 40); }
+    G.sg.forEach((s) => { if (Math.hypot(s.x - x, s.y - y) < 0.09) s.h = (s.h || 0) + (quiet ? 2 : 1); });
+    const b2 = G.sg.length; G.sg = G.sg.filter((s) => s.h < 14); if (G.sg.length < b2) { tone(110, 1.2, 0.15, "sine", 0, 220); }
+  }
+  function rakeSnd(level) {
+    if (!level) { if (rake) { const [ac, , g2] = rake; g2.gain.setTargetAtTime(0, ac.currentTime, 0.06); const r = rake; rake = null; setTimeout(() => { try { r[1].stop(); } catch (e) {} }, 400); } return; }
+    if (!rake) { const A2 = out(); if (!A2) return; const [ac, o] = A2, s = ac.createBufferSource(), f = ac.createBiquadFilter(), f2 = ac.createBiquadFilter(), g2 = ac.createGain();
+      s.buffer = noiseBuf(ac); s.loop = true; f.type = "bandpass"; f.frequency.value = isNight() ? 1300 : 2300; f.Q.value = 0.7; f2.type = "lowpass"; f2.frequency.value = 5000; g2.gain.value = 0;
+      s.connect(f).connect(f2).connect(g2).connect(o); s.start(); rake = [ac, s, g2]; }
+    rake[2].gain.setTargetAtTime(0.06 + 0.32 * level, rake[0].currentTime, 0.05);
+  }
+
+  // drawing: a cached still layer (sand, lines, stones, decorations) plus a light live layer (visitors, koi, weather)
+  function seed(k) { let s = (k * 9301 + 49297) % 233280; return () => (s = (s * 9301 + 49297) % 233280) / 233280; }
+  function gFrame(now) {
+    now ||= performance.now(); const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now; if (!cx) return;
+    const G = g(), night = isNight(), eyeT = night ? Math.min(1, needs() / 4) : 0;
+    if (Math.abs((G.eye || 0) - eyeT) > 0.005) { G.eye = (G.eye || 0) + (eyeT - G.eye) * 0.04; gDirty = true; }
+    if (!document.hidden && !gMenu && !gPanel) {
+      sitMs += dt * 1000; if (sitMs >= 1000) { intDo("sit", Math.floor(sitMs / 1000)); sitMs %= 1000; }
+      visT -= dt; if (visT <= 0) { visT = rnd(60, 120); if (vis.length < 2) visSpawn(); }
+      vis.forEach((v) => visStep(v, dt)); vis = vis.filter((v) => v.t < v.life);
+      autoStep(dt);
+    }
+    if (gDirty) { gDirty = false; drawStill(); }
+    cx.drawImage(bg, 0, 0);
+    drawLive(now, dt);
+  }
+  function drawStill() {
+    const G = g(), th = thNow(), night = th === "night", C = PAL[th], c0 = cx; cx = bx;
+    const w = bg.width, h = bg.height, u = w;
+    cx.fillStyle = C.sand; cx.fillRect(0, 0, w, h);
+    const gap = 0.032 * u; cx.lineWidth = Math.max(1, 0.004 * u);
+    for (let y = gap / 2; y < h; y += gap) { cx.strokeStyle = C.dk; cx.beginPath(); cx.moveTo(0, y); cx.lineTo(w, y); cx.stroke(); cx.strokeStyle = C.lt; cx.beginPath(); cx.moveTo(0, y + cx.lineWidth * 1.2); cx.lineTo(w, y + cx.lineWidth * 1.2); cx.stroke(); }
+    G.st.forEach((s) => rings(s.x, s.y, s.r + 0.012, 3, C, u, 1));
+    cx.lineCap = cx.lineJoin = "round";
+    G.rk.forEach((r) => {
+      const fade = 1 - (r.w || 0) * 0.32;
+      if (r.c) { cx.globalAlpha = fade; rings(r.c[0], r.c[1], r.c[2], 4, C, u, fade); cx.globalAlpha = 1; return; }
+      const p = r.p; if (!p || p.length < 4) return;
+      cx.globalAlpha = 1; cx.strokeStyle = C.sand; cx.lineWidth = 0.1 * u; path(p, 0, u); cx.stroke();
+      cx.globalAlpha = fade;
+      [-0.036, -0.012, 0.012, 0.036].forEach((o) => { cx.lineWidth = Math.max(1, 0.005 * u); cx.strokeStyle = C.dk; path(p, o, u); cx.stroke(); cx.strokeStyle = C.lt; cx.lineWidth = Math.max(1, 0.003 * u); path(p, o + 0.006, u); cx.stroke(); });
+      cx.globalAlpha = 1;
+    });
+    G.dc.filter((d) => d.k === "pond" || d.k === "moss").forEach((d) => deco(d, u, th));

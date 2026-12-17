@@ -1,0 +1,72 @@
+  const s = ST(), e = { at, d: dayOf(at), k: o.k, name: o.name, ...(o.med ? { med: 1 } : {}), ...(o.mg ? { mg: o.mg } : {}) };
+  s.L.push(e); s.L.sort((a, b) => a.at - b.at); if (s.L.length > MAX) s.L.splice(0, s.L.length - MAX);
+  if (!o.med && o.k !== "oth" && o.k !== "none" && CK[o.k] && o.mg !== CK[o.k][2]) s.mg[o.k] = o.mg; else if (CK[o.k] && o.mg === CK[o.k][2]) delete s.mg[o.k];
+  save();
+}
+const mgOf = (k) => ST().mg[k] ?? CK[k][2];
+
+function view() {
+  const d = isoOff(dOff), x = day(d), co = cutoff(), bm = bedMin(), lk = links(), F = lk.out.filter((o) => o.ok && o.worse), none = lk.out.filter((o) => o.ok === false);
+  const dl = dOff === 0 ? "Today" : dOff === -1 ? "Yesterday" : new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
+  const caf = x.C.length ? `<p><b>${x.mg} mg</b> caffeine${x.mg > 400 ? `, over the 400 mg the FDA cites for most adults` : ""}. Last at ${esc(fmtT(x.last))}${x.last >= co ? `, within 6 hours of your usual bedtime` : ""}.</p>` : x.E.some((e) => e.k === "none") ? `<p>No caffeine.</p>` : `<p class="muted">No caffeine logged${dOff === 0 ? " yet" : ""}.</p>`;
+  const med = x.M.length ? `<p>${x.M.map((e) => `${esc(e.name)} at ${esc(fmtT(minsOf(e.at)))}`).join(", ")}.</p>` : "";
+  const MC = medChips();
+  return `<section class="fx-day fd st"><div class="dy-top"><button type="button" class="btn ghost sm" data-stback hidden>← ${esc(backLbl())}</button></div>
+    <p class="eyebrow">Health</p><h1>Caffeine and stimulants</h1>
+    <p class="muted sm">Log what you have and when. The app checks it against your sleep and points out possible links.</p>
+    <div class="fd-day"><button type="button" class="btn ghost sm" data-stday="-1" aria-label="Day before"${dOff <= -6 ? " disabled" : ""}>‹</button><b>${esc(dl)}</b><button type="button" class="btn ghost sm" data-stday="1" aria-label="Day after"${dOff >= 0 ? " disabled" : ""}>›</button></div>
+    <section class="fd-card st-today">${caf}${med}</section>
+    ${pend ? vPend() : `<h2 class="fd-h2">Caffeine</h2><p class="muted sm">Typical amounts. Tap one to check the amount and time.</p>
+    <div class="chips st-ch">${CAF.map(([k, n]) => `<button type="button" data-stadd="${k}">${esc(n)}${k !== "oth" ? ` <b>${mgOf(k)}</b>` : ""}</button>`).join("")}${x.E.length ? "" : `<button type="button" data-stnone>None ${dOff === 0 ? "today" : "that day"}</button>`}</div>
+    <h2 class="fd-h2">Stimulant meds</h2><p class="muted sm">${myMeds().length ? "From My meds." : "Common ones. Add yours to My meds and they show here."} Logging the time is what matters.</p>
+    <div class="chips st-ch">${MC.map((m, i) => `<button type="button" data-stmed="${i}">${esc(m.name)}${m.ds ? ` <b>${esc(m.ds)}</b>` : ""}</button>`).join("")}<button type="button" data-stmed="o">Other med</button></div>`}
+    <h2 class="fd-h2">${esc(dl)}'s log</h2>
+    ${x.E.length ? `<ul class="fd-log">${x.E.map((e) => `<li><div><b>${esc(e.k === "none" ? "No caffeine" : e.name)}</b><span class="muted sm">${e.k === "none" ? "" : esc(fmtT(minsOf(e.at)))}${e.mg ? ` · ${e.mg} mg` : ""}</span></div><button type="button" class="btn ghost sm" data-stdel="${e.at}" aria-label="Remove ${esc(e.name || "entry")}">Remove</button></li>`).join("")}</ul>` : `<p class="muted sm">Nothing logged ${dOff === 0 ? "yet today" : "that day"}.</p>`}
+    <section class="fd-card st-links"><h2>Sleep links</h2>
+      ${F.length ? F.map((o) => `<p class="st-f"><b>${esc(o.lbl)}.</b> ${esc(fLine(o))}</p>`).join("") : ""}
+      ${none.length ? none.map((o) => `<p class="muted sm">${esc(o.lbl)}: no clear difference so far.${o.early ? " Early look." : ""}</p>`).join("") : ""}
+      ${!F.length && !none.length ? `<p class="muted sm">Not enough yet. It needs a few days of logs plus how you slept the next morning, from the daily health check, the Sleep tracker, bed and up taps, or Can't sleep. To show a real link, it needs about 4 nights with late caffeine and 4 nights without.</p>` : ""}
+      <p class="muted fine">${lk.days} logged day${lk.days === 1 ? "" : "s"} in the last 60, ${lk.nights} with sleep info the next morning. A rough night means sleep rated bad or poor, under 6 hours, or you used Can't sleep.</p>
+      ${F.length ? `<p class="muted sm">Worth bringing to your doctor or prescriber, especially for med timing. It shows on your doctor summary.</p>` : ""}
+    </section>
+    <section class="fd-card st-bed"><h2>Your usual bedtime</h2><p class="muted sm">About <b>${esc(fmtT(bm))}</b> (${esc(bedSrc())}). Caffeine after ${esc(fmtT(co))} counts as within 6 hours.</p>
+      <label class="fld"><span>Set it yourself <em>(optional)</em></span><input type="time" id="st-bed" value="${esc(ST().bed || "")}"></label></section>
+    <section class="fx-sec st-std"><h2>What the standards say</h2><ul>
+      <li>About 400 mg of caffeine a day isn't generally linked to bad effects for most adults. People vary a lot in how sensitive they are and how fast they clear it. ${L("fda")}</li>
+      <li>In a sleep study, 400 mg of caffeine taken even 6 hours before bed cut sleep by over an hour, and people didn't notice. ${L("drake")} · ${L("aasm")}</li>
+      <li>Modafinil is usually taken once, in the morning. Its half-life is about 15 hours, and taken too close to bedtime it can make sleep harder. Armodafinil is similar. ${L("moda")} · ${L("modl")}</li>
+      <li>Trouble sleeping is a common side effect of ADHD stimulants. The methylphenidate label says people who can't sleep should take the last dose before 6 PM. ${L("mph")} · ${L("mphl")}</li>
+      <li>Drink amounts are typical, not exact. Coffee from a shop can run much higher. Check the label when there is one.</li>
+    </ul></section>${NOTMED}
+    <p class="muted fine">Saved on this phone only.</p></section>`;
+}
+function vPend() {
+  const p = pend, now = new Date(), isMed = p.med;
+  const W = dOff === 0 ? [["now", "Now"], ["1", "1 hr ago"], ["3", "3 hr ago"], ["pick", "Pick a time"]] : [["pick", "Pick a time"]];
+  return `<section class="fd-card st-pend"><h2>${esc(p.k === "oth" ? "Other caffeine" : p.k === "omed" ? "Other stimulant med" : p.name)}</h2>
+    ${p.k === "omed" ? `<label class="fld"><span>Name</span><input type="text" id="st-nm" maxlength="40" value="${esc(p.name || "")}" placeholder="Generic name if you know it"></label>` : ""}
+    ${isMed ? "" : `<label class="fld"><span>Caffeine, mg</span><input type="number" inputmode="numeric" id="st-mg" min="0" max="1500" value="${p.mg || ""}"></label>${p.k !== "oth" ? `<p class="muted fine">Typical amount. Change it if yours is bigger or the label says otherwise. It remembers.</p>` : ""}`}
+    <p class="sm"><b>When</b></p><div class="chips st-when">${W.map(([k, n]) => `<button type="button" data-stwhen="${k}" aria-pressed="${when === k}">${n}</button>`).join("")}</div>
+    ${when === "pick" ? `<label class="fld"><span>Time</span><input type="time" id="st-t" value="${esc(pickT || (dOff === 0 ? now.toTimeString().slice(0, 5) : "08:00"))}"></label>` : ""}
+    <div class="cta-row"><button type="button" class="btn primary" data-stok>Add</button><button type="button" class="btn ghost" data-stcancel>Cancel</button></div></section>`;
+}
+function bind(m) {
+  $$("[data-stback]", m).forEach((b) => b.onclick = () => H.exit(from));
+  $$("[data-stday]", m).forEach((b) => b.onclick = () => { dOff = Math.min(0, Math.max(-6, dOff + +b.dataset.stday)); pend = null; when = dOff === 0 ? "now" : "pick"; H.render(); });
+  $$("[data-stadd]", m).forEach((b) => b.onclick = () => { const c = CK[b.dataset.stadd]; pend = { k: c[0], name: c[1], mg: c[0] === "oth" ? 0 : mgOf(c[0]) }; when = dOff === 0 ? "now" : "pick"; pickT = ""; H.render(); });
+  $$("[data-stmed]", m).forEach((b) => b.onclick = () => { const i = b.dataset.stmed, mc = medChips()[+i]; pend = i === "o" ? { k: "omed", name: "", med: 1 } : { k: "med", name: mc.name, med: 1 }; when = dOff === 0 ? "now" : "pick"; pickT = ""; H.render(); });
+  $$("[data-stnone]", m).forEach((b) => b.onclick = () => { const at = dOff === 0 ? Date.now() : new Date(isoOff(dOff) + "T12:00").getTime(); addEntry({ k: "none", name: "No caffeine" }, at); H.render(); toast("Logged: no caffeine."); });
+  $$("[data-stwhen]", m).forEach((b) => b.onclick = () => { const mg = $("#st-mg", m), nm = $("#st-nm", m); if (mg) pend.mg = +mg.value || 0; if (nm) pend.name = nm.value; when = b.dataset.stwhen; H.render(); });
+  const t = $("#st-t", m); if (t) t.oninput = () => { pickT = t.value; };
+  $$("[data-stcancel]", m).forEach((b) => b.onclick = () => { pend = null; H.render(); });
+  $$("[data-stok]", m).forEach((b) => b.onclick = () => {
+    const p = { ...pend }, mg = $("#st-mg", m), nm = $("#st-nm", m);
+    if (mg) p.mg = Math.max(0, Math.min(1500, Math.round(+mg.value || 0)));
+    if (nm) { p.name = nm.value.trim().slice(0, 40); if (!p.name) { toast("Add a name first."); nm.focus(); return; } }
+    if (!p.med && !p.mg) { toast("Add the caffeine amount in mg."); mg?.focus(); return; }
+    let at;
+    if (when === "pick") { const v = ($("#st-t", m)?.value || pickT || "08:00").split(":").map(Number), base = new Date(isoOff(dOff) + "T12:00"); base.setHours(v[0], v[1] || 0, 0, 0); if (v[0] < 4) base.setDate(base.getDate() + 1); at = base.getTime(); }
+    else at = Date.now() - (when === "1" ? 36e5 : when === "3" ? 3 * 36e5 : 0);
+    if (at > Date.now() + 6e4) { toast("That time hasn't happened yet."); return; }
+    const k = p.k === "omed" ? "med" : p.k; addEntry({ ...p, k }, at); pend = null; H.render(); toast(`Logged ${p.name}${p.mg ? `, ${p.mg} mg` : ""}.`);
+  });

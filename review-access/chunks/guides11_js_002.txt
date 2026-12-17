@@ -1,0 +1,91 @@
+    "Help you didn't ask for. Someone helps, then acts like you owe them. You don't.",
+    "The promise. \"I'll leave right after, I promise.\" A promise nobody asked for is a sign they know you have doubts.",
+    "Ignoring no. This is the big one. Someone who argues with your \"no\" is testing whether you'll give in. Say it once, clearly, and act on it. Don't negotiate.",
+    "Act on the warning sign. Leave, go back inside, don't get on the elevator, ask a staff member to walk you out. Feeling a little rude costs you nothing."
+  ],
+  shortcut: "Gut says no? Leave. Watch for a fake \"we,\" too many details, unasked-for help, and anyone who argues with no.",
+  avoid: ["Don't talk yourself out of a bad feeling to be polite.", "Don't explain your no. Explaining invites negotiating.", "Don't get into an elevator, car, or room just to avoid looking paranoid."],
+  sources: [GOF, GDB],
+  m: S({ kw: ["gift of fear", "de becker", "intuition", "gut feeling", "red flags", "pre-incident indicators", "creepy", "warning signs", "forced teaming"] })
+},
+{
+  id: "safeaware", grp: "safe", title: "Awareness Without Paranoia", short: "Relaxed but awake, not on high alert", mins: 3, e: 1,
+  voice: "You don't need to scan the room like you're starring in an action movie. Just don't be asleep.",
+  callouts: ["Look up when you go through doorways.", "Know two ways out.", "Notice what seems out of place.", "Keys in your hand, phone put away."],
+  steps: [
+    "There are four levels. Zoned out: phone, earbuds, lost in thought. Relaxed alert: awake, easygoing, noticing. Something's off: you've spotted one thing that doesn't fit. Act now: that thing is coming at you.",
+    "Live in relaxed alert when you're out. Relaxed alert isn't fear. Relaxed alert is the way you'd drive: calm, watching the road.",
+    "Zoned out is fine at home. It's risky in parking lots, gas stations, ATMs, stairwells, and when you're getting into or out of the car.",
+    "Learn what normal looks like. Every place has its own normal. A library is quiet, a bar is loud. Notice who or what doesn't match the place.",
+    "Know your exits. When you walk in, find two ways out. It takes three seconds and becomes a habit fast.",
+    "Seat yourself well. Sit where you can see the door, if you can.",
+    "Do the car routine. Keys in hand before you reach the car. Glance underneath and in the back seat. Get in, lock up, and leave. Check your phone after.",
+    "Earbuds: keep one out at night or on quiet walks.",
+    "Something's off? Change something now. Cross the street, step into a shop, turn around. You aren't required to find out what happens next."
+  ],
+  shortcut: "Relaxed alert in public. Two exits. Keys out, phone away in parking lots. When something doesn't fit, change something.",
+  avoid: ["Don't live on high alert. It burns you out and makes you jumpy.", "Don't sit in a parked car looking at your phone.", "Don't ignore the one thing that doesn't fit."],
+  sources: [COOP, SA, GOF],
+  m: S({ head: ["anxious", "fine", "bored"], loc: ["out", "car", "waiting"], kw: ["situational awareness", "color code", "condition yellow", "parking lot safety", "head on a swivel", "baseline", "exits"] })
+},
+{
+  id: "safeapproach", grp: "safe", title: "When a Stranger Approaches", short: "Questions, distraction, and keeping distance", mins: 4, e: 2,
+  voice: "Most attacks start with a conversation. Bad people ask for the time, too.",
+  callouts: ["Open hands up, palms out.", "Stay 2 arm lengths away.", "Speak short, loud, and clear: \"Stop. Back up.\"", "Move toward other people and light."],
+  steps: [
+    "The test. Before an attack, people often check you first. They ask for the time, a light, directions, or change. They're seeing if you're distracted, polite, and easy to get close to.",
+    "Stop the approach early. Turn so you're facing them, take a step back, and raise both hands at chest height, palms out. It looks like \"whoa, hold on,\" but it also puts your hands where they can protect your face.",
+    "Keep the gap. Two arm lengths, minimum. If they keep closing in after you stepped back, that's your answer.",
+    "Short and loud. \"Stop. Don't come closer.\" Then louder: \"BACK UP.\" Loud does two things. It tells them you're not the easy pick, and it gets other people looking.",
+    "Watch for the second person. One talks, one moves around behind you. If someone you didn't see starts circling, leave now.",
+    "Watch their hands and their eyes. Hidden hands, looking around to see who's watching, or a sudden blank stare are signs something's about to happen.",
+    "Move toward people, light, and staff. Walk into a store, gas station, or anywhere with a clerk. Tell them, \"That man is following me.\"",
+    "Car trouble near you? Stay in the car, doors locked, crack the window an inch, and say \"I'll call someone for you.\" Then do it.",
+    "If they grab you anyway, see the Grabbed or Carjacked guide and the If You Have to Fight guide."
+  ],
+  shortcut: "Face the stranger, step back, hold your palms up, and say \"STOP. Back up.\" Still coming? Leave toward people and light.",
+  avoid: ["Don't let a stranger close the gap to keep things polite.", "Don't stop to dig through your purse or wallet for change.", "Don't turn your back while they're still close."],
+  sources: [GOF, BLAU, SA],
+  m: S({ head: ["anxious", "overwhelmed"], loc: ["out", "car", "waiting"], kw: ["stranger", "approached", "interview", "fence", "distance", "asking for money", "panhandler", "personal space", "someone approaching"] })
+},
+{
+  id: "safetalk", grp: "safe", title: "Talk It Down: De-escalation", short: "Calm an angry person without getting hurt", mins: 4, e: 2,
+  voice: "Winning the argument and getting home safe are two different goals. Pick getting home.",
+  callouts: ["Stand a little to the side, not straight in front of them.", "Hands open and low.", "Calm face, low voice.", "Leave a way out, for both of you."],
+  steps: [
+    "Your goal is to leave, not win. Pride is cheap to give up. A hospital bill isn't.",
+    "Calm your body first. Breathe in slowly, then breathe out longer. They'll copy your calm, or at least have less to push against.",
+    "Stand at an angle, a little to one side, and out of arm's reach. Facing someone square on reads like you want to fight.",
+    "Keep your hands visible and open. No pointing and no crossed arms.",
+    "Talk low and slow, with few words. The angrier they get, the quieter and shorter you go.",
+    "Name the feeling, not the facts. \"You're really frustrated. That makes sense.\" You don't have to agree. You just have to let them know you heard.",
+    "Give them a way out. \"Let's both just walk away.\" Let them save face. People who are cornered fight.",
+    "Leave a way out for yourself, too. Don't let them get between you and the door.",
+    "Know when talking is over. Fists clenched, sudden quiet, a stare at your face or neck, closing the distance, or reaching for something: stop talking and get out. If you can't, see the Your Flinch Is a Tool guide."
+  ],
+  shortcut: "Step back at an angle, hands open, voice low. \"You're frustrated. Let's both walk away.\" If the person makes fists or goes silent, leave.",
+  avoid: ["Don't say \"calm down.\" It has never worked once.", "Don't touch them, point at them, or block their way out.", "Don't argue facts with someone who's in a rage."],
+  sources: [CPI, GOF],
+  m: S({ head: ["anxious", "overwhelmed", "fine"], loc: ["out", "work", "home", "car"], who: ["strangers", "coworkers", "family"], kw: ["de-escalation", "deescalate", "angry person", "road rage", "argument", "calm someone down", "verbal judo", "confrontation"] })
+},
+{
+  id: "safeflinch", grp: "safe", title: "Your Flinch Is a Tool", short: "Startled or surprised, then what", mins: 3, e: 2,
+  voice: "You will flinch. Everyone does. The trick is to build your defense out of the flinch, instead of fighting it.",
+  callouts: ["Hands up by your face, elbows in.", "Chin tucked down.", "Then step away and keep moving.", "Breathe out loud."],
+  steps: [
+    "Startle is hardwired. A sudden move makes your hands come up, your chin drop, and your body curl. You can't train it away, and you shouldn't try.",
+    "Make the flinch useful. Hands up by your face, elbows in, forearms like a helmet, chin tucked. That's a flinch, aimed better.",
+    "Practice it. Have a friend clap or move suddenly at random times, and let your hands snap up to your face. Ten reps, a few times a week. Low-energy, and it works.",
+    "Then move. Right after the cover, either step away at an angle or crash in close. Standing still is the worst choice.",
+    "Breathe out loud. Yelling \"NO\" or \"BACK\" on the exhale keeps you breathing, tightens your core, and helps you snap out of a freeze.",
+    "Freezing is normal too. If you lock up, do one small thing: breathe out, say one word, move one foot. Small moves break the freeze.",
+    "Then go to the If You Have to Fight guide or get out."
+  ],
+  shortcut: "Startled? Hands to your face, elbows in, chin down, yell, then move. Practice by having a friend clap when you don't expect it.",
+  avoid: ["Don't drop your hands to look calm when someone's acting erratic.", "Don't stand still and absorb hits.", "Don't beat yourself up for freezing. Practice is how you shorten the freeze."],
+  sources: [BLAU, NEJM],
+  m: S({ head: ["anxious", "fine"], kw: ["flinch", "startle", "surprise attack", "freeze response", "fight or flight", "spear", "blauer", "cover", "sucker punch"] })
+},
+{
+  id: "safefight", grp: "safe", title: "If You Have to Fight", short: "Simple, ugly, and only long enough to escape", mins: 5, e: 3,
+  voice: "This isn't a sport. There are no rounds and no points. The goal is to hurt them just enough to get away, then get away.",

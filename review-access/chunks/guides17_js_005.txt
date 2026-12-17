@@ -1,0 +1,114 @@
+    "Hang the placard only when parked, and only for trips with you in the car. Placards are generally honored when you travel to other states."
+  ],
+  shortcut: "Your state's form, a provider's signature, back to the DMV.",
+  cheese: "Bring the form to your next doctor visit and ask them to sign it then. One less trip.",
+  avoid: ["Don't drive with the placard hanging from the mirror.", "Don't let others use the placard without you. Fines are steep."],
+  sources: [DMV, ADAPK],
+  m: P({ kw: ["placard", "handicap placard", "disabled parking", "handicap parking", "parking permit", "disability plate", "handicap tag"] })
+},
+{
+  id: "accbath", grp: "access", title: "Bathroom Setup That Prevents Falls", short: "Grab bars, a seat, and a handheld shower", mins: 30, e: 2,
+  voice: "Bathrooms are hard, wet, and full of corners. A few changes do most of the work.",
+  callouts: ["Grab bars screwed into studs.", "Shower chair or transfer bench.", "Handheld shower head.", "Non-skid mat and night light."],
+  steps: [
+    "Grab bars near the toilet and inside and outside the tub or shower. Screw them into studs or use proper anchors. Towel bars and suction cups aren't made to hold your weight.",
+    "A shower chair lets you sit while you wash, which saves energy and helps with heat. A transfer bench straddles the tub wall so you sit down outside and slide in.",
+    "A handheld shower head means you can rinse while seated.",
+    "Non-skid mats or strips on anything that gets wet.",
+    "Raised toilet seat or a frame with arms if standing up is hard.",
+    "Night light from bed to bathroom.",
+    "Keep the water lukewarm. Hot showers can bring out MS symptoms.",
+    "Phone within reach. Leave the door unlocked if someone's home."
+  ],
+  shortcut: "Grab bars in studs, sit to shower, handheld head, non-skid floor, night light.",
+  cheese: "An occupational therapist can do a home visit and tell you exactly what to put where. Ask your doctor for a referral.",
+  avoid: ["Don't grab the towel bar, sink edge, or shower door to catch yourself.", "Don't take long hot showers on a fatigue day."],
+  sources: [NIAROOM, STEADI],
+  m: P({ kw: ["bathroom safety", "grab bar", "shower chair", "transfer bench"] })
+},
+{
+  id: "acchome", grp: "access", title: "Fall-Proof the House in a Weekend", short: "Clear, light, rails, reach", mins: 60, e: 2,
+  voice: "Most falls happen at home, mostly over stuff you stopped noticing years ago.",
+  callouts: ["Clear the walkways and stairs.", "Lights at the top and bottom of stairs.", "Handrails on both sides of the stairs.", "Things you use every day kept at waist height."],
+  steps: [
+    "Walk your usual path: bed, bathroom, kitchen, couch, door. Remove clutter, cords, and loose rugs. Tape down rugs you keep.",
+    "Light switches at the top and bottom of stairs. Night lights in halls and the bathroom.",
+    "Handrails on both sides of stairs, solidly attached.",
+    "Move things you use every day to between waist and shoulder height. No step stools.",
+    "A grab bar by the front door helps while you lock up.",
+    "Keep your cane or rollator in the same spot every night, within reach of the bed.",
+    "Ask your doctor to review your meds for dizziness and get your eyes and feet checked. That's half of fall prevention.",
+    "Balance and strength exercise lowers fall risk. The Exercise tab has a seated balance track."
+  ],
+  shortcut: "Clear the path, light the stairs, rails both sides, everyday stuff at waist height.",
+  cheese: "Split it up: one room a day for a week. Add each room as a task on the List tab, and they all count.",
+  avoid: ["Don't stand on chairs to reach high shelves.", "Don't rush to the phone or door. Let it ring."],
+  sources: [STEADI, STEADI4, NIAROOM],
+  m: P({ kw: ["fall proof", "fall prevention", "trip hazard", "home safety", "handrail", "night light"] })
+},
+{
+  id: "accgame", grp: "access", title: "Gaming With Fatigue and Hand Pain", short: "Remap, toggle, rest, and keep playing", mins: 15, e: 1,
+  voice: "Accessibility settings aren't easy mode. They're the developers admitting hands vary.",
+  callouts: ["Remap buttons in your console's settings.", "Switch hold-to-act buttons to tap-to-toggle. Turn on auto-sprint.", "Supported posture, controller on a pillow.", "Pause for breaks and to rest your eyes."],
+  steps: [
+    "Check the game's accessibility menu first: hold-to-toggle, auto-sprint, aim assist, subtitles, less camera shake, slower timing windows.",
+    "No option in the game? Xbox, PlayStation, and Switch all let you remap buttons at the system level for every game.",
+    "Move hard inputs to easy buttons: sprint off the stick click, dodge to a shoulder button.",
+    "Support your arms: a pillow on your lap under the controller, elbows resting. Lighter controllers help with grip fatigue.",
+    "One-handed and adaptive controllers exist. AbleGamers has guides and sometimes helps people get equipment.",
+    "Play in a cool room. Consoles and PCs heat a small space fast, and heat brings out MS symptoms.",
+    "Look away and blink every 20 minutes or so. Long screen sessions dry out eyes, and Sjogren's makes it worse.",
+    "Pick games that pause anywhere for bad-hand days."
+  ],
+  shortcut: "Accessibility menu, button remapping in system settings, arms supported, cool room, breaks.",
+  cheese: "Set a 45-minute timer when you start. When it goes off, stand, stretch your hands, drink water. Then keep playing if you want.",
+  avoid: ["Don't push through hand pain for one more boss try.", "Don't play in a hot room in summer."],
+  sources: [ABLE, REMAP, HOPEYE],
+  m: P({ kw: ["gaming", "video games", "controller", "hand pain", "game accessibility", "remap", "gamer"] })
+},
+/* ---------- Meds & side effects ---------- */
+{
+  id: "medpreg", grp: "meds", title: "Pregabalin or Gabapentin: Side Effects", short: "Fog, dizzy, swelling, and the opioid warning", mins: 5, e: 1,
+  voice: "Nerve pain meds work by turning the volume down. Sometimes they turn you down with it.",
+  callouts: ["Common: drowsy, dizzy, foggy.", "Swelling in hands, feet, ankles.", "Taken with opioids: risk of slowed breathing.", "Never stop suddenly. Ask your doctor how to taper."],
+  steps: [
+    "Common side effects: sleepiness, dizziness, trouble concentrating, dry mouth, blurred vision, weight gain, constipation, and swelling in the hands or feet.",
+    "Ask about timing. Taking more of the dose at night is sometimes an option to cut daytime fog. Your doctor decides.",
+    "FDA warning: combined with opioids like tramadol, or with other sedating drugs, these can cause serious breathing problems. Make sure every prescriber knows your full list.",
+    "Alcohol adds to the drowsiness. So do sleep aids and some allergy meds.",
+    "Call your doctor about mood changes or any thoughts of self-harm. Crisis line: 988.",
+    "911: swelling of the face, lips, tongue, or throat, trouble breathing, or very slow, shallow breathing.",
+    "Don't stop suddenly. Stopping fast can cause withdrawal and, for some, seizures. Taper with your doctor.",
+    "Fatigue from these overlaps with MS fatigue. Track which days are worse and bring that record to your next visit.",
+    MED
+  ],
+  shortcut: "Foggy or swollen: tell your doctor. With opioids: watch breathing. Never stop cold.",
+  cheese: "Rate your fog 0 to 10 each morning for two weeks and bring the numbers. It makes the 'is it the med?' talk much shorter.",
+  avoid: ["Don't drive until you know how pregabalin hits you.", "Don't double up after a missed dose."],
+  sources: [MLPREG, FDAGABA],
+  m: P({ kw: ["pregabalin", "lyrica", "gabapentin", "neurontin", "nerve pain med"] })
+},
+{
+  id: "medglp", grp: "meds", title: "GLP-1 Tummy Trouble (With IBS)", short: "Nausea, constipation, and when it's serious", mins: 5, e: 1,
+  voice: "GLP-1 meds slow your stomach down. Your eating habits have to slow down with it.",
+  callouts: ["Smaller meals, stop when full.", "Go easy on greasy and fried.", "Sip water all day.", "Low-FODMAP fiber for constipation."],
+  steps: [
+    "The most common side effects are all in the gut: nausea, reflux, constipation, diarrhea, sometimes vomiting. They're usually worst after starting or raising a dose.",
+    "Eat smaller meals and stop at the first sign of full. Your stomach empties more slowly now.",
+    "Go easy on greasy, fried, and very sweet food. They're the usual nausea triggers.",
+    "Sip water all day. Vomiting or diarrhea can dehydrate you fast.",
+    "Constipation plus IBS: choose low-FODMAP fiber like oats, kiwi, and psyllium instead of beans or wheat bran. Add fiber slowly.",
+    "Get protein at each meal to protect muscle while you lose weight.",
+    "If side effects are rough, ask about staying on a dose longer before going up.",
+    "Call right away or go to the ER: severe belly pain that won't stop, especially if it spreads to your back; vomiting you can't stop; can't keep fluids down; pain in the upper right belly with fever or yellow skin.",
+    "Compounded versions aren't FDA-reviewed for safety or quality. Buy from a licensed pharmacy with a real prescription.",
+    MED
+  ],
+  shortcut: "Small meals, less grease, sip water, low-FODMAP fiber. Severe belly pain: get seen.",
+  cheese: "Eat the protein first. If you fill up fast, at least the important part got in.",
+  avoid: ["Don't push through a big meal because it's dinnertime.", "Don't add a big fiber dose all at once with IBS."],
+  sources: [CCGLP, FDACOMP, MLFOD],
+  m: P({ kw: ["mounjaro", "tirzepatide", "zepbound", "ozempic", "wegovy", "semaglutide", "glp-1", "glp1", "weight loss shot"] })
+},
+{
+  id: "meddry", grp: "meds", title: "Dry Mouth and Dry Eyes", short: "Sjogren's and med side effects, day to day", mins: 5, e: 1,

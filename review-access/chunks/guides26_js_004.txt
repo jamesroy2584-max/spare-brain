@@ -1,0 +1,63 @@
+    "End of season: either add stabilizer and run the engine 5 minutes so the treated gas reaches the carburetor, or run the tank dry. Change the oil, clean the deck, and store the tool dry.",
+    "Low-energy version: do one thing per day. Monday the filter, Tuesday the plug. Pulling a starter cord is hard on bad days; a battery or electric model may be worth it for the next one."
+  ],
+  shortcut: "Pull the spark plug wire off first. Fresh fuel with stabilizer. Clean air filter, good spark plug, oil checked. Run the engine dry or add stabilizer for winter. Outdoors only.",
+  avoid: ["Never run an engine in a garage, shed, or near an open window, even briefly. The exhaust is carbon monoxide and can kill without any smell.", "Don't refuel a hot engine. Let it cool; spilled gas on a hot muffler can catch fire.", "Don't tip a mower with the air filter or carburetor side down. Oil and gas run where they shouldn't.", "Don't put straight gas in a 2-stroke. It can wreck the engine in minutes."],
+  sources: [CO, WP_SE, WP_SP, WP_2T],
+  m: H({ head: ["fine", "bored"], loc: ["home"], kw: ["mower", "lawn mower", "lawnmower", "trimmer", "weed eater", "weed whacker", "string trimmer", "chainsaw", "small engine", "engine", "spark plug", "carburetor", "two stroke", "2 stroke", "4 stroke", "won't start", "yard", "leaf blower", "generator"] })
+},
+{
+  id: "phonepower", grp: "grid", title: "Keep the Phone Alive: Power Banks, Solar, and Watts", short: "Stretch the battery, size a power bank, and charge from the sun or car", mins: 12, e: 1,
+  voice: "Every percent you don't spend is one you don't have to make.",
+  callouts: ["Save battery first: low power mode, dim screen.", "A 10,000 mAh power bank gives about 2 phone charges.", "Use solar to charge the power bank, not the phone directly.", "Hand-crank charger as a backup, enough for texts."],
+  steps: [
+    "Save before you charge. Turn on battery saver, dim the screen, close games and video, and turn off Bluetooth and location when you don't need them. With no signal, airplane mode helps most; a phone hunting for a tower drains fast.",
+    "Text instead of calling. Texts get through when calls won't and use less power. Check messages a few times a day instead of keeping the screen on.",
+    "This app, its guides, and the trackers work offline once installed. Downloaded maps and music help too.",
+    "Power banks: most phones hold about 4,000 to 5,000 mAh. A 10,000 mAh bank gives about 1.5 to 2 full charges, because some energy is lost as heat. A 20,000 gives about 3 to 4. Keep one bank charged, and top the bank up every few months.",
+    "Watts in plain words: watts = volts x amps. A phone charges at roughly 5 to 25 watts. Watt-hours (Wh) are the tank size: mAh x 3.7 / 1000. So a 10,000 mAh bank is about 37 Wh. Airlines usually cap carry-on banks at 100 Wh.",
+    "Solar: a folding panel of 20 to 30 watts is the useful size for phones. In real sun you'll get maybe half the label. Charge a power bank during the day, then charge the phone from the bank at night. Phones get cranky with clouds and stop and start.",
+    "Aim the panel straight at the sun, move the panel every hour or two, and keep the bank and phone in the shade. Heat slows charging and wears batteries.",
+    "Car: a car charger works with the engine running. Run the car outdoors in open air, never in a garage. A car battery alone can be drained in a few hours, then the car won't start.",
+    "Other sources: hand-crank radios with a USB port give a little, enough for a text. Laptops charge phones from their battery. Some portable power stations run phones for days.",
+    "Batteries last longer kept between about 20% and 80%, and away from heat and freezing. Don't leave a phone or bank on a hot dashboard.",
+    "Make a short power plan for your household: which banks, where they live, who charges what, and the order you'd use them in. Write it in the folder or the Notes here."
+  ],
+  shortcut: "Battery saver, dim, airplane mode when there's no signal, text instead of calling. 10,000 mAh is about 2 charges. Solar charges the bank by day. Charge from the car only outdoors with the engine running.",
+  avoid: ["Never run a car or generator in a garage to charge things, even with the door open. Carbon monoxide can kill without any smell.", "Don't leave batteries in a hot car or in direct sun.", "Don't use swollen, puffy, or hot power banks. Take them to battery recycling.", "Don't buy tiny solar panels under about 10 watts. They rarely charge anything useful."],
+  sources: [READYPO, CO, WP_PB, WP_SOL],
+  m: G({ head: ["anxious", "fine"], kw: ["phone battery", "battery", "charge phone", "charging", "power bank", "battery pack", "portable charger", "solar", "solar panel", "solar charger", "watts", "mah", "power outage", "no power", "blackout", "car charger"] })
+},
+{
+  id: "generator", grp: "grid", title: "Generator Safety: Fuel, Cords, and Carbon Monoxide", short: "Run it far outside, plug things in the safe way, and store fuel right", mins: 10, e: 2,
+  voice: "A generator outside keeps the lights on. One inside is how people die in storms.",
+  callouts: ["Generator outside, 20 feet from the house.", "Carbon monoxide alarms inside.", "Heavy-duty cords, or a transfer switch put in by an electrician.", "Let it cool before adding fuel."],
+  steps: [
+    "Outside only. At least 20 feet (6 meters) from the house, with the exhaust pointed away from doors, windows, and vents. Never in a garage, carport, porch, basement, or shed, even with the door open.",
+    "Put battery CO alarms inside on every sleeping floor, and test them before you need them. If one goes off, or anyone gets a headache, dizziness, or nausea, everyone outside to fresh air and call 911.",
+    "Keep the generator dry. Run the generator on a flat spot under an open canopy if it's raining. Dry your hands before touching the generator.",
+    "Plugging in, the simple way: heavy-duty outdoor extension cords run from the generator to the things you need. Check the cord is rated for the load (look for the watts or amps on the tag) and not cut or crushed.",
+    "Plugging in, the whole-house way: an electrician installs a transfer switch or interlock. Then you can run chosen circuits safely. This is worth it if outages are common where you live.",
+    "Never plug a generator into a wall outlet (backfeeding). It can shock or kill utility workers down the line and start a fire in your house.",
+    "Pick a generator size that fits your needs. Add the running watts of what you'll use at once (fridge, a fan or space heater, phone chargers, medical gear) and allow extra for motors that surge at start. The label on each device lists watts.",
+    "Fridge strategy: you don't need to run the fridge all day. A few hours on, a few hours off, door closed, keeps the food cold and saves fuel.",
+    "Refuel only when the generator is off and cool. Spilled gas on a hot engine can catch fire.",
+    "Store fuel in approved cans, outside the house, away from heat. Add stabilizer if it will sit longer than a month. Keep only what you can use in a few months.",
+    "Medical needs (CPAP, oxygen, powered wheelchair, fridge meds): tell your power company and local emergency office ahead of time. Many places keep a list and check on people.",
+    "Battery power stations are a quieter, indoor-safe option for small loads like phones, lights, and a CPAP. They don't make exhaust."
+  ],
+  shortcut: "Run the generator at least 20 feet from the house with the exhaust pointed away, and put carbon monoxide (CO) alarms inside. Connect with extension cords or a transfer switch, never by plugging into a wall outlet. Turn it off and let it cool before refueling.",
+  avoid: ["Never run a generator, grill, or camp stove indoors or in a garage. Carbon monoxide has no smell and kills sleeping people first.", "Never backfeed through a wall outlet or dryer plug.", "Don't use thin indoor extension cords. They overheat.", "Don't store gas in the house or in milk jugs."],
+  sources: [CO, READYPO, WP_TS, WP_GEN],
+  m: G({ head: ["anxious", "fine"], kw: ["generator", "portable generator", "carbon monoxide", "co alarm", "backfeed", "transfer switch", "interlock", "extension cord", "power outage", "blackout", "storm", "hurricane", "ice storm", "fuel", "gas can", "cpap"] })
+},
+{
+  id: "waterhome", grp: "grid", title: "Water at Home: Store It, Stretch It, Catch It", short: "How much to keep, how to store it, and rain collection basics", mins: 12, e: 2,
+  voice: "Water's boring right up until the tap coughs.",
+  callouts: ["Store 1 gallon per person per day.", "The water heater holds clean water you can drain.", "Fill the tub before a storm.", "Rainwater is for plants unless you treat it."],
+  steps: [
+    "How much: at least 1 gallon (about 4 liters) per person per day, for drinking and basic washing. Aim for 3 days to start, 2 weeks if you have room. Hot weather, illness, and nursing can double that amount. Pets need water too.",
+    "Easiest start: sealed store-bought water. Keep the water in the original containers in a cool, dark place, and use it by the date.",
+    "Filling your own: food-grade containers only, cleaned and rinsed. Fill from the tap, cap tightly, label the date, and replace every 6 months. Don't reuse milk jugs; they're hard to clean and break down.",
+    "Keep stored water off concrete floors in the sun and away from gas, paint, and chemicals; plastic can pick up fumes.",
+    "Hidden water if the taps stop: the water heater tank (turn off its power or gas first, let it cool, drain from the bottom valve), the toilet tank (not the bowl, and not if it has a cleaner tablet), ice cubes, and canned fruit and vegetable liquid.",

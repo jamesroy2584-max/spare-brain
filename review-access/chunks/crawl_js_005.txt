@@ -1,0 +1,98 @@
+    if (f.boss || f.haunt || f.mb || f.k === "gold" || f.k === "mimic" || Math.random() < triChance()) {
+      treasure = true; msg += " " + giveTri();
+    }
+    { const firstW = isWB(f.boss) && (r.tro[f.boss] || 0) === 1; if (firstW || Math.random() < (f.k === "hare" ? 0.35 : f.k === "mimic" || f.haunt ? 0.08 : f.mb ? 0.05 : relChance(f))) { treasure = true; msg += " " + giveRel(firstW); } }
+    if (PK) { PK.tallyAdd?.("kn", 1); PK.tallyAdd?.("kh", f.hits || 0); msg += PK.onKill(f); PK.mbCard(f, msg); } A.save(); snd(treasure ? "treasure" : "coin"); say(msg); hud(); checkAch(); paintHp();
+    const b = f.b, el = b.querySelector(".cr-foe"); b.classList.remove("foe", "boss", "weak"); b.querySelector(".cr-wk")?.remove(); b.setAttribute("aria-label", "Popped bubble");
+    floatAt(b, "+" + fmt(g), "gold");
+    if (el) { el.classList.add("out"); setTimeout(() => el.remove(), 500); }
+    if (!foes.length && !A.left() && !PK?.open()) A.done(900); // a mini boss card waits for Onward first
+  }
+  // Every regular pop in crawl mode lands here.
+  function onPop(b, from) {
+    const r = st(); r.seen = Date.now(); if (koBusy) return; fcBump(from); if (PK?.popped(b, from)) return; wispPop(b, from); if (!from) bEv("pop");
+    if (foes.length) { const f = foes.find((x) => near(x.b, b)) || foes[0]; hit(f, near(f.b, b) ? 2 : 1, from); if (!from || from === "auto") { weakTick(); foeTurn(); } }
+    else if (Math.random() < 0.08) { const g = Math.max(1, Math.round(Math.ceil(r.fl / 2) * goldMul() * 0.5)); r.gold += g; floatAt(b, "+" + fmt(g), "gold"); snd("coin"); hud(); A.save(); }
+    if (!petBusy && lv("pet") && Math.random() < 0.06 * lv("pet")) {
+      const n = $$("#bw-grid .bw-b:not(.pp)"); if (n.length) { petBusy = true; setTimeout(() => { const x = n[Math.floor(Math.random() * n.length)]; if (!x.classList.contains("pp")) { A.popAt(x, "pet"); floatAt(x, "pet!", "pet"); } petBusy = false; }, 250); }
+    }
+  }
+  function tap(b, from) { if (koBusy) return; const f = foes.find((x) => x.b === b); if (!f) return; st().seen = Date.now(); fcBump(from === "auto" ? "auto" : undefined); hit(f, 1, from === "auto" ? "auto" : "tap"); weakTick(f); foeTurn(); }
+  // Weak spots: sometimes a goblin drops its guard for the next 3 pops. Tap that goblin itself for triple damage.
+  // Counted in pops, not seconds, so there's no rush.
+  const WEAK_POPS = 3; let weakCd = 0;
+  function weakTick(just) {
+    for (const f of foes) if (f.weak > 0 && f !== just) { f.weak--; paintFoe(f); if (!f.weak) weakCd = WEAK_POPS + 1; }
+    if (weakCd > 0) { weakCd--; return; }
+    if (foes.some((f) => f.weak > 0) || !foes.length || Math.random() >= (bfOn("weak") ? 0.35 : 0.15)) return;
+    const f = foes[Math.floor(Math.random() * foes.length)]; f.weak = WEAK_POPS; paintFoe(f);
+    say(`${f.name} left a weak spot. Tap it in the next ${WEAK_POPS} pops for triple damage.`);
+  }
+  // Goblins swing back only after you act. No timers. Small hits; a little harder every 10 floors.
+  function foeTurn() {
+    const r = st(); if (!r.atk || koBusy || !foes.length || bfOn("calm")) return;
+    let hp = hpNow(), took = 0, who = null, blocked = null, dodged = null;
+    for (const f of foes) { if (f.k === "toad" || f.k === "hare") continue; if (Math.random() < (f.boss ? 0.2 : 0.15) + difSw()) { if (Math.random() < blockCh()) { blocked = f; continue; } if (PK && Math.random() < PK.dodge()) { dodged = f; continue; } took += hitSize(); who = f; } }
+    if (!took) { if (blocked) { floatAt(blocked.b, "blocked", "pet"); say(`${blocked.name} swung. Your armor took it.`); } else if (dodged) { floatAt(dodged.b, "dodged", "pet"); say(`${dodged.name} swung. You hopped out of the way.`); } return; }
+    { const el = f0(who.b); if (el) { el.classList.remove("in", "ow", "atk"); void el.offsetWidth; el.classList.add("atk"); } }
+    r.hp = hp = Math.max(0, hp - took); r.fh = 1; PK?.tallyAdd?.("hl", took); snd("ouch"); paintHp(took);
+    if (hp <= 0) return knockout(who);
+    if (autoSnack()) return;
+    if (hp <= maxHp() * 0.3) say(`Ouch. ${fmt(hp)} health left. ${snacksLeft() > 0 && st().gold >= snackCost() ? "Tap Snack to heal, or beat" : "Beat"} a goblin for +1 health.`);
+    A.save();
+  }
+  const f0 = (b) => b?.querySelector(".cr-foe");
+  function knockout(f) {
+    if (foes.some((x) => x.mb)) return retreat(f);
+    const r = st(); koBusy = true; r.ko++; r.fh = 0; PK?.tallyAdd?.("ko", 1);
+    if (inW()) { const at = r.wg.fl, hw = !wDef(), wn = wName(); r.wg = null; r.hp = maxHp(); A.save(); say(`${f ? f.name : "Something"} chased you out of the ${hw ? "Haunted Wing" : wn} on wing floor ${at}.${hw ? " Set pieces you found are yours." : " Gold you found is yours."} Back to floor ${r.fl}.`); }
+    else { const from = r.fl; r.fl = Math.max(1, r.fl - 1); r.hp = maxHp(); A.save();
+    // Auto-pop guard: 3 knockouts near the same floor means you've hit the wall. Stop instead of looping all night.
+    let wall = "";
+    if (A.auto?.()) { r.akN = Math.abs((r.akFl || 0) - from) <= 1 ? (r.akN || 0) + 1 : 1; r.akFl = from; if (r.akN >= 3) { r.akN = 0; A.autoOff?.(); wall = ` Auto-pop stopped: 3 knockouts around floor ${from}. That's as far as you can get for now. ${canP() ? "Time for a new dungeon." : "Check the Shop for armor and upgrades."}`; } A.save(); }
+    say(`${f ? f.name : "The goblins"} knocked you out. ${from > 1 ? `Back to floor ${r.fl}.` : "Fresh sheet."} Gold kept, health refilled.${wall || (canP() ? " A new dungeon would make you tougher (see New dungeon)." : "")}`); }
+    setTimeout(() => { koBusy = false; foes = []; A.sheet(); hud(); }, 1200);
+  }
+  // v144: losing to a wandering mini boss is a retreat, not a knockout: it wanders off, you drop 10% gold, same floor.
+  function retreat(f) {
+    const r = st(), m = foes.find((x) => x.mb) || f; koBusy = true;
+    foes.filter((x) => x.mb).forEach((x) => { x.b?.querySelector(".cr-foe")?.remove(); x.b?.classList.remove("gob"); });
+    PK?.tallyMb(); foes = foes.filter((x) => !x.mb); const lost = Math.floor(r.gold * 0.1); r.gold -= lost; r.hp = maxHp(); r.fh = 0; A.save();
+    say(`${m ? m.name : "The mini boss"} won that round and wandered off. You dropped ${fmt(lost)} gold. Same floor, health refilled.`);
+    setTimeout(() => { koBusy = false; hud(); paintHp(); if (!foes.length && !A.left()) A.done(600); }, 900);
+  }
+  function cleared() {
+    if (!on()) return; const r = st(); if (!inW()) PK?.tallyAdd?.("fl", 1);
+    { const clean = r.atk && !r.fh; r.fh = 0; bEv("floor"); if (clean) bEv("nohit"); }
+    setTimeout(() => { const m = autoBuy(); if (m) { const e = $("#bw-say"); if (e) e.textContent = `${e.textContent} ${m}`.trim(); } }, 80);
+    if (inW()) {
+      const at = r.wg.fl; r.hp = maxHp(); snd("floor"); let msg;
+      const d = wDef();
+      if (d) { // v160: other wings give a strongbox each floor, and the boss gives the trophy
+        if (at >= 5) { r.wx = r.wx || {}; r.wx[d.id] = (r.wx[d.id] || 0) + 1; r.wg = null; A.save(); say(`${d.name} cleared. Back to floor ${r.fl}.`); hud(); checkAch(); return; }
+        const g = Math.round(20 * 1.12 ** (curFl() - 1) * goldMul()); r.gold += g; r.wg.fl++; A.save();
+        say(`Wing floor ${r.wg.fl} of 5. ${d.lines[r.wg.fl - 2] || ""} A strongbox: +${fmt(g)} gold.${r.wg.fl === 5 ? ` ${d.boss[1]} is here.` : ""}`); hud(); checkAch(); return;
+      }
+      if (at >= 5) {
+        r.wc++; r.wg = null; msg = "Haunted Wing cleared.";
+        if (!r.cand) { r.cand = true; msg += " The Haunted Candelabra is yours. Equip it in the Bag."; }
+        A.save(); say(`${msg} Back to floor ${r.fl}.`); hud(); checkAch(); return;
+      }
+      const miss = SET.filter(([k]) => !r.ws[k]);
+      if (miss.length) { const p = miss[Math.floor(Math.random() * miss.length)]; r.ws[p[0]] = 1; msg = `Found the ${p[1]} (${setN()} of 4).${setFull() ? " Gravewarden set complete: +3 health, hits do 1 less." : ""}`; }
+      else { const g = Math.round(20 * 1.12 ** (curFl() - 1) * goldMul()); r.gold += g; msg = `A dusty strongbox: +${fmt(g)} gold.`; }
+      r.wg.fl++; A.save(); say(`Wing floor ${r.wg.fl} of 5. ${msg}${r.wg.fl === 5 ? " Someone's ringing a bell." : ""}`); hud(); checkAch(); return;
+    } const wasP = canP(); r.fl++; let lad = "";
+    if (r.lad != null) { if (r.lad === r.fl - 1 && !isBossFl()) { r.fl++; lad = " You took the ladder down and skipped a floor."; } r.lad = null; }
+    r.best = Math.max(r.best, r.fl); r.hp = maxHp(); A.save(); snd("floor");
+    if (!wasP && canP()) { setTimeout(() => say(`Floor ${r.fl}. New dungeon unlocked: start over from floor 1, but stronger for good. Tap the New dungeon button to see what you keep and what resets.`), 50); hud(); checkAch(); return; }
+    say((isBossFl() ? `Floor ${r.fl}. Something big lives here.` : r.fl % 10 === 1 ? `Floor ${r.fl}. New area: ${areaOf(r.fl)}.` : `Floor ${r.fl}.`) + lad); hud(); checkAch();
+    if (EV?.maybe()) say(`Floor ${r.fl}. Something's on the stairs.`);
+    else if (PK) setTimeout(() => PK.afterFloor(), 30);
+  }
+
+  // ---- Areas: every 10 floors gets a name, boss on the 10th. Past floor 100 they loop as "Deep" areas. ----
+  const AREAS = ["The Packing Room", "Cardboard Caves", "Tape Tunnels", "Foam Forest", "Mailroom Depths", "Lost Sock Sewers", "Static Shelves", "Shredder Hall", "Peanut Pits", "The Sealed Vault"];
+  const areaOf = (fl) => { const i = Math.floor((fl - 1) / 10), n = AREAS[i % 10], loop = Math.floor(i / 10); return loop ? `Deep ${n.replace(/^The /, "")}${loop > 1 ? " " + (loop + 1) : ""}` : n; };
+  function banner() {
+    const r = st(); if (r.ban === false) return "";

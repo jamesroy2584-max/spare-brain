@@ -1,0 +1,12 @@
+    toad: (ac, o, t) => { [0, 0.3].forEach((d) => voice(ac, o, t + d, { pitch: [180, 140], dur: 0.22, form: [[400, 4, 1], [800, 5, 0.5]], growl: 40, amp: 0.9, att: 0.01 })); chirp(ac, o, t + 0.7, 1568, 2093, 0.3, 0.2, "triangle"); },
+    hare: (ac, o, t) => { [1047, 1319, 1568, 2093, 2637].forEach((f, i) => chirp(ac, o, t + i * 0.09, f, f, 0.5, 0.18, "sine")); },
+  });
+  RARE.forEach((m) => GOB.by[m[0]] = m); GOB.RARE = RARE;
+  MON.forEach((m) => GOB.by[m[0]] = m);
+  Object.assign(GOB.SCREAM, SND); Object.assign(GOB.LVL, { moth: 0.85, doll: 0.8, wraith: 0.85, mirror: 0.85, butler: 0.8, mimic: 0.8, toad: 0.85, hare: 0.85 });
+  const baseFace = GOB.face; GOB.face = (k) => (FACE[k] ? FACE[k]() : baseFace(k));
+  // The wing's own picker: mostly wing monsters, plus Halloween visitors if they're loaded.
+  const POOL = [["moth", 22], ["doll", 18], ["wraith", 20], ["mirror", 16], ["ghost", 10], ["skel", 8], ["pump", 6], ["bat", 6]].filter(([k]) => GOB.by[k]);
+  GOB.wingPick = () => { const tot = POOL.reduce((a, p) => a + p[1], 0); let r = Math.random() * tot; for (const [k, w] of POOL) if ((r -= w) < 0) return k; return "moth"; };
+  GOB.WING = MON;
+};

@@ -1,0 +1,85 @@
+  voice: "Dry mouth isn't just annoying. Saliva protects your teeth, so this one's worth the effort.",
+  callouts: ["Small sips of water all day.", "Sugar-free gum or lozenges.", "Humidifier in the bedroom, set to 40 to 50%.", "Preservative-free eye drops."],
+  steps: [
+    "Sip water in small amounts through the day, and drink with meals. Caffeine doesn't count toward water.",
+    "Sugar-free gum or lozenges get saliva going. Many use xylitol, a sugar alcohol that can set off IBS, so try a small amount first.",
+    "Use alcohol-free rinses and dry-mouth gels or sprays. Alcohol rinses make dry mouth worse.",
+    "Run a humidifier at night, around 40 to 50% humidity, especially in winter and with the AC running.",
+    "See the dentist more often and ask about prescription fluoride. Dry mouth means more cavities.",
+    "Eyes: artificial tears. If you use them more than 4 times a day, choose preservative-free vials.",
+    "Blink breaks during screens and reading. Keep fans and car vents off your face. Wraparound glasses help outside.",
+    "Ask your doctor to check your med list. Pregabalin, antihistamines, and some antidepressants all dry you out. Prescription options exist for both mouth and eyes.",
+    MED
+  ],
+  shortcut: "Sip water, sugar-free gum, humidifier at night, preservative-free drops, dentist more often.",
+  cheese: "Keep a water bottle and drops in the same spot as your phone charger. They come with you every time.",
+  avoid: ["Don't suck on sugary candy for dry mouth. Cavities.", "Don't use redness-relief drops for dry eye."],
+  sources: [SJTIPS, NIDCR, SJEYE, HOPEYE],
+  m: P({ kw: ["dry mouth", "dry eyes", "sjogren", "sjogrens", "xerostomia", "eye drops"] })
+},
+{
+  id: "mednew", grp: "meds", title: "New Med, New Symptom?", short: "Side effect, MS, or something else", mins: 5, e: 1,
+  voice: "A new symptom after a new med is a clue, not a verdict. Write it down and ask the pharmacist. It's free.",
+  callouts: ["Write it down: what, when, how bad.", "Check the med's side effect list.", "Ask the pharmacist.", "Bring the log to your doctor."],
+  steps: [
+    "Write down the symptom: what it is, when it started, how bad (0 to 10), and any med or dose change in the past few weeks.",
+    "Look the med up on MedlinePlus. It lists common side effects and the ones that need a call.",
+    "Call your pharmacist. They know interactions and timing, and it's free.",
+    "Common and mild usually means watch the symptom and mention it at your next visit. New and getting worse means call the prescriber.",
+    "911: trouble breathing, swelling of the face or throat, hives with dizziness, chest pain, or stroke signs.",
+    "Don't stop a prescription on your own unless it's an emergency. Some, like pregabalin, need a taper.",
+    "MS can look like a side effect too. If the symptom is an old MS symptom flaring with heat or infection, see the 24-hour relapse check.",
+    "Report serious side effects to the FDA through MedWatch. Patients can file too.",
+    MED
+  ],
+  shortcut: "Log the new symptom, look it up, ask the pharmacist, call the prescriber if it's new and getting worse.",
+  cheese: "Keep one note called 'Med changes' with dates. It answers the first question every doctor asks.",
+  avoid: ["Don't add an over-the-counter fix without asking about interactions.", "Don't wait for your next appointment if the side effect is getting worse."],
+  sources: [MLPREG, MEDWATCH],
+  m: P({ kw: ["side effect", "new symptom", "new medication", "new med", "drug interaction", "is it my meds"] })
+},
+/* ---------- Make ---------- */
+{
+  id: "wood2", grp: "make", title: "Woodworking 2: Cedar Planter Box", short: "Fence pickets and 2x2s, one afternoon", mins: 120, e: 2,
+  voice: "Fence pickets are cheap, light, and already outdoor-ready. Perfect for a second project.",
+  callouts: ["Cedar fence boards (pickets).", "2x2 boards for corner legs.", "Exterior screws and outdoor glue.", "Check it's square: both diagonal measurements match."],
+  steps: [
+    "Materials: about six cedar fence pickets, two 8-foot 2x2s, outdoor wood glue, and 1-1/4 inch exterior screws.",
+    "Decide the size first. Have the store make the long cuts if you can.",
+    "Cut four corner legs from the 2x2s. Cut picket pieces for the sides to the length you chose.",
+    "Build two side panels: pickets glued and screwed to two legs. Drill pilot holes so the cedar doesn't split.",
+    "Join the panels with the remaining pickets to make a box. Work upside down on a flat surface so the box stays square.",
+    "Check square: measure both diagonals. Equal means square. Nudge the box before the glue sets.",
+    "Add a floor of picket pieces on cleats and drill drain holes, or leave the box bottomless on the ground.",
+    "Sand the rough edges. Untreated cedar is fine for herbs and vegetables and resists rot on its own.",
+    "Work seated at a table, use clamps instead of muscle, and wear safety glasses."
+  ],
+  shortcut: "Two panels, join them, check diagonals, add a floor with drain holes.",
+  cheese: "Build it on a sawhorse table at sitting height. Same box, half the back pain.",
+  avoid: ["Don't use pressure-treated wood for food plants unless you line the box.", "Don't skip pilot holes in cedar. Cedar splits."],
+  sources: [CEDAR, OSHA],
+  m: P({ kw: ["woodworking", "planter", "planter box", "cedar", "garden box", "raised bed"] })
+},
+{
+  id: "conc1", grp: "make", title: "Concrete 1: Stepping Stones", short: "Mold, mix, pour, wait", mins: 60, e: 2,
+  voice: "Concrete is a cake you can't eat. Mix it right, wait patiently, and it lasts decades.",
+  callouts: ["Grease the mold with release agent or cooking spray.", "Mix until it's like thick oatmeal.", "Gloves, glasses, mask.", "Cover and keep it damp while it hardens."],
+  steps: [
+    "Gear first: gloves, safety glasses, and a dust mask. Wet cement can burn skin, and the dry dust is bad to breathe.",
+    "Mold: a sturdy plastic pan, cake pan, or homemade wood frame about 2 inches deep. Coat the inside with release or cooking spray.",
+    "Mix in a bucket or tub. Add water a little at a time until the mix is like thick oatmeal: holds a shape, not soupy.",
+    "Fill halfway, lay in a piece of wire mesh for strength if you have it, then fill to the top.",
+    "Tap the sides to release bubbles. Smooth the top with a board or trowel.",
+    "Decorate in the first hour: press in pebbles, leaves, a handprint, or tile pieces.",
+    "Cover with plastic and keep the stone damp. Take the stone out of the mold after 1 to 2 days and wait about a week before walking on it.",
+    "Hot weather: work early in the shade. Concrete sets faster in heat, and so do you.",
+    "Bags are 50 to 80 pounds. Buy smaller bags, have the store load them, and mix seated with a hoe in a low tub."
+  ],
+  shortcut: "Grease the mold, oatmeal-thick mix, mesh in the middle, cover and wait.",
+  cheese: "Make a few at once. Mix one bag, fill 3 or 4 molds, done. They're also good gifts.",
+  avoid: ["Don't mix bare-handed.", "Don't pour in full sun on a hot afternoon. The concrete cracks."],
+  sources: [SPRUCEST, LOWESST],
+  m: P({ kw: ["concrete", "cement", "stepping stone", "stepping stones", "garden path"] })
+}
+);
+})();

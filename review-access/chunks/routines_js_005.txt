@@ -1,0 +1,79 @@
+    <p class="muted fine">Based on a popular printable weekly chart, with ideas from <a href="https://cleanmama.com/complete-clean-mama-cleaning-schedule/" target="_blank" rel="noopener">Clean Mama</a> (one focus a day, Sunday off) and KC Davis's <a href="https://www.npr.org/2023/05/20/1177366786/how-to-clean-when-you-dont-have-the-energy" target="_blank" rel="noopener">Five Things</a> idea: care tasks are functional, not moral. Smoke alarm and filter timing from the <a href="https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/smoke-alarms/" target="_blank" rel="noopener">U.S. Fire Administration</a> and <a href="https://www.carrier.com/us/en/residential/hvac-resources/air-conditioners/how-often-to-change-air-filter/" target="_blank" rel="noopener">Carrier</a>.</p></details>`;
+}
+let cleanOpen = false;
+// Small place: swap the six area days for three, carrying over whether you had them on
+function setSmall(on) {
+  const from = on ? "cw" : "cw3", to = on ? "cw3" : "cw", had = CLEAN.filter((x) => x.g === from && taskOf(x.k));
+  R().small = on; cleanOpen = true;
+  if (had.length) { const gone = had.map((x) => taskOf(x.k)); S().tasks = S().tasks.filter((t) => !gone.includes(t)); CLEAN.filter((x) => x.g === to).forEach((x) => turnOn(x.k, true)); }
+  H.save(); H.render(); H.toast(on ? `Small place on: three area days${had.length ? ", switched over" : ""}.` : `Six area days${had.length ? ", switched over" : ""}.`);
+}
+function bView(m) {
+  const cf = $(".rt-clean", m); if (cf) cf.ontoggle = () => { cleanOpen = cf.open; };
+  const sm = $("[data-rt-small]", m); if (sm) sm.onchange = () => setSmall(sm.checked);
+  $$("[data-rt-all]", m).forEach((b) => b.onclick = () => { const L = CLEAN.filter((x) => x.g === b.dataset.rtAll); cleanOpen = true;
+    if (L.every((x) => taskOf(x.k))) { const gone = L.map((x) => taskOf(x.k)); S().tasks = S().tasks.filter((t) => !gone.includes(t)); H.save(); H.render(); H.toast(`${gone.length} routines turned off.`, () => { S().tasks.push(...gone); H.save(); H.render(); }); }
+    else { L.forEach((x) => turnOn(x.k, true)); H.save(); H.render(); H.toast(`${L.length} routines turned on. If you miss one, it comes back next time.`); } });
+  H.bindGuideLinks(m); bindRows(m); H.exBind?.(m);
+  $$("[data-rt-on]", m).forEach((c) => c.onchange = () => { const k = c.dataset.rtOn; if (c.checked) { const t = turnOn(k); H.toast(`Routine turned on. ${t ? "First one: " + (t.due === today() ? "today" : "tomorrow") + " at " + H.fmtAt(t.at) : ""}.`); } else { const t = turnOff(k); if (t) H.toast("Routine turned off.", () => { S().tasks.push(t); H.save(); H.render(); }); } H.render(); });
+  $$("[data-rt-pack]", m).forEach((b) => b.onclick = () => { const P = PACKS.find((p) => p[0] === b.dataset.rtPack); P[3].forEach((k) => turnOn(k, true)); H.save(); H.render(); H.toast(`${P[3].length} routines on. Change any time.`); });
+  const pa = $("#rt-petadd", m); if (pa) pa.onclick = () => { petOpen = true; H.render(); setTimeout(() => $("#rt-pn")?.focus(), 50); };
+  const px = $("#rt-petx", m); if (px) px.onclick = () => { petOpen = false; H.render(); };
+  $$("[data-pk]", m).forEach((b) => b.onclick = () => { petKind = b.dataset.pk; $$("[data-pk]", m).forEach((x) => x.setAttribute("aria-checked", x === b)); $("#rt-po-w", m).hidden = petKind !== "other"; });
+  const pf = $("#rt-petf", m); if (pf) pf.onsubmit = (e) => { e.preventDefault(); const p = { id: Math.random().toString(36).slice(2, 8), name: $("#rt-pn", m).value.trim().slice(0, 24), kind: petKind, other: petKind === "other" ? $("#rt-po", m).value.trim().slice(0, 24) : "" };
+    R().pets.push(p); petItems(p).filter((x) => x.def).forEach((x) => turnOn(x.k, true)); petOpen = false; H.save(); H.render(); H.toast(`Added ${petName(p)}. Feeding and the basics are on.`); };
+  $$("[data-rt-petdel]", m).forEach((b) => b.onclick = async () => { const p = R().pets.find((x) => x.id === b.dataset.rtPetdel); if (!p || !(await H.confirmBox(`Remove ${petName(p)} and their routines?`, "Remove"))) return; S().tasks = S().tasks.filter((t) => !(t.rt || "").startsWith(`p:${p.id}:`)); R().pets = R().pets.filter((x) => x !== p); H.save(); H.render(); });
+  const cg = $("#rt-calgo", m); if (cg) cg.onclick = calOpen;
+  const ic = $("#rt-ics", m); if (ic) ic.onclick = () => { const url = URL.createObjectURL(new Blob([icsAll()], { type: "text/calendar" })); ic.href = url; setTimeout(() => URL.revokeObjectURL(url), 60000); tasks().forEach((t) => t.rem = { k: remKey(t), at: Date.now() }); H.save(); setTimeout(() => H.render(), 400); H.toast("Calendar file ready. Open it and tap Add or Import."); };
+}
+function bindRows(m) {
+  $$("[data-rt-done]", m).forEach((b) => b.onclick = () => { const t = S().tasks.find((x) => x.id === b.dataset.rtDone); if (t) done(t); });
+  $$("[data-rt-undo]", m).forEach((b) => b.onclick = () => { const t = S().tasks.find((x) => x.id === b.dataset.rtUndo); if (t) undo(t); });
+  $$("[data-rt-rest]", m).forEach((b) => b.onclick = () => rest(S().tasks.find((x) => x.id === b.dataset.rtRest)));
+  $$("[data-rt-unrest]", m).forEach((b) => b.onclick = () => { const t = S().tasks.find((x) => x.id === b.dataset.rtUnrest); if (t) unrest(t); });
+  $$("[data-rt-rough]", m).forEach((b) => b.onclick = rough);
+  $$("[data-rt-smallgo]", m).forEach((b) => b.onclick = () => { cleanOpen = true; if (!R().small) setSmall(true); H.go("rt"); });
+  $$("[data-rt-ed]", m).forEach((b) => b.onclick = () => edit(b.dataset.rtEd));
+  $$("[data-go-rt]", m).forEach((b) => b.onclick = () => H.go("rt"));
+  $$("[data-rt-offno]", m).forEach((b) => b.onclick = () => { R().offerNo = 1; H.save(); H.render(); });
+  $$("[data-rt-g]", m).forEach((b) => b.onclick = () => { const ks = GUIDE_RT[b.dataset.rtG] || []; ks.forEach((k) => turnOn(k, true)); H.save(); H.render(); H.toast(`On your daily routine: ${ks.map((k) => item(k).title).join(", ")}.`); });
+}
+
+/* ---- one entry: time, days, reminder ---- */
+let ED = null;
+function edit(k) {
+  const it = item(k); if (!it) return; const t = taskOf(k);
+  ED = { k, at: t ? t.at : it.at, dow: [...((t ? t.dow : it.dow) || [])], title: t ? t.title : it.title, long: (it.rep || 1) > 1, due: t ? t.due : firstRep(it) };
+  const rec = t ? record(t, 14) : null, cs = t ? calState(t) : "";
+  $("#rte-h").textContent = ED.title;
+  $("#rte-b").innerHTML = `<label class="fld"><span>Name</span><input id="rte-t" maxlength="80" value="${esc(ED.title)}"></label>
+    <label class="fld"><span>Time</span><input type="time" id="rte-at" value="${esc(ED.at || "09:00")}"></label>
+    ${ED.long ? `<label class="fld"><span>Next one (${esc(repTxt(it).toLowerCase())})</span><input type="date" id="rte-due" min="${today()}" value="${esc(ED.due || today())}"></label>${it.plain ? `<p class="muted sm">${esc(it.plain).replace(/\n/g, " · ")}</p>${it.easy ? `<details class="fold rt-easy"><summary><b>Easier way</b></summary><p class="muted sm">${esc(it.easy).replace(/\n/g, " · ")}</p></details>` : ""}` : ""}` : `<div class="fld"><span>Days</span><div class="chips" id="rte-d" aria-label="Days"></div></div>`}
+    ${t && ED.long ? "" : t ? `<p class="muted sm">${rec[1] ? `Done ${rec[0]} of the last ${rec[1]} days it was on.` : "Just turned on."}${cs === "on" ? " On your calendar." : cs === "old" ? ` <b class="rt-warn">Time or days changed since you put it on your calendar.</b>` : ""}</p>` : `<p class="muted sm">Off right now. Save turns it on.</p>`}
+    <div class="cta-row">${gOk(it.guide) ? `<button type="button" class="btn ghost sm" id="rte-g">Open guide</button>` : ""}${t ? `<button type="button" class="btn ghost sm" id="rte-rem">${cs === "old" ? "Update calendar reminder" : "Remind me on my calendar"}</button>` : ""}</div>`;
+  $("#rte-f").innerHTML = `${t ? `<button type="button" class="btn ghost" id="rte-off">Turn off</button>` : ""}<button class="btn primary" type="submit">${t ? "Save" : "Turn on"}</button>`;
+  if (!ED.long) edChips();
+  const g = $("#rte-g"); if (g) g.onclick = () => { $("#rt-ed").close(); H.openGuide(it.guide); };
+  const rm = $("#rte-rem"); if (rm) rm.onclick = () => { save(); $("#rt-ed").close(); H.openRemind(taskOf(k)); };
+  const off = $("#rte-off"); if (off) off.onclick = () => { const x = turnOff(k); $("#rt-ed").close(); H.render(); if (x) H.toast("Routine turned off.", () => { S().tasks.push(x); H.save(); H.render(); }); };
+  $("#rte-form").onsubmit = (e) => { e.preventDefault(); save(); $("#rt-ed").close(); H.render(); H.toast("Routine saved."); };
+  $("#rt-ed").showModal();
+}
+function edChips() {
+  const all = !ED.dow.length;
+  $("#rte-d").innerHTML = `<button type="button" aria-pressed="${all}" data-d="all">Every day</button>` + [1, 2, 3, 4, 5, 6, 0].map((d) => `<button type="button" aria-pressed="${!all && ED.dow.includes(d)}" data-d="${d}">${DOW[d]}</button>`).join("");
+  $$("#rte-d button").forEach((b) => b.onclick = () => { const v = b.dataset.d; if (v === "all") ED.dow = []; else { const d = +v; ED.dow = ED.dow.includes(d) ? ED.dow.filter((x) => x !== d) : [...ED.dow, d].sort(); if (ED.dow.length === 7) ED.dow = []; } edChips(); });
+}
+function save() {
+  const at = $("#rte-at").value || ED.at || "09:00", title = $("#rte-t").value.trim() || ED.title, dow = ED.dow.length ? ED.dow : null;
+  let t = taskOf(ED.k); if (!t) t = turnOn(ED.k, true);
+  if (ED.long) { const d = $("#rte-due")?.value; t.title = title; t.at = at; if (d && d >= today()) t.due = d; H.save(); return; }
+  const ch = t.at !== at || String(t.dow || "") !== String(dow || "");
+  t.title = title; t.at = at; if (dow) t.dow = [...dow]; else delete t.dow;
+  if (ch && !doneOn(t, today())) t.due = firstDue(at, dow, false);
+  H.save();
+}
+
+/* ---- Today card, guide button, doctor summary ---- */
+function todayCard() {
+  const L = todays();

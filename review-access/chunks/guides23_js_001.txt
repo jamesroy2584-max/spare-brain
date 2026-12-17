@@ -1,0 +1,85 @@
+/* Spare Brain field guides, part 23 (v135): Home nurse. grp "home". Sick-day care for common ailments and fatigue,
+   written for someone with MS, chronic pain, IBS, and dry-everything. What to do, what to watch, when to call.
+   Pairs with the Feeling sick / Wiped out finders on the Health tab. Not medical advice. */
+(() => {
+const CDCFLU = ["CDC: Flu, what to do if you get sick", "https://www.cdc.gov/flu/takingcare/index.html"];
+const CDCSIGN = ["CDC: Signs and symptoms of flu (emergency warning signs)", "https://www.cdc.gov/flu/signs-symptoms/index.html"];
+const CDCRESP = ["CDC: About respiratory illnesses (when to stay home, when to get care)", "https://www.cdc.gov/respiratory-viruses/about/index.html"];
+const CDCCARE = ["CDC: Caring for someone sick with flu", "https://www.cdc.gov/flu/takingcare/caring-for-someone.html"];
+const MAYOFEV = ["Mayo Clinic: Fever first aid", "https://www.mayoclinic.org/first-aid/first-aid-fever/basics/art-20056685"];
+const MAYOFEV2 = ["Mayo Clinic: Fever treatment, quick guide", "https://www.mayoclinic.org/diseases-conditions/fever/in-depth/fever/art-20050997"];
+const MLFEV = ["MedlinePlus: Fever", "https://medlineplus.gov/ency/article/003090.htm"];
+const NHSFEV = ["NHS: High temperature (fever) in adults", "https://www.nhs.uk/conditions/fever-in-adults/"];
+const NHSCOLD = ["NHS: Common cold", "https://www.nhs.uk/conditions/common-cold/"];
+const NHSFLU = ["NHS: Flu", "https://www.nhs.uk/conditions/flu/"];
+const NHSTHR = ["NHS: Sore throat", "https://www.nhs.uk/conditions/sore-throat/"];
+const NHSCOUGH = ["NHS: Cough", "https://www.nhs.uk/conditions/cough/"];
+const NHSSIN = ["NHS: Sinusitis", "https://www.nhs.uk/conditions/sinusitis-sinus-infection/"];
+const NHSDV = ["NHS: Diarrhoea and vomiting", "https://www.nhs.uk/conditions/diarrhoea-and-vomiting/"];
+const NHSDEH = ["NHS: Dehydration", "https://www.nhs.uk/conditions/dehydration/"];
+const NHSNAU = ["NHS: Feeling sick (nausea)", "https://www.nhs.uk/conditions/feeling-sick-nausea/"];
+const NIDDKGE = ["NIDDK: Viral gastroenteritis (stomach flu)", "https://www.niddk.nih.gov/health-information/digestive-diseases/viral-gastroenteritis"];
+const MLDEH = ["MedlinePlus: Dehydration", "https://medlineplus.gov/dehydration.html"];
+const NIDDKCON = ["NIDDK: Constipation", "https://www.niddk.nih.gov/health-information/digestive-diseases/constipation"];
+const NHSCON = ["NHS: Constipation", "https://www.nhs.uk/conditions/constipation/"];
+const NIDDKGERD = ["NIDDK: Acid reflux (GER and GERD) in adults", "https://www.niddk.nih.gov/health-information/digestive-diseases/acid-reflux-ger-gerd-adults"];
+const NHSHB = ["NHS: Heartburn and acid reflux", "https://www.nhs.uk/conditions/heartburn-and-acid-reflux/"];
+const NHSHAY = ["NHS: Hay fever", "https://www.nhs.uk/conditions/hay-fever/"];
+const TFS = ["AAAAI: National Allergy Bureau pollen counts", "https://pollen.aaaai.org/"];
+const AADBURN = ["American Academy of Dermatology: How to treat a first-degree, minor burn", "https://www.aad.org/public/everyday-care/injured-skin/burns/treat-minor-burns"];
+const AADSUN = ["American Academy of Dermatology: How to treat a sunburn", "https://www.aad.org/news/how-to-treat-a-sunburn"];
+const AADITCH = ["American Academy of Dermatology: How to relieve itchy skin", "https://www.aad.org/public/everyday-care/itchy-skin/itch-relief/relieve-itchy-skin"];
+const NHSCUT = ["NHS: Cuts and grazes", "https://www.nhs.uk/conditions/cuts-and-grazes/"];
+const MLCUT = ["MedlinePlus: Cuts and puncture wounds", "https://medlineplus.gov/ency/article/000043.htm"];
+const NHSBURN = ["NHS: Burns and scalds", "https://www.nhs.uk/conditions/burns-and-scalds/"];
+const FIREANT = ["Texas A&M AgriLife: Fire ant medical information", "https://fireant.tamu.edu/manage/medical-information/"];
+const NHSBITE = ["NHS: Insect bites and stings", "https://www.nhs.uk/conditions/insect-bites-and-stings/"];
+const TICK = ["CDC: What to do after a tick bite", "https://www.cdc.gov/ticks/after-a-tick-bite/index.html"];
+const ANAPH = ["AAAAI: Anaphylaxis", "https://www.aaaai.org/conditions-treatments/allergies/anaphylaxis"];
+const NHSITCH = ["NHS: Itchy skin", "https://www.nhs.uk/conditions/itchy-skin/"];
+const NHSDIZ = ["NHS: Dizziness", "https://www.nhs.uk/conditions/dizziness/"];
+const NHSVERT = ["NHS: Vertigo", "https://www.nhs.uk/conditions/vertigo/"];
+const NHSNOSE = ["NHS: Nosebleed", "https://www.nhs.uk/conditions/nosebleed/"];
+const NHSTIRED = ["NHS: Tiredness and fatigue", "https://www.nhs.uk/symptoms/tiredness-and-fatigue/"];
+const NMSSFAT = ["National MS Society: Fatigue management (for professionals)", "https://www.nationalmssociety.org/for-professionals/for-healthcare-professionals/managing-and-treating-ms/symptom-management/fatigue-management"];
+const VAFAT = ["National MS Society and VA: Fatigue in MS (flyer)", "https://www.va.gov/MS/RESOURCES/Brochures/NMSS_flyer_fatigue.pdf"];
+const NMSSREL = ["National MS Society: Managing relapses", "https://www.nationalmssociety.org/managing-ms/treating-ms/managing-relapses"];
+const NMSSHEAT = ["National MS Society: Acing temperature control", "https://www.nationalmssociety.org/news-and-magazine/momentum-magazine/living-well/acing-temperature-control"];
+const NMSSENERGY = ["National MS Society: Tips to conserve energy", "https://www.nationalmssociety.org/news-and-magazine/momentum-magazine/living-well/tips-to-conserve-energy"];
+const CDCPEM = ["CDC: Symptoms of ME/CFS (post-exertional malaise)", "https://www.cdc.gov/me-cfs/signs-symptoms/"];
+const SJOFAT = ["Sjögren's Foundation: 13 types of Sjögren's fatigue", "https://sjogrens.org/blog/2019/13-types-of-sjogrens-fatigue"];
+const AUTBURN = ["Raymaker et al., Defining autistic burnout (Autism in Adulthood, 2020)", "https://pmc.ncbi.nlm.nih.gov/articles/PMC7313636/"];
+const L988 = ["988 Suicide and Crisis Lifeline", "https://988lifeline.org/"];
+
+const M = (o) => ({ head: ["tired", "pain", "fine"], loc: ["home", "bed"], who: ["alone", "family"], ...o, kw: [...new Set([...(o.kw || []), "sick", "ill", "home care", "nurse", "home remedy", "feel bad", "under the weather"])] });
+
+window.GUIDES = window.GUIDES || [];
+window.GUIDES.push(
+{
+  id: "homekit", grp: "home", title: "The Sick-Day Shelf", short: "Stock it once, so being sick takes zero shopping", mins: 6, e: 1,
+  voice: "Future sick you can't drive to the store. Present you can.",
+  callouts: ["Thermometer and a notepad.", "Drinks that keep: rehydration packets and broth.", "Plain food that keeps (low-FODMAP if you follow it).", "Basic medicines, checked with your pharmacist."],
+  steps: [
+    "Pick one spot: a basket or one shelf you can reach without bending. Everything for being sick goes there and nowhere else.",
+    "A digital thermometer. A fever changes the plan, and \"I feel hot\" doesn't tell your doctor much. Log readings in the Feeling sick plan.",
+    "Fluids that keep: oral rehydration packets, electrolyte drink powder, broth or bouillon, ginger or peppermint tea bags. Stomach bugs drain salt as well as water.",
+    "Food you can eat when you can barely stand: plain rice cups, saltines, rice cakes, instant oats, canned chicken, peanut butter. All low-FODMAP in normal portions.",
+    "Pharmacy basics, after a 2-minute chat with your pharmacist about your med list: fever and pain reducer, salt-water nose spray, throat lozenges, a non-drowsy allergy pill, antacid, petroleum jelly, bandages, hydrocortisone cream, and a cold pack. Ask which cold and allergy medicines are safe with nerve pain meds; drowsy ones stack.",
+    "Comfort: a big refillable water bottle with a straw, a trash can with a lid for tissues, a fan, a spare pillowcase, and a phone charger that reaches the bed.",
+    "Tape a card inside the lid: your doctor's office number, the after-hours line, the nurse line from your insurance card, your neurologist, your pharmacy, and your med list. Sick brain can't look things up.",
+    "Twice a year, check dates and refill what you used. Daylight saving weekends are an easy reminder.",
+  ],
+  shortcut: "Thermometer, rehydration packets, saltines, and a card with phone numbers. Start there.",
+  avoid: ["Don't buy combo cold medicines without checking the label. Many contain acetaminophen, and doubling up is easy.", "Don't stock a drowsy allergy or sleep aid without asking your pharmacist. It stacks with nerve pain meds."],
+  sources: [CDCFLU, NHSDV, MAYOFEV],
+  m: M({ head: ["fine", "bored"], kw: ["first aid kit", "medicine cabinet", "sick kit", "supplies", "prepare for flu season", "what to keep at home"] })
+},
+{
+  id: "homesickms", grp: "home", title: "Getting Sick With MS", short: "Infections, fever, and MS meds: what changes", mins: 5, e: 1,
+  voice: "A cold is a cold. A cold with MS comes with a few extra rules.",
+  callouts: ["Cool cloth: fever can make old MS symptoms flare.", "Fan on. Stay cool.", "Call your doctor sooner than other people would, and tell your neurologist.", "New symptoms lasting past 24 hours: call."],
+  steps: [
+    "Infections and fever can make old MS symptoms come back for a while: more numbness, weakness, fatigue, balance trouble. This is often called a pseudo-relapse. A pseudo-relapse usually settles as the infection clears and your temperature comes down.",
+    "Cool the fever. Cool cloths, light layers, a fan, and fever medicine if it's OK for you. Lower temperature often means quieter MS symptoms.",
+    "On an MS drug that affects your immune system, like an infusion? Call your neurologist's office when you're sick, especially with a fever. They may want to check you before your next dose. Infections can be more serious on these drugs.",
+    "Call your regular doctor earlier than a healthy person would. Flu antivirals work best started in the first day or two, and people with health conditions qualify.",

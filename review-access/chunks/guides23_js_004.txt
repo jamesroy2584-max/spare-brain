@@ -1,0 +1,80 @@
+  avoid: ["Don't try to wash fire ants off with a hose.", "Don't pop fire ant pustules.", "Don't wait to see if a throat-swelling reaction gets better. Call 911."],
+  sources: [FIREANT, NHSBITE, TICK, ANAPH],
+  m: M({ loc: ["home", "out"], kw: ["fire ant", "fire ants", "bug bite", "sting", "bee sting", "wasp", "mosquito", "tick", "chiggers", "spider bite", "insect bite"] })
+},
+{
+  id: "homerash", grp: "home", title: "Itchy Rash, Hives, and Sunburn", short: "Cool it, moisturize, don't scratch, and the rashes that need a call", mins: 4, e: 1,
+  voice: "Itch is a liar. Scratching feels great for 3 seconds and costs 3 days.",
+  callouts: ["Cool wet cloth, 5 to 10 minutes.", "Fragrance-free moisturizer.", "Aloe for sunburn. Press on the itch, don't scratch.", "Hat and shade next time."],
+  steps: [
+    "Itchy skin and hives: cool wet cloth for 5 to 10 minutes, or a lukewarm oatmeal bath.",
+    "Fragrance-free moisturizer right after a shower, while your skin is damp.",
+    "Press or tap instead of scratching. Short nails. Loose cotton clothes.",
+    "Think back: new soap, detergent, food, plant, or medicine? Stop the new thing if you can, but call before stopping a prescription.",
+    "Sunburn: get out of the sun, cool shower, pat dry, then aloe or soy moisturizer on damp skin. Drink extra water. Leave blisters alone.",
+    "Call 911 for hives with swelling of the lips, tongue, or throat, or trouble breathing.",
+    "Call your doctor today for a rash with fever, blistering or peeling skin, a painful blistery band on one side of your body (possible shingles), a rash after a new medicine, or sunburn with fever, chills, or blisters over a big area.",
+  ],
+  shortcut: "Cool cloth, fragrance-free moisturizer, press don't scratch.",
+  avoid: ["Don't use creams with numbing ingredients on sunburn; they can irritate.", "Don't scratch hives; it spreads them.", "Don't ignore a one-sided painful rash, especially on an immune-affecting MS drug."],
+  sources: [AADITCH, NHSITCH, AADSUN],
+  m: M({ kw: ["rash", "itchy", "itch", "hives", "sunburn", "eczema", "poison ivy", "shingles", "dry skin", "allergic reaction skin"] })
+},
+{
+  id: "homedizzy", grp: "home", title: "Dizzy or Lightheaded", short: "Sit, sip, stand slow, and the signs that mean 911", mins: 4, e: 1,
+  voice: "Dizzy and a cane: sit first, think second.",
+  callouts: ["Sit or lie down.", "Water and a snack.", "Stand up in stages, holding your cane or something sturdy.", "Use the rails on steps. Weakness or slurred speech: call 911."],
+  steps: [
+    "Dizziness is common and usually not serious. Fluids, standing up fast, heat, low blood sugar, and medicines are common causes. Dizziness is a listed side effect of many nerve pain meds.",
+    "Sit or lie down until the dizziness passes. Then get up slowly: sit on the edge for a minute, then stand with your cane.",
+    "Drink water and eat a small snack.",
+    "Cool down if you're warm. Heat makes MS symptoms louder.",
+    "Don't drive, climb, or use tools while dizzy.",
+    "With MS, spinning (vertigo) can sometimes be a relapse. Spinning lasting more than a day, hearing changes, double vision, or new numbness: call your neurologist.",
+    "Call 911 for dizziness with face drooping, weakness on one side, slurred speech, a sudden severe headache, or chest pain. Fainting gets a doctor call today.",
+  ],
+  shortcut: "Sit down, water, snack, stand slow with the cane.",
+  avoid: ["Don't stand up fast after lying down.", "Don't power through dizziness on stairs. Sit on a step."],
+  sources: [NHSDIZ, NHSVERT],
+  m: M({ kw: ["dizzy", "dizziness", "lightheaded", "vertigo", "room spinning", "faint", "woozy", "off balance"] })
+},
+{
+  id: "homenose", grp: "home", title: "Nosebleed", short: "Lean forward, pinch 10 to 15 minutes, and keep it moist", mins: 3, e: 1,
+  voice: "Forward, not back. Back just means you swallow it.",
+  callouts: ["Sit, lean forward, pinch the soft part of the nose.", "Cold pack on the bridge of the nose.", "Saline gel inside the nose once it stops.", "Humidifier so it doesn't come back. Bleeding over 15 minutes: get seen."],
+  steps: [
+    "Sit down and lean forward with your mouth open. Not back.",
+    "Pinch the soft part of your nose, just above the nostrils, for 10 to 15 minutes. Breathe through your mouth.",
+    "An ice pack on the bridge of your nose may help a little.",
+    "For the next 24 hours, don't blow or pick your nose, skip hot drinks and alcohol, avoid heavy lifting, and don't lie flat.",
+    "Prevent the next one: salt-water gel or spray inside the nose and a humidifier at night. Dry-eye and dry-mouth conditions often mean dry noses too.",
+    "Go to the ER if the bleeding lasts longer than 10 to 15 minutes of pressure, the bleeding seems heavy, you're swallowing a lot of blood, the nosebleed started after a head injury, or you feel weak, dizzy, or short of breath.",
+    "Frequent nosebleeds, or any nosebleed while on a blood thinner: see your doctor.",
+  ],
+  shortcut: "Lean forward, pinch the soft part, 10 to 15 minutes.",
+  avoid: ["Don't tilt your head back.", "Don't stuff tissue deep into the nose."],
+  sources: [NHSNOSE],
+  m: M({ kw: ["nosebleed", "nose bleed", "bloody nose", "epistaxis", "dry nose"] })
+},
+{
+  id: "homefatigue", grp: "home", title: "Kinds of Tired: Name It, Then Fix That One", short: "Crash, sleepy, overload, fatigue rest won't fix, and when to see a doctor", mins: 6, e: 1,
+  voice: "Tired has flavors. Each one has a different fix, and a couple have names nobody tells you.",
+  callouts: ["Decide how much energy you have to spend today.", "Heat drains energy: cool down first.", "Check the easy causes: water, food, sleep, meds.", "Plan rest before you crash. Tired for weeks: see your doctor."],
+  steps: [
+    "Ask one question first: does rest fix the tiredness? Ordinary tired comes after doing a lot, and food, a sit-down, and a decent night fix it. If rest fixes the tiredness, you have ordinary tired, and rest is the treatment.",
+    "Sleepy: fighting to keep your eyes open. Short or broken sleep piles up. A 20 to 30 minute nap before 3 PM and an earlier, cooler bedtime. Loud snoring, gasping, or choking in your sleep gets a doctor visit.",
+    "Payback crash: fine while you're active, wrecked hours or a day or two later. Floor day today, and stop at 70 percent next time. If even small things, like a shower or a phone call, bring a crash that lasts days, that has a name: post-exertional malaise (PEM). It's a core sign of ME/CFS and worth naming to a doctor.",
+    "Out of nowhere, and rest doesn't fix it: fatigue that comes from an illness itself, not from what you did. This kind has names. In MS it's called lassitude: often daily, worse as the day goes on, can hit suddenly, and worse in heat. Sjögren's, lupus, and other autoimmune conditions have their own version. Tell your doctor in those words: \"fatigue that rest doesn't fix.\"",
+    "Overloaded: people, noise, light, and masking drain you, and quiet, dim, alone time refills you. For autistic people, months of this can turn into autistic burnout: deep exhaustion, losing skills you had, and less tolerance for noise and light. Cutting demands helps burnout; pushing harder doesn't.",
+    "The easy ones to rule out: heat, hunger, thirst, and medicine. Cool down, eat something small, drink water. New med, new dose, or timing change? Nerve pain meds, muscle relaxers, and drowsy antihistamines cause fatigue. Don't stop anything on your own; call your prescriber.",
+    "Down most days for 2 weeks or more, with no interest in things: that can be depression, which is common with long-term illness and treatable. Tell your doctor. Thoughts of not wanting to be here: call or text 988.",
+    "Tired for a few weeks with no clear reason, or the tiredness is getting in the way of daily life, or it comes with weight loss, heavy thirst, mood changes, or a racing heart: see your doctor. Simple blood tests check for things like anemia, thyroid, and diabetes, and many causes are treatable. On a low-energy check-in, pick the kind of tired, and your answer shows up in the doctor summary on the Health tab.",
+  ],
+  shortcut: "Does rest fix the tiredness? Yes: rest. No: note when it hits and tell your doctor, \"fatigue that rest doesn't fix.\" The Wiped out check on the Health tab sorts the kind of tired in a few taps.",
+  avoid: ["Don't push through fatigue that rest doesn't fix to prove something. It usually means a longer crash.", "Don't spend a good day all at once.", "Don't let anyone call fatigue laziness."],
+  sources: [NHSTIRED, CDCPEM, VAFAT, NMSSFAT, SJOFAT, AUTBURN, NMSSENERGY, L988],
+  m: M({ head: ["tired", "cantstart", "overwhelmed"], kw: ["fatigue", "tired", "exhausted", "wiped out", "no energy", "ms fatigue", "lassitude", "drained", "crash", "brain fog", "sleepy", "pem", "post-exertional malaise", "payback", "burnout", "autistic burnout", "rest doesn't help", "kinds of tired", "types of fatigue", "wired"] })
+}
+);
+window.GUIDES.forEach((g) => { if (!g.cheese && g.shortcut) g.cheese = g.shortcut; });
+})();

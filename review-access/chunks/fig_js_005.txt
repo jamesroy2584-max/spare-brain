@@ -1,0 +1,45 @@
+    return `<figure class="fig fig-steps" data-figl="${fl}" aria-label="${fl}">${B.keys.slice(0, 4).map(([k], i) => `<div>${svg(id, k, "fig-svg")}<span>${i + 1}</span></div>`).join("")}<figcaption>${vw}${CAP[id] ? `<span class="fig-cap">${CAP[id]}</span> ` : ""}Steps 1 to ${Math.min(4, B.keys.length)}, then repeat.</figcaption></figure>`;
+  }
+  return `<figure class="fig" data-fig="${id}" data-figl="${fl}"><button type="button" class="fig-btn" aria-label="${fl ? fl + ". " : ""}Pause or play the how-to picture">${svg(id, B.keys[0][0], "fig-svg")}<span class="fig-st">Tap to pause</span></button>${vw}${CAP[id] ? `<figcaption class="fig-cap">${CAP[id]}</figcaption>` : ""}</figure>`;
+}
+if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("click", (e) => {
+  const b = e.target && e.target.closest && e.target.closest("[data-figv]"); if (!b) return;
+  const base = b.dataset.figb, fg = b.closest("figure"); if (!fg || !ALT[base]) return;
+  VSEL[base] = b.dataset.figv === base ? null : b.dataset.figv;
+  const w = document.createElement("div"); w.innerHTML = html(base, fg.dataset.figl || ""); const nf = w.firstElementChild;
+  fg.replaceWith(nf); const nb = nf.querySelector(`[data-figv="${b.dataset.figv}"]`); if (nb) nb.focus();
+});
+function thumb(id) { if (FLIP[id]) return `<img class="fig-th fb-th" src="${fbSrc(id, 3)}" alt="" loading="lazy" decoding="async">`; const B = build(id); return B ? svg(id, B.keys[B.keys.length > 1 ? 1 : 0][0], "fig-th").replace('viewBox="0 0 200 160"', 'viewBox="20 14 164 140"') : ""; }
+const live = {}; let raf = 0; // one clock per exercise, so a re-render doesn't restart the picture
+function tick(now) {
+  raf = 0; let any = false;
+  document.querySelectorAll("figure[data-fig]").forEach((fg) => {
+    const id = fg.dataset.fig, B = build(id); if (!B) return;
+    const st = live[id] || (live[id] = { t0: now, paused: false, at: 0 });
+    const fresh = !fg._w; if (fresh) { fg._w = 1; wire(fg, st); }
+    any = true; if (st.paused && !fresh) return;
+    if (!st.paused) st.at = now - st.t0;
+    const g = fg.querySelector(".fbody"); if (g) g.innerHTML = bodySvg(poseAt(B, st.at), B.dyn);
+  });
+  document.querySelectorAll("figure[data-fb]").forEach((fg) => {
+    const id = fg.dataset.fb; if (!FLIP[id]) return;
+    const st = live["fb:" + id] || (live["fb:" + id] = { t0: now, paused: false, at: 0 });
+    const fresh = !fg._w; if (fresh) { fg._w = 1; wire(fg, st); }
+    any = true; if (st.paused && !fresh) return;
+    if (!st.paused) st.at = now - st.t0;
+    const n = String(fbAt(id, st.at));
+    if (fg._n !== n) { fg._n = n; fg.querySelectorAll(".fb-f").forEach((im) => im.classList.toggle("on", im.dataset.n === n)); }
+  });
+  if (any) raf = requestAnimationFrame(tick);
+}
+function wire(fg, st) {
+  const b = fg.querySelector(".fig-btn"); if (!b) return;
+  const show = () => { b.querySelector(".fig-st").textContent = st.paused ? "Paused. Tap to play" : "Tap to pause"; fg.classList.toggle("paused", st.paused); b.setAttribute("aria-pressed", String(st.paused)); };
+  show();
+  b.onclick = () => { st.paused = !st.paused; if (!st.paused) st.t0 = performance.now() - st.at; show(); };
+}
+function start() { if (!raf && document.querySelector("figure[data-fig],figure[data-fb]")) raf = requestAnimationFrame(tick); }
+if (typeof MutationObserver !== "undefined") new MutationObserver(() => start()).observe(document.documentElement, { childList: true, subtree: true });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) start(); });
+return { html, thumb, start, cap: (id) => CAP[id] || "", has: (id) => !!SPEC[id] || !!FLIP[id], flips: () => Object.keys(FLIP), fbSrc, chk: (k) => CHKFIG[k], ids: () => Object.keys(SPEC).filter((k) => !k.includes("@")), alts: () => Object.keys(SPEC).filter((k) => k.includes("@")), build, poseAt, svg };
+})();

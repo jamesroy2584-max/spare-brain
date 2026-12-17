@@ -1,0 +1,88 @@
+    "Homeowners: most states have property tax breaks for people 65 and older or with disabilities, like extra exemptions or freezes. Ask your county assessor or appraisal office what you qualify for. Some let you file late.",
+    "Disability: if health keeps you from working, look into Social Security disability. A disability attorney usually gets paid only if you win.",
+    "Taxes: free filing, and credits like the EITC. See Taxes: File Free.",
+    "Got approved? Add the benefit in Money as income, or lower the bill it pays for. " + NOTE
+  ],
+  shortcut: "Call 211. One call can point you to food, utility, and housing help near you.",
+  avoid: ["Don't pay anyone to apply for benefits for you. Applying is free.", "Don't assume you make too much. Check, since limits differ by program.", "Don't give your Social Security number to anyone who calls you first."],
+  sources: [YTB, HELP, CEAP, LIFE, XH, XHM, LIS27],
+  bud: ["Add income", "inc"],
+  m: M({ head: ["anxious", "overwhelmed"], kw: ["benefits", "assistance", "help paying", "snap", "food stamps", "medicaid", "lifeline", "utility help", "energy assistance", "extra help", "medicare", "property tax", "homestead", "exemption", "disability", "ssdi", "211", "can't pay"] })
+},
+{
+  id: "montrap", grp: "money", title: "Payday Loans and Other Traps", short: "Fast cash that costs a fortune", mins: 4, e: 1,
+  voice: "A payday loan looks like $15. It works out to almost 400% a year, and it's built so you come back.",
+  callouts: ["Check the APR, the yearly interest rate.", "Payday and car title loans: very high interest.", "Buy-now-pay-later plans that pile up.", "Cheaper options: credit unions, payment plans."],
+  steps: [
+    "Always look at the APR, the yearly cost. A typical payday loan charges $15 per $100 for two weeks. That's almost 400% a year. Credit cards run about 12 to 30%.",
+    "Payday loans are due in full on your next payday. Most people can't pay it all, so they roll the loan over and pay the fee again. That's the trap.",
+    "Car title loans put your car on the line. Miss payments and they can take it. That's how you lose the ride to work and appointments.",
+    "Buy now, pay later: often no interest, but there are late fees. Several at once add up fast, and returns can get messy. Count each one as a bill.",
+    "Better options first: call the company and ask for a payment plan or due-date change. Ask a credit union about a small-dollar loan. Call 211 for local help. Use your cushion if you have one.",
+    "Already stuck? Ask the lender about an extended payment plan, and file a complaint with the CFPB or your state attorney general if something seems wrong.",
+    "In Money: \"Can I afford it?\" shows whether a purchase breaks your forecast before you borrow. " + NOTE
+  ],
+  shortcut: "Ask for a payment plan first. It's free, and companies say yes more often than you'd expect.",
+  avoid: ["Don't roll a payday loan over. That's where the cost explodes.", "Don't hand over your car title for cash.", "Don't stack several pay-later plans at once."],
+  sources: [PAY, PAY2, TITLE, BNPL, BNPLF],
+  bud: ["Can I afford it?", "what"],
+  m: M({ head: ["anxious", "overwhelmed"], kw: ["payday loan", "title loan", "cash advance", "quick cash", "need money now", "short on rent", "buy now pay later", "pay later", "installment", "loan", "borrow"] })
+},
+{
+  id: "moninvest", grp: "money", title: "Investing Basics", short: "Low fees, wide spread, long time", mins: 5, e: 2,
+  voice: "Boring investing is the good kind. Low fees, own a lot of everything, and leave it alone for years.",
+  callouts: ["Emergency cushion first.", "One fund that owns many companies.", "Pick funds with low fees.", "Time does most of the work."],
+  steps: [
+    "Get your footing first: bills covered, cushion started, no credit card balances. Investing while carrying 25% card debt goes backwards.",
+    "Only invest money you won't need for at least 5 years. Markets drop, sometimes a lot, and you don't want to be forced to sell.",
+    "Index funds track a whole market instead of picking winners. The SEC notes they usually cost less, and costs come straight out of your returns.",
+    "Check the expense ratio, the fund's yearly fee. Two funds can hold the same things, and the cheaper one usually leaves you with more.",
+    "Spread your money out (diversify). One broad fund can hold thousands of companies, so one company tanking won't sink you.",
+    "Time matters more than timing. Small amounts added regularly grow through compounding. Try the SEC compound interest calculator.",
+    "Retirement accounts (IRA, 401(k)) are usually the best place to start, because of the tax breaks. See Retirement Accounts.",
+    "Before trusting anyone with your money, look them up on Investor.gov. Real advisers show up there. " + NOTE
+  ],
+  shortcut: "One low-fee, broad index fund, automatic monthly deposit, and don't check the balance every day.",
+  avoid: ["Don't chase hot tips, crypto hype, or anything that \"can't lose.\"", "Don't pay high fees or sales loads for a fund you could get cheaper.", "Don't sell in a panic when the market drops."],
+  sources: [IDX, FEES, ALLOC, CI, SMALL],
+  bud: ["See my next money step", "open"],
+  m: M({ head: ["fine", "bored"], kw: ["invest", "investing", "stocks", "index fund", "etf", "mutual fund", "stock market", "compound interest", "brokerage", "grow money", "wealth"] })
+},
+{
+  id: "monretire", grp: "money", title: "Retirement Accounts in Plain English", short: "401(k), IRA, and when to claim Social Security", mins: 6, e: 2,
+  voice: "Retirement accounts are just regular investments wearing a tax-break jacket. The jacket is the point.",
+  callouts: ["Get your employer's full match. It's free money.", "Two main types: 401(k) through work, or an IRA on your own.", "Yearly limits on how much you can put in.", "The age you start Social Security changes the amount."],
+  steps: [
+    "401(k) or 403(b): offered through work and taken straight from your paycheck. If there's a match, put in enough to get all of it.",
+    "IRA: one you open yourself at a brokerage. Traditional means a tax break now and taxes later. Roth means taxes now and tax-free later. Either one needs earned income, or a working spouse.",
+    "2027 limits: $25,500 for a 401(k), plus $8,500 extra if you're 50 or older. $7,500 for an IRA, plus $1,100 extra if you're 50 or older.",
+    "Inside the account, the investing basics still apply: low-fee, broad funds. Target-date funds handle the mix for you.",
+    "Social Security: full retirement age is 67 if you were born in 1960 or later. Claiming at 62 cuts the monthly check by up to 30% for life. Waiting past 67, up to 70, raises it.",
+    "Married? The higher earner waiting can mean a bigger survivor benefit later. Worth a sit-down with your spouse and the SSA numbers.",
+    "Can't work because of health? Look into Social Security disability. The benefit matches a full, unreduced retirement benefit.",
+    "Not working and no retirement savings? Your rungs are the cushion and benefits. That's not falling behind, that's the right order. " + NOTE
+  ],
+  shortcut: "Put in enough at work to get your employer's full match, then open an IRA with a low-fee target-date fund.",
+  avoid: ["Don't cash out a 401(k) when you change jobs. Roll it over instead.", "Don't claim Social Security early just because you can. Run the numbers first.", "Don't buy products you don't understand because someone said \"guaranteed.\""],
+  sources: [LIM27, IRA, SSAGE, CLAIM, SSRET],
+  bud: ["Add a retirement goal", "retire"],
+  m: M({ head: ["fine", "anxious"], kw: ["retirement", "retire", "401k", "401(k)", "ira", "roth", "roth ira", "social security", "pension", "claiming age", "retirement savings", "403b"] })
+},
+{
+  id: "montax", grp: "money", title: "Taxes: File Free, Keep More", short: "Free filing and credits people miss", mins: 5, e: 2,
+  voice: "If you're paying someone a few hundred dollars to file a simple return, you're probably paying for something that's free.",
+  callouts: ["IRS Free File online.", "Free in-person tax help (VITA).", "Tax credits you might be missing.", "Put your refund in your cushion."],
+  steps: [
+    "IRS Free File: free guided software if your adjusted gross income is $89,000 or less. Start at IRS.gov so you don't land on a paid look-alike.",
+    "VITA and TCE: free in-person or remote tax prep by IRS-certified volunteers. They generally serve people who make about $70,000 or less, people with disabilities, and people 60 or older.",
+    "State return too? Most states have an income tax; a few don't. Free File and VITA usually handle both.",
+    "Credits people miss: the Earned Income Tax Credit (for people who work), plus credits for children and dependents. Volunteers check for these.",
+    "Bring: ID, Social Security cards, every W-2, 1099, and SSA-1099, last year's return, and your bank info for direct deposit.",
+    "Getting a refund? Send part of it straight to the emergency cushion before it disappears.",
+    "Owe and can't pay? File on time anyway and ask the IRS for a payment plan. Penalties for not filing are steeper than penalties for paying late.",
+    "In Money: add expected tax payments as bills so they're not a surprise. " + NOTE
+  ],
+  shortcut: "Find a free tax help site (called VITA) on IRS.gov, book an appointment, and bring your tax papers.",
+  avoid: ["Don't pay for refund advance loans. Direct deposit is fast and free.", "Don't trust calls, texts, or emails claiming to be the IRS. The IRS starts with mail.", "Don't skip filing just because you can't pay."],
+  sources: [FREE, VITA, EITC, CTAX],
+  bud: ["Add a tax bill", "bill"],

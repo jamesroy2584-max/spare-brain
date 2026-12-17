@@ -1,0 +1,31 @@
+  ],
+  shortcut: "Thinking about ending your life? Call or text 988 (U.S.), or 911 if in danger now. Tell one person tonight. Warning signs: can't function, life feels pointless, drinking or using to numb it. Free grief help: hospice programs, your doctor, or 211.",
+  avoid: ["Don't wait for it to get worse before telling someone.", "Don't use alcohol or extra pills to sleep or numb the pain.", "Don't believe the thought that you're a burden. People would rather help.", "Don't keep extra medicine or weapons within easy reach on bad nights. Ask someone to hold them for a while."],
+  sources: [L988, MAYO_CG, APA_PGD, NIA],
+  m: M({ head: ["overwhelmed", "lonely", "anxious"], kw: ["too much", "can't go on", "suicidal", "suicide", "988", "complicated grief", "prolonged grief", "grief counseling", "grief therapy", "hopeless", "want to die"] })
+},
+{
+  id: "grfhelp", grp: "grief", title: "Helping Someone Who's Grieving", short: "What to say, what to do, and what not to say", mins: 5, e: 1,
+  voice: "You don't need the right words. Showing up and listening does most of the work.",
+  callouts: ["Bring food. Don't ask what they need; offer something specific.", "Do a chore, like mowing or taking out the trash.", "Sit with them and listen. Don't try to fix it.", "Say their person's name. Keep checking in for months."],
+  steps: [
+    "Say something simple: \"I'm so sorry.\" or \"I'm here.\" That's enough. You don't have to explain the loss.",
+    "Skip the phrases that hurt: \"They're in a better place,\" \"Everything happens for a reason,\" \"At least...\", and \"I know how you feel.\"",
+    "Offer specific help, not \"Let me know if you need anything.\" Try: \"I'm bringing dinner Thursday at 6. Is that okay?\" or \"Can I pick up your groceries this week?\"",
+    "Do a chore without being asked: mow the lawn, take out the trash, walk the dog, or drive the kids. Text first; don't drop in unannounced.",
+    "Listen more than you talk. Let them repeat the same story. Let them cry or be angry. Don't try to fix it or cheer them up.",
+    "Say the person's name, or the pet's name, and share a memory. Most grieving people want their loved one remembered.",
+    "Keep showing up. Most help disappears after the funeral or the first two weeks. Put a reminder in Dates to check in at one month, three months, and on hard dates like birthdays and the anniversary.",
+    "Remember the whole family, kids included. Kids grieve too, often in short bursts between playing.",
+    "These same ideas work for a job loss, a breakup, a pet, or a new diagnosis. Swap \"I'm sorry for your loss\" for \"I'm sorry. That's really hard.\"",
+    "If they talk about wanting to die or not wanting to go on, take it seriously. Stay with them and call or text 988 together (U.S.).",
+    NOTE
+  ],
+  shortcut: "Say \"I'm so sorry.\" Offer something specific: food on a set day, a chore, a ride. Text before you visit. Listen, don't fix. Say their person's name. Check in at one month, three months, and on hard dates.",
+  avoid: ["Don't say \"They're in a better place\" or \"Everything happens for a reason\".", "Don't make it about your own loss story.", "Don't disappear after the funeral.", "Don't show up unannounced. Text first."],
+  sources: [NIHCC, NIA],
+  m: M({ head: ["fine", "anxious"], who: ["alone", "family"], kw: ["support grieving", "comfort", "condolence", "what to say", "sympathy", "help a friend", "grieving friend", "sympathy card", "meal train"] })
+}
+);
+window.GUIDES.forEach((g) => { if (!g.cheese && g.shortcut) g.cheese = g.shortcut; });
+})();

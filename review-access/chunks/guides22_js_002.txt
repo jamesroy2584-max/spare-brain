@@ -1,0 +1,100 @@
+  m: M({ head: ["anxious", "fine", "overwhelmed", "lonely"], loc: ["home", "bed"], who: ["alone", "family"], kw: ["pod", "pod map", "pod mapping", "support network", "who can i call", "lonely", "emergency contact", "support system"] })
+},
+{
+  id: "aidmeals", grp: "aid", title: "Run a Meal Train", short: "Feed someone after surgery, a baby, or a loss", mins: 20, e: 2,
+  voice: "One organizer, one calendar, nobody gets eleven lasagnas.",
+  callouts: ["One organizer and one sign-up link.", "Allergies and favorite foods listed at the top.", "A drop-off time window and a cooler by the door.", "Throwaway containers, labeled."],
+  steps: [
+    "Ask the person or their closest person first: do they want meals, how many days, and for how many people?",
+    "One organizer keeps one calendar. A free site like MealTrain or Lotsa Helping Hands works, or a shared note.",
+    "Put the important stuff at the top: allergies, diet (low-FODMAP, diabetic, vegetarian), foods they hate, kid ages, and the best drop-off time.",
+    "Set a drop-off window and say whether they want visits. Default to no visits. A cooler by the door makes it easy.",
+    "Every few days is often better than every day. Leftovers stretch.",
+    "Food safety: keep hot food hot and cold food cold, and label each dish with what's in it and the date. Disposable containers mean nobody has to return dishes.",
+    "Not a cook? Grocery delivery, a gift card for takeout, or paper plates and trash bags count.",
+    "Organizer: send one reminder the day before. Keep the group posted so the person doesn't have to."
+  ],
+  shortcut: "One calendar link, allergies at the top, drop-off only, labeled containers.",
+  avoid: ["Don't skip the allergy line. It's the most important line.", "Don't bring a meal and stay for two hours.", "Don't let the meals stop cold after week one if they still need it. Taper instead."],
+  sources: [MEAL, LOTSA, FS4],
+  m: M({ head: ["fine"], loc: ["home"], kw: ["meal train", "bring food", "casserole", "after surgery", "new baby", "funeral food", "food for a friend", "meal calendar"] })
+},
+{
+  id: "aidfam", grp: "aid", title: "Share Care in the Family", short: "Split the load so one person doesn't break", mins: 20, e: 2,
+  voice: "One person shouldn't be the whole team.",
+  callouts: ["A calm meeting, not a crisis call.", "Figure out who's best at what.", "One shared notebook or list.", "Put breaks for caregivers on the schedule."],
+  steps: [
+    "Meet when it's calm, not mid-emergency. Include the person who needs care if they can join. Ask what they want, not just what they need.",
+    "List the jobs: rides, meds, appointments, meals, bills, paperwork, house and yard, company, and being the one who calls the doctor.",
+    "Name a main caregiver, usually whoever lives closest. Then everyone else picks jobs that fit their skills and distance.",
+    "Far away still helps: paying bills online, insurance calls, research, scheduling, or a weekly phone visit.",
+    "Keep one shared notebook or list: meds, doctors, insurance, contacts, and who's doing what. Everyone can see it.",
+    "Put breaks on the schedule for the main caregiver. A free afternoon every week is a job someone else takes.",
+    "Check the plan every few months, or when anything changes. Needs grow, and people's lives change.",
+    "If it's you who needs care, you can still run this meeting. You know best what helps."
+  ],
+  shortcut: "List the jobs, give each one a name, keep one shared list, schedule the caregiver's break.",
+  avoid: ["Don't let care jobs default to whoever complains least. That's usually the person closest to breaking.", "Don't make decisions about someone without them if they can take part.", "Don't keep score between siblings in public. Talk it out privately."],
+  sources: [NIAS, NIAW],
+  m: M({ head: ["overwhelmed", "anxious"], who: ["family"], kw: ["caregiving", "caregiver", "aging parent", "sick parent", "family care", "siblings", "care plan", "respite"] })
+},
+{
+  id: "aidneigh", grp: "aid", title: "Get to Know the Neighbors", short: "The people closest to you in a storm", mins: 10, e: 1,
+  voice: "When the power's out, the neighbor is closer than the cavalry.",
+  callouts: ["A wave and your name.", "A shared list of phone numbers.", "Note who might need someone to check on them.", "Start with a small, easy favor."],
+  steps: [
+    "Start tiny: a wave, then a name. \"I'm next door. What's your name?\" That's the whole first step.",
+    "Low-pressure openers: offer extra tomatoes, return a stray trash can, ask about their dog, or ask a question about the street.",
+    "Swap numbers with one or two neighbors. \"If something happens at my place while I'm out, could you text me?\" Most people say yes.",
+    "Notice who might need a check-in in a freeze, heat wave, or outage: older neighbors, people on oxygen or home medical equipment, families with babies, people who live alone.",
+    "Offer a small, easy favor first. Bringing in packages, lending a tool, or watering plants. Trust builds through little things.",
+    "Starting a street group chat? Keep it to safety, lost pets, borrowing, and help. Set that rule at the start.",
+    "Introvert, autistic, or low-energy? A note in the mailbox with your name and number counts."
+  ],
+  shortcut: "One neighbor, one name, one phone number.",
+  avoid: ["Don't let the group chat turn into a complaint board. That kills the group fast.", "Don't share someone's medical needs without their OK.", "Don't push. Some people want to be left alone, and that's fine."],
+  sources: [PLAN, CERT],
+  m: M({ head: ["fine", "bored", "lonely"], loc: ["home", "out"], who: ["strangers", "family"], kw: ["neighbors", "meet neighbors", "neighborhood", "street", "group chat", "know my neighbors"] })
+},
+{
+  id: "aidstorm", grp: "aid", title: "Block Check-In Plan", short: "Freeze, heat, outage: who checks on who", mins: 20, e: 2,
+  voice: "Make the plan on a nice day. Use it on a bad one.",
+  callouts: ["A short call or text chain: each person contacts the next.", "Who has a generator, a chainsaw, or a truck.", "Who needs to be checked on first.", "A meeting spot if phones are down."],
+  steps: [
+    "Pick 4 to 10 nearby households. A street or a floor is plenty.",
+    "Make a phone tree: each household checks on one or two others after a storm, freeze, heat wave, or outage.",
+    "List who has what, with permission: generator, chainsaw, truck, ladder, medical training, gas stove, spare water.",
+    "List who needs checking first, with permission: people on oxygen or medical equipment, insulin that needs cold storage, mobility limits, babies, people living alone.",
+    "Agree on a meeting spot and a signal if phones are down. A front porch, a mailbox flag, or a sign in the window saying OK or HELP.",
+    "Keep a paper copy. Phones die in outages.",
+    "Generator safety: outside only, far from windows and doors. Carbon monoxide kills, and it happens every big outage.",
+    "Want more? FEMA's free CERT training teaches basic disaster response for neighbors."
+  ],
+  shortcut: "A call list where each person calls the next, a needs list, who-has-what list, a meeting spot, all on paper.",
+  avoid: ["Don't run a generator or grill indoors or in a garage. Ever.", "Don't promise more than you can do in a crisis. Say what you can actually offer.", "Don't post the needs list publicly. Keep it in the group."],
+  sources: [PLAN, CERT],
+  m: M({ head: ["anxious", "fine"], loc: ["home"], kw: ["storm", "freeze", "winter storm", "power outage", "heat wave", "hurricane", "phone tree", "check on neighbors", "disaster plan", "generator"] })
+},
+{
+  id: "aidshare", grp: "aid", title: "Share, Swap, Borrow", short: "Buy Nothing groups, tool libraries, and lending", mins: 10, e: 1,
+  voice: "Nobody needs to own a ladder they use twice a year.",
+  callouts: ["A Buy Nothing or other free-stuff group.", "A tool library, or a library that lends things.", "A lending list with your neighbors.", "Give it back in better shape than you got it."],
+  steps: [
+    "Buy Nothing groups let neighbors give and ask for stuff for free. Search for your town's group, or use the Buy Nothing app.",
+    "Tool libraries lend tools like a library lends books. Check your public library's catalog for \"Library of Things\" or \"tools,\" or the Local Tools map.",
+    "Start a lending list with friends or neighbors: who has a pressure washer, a tile saw, a wheelchair, a shower chair, a canning pot.",
+    "Medical equipment gets passed around a lot. Canes, walkers, shower chairs, and grab bars often sit unused in someone's garage.",
+    "When you borrow: agree on a return date, return it clean and on time, and replace anything you break or use up.",
+    "When you lend: lend what you can afford to lose, and say if something's fragile or quirky.",
+    "Giving away? Post a clear photo, say pickup only, and put it on the porch so nobody has to meet."
+  ],
+  shortcut: "Before buying, check local free-swap groups and the library.",
+  avoid: ["Don't lend what you'd be heartbroken to lose.", "Don't borrow and ghost. Late is OK if you say so.", "Don't pass on recalled baby gear or car seats. Check first."],
+  sources: [BUYN, TOOLS],
+  m: M({ head: ["fine", "bored"], loc: ["home", "out"], kw: ["buy nothing", "free stuff", "swap", "borrow", "lend", "tool library", "library of things", "free group", "give away"] })
+},
+{
+  id: "aidmoney", grp: "aid", title: "Money Help Without Wrecking It", short: "Give, lend, or crowdfund, safely", mins: 10, e: 1,
+  voice: "Give what you can let go of. Then actually let it go.",
+  callouts: ["Give money instead of lending it.", "Pay the bill directly for them.", "Crowdfunding: make sure you know who's asking.", "Never send gift cards, wire transfers, or crypto."],
+  steps: [

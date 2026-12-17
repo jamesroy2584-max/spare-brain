@@ -1,0 +1,16 @@
+const {chromium}=require('/home/user/node_modules/playwright');
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:412,height:917},deviceScaleFactor:2,serviceWorkers:'block'})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));const o={};const W=(t=300)=>p.waitForTimeout(t);
+await p.goto('http://localhost:8777/?qa#wrap');await W(900);await p.dispatchEvent('#bw-grid .bw-b:not(.pp)','pointerdown');await W(300);
+const seed=async(x)=>{await p.goto('http://localhost:8777/manifest.webmanifest');await p.evaluate((x)=>{const S=JSON.parse(localStorage.nextmove);Object.assign(S.clk.rpg,{on:true,atk:true,seen:Date.now(),evP:null,sto:false,hp:null,pk:null,dq:null,wg:null},x);S.clk.bwa='off';S.clk.snd='off';localStorage.nextmove=JSON.stringify(S);},x);await p.goto('http://localhost:8777/?qa#wrap');await W(1000);};
+const roll=()=>p.evaluate(()=>{const C=window.__bwm.CR,r=C.st();let n=0;for(let i=0;i<300;i++){r.dq=null;r.pk=null;C.PK.afterFloor();if(r.pk?.set?.includes('haunt'))n++;}r.pk=null;r.dq=null;return n;});
+await seed({fl:12,best:12,top:12,pr:0});o.lockedRolls=await roll();
+await seed({fl:16,best:16,top:16,pr:0});o.openRolls=await roll();
+await p.evaluate(()=>{const C=window.__bwm.CR,r=C.st();r.pk={t:'door',set:['haunt','plain','rest']};C.PK.render();});await W(400);
+await p.screenshot({path:'/tmp/wq3/v152.png'});
+o.card=await p.$eval('[data-pkd="haunt"]',e=>e.innerText);
+await p.click('[data-pkd="haunt"]');await W(600);
+o.wg=await p.evaluate(()=>window.__bwm.CR.st().wg);o.fl=await p.evaluate(()=>window.__bwm.CR.st().fl);o.say=await p.$eval('#bw-say',e=>e.textContent);
+o.strip=await p.evaluate(()=>!!document.querySelector('.cr-route'));
+await p.evaluate(()=>document.querySelector('[data-cr="wleave"]')?.click());await W(400);
+o.after=await p.evaluate(()=>{const r=window.__bwm.CR.st();return [r.fl,r.wg];});o.tally=await p.evaluate(()=>JSON.stringify(window.__bwm.CR.st().tl?.d||null));
+console.log(JSON.stringify({o,errs},null,1));await b.close();})();

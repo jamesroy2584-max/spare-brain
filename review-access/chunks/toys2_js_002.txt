@@ -1,0 +1,109 @@
+        <p class="bwg-h">Layout this week</p><p class="g-lay" id="g-lay"></p><div id="g-layc" class="g-chips"></div><div class="bwg-grp"><button type="button" class="btn ghost bwg-tile g-wide" id="g-arr">Arrange it now</button></div>
+        <p class="bwg-h">Time of day</p><div id="g-th" class="g-chips"></div>
+        <p class="bwg-h">Sky</p><div id="g-sky" class="g-chips"></div>
+        <p class="bwg-h">Sound</p><div id="g-snd-slot"></div>
+        <p class="bwg-h">Other toys</p>
+        <div class="bwg-grp"><button type="button" class="btn ghost bwg-tile" data-bwg-toy="wrap">Bubble wrap</button><button type="button" class="btn ghost bwg-tile" data-bwg-toy="click">Clicker</button><button type="button" class="btn ghost bwg-tile" data-bwg-toy="spin">Spinner</button><button type="button" class="btn ghost bwg-tile" data-bwg-toy="game">Tap game</button><button type="button" class="btn ghost bwg-tile" data-bwg-toy="breathe">Breathe</button><button type="button" class="btn ghost bwg-tile" data-bwg-toy="focus">Focus</button><button type="button" class="btn ghost bwg-tile g-wide" data-go-toys>All fidget toys</button></div>
+      </div>
+      <section class="clk-panel" id="g-p-int" hidden></section><section class="clk-panel" id="g-p-shed" hidden></section><section class="clk-panel" id="g-p-jr" hidden></section><section class="clk-panel" id="g-p-how" hidden></section>
+    </div>
+  </div>
+</div>
+<div class="t2-snd"><label class="dt-ck"><input type="checkbox" id="t2-snd"> Sound effects</label>
+  <div class="t2-mus"><span class="t2-mh">Music for this toy</span><span id="t2-mus"></span>
+  <label class="t2-mv"><span>Music volume</span><input type="range" id="t2-mv" min="0" max="1" step="0.05"></label></div></div>`);
+    bind();
+  }
+
+  const MUS = [["off", "Off"], ["chip", "Chiptune"], ["vapor", "Vaporwave"], ["rain", "Rain"], ["waves", "Waves"]];
+  const M = window.NMMusic ? window.NMMusic(D.audio, () => st().mv) : null;
+  // v164: each toy keeps its own music pick. A toy you haven't set yet starts from the old shared pick.
+  const musK = () => (mode && mode in { breathe: 1, focus: 1, spin: 1, garden: 1 } ? mode : null);
+  const musGet = () => { const t = st(), k = musK(); return (k && t.musBy[k]) || t.mus; };
+  const musSet = (v) => { const t = st(), k = musK(); if (k) t.musBy[k] = v; else t.mus = v; };
+  function musPaint() { const el = $("#t2-mus"); if (!el) return; el.innerHTML = chips("mus", MUS, musGet(), "Music for this toy"); $("#t2-mv").value = st().mv; $(".t2-mv").hidden = musGet() === "off"; }
+  function musSync() { if (!M) return; const on = ["breathe", "focus", "spin", "garden"].includes(mode); if (on && musGet() !== "off") M.play(musGet()); else M.stop(); document.documentElement.dataset.mus = M.style || ""; }
+  function show(m) {
+    mount(); stopLoops();
+    mode = m;
+    const map = { breathe: "br", focus: "fo", spin: "sp", garden: "g" };
+    Object.entries(map).forEach(([k, id]) => { $(`#${id}-stage`).hidden = k !== m; });
+    $(".t2-snd").hidden = !map[m];
+    $("#t2-snd").checked = !!st().snd;
+    if (m === "breathe") brPaint();
+    if (m === "focus") foPaint();
+    if (m === "spin") spOpen();
+    const snd = $(".t2-snd"); if (m === "garden") $("#g-snd-slot").append(snd); else if (snd.parentElement.id === "g-snd-slot") $("#g-stage").after(snd);
+    if (m === "garden") gOpen();
+    musPaint(); musSync();
+  }
+  function stopLoops() { brStop(true); foStop(true); spStop(); gClose(); }
+  function stop() { stopLoops(); mode = null; if (M) M.stop(); document.documentElement.dataset.mus = ""; D.save(); }
+  function begin() { sess = 0; }
+  const took = () => sess >= 10;
+
+  function bind() {
+    $("#t2-snd").onchange = (e) => { st().snd = e.target.checked; D.save(); if (e.target.checked) tone(523, 0.4, 0.15); };
+    $(".t2-snd").addEventListener("click", (e) => { const b = e.target.closest("[data-mus]"); if (!b) return; musSet(b.dataset.mus); D.save(); musPaint(); musSync(); });
+    $("#t2-mv").oninput = (e) => { st().mv = +e.target.value; if (M) M.setVol(); };
+    $("#t2-mv").onchange = () => D.save();
+    $("#br-go").onclick = () => br.on ? brStop() : brStart();
+    // v164: these rows get moved into the Menu sheet, so listen on the rows themselves, not the stage
+    $("#br-pace").addEventListener("click", (e) => { const p = e.target.closest("[data-brp]"); if (p && !br.on) { st().br.pace = +p.dataset.brp; D.save(); brPaint(); } });
+    $("#br-len").addEventListener("click", (e) => { const l = e.target.closest("[data-brl]"); if (l && !br.on) { st().br.len = +l.dataset.brl; D.save(); brPaint(); } });
+    $("#br-cue-o").addEventListener("click", (e) => { const c = e.target.closest("[data-brc]"); if (!c) return; st().br.cue = c.dataset.brc; D.save(); brPaint(); if (!br.on && c.dataset.brc === "breath") breath(0, 1.6); });
+    $("#fo-go").onclick = () => fo.on ? foStop() : foStart();
+    $("#fo-len").addEventListener("click", (e) => { const l = e.target.closest("[data-fol]"); if (l && !fo.on) { st().fo.len = +l.dataset.fol; D.save(); foPaint(); } });
+    $("#fo-orb").addEventListener("pointerdown", foTap);
+    $("#fo-orb").addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") foTap(e); });
+    spBind(); gBind();
+  }
+
+  // ---------- box breathing ----------
+  const br = { on: false, t0: 0, raf: 0, ph: -1, rounds: 0 };
+  const PH = [["Breathe in", 392], ["Hold", 523], ["Breathe out", 330], ["Hold", 262]];
+  function brPaint() {
+    const b = st().br;
+    $("#br-pace").innerHTML = chips("brp", [[3, "3"], [4, "4"], [5, "5"]], b.pace, "Seconds per side");
+    $("#br-len").innerHTML = chips("brl", [[1, "1 min"], [2, "2 min"], [5, "5 min"], [0, "Until I stop"]], b.len, "How long");
+    $("#br-cue-o").innerHTML = chips("brc", [["breath", "Breath sounds"], ["tone", "Tones"], ["off", "Off"]], b.cue, "Breath cue");
+    if (!br.on) { $("#br-cue").textContent = "Box breathing"; $("#br-n").textContent = `In ${b.pace}, hold ${b.pace}, out ${b.pace}, hold ${b.pace}.`; brDraw(0, 0); }
+    $("#br-go").textContent = br.on ? "Stop" : "Start";
+    $$("#br-pace button, #br-len button").forEach((x) => x.disabled = br.on);
+  }
+  function brDraw(ph, f) {
+    const L = 160, x0 = 20, y0 = 20; let x, y;
+    if (ph === 0) { x = x0; y = y0 + L * (1 - f); } else if (ph === 1) { x = x0 + L * f; y = y0; } else if (ph === 2) { x = x0 + L; y = y0 + L * f; } else { x = x0 + L * (1 - f); y = y0 + L; }
+    const d = $("#br-dot"); d.setAttribute("cx", x.toFixed(1)); d.setAttribute("cy", y.toFixed(1));
+    const ease = (v) => 0.5 - Math.cos(Math.PI * v) / 2, s = ph === 0 ? 0.3 + 0.7 * ease(f) : ph === 1 ? 1 : ph === 2 ? 1 - 0.7 * ease(f) : 0.3;
+    const sz = 160 * (RM.matches ? 1 : s), fill = $("#br-fill");
+    fill.setAttribute("x", (100 - sz / 2).toFixed(1)); fill.setAttribute("y", (100 - sz / 2).toFixed(1)); fill.setAttribute("width", sz.toFixed(1)); fill.setAttribute("height", sz.toFixed(1));
+    fill.style.opacity = RM.matches ? (0.25 + 0.5 * s).toFixed(2) : "";
+  }
+  // v164 breath cue. "breath": an airy inhale that rises for the whole in-count and a softer exhale that falls for the out-count,
+  // so you can follow along with your eyes closed. Holds get one soft low tap. Plays over the music, and works even with Sound effects off.
+  let BN = [];
+  function breathCut() { const ac = D.audio(); BN.forEach(([s, g]) => { try { if (ac) { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setTargetAtTime(0.0001, ac.currentTime, 0.08); s.stop(ac.currentTime + 0.4); } else s.stop(); } catch (e) {} }); BN = []; }
+  function breath(dir, len) { // dir 0 = in, 2 = out
+    const ac = D.audio(); if (!ac) return; breathCut(); const t = ac.currentTime + 0.02, v = vol() * 0.9;
+    const layer = (type, f0, f1, q, amp) => {
+      const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf(ac); s.loop = true;
+      f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len * 0.95);
+      g.gain.setValueAtTime(0.0001, t);
+      if (dir === 0) { g.gain.exponentialRampToValueAtTime(amp * 0.35, t + len * 0.25); g.gain.exponentialRampToValueAtTime(amp, t + len * 0.85); g.gain.exponentialRampToValueAtTime(0.0001, t + len * 0.99); }
+      else { g.gain.exponentialRampToValueAtTime(amp, t + Math.min(0.35, len * 0.12)); g.gain.exponentialRampToValueAtTime(amp * 0.4, t + len * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + len * 0.99); }
+      s.connect(f).connect(g).connect(ac.destination); s.start(t, Math.random()); s.stop(t + len + 0.1); BN.push([s, g]);
+    };
+    if (dir === 0) { layer("bandpass", 600, 1500, 0.9, 0.22 * v); layer("highpass", 2500, 4200, 0.5, 0.06 * v); }
+    else { layer("bandpass", 1000, 380, 0.7, 0.24 * v); layer("lowpass", 900, 300, 0.5, 0.1 * v); }
+  }
+  function holdTap() { const ac = D.audio(); if (!ac) return; const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.setValueAtTime(196, t); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07 * vol(), t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 1); }
+  function brCue(ph, side) {
+    const c = st().br.cue;
+    if (c === "breath") { if (ph % 2) { breathCut(); holdTap(); } else breath(ph, side); }
+    else if (c === "tone") tone(PH[ph][1], Math.min(1.2, side * 0.4), 0.12);
+  }
+  function brStart() { br.on = true; br.t0 = performance.now(); br.ph = -1; br.rounds = 0; brPaint(); D.wake(true); brLoop(); }
+  function brLoop() {
+    if (!br.on) return; const b = st().br, el = (performance.now() - br.t0) / 1000, side = b.pace, i = Math.floor(el / side), ph = i % 4, f = (el % side) / side;
+    if (i !== br.ph) {

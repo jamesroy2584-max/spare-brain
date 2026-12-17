@@ -1,0 +1,76 @@
+const camErr = (e) => `<div class="kit-perm"><p><b>${e && e.name === "NotAllowedError" ? "Camera access was blocked." : "Couldn't open the camera."}</b> ${e && e.name === "NotAllowedError" ? (IOS ? "In iPhone Settings, open Safari, then Camera, and pick Allow or Ask. Then close and reopen this tool." : "Tap the lock or settings icon next to the web address and allow the camera, then reopen this tool.") : "Another app may be using it, or this device has no camera."}</p></div>`;
+
+// =====================================================================
+// FLASHLIGHT
+// =====================================================================
+const COLORS = [["white", "White", "#ffffff"], ["warm", "Warm", "#ffd9a0"], ["red", "Red (night)", "#ff1a00"], ["amber", "Amber", "#ffab00"], ["green", "Green", "#33ff66"], ["blue", "Blue", "#3d7bff"], ["pick", "Any color", null]];
+const FMODES = [["on", "Steady"], ["candle", "Candle"], ["pulse", "Slow pulse"], ["beacon", "Beacon"], ["sos", "SOS"], ["morse", "Morse message"], ["strobe", "Strobe"]];
+const MORSE = { a: ".-", b: "-...", c: "-.-.", d: "-..", e: ".", f: "..-.", g: "--.", h: "....", i: "..", j: ".---", k: "-.-", l: ".-..", m: "--", n: "-.", o: "---", p: ".--.", q: "--.-", r: ".-.", s: "...", t: "-", u: "..-", v: "...-", w: ".--", x: "-..-", y: "-.--", z: "--..", 0: "-----", 1: ".----", 2: "..---", 3: "...--", 4: "....-", 5: ".....", 6: "-....", 7: "--...", 8: "---..", 9: "----." };
+// Morse as [on?, units] steps. 1 unit = dot.
+function morseSteps(txt) {
+  const out = []; const words = String(txt).toLowerCase().split(/\s+/).filter(Boolean);
+  words.forEach((w, wi) => { [...w].forEach((ch, ci) => { const c = MORSE[ch]; if (!c) return; [...c].forEach((s, si) => { out.push([1, s === "." ? 1 : 3]); if (si < c.length - 1) out.push([0, 1]); }); if (ci < w.length - 1) out.push([0, 3]); }); if (wi < words.length - 1) out.push([0, 7]); });
+  if (out.length) out.push([0, 7]); return out;
+}
+const fl = () => (K().fl ||= { c: "white", m: "on", br: 100, hue: 200, sp: 2, msg: "SOS", unit: 220, rear: false });
+function vFlash() {
+  const F = fl();
+  const N = !!F.pre;
+  return `<div class="kit-light" id="fl-light" role="button" tabindex="0" aria-label="Light. Tap to show or hide controls"></div>
+  ${N ? `<button class="kit-fl-sw ${F.nw === "white" ? "w" : ""}" id="fl-sw" aria-label="${F.nw === "white" ? "Switch back to red light" : "Switch to white light"}">${F.nw === "white" ? "Back to red" : "Switch to white"}</button>` : ""}
+  <div class="kit-fl-ui" id="fl-ui">
+    <div class="kit-row"><span class="kit-lbl">Preset</span><div class="chips"><button aria-pressed="${N}" id="fl-pre">Night: red, one tap for white</button></div></div>
+    ${N ? `<p class="muted sm">Night preset is on. The flashlight always opens on red, which keeps your night vision and won't wake anyone. The big button flips to full white and back. Turn the preset off for other colors and modes.</p>` : ""}
+    <div class="kit-row" ${N ? "hidden" : ""}><span class="kit-lbl">Color</span><div class="chips" role="radiogroup" aria-label="Light color">${COLORS.map(([k, l, c]) => `<button role="radio" aria-checked="${F.c === k}" data-flc="${k}">${c ? `<span class="kit-sw" style="background:${c}"></span>` : ""}${l}</button>`).join("")}</div></div>
+    ${F.c === "pick" ? `<label class="kit-row"><span class="kit-lbl">Hue</span><input type="range" min="0" max="359" value="${F.hue}" id="fl-hue" class="kit-range hue" aria-label="Color hue"></label>` : ""}
+    <label class="kit-row"><span class="kit-lbl">${N ? "Red brightness" : "Brightness"}</span><input type="range" min="10" max="100" value="${N ? F.nbr || 40 : F.br}" id="fl-br" class="kit-range" aria-label="Brightness"></label>
+    <div class="kit-row" ${N ? "hidden" : ""}><span class="kit-lbl">Mode</span><div class="chips" role="radiogroup" aria-label="Light mode">${FMODES.map(([k, l]) => `<button role="radio" aria-checked="${F.m === k}" data-flm="${k}">${l}</button>`).join("")}</div></div>
+    ${!N && F.m === "strobe" ? `<p class="kit-warn">Flashing light. Skip this if flashing bothers you or you've ever had a seizure from it. Capped at 2.5 flashes a second.</p><div class="chips" role="radiogroup" aria-label="Strobe speed">${[[1, "Slow"], [1.7, "Medium"], [2.5, "Fast"]].map(([v, l]) => `<button role="radio" aria-checked="${F.sp === v}" data-fls="${v}">${l}</button>`).join("")}</div>` : ""}
+    ${!N && F.m === "morse" ? `<label class="kit-row"><span class="kit-lbl">Message</span><input id="fl-msg" class="kit-in" maxlength="40" value="${esc(F.msg)}" autocapitalize="characters" aria-label="Morse message"></label><div class="chips" role="radiogroup" aria-label="Morse speed">${[[320, "Slow"], [220, "Normal"], [140, "Fast"]].map(([v, l]) => `<button role="radio" aria-checked="${F.unit === v}" data-flu="${v}">${l}</button>`).join("")}</div><p class="muted sm" id="fl-mc"></p>` : ""}
+    ${!N && F.m === "sos" ? `<p class="muted sm">Three short, three long, three short, over and over. The signal for help, seen from far away at night.</p>` : ""}
+    <div class="kit-row" id="fl-rear-row"></div>
+    <p class="muted sm">Tap the lit part of the screen to hide these buttons. Tap again to bring the buttons back. The screen stays on while the flashlight is open.</p>
+  </div>`;
+}
+function sFlash(b) {
+  const F = fl(), L = $("#fl-light", b), ui = $("#fl-ui", b);
+  let on = true, tm = 0, raf = 0, rearT = null, rearOn = false;
+  const N = !!F.pre;
+  const col = () => N ? (F.nw === "white" ? "#ffffff" : "#ff1a00") : F.c === "pick" ? `hsl(${F.hue} 100% 55%)` : COLORS.find((c) => c[0] === F.c)[2];
+  const paint = (lvl) => { L.style.background = col(); L.style.opacity = String(((N ? (F.nw === "white" ? 100 : F.nbr || 40) : F.br) / 100) * lvl); if (rearT && rearOn !== lvl > 0.5) { rearOn = lvl > 0.5; torch(rearT, rearOn); } };
+  const stopFx = () => { clearTimeout(tm); cancelAnimationFrame(raf); };
+  const run = () => {
+    stopFx(); const m = N ? "on" : F.m;
+    if (m === "on") return paint(1);
+    if (m === "candle") { let v = 0.85; const tick = () => { v += (0.75 + Math.random() * 0.25 - v) * 0.12; paint(v); tm = setTimeout(tick, 70); }; return tick(); }
+    if (m === "pulse") { const t0 = performance.now(); const tick = (t) => { paint(0.35 + 0.65 * (0.5 - 0.5 * Math.cos(((t - t0) / 4000) * 2 * Math.PI))); raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); return; }
+    if (m === "beacon") { const tick = () => { paint(1); tm = setTimeout(() => { paint(0); tm = setTimeout(tick, 1800); }, 200); }; return tick(); }
+    if (m === "strobe") { const per = 1000 / F.sp; const tick = () => { paint(1); tm = setTimeout(() => { paint(0); tm = setTimeout(tick, per - 120); }, 120); }; return tick(); }
+    const steps = morseSteps(m === "sos" ? "sos" : F.msg || "sos"), u = m === "sos" ? 220 : F.unit; let i = 0;
+    if (!steps.length) return paint(1);
+    const tick = () => { const [o, n] = steps[i]; paint(o); i = (i + 1) % steps.length; tm = setTimeout(tick, n * u); }; tick();
+  };
+  const showMc = () => { const mc = $("#fl-mc", b); if (mc) mc.textContent = [...(F.msg || "").toLowerCase()].map((c) => c === " " ? "/" : MORSE[c] || "").filter(Boolean).join(" ") || "Letters and numbers only."; };
+  onStop(stopFx);
+  const tog = () => { on = !on; ui.hidden = !on; dlg.classList.toggle("bare", !on); };
+  L.onclick = tog; L.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tog(); } };
+  $$("[data-flc]", b).forEach((x) => x.onclick = () => { F.c = x.dataset.flc; save(); keepRear(); });
+  $$("[data-flm]", b).forEach((x) => x.onclick = () => { F.m = x.dataset.flm; save(); keepRear(); });
+  $$("[data-fls]", b).forEach((x) => x.onclick = () => { F.sp = +x.dataset.fls; save(); keepRear(); });
+  $$("[data-flu]", b).forEach((x) => x.onclick = () => { F.unit = +x.dataset.flu; save(); keepRear(); });
+  const br = $("#fl-br", b); br.oninput = () => { if (N) F.nbr = +br.value; else F.br = +br.value; save(); run(); };
+  $("#fl-pre", b).onclick = () => { F.pre = !F.pre; F.nw = "red"; save(); rerender(); };
+  const sw = $("#fl-sw", b); if (sw) sw.onclick = () => { F.nw = F.nw === "white" ? "red" : "white"; save(); sw.classList.toggle("w", F.nw === "white"); sw.textContent = F.nw === "white" ? "Back to red" : "Switch to white"; sw.setAttribute("aria-label", F.nw === "white" ? "Switch back to red light" : "Switch to white light"); run(); };
+  const hu = $("#fl-hue", b); if (hu) hu.oninput = () => { F.hue = +hu.value; save(); run(); };
+  const ms = $("#fl-msg", b); if (ms) ms.oninput = () => { F.msg = ms.value.replace(/[^a-z0-9 ]/gi, "").slice(0, 40); save(); showMc(); run(); };
+  showMc();
+  function keepRear() { rerender(); }
+  // Real (rear) flashlight: Android Chrome and some others. iPhone doesn't let web apps use it.
+  const rr = $("#fl-rear-row", b);
+  const rearUi = (msg) => { rr.innerHTML = msg; const x = $("[data-flr]", rr); if (x) x.onclick = rearStart; const y = $("[data-flr-off]", rr); if (y) y.onclick = () => { F.rear = false; save(); rearOff(); rerender(); }; };
+  const rearOnUi = () => rearUi(`<span class="kit-lbl">Real flashlight</span><span class="kit-ok">On</span><button class="btn ghost sm" data-flr-off>Turn off</button>`);
+  async function rearStart() {
+    rearUi(`<p class="muted sm">Starting the real flashlight...</p>`);
+    try {
+      const s2 = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" } } }), t = s2.getVideoTracks()[0];
+      if (!caps(t).torch) { t.stop(); rearUi(`<p class="muted sm">This phone's browser won't share the real flashlight with web apps. The screen light is the backup.</p>`); F.rear = false; save(); return; }

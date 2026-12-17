@@ -1,0 +1,3 @@
+const { chromium } = require('/home/user/node_modules/playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage();await p.goto('http://localhost:8777/?qa#wrap');await p.waitForTimeout(800);
+console.log(await p.evaluate(()=>{const Q=window.__bwm;return Q.BWM.TRACKS.map(t=>{const s=Q.BWM.compose(Q.BWM.BY[t.k],{});const L=[];s.ev.forEach((a,i)=>a.forEach(e=>e.c==='L'&&L.push(e.m)));let mx=0;for(let i=1;i<L.length;i++)mx=Math.max(mx,Math.abs(L[i]-L[i-1]));const B=[];s.ev.forEach(a=>a.forEach(e=>e.c==='B'&&B.push(e.m)));return `${t.k} lead ${Math.min(...L)}-${Math.max(...L)} n${L.length} leap${mx} bass ${Math.min(...B)}-${Math.max(...B)} loop ${(s.len*s.st).toFixed(0)}s`}).join('\n')}));await b.close();})();

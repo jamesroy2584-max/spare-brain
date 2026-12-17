@@ -1,0 +1,20 @@
+const { chromium } = require('/home/user/node_modules/playwright');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:412,height:917},deviceScaleFactor:2,serviceWorkers:'block'});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.stack.slice(0,300)));
+p.setDefaultTimeout(4000);const w=(ms=300)=>p.waitForTimeout(ms);const r={};
+await p.goto('http://localhost:8777/');await w(700);await p.click('#hc-wrap [data-hc="ok"]',{timeout:1500}).catch(()=>{});
+await p.click('.tabs [data-view="fit"]');await w();await p.click('#fx-all summary');await w();
+const mv=p.locator('.fx-row[data-fx="proneY"]');await mv.scrollIntoViewIfNeeded();await mv.click();await w(500);
+r.chips=await p.locator('.fig-vw .chip').allInnerTexts();r.fig0=await p.getAttribute('figure.fig','data-fig');
+await p.click('.fig-vw [data-figv="proneY@top"]');await w(600);
+r.fig1=await p.getAttribute('figure.fig','data-fig');r.pressed=await p.getAttribute('.fig-vw [data-figv="proneY@top"]','aria-pressed');r.cap=await p.textContent('.fig-cap');
+r.rot=await p.getAttribute('figure.fig .fbody','transform');
+await p.click('.fig-btn');await w(200);r.paused=await p.evaluate(()=>document.querySelector('figure.fig').classList.contains('paused'));await p.click('.fig-btn');
+await p.evaluate(()=>document.querySelectorAll('.toast').forEach(t=>t.style.visibility='hidden'));
+await p.locator('figure.fig').scrollIntoViewIfNeeded();await w(300);await p.locator('figure.fig').screenshot({path:'/tmp/v191/v193_ui_top.png'});
+await p.click('.fig-vw [data-figv="proneY"]');await w(400);r.fig2=await p.getAttribute('figure.fig','data-fig');
+// reduced motion
+const p2=await (await b.newContext({viewport:{width:412,height:917},serviceWorkers:'block',reducedMotion:'reduce'})).newPage();p2.on('pageerror',e=>errs.push(e.stack.slice(0,300)));p2.setDefaultTimeout(4000);
+await p2.goto('http://localhost:8777/');await p2.waitForTimeout(700);await p2.click('#hc-wrap [data-hc="ok"]',{timeout:1500}).catch(()=>{});
+await p2.click('.tabs [data-view="fit"]');await p2.waitForTimeout(300);await p2.click('#fx-all summary');const m2=p2.locator('.fx-row[data-fx="squat"]');await m2.scrollIntoViewIfNeeded();await m2.click();await p2.waitForTimeout(400);
+await p2.click('.fig-vw [data-figv="squat@front"]');await p2.waitForTimeout(300);r.rm=await p2.textContent('.fig-steps figcaption');
+console.log(JSON.stringify(r));console.log('errs',JSON.stringify(errs));await b.close();})();

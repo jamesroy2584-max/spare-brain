@@ -1,0 +1,84 @@
+  shortcut: "Do the hard thing early, sit down for tasks, drop one thing, rest before you crash.",
+  avoid: ["Don't push through until you collapse. You pay for it for days.", "Don't feel guilty for resting. It's part of the treatment.", "Don't let anyone call fatigue laziness."],
+  sources: [FAT, FAT4, FATP, TF, UF, NICE],
+  m: M({ head: ["tired", "overwhelmed", "cantstart"], kw: ["fatigue", "exhausted", "tired", "energy", "crash", "pacing", "spoons", "4 ps", "four ps", "lassitude", "energy conservation"] })
+},
+{
+  id: "mspain", grp: "ms", title: "MS Pain: Know Which Kind You Have", short: "Nerve pain, MS hug, face pain, and sore muscles", mins: 4, e: 1,
+  voice: "MS pain comes in flavors, and each one needs a different fix. Naming it is half the work. The other half is your doctor.",
+  callouts: ["Nerve pain: burning, pins and needles, shocks.", "MS hug: a tight band around the chest.", "Face: sudden stabbing pain (trigeminal neuralgia).", "Muscle pain: from posture and how you walk."],
+  steps: [
+    "Pain is common in MS. Name the type and your doctor can pick the right treatment. Regular painkillers often don't touch nerve pain. Numb, muffled, tingling, touch-sensitive skin, or restless legs? The Nerve and skin check on the Health tab sorts those out.",
+    "Nerve pain (neuropathic). Burning, pins and needles, electric, or cold feelings, often in the legs or feet. Usual meds: gabapentin, pregabalin, duloxetine, amitriptyline. Cooling or warmth can help.",
+    "MS hug. A squeezing band around the chest or belly, from tight muscles between the ribs. Pressure from a snug shirt or wrap, slow breathing, and warmth can help. Chest pain could be your heart, so check that first.",
+    "Lhermitte's sign. A quick electric shock down the spine when you bend your neck forward. Usually brief. New or returning? Tell your neurologist; it can signal a relapse.",
+    "Trigeminal neuralgia. Sudden stabbing face pain, set off by chewing, brushing teeth, or wind. It can feel like a toothache. Usual meds: carbamazepine or oxcarbazepine. See your neurologist, not just the dentist.",
+    "Muscle and joint pain. From spasticity, weakness, limping, or using a cane. Back, hips, and knees get it most. Physical therapy, posture fixes, the right cane height, stretching, and anti-inflammatories.",
+    "Pain feeds on poor sleep, low mood, and stress, and they feed on pain. Treating one helps the others.",
+    "Keep a pain log: where, what it feels like, 0 to 10, what helps. Bring it to your appointment. " + NOTE
+  ],
+  shortcut: "Burning or shocks? Nerve pain. Tight band around your chest? Could be the MS hug, but get checked for a heart problem first. Stabbing face pain? Could be trigeminal neuralgia, a nerve pain. Sore back? Muscles.",
+  avoid: ["Don't assume chest pain is the MS hug. Get it checked.", "Don't stop nerve pain meds suddenly. Taper with your doctor.", "Don't accept \"just live with it\" without trying options."],
+  sources: [PAIN, PAINM, PAINB, HUG, HUGER, TP, UP, VAP, CCP],
+  m: M({ head: ["pain", "anxious", "tired"], kw: ["pain", "nerve pain", "neuropathic", "burning", "ms hug", "hug", "chest squeeze", "lhermitte", "trigeminal", "face pain", "back pain", "electric shock", "dysesthesia", "pregabalin", "gabapentin", "allodynia", "numb", "numbness", "tingling", "pins and needles", "restless legs", "rls", "hypoesthesia", "paresthesia"] })
+},
+{
+  id: "mspainflare", grp: "ms", title: "Bad Pain Day: The Today Plan", short: "What to do in the next hour", mins: 2, e: 1,
+  voice: "It's bad right now. Skip the theory. Small moves, in order, and you get to stop when it's enough.",
+  callouts: ["Phone close. Warning signs like chest pain or weakness on one side? Call 911.", "Meds as prescribed.", "Cold pack or heat, whichever helps.", "Just one task on today's list."],
+  steps: [
+    "Red flags first. Chest pain or pressure, trouble breathing, sudden vision loss, new weakness on one side, the worst headache of your life, or fever with a stiff neck: call 911.",
+    "Take what's prescribed, at the right time. Write down what and when, so you don't double-dose with fog.",
+    "Pick heat or cold. Nerve pain often likes cool. Muscle pain often likes warm. Try one for 15 minutes. If you're heat-sensitive, go easy on heat.",
+    "Change position. Lie on your side with a pillow between your knees, or on your back with knees propped. Small, slow stretches if muscles are tight.",
+    "Breathe slow. In for 4, out for 6, for 2 minutes. Slow breathing turns down the alarm system that makes pain louder.",
+    "Shrink the day. One must-do. Everything else moves to tomorrow. Tell one person \"bad pain day\" so you don't have to explain.",
+    "Distract on purpose. A show, a game, an audiobook. Distraction is a real pain tool.",
+    "Worse than usual, or new? Call your neurologist or primary doctor today."
+  ],
+  shortcut: "Emergency signs from this guide? Call 911. Otherwise: meds on time, heat or cold, lie down, slow breaths, one task only.",
+  avoid: ["Don't take extra doses to catch up.", "Don't mix pain meds with alcohol.", "Don't spend the day fighting the flare. Ride it out."],
+  sources: [PAINM, PAINB, TP, UP, VAP],
+  m: M({ head: ["pain", "overwhelmed", "tired"], loc: ["home", "bed"], kw: ["pain flare", "bad pain day", "hurts", "pain now", "flare", "chronic pain", "pain plan", "cant cope"] })
+},
+{
+  id: "msspasm", grp: "ms", title: "Spasticity: Stiff, Tight, Jumping Muscles", short: "Stretch, find triggers, and ask about meds", mins: 3, e: 2,
+  voice: "Legs that lock up or kick on their own. Common, fixable-ish, and stretching is the main tool, not a fancy gadget.",
+  callouts: ["Hold each stretch 30 to 60 seconds.", "Slow and gentle. Never bounce.", "Cool room, water nearby.", "A physical therapist sets up your plan."],
+  steps: [
+    "Spasticity is stiffness or spasms from muscles getting too many signals. Most people with MS get some. Legs are the usual spot.",
+    "Stretch daily. Slow, gentle, held 30 to 60 seconds each. Morning and evening. Calves, hamstrings, thighs, hips. Never bounce.",
+    "Find triggers. Full bladder, constipation, infection, tight clothes, heat, cold, bad posture, and pain all set off spasms. Fix the trigger first.",
+    "Move a little every day. Walking, water exercise, a stationary bike. Movement keeps joints from freezing.",
+    "Meds. Common ones: baclofen, tizanidine, sometimes gabapentin. They can cause drowsiness or weakness, so start low and adjust with your doctor.",
+    "Other options for stubborn spots: injections into the tight muscle, or a baclofen pump. Ask your neurologist.",
+    "Some stiffness helps you stand. Too much treatment can make legs weak. That's why a PT should be part of the plan.",
+    "Night spasms ruining sleep? Tell your doctor. Timing a dose at bedtime can help."
+  ],
+  shortcut: "Stretch slow, hold 30 seconds, twice a day. Fix bladder, bowel, and heat triggers. Ask about meds and PT.",
+  avoid: ["Don't force a stretch that hurts.", "Don't stop baclofen suddenly. That can be dangerous.", "Don't ignore new spasticity. It can mean infection."],
+  sources: [SPAS, SPASM, TS, USS, VAS, REHAB],
+  m: M({ head: ["pain", "tired", "sleep"], kw: ["spasticity", "spasms", "stiff", "stiffness", "tight muscles", "cramps", "leg jumps", "clonus", "baclofen", "tizanidine", "stretching"] })
+},
+{
+  id: "msbladder", grp: "ms", title: "Bladder and Bowel: The Stuff Nobody Asks About", short: "Urgency, leaks, UTIs, and constipation", mins: 3, e: 1,
+  voice: "Everybody with MS has a bathroom story. Doctors have heard all of them, so don't skip this one out of embarrassment.",
+  callouts: ["Keep drinking water. Cutting back makes it worse.", "Cut caffeine and soda.", "Signs of a bladder infection? Ask for a urine test.", "Carry a small kit: wipes, pad, spare underwear."],
+  steps: [
+    "Bladder problems happen to most people with MS. Common ones: rushing, going often, getting up at night, leaks, or not emptying all the way.",
+    "Don't cut back on water. Concentrated pee irritates the bladder more. Aim for steady sips; cut back only in the 2 hours before bed.",
+    "Cut irritants: caffeine, alcohol, soda, artificial sweeteners. Try one change at a time.",
+    "UTI signs: burning, cloudy or smelly pee, more urgency, fever, or MS symptoms suddenly getting worse. Get a urine test quickly. UTIs can trigger pseudo-relapses.",
+    "Treatments: timed bathroom trips, pelvic floor therapy, bladder meds, and for some, self-catheterizing. Self-catheterizing sounds worse than it is and gives a lot of people their life back. Ask for a urology referral.",
+    "Bowel: constipation is the most common. Fiber, fluid, daily movement, and a set time after a meal. Low-FODMAP and IBS? Pick fiber sources from your safe list and talk to your doctor before adding fiber supplements.",
+    "Accidents happen. Keep a small kit: wipes, pads, a change of underwear, a plastic bag.",
+    "Find restrooms ahead of time when you go out. Many apps list public restrooms."
+  ],
+  shortcut: "Keep drinking water, cut caffeine, watch for UTI signs, and tell your doctor about bladder problems out loud.",
+  avoid: ["Don't drink less to avoid bathroom trips.", "Don't ignore UTI signs; they can fake a relapse.", "Don't stay quiet. Treatments work."],
+  sources: [BLAD, BLADM, BOW, TB, TBW, UBL, UBW, VAB, FOD],
+  m: M({ head: ["anxious", "fine", "tired"], loc: ["home", "out", "work"], kw: ["bladder", "pee", "urgency", "incontinence", "leaks", "uti", "bowel", "constipation", "bathroom", "catheter", "nocturia"] })
+},
+{
+  id: "mscog", grp: "ms", title: "Brain Fog With MS", short: "Memory, focus, and finding words", mins: 3, e: 1,
+  voice: "You're not getting dumber. The connection got slower. Workarounds aren't cheating; they're the job.",

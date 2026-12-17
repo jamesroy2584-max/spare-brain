@@ -1,0 +1,10 @@
+<html><head><style>
+body{font:11px sans-serif;margin:0;background:#fff;color:#222}.r{display:flex;align-items:center;border-bottom:1px solid #ddd}.r b{width:80px}
+svg{width:300px;height:240px;border-left:1px solid #eee}
+.fg{stroke:#999;stroke-width:1.5}.fp{fill:none;stroke:#8a7f70;stroke-width:4;stroke-linecap:round}.fb{opacity:.5}.fc{fill:#e8e0d2;stroke:#b8ab95}.fw{fill:#ddd}.fm{stroke:#7aa;stroke-width:4}
+.fl,.fs{fill:none;stroke:#234;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}.fs{stroke-width:10}.fz{opacity:.4}.ft{fill:#7f93a8;stroke:#7f93a8;stroke-width:6;stroke-linejoin:round}.fh{fill:#234}
+.fq{fill:#d96;stroke:none}.fk circle{fill:#444}.fk path{fill:none;stroke:#444;stroke-width:2.5}.fbd{stroke:#c55;stroke-width:2;fill:none}.fcn{stroke:#864;stroke-width:3;fill:none}
+</style></head><body><div id=o></div><script src="fig.js"></script><script>
+const F=NMFig;let h='';const ids=F.ids();const q=new URLSearchParams(location.search);const a=+(q.get('a')||0),b=+(q.get('b')||999);
+ids.slice(a,b).forEach(id=>{const B=F.build(id);h+=`<div class=r><b>${id}</b>`+B.keys.map(([k])=>F.svg(id,k,'')).join('')+`</div>`});o.innerHTML=h;
+</script></body></html>

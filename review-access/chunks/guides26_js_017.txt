@@ -1,0 +1,62 @@
+    "Drafts: feel around doors and windows on a windy day. Weatherstripping, door sweeps, and caulk are cheap. Heavy curtains help: closed on hot sunny days, open on sunny winter days.",
+    "Water heater: set the water heater to 120°F (49°C), which is warm enough for most homes and less likely to scald. Fix dripping hot taps, and use a low-flow showerhead. Wash clothes in cold water; most of a washer's energy goes into heating water.",
+    "Standby power: TVs, game consoles, and chargers draw power while off. Plug them into a power strip or smart plug and switch the strip or plug off at night.",
+    "Lights: LED bulbs use far less power and last for years. Replace the bulbs you use most first.",
+    "Fridge and freezer: keep the door seals clean and tight, and don't set them colder than needed (fridge 37–40°F, or 3–4°C; freezer 0°F, or −18°C). An old second fridge in the garage can cost a lot to run.",
+    "Water bill: fix running toilets (put a few drops of food coloring in the tank; if color shows in the bowl without flushing, it leaks). Run the dishwasher and washer only when full. Water the yard early or late in the day.",
+    "Ask the companies: budget billing evens out seasonal spikes. Many utilities have free home energy checks, rebates, and low-income or medical programs. Some areas protect people with medical equipment from shutoffs, so ask yours. The Lower Your Bills guide in Money covers the phone calls.",
+    "Help paying: LIHEAP (U.S., through 211 or your local agency), and Lifeline for phone or internet. Other countries have their own programs; your utility or a social services office knows them."
+  ],
+  shortcut: "Heating, cooling, and hot water are most of the bill. Shift the thermostat a few degrees (comfort and health first), seal drafts, water heater at 120°F/49°C, cold-water laundry, power strips for standby, LEDs. Ask about budget billing, rebates, and help programs.",
+  avoid: ["Don't risk overheating or getting too cold to save money; with MS or heat-sensitive meds, temperature is a health need.", "Don't use an oven or grill to heat the house.", "Don't block heating or cooling vents with furniture.", "Don't skip asking about medical or low-income programs."],
+  sources: [DOESAVE, WSENSE, LIHEAP2, LIFE2],
+  m: H({ head: ["anxious", "fine", "bored"], kw: ["utility bill", "utilities", "electric bill", "power bill", "gas bill", "water bill", "save energy", "energy saving", "thermostat", "water heater", "drafts", "weatherstripping", "standby power", "phantom load", "led bulbs", "liheap", "budget billing", "save money"] })
+},
+{
+  id: "lowprep", grp: "handy", title: "Meal Prep on Low Energy", short: "Sit down, prep parts not meals, and let the freezer and shortcuts carry the week", mins: 8, e: 1,
+  voice: "You don't need five matching containers. You need tomorrow's dinner to be easier than today's.",
+  callouts: ["Sit down to chop.", "Sheet pan in the oven: one pan, one cleanup.", "Cook the parts separately, then mix and match.", "Portions to the fridge or freezer, with a date."],
+  steps: [
+    "Pick your best hour of the week, not a whole afternoon. Even 30 minutes of prep saves several tired evenings.",
+    "Sit down: chop at the table on a stool, with a damp towel under the cutting board so it won't slide. Bring everything to you in one trip.",
+    "Buy the shortcuts if energy is your tightest budget: pre-cut vegetables, frozen vegetables and onions, rotisserie chicken, canned beans, bagged salad, and microwave rice. They cost more, but they save the most effort.",
+    "Prep parts, not full meals: one protein (shredded chicken, browned ground meat, or beans), one grain (rice, pasta, or potatoes), and one or two vegetables. Mix them into bowls, wraps, tacos, soup, or eggs through the week, so you don't get bored.",
+    "One-pan cooking: a sheet pan of chopped vegetables and chicken pieces with oil and seasoning, roasted at around 400°F (200°C) for 20 to 30 minutes. Line the pan with foil or parchment and there's almost nothing to wash.",
+    "Let a slow cooker or electric pressure cooker do the work: dump in meat or beans, vegetables, broth, and seasoning, then walk away. It makes enough for several days.",
+    "Cook once, eat twice or more: double whatever you make and freeze half in single portions. Soups, chili, stews, and casseroles freeze best.",
+    "Food safety: get leftovers into the fridge within 2 hours. Eat them within 3 to 4 days, or freeze them. Reheat until steaming hot. Shallow containers cool faster.",
+    "Label containers with what's inside and the date. Painter's tape and a marker work fine.",
+    "Make the bad-day backup: a few no-cook meals for days with nothing left, like yogurt and granola, peanut butter on bread, cheese and crackers, or a frozen meal. Eating something easy is better than skipping meals.",
+    "More: the Batch Cook and Leftovers guide in Cooking, the Freezing Food at Its Cheapest guide, and Cheap Pantry Cooking."
+  ],
+  shortcut: "Pick your best 30 minutes. Sit to chop. Buy shortcuts if energy is tight. Prep one protein, one grain, and one or two vegetables, and mix them all week. Use a sheet pan or slow cooker. Fridge within 2 hours, eat in 3–4 days or freeze. Keep no-cook backups.",
+  avoid: ["Don't leave cooked food out more than 2 hours.", "Don't plan a full day of prep; short sessions win.", "Don't feel bad about shortcuts. They're tools.", "Don't stand the whole time if a stool will do."],
+  sources: [FSISLEFT, FKEEP, MYPLATE],
+  m: H({ head: ["hungry", "tired", "fine"], kw: ["meal prep", "low energy", "batch cooking", "cook ahead", "easy meals", "slow cooker", "crock pot", "sheet pan", "leftovers", "freezer meals", "tired cooking", "fatigue", "chronic illness", "spoonies", "sitting to cook"] })
+},
+{
+  id: "interview", grp: "adult", title: "Job Interviews That Go Well", short: "Research, stories, questions to ask, accommodations, and following up", mins: 12, e: 2,
+  voice: "They already liked you on paper. The interview is just checking you're a real, decent person.",
+  callouts: ["Notes on the job, plus a few stories about your past work.", "Practice out loud first, even to a mirror.", "Bring your own questions. You're checking them out too.", "A short thank-you email after."],
+  steps: [
+    "Research for 20 minutes: read the job post, the company's website, and recent news. Write down 3 things the job needs and how you've done each one.",
+    "Prepare a short answer to \"Tell me about yourself\": who you are at work, what you're good at, and why this job. Aim for about one minute. Don't recite your life story.",
+    "Most questions ask for an example. Use a simple story shape: the situation, what you did, and how it turned out. Have 4 or 5 stories ready: a problem you fixed, a hard customer or coworker, a mistake you learned from, and something you're proud of.",
+    "Weakness question: name a real but fixable one and what you do about it. \"I used to lose track of small tasks, so now I keep everything in one list\" works.",
+    "Practice out loud, with a friend or in front of a mirror or phone camera. Saying your answers once out loud makes them far easier the second time.",
+    "Write 2 or 3 questions to ask them: what a normal day looks like, what success looks like in the first few months, and what the team is like. Having none can look like low interest.",
+    "Day before: plan the route or test the video call, lay out clothes a step above what the job wears day to day, and print or save a copy of your resume. Aim to arrive 10 minutes early.",
+    "In the room: a greeting, eye contact as much as is comfortable, and it's fine to pause and think before answering. \"Good question. Let me think for a second\" is a strong answer, not a weak one.",
+    "Disability: you usually don't have to share a disability or diagnosis in an interview. You can ask for accommodations for the interview itself, like a seated or video interview, extra time, or questions in writing. In the U.S., the ADA covers this, and JAN (in sources) has free advice. Other countries have their own laws; a local disability rights group knows them.",
+    "Pay: if they ask what you want, give a range based on research for that job and area. Wait to bring up pay and benefits until they do or an offer comes, unless the post doesn't list it.",
+    "After: send a short thank-you email the same day. Thank them, mention one thing you talked about, and say you're still interested.",
+    "Didn't get it? Ask politely for feedback. Most job seekers hear no many times. It's a numbers game, not a verdict on you."
+  ],
+  shortcut: "Research the job. Prep a one-minute intro and 4–5 short stories (situation, what you did, result). Practice out loud. Bring 2–3 questions. Arrive early. Pauses are fine. Ask for interview accommodations if you need them. Thank-you email the same day.",
+  avoid: ["Don't badmouth a past employer.", "Don't wing it without saying your stories out loud once.", "Don't pay for a job or share bank details before a real offer; that's a scam sign.", "Don't take a no as a verdict on you."],
+  sources: [COSINT, COSQ, JAN, EEOCD, FTCJOB],
+  m: J({ kw: ["interview", "job interview", "interview tips", "interview questions", "tell me about yourself", "weakness question", "thank you note", "salary", "accommodations", "ada", "disability job", "nervous interview"] })
+},
+{
+  id: "resume", grp: "adult", title: "Writing a Good Resume", short: "One clean page, results not duties, gaps handled honestly, and matched to each job", mins: 12, e: 2,
+  voice: "A resume has about ten seconds to get you a phone call. Make those seconds easy.",

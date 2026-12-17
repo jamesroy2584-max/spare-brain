@@ -1,0 +1,93 @@
+  const tradeHtml = () => `<h3 class="cr-h">Scrap trade</h3><ul class="cr-list"><li><span class="cr-lv">${ic("sc")}</span><span><b>${TR} Bubble Glass → 1 Goblin Scrap</b><br><span class="sm muted">You have ${fmt(mats().gl)} glass, ${fmt(mats().sc)} scrap.</span></span><button class="btn ${mats().gl >= TR ? "primary" : "ghost"} sm" data-pk="trd"${mats().gl >= TR ? "" : " disabled"}>Trade</button></li></ul>`;
+  function trade() { if (mats().gl < TR) return; mats().gl -= TR; mats().sc++; tick(tl(), "tr"); save(); snd("buy"); say(`Traded ${TR} Bubble Glass for 1 Goblin Scrap. You have ${fmt(mats().sc)} scrap.`); C.hud(); }
+  // ---- v147 charms ----
+  function charmHtml() {
+    const c = chm(), n = c.on.length;
+    return `<h3 class="cr-h" id="cr-chh">Charms <span class="muted sm">wearing ${n}/2</span></h3><p class="clk-note">Make each charm once. Wear any 2 and swap for free. Kept forever, even through a new dungeon.</p>
+      <ul class="cr-list">${CH.map(([k, nm, d, co]) => { const own = c.own[k], on = c.on.includes(k), ok = can(co);
+        if (own) return `<li class="${on ? "on" : ""}"><span class="cr-lv">${on ? "On" : "-"}</span><span><b>${esc(nm)}</b><br><span class="sm">${esc(d)}.</span></span>${on ? `<button class="btn ghost sm" data-pk="chx_${k}">Take off</button>` : `<button class="btn ${n < 2 ? "primary" : "ghost"} sm" data-pk="chw_${k}"${n < 2 ? "" : " disabled"}>Wear</button>`}</li>`;
+        return `<li${lastCh === k ? ` class="cr-fgj"` : ""}><span class="cr-lv">-</span><span><b>${esc(nm)}</b><br><span class="sm">${esc(d)}.</span><span class="cr-costs">${costHtml(co)}</span></span><button class="btn ${ok ? "primary" : "ghost"} sm" data-pk="chm_${k}"${ok ? "" : " disabled"}>Make</button></li>`; }).join("")}</ul>${n >= 2 ? `<p class="sm muted">Both slots full. Take one off to wear another.</p>` : ""}`;
+  }
+  let lastCh = null;
+  function charm(a, k) {
+    const c = chm(), d = CH.find((x) => x[0] === k); if (!d) return;
+    if (a === "m") { if (c.own[k] || !can(d[3])) return; for (const [m, n] of Object.entries(d[3])) mats()[m] -= n; c.own[k] = 1; if (c.on.length < 2) c.on.push(k); tick(tl(), "ch"); lastCh = k; snd("forge"); say(`${d[1]} made.${c.on.includes(k) ? " You're wearing it." : ""}`); }
+    else if (a === "w") { if (!c.own[k] || c.on.includes(k) || c.on.length >= 2) return; c.on.push(k); snd("buy"); say(`Wearing the ${d[1]}: ${d[2]}.`); }
+    else if (a === "x") { c.on = c.on.filter((x) => x !== k); snd("buy"); say(`Took off the ${d[1]}.`); }
+    const r = st(); r.hp = Math.min(C.maxHp(), C.hpNow()); save(); C.hud();
+  }
+  // ---- v147 relic polishing: Moon Gems and Wisp Embers raise a relic you own, +2% damage and gold per level, up to 3. Kept forever. ----
+  const rup = () => { const r = st(); r.rup ??= {}; return r.rup; };
+  const rupCost = (L) => ({ gm: 2 * (L + 1), em: L + 1 });
+  const relB = () => { const r = st(); return 0.02 * Object.entries(r.rup || {}).reduce((a, [k, L]) => a + (r.rel?.[k] ? L : 0), 0); };
+  function relHtml() {
+    const r = st(), R = (C.rel?.() || []).filter(([k]) => r.rel?.[k]);
+    if (!R.length) return `<h3 class="cr-h">Relic polishing</h3><p class="clk-note">Find a relic first. Then Moon Gems polish it for more damage and gold.</p>`;
+    return `<h3 class="cr-h">Relic polishing</h3><p class="clk-note">Moon Gems and Wisp Embers polish a relic: +2% damage and gold per level, up to 3. Kept forever.</p><ul class="cr-list">${R.map(([k, nm]) => { const L = rup()[k] || 0;
+      if (L >= 3) return `<li><span class="cr-lv">+3</span><span><b>${esc(nm)}</b><br><span class="sm">+${4 + 2 * L}% damage and gold. Fully polished.</span></span></li>`;
+      const co = rupCost(L), ok = can(co);
+      return `<li class="${lastRu === k ? "cr-fgj" : ""}"><span class="cr-lv${lastRu === k ? " cr-fgb" : ""}">+${L}</span><span><b>${esc(nm)}</b><br><span class="sm">+${4 + 2 * L}% now. Next: +${6 + 2 * L}%.</span><span class="cr-costs">${costHtml(co)}</span></span><button class="btn ${ok ? "primary" : "ghost"} sm" data-pk="ru_${k}"${ok ? "" : " disabled"}>Polish</button></li>`; }).join("")}</ul>`;
+  }
+  let lastRu = null;
+  function polish(k) {
+    const r = st(), L = rup()[k] || 0, t = (C.rel?.() || []).find((x) => x[0] === k); if (!t || !r.rel?.[k] || L >= 3) return; const co = rupCost(L); if (!can(co)) return;
+    for (const [m, n] of Object.entries(co)) mats()[m] -= n; rup()[k] = L + 1; tick(tl(), "ru"); lastRu = k; save(); snd("forge"); say(`${t[1]} polished to +${L + 1}. +${6 + 2 * L}% damage and gold from it now.`); C.hud();
+  }
+  // v145: the last forge result, shown as a banner at the top of the forge until the next forge or the next floor.
+  let lastFg = null;
+  const effOf = (kind, L) => (kind === "w" ? `+${L * 8}% damage` : `+${(L * 1.5).toFixed(1).replace(/\.0$/, "")}% block`);
+  function fgBanner() {
+    if (!lastFg) return ""; const f = lastFg;
+    return `<div class="cr-fgd" role="status">${pic() ? `<img class="cr-ev-art" src="img/sc-forge.webp" alt="">` : ""}<p class="cr-fgd-t"><b>Forged!</b> ${esc(f.name)} <span class="cr-fgd-l">+${f.from}</span> → <span class="cr-fgd-l on">+${f.to}</span></p><p class="sm">${esc(effOf(f.kind, f.from))} → <b>${esc(effOf(f.kind, f.to))}</b>.${esc(f.saved)}</p></div>`;
+  }
+  function forge(kind) {
+    const r = st(), L = kind === "w" ? wL(r.eq) : aL(); if (L >= 10 || (kind === "a" && !C.arm())) return;
+    const c = cost(kind, L); if (!can(c)) return; let saved = "";
+    for (const [k, n] of Object.entries(c)) mats()[k] -= n;
+    if (Math.random() < 0.04 * bn("sm")) { const k = pick(Object.keys(c)); mats()[k]++; saved = ` Smarts saved 1 ${MN[k]}.`; }
+    if (kind === "w") fg().w[r.eq] = L + 1; else fg().a = L + 1;
+    tl().fg++; const nm = kind === "w" ? C.wpn()[0] : C.arm()[0]; lastFg = { kind, name: nm, from: L, to: L + 1, saved };
+    save(); snd("forge"); say(`${nm} forged to +${L + 1}.${saved}`); C.hud();
+  }
+
+  // ---- Doors between floors ----
+  const DOOR = {
+    // [name, short description, picture, one-word tag for the doors-ahead line]
+    plain: ["Stairs", "Next floor.", "sc-doors", "Stairs"],
+    treasure: ["Treasure", "A safe chest.", "sc-treasure", "Chest"],
+    elite: ["Goblin camp", "Tough goblins, 2x gold.", "sc-elite", "Camp"],
+    rest: ["Campfire", "Heal + a snack.", "sc-camp", "Fire"],
+    merchant: ["Merchant", "Shop and forge.", "sc-merchant", "Cart"],
+    bounty: ["Bounty board", "Bounties count 2x.", "sc-bounty", "Bounty"],
+    mystery: ["Strange stairs", "A story or a peril.", "sc-mystery", "???"],
+    portal: ["Portal", "New dungeon.", "sc-portal", "Portal"],
+    // v152: a second way into the Haunted Wing. The Bag button still works.
+    haunt: ["Haunted stairway", "Into the Haunted Wing.", "sc-haunt", "Haunted"],
+    // v160: wings that come and go (wings2.js) are added by syncW2() from the wing list
+    // v147 locked doors: need a stat (or, for the vault, materials). Floor 5 and deeper.
+    vault: ["Locked vault", "2 treasures + gold.", "sc-vault", "Vault"],
+    rubble: ["Rubble", "Shove through, skip a floor.", "sc-rubble", "Rubble"],
+    ledge: ["High ledge", "Ember + gold.", "sc-ledge", "Ledge"],
+    grotto: ["Hidden grotto", "Heal, blessing, tuft.", "sc-grotto", "Grotto"],
+  };
+  const LOCK = { vault: ["sm", 4, { sc: 2 }], rubble: ["oo", 4], ledge: ["hop", 4], grotto: ["hu", 4] };
+  // How a locked door opens right now: "stat", "mat", or null (locked).
+  const lockOk = (k) => { const L = LOCK[k]; if (!L) return "stat"; if (sv(L[0]) >= L[1]) return "stat"; if (L[2] && can(L[2])) return "mat"; return null; };
+  const lockTxt = (k) => { const L = LOCK[k], v = sv(L[0]), how = lockOk(k);
+    if (how === "stat") return `${SN[L[0]]} ${L[1]}+`; if (how === "mat") return `Uses ${Object.entries(L[2]).map(([m, n]) => `${n} ${MN[m]}`).join(", ")}`;
+    return `Needs ${SN[L[0]]} ${L[1]} (you have ${v})${L[2] ? ` or ${Object.entries(L[2]).map(([m, n]) => `${n} ${MN[m]}`).join(", ")}` : ""}`; };
+  const DW = { plain: 3, treasure: 2, elite: 2, rest: 2, merchant: 2, bounty: 1.5, mystery: 2, portal: 1, haunt: 1, vault: 1, rubble: 1, ledge: 1, grotto: 1 };
+  // v160: one door per side wing. Pop-ups are rare; a holiday wing's door is common while its holiday is on.
+  function syncW2() { for (const w of C.w2?.()?.W || []) { DOOR["w2_" + w.id] = w.door; DW["w2_" + w.id] = w.season ? 1.5 : 0.35; } }
+  // v161: Halloween boost. All of October (and the Halloween visitor window), the Haunted Wing door shows up about 3x as often.
+  const hauntW = () => (new Date().getMonth() === 9 || C.w2?.()?.season?.() === "halloween" ? 3 : 1);
+  function rollDoors() { syncW2(); DW.haunt = hauntW();
+    const ks = Object.keys(DW).filter((k) => (k !== "portal" || C.canP()) && (k !== "haunt" || (C.wingOpen?.() && !C.inW())) && (!k.startsWith("w2_") || (C.wingOpen?.() && !C.inW() && !!C.w2?.()?.avail().some((w) => "w2_" + w.id === k))) && (!LOCK[k] || st().fl >= 4)), out = [];
+    while (out.length < 3) { const left = ks.filter((k) => !out.includes(k)), tot = left.reduce((a, k) => a + DW[k], 0); let x = Math.random() * tot;
+      for (const k of left) if ((x -= DW[k]) < 0) { out.push(k); break; } }
+    return out;
+  }
+  const doorsOn = () => st().drs !== false;
+  const w2ok = (k) => !k.startsWith("w2_") || (!!DOOR[k] && !!C.w2?.()?.avail().some((w) => "w2_" + w.id === k)); // a queued holiday door goes stale when the holiday ends
+  const dq = () => { const r = st(); syncW2(); if (Array.isArray(r.dq)) r.dq = r.dq.map((set) => (Array.isArray(set) && set.every(w2ok) ? set : rollDoors())); if (!Array.isArray(r.dq) || r.dq.length < 2) { r.dq = Array.isArray(r.dq) ? r.dq : []; while (r.dq.length < 2) r.dq.push(rollDoors()); } return r.dq; };
+  // Called after a floor clears and the next sheet is ready, when no stairwell story showed up.

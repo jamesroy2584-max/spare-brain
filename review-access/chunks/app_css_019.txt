@@ -1,0 +1,127 @@
+.cr-mbt.q { display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,.06); font-weight: 700; opacity: .7; }
+.cr-door.lock { border-style: dashed; }
+.cr-door:disabled { opacity: .72; cursor: default; }
+.cr-door:disabled img { filter: grayscale(.8); }
+.cr-lk { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; font-weight: 600; color: var(--mu); }
+.cr-lk.ok { color: #ffd34d; }
+.cr-lk .cr-ic { width: 16px; height: 16px; }
+.cr-rupl { position: absolute; left: 2px; top: 1px; font-size: .62rem; color: #ffd34d; }
+.cr-tri { position: relative; }
+.cr-list li.on .cr-lv { background: #ffd34d; color: #221d10; }
+:root[data-theme="light"] .cr-ks b, :root[data-theme="light"] .cr-lk.ok, :root[data-theme="light"] .cr-rupl { color: #8A6800; }
+
+/* v150 game save code */
+.cr-gsv .btn { margin: 6px 0; }
+.cr-gsv #cr-svmsg { display: block; margin-top: 4px; }
+
+/* v153 forge ready tag */
+.cr-fgr { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px; background: rgba(255,179,71,.18); color: var(--accent, #ffb347); font-size: .7em; opacity: 1; vertical-align: middle; }
+.bwg-big[data-cr="shop"]:has(.cr-fgr) { flex-direction: column; gap: 2px; line-height: 1.1; }
+.bwg-big .cr-fgr { margin-left: 0; }
+/* v155: keep the top stats row on one line in the game screen */
+.clk.bwg .cr-fc .cr-fct { display: none; }
+.clk.bwg .cr-bf > .sm { display: none; }
+.clk.bwg .cr-stats > .cr-bf { max-width: 34%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.clk.bwg .cr-warn > b { flex: 0 1 auto; max-width: 40%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+/* v156: grey shop buys say how much gold you're short */
+.cr-list .btn:has(.cr-need) { flex-direction: column; gap: 0; line-height: 1.1; }
+.cr-need { display: block; font-size: .75rem; font-weight: 500; }
+/* v157: Exercise opens with one pick, the rest folds away */
+.fx-tm { border: 1px solid var(--acc, #F2C94C); border-radius: 16px; padding: 14px 16px; background: rgba(242,201,76,.06); }
+.fx-tm h2 { margin: 2px 0 6px; }
+.fold { margin: 18px 0 8px; border: 1px solid var(--line); border-radius: 14px; padding: 0 14px; }
+.fold > summary { min-height: 56px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 10px; cursor: pointer; padding: 8px 0; list-style: none; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary > b { grid-column: 1; }
+.fold > summary > .muted { grid-column: 1; }
+.fold > summary::after { content: "Show"; grid-column: 2; grid-row: 1 / span 2; font-weight: 700; font-size: .9rem; color: var(--acc, #F2C94C); padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; }
+.fold[open] > summary::after { content: "Hide"; }
+.fold[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 10px; }
+.fold[open] { padding-bottom: 12px; }
+/* v157: Health tab cards with rows */
+.hb-row { display: flex; align-items: center; gap: 12px; padding: 12px 0 0; margin-top: 12px; border-top: 1px solid var(--line); }
+.hb-row > div { flex: 1 1 auto; min-width: 0; }
+.hb-row p { margin: 2px 0 0; }
+.hb-row .btn { flex: none; min-height: 48px; }
+.sf-hub .hb-row, .hb-rec .hb-row { width: 100%; }
+.hb-rec { flex-direction: column; align-items: stretch; }
+.hc-fold { margin-top: 10px; }
+
+/* v158: Today's flex column already has a 20px gap, so card margins stacked to ~70px */
+body:is([data-view="sitrep"],[data-view="brief"]) #main > .share-box { margin-bottom: 0; }
+body:is([data-view="sitrep"],[data-view="brief"]) #main > .also { margin-top: 8px; }
+/* v158: Go easy folds to one line once you've logged a set */
+details.fx-safe > summary { cursor: pointer; list-style: none; padding-right: 22px; position: relative; }
+details.fx-safe > summary::-webkit-details-marker { display: none; }
+details.fx-safe > summary::after { content: "+"; position: absolute; right: 0; top: 0; color: var(--mu); font-weight: 700; }
+details.fx-safe[open] > summary::after { content: "–"; }
+details.fx-safe > p { margin: 8px 0 0; }
+
+/* v160: other side wings tint their banner */
+.cr-ban.wing.w2 { background: color-mix(in srgb, var(--wt) 9%, transparent); border-color: color-mix(in srgb, var(--wt) 40%, transparent); }
+.cr-ban.wing.w2 .cr-ban-n { color: var(--wt); }
+:root[data-theme="light"] .cr-ban.wing.w2 .cr-ban-n:not(dialog.full *) { color: color-mix(in srgb, var(--wt) 45%, #000); }
+
+/* v167 holiday intro card */
+.hc-wrap { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 12px; background: rgba(0,0,0,.6); }
+.hc-card { width: min(26rem, 100%); max-height: calc(100dvh - 24px); overflow-y: auto; background: var(--s1, #15181d); border: 1px solid var(--line, #333a44); border-radius: 16px; padding: 14px 16px 12px; text-align: left; }
+.hc-card h3 { margin: .1rem 0 .2rem; font-size: 1.3rem; }
+.hc-art { display: block; width: 100%; aspect-ratio: 720 / 343; object-fit: cover; border-radius: 10px; margin-bottom: .5rem; }
+.hc-boss { display: grid; place-items: center; margin-bottom: .3rem; } .hc-boss svg { width: 96px; height: 96px; }
+.hc-l { margin: .5rem 0; padding-left: 1.1rem; display: grid; gap: .45rem; line-height: 1.35; }
+.hc-faces { margin: .35rem 0 .15rem; } .hc-faces .gob-mini { width: 34px; height: 34px; flex: none; } .hc-faces .gob-mini svg { width: 32px; height: 32px; }
+.hc-faces .gob-mini.q { background: rgba(255,255,255,.07); color: var(--mu); }
+.hc-l .sm { display: block; }
+.hc-b { display: flex; flex-wrap: wrap; gap: .5rem; margin: .6rem 0 .4rem; } .hc-b .btn { min-height: 48px; flex: 1 1 8rem; }
+.cal-hc { margin: .4rem 0; min-height: 40px; }
+
+/* v169 cart tabs */
+.cr-tabs { position: sticky; top: -18px; z-index: 3; display: flex; gap: 6px; margin: -18px -16px 0; padding: 10px 16px; background: #221d10; border-bottom: 1px solid rgba(255,211,77,.25); }
+.cr-tabs button { flex: 1; min-height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--s1); color: var(--tx); font-weight: 700; font-size: 1.05rem; cursor: pointer; }
+.cr-tabs button[aria-selected="true"] { background: rgba(255,179,71,.2); border-color: var(--acc, #ffb347); color: var(--acc, #ffb347); }
+.cr-fgn { display: inline-block; padding: 1px 7px; border-radius: 999px; background: rgba(255,179,71,.2); color: var(--acc, #ffb347); font-size: .8em; font-weight: 700; }
+:root[data-theme="light"] .hv-dot, :root[data-theme="light"] .hv-z.on { fill: #B8730C; } :root[data-theme="light"] .hv-track i { background: #B8730C; }
+/* v175 nerve and skin check */
+.nf-seg { display: flex; flex-wrap: wrap; gap: 8px; }
+.nf-seg .btn { min-height: 44px; }
+.nf-seg .btn.on { border-color: var(--acc); box-shadow: inset 0 0 0 2px var(--acc); background: color-mix(in srgb, var(--acc) 14%, var(--s2)); color: var(--tx); }
+.nf-test { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--s1); }
+.nf-test h2 { font-size: 1.02rem; }
+.nf-pat { padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--s1); }
+.nf-pat .eyebrow { margin: 0; }
+.nf-h3 { margin: 4px 0 0; font-size: 1rem; }
+.nf-steps { margin: 0; padding-left: 22px; display: grid; gap: 10px; line-height: 1.5; }
+.nf-steps .sm { display: block; }
+.nf-steps .btn { margin-top: 6px; }
+.nf-doc { padding: 10px 12px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--acc) 45%, var(--line)); background: color-mix(in srgb, var(--acc) 7%, var(--s1)); line-height: 1.5; }
+.nf-say { padding: 10px 12px; border-radius: 10px; background: var(--s2); border: 1px solid var(--line); line-height: 1.5; user-select: text; }
+.pf-warn.nf-note { border-color: color-mix(in srgb, var(--acc) 50%, var(--line)); background: color-mix(in srgb, var(--acc) 8%, var(--s1)); }
+.nf-src ul a { color: var(--acc); }
+/* v176 Bubble Crawl weather: drawn over the backdrop and wrap sheet, but the script skips bubbles, buttons, and text. Never takes taps. */
+#cr-wx { position: fixed; inset: 0; width: 100vw; height: 100dvh; pointer-events: none; z-index: 3; }
+.clk:not(.bwg) #cr-wx { display: none; }
+@media (prefers-reduced-motion: reduce) { #cr-wx { display: none; } }
+/* v177: tapping any drawn part of a foe counts as hitting it, even where it hangs outside its bubble.
+   Only the painted shapes take taps; the empty box around the art still lets taps through to the bubbles under it. */
+.cr-foe svg *, .cr-foe .cr-hp { pointer-events: visiblePainted; }
+.cr-foe .cr-hp { pointer-events: auto; }
+/* v178 My meds */
+.mm-top { margin: 0 0 6px; }
+.mm-sec h2 { margin: 0 0 8px; font-size: 1.15rem; }
+.mm-h3 { margin: 14px 0 6px; font-size: 1rem; color: var(--mu); }
+.mm-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.mm-it { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--s1); }
+.mm-it > div { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
+.mm-it .btn { flex: none; }
+.mm-af { display: grid; gap: 10px; margin: 10px 0; }
+.mm-af .btn { justify-self: start; }
+.mm-form { display: grid; gap: 16px; }
+.mm-chg { padding: 12px; border: 1px solid color-mix(in srgb, var(--acc) 50%, var(--line)); border-radius: 12px; }
+.mm-more { margin-top: 4px; }
+.mm-past { margin-top: 18px; }
+.mm-past .mm-list { margin-top: 10px; }
+.mm-fine { margin-top: 20px; }
+.mm-card { margin: 0 -4px 20px; padding: 20px 18px; border-radius: 16px; background: #fff; color: #111; font-size: 1.2rem; line-height: 1.45; }
+.mm-card .mm-ch { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.mm-card h1 { margin: 0; font-size: 1.6rem; color: #111; }
+.mm-card h2 { margin: 18px 0 6px; font-size: 1.15rem; color: #333; }

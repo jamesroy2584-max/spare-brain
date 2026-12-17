@@ -1,0 +1,24 @@
+const { chromium } = require('/home/user/node_modules/playwright');
+(async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});const r={};const errs=[];
+const ctx=await b.newContext({viewport:{width:412,height:917},deviceScaleFactor:2,serviceWorkers:'block',isMobile:true,hasTouch:true});const p=await ctx.newPage();
+p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
+const E=(src)=>p.evaluate(`(async()=>{const Q=window.__bwm,$=(s)=>document.querySelector(s);${src}})()`);
+await p.goto('http://localhost:8777/?qa#wrap');await p.waitForTimeout(900);
+await p.click('#bwg-menu');await p.waitForTimeout(200);r.tile0=await p.$eval('#bw-musb',e=>e.innerText.replace(/\n/g,' | '));
+await p.screenshot({path:'/tmp/wq3/mus_menu.png'});
+await p.click('#bw-musb');await p.waitForTimeout(200);r.title=await p.$eval('#bwg-sh-t',e=>e.textContent);
+await p.click('#bw-mus [data-bwm="auto"]');await p.waitForTimeout(1000);
+r.auto=await E(`return [Q.BWM.now,JSON.stringify(Q.BWM.opts),Q.ac()&&Q.ac().state,$('#bw-mus-now').textContent,$('#bw-musb').innerText]`);
+await p.screenshot({path:'/tmp/wq3/mus_a.png'});await p.$eval('#bwg-body',e=>e.scrollTop=650);await p.screenshot({path:'/tmp/wq3/mus_b.png'});await p.$eval('#bwg-body',e=>e.scrollTop=1500);await p.screenshot({path:'/tmp/wq3/mus_c.png'});
+r.floors=await E(`const o={};const s=Q.CR.st();const was=s.on;s.on=true;
+ for(const [fl,wg,pr] of [[3,null,0],[7,null,0],[10,null,0],[15,null,0],[44,null,1],[100,null,0],[105,null,0],[20,{fl:2},0],[20,{fl:5},0]]){s.fl=fl;s.wg=wg;s.pr=pr;const w=Q.want();o[fl+(wg?'w'+wg.fl:'')+'p'+pr]=w.k+' '+JSON.stringify(w.o);}
+ s.wg=null;s.fl=1;s.on=was;return o;`);
+await p.click('#bw-mus [data-bwm="xmas"]');await p.waitForTimeout(900);r.pick=await E(`return [Q.BWM.now,$('#bw-musb').innerText]`);
+await p.click('#bw-mus [data-bwmb="off"]');await p.click('#bw-mus [data-bwmn="off"]');r.prefs=await E(`return [Q.S().clk.bwmb,Q.S().clk.bwmn]`);
+await p.$eval('#bw-mus-v',e=>{e.value=70;e.dispatchEvent(new Event('input',{bubbles:true}))});r.vol=await E(`return Q.S().clk.bwmv`);
+await p.click('#cr-back');await p.waitForTimeout(300);r.stillPlaying=await E(`return Q.BWM.now`);
+await E(`Q.mode('click')`);await p.waitForTimeout(1200);r.afterLeave=await E(`return Q.BWM.now`);
+await E(`Q.mode('wrap')`);await p.waitForTimeout(1200);r.back=await E(`return Q.BWM.now`);
+await E(`$('#clk').close()`);await p.waitForTimeout(1200);r.closed=await E(`return Q.BWM.now`);
+r.levels=await E(`const out={};for(const t of Q.BWM.TRACKS){for(const o of [{},{boss:1},{night:1}]){const ac=new OfflineAudioContext(1,44100*6,44100);Q.BWM.render(ac,t.k,o);const buf=await ac.startRendering();const d=buf.getChannelData(0);let pk=0,s=0;for(let i=0;i<d.length;i++){const a=Math.abs(d[i]);if(a>pk)pk=a;s+=d[i]*d[i];}out[t.k+(o.boss?'B':o.night?'N':'')]=[+pk.toFixed(2),+Math.sqrt(s/d.length).toFixed(3)];}}return out;`);
+console.log(JSON.stringify(r));console.log('errs',errs);await b.close();})();

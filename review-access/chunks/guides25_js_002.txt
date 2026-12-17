@@ -1,0 +1,17 @@
+    "An ABLE account can hold savings that SSI ignores up to $100,000. You qualify if your disability began before age 46 and you get SSI or SSDI, or have a qualifying diagnosis.",
+    "Medicare help programs have their own limits. Medicare Savings Programs, which pay Part B premiums, have 2027 savings limits of $10,320 for one person and $15,470 for a couple. Some states allow more. Extra Help for drugs has 2027 savings limits of $18,710 for one person and $37,340 for a couple. Retirement accounts may count, so check before you lean on these.",
+    "SSDI brings Medicare after 24 months. If money is tight then, those programs are worth checking, and that's when savings limits start to matter.",
+    "Medicaid limits vary by state and program. Ask the state agency.",
+    "Free help: WIPA benefits counseling through the Ticket to Work Help Line, 1-866-968-7842 (TTY 1-866-833-2967). They work through your exact situation.",
+    "Report changes Social Security asks about, on time. Late reports cause overpayments that get clawed back.",
+    NOTE
+  ],
+  shortcut: "SSDI only: save freely. SSI or Medicare help programs: check the limits, use an ABLE account, and call a free benefits counselor through the WIPA program.",
+  avoid: ["Don't hide money or put it in someone else's name. That can count anyway and causes bigger trouble.", "Don't assume SSI rules apply to SSDI. They're different programs.", "Don't turn down a spouse's raise or retirement match over benefits worries. SSDI doesn't count their pay.", "Don't take on work without checking the earnings limit first."],
+  sources: [SSDI, SSIR, ABLE, SGA, COLA27, WIPA, MSP, XHM, MSP27, LIS27],
+  bud: ["See my next money step", "open"],
+  m: M({ head: ["anxious", "overwhelmed", "fine"], kw: ["ssdi", "ssi", "disability", "disability benefits", "asset limit", "resource limit", "able account", "medicaid", "medicare savings program", "extra help", "wipa", "work incentives", "sga"] })
+}
+);
+window.GUIDES.forEach((g) => { if (!g.cheese && g.shortcut) g.cheese = g.shortcut; });
+})();

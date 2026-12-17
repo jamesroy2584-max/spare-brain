@@ -1,0 +1,73 @@
+    return `<section class="share-box pf-fu worse"><div><h2>Getting worse</h2><p>${esc(K.call)}</p><p class="muted sm">Worse and you can't explain why? Call your doctor's office today. Severe, sudden, or with chest pain, weakness, numbness, fever, or a head injury: call 911.</p></div><div class="cta-row"><a class="btn sos sm" href="tel:911">Call 911</a><button class="btn ghost" data-go-pf>Run the finder again</button><button class="btn ghost" data-pfu="ok">OK</button></div></section>`;
+  }
+  const K = KIND[e.k] || KIND.general;
+  return `<section class="share-box pf-fu"><div><p class="eyebrow">Checking on you</p><h2>${esc(e.where?.length ? `Your ${places(e.where)}` : "That pain")} from ${esc(fmtAgo(e.at).toLowerCase())}</h2><p class="muted sm">You were working on ${esc(K.n.toLowerCase())}. How is it now?</p></div>
+    <div class="cta-row"><button class="btn ghost" data-pfu="better">Better</button><button class="btn ghost" data-pfu="same">Same</button><button class="btn ghost" data-pfu="worse">Worse</button><button class="btn ghost sm" data-pfu="skip">Skip</button></div></section>`;
+}
+function bindFollow(m) {
+  $$("[data-pfu]", m).forEach((b) => b.onclick = () => {
+    const a = b.dataset.pfu;
+    if (a === "ok") { fu = null; return H.render(); }
+    const e = pending(); if (!e) { fu = null; return H.render(); }
+    if (a === "skip") { e.skip = 1; save(); fu = null; return H.render(); }
+    e.res = a; e.resAt = Date.now(); save(); fu = { id: e.id, ans: a }; H.render();
+  });
+}
+
+// ---- Health tab card, Today button, doctor summary ----
+function card() {
+  const L = log().filter((e) => !e.flag && e.d >= isoOff(-6));
+  return `<section class="share-box pf-card"><div><h2>Something hurts?</h2><p class="muted sm">Figure out where, what kind, and what to try. Has a slow body scan for when you can't tell.${L.length ? ` Used ${L.length} time${L.length === 1 ? "" : "s"} this week.` : ""}</p></div><button class="btn primary" data-go-pf>Pain finder</button></section>`;
+}
+const btn = (cls = "ghost") => `<button class="btn ${cls}" data-go-pf>Something hurts?</button>`;
+// v172: where it hurt, counted, for the doctor-summary body map
+function areas(from) { const c = {}, E = log().filter((e) => !e.flag && e.d >= from && (e.where || []).length); E.forEach((e) => e.where.forEach((k) => c[k] = (c[k] || 0) + 1)); return { c, n: E.length }; }
+function heatFig(c) {
+  const mx = Math.max(1, ...Object.entries(c).filter(([k]) => k !== "skin").map(([, n]) => n));
+  const z = (k) => c[k] ? `class="hv-z on" style="fill-opacity:${(0.3 + 0.7 * c[k] / mx).toFixed(2)}"` : `class="hv-z"`;
+  const list = Object.entries(c).filter(([k]) => k !== "skin").sort((a, b) => b[1] - a[1]).map(([k, n]) => `${RL[k] || k} ${n}`).join(", ");
+  return figW(z, esc(`Where it hurt: ${list || "none marked"}${c.skin ? `. All over or skin ${c.skin}` : ""}`), "hv-fig");
+}
+const RNAME = RL;
+function lines(from) {
+  const E = log().filter((e) => !e.flag && e.d >= from); if (!E.length) return [];
+  const cnt = (key, map) => { const c = {}; E.forEach((e) => (e[key] || []).forEach((k) => c[k] = (c[k] || 0) + 1)); return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, n]) => `${(map === RL ? RS[k] : FS[k]) || lc(map[k] || k)} ${n}`).join(", "); };
+  const kc = {}; E.forEach((e) => kc[e.k] = (kc[e.k] || 0) + 1);
+  const kinds = Object.entries(kc).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => `${KIND[k]?.n.toLowerCase() || k} ${n}`).join(", ");
+  const ans = E.filter((e) => e.res), better = ans.filter((e) => e.res === "better").length;
+  const F = log().filter((e) => e.flag && e.d >= from);
+  return [`Pain finder uses: ${E.length}. Most common areas: ${cnt("where", RL) || "not marked"}. Described as: ${cnt("feel", FL) || "no words"}. Best guess: ${kinds}.${ans.length ? ` Self-care helped ${better} of ${ans.length} times followed up.` : ""}`,
+    ...docLines(from),
+    F.length ? `Safety flags tapped in the pain finder: ${F.map((e) => `${e.d} ${FLAGS.find((x) => x[0] === e.flag)?.[1].split(",")[0].toLowerCase() || e.flag}`).join("; ")}.` : ""].filter(Boolean);
+}
+// One dated line per entry the user marked for the doctor
+function entryLine(e) {
+  const K = KIND[e.k], f = (e.feel || []).filter((x) => x !== "dunno"), c = (e.clue || []).map((k) => lc(CLUE.find((x) => x[0] === k)?.[1] || k));
+  const t = (e.tried || []).map((i) => K?.steps[i]?.[0]).filter(Boolean);
+  const day = new Date(e.d + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  return `- ${day}: ${[e.where?.length ? places(e.where) : "place not marked", f.length ? `felt ${andL(f.map((x) => FS[x] || x))}` : "", e.p != null ? `pain ${e.p}/10` : "", c.length ? `set off by: ${c.join(" / ")}` : "", K && e.k !== "general" ? `my guess: ${K.n.toLowerCase()}` : "", t.length ? `tried: ${t.map(lc).join(" + ")}` : "", e.res ? `later: ${{ better: "better", same: "no change", worse: "worse" }[e.res] || e.res}` : ""].filter(Boolean).join("; ")}.${e.note ? ` Note: ${e.note}` : ""}`;
+}
+function docLines(from) {
+  const E = log().filter((e) => !e.flag && e.doc && e.d >= from).slice(-15);
+  return E.length ? ["Pain entries I picked for this visit:", ...E.map(entryLine)] : [];
+}
+// Picker on the doctor summary screen: add or remove recent pain finder entries
+function docPick(from) {
+  const E = log().filter((e) => !e.flag && e.d >= from).slice(-10).reverse();
+  if (!E.length) return "";
+  return `<div class="pf-pick"><p class="sm"><b>Pain finder entries</b> <span class="muted">Tap to add or remove from the summary.</span></p><div class="pf-opts">${E.map((e) => { const K = KIND[e.k]; const day = new Date(e.d + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    return `<button type="button" class="pf-step${e.doc ? " on" : ""}" role="checkbox" aria-checked="${!!e.doc}" data-pfdk="${esc(e.id)}"><span class="pf-box" aria-hidden="true"></span><span><b>${esc(day)}: ${esc(e.where?.length ? places(e.where) : "place not marked")}</b><span class="sm">${esc([K && e.k !== "general" ? K.n : "", e.p != null ? `pain ${e.p}` : ""].filter(Boolean).join(" · "))}</span></span></button>`; }).join("")}</div></div>`;
+}
+function bindPick(m, changed) {
+  $$("[data-pfdk]", m).forEach((b) => b.onclick = () => { const e = log().find((x) => x.id === b.dataset.pfdk); if (!e) return; if (e.doc) { delete e.doc; } else e.doc = 1; save();
+    b.classList.toggle("on", !!e.doc); b.setAttribute("aria-checked", !!e.doc); changed?.(); });
+}
+// Plan-screen nudge after a check-in that mentions pain
+function nudge(sr) {
+  if (!sr || !((sr.body || 1) >= 2 || (sr.pain != null && sr.pain >= 3))) return "";
+  if (log().some((e) => !e.flag && Date.now() - e.at < 3 * 36e5)) return "";
+  return `<section class="share-box pf-card"><div><h2>Not sure what kind of pain it is?</h2><p class="muted sm">The pain finder asks a few easy questions, then tells you what to try first.</p></div><button class="btn primary" data-go-pf>Pain finder</button></section>`;
+}
+
+return { view, bind, start, back, card, btn, lines, areas, heatFig, RNAME, docPick, bindPick, nudge, followCard, bindFollow, guess, KIND };
+};

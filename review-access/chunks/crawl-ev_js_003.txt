@@ -1,0 +1,98 @@
+            ["Trade a button", () => qStep("sq", 3, "You find a button in your pocket. The rat is thrilled. It even wipes its nose first.")],
+            ["Stare it down", () => qStep("sq", 3, `It cracks first. "Fine. Laundry pit. Go." ${stand(-1)}`)],
+          ]],
+        ["The odd sock: the laundry pit", () => "A pit of warm laundry hums below you. Something striped waves from the middle. Righty starts vibrating.",
+          () => [
+            ["Wade in and grab it", () => qEnd("sq", `You come out smelling like dryer sheets. ${hurt(1)} Lefty is free.`)],
+            ["Fish with your weapon", () => qEnd("sq", "Took three tries. Nobody saw. Probably. Lefty is free.")],
+            ["Ask the goblins for help", () => qEnd("sq", ((st().gs || 0) >= 2 ? `A goblin bucket line hauls Lefty out in seconds. ${stand(1)}` : "Two goblins help, mostly by pointing. It works anyway.") + " Lefty is free.")],
+          ]],
+        ["The odd sock: a reunion", () => "Lefty and Righty hold each other and don't let go. \"We want to give you something.\"",
+          () => [
+            ["Lucky socks: +1 max health forever", () => qDone("sq", "hp", "The odd sock", "They knit you a tiny charm. You feel sturdier. +1 max health, forever.")],
+            ["A sock full of coins", () => qDone("sq", "gold", "The odd sock", `They turn out a lifetime of pocket change. ${gold(10 * G())}`)],
+            ["Their old treasure", () => qDone("sq", "tri", "The odd sock", C.giveTri())],
+          ]],
+      ] },
+    { id: "sf", name: "Sock feud", start: (r) => qs("sq").s >= 4,
+      hint: ["", "Argyle wants a rematch with Lefty. Hear her side first.", "The Great Spin Cycle Rematch is on. Head back to the laundry pit.", "Righty is setting up a family dinner. Keep going down.", "Done. The sock family is talking again. Mostly."],
+      sc: [
+        ["A sock with a grudge", () => "An argyle sock in a bottle-cap crown blocks the stairs. \"I'm Argyle, Righty's big sister. And Lefty? Lefty stole my title. Queen of the Laundry Pit.\"",
+          () => [
+            ["Hear her out", () => qStep("sf", 1, "She unrolls a very long scroll of grievances. Quest started: Sock feud. The Bag keeps track.")],
+            ["Not now", () => "\"Fine. The pit will wait. The pit always waits.\""],
+          ]],
+        ["Sock feud: the grudge", () => "Argyle taps the scroll. \"The Great Spin Cycle Race. Lefty cheated. Lint in my heel. I demand a rematch.\" Righty whispers, \"She's been like this since the dryer.\"",
+          (r) => [
+            ["Agree to referee", () => qStep("sf", 2, "Argyle hands you a tiny whistle made from a pen cap. You are now legally the ref.")],
+            ["Ask Lefty's side", () => qStep("sf", 2, "Lefty says Argyle tripped on a dryer sheet. Both versions involve a lot of yelling. Rematch it is.")],
+            [`Buy her a snack to calm down (${fmt(G())} gold)`, () => { gold(-G()); return qStep("sf", 2, `She eats it and gets slightly less dramatic. ${stand(1)}`); }, r.gold < G()],
+          ]],
+        ["Sock feud: the rematch", () => "Back at the laundry pit. Argyle and Lefty line up on the edge of a humming dryer. Goblins are taking bets.",
+          () => [
+            ["Cheer for Argyle", () => { st().sf.w = "a"; return qStep("sf", 3, `Argyle wins by a thread. Literally, one loose thread. Lefty sulks. ${gold(G())}`); }],
+            ["Cheer for Lefty", () => { st().sf.w = "l"; return qStep("sf", 3, `Lefty wins again. Argyle demands a re-rematch. Nobody listens. ${gold(G())}`); }],
+            ["Unplug the dryer", () => { st().sf.w = "t"; return qStep("sf", 3, `Everyone stops. "Tie," you announce. The goblins are furious about their bets. ${stand(-1)}`); }],
+          ]],
+        ["Sock feud: family dinner", () => { const w = st().sf?.w; return `Righty sets an upturned laundry basket for dinner. ${w === "a" ? "Argyle won't stop wearing her medal." : w === "l" ? "Lefty won't stop wearing his medal." : "Nobody has a medal. Nobody is happy about it."} They sit at opposite ends.`; },
+          () => [
+            ["Make them shake hands", () => qEnd("sf", "It's a long, sweaty handshake. Socks can't really shake. They manage.")],
+            ["Tell the story of the lost wash", () => qEnd("sf", "By the end they're both crying. Righty passes around a dryer sheet.")],
+            ["Put on a sock puppet show", () => qEnd("sf", "You do both voices. They laugh so hard they forget what the feud was about.")],
+          ]],
+        ["Sock feud: a truce", () => "Argyle and Lefty agree to share the crown. Every other Tuesday. Righty looks like he might float away. \"Pick something. You earned it.\"",
+          () => [
+            ["Pit pass: +10% gold forever", () => qDone("sf", "gold", "Sock feud", "Argyle stamps your hand. The laundry pit tips you from now on. +10% gold, forever.")],
+            ["Two saved snacks", () => { freeSnack(); freeSnack(); return qDone("sf", "snk", "Sock feud", "Argyle packs you two snacks for the road. They show on the Snack button."); }],
+            ["A jewel off the crown", () => qDone("sf", "tri", "Sock feud", C.giveTri())],
+          ]],
+      ] },
+  ];
+  // Haunted encounters: the Wing's residents wander onto regular floors. Talk, trade, or fight.
+  // Some choices lead to a second scene ({ next, t }). "Fight" puts the monster on the next sheet for a bigger reward.
+  const fight = (k, nm) => { C.haunt?.(k); return `${nm} follows you onto the next sheet. Beat it for 4x gold and a treasure.`; };
+  const nx = (next, t) => ({ next, t });
+  const HA = [
+    ["h_moth", "Mothwidow", (r) => true, () => "A moth the size of a dinner plate is chewing your sleeve. She looks up. \"Oh. Is this yours? It's delicious.\"",
+      () => [
+        ["Ask what she's looking for", () => nx("h_moth2", "\"The softest thing in the dungeon,\" she says. \"I've eaten every sock on floor 3. Disappointing.\"")],
+        ["Offer her your old scarf", () => `She eats it in one bite and spins you a little silk pouch. ${buff("gold")}`],
+        ["Shoo her off (fight)", () => fight("moth", "Mothwidow")],
+      ], null, "moth"],
+    ["h_moth2", "Mothwidow", () => false, () => "\"So. Where's the good stuff?\" She rubs her front legs together.",
+      () => [
+        ["Point her to the goblin laundry pit", () => `She flutters off. Somewhere below, goblins scream about their socks. She leaves a tip. ${C.giveTri()} ${stand(-1)}`],
+        ["Say \"my sweater drawer\" (a lie)", () => `She thanks you warmly and flies the wrong way. ${gold(G())}`],
+        ["Say the softest thing is a nap", () => `She thinks about it, curls up on your shoulder, and sleeps. You feel oddly rested. ${C.hpNow() < C.maxHp() ? heal(3) : buff("calm")}`],
+      ], null, "moth"],
+    ["h_doll", "Porcelain Peg", () => true, () => "A cracked doll sits on the stairs. One eye blinks, then the other. \"Play with me? I hid something. You get one guess.\"",
+      () => [
+        ["Play her game", () => nx("h_doll2", "She claps. It sounds like teacups. \"It's under one of these.\"")],
+        ["Wind the key in her back", () => `She hums a lullaby that's only a little off. Your shoulders drop. ${heal()}`],
+        ["Back away slowly (fight)", () => fight("doll", "Porcelain Peg")],
+      ], null, "doll"],
+    ["h_doll2", "Porcelain Peg's game", () => false, () => "A teacup, a music box, and a tiny chair. Peg blinks her left eye at you. Then her right.",
+      () => [["The teacup", "cup"], ["The music box", "box"], ["The tiny chair", "chair"]].map(([l, k]) => [l, () => {
+        const x = Math.random(); if (x < 0.05) return `"You found it!" A relic, wrapped in doll clothes. ${C.giveRel?.() || C.giveTri()}`;
+        if (x < 0.45) return `"Yes!" She giggles. ${C.giveTri()}`;
+        if (x < 0.8) return `"Close!" She gives you a consolation prize anyway. ${gold(2 * G())}`;
+        return `"Wrong." Her head turns all the way around. Then back. "Again sometime." ${gold(G())}`; }]),
+      null, "doll"],
+    ["h_wraith", "Candlewraith", () => true, (r) => `A cold candle ghost drifts by, wick black. "Spare a light? I'll pay you back. Ghosts are good for it." It wants ${fmt(G())} gold for matches.`,
+      (r) => [
+        [`Buy it matches (${fmt(G())} gold)`, () => { gold(-G()); return `It lights up green and very happy. Its glow points out every weak spot. ${buff("weak")}`; }, r.gold < G()],
+        ["Sit with it in the dark", () => nx("h_wraith2", "You sit. It's quiet for a long time. Then: \"Do you want to hear about the Butler?\"")],
+        ["Blow on it (fight)", () => fight("wraith", "Candlewraith")],
+      ], null, "wraith"],
+    ["h_wraith2", "Candlewraith's story", () => false, () => "\"He rings that bell for guests who never come. Some nights he sets a table for you. Yes, you.\"",
+      () => [
+        ["Ask how to beat him", () => `"Wear the Gravewarden things. He hates his old uniform." It slips you some coins it found. ${gold(3 * G())}`],
+        ["Ask why he's lonely", () => `"Nobody ever tips." The wraith looks at you meaningfully. You feel a little braver anyway. ${buff("dmg")}`],
+        ["Just keep it company", () => `It flickers, warm for a second. "Thanks. Nobody sits." ${heal(3)}`],
+      ], null, "wraith"],
+    ["h_mirror", "Mirrorgrin", () => true, () => "A mirror hangs where there's no wall. Your reflection waves before you do. It's grinning. You are not.",
+      () => [
+        ["Wave back", () => nx("h_mirror2", "Your reflection leans out of the glass. \"Want to trade places? Just for one floor.\"")],
+        ["Cover it with your coat", () => `Muffled complaining. You leave it there. Goblins nearby seem relieved. ${stand(1)}`],
+        ["Tap the glass (fight)", () => fight("mirror", "Mirrorgrin")],
+      ], null, "mirror"],

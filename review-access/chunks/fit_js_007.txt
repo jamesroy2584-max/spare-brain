@@ -1,0 +1,75 @@
+  { k: "bal", h: "Balance: five stances", t: 10, setup: "Counter in front, chair right behind you, cane in reach. Someone nearby is best. Hold the counter to get set, then let go only if you feel steady.", how: "Try each stance for 10 seconds, easiest first. Stop at the first one you can't hold without grabbing the counter. The timer is there if you want it.", opts: [[0, "I can't stand safely without holding on"], [1, "Feet side by side"], [2, "Half step: one foot's heel by the other's big toe"], [3, "Heel to toe"], [4, "One foot"], [5, "One foot, eyes closed"]], q: "Hardest one you held for 10 seconds?" },
+  { k: "reach", h: "Flexibility: seated reach", setup: "Sit near the front of the chair. One leg straight out, heel on the floor, toes up. Other foot flat.", how: "Breathe out and slide both hands down the straight leg as far as is comfortable. No bouncing, no forcing.", opts: [[1, "Knee or above"], [2, "Shin"], [3, "Ankle"], [4, "Toes or past"]], q: "Where did your fingertips get to?" },
+  { k: "reach2", h: "Flexibility, harder: floor sit-and-reach", fig: "sfold", show: (a) => a.reach === 4, setup: "You reached your toes, so here's the floor version. Sit on the floor, legs straight, feet a little apart against a wall or step.", how: "Breathe out and slide your hands forward along the floor, one on top of the other. Hold 2 seconds. No bouncing.", opts: [[1, "Short of my toes"], [2, "Fingertips to toes"], [3, "Past my toes"], [4, "Palms flat past my toes"]], q: "How far did you get?" },
+  { k: "end", h: "Stamina: seated march", t: 120, up: true, setup: "Sit tall. Fan on if it's warm. Water nearby.", how: "March your knees up and down at an easy, steady pace for up to 2 minutes. Stop whenever you need to and tap I stopped. Stopping early is useful information, not failure." },
+  { k: "step", h: "Stamina, harder: 3-minute step test", fig: "stepup", t: 180, up: true, beat: 625, show: (a) => a.end >= 120 && a.legs && !a.legs.cant && a.legs.n >= 12, setup: "You did the full march, so here's the harder version. Bottom stair or a sturdy step about 12 inches high, rail in reach.", how: "Step up, up, down, down with the beeps, about 24 steps a minute, for 3 minutes. Switch the leading foot whenever you like. Stop anytime and tap I stopped." },
+  { k: "hr1", kind: "pulse", h: "Pulse after", rest: true, show: (a) => a.end != null || a.step != null, how: "Right after the stamina test, take your pulse. Then rest sitting for 1 minute and take it again. The drop in that minute is your recovery; a bigger drop usually means a fitter heart. Track yours against yourself. Optional.", fields: [["post", "Right after, beats per minute"], ["rec", "1 minute later"]] },
+  { k: "gear", h: "Anything to steer the plan?", how: "Pick the one that fits best. It can change which plan you get.", opts: [[1, "A physical therapist gave me home exercises"], [2, "Standing work is hard right now, but I can lie down"], [3, "I have a kettlebell"], [4, "I'd like to work toward jogging"], [0, "None of these"]] },
+];
+const LVW = ["Seated for now", "Building", "Solid", "Strong", "Athletic"];
+const BALW = ["Holding on", "Feet side by side", "Half step", "Heel to toe", "One foot", "One foot, eyes closed"], REACHW = ["", "Knee", "Shin", "Ankle", "Toes"], REACH2W = ["", "Floor: short of toes", "Floor: to toes", "Floor: past toes", "Floor: palms past toes"];
+const VERW = { chair: "chair", wall: "wall", knee: "knee", full: "full", lean: "seated lean-backs", bug: "dead bugs", curl: "curl-ups" };
+const BODYF = [["wt", "Weight", "lb"], ["waist", "Waist", "in"], ["hips", "Hips", "in"], ["chest", "Chest", "in"], ["arm", "Upper arm", "in"], ["thigh", "Thigh", "in"]];
+let fChk = null; // {i, a:{}, tm:{left, n, el, run, done}}
+let ctick = null, cbeat = null;
+const checks = () => (fit().checks ||= []);
+const shown = (s, a) => !s.show || s.show(a);
+function cStop() { if (ctick) { clearInterval(ctick); ctick = null; } if (cbeat) { clearInterval(cbeat); cbeat = null; } wake(false); }
+const vLv = (x, b, cap, thr) => Math.min(cap, b + thr.filter((t) => x.n >= t).length);
+const PUSHL = { chair: [0, 1, [5]], wall: [1, 2, [15]], knee: [2, 3, [10]], full: [3, 4, [15]] }, COREL = { lean: [0, 1, [10]], bug: [1, 2, [12]], curl: [2, 4, [15, 30]] };
+function levels(a) {
+  const L = {};
+  if (a.legs) L.legs = a.legs.cant ? 0 : a.legs.n < 5 || a.legs.hands ? 1 : a.legs.n < 10 ? 2 : 3;
+  if (a.squat && L.legs >= 3 && a.squat.n >= 25) L.legs = 4;
+  if (a.push && PUSHL[a.push.v]) { const [b, c, t] = PUSHL[a.push.v]; L.push = vLv(a.push, b, c, t); }
+  if (a.core && COREL[a.core.v]) { const [b, c, t] = COREL[a.core.v]; L.core = vLv(a.core, b, c, t); }
+  if (a.bal != null) L.bal = a.bal >= 5 ? 4 : Math.min(3, a.bal);
+  if (a.reach != null) L.reach = a.reach2 >= 3 ? 4 : Math.min(3, a.reach);
+  if (a.end != null) L.end = a.end < 30 ? 1 : a.end < 90 ? 2 : 3;
+  if (a.step != null && L.end === 3 && a.step >= 180) L.end = 4;
+  return L;
+}
+function recommend(L, feel, g) {
+  const why = { sstr: "builds your legs from a chair first", bal: "balance is your lowest score, and better balance means fewer falls", yoga: "flexibility is your lowest score", seat: "it builds stamina without wearing you out", stand: "you've got a solid base, so standing work is next", body: "your strength scores are strong, so bodyweight work with real challenge is next", run: "your stamina and legs are strong, so short jogs are next" };
+  const str = ["legs", "push", "core"].filter((k) => L[k] != null).map((k) => L[k]), smin = str.length ? Math.min(...str) : null;
+  let track;
+  if (feel === 1) track = "seat";
+  else if (L.legs === 0 || L.bal === 0) track = "sstr";
+  else {
+    const order = [["bal", "bal"], ["legs", "sstr"], ["end", "seat"], ["reach", "yoga"]].filter(([k]) => L[k] != null);
+    const min = Math.min(...order.map(([k]) => L[k]));
+    track = min >= 2 || !order.length ? "stand" : order.find(([k]) => L[k] === min)[1];
+    if (track === "seat" && L.legs >= 2) track = "stand"; // low stamina but decent legs: standing work with easy marching
+    if (track === "stand" && smin != null && smin >= 3 && str.length >= 2 && L.bal >= 2) track = "body";
+  }
+  const vals = Object.values(L), avg = vals.length ? vals.reduce((s, v) => s + v, 0) / vals.length : 0;
+  const n = feel >= 2 && vals.length >= 3 && Math.min(...vals) >= 2 && avg >= 2.5 ? 3 : 0;
+  let why2 = feel === 1 ? "you're wiped out, so gentle first" : track === "stand" && L.end <= 1 ? "your legs are fine but stamina is lowest, and this one builds it with easy marching" : why[track], alt = null;
+  const runOk = L.end >= 3 && L.legs >= 3 && L.bal >= 2 && feel !== 1;
+  if (g === 1 || g === 2) { alt = track; track = "pt"; why2 = g === 1 ? "a PT gave you home exercises, and this one builds the common ones. Their sheet wins on sets and reps" : "standing is hard right now, and this one is all lying down"; }
+  else if (g === 4 && runOk) { alt = track; track = "run"; why2 = why.run; }
+  else if (g === 3 && track === "stand") { track = "kb"; why2 = "you've got a solid base and a kettlebell"; }
+  else if (g === 3) alt = "kb";
+  else if (track === "body" && L.end >= 4) alt = "run";
+  return { track, n, why: why2, alt: alt && alt !== track && (vals.length || alt === "kb") ? alt : null };
+}
+function rawLbl(k, a) {
+  if (k === "legs") return a.legs.cant ? "Needs help to stand" : `${a.legs.n} stand${a.legs.n === 1 ? "" : "s"}${a.legs.hands ? ", with hands" : ""}${a.squat ? `; ${a.squat.n} squats in 60 sec` : ""}`;
+  if (k === "push" || k === "core") return `${a[k].n} ${VERW[a[k].v]}${k === "push" ? " push-ups" : ""}`;
+  if (k === "bal") return BALW[a.bal]; if (k === "reach") return a.reach2 ? REACH2W[a.reach2] : REACHW[a.reach];
+  if (k === "end") return a.step != null ? `step test ${a.step >= 180 ? "full 3 min" : secs(a.step)}` : a.end >= 120 ? "Full 2 min" : secs(a.end);
+  return "";
+}
+const CLBL = { legs: "Legs", push: "Upper body", core: "Core", bal: "Balance", reach: "Flexibility", end: "Stamina" };
+const bpm = (v) => { const n = Math.round(+v); return n >= 30 && n <= 230 ? n : null; };
+function vCheck() {
+  const C = fChk, top = `<div class="g-toprow"><button class="btn ghost sm" id="fc-x" hidden>← Exercise</button></div>`;
+  if (C.i < 0) return vIntro(top);
+  if (C.i >= CHK.length) return vResult();
+  const s = CHK[C.i], tm = C.tm || {}, a = C.a, last = checks()[checks().length - 1];
+  let body = "", fig = s.fig === null ? null : s.fig || (window.NMFig && NMFig.chk(s.k));
+  if (s.kind === "count") {
+    const n = tm.n || 0, ver = s.vers ? (tm.v || (a[s.k] && a[s.k].v) || (last && last.a[s.k] && last.a[s.k].v) || s.vers[1][0]) : null;
+    if (s.vers) { tm.v = ver; fig = s.vers.find((x) => x[0] === ver)[2]; }
+    const vchips = s.vers && !tm.run && !tm.done ? `<div class="chips fc-ver" role="radiogroup" aria-label="Version">${s.vers.map(([k, l]) => `<button role="radio" aria-checked="${k === ver}" data-fcver="${k}">${esc(l)}</button>`).join("")}</div>` : "";
+    body = tm.run ? `<p class="fx-big"><b id="fc-clock">${tm.left}</b><span>seconds left</span></p><button class="fx-tap" id="fc-tap" aria-label="Count one"><b>${n}</b><span>tap each one</span></button><div class="cta-row"><button class="btn ghost" id="fc-stop">Stop early</button></div>`

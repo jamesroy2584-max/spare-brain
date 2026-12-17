@@ -1,0 +1,71 @@
+function dock() { const p = P(); if (hb() !== "around" || !p.name) return ""; // v227: with you on every screen
+  if (p.tk) return `<button class="pt-dock tk" data-pt-dock="out" aria-label="Bring ${nm()} back">${draw(p.look || "g", "happy", state().lv, "xxs", wear())}<span class="pt-dk-a" aria-hidden="true">‹</span></button>`;
+  return `<div class="pt-dock"><button class="pt-dk-b" data-pt-dock="go" aria-label="Open ${nm()}">${draw(p.look || "g", "happy", state().lv, "xs", wear())}</button><button class="pt-dk-x" data-pt-dock="in" aria-label="Tuck ${nm()} away">›</button></div>`; }
+function timerBot() { const p = P(); if (hb() !== "around" || !p.name) return ""; // v228: keeps you company in the timer window
+  return `<div class="pt-fobot">${draw(p.look || "g", "happy", state().lv, "xs", wear())}<span>${nm()} is right here with you.</span></div>`; }
+function tuck(v) { P().tk = !!v; save(); }
+function rawName() { return P().name || ""; }
+function openStay() { stopBr(); stopMode(); mode = "stay"; stayK = ""; stayT = null; crisis = false; said = ""; mT0 = Date.now(); }
+function hbBox() { const v = hb(), O = [["around", "With me", "On every screen, parked at the right edge, and it follows you into tasks. Tap the › arrow next to the bot to tuck it away. Tap the small tab on the right edge of the screen to bring it back."], ["quiet", "Quiet", "Shows only on the Toys tab."], ["off", "Off", "Completely hidden everywhere, including Bubble Crawl."]];
+  return `<h2>Helper bot</h2><p class="muted sm">The little pocket radio that keeps you company. Pick how much you want to see it.</p><div class="pk-set" role="radiogroup" aria-label="Helper bot">${O.map(([k, n, d]) => `<label class="pk-row"><input type="radio" name="hb-mode" data-hb="${k}" ${v === k ? "checked" : ""}><span><b>${n}</b><span class="muted sm">${d}</span></span></label>`).join("")}</div>`; }
+function hbBind(m) { $$("[data-hb]", m).forEach((c) => c.onchange = () => { if (!c.checked) return; P().hb = c.dataset.hb; if (c.dataset.hb === "off") { stopMode(); const r = rad(); if (r && r.on()) r.stop(); } save(); toast(c.dataset.hb === "off" ? "Helper bot turned off. To turn it back on, go to Settings and pick With me or Quiet under Helper bot." : "Helper bot setting saved."); H.render(); }); }
+
+let brk = null, brN = 0;
+function setupV() {
+  const p = P(), pick = p.draftName || "", look = p.draftLook || "g";
+  return `<section class="pt pt-set"><div class="g-toprow"><button class="btn ghost sm" data-pt-x hidden>← Toys</button></div>
+    <p class="eyebrow">New friend</p><h1>Meet your pocket radio</h1>
+    <div class="pt-stage">${draw(look, "happy", 2)}</div>
+    <p class="muted">A little buddy that glows when you take care of yourself, in whatever way you can today. It never gets sick, never runs out, and rest counts.</p>
+    <h2 class="pt-h2">Pick a name</h2>
+    <div class="chips pt-names">${NAMES.map((n) => `<button class="chip${pick === n ? " on" : ""}" data-pt-nm="${n}" aria-pressed="${pick === n}">${n}</button>`).join("")}</div>
+    <label class="pt-own">Or your own: <input id="pt-own" maxlength="16" autocomplete="off" value="${NAMES.includes(pick) ? "" : esc(pick)}" aria-label="Your own name"></label>
+    <h2 class="pt-h2">Pick a look</h2>
+    <div class="pt-looks">${LOOKS.map(([k, n]) => `<button class="pt-look${look === k ? " on" : ""}" data-pt-lk="${k}" aria-pressed="${look === k}">${draw(k, "happy", 2, "sm")}<span>${n}</span></button>`).join("")}</div>
+    <button class="btn primary pt-go" data-pt-start ${pick ? "" : "disabled"}>Say hello</button>
+    <p class="muted fine">You can change the name or look any time. Saved on this phone only.</p></section>`;
+}
+function view() {
+  const p = P(); if (!p.name) return setupV();
+  if (mode) return modeV();
+  const st = state(), nw = award(st), f = mood(st, brk), N = nudges(st), g = [...st.got];
+  return `<section class="pt"><div class="g-toprow"><button class="btn ghost sm" data-pt-x hidden>← Back</button></div>
+    <p class="eyebrow">Your pocket radio</p><h1>${nm()}</h1>
+    <div class="pt-stage${brk ? " br bout" : ""}" id="pt-bst"${brk ? ` style="--bi:${brP()[0]}s;--bo:${brP()[1]}s"` : ""}>${brk ? brDraw(p.look || "g") : draw(p.look || "g", f, st.lv, "", wear())}</div>
+    ${brk ? `<p class="pt-say pt-br" id="pt-br" aria-live="polite">Breathe in…</p>${brPick()}<button class="btn ghost pt-go" data-pt-brx>Done</button>` : `<p class="pt-say" aria-live="polite">“${esc(line(st))}”</p>`}
+    ${brk ? "" : `
+    ${g.length ? `<p class="muted sm pt-got">Today: ${g.map((k) => CN[k]).join(", ")}.</p>` : ""}
+    ${st.low ? `<div class="pt-main lf-quiet"><p class="muted sm">Low-energy day, so I'll talk less today.</p><button class="btn primary pt-big" data-pt-m="hang">Just sit with me</button></div>` : ""}
+    <div class="pt-main"><button class="btn ${st.low ? "ghost" : "primary"} pt-big" data-pt-m="stay">Do a task together</button><p class="muted sm">Pick something from your list, a routine, or daily care. ${nm()} keeps you company while you do it.</p></div>
+    ${N.length ? `<div class="pt-nd">${N.map((x) => `<div class="hb-row"><p>${esc(x.q)}</p>${x.act ? `<button class="btn ghost sm" data-pt-do="${x.act}">${esc(x.b)}</button>` : ""}</div>`).join("")}</div>` : ""}
+    ${!st.low && P().ask !== today() ? `<div class="pt-ask"><p><b>${nm()} could use a hand</b></p><p>“${esc(askNow()[1])}”</p><div class="pt-acts"><button class="btn primary sm" data-pt-ask>Let's do it</button><button class="btn ghost sm" data-pt-askno>Not today</button></div></div>` : ""}
+    <h2 class="pt-h2">Other things to do together</h2>
+    <div class="pt-grid"><button class="btn ghost" data-pt-br>Breathe with me</button><button class="btn ghost" data-pt-m="hang">Hang out</button><button class="btn ghost" data-pt-m="doodle">Doodle together</button><button class="btn ghost" data-pt-m="tell">Tell me about it</button><button class="btn ghost" data-pt-m="hug">Hug</button></div>
+    ${radioV()}
+    <section class="pt-peb"><h2 class="pt-h2">Pebbles <span class="pt-pbn">${p.pb}</span></h2>
+      ${p.notes.length ? `<p class="sm">“${esc(p.notes[0].t)}”${nw ? " <b>New.</b>" : ""}</p>` : `<p class="muted sm">${nm()} brings you a pebble when you take care of yourself. Up to 3 a day.</p>`}<button class="btn ghost sm" data-pt-m="shop">Pebble shop</button></section>
+    ${LIFE.home(st)}
+    <details class="fold pt-set2"><summary><b>Settings</b></summary>
+      <h2 class="pt-h2">Name</h2><div class="chips">${NAMES.map((n) => `<button class="chip${p.name === n ? " on" : ""}" data-pt-rn="${n}" aria-pressed="${p.name === n}">${n}</button>`).join("")}</div>
+      <label class="pt-own">Or your own: <input id="pt-own2" maxlength="16" autocomplete="off" value="${NAMES.includes(p.name) ? "" : esc(p.name)}" aria-label="Your own name"> <button class="btn ghost sm" data-pt-rn2>Save</button></label>
+      <h2 class="pt-h2">Look</h2><div class="pt-looks">${LOOKS.map(([k, n]) => `<button class="pt-look${(p.look || "g") === k ? " on" : ""}" data-pt-lk2="${k}" aria-pressed="${(p.look || "g") === k}">${draw(k, "happy", 2, "sm")}<span>${n}</span></button>`).join("")}</div>
+      <label class="pt-chk"><input type="checkbox" id="pt-cw" ${p.crawl === false ? "" : "checked"}> Visit me in Bubble Crawl. Now and then I bring something small, like refilled health or a few coins. Once in a while it's something bigger. If you come back after a break, I bring a welcome-back treat.</label>
+      <div class="pt-hb">${hbBox()}</div>
+      ${LIFE.settings()}
+      <h2 class="pt-h2">Daily care nudges</h2><p class="muted sm">Checked items show up in two places: as gentle reminders on this screen, under ${nm()}\'s message (never on low days), and as choices in Do a task together. Only while the app is open.</p>
+      ${[["checkin", "Check-in"], ["meds", "Meds"], ["water", "Water"], ["eat", "Food"], ["move", "Movement"]].map(([k, n]) => `<label class="pt-chk"><input type="checkbox" data-pt-nd="${k}" ${p.nd[k] === false ? "" : "checked"}> ${n}</label>`).join("")}
+      <p class="muted fine">${nm()} reads what you've already logged in this app, on this phone. Your own normal sets the glow, so a quiet day can still be a full one. Not medical advice.</p>
+    </details>`}</section>`;
+}
+function stopBr() { if (brk) { clearInterval(brk); brk = null; } }
+function bind(m) {
+  const p = P();
+  if (mode) { modeBind(m); return; }
+  $$("[data-pt-x]", m).forEach((b) => b.onclick = () => { stopBr(); H.exit(); });
+  $$("[data-pt-nm]", m).forEach((b) => b.onclick = () => { p.draftName = b.dataset.ptNm; H.render(); });
+  const own = $("#pt-own", m); if (own) own.oninput = () => { const v = own.value.trim(); p.draftName = v; $$("[data-pt-nm]", m).forEach((b) => { b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); }); const g = $("[data-pt-start]", m); if (g) g.disabled = !v; };
+  $$("[data-pt-lk]", m).forEach((b) => b.onclick = () => { const v = own && own.value.trim(); if (v) p.draftName = v; p.draftLook = b.dataset.ptLk; H.render(); });
+  const go = $("[data-pt-start]", m); if (go) go.onclick = () => { const v = (own && own.value.trim()) || p.draftName; if (!v) return; p.name = v.slice(0, 16); p.look = p.draftLook || "g"; p.corner = !!($("#pt-corner", m) || {}).checked; p.born = Date.now(); delete p.draftName; delete p.draftLook; save(); H.render(); window.scrollTo(0, 0); };
+  $$("[data-pt-rn]", m).forEach((b) => b.onclick = () => { p.name = b.dataset.ptRn; save(); H.render(); });
+  const rn2 = $("[data-pt-rn2]", m); if (rn2) rn2.onclick = () => { const v = $("#pt-own2", m).value.trim(); if (!v) return; p.name = v.slice(0, 16); save(); toast("Name saved."); H.render(); };
+  $$("[data-pt-lk2]", m).forEach((b) => b.onclick = () => { p.look = b.dataset.ptLk2; save(); H.render(); });

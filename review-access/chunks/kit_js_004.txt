@@ -1,0 +1,103 @@
+    const lr = Math.atan2(v[0], v[1]) * D, fb = Math.atan2(-v[2], Math.hypot(v[0], v[1])) * D;
+    sw.setAttribute("transform", `rotate(${clamp(lr * 4, -40, 40)} 0 10)`);
+    const okL = Math.abs(lr) < 0.3, okF = Math.abs(fb) < 0.3;
+    $("#pb-lr", b).textContent = `${f1(Math.abs(lr))}°`; $("#pb-fb", b).textContent = `${f1(Math.abs(fb))}°`;
+    $("#pb-lrt", b).textContent = okL ? "Plumb" : `Top leans ${lr > 0 ? "left" : "right"}\n${over(lr, 48)} in\nover 4 ft`;
+    $("#pb-fbt", b).textContent = Math.abs(v[1]) < 0.5 ? "Hold the phone upright" : okF ? "Plumb" : `Top leans ${fb > 0 ? "toward you" : "away"}\n${over(fb, 48)} in\nover 4 ft`;
+    $("#pb", b).classList.toggle("ok", okL && okF && Math.abs(v[1]) > 0.5);
+  };
+  const start = () => onStop(listenTilt((x) => { u = x; draw(); }, () => noMotionBox(b, start)));
+  start();
+  $("#pb-cam", b).onclick = () => open("cam");
+  $("#pb-sun", b).onclick = () => { K().pbs = !K().pbs; save(); rerender(); };
+}
+function vCam() {
+  return `<div class="kit-cam" id="cam"><video id="cam-v" playsinline muted></video>
+    <svg class="kit-cam-o" id="cam-o" aria-hidden="true"><g id="cam-g"><line id="cam-vl" class="kit-cl"/><line id="cam-hl" class="kit-cl h"/></g></svg>
+    <div class="kit-cam-r" aria-live="polite"><b id="cam-a">--</b><span id="cam-t">Gold line is true vertical</span></div></div>
+  <div class="kit-perm" hidden></div>
+  <div class="kit-bar"><button class="btn ghost" id="cam-fz" aria-pressed="false">Freeze</button><button class="btn ghost" id="cam-h" aria-pressed="true">Level line on</button><button class="btn ghost" id="cam-c">Center line</button></div>`;
+}
+function sCam(b) {
+  const vd = $("#cam-v", b), o = $("#cam-o", b), g = $("#cam-g", b), vl = $("#cam-vl", b), hl = $("#cam-hl", b);
+  let u = null, fz = false, off = 0, showH = true;
+  camera(vd).catch((e) => { $("#cam", b).outerHTML = camErr(e); });
+  const draw = () => {
+    if (!u || fz) return; const v = toView(u), W = o.clientWidth, Hh = o.clientHeight, cx = W / 2 + off, cy = Hh / 2, L = Math.hypot(W, Hh);
+    const a = Math.atan2(v[0], v[1]) * D;
+    vl.setAttribute("x1", cx); vl.setAttribute("x2", cx); vl.setAttribute("y1", cy - L); vl.setAttribute("y2", cy + L);
+    hl.setAttribute("x1", cx - L); hl.setAttribute("x2", cx + L); hl.setAttribute("y1", cy); hl.setAttribute("y2", cy); hl.style.display = showH ? "" : "none";
+    g.setAttribute("transform", `rotate(${a} ${cx} ${cy})`);
+    $("#cam-a", b).textContent = `Phone tilted ${f1(Math.abs(a))}°`;
+  };
+  const start = () => onStop(listenTilt((x) => { u = x; draw(); }, () => noMotionBox(b, start)));
+  start();
+  let dx = null;
+  o.addEventListener("pointerdown", (e) => { dx = e.clientX - off; o.setPointerCapture(e.pointerId); });
+  o.addEventListener("pointermove", (e) => { if (dx != null) { off = clamp(e.clientX - dx, -o.clientWidth / 2 + 10, o.clientWidth / 2 - 10); const f = fz; fz = false; draw(); fz = f; } });
+  o.addEventListener("pointerup", () => { dx = null; });
+  const fb = $("#cam-fz", b); fb.onclick = () => { fz = !fz; fb.setAttribute("aria-pressed", fz); fb.textContent = fz ? "Unfreeze" : "Freeze"; if (fz) vd.pause(); else vd.play().catch(() => {}); };
+  const hb = $("#cam-h", b); hb.onclick = () => { showH = !showH; hb.setAttribute("aria-pressed", showH); hb.textContent = showH ? "Level line on" : "Level line off"; const f = fz; fz = false; draw(); fz = f; };
+  $("#cam-c", b).onclick = () => { off = 0; const f = fz; fz = false; draw(); fz = f; };
+}
+
+// =====================================================================
+// RULER (two handles, calibrate once with a card or a quarter)
+// =====================================================================
+const ru = () => (K().ru ||= { ppi: 160, u: "in", den: 16 });
+function vRuler() {
+  const Rr = ru();
+  return `<div class="kit-ru" id="ru"><canvas id="ru-c" aria-hidden="true"></canvas>
+    <div class="kit-h a" id="ru-a" role="slider" tabindex="0" aria-label="Top marker"></div><div class="kit-h b" id="ru-b" role="slider" tabindex="0" aria-label="Bottom marker"></div>
+    <div class="kit-ru-r" aria-live="polite"><b id="ru-v">--</b><span id="ru-v2"></span></div></div>
+  <div class="kit-bar"><div class="chips" role="radiogroup" aria-label="Units">${[["in", "Inches"], ["cm", "Centimeters"]].map(([k, l]) => `<button role="radio" aria-checked="${Rr.u === k}" data-ruu="${k}">${l}</button>`).join("")}</div>
+  ${Rr.u === "in" ? `<div class="chips" role="radiogroup" aria-label="Fraction">${[[8, "1/8"], [16, "1/16"], [32, "1/32"]].map(([v, l]) => `<button role="radio" aria-checked="${Rr.den === v}" data-rud="${v}">${l}</button>`).join("")}</div>` : ""}
+  <button class="btn ghost" id="ru-cal">${Rr.cal ? "Recalibrate" : "Calibrate (do this once)"}</button></div>
+  ${Rr.cal ? "" : `<p class="kit-warn">Not calibrated yet. Phone screens vary, so readings may be off by a few percent until you calibrate with a card or a quarter.</p>`}`;
+}
+function sRuler(b) {
+  const Rr = ru(), cv = $("#ru-c", b), box = $("#ru", b), ha = $("#ru-a", b), hb = $("#ru-b", b);
+  let ya = 40, yb = 40 + Rr.ppi * 2;
+  const draw = () => {
+    const W = box.clientWidth, Hh = box.clientHeight, dpr = devicePixelRatio || 1; cv.width = W * dpr; cv.height = Hh * dpr; cv.style.width = W + "px"; cv.style.height = Hh + "px";
+    yb = clamp(yb, 0, Hh); ya = clamp(ya, 0, Hh);
+    const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, Hh);
+    const top = Math.min(ya, yb), bot = Math.max(ya, yb);
+    c.fillStyle = "rgba(255,181,71,.10)"; c.fillRect(0, top, W, bot - top);
+    c.strokeStyle = "#F3F1EA"; c.fillStyle = "#F3F1EA"; c.font = "600 15px system-ui, sans-serif"; c.lineWidth = 1;
+    const ppu = Rr.u === "in" ? Rr.ppi : Rr.ppi / 2.54, sub = Rr.u === "in" ? 16 : 10;
+    for (let i = 0; ; i++) { const y = top + (i * ppu) / sub; if (y > Hh) break; const big = i % sub === 0, mid = Rr.u === "in" ? i % 8 === 0 : i % 5 === 0, q = Rr.u === "in" && i % 4 === 0;
+      const len = big ? 46 : mid ? 32 : q ? 24 : 14; c.beginPath(); c.moveTo(0, y + 0.5); c.lineTo(len, y + 0.5); c.stroke(); if (big && i) c.fillText(String(i / sub), len + 6, y + 5); }
+    for (let i = 1; ; i++) { const y = top - (i * ppu) / sub; if (y < 0) break; const big = i % sub === 0, len = big ? 46 : 10; c.globalAlpha = 0.35; c.beginPath(); c.moveTo(0, y + 0.5); c.lineTo(len, y + 0.5); c.stroke(); c.globalAlpha = 1; }
+    ha.style.top = ya + "px"; hb.style.top = yb + "px";
+    const px = bot - top, inch = px / Rr.ppi;
+    $("#ru-v", b).textContent = Rr.u === "in" ? `${frac(inch, Rr.den)} in` : `${(inch * 2.54).toFixed(1)} cm`;
+    $("#ru-v2", b).textContent = Rr.u === "in" ? `${(inch * 25.4).toFixed(1)} mm` : `${frac(inch, 16)} in`;
+  };
+  const drag = (h, set) => { let on = false; h.addEventListener("pointerdown", (e) => { on = true; h.setPointerCapture(e.pointerId); e.preventDefault(); });
+    h.addEventListener("pointermove", (e) => { if (!on) return; const r = box.getBoundingClientRect(); set(e.clientY - r.top); draw(); });
+    h.addEventListener("pointerup", () => { on = false; }); h.addEventListener("pointercancel", () => { on = false; });
+    h.addEventListener("keydown", (e) => { const st = e.shiftKey ? 10 : 1; if (e.key === "ArrowDown") { set((h === ha ? ya : yb) + st); draw(); e.preventDefault(); } if (e.key === "ArrowUp") { set((h === ha ? ya : yb) - st); draw(); e.preventDefault(); } }); };
+  drag(ha, (y) => { ya = y; }); drag(hb, (y) => { yb = y; });
+  const ro = new ResizeObserver(draw); ro.observe(box); onStop(() => ro.disconnect());
+  $$("[data-ruu]", b).forEach((x) => x.onclick = () => { Rr.u = x.dataset.ruu; save(); rerender(); });
+  $$("[data-rud]", b).forEach((x) => x.onclick = () => { Rr.den = +x.dataset.rud; save(); rerender(); });
+  $("#ru-cal", b).onclick = () => open("rucal");
+  draw();
+}
+const REFS = [["card", "Bank card, short side", 2.125], ["quarter", "US quarter, across", 0.955], ["bill", "Dollar bill, short side", 2.61]];
+function vRuCal() {
+  const Rr = ru(), r = REFS.find((x) => x[0] === (Rr.ref || "card"));
+  return `<p class="kit-c">Hold the ${r[0] === "quarter" ? "quarter flat on the screen" : r[0] === "card" ? "card flat on the screen, short side up and down" : "bill against the screen, short side up and down"}. Slide until the gold box is exactly as tall as it.</p>
+  <div class="chips kit-c" role="radiogroup" aria-label="What you're measuring with">${REFS.map(([k, l]) => `<button role="radio" aria-checked="${r[0] === k}" data-rcr="${k}">${l}</button>`).join("")}</div>
+  <div class="kit-rc"><div class="kit-rc-box ${r[0] === "quarter" ? "round" : ""}" id="rc-box"></div></div>
+  <div class="kit-bar"><button class="btn ghost" data-rcs="-1" aria-label="Smaller">−</button><input type="range" id="rc-r" class="kit-range" min="100" max="260" step="0.5" value="${Rr.ppi}" aria-label="Size"><button class="btn ghost" data-rcs="1" aria-label="Bigger">+</button></div>
+  <div class="kit-bar"><button class="btn primary lg" id="rc-ok">Save</button><button class="btn ghost" id="rc-x">Cancel</button></div>`;
+}
+function sRuCal(b) {
+  const Rr = ru(), r = REFS.find((x) => x[0] === (Rr.ref || "card")); let p = Rr.ppi;
+  const bx = $("#rc-box", b), rg = $("#rc-r", b);
+  const draw = () => { const h = p * r[2]; bx.style.height = h + "px"; bx.style.width = r[0] === "quarter" ? h + "px" : `min(100%, ${(r[0] === "card" ? h * 1.586 : h * 2.35).toFixed(1)}px)`; rg.value = p; };
+  rg.oninput = () => { p = +rg.value; draw(); };
+  $$("[data-rcs]", b).forEach((x) => x.onclick = () => { p = clamp(p + +x.dataset.rcs * 0.5, 100, 260); draw(); });
+  $$("[data-rcr]", b).forEach((x) => x.onclick = () => { Rr.ref = x.dataset.rcr; Rr.ppi = p; save(); rerender(); });

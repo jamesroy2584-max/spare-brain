@@ -1,0 +1,63 @@
+/* Daily routines (v124): a standard menu of everyday-care entries (teeth, meds, meals, water, shower, pets, chores, bedtime)
+   you switch on and off. Each one is a normal repeating task on your list with a time, optional days, a guide, and,
+   where it fits, a tracker link so checking it off also logs it. Missed ones roll forward without piling up. */
+window.NMRoutines = function (H) {
+"use strict";
+const { $, $$, esc } = H;
+const S = () => H.S();
+const R = () => { const s = S(); s.rt ||= {}; s.rt.pets ||= []; return s.rt; };
+const today = () => H.isoOff(0);
+const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], DOWL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MISS_MIN = 360; // 6 hours past its time and not done = missed for today
+
+const GRP = [["am", "Morning"], ["food", "Food and water"], ["body", "Body care"], ["meds", "Meds"], ["home", "Home"], ["eve", "Evening"], ["money", "Money workout"]];
+// key, group, title, time, minutes, effort, category, guide, tracker, days (null = every day), steps, importance
+// Which built-in tracker each routine feeds when checked off (meds, water, and the like use trk instead)
+const AK = { bed: "tidy", tidy: "tidy", dishes: "tidy", trash: "tidy", laundry: "tidy", sheets: "tidy", counters: "tidy" };
+const CAT = [
+  ["up", "am", "Up and out of bed", "07:00", 2, 1, "selfcare", "coachmorning", "up", null, "Sit up first, feet on the floor\nLights on or curtains open\nGlass of water"],
+  ["teetham", "am", "Brush teeth: morning", "07:30", 4, 1, "selfcare", "careteeth", "teeth", null, "Pea of fluoride toothpaste\nTwo minutes, sitting is fine\nSpit, don't rinse"],
+  ["medsam", "am", "Morning meds", "08:00", 2, 1, "medical", "caremeds", "meds", null, "Check today's pillbox slot\nTake them the way your doctor said", 3],
+  ["groom", "am", "Deodorant, face, hair", "08:15", 5, 1, "selfcare", "caregroom", null, null, "Deodorant\nWater on your face\nComb or brush"],
+  ["dress", "am", "Get dressed", "08:30", 10, 1, "selfcare", "caredress", null, null, "Clothes you laid out last night\nSit for socks and shoes\nComfy counts"],
+  ["bed", "am", "Pull the covers up", "08:45", 2, 1, "home", null, null, null, "Covers up counts as made"],
+  ["breakfast", "food", "Breakfast", "08:30", 10, 1, "selfcare", "careeat", "eat", null, "Something easy\nWater with it"],
+  ["lunch", "food", "Lunch", "12:30", 10, 1, "selfcare", "careeat", "eat", null, "Something easy\nWater with it"],
+  ["snack", "food", "Afternoon snack", "15:30", 5, 1, "selfcare", "hungry", "eat", null, "Protein plus something crunchy"],
+  ["dinner", "food", "Dinner", "18:00", 20, 2, "selfcare", "careeat", "eat", null, "Something easy\nWater with it"],
+  ["wateram", "food", "Glass of water: morning", "09:00", 2, 1, "selfcare", "carewater", "water", null, "One full glass, sip it"],
+  ["watermid", "food", "Glass of water: afternoon", "14:00", 2, 1, "selfcare", "carewater", "water", null, "One full glass, sip it"],
+  ["waterpm", "food", "Glass of water: evening", "19:00", 2, 1, "selfcare", "carewater", "water", null, "One full glass, sip it"],
+  ["shower", "body", "Shower or wash up", "19:00", 20, 2, "selfcare", "carebathe", "wash", null, "Sit if you can, lukewarm water\nA washcloth wash counts on a bad day"],
+  ["toilet", "body", "Bathroom break", "14:00", 5, 1, "selfcare", "caretoilet", null, null, "Go even if you don't feel it\nFeet on a stool"],
+  ["shave", "body", "Shave or trim", "08:20", 10, 2, "selfcare", "beardeasy", null, [0, 3], "Sit down\nWarm water first"],
+  ["nails", "body", "Check nails, trim if needed", "19:30", 10, 1, "selfcare", "caregroom", null, [0], "After a shower, when they're soft\nStraight across"],
+  ["hcheck", "meds", "Daily health check", "09:00", 2, 1, "medical", "nursecheck", null, null, "Meds, food, pain, anything new, skin, mood\nAbout 2 minutes, one question at a time"],
+  ["medsmid", "meds", "Midday meds", "13:00", 2, 1, "medical", "caremeds", "meds", null, "Check the pillbox slot", 3],
+  ["medspm", "meds", "Evening meds", "20:00", 2, 1, "medical", "caremeds", "meds", null, "Check the pillbox slot", 3],
+  ["pillbox", "meds", "Fill the pillbox", "19:00", 10, 1, "medical", "caremeds", null, [0], "Fill the empty days\nUnder a week left? Call in the refill", 3],
+  ["tidy", "home", "10-minute reset", "18:30", 10, 1, "home", "mess", null, null, "Timer for 10 minutes\nTrash first, then dishes, then stuff on the floor"],
+  ["dishes", "home", "Dishes, or load the dishwasher", "19:30", 15, 2, "home", "carekitchen", null, null, "Soak the crusty stuff\nSit on a stool\nAir-dry in the rack"],
+  ["trash", "home", "Trash to the curb", "19:00", 5, 2, "home", "carekitchen", null, [1], "Night before pickup\nChange the day to match your street"],
+  ["laundry", "home", "Laundry: one load", "10:00", 20, 2, "home", "carelaundry", null, [6], "Start it\nMove it\nUnload it sitting down\nBins count as put away"],
+  ["counters", "home", "Clear the counters", "20:00", 5, 1, "home", "carekitchen", null, null, "Kitchen counter: dishes to the sink, wipe the crumbs\nBathroom counter: put things back, quick wipe\nOne of the two counts"],
+  ["sheets", "home", "Change the sheets", "11:00", 15, 2, "home", "carelaundry", null, [6], "Strip it\nWash hot if they're cotton\nSecond set means no waiting"],
+  ["tomorrow", "eve", "Set up tomorrow", "20:30", 10, 1, "selfcare", "coachevening", null, null, "Clothes out\nMeds where you'll see them\nWrite down the first thing"],
+  ["teethpm", "eve", "Brush teeth: night", "21:00", 4, 1, "selfcare", "careteeth", "teeth", null, "Pea of fluoride toothpaste\nTwo minutes, sitting is fine\nSpit, don't rinse"],
+  ["charge", "eve", "Plug in your phone", "21:15", 2, 1, "home", null, null, null, "Phone, cane light, anything else that needs it"],
+  ["bedtime", "eve", "Get ready for bed", "21:30", 15, 1, "selfcare", "sleep", "bed", null, "Meds if they're due\nTeeth\nPhone across the room"],
+].map(([k, g, title, at, mins, eff, cat, guide, trk, dow, steps, imp]) => ({ k, g, title, at, mins, eff, cat, guide, trk, dow, steps, imp: imp || 2, ak: AK[k] ?? null }));
+/* v188 cleaning schedule: one area a day, plus monthly, every few months, and one bigger job per month of the year.
+   Built from a popular printable weekly chart, trimmed to one entry per day, with the daily stuff left to the Home group. */
+const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const CGRP = [["cw", "One area a day", "One short entry per weekday. Do one step or all of them. Sunday is off."], ["cw3", "Three area days", "Small place: Monday, Wednesday, and Saturday. Sunday is off."], ["cm", "Once a month", "Spread across the month so they don't land together."], ["cs", "Every few months", ""], ["cy", "One bigger job a month", "A different one each month of the year. Skip any that don't fit your place."]];
+const CLEAN = [
+  ["cmon", "cw", "Monday: living room and bedroom", 10, 20, 1, [1], "Clear the walkways and hallway\nDust the living room, top to bottom\nDust the bedroom\nPut things back on one bedroom surface\nStart the grocery list", "Any one step counts\nAn extension duster saves reaching and bending\nSort from a chair: bring the stuff to you", "mess"],
+  ["ctue", "cw", "Tuesday: bathroom", 10, 20, 2, [2], "Fan on, spray the toilet, sink, and shower, let it sit\nMirror and sink\nToilet, brush inside last\nShower and tub\nSweep the floor", "Any one step counts\nLet the spray soak while you sit for 5 minutes\nLong-handled scrubber and brush, a shower stool for the tub", "cleanbath"],
+  ["cwed", "cw", "Wednesday: kitchen", 10, 20, 2, [3], "Microwave: lemon water steam, then wipe\nStovetop\nFronts and handles of the fridge and appliances\nKitchen sink\nSweep or Swiffer the floor", "Any one step counts\nA tall stool at the counter\nJust the stovetop is a full win", "cleankitchen"],
+  ["cthu", "cw", "Thursday: fridge and the little stuff", 10, 15, 1, [4], "Toss old leftovers and anything past its date\nWipe the remotes, phone, and light switches\nWater the plants\nPut things back in the living room\nCar: trash and cups out", "Any one step counts\nDo the wiping sitting down: bring the remotes and phone to you", "cleankitchen"],
+  ["cfri", "cw", "Friday: surfaces and cupboards", 10, 15, 1, [5], "Wipe the counters and table\nWipe down the furniture\nOne cupboard or one pantry shelf\nCatch up on anything you missed this week", "Any one step counts\nCatch-up is optional. Missing a day is normal", "cleanlow"],
+  ["csat", "cw", "Saturday: towels and rugs", 10, 20, 2, [6], "Wash the towels and bath mat\nVacuum the rugs\nCarry out the storage or donate pile\nSheets and laundry have their own entries in Home", "Any one step counts\nA cordless stick vacuum is lighter than an upright", "carelaundry"],
+  ["csm1", "cw3", "Kitchen and bathroom", 10, 20, 2, [1], "Bathroom: spray, let it sit, mirror, sink, toilet, shower\nKitchen: microwave, stovetop, handles, sink\nOne floor sweep for both", "Any one step counts\nBathroom one week, kitchen the next is fine too", "cleansmall"],
+  ["csm2", "cw3", "Living and sleeping space", 10, 15, 1, [3], "Clear the walkways\nDust top to bottom\nPut things back\nWipe the remotes, phone, and switches\nToss old leftovers in the fridge", "Any one step counts\nAn extension duster saves reaching", "cleansmall"],
+  ["csm3", "cw3", "Laundry, rugs, and catch-up", 10, 20, 2, [6], "Towels and bath mat\nVacuum or shake the rugs\nStorage or donate pile out\nAnything you missed this week", "Any one step counts\nShaking a small rug outside beats hauling a vacuum", "cleansmall"],

@@ -1,0 +1,122 @@
+      rear = { t }; rearT = t; rearOn = null; F.rear = true; save(); rearOnUi(); run();
+    } catch (e) { rearUi(`<p class="muted sm">${e && e.name === "NotAllowedError" ? "The real flashlight is part of the camera, so it needs camera permission. The screen light still works." : "Couldn't reach the real flashlight. The screen light still works."}</p>`); F.rear = false; save(); }
+  }
+  if (IOS) rearUi(`<p class="muted sm">iPhone doesn't let web apps turn on the real flashlight. For that, swipe down for Control Center. This screen light works anywhere.</p>`);
+  else if (rear) { rearT = rear.t; rearOn = null; rearOnUi(); }
+  else if (F.rear) rearStart();
+  else rearUi(`<span class="kit-lbl">Camera light on the back of the phone</span><button class="btn ghost sm" data-flr>Turn on the camera light too</button><span class="muted sm">Works on most Android phones.</span>`);
+  run();
+}
+
+// =====================================================================
+// LEVEL and ANGLE FINDER
+// =====================================================================
+const lv = () => (K().lv ||= { snd: false, zero: null });
+function vLevel() {
+  const L = lv();
+  return `<div class="kit-perm" hidden></div>
+  <div class="kit-lv" id="lv">
+    <div class="kit-vial-s" id="lv-s" aria-hidden="true"><div class="kit-ring r1"></div><div class="kit-ring r2"></div><div class="kit-cross"></div><div class="kit-bub" id="lv-sb"></div></div>
+    <div class="kit-vial-e" id="lv-e" aria-hidden="true" hidden><div class="kit-tube"><span class="kit-mk l"></span><span class="kit-mk r"></span><div class="kit-bub e" id="lv-eb"></div></div></div>
+    <div class="kit-read" aria-live="polite"><div class="kit-big" id="lv-a">--</div><div class="kit-sub" id="lv-st">Waiting for the tilt sensor...</div><div class="kit-sub2" id="lv-sl"></div></div>
+    <div class="kit-mode muted sm" id="lv-m"></div>
+  </div>
+  <div class="kit-bar">
+    <button class="btn ghost" id="lv-hold" aria-pressed="false">Hold</button>
+    <button class="btn ghost" id="lv-zero">${L.zero ? "Clear zero" : "Set zero"}</button>
+    <button class="btn ghost" id="lv-cal">Calibrate</button>
+    <button class="btn ghost" id="lv-snd" aria-pressed="${L.snd}">${L.snd ? "Sound on" : "Sound off"}</button>
+  </div>
+  <div class="kit-calbox" id="lv-calbox" hidden></div>`;
+}
+function sLevel(b) {
+  const L = lv(); let u = null, mode = "s", hold = false, wasLvl = false, cal = 0, m1 = null;
+  const sb = $("#lv-sb", b), eb = $("#lv-eb", b), A = $("#lv-a", b), ST = $("#lv-st", b), SL = $("#lv-sl", b), MD = $("#lv-m", b);
+  const draw = () => {
+    if (!u || hold) return;
+    const v = toView(u), z = v[2];
+    if (mode === "s" && Math.abs(z) < 0.55) mode = "e"; else if (mode === "e" && Math.abs(z) > 0.8) mode = "s";
+    $("#lv-s", b).hidden = mode !== "s"; $("#lv-e", b).hidden = mode !== "e";
+    let shown, lvl;
+    if (mode === "s") {
+      let tx = Math.atan2(v[0], Math.abs(z)) * D, ty = Math.atan2(v[1], Math.abs(z)) * D;
+      if (L.zero && L.zero.m === "s") { tx -= L.zero.x; ty -= L.zero.y; }
+      const t = Math.hypot(tx, ty); lvl = t < 0.3; shown = t;
+      const k = 13 / 1; sb.style.transform = `translate(${clamp(tx * k, -112, 112)}px, ${clamp(-ty * k, -112, 112)}px)`;
+      A.textContent = `${f1(t)}°`;
+      const parts = []; if (Math.abs(tx) >= 0.3) parts.push(tx > 0 ? `right side high ${f1(Math.abs(tx))}°` : `left side high ${f1(Math.abs(tx))}°`); if (Math.abs(ty) >= 0.3) parts.push(ty > 0 ? `top high ${f1(Math.abs(ty))}°` : `bottom high ${f1(Math.abs(ty))}°`);
+      ST.textContent = lvl ? "Level" : parts.join(", ").replace(/^./, (c) => c.toUpperCase());
+      SL.textContent = lvl ? "Flat both ways" : slopeTxt(t);
+      MD.textContent = L.zero && L.zero.m === "s" ? "Lying flat · measuring from your zero" : "Lying flat · checks both directions";
+    } else {
+      let a = Math.atan2(v[0], v[1]) * D; a = ((a + 45) % 90 + 90) % 90 - 45;
+      if (L.zero && L.zero.m === "e") a = ((a - L.zero.a + 45) % 90 + 90) % 90 - 45;
+      lvl = Math.abs(a) < 0.25; shown = Math.abs(a);
+      eb.style.transform = `translateX(${clamp(a * 14, -130, 130)}px)`;
+      A.textContent = `${f1(Math.abs(a))}°`;
+      ST.textContent = lvl ? "Level / plumb" : a > 0 ? "Right end high" : "Left end high";
+      SL.textContent = lvl ? "Edges are true" : `${slopeTxt(a)} · ${frac(Math.tan(Math.abs(a) * R) * 48, 16)} in over 4 ft`;
+      MD.textContent = L.zero && L.zero.m === "e" ? "On its edge · measuring from your zero" : "On its edge · bottom edge level, side edges plumb";
+    }
+    $("#lv", b).classList.toggle("ok", lvl);
+    if (lvl && !wasLvl && L.snd) { beep(1046, 110); buzz(30); }
+    wasLvl = lvl;
+  };
+  const start = () => onStop(listenTilt((x) => { u = x; if (!cal) draw(); else calTick(x); }, () => noMotionBox(b, start)));
+  start();
+  // Hold
+  const hb = $("#lv-hold", b); hb.onclick = () => { hold = !hold; hb.setAttribute("aria-pressed", hold); hb.textContent = hold ? "Holding. Tap to release" : "Hold"; };
+  // Zero (angle finder)
+  $("#lv-zero", b).onclick = () => {
+    if (L.zero) { L.zero = null; save(); toast("Level reset. It measures true level again."); return rerender(); }
+    if (!u) return; const v = toView(u);
+    if (mode === "s") { const z = Math.abs(v[2]); L.zero = { m: "s", x: Math.atan2(v[0], z) * D, y: Math.atan2(v[1], z) * D }; }
+    else { let a = Math.atan2(v[0], v[1]) * D; a = ((a + 45) % 90 + 90) % 90 - 45; L.zero = { m: "e", a }; }
+    save(); toast("Starting angle set. The level now measures from this angle."); rerender();
+  };
+  $("#lv-snd", b).onclick = () => { L.snd = !L.snd; save(); if (L.snd) beep(880, 80); rerender(); };
+  // Calibrate: lay flat, read, turn 180 degrees on the same spot, read again. The average is the phone's own error.
+  const cb = $("#lv-calbox", b);
+  let avg = [], need = 0;
+  function calTick(x) { if (need) { avg.push(x); if (avg.length >= need) { need = 0; calStep(); } } }
+  function calStep() {
+    const m = avg.reduce((s, x) => [s[0] + x[0], s[1] + x[1]], [0, 0]).map((s) => s / avg.length);
+    if (cal === 1) { m1 = m; cal = 2; cb.innerHTML = `<p><b>Step 2 of 2.</b> Turn the phone around (180°) on the same spot, so the top points the other way. Then tap Read.</p><div class="cta-row"><button class="btn primary" data-cr2>Read</button><button class="btn ghost" data-cx>Cancel</button></div>`; bindCal(); }
+    else if (cal === 2) {
+      const old = K().cal || [0, 0];
+      // raw readings had the old calibration subtracted; add it back before averaging
+      K().cal = [old[0] + (m1[0] + m[0]) / 2, old[1] + (m1[1] + m[1]) / 2]; save(); cal = 0;
+      cb.innerHTML = `<p><b>Calibrated.</b> Offset saved on this phone. Redo it if you drop the phone or change cases.</p><div class="cta-row"><button class="btn ghost" data-cdone>Done</button></div>`; bindCal();
+    }
+  }
+  function bindCal() {
+    const g = (s, f) => { const e = $(s, cb); if (e) e.onclick = f; };
+    g("[data-cr1]", () => { cal = 1; avg = []; need = 40; cb.querySelector("p").innerHTML = "<b>Reading.</b> Hold still..."; });
+    g("[data-cr2]", () => { avg = []; need = 40; cb.querySelector("p").innerHTML = "<b>Reading.</b> Hold still..."; });
+    g("[data-cx]", () => { cal = 0; need = 0; cb.hidden = true; });
+    g("[data-creset]", () => { delete K().cal; save(); cal = 0; cb.hidden = true; toast("Ruler calibration reset."); rerender(); });
+    g("[data-cdone]", () => { cb.hidden = true; rerender(); });
+  }
+  $("#lv-cal", b).onclick = () => { cb.hidden = false; cal = 0; cb.innerHTML = `<p><b>Step 1 of 2.</b> Lay the phone flat on a table, screen up, away from the edge. Mark where it sits with your finger. Tap Read.</p><p class="muted sm">The table doesn't need to be level. Two readings, turned around, cancel out the table and leave the phone's own error. Take it out of a lumpy case first.</p><div class="cta-row"><button class="btn primary" data-cr1>Read</button><button class="btn ghost" data-cx>Cancel</button>${K().cal ? `<button class="btn ghost" data-creset>Reset</button>` : ""}</div>`; bindCal(); };
+}
+
+// =====================================================================
+// PLUMB BOB (phone against a post) and CAMERA PLUMB LINE
+// =====================================================================
+function vPlumb() {
+  return `<div class="kit-perm" hidden></div>
+  <div class="kit-pb ${K().pbs ? "sun" : ""}" id="pb">
+    <svg class="kit-pbsvg" viewBox="-100 0 200 300" aria-hidden="true"><line x1="-100" y1="270" x2="100" y2="270" class="kit-pb-g"/><line x1="0" y1="10" x2="0" y2="270" class="kit-pb-ref"/><g id="pb-sw"><line x1="0" y1="10" x2="0" y2="230" class="kit-pb-str"/><path d="M0 262 L-14 236 Q0 222 14 236 Z" class="kit-pb-bob"/></g><circle cx="0" cy="10" r="5" class="kit-pb-pin"/></svg>
+    <div class="kit-pb-r" aria-live="polite">
+      <div><span class="kit-lbl">Side to side</span><b class="kit-mid" id="pb-lr">--</b><span class="kit-sub" id="pb-lrt"></span></div>
+      <div><span class="kit-lbl">Toward / away</span><b class="kit-mid" id="pb-fb">--</b><span class="kit-sub" id="pb-fbt"></span></div>
+    </div>
+    <p class="muted sm kit-c">Hold the back of the phone flat against the post or wall, screen facing you. Check two sides of a post, at a right angle, for a full read.</p>
+  </div>
+  <div class="kit-bar"><button class="btn ghost" id="pb-sun" aria-pressed="${!!K().pbs}">${K().pbs ? "Extra contrast for sunlight: on" : "Extra contrast for sunlight: off"}</button><button class="btn ghost" id="pb-cam">Camera plumb line</button></div>`;
+}
+function sPlumb(b) {
+  let u = null; const sw = $("#pb-sw", b);
+  const over = (deg, len) => frac(Math.tan(Math.abs(deg) * R) * len, 16);
+  const draw = () => {
+    if (!u) return; const v = toView(u);

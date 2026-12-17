@@ -1,0 +1,18 @@
+const {chromium}=require('/home/user/node_modules/playwright');
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,serviceWorkers:'block'})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));const o={};const W=(ms)=>p.waitForTimeout(ms);
+const tilt=(x,y,z,beta,gamma)=>p.evaluate(([x,y,z,beta,gamma])=>{for(let i=0;i<40;i++){dispatchEvent(new DeviceOrientationEvent('deviceorientation',{alpha:0,beta,gamma}));dispatchEvent(new DeviceMotionEvent('devicemotion',{accelerationIncludingGravity:{x,y,z}}));}},[x,y,z,beta,gamma]);
+await p.goto('http://localhost:8777/');await W(800);await p.click('[data-view="tools"]');await W(300);
+await p.click('[data-kit="flash"]');await W(300);await p.click('#fl-pre');await W(300);
+o.l1=await p.$eval('#fl-light',e=>[e.style.background,e.style.opacity]);await p.screenshot({path:'/tmp/wq3/n1.png'});
+await p.click('#fl-sw');await W(200);o.l2=await p.$eval('#fl-light',e=>[e.style.background,e.style.opacity]);
+await p.click('#fl-light',{position:{x:200,y:150}});await W(200);o.swVisBare=await p.$eval('#fl-sw',e=>e.getBoundingClientRect().height>0);await p.screenshot({path:'/tmp/wq3/n2.png'});
+await p.click('#kit-x').catch(()=>{});await p.keyboard.press('Escape');await W(300);
+await p.click('[data-kit="flash"]');await W(300);o.l3=await p.$eval('#fl-light',e=>e.style.background);
+await p.click('#kit-x');
+await p.goto('http://localhost:8777/#nightlight');await W(1200);o.hash=await p.$eval('#fl-light',e=>e.style.background).catch(()=>'none');
+await p.keyboard.press('Escape');await W(200);await p.click('[data-view="tools"]');await W(300);
+await p.click('[data-kit="plumb"]');await W(300);await tilt(-0.4,9.8,0.6,86,2.3);await W(300);await p.screenshot({path:'/tmp/wq3/n3.png'});
+await p.click('#pb-sun');await W(300);await tilt(-0.4,9.8,0.6,86,2.3);await W(300);await p.screenshot({path:'/tmp/wq3/n4.png'});
+await tilt(0,9.81,0,90,0);await W(300);await p.screenshot({path:'/tmp/wq3/n5.png'});
+o.ov=await p.evaluate(()=>{const k=document.querySelector('#kit-b');return k.scrollWidth>k.clientWidth});
+console.log(JSON.stringify({o,errs},null,1));await b.close()})();

@@ -1,0 +1,12 @@
+const {chromium}=require('/home/user/node_modules/playwright');
+const BASE=process.argv[2]||'http://localhost:8777/';
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844}});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));const o={};
+await p.goto(BASE);await p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:20000});await p.waitForTimeout(3000);
+o.cached=await p.evaluate(async()=>{const ks=await caches.keys();const c=await caches.open(ks.find(k=>k.startsWith('nm-v')));return !!(await c.match('light/index.html'))});
+await p.goto(BASE+'light/index.html');await p.waitForTimeout(300);let t=Date.now();await p.goto(BASE+'#nightlight');await p.waitForSelector('#lt',{state:'attached'});o.viaHash=[p.url(),Date.now()-t+'ms'];
+t=Date.now();await p.goto(BASE+'light/index.html');await p.waitForSelector('#lt',{state:'attached'});o.direct=Date.now()-t+'ms';
+o.bg=await p.$eval('#lt',e=>e.style.background);
+await ctx.setOffline(true);t=Date.now();await p.goto(BASE+'light/index.html');await p.waitForSelector('#lt',{state:'attached'});o.offline=Date.now()-t+'ms';
+await p.goto('about:blank');await p.goto(BASE+'#nightlight').catch(e=>o.offErr=e.message);await p.waitForSelector('#lt',{timeout:8000}).catch(()=>o.offHash='fail');o.offHashUrl=p.url();
+await ctx.setOffline(false);
+console.log(JSON.stringify({o,errs},null,1));await b.close()})();

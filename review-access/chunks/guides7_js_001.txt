@@ -1,0 +1,95 @@
+/* Spare Brain field guides, part 7: social survival, holiday edition, hydration, and neurodivergent-friendly extras.
+   grp "social" = Social survival, grp "hol" = Holiday edition. */
+(() => {
+const SPOT = ["Gilovich et al. (2000): The spotlight effect (PubMed)", "https://pubmed.ncbi.nlm.nih.gov/10707330/"];
+const HARSH = ["Savitsky et al. (2001): Others judge us less harshly than we think (PubMed)", "https://pubmed.ncbi.nlm.nih.gov/11474724/"];
+const ASK = ["Huang et al. (2017): Question-asking increases liking (PubMed)", "https://pubmed.ncbi.nlm.nih.gov/28447835/"];
+const END = ["Mastroianni et al. (2021): Do conversations end when people want them to? (PMC)", "https://pmc.ncbi.nlm.nih.gov/articles/PMC7958231/"];
+const PROD = ["MacLeod et al. (2010): The production effect, saying words aloud improves memory (APA PsycNet)", "https://psycnet.apa.org/record/2010-08037-009"];
+const STIM = ["Cleveland Clinic: Understanding stimming", "https://health.clevelandclinic.org/what-is-stimming"];
+const SENS = ["Cleveland Clinic: How to manage sensory overload", "https://health.clevelandclinic.org/sensory-overload"];
+const OVER = ["NewYork-Presbyterian: 7 ways to cope with overstimulation", "https://www.nyp.org/healthmatters/7-psychologist-approved-ways-to-cope-with-overstimulation"];
+const NASX = ["National Autistic Society: Christmas tips for autistic people and families", "https://www.autism.org.uk/advice-and-guidance/going-out-leisure-and-travel/christmas"];
+const NASR = ["National Autistic Society: Order, predictability, and routine", "https://www.autism.org.uk/advice-and-guidance/about-autism/preference-for-order-predictability-or-routine"];
+const APAH = ["APA: Holidays don't have to mean excess stress", "https://www.apa.org/topics/stress/holiday-season"];
+const APAG = ["APA: Gift-giving stress", "https://www.apa.org/topics/stress/holiday-gift-giving"];
+const BURN = ["Raymaker et al. (2020): Defining autistic burnout (PMC)", "https://pmc.ncbi.nlm.nih.gov/articles/PMC7313636/"];
+const UNO = ["UN Ombudsman: Difficult conversation tips", "https://www.un.org/ombudsman/resources/tips/difficult-conversation"];
+const NO = ["Psych Central: 14 ways to say no", "https://psychcentral.com/blog/building-healthy-boundaries-14-different-ways-to-say-no"];
+const JAN = ["Job Accommodation Network: Employee guide to requesting accommodations", "https://askjan.org/publications/individuals/employee-guide.cfm"];
+const JANL = ["Job Accommodation Network: Sample accommodation request letter", "https://askjan.org/media/accommrequestltr.cfm"];
+const ROCK = ["Cleveland Clinic: The grey rock method", "https://health.clevelandclinic.org/grey-rock-method"];
+const ROCK2 = ["University of Michigan Psychology: When gray rocking helps, and when it doesn't", "https://prod.lsa.umich.edu/psych/news-events/all-news/faculty-news/-gray-rocking--is-a-way-to-deal-with-difficult-people--here-s-ho.html"];
+const DV = ["National Domestic Violence Hotline", "https://www.thehotline.org/"];
+const WMS = ["AAFP: Wilderness Medical Society guidelines on hyponatremia (PDF)", "https://www.aafp.org/afp/2021/0215/p252.pdf"];
+const REI = ["REI: How to stay hydrated on the trail", "https://www.rei.com/learn/expert-advice/hydrate.html"];
+const BIBE = ["NPS Big Bend: Hike smart", "https://www.nps.gov/bibe/planyourvisit/hike-smart.htm"];
+const MSB = ["National MS Society: Urinary dysfunction and MS (PDF)", "https://nms2cdn.azureedge.net/cmssite/nationalmssociety/media/msnationalfiles/brochures/brochure-urinary-dysfunction-and-ms.pdf"];
+const MSAA = ["MSAA: Bladder dysfunction", "https://mymsaa.org/ms-information/symptoms/bladder-dysfunction/"];
+const L988 = ["988 Suicide & Crisis Lifeline", "https://988lifeline.org/"];
+const WHO_S = ["strangers", "coworkers", "classmates"], WHO_F = ["family"];
+const SOC = (o) => ({ head: ["anxious", "lonely", "fine"], loc: ["out", "work", "school", "waiting"], who: WHO_S, ...o });
+const HOL = (o) => ({ head: ["anxious", "overwhelmed", "fine"], loc: ["home", "out", "car"], who: WHO_F, ...o, kw: [...new Set([...(o.kw || []), "holiday", "holidays"])] });
+
+window.GUIDES.push(
+/* ---------- Social survival ---------- */
+{
+  id: "awk", grp: "social", title: "Awkward in Public: A Field Manual", short: "Tips for social situations that feel awkward", mins: 10, e: 1,
+  voice: "Everyone is the star of their own movie. You're an extra in theirs. Extras get to relax.",
+  callouts: ["Arrive with a job: a drink, a dish, a task.", "Stand near the snacks. Snacks are a conversation starter.", "Two scripts in your pocket: an opener and an exit.", "Spotlight check: they're busy thinking about themselves."],
+  steps: [
+    "Know the science. People overestimate how much others notice them, by a lot. In one study, people wearing an embarrassing T-shirt guessed about twice as many people noticed it as really did.",
+    "Give yourself a job. Bring a dish, refill the ice, take photos, walk the dog. A job gives your hands and brain somewhere to go.",
+    "Pick your spot. Near the food or the door works. Corners are fine. You can always see the exit.",
+    "Load one opener: \"How do you know the host?\" It works at every party ever thrown.",
+    "Load one exit: \"I'm going to grab a refill. Good talking with you.\" Then actually grab a refill.",
+    "Hands problem? Hold a drink. Any drink. Water counts.",
+    "Eye contact is optional-ish. Looking at their eyebrows, nose, or mouth reads the same as eye contact from a few feet away.",
+    "Set a minimum, not a maximum. \"I'll stay 45 minutes\" is a win. Anything extra is bonus points."
+  ],
+  shortcut: "Find the dog, the baby, or the person refilling chips. All three are easy company and nobody expects sparkling conversation.",
+  avoid: ["Don't rehearse every possible conversation. Two scripts is plenty. The rest you improvise, and that's fine.", "Don't judge your night by how smooth you were. Judge it by whether you showed up."],
+  sources: [SPOT, HARSH, ASK],
+  m: SOC({ kw: ["awkward", "party", "social", "public", "shy", "social anxiety", "event", "gathering", "mingle"] })
+},
+{
+  id: "smalltalk", grp: "social", title: "Small Talk Cheat Codes", short: "Everyone's chatting and your mind is blank", mins: 10, e: 1,
+  voice: "Small talk isn't about the weather. It's two people checking that the other one is friendly. That's the whole test.",
+  callouts: ["Ask a question.", "Ask a follow-up about their answer.", "Share one small thing about you.", "Repeat, or say a friendly goodbye."],
+  steps: [
+    "The loop: ask, follow up, share, repeat. You don't need clever. You need curious.",
+    "Follow-up questions are the cheat code. People who ask more follow-ups get liked more, according to Harvard research.",
+    "Easy topics: how they know the host, what they're up to this weekend, any trips coming up, what they're into lately.",
+    "Follow-up starters: \"How'd you get into that?\" \"What's the best part?\" \"Wait, how does that work?\"",
+    "Got a special interest? Use it carefully. Share a short version, then ask, \"Do you want the long version?\" Respect the answer.",
+    "Silence happens. Count to three, then ask another question or comment on something nearby: the food, the music, the dog.",
+    "Forgot what they said? Say so. \"Sorry, my brain dropped that. Say it again?\" Most people are flattered you want to hear it."
+  ],
+  shortcut: "\"What's keeping you busy these days?\" works on everyone: retirees, kids, bosses, the cousin you see once a year.",
+  avoid: ["Don't open with money, health, politics, or religion with someone you just met.", "Don't monologue. If you've talked for two minutes straight, toss it back with a question."],
+  sources: [ASK, SPOT],
+  m: SOC({ kw: ["small talk", "conversation", "nothing to say", "chat", "mingle", "party", "networking", "awkward"] })
+},
+{
+  id: "names", grp: "social", title: "Forgot Someone's Name", short: "They know your name, and you forgot theirs", mins: 5, e: 1,
+  voice: "Everyone forgets names. You're just the one who feels bad about it.",
+  callouts: ["Say their name out loud right away.", "Hook it to something: Rae with the red hat.", "Ask a friend, quietly.", "Or just admit it. Nobody minds."],
+  steps: [
+    "When you first hear a name, say it back out loud: \"Nice to meet you, Rae.\" Saying words aloud helps them stick, per memory research.",
+    "Hook the name to something you can see. Rae, red hat. Maria, made the dip.",
+    "Use the name once more before you part: \"Good talking with you, Rae.\"",
+    "Already forgot? Introduce them to someone else: \"Have you met my friend Sam?\" They usually say their own name.",
+    "Or ask a friend quietly: \"Who's the guy in the red hat?\"",
+    "Or just own it: \"I'm so sorry, I've blanked on your name.\" This works fine, and most people are relieved they're not the only one.",
+    "Afterward, put the name in your phone: name plus one detail."
+  ],
+  shortcut: "\"Remind me your name?\" said with a smile is socially fine, even the second time. The third time, make it a joke.",
+  avoid: ["Don't fake knowing a name for months. The longer you wait, the more awkward it gets.", "Don't guess. A wrong name is worse than asking."],
+  sources: [PROD],
+  m: SOC({ kw: ["name", "names", "forgot", "forget", "remember names", "memory", "introductions"] })
+},
+{
+  id: "exit", grp: "social", title: "Leave a Conversation (or a Party)", short: "Trapped by a talker, or just done", mins: 5, e: 1,
+  voice: "Conversations almost never end when anyone wants them to. You're not rude for leaving. You're doing everyone a favor.",
+  callouts: ["Wait for a pause, not a perfect moment.", "Say something nice about the chat.", "Name where you're going next.", "Then actually go there."],
+  steps: [

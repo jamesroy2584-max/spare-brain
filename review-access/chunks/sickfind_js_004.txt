@@ -1,0 +1,94 @@
+    call: "Getting worse, or something feels wrong even if you can't name it: call your doctor or the nurse line. Trust that feeling." },
+};
+
+// ---------- Wiped out: what it feels like, what set it off ----------
+const TFEEL = [
+  ["heavy", "Heavy body", "Like walking through mud, or wearing a lead coat."],
+  ["fog", "Foggy brain", "Words and thoughts are slow. Hard to follow things."],
+  ["sleepy", "Sleepy", "Eyes want to close. Could nod off sitting up."],
+  ["weak", "Muscles give out after using them", "Legs or hands work at first, then quit."],
+  ["wired", "Wired but tired", "Exhausted and can't settle."],
+  ["flat", "Flat, no interest in anything", "Even fun things feel like too much."],
+  ["sickish", "Run down, achy, like I'm getting sick", "Scratchy throat, chills, or just off."],
+  ["stand", "Woozy when I stand up", "Lightheaded, or worse upright and better lying down."],
+  ["dunno", "Just tired. Can't describe it", "That's fine. The next question helps more."],
+];
+const TCLUE = [
+  ["hot", "Got hot, or it's a hot day"], ["sleep", "Slept badly or not enough"], ["did", "Did a lot yesterday or the last couple of days"],
+  ["meds", "New med, dose change, or meds at a different time"], ["fuel", "Haven't eaten or had much water"], ["people", "Lots of people, noise, or masking"],
+  ["sick", "Fighting a bug, or just got over one"], ["pm", "Gets worse as the day goes on"], ["pain", "Pain kept me up or wore me down"],
+  ["weeks", "Been like this for 2 weeks or more"], ["mood", "Down or hopeless most days lately"],
+];
+const TFL = Object.fromEntries(TFEEL.map((f) => [f[0], f[1]]));
+const TCL = Object.fromEntries(TCLUE.map((c) => [c[0], c[1]]));
+const BAT = [[0, "Empty", "Can barely move"], [1, "Low", "Basics only"], [2, "Half", "A couple of small things"], [3, "OK", "Most of a normal day"], [4, "Good", "Feeling decent"]];
+const BUDGET = [
+  "Floor day. Water, food you don't have to cook, meds, bathroom, rest. That's the whole job today, and it counts.",
+  "One thing that matters, then rest. Pick it now so you don't spend the energy deciding later.",
+  "Two small things with rest between them. Stop before you feel done, not after.",
+  "A mostly normal day. Plan rests before you need them, and stop at about 70 percent.",
+  "Use it, don't spend it all. Good days are when crashes get set up. Save some for tomorrow.",
+];
+
+const TKIND = {
+  msfat: { n: "MS fatigue", g: "msfatigue", what: "MS fatigue (lassitude) is its own thing. It often shows up daily, gets worse as the day goes on, comes on suddenly, and gets worse in heat. It isn't about willpower or how much you slept.", steps: [
+    ["Rest before you're empty", "Short planned rests, 10 to 20 minutes, beat one big crash. Lie down if you can.", ["guide", "carepace"]],
+    ["Cool down", "Cold drink, fan, cool cloth. Even small temperature drops help MS fatigue.", ["guide", "msheat"]],
+    ["Do the most important thing first", "Morning energy is usually your best. Spend it on what matters."],
+    ["Sit to do things", "Shower chair, sit to cook, sit to dress. Standing costs a lot."],
+    ["Tell your neurologist if it's new or worse", "There are rehab programs and medicines that can help."]],
+    call: "Suddenly much worse, or with new MS symptoms lasting over a day: call your neurologist. Worse for weeks: bring it up at your next visit; check for sleep, mood, meds, and thyroid or blood count causes too." },
+  heat: { n: "Heat fatigue", g: "msheat", what: "Heat drains people with MS fast. Even a small rise in body temperature can slow nerves down. It usually lifts once you cool off.", steps: [
+    ["Cool down now", "AC, fan, cold drink, cool cloth on your neck and wrists.", ["guide", "msheat"]],
+    ["Lie down somewhere cool for 20 minutes", "Let your temperature come down."],
+    ["Water", "Sweating plus heat drains you."],
+    ["Plan around the heat", "Errands early or late. Cooling vest or neck wrap for the outside stuff."]],
+    call: "Confused, not sweating, very hot skin, or fainting in the heat: call 911 (heat stroke). Not lifting after you're cool, or new symptoms: call your neurologist." },
+  sleepd: { n: "Sleep debt", g: "sleep", what: "Short or broken sleep piles up. Pain, bathroom trips, heat, and a busy brain all chip away at it.", steps: [
+    ["A short nap, 20 to 30 minutes, before 3 PM", "Set an alarm. Long late naps wreck tonight."],
+    ["Lighter day", "Cut what you can."],
+    ["Earlier, cooler bedtime tonight", "Fan, dark room, screens off a bit earlier.", ["guide", "mssleep"]],
+    ["Notice what broke your sleep", "Pain, bladder, heat, worry? Each has its own fix."]],
+    call: "Loud snoring, gasping, or waking up choking: tell your doctor (sleep apnea is common and treatable). Bad sleep most nights for weeks: tell your doctor or neurologist." },
+  crash: { n: "Crash after doing too much", g: "coachcrash", what: "You spent more than you had in the last day or two, and the bill came due. Common with MS and chronic pain. Pushing through usually makes it longer.", steps: [
+    ["Make today a floor day", "Basics only. Cancel or move what you can.", ["guide", "coachcrash"]],
+    ["Rest lying down, more than once", "Real rest: no scrolling, no planning."],
+    ["Eat and drink without cooking", "Whatever's easy."],
+    ["Next time, stop at 70 percent", "The crash usually comes a day after the overdoing.", ["guide", "carepace"]]],
+    call: "Crashes getting longer or more frequent, or not recovering after several days: talk to your doctor or neurologist." },
+  meds: { n: "Medicine side effect", g: "medpreg", what: "Drowsiness and fatigue are common side effects of many meds, including nerve pain meds like pregabalin, muscle relaxers, some allergy medicines, and pain medicine. New doses and timing changes hit hardest.", steps: [
+    ["Check what changed", "New med, new dose, different time, or doubled up by mistake?", ["guide", "medpreg"]],
+    ["Don't stop a medicine on your own", "Some, including pregabalin, shouldn't be stopped suddenly. Call your prescriber or pharmacist."],
+    ["Ask about timing", "Sometimes moving a dose to bedtime fixes daytime drowsiness."],
+    ["No driving while drowsy", "Get a ride if you need one."]],
+    call: "So drowsy you can't stay awake, confused, or breathing slowly: call 911. New fatigue after a med change: call your prescriber or pharmacist." },
+  fuel: { n: "Running on empty", g: "careeat", what: "Not enough food or water drains energy fast and quietly. Easy to miss when you're foggy.", steps: [
+    ["Drink a full glass of water", "Then keep a bottle in reach.", ["guide", "carewater"]],
+    ["Eat something with protein", "Eggs, peanut butter, cheese, a protein shake. Even a few bites.", ["guide", "careeat"]],
+    ["Rest 15 minutes", "Let it land."],
+    ["Set up easy food for next time", "Snacks you don't have to cook, within arm's reach."]],
+    call: "Still wiped after eating and drinking well for a couple of days: talk to your doctor." },
+  over: { n: "Sensory or social overload", g: "ndburn", what: "Noise, people, bright lights, and masking drain an autistic and ADHD brain fast. It can look like tiredness, fog, or irritability.", steps: [
+    ["Quiet, dim, alone time", "Headphones, low light, door closed.", ["guide", "ndrecover"]],
+    ["Something repetitive and gentle", "A calm toy, a familiar show, or a weighted blanket.", ["toy", "garden"]],
+    ["Cancel social stuff today", "It's allowed. Say you're not up for it."],
+    ["Watch for burnout", "Weeks of this is burnout, not a bad day.", ["guide", "ndburn"]]],
+    call: "Weeks of overload with shutdowns, losing skills, or hopeless feelings: talk to someone, your doctor or a therapist. Thoughts of not wanting to be here: call or text 988." },
+  sick: { n: "Getting sick", g: "homesickms", what: "Fighting a bug drains you, sometimes before other symptoms show up, and for a while after.", steps: [
+    ["Run the Feeling sick finder", "It checks for fever and gives a sick-day plan.", ["sick"]],
+    ["Rest and fluids", "Treat it like a sick day even if you're not sure yet."],
+    ["Take your temperature", "A fever changes the plan."],
+    ["Be patient after", "Fatigue can hang on for days after a bug. Pace your way back."]],
+    call: "Fever on an immune-affecting MS drug, or MS symptoms flaring: call your neurologist's office." },
+  mood: { n: "Low mood", g: "msmood", what: "Depression shows up as tiredness more often than people think, and it's common with MS and chronic pain. Being down and tired most days for 2 weeks or more is worth telling a doctor. It's treatable.", steps: [
+    ["Tell someone today", "A friend, family, or your doctor. Just: I've been really down."],
+    ["One small good thing", "Sunlight, a shower, a short walk, a favorite song."],
+    ["Book a doctor visit", "Low mood plus fatigue for 2 weeks or more needs a real check.", ["guide", "msmood"]],
+    ["Thoughts of not wanting to be here: 988", "Call or text, any time."]],
+    call: "Thoughts of hurting yourself or not wanting to be here: call or text 988 now, or 911 if you're in danger. Down most days for 2 weeks or more: see your doctor this week." },
+  stand: { n: "Lightheaded when standing", g: "homedizzy", what: "Feeling worse upright and better lying down can come from low fluids, heat, some medicines, or blood pressure dropping when you stand.", steps: [
+    ["Sit or lie down now", "Legs up if you can."],
+    ["Water, a big glass", "Then keep sipping."],
+    ["Stand up in stages", "Sit on the edge for a minute first. Use your cane."],
+    ["Cool off", "Heat makes it worse."]],
+    call: "Fainting, chest pain, or a racing heartbeat: get seen today, 911 if severe. Happening often: tell your doctor; your blood pressure meds or fluids may need a look." },

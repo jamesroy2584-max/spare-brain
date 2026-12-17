@@ -1,0 +1,112 @@
+  const L = [it("feedam", `Feed ${N}: breakfast`, "07:30", 5, 1, null, true, "Measured scoop\nCheck it off so nobody feeds twice")];
+  if (p.kind !== "fish") L.push(it("feedmid", `Feed ${N}: lunch`, "12:00", 5, 1, null, false, "Measured scoop"));
+  if (p.kind !== "fish") L.push(it("feedpm", `Feed ${N}: dinner`, "17:30", 5, 1, null, true, "Measured scoop\nCheck it off so nobody feeds twice"));
+  if (p.kind !== "fish") L.push(it("water", `Fresh water for ${N}`, "07:35", 2, 1, null, true, "Dump, rinse, refill"));
+  if (p.kind === "dog") L.push(it("outam", `Let ${N} out, or walk`, "07:00", 10, 2, null, true, "Leash and bags by the door\nYard trip counts on a bad day"),
+    it("outmid", `Midday potty break for ${N}`, "13:00", 10, 1, null, false, "Leash and bags by the door"),
+    it("outpm", `Last potty break for ${N}`, "21:15", 10, 1, null, true, "Flashlight by the door"),
+    it("walk", `Walk ${N}`, "17:00", 20, 2, null, true, "Short loop is fine\nBad day? Around the yard counts\nChecks off Move in your trackers"));
+  if (p.kind === "cat") L.push(it("litter", `Scoop ${P} litter box`, "19:00", 5, 1, null, true, "Long-handled scoop, sit if you need to\nWash your hands after"));
+  if (p.kind === "fish") L.push(it("tank", `Check ${P} tank`, "10:00", 10, 1, [0], true, "Filter running\nTemperature\nWater level"));
+  if (["bird", "small", "reptile", "other"].includes(p.kind)) L.push(it("habitat", `Clean ${P} cage or habitat`, "10:00", 20, 2, [6], true, "Old bedding out\nWipe it down\nWash your hands after"));
+  L.push(it("meds", `${P} meds`, "08:00", 3, 1, null, false, "Pill pocket or a little food", "petpill"));
+  return L;
+}
+const ALL = () => [...CAT, ...R().pets.flatMap(petItems)];
+const item = (k) => ALL().find((x) => x.k === k);
+const gOk = (id) => id && H.GUIDES.some((g) => g.id === id);
+
+/* ---- time helpers ---- */
+const dowOf = (iso) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).getDay(); };
+const dowOk = (t, iso) => !t.dow || !t.dow.length || t.dow.includes(dowOf(iso));
+const minsOf = (at) => { const [h, m] = (at || "00:00").split(":").map(Number); return h * 60 + (m || 0); };
+const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const dOf = (ms) => new Date(ms).toLocaleDateString("en-CA");
+const doneOn = (t, iso) => (t.log || []).some((a) => a.a === "done" && dOf(a.at) === iso);
+const doneAt = (t, iso) => { const a = (t.log || []).filter((x) => x.a === "done" && dOf(x.at) === iso).pop(); return a ? a.at : 0; };
+const restOn = (t, iso) => (t.log || []).some((a) => a.a === "rest" && a.d === iso);
+const tm = (ms) => new Date(ms).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+// first day on or after today this routine is scheduled; skip today if its time is more than an hour gone
+function firstDue(at, dow, allowPast) {
+  for (let i = 0; i < 8; i++) { const iso = H.isoOff(i); if (dow && dow.length && !dow.includes(dowOf(iso))) continue; if (i === 0 && !allowPast && at && minsOf(at) < nowMin() - 60) continue; return iso; }
+  return H.isoOff(1);
+}
+const daysTxt = (dow) => !dow || !dow.length || dow.length === 7 ? "Every day" : dow.length === 1 ? DOWL[dow[0]] + "s" : String(dow) === "1,2,3,4,5" ? "Weekdays" : String(dow) === "0,6" ? "Weekends" : dow.map((d) => DOW[d]).join(", ");
+
+/* ---- tasks ---- */
+const tasks = () => S().tasks.filter((t) => t.rt && !t.done);
+const taskOf = (k) => S().tasks.find((t) => t.rt === k && !t.done);
+const covers = (trk) => tasks().some((t) => t.trk === "trk:" + trk);
+function mk(it) {
+  const g = gOk(it.guide) ? it.guide : null;
+  const long = (it.rep || 1) > 1;
+  return H.newTask({ title: it.title, cat: it.cat, mins: it.mins, eff: it.eff, imp: it.imp, rep: it.rep || 1, at: it.at, due: long ? firstRep(it) : firstDue(it.at, it.dow), rt: it.k, rtOn: today(), notes: it.steps || "",
+    ...(it.dow ? { dow: [...it.dow] } : {}), ...(it.trk ? { trk: "trk:" + it.trk } : {}), ...(g ? { guide: g, photo: { kind: "url", src: `img/g-${g}.webp` }, ar: 0.75 } : {}) });
+}
+function turnOn(k, quiet) {
+  if (taskOf(k)) return taskOf(k); const it = item(k); if (!it) return null;
+  // adopt a matching "Link to your list" tracker task instead of making a twin
+  const twin = it.trk && S().tasks.find((t) => !t.done && !t.rt && t.rep === 1 && t.trk === "trk:" + it.trk);
+  let t;
+  if (twin) { t = Object.assign(twin, mk(it), { id: twin.id, log: twin.log, created: twin.created, lastDone: twin.lastDone }); if (doneOn(t, today())) t.due = H.isoOff(1); }
+  else { t = mk(it); S().tasks.push(t); }
+  S().started = true; if (!quiet) H.save(); return t;
+}
+function turnOff(k) { const t = taskOf(k); if (!t) return null; S().tasks = S().tasks.filter((x) => x !== t); H.save(); return t; }
+// scheduled for today: on today's days and either due today or done today
+const todays = () => tasks().filter((t) => (dowOk(t, today()) && (t.due === today() || doneOn(t, today()))) || restOn(t, today())).sort((a, b) => minsOf(a.at) - minsOf(b.at));
+const missed = (t) => !!t.rt && !t.done && t.due === today() && !restOn(t, today()) && !!t.at && !doneOn(t, today()) && nowMin() - minsOf(t.at) > MISS_MIN;
+// Missed days roll forward to the next scheduled day, quietly, so nothing piles up as "overdue".
+function tidy() {
+  let ch = false; const td = today();
+  // v259: repair weekly cleaning tasks made with the shifted steps (guide id showing as a step)
+  for (const t of tasks()) { const it = CAT.find((c) => c.k === t.rt); if (!it || !it.guide || !it.dow || !(t.notes || "").endsWith("\n\nEasier way:\n" + it.guide)) continue;
+    t.notes = it.steps || ""; const g = gOk(it.guide) ? it.guide : null; if (g && !t.guide) { t.guide = g; if (!t.photo) { t.photo = { kind: "url", src: `img/g-${g}.webp` }; t.ar = 0.75; } } ch = true; }
+  for (const t of tasks()) {
+    if (t.rep > 1) { if (t.due && t.due < td) { (t.log ||= []).push({ a: "miss", at: Date.now(), d: t.due }); const [y, m, d] = t.due.split("-").map(Number); let k = 1, x; do x = new Date(y, m - 1, d + 7 * k++).toLocaleDateString("en-CA"); while (x < td); t.due = x; ch = true; } continue; } // monthly and longer: missed comes back a week later
+    if (t.due && t.due < td) { (t.log ||= []).push({ a: "miss", at: Date.now(), d: t.due }); t.due = firstDue(t.at, t.dow, true); ch = true; }
+    if (t.due === td && !dowOk(t, td)) { t.due = firstDue(t.at, t.dow, true); ch = true; }
+  }
+  if (ch) H.save();
+}
+function record(t, n = 7) { // [done, scheduled] over the last n days since it was turned on
+  let d = 0, s = 0; const on = t.rtOn || dOf(t.created);
+  for (let i = n - 1; i >= 0; i--) { const iso = H.isoOff(-i); if (iso < on || !dowOk(t, iso) || restOn(t, iso)) continue; const did = doneOn(t, iso); if (i === 0 && !did) continue; s++; if (did) d++; }
+  return [d, s];
+}
+function done(t) { H.complete(t); }
+/* v188 Not today: rests a routine for today. It isn't a miss, it doesn't count against the record, and it comes back
+   on its next day (a week later for monthly and longer jobs). */
+function nextAfter(t) {
+  if (t.rep > 1) return H.isoOff(7);
+  for (let i = 1; i < 9; i++) { const iso = H.isoOff(i); if (dowOk(t, iso)) return iso; } return H.isoOff(1);
+}
+function rest(t, quiet) {
+  if (!t || restOn(t, today()) || doneOn(t, today())) return false;
+  (t.log ||= []).push({ a: "rest", at: Date.now(), d: today() }); t.due = nextAfter(t);
+  if (!quiet) { H.save(); H.render(); H.toast(`Not today. Back ${t.due === H.isoOff(1) ? "tomorrow" : dShort(t.due)}.`, () => unrest(t)); }
+  return true;
+}
+function unrest(t) { const L = t.log || [], i = L.findIndex((a) => a.a === "rest" && a.d === today()); if (i < 0) return; L.splice(i, 1); t.due = today(); H.save(); H.render(); }
+// Rough day rests the chores. Meds, food, water, teeth, bed, and pet care stay on.
+const roughOk = (t) => { if (!t.rt || t.imp >= 3) return false; if (/^p:/.test(t.rt)) return /:(walk|habitat|tank)$/.test(t.rt); return (t.cat === "home" || t.cat === "money") && t.rt !== "bed"; };
+const roughList = () => todays().filter((t) => roughOk(t) && !doneOn(t, today()) && !restOn(t, today()));
+function rough() {
+  const L = roughList(); L.forEach((t) => rest(t, true)); R().rough = today(); H.save(); H.render();
+  H.toast(L.length ? `Rough day. ${L.length} chore${L.length === 1 ? "" : "s"} resting. Meds, food, and pets stay on.` : "Rough day. Nothing to rest right now.", () => { L.forEach(unrest); R().rough = null; H.save(); H.render(); });
+}
+const roughBtn = () => R().rough === today() ? `<span class="muted sm rt-rough-on">Rough day: chores resting</span>` : roughList().length ? `<button class="btn ghost sm" data-rt-rough title="Rests today's chores. Meds, food, and pets stay on.">Rough day</button>` : "";
+function undo(t) {
+  const L = t.log || [], i = L.map((a) => a.a === "done" && dOf(a.at) === today()).lastIndexOf(true); if (i < 0) return;
+  const at = L[i].at; L.splice(i, 1);
+  const prev = L.filter((a) => a.a === "done").pop(); t.lastDone = prev ? prev.at : 0; t.due = today();
+  H.unauto?.(t.id, at);
+  const tr = S().trk; if (tr?.log && t.trk) { const k = t.trk.replace(/^trk:/, ""), j = tr.log.findIndex((e) => e.k === k && Math.abs(e.at - at) < 5000); if (j >= 0) tr.log.splice(j, 1); }
+  H.save(); H.render();
+}
+
+/* ---- calendar ---- */
+const remKey = (t) => [t.at || "", (t.dow || []).join(""), t.rep || 0].join("|");
+const calState = (t) => !t.rem ? "" : t.rem.k === remKey(t) ? "on" : "old";
+function startOf(t) { const iso = t.rep > 1 && t.due ? t.due : firstDue(t.at, t.dow, false), [y, m, d] = iso.split("-").map(Number), [hh, mm] = (t.at || "09:00").split(":").map(Number); const x = new Date(y, m - 1, d, hh, mm); if (x < Date.now()) x.setDate(x.getDate() + 1); return x; }
+function icsAll() {

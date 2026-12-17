@@ -1,0 +1,70 @@
+      : tm.done ? `<p class="fx-big"><b>${n}</b><span>${s.unit}. Fix the count if needed:</span></p><div class="fx-step cta-row"><button class="btn ghost" data-fcn="-1" aria-label="One fewer">−</button><button class="btn ghost" data-fcn="1" aria-label="One more">+</button></div>${s.hands ? `<label class="fx-ck"><input type="checkbox" id="fc-hands" ${tm.hands ? "checked" : ""}> I pushed off with my hands</label>` : ""}<div class="cta-row"><button class="btn primary lg" id="fc-next">Next</button><button class="btn ghost" id="fc-redo">Redo</button></div>`
+      : `${vchips}<div class="cta-row"><button class="btn primary lg" id="fc-start">Start ${s.t} seconds</button></div>${s.cant ? `<div class="cta-row"><button class="btn ghost sm" id="fc-cant">I can't stand up without help</button></div>` : ""}`;
+  } else if (s.kind === "body") {
+    const lb = last && last.body || {}, ht = a.body?.ht || lb.ht || fit().ht || 0, prev = a.body || {};
+    body = `<div class="fc-body"><div class="fc-ht"><span>Height</span><label><input type="number" inputmode="numeric" id="fc-ft" min="3" max="8" value="${ht ? Math.floor(ht / 12) : ""}" aria-label="Feet"> ft</label><label><input type="number" inputmode="numeric" id="fc-in" min="0" max="11" value="${ht ? ht % 12 : ""}" aria-label="Inches"> in</label></div>
+      ${BODYF.map(([k, l, u]) => `<label class="fc-bf"><span>${l}${lb[k] ? ` <em class="muted">last ${lb[k]} ${u}</em>` : ""}</span><span><input type="number" inputmode="decimal" step="0.1" data-fcb="${k}" value="${prev[k] ?? ""}"> ${u}</span></label>`).join("")}
+      <p class="muted fine">Measure around the widest part for hips, chest, arm, and thigh; waist at your belly button. Same spot each time matters more than the exact spot.</p></div>
+      <div class="cta-row"><button class="btn primary lg" id="fc-next">Next</button></div>`;
+  } else if (s.kind === "pulse") {
+    const v = a[s.k] || {};
+    body = `<div class="fc-body">${s.fields.map(([k, l]) => `<label class="fc-bf"><span>${l}</span><span><input type="number" inputmode="numeric" data-fchr="${k}" value="${v[k] ?? ""}" placeholder="bpm"></span></label>`).join("")}
+      <p class="muted fine">Counting by hand: 15 seconds, then times 4. 18 beats is 72.</p>
+      <div class="cta-row fc-tmr">${tm.run ? `<span class="fx-today" id="fc-clock">${tm.left} sec</span>` : `<button class="btn ghost sm" id="fc-start" data-t="15">15-second count</button>${s.rest ? `<button class="btn ghost sm" id="fc-start2" data-t="60">1-minute rest timer</button>` : ""}`}</div>
+      <div class="cta-row"><button class="btn primary lg" id="fc-next">Next</button></div></div>`;
+  } else if (s.k === "end" || s.k === "step") {
+    const full = s.t;
+    body = tm.run ? `<p class="fx-big"><b id="fc-clock">${secs(tm.el || 0)}</b><span>of ${full / 60} minutes</span></p>${s.beat ? `<p class="muted sm">Step up with one foot, then the other, then step down the same way. One step per beep.${fit().snd ? "" : " Beeps are off in Exercise settings."}</p>` : ""}<div class="cta-row"><button class="btn primary lg" id="fc-stop">I stopped</button></div>`
+      : tm.done ? `<p class="fx-big"><b>${tm.el >= full ? secs(full).replace(" sec", "") : secs(tm.el)}</b><span>${tm.el >= full ? `The whole ${full / 60} minutes. Nice.` : "Got it."}</span></p><div class="cta-row"><button class="btn primary lg" id="fc-next">Next</button><button class="btn ghost" id="fc-redo">Redo</button></div>`
+      : `<div class="cta-row"><button class="btn primary lg" id="fc-start">${s.k === "step" ? "Start stepping" : "Start marching"}</button></div>`;
+  } else {
+    body = `${s.t ? `<div class="cta-row fc-tmr">${tm.run ? `<span class="fx-today" id="fc-clock">${tm.left} sec</span>` : `<button class="btn ghost sm" id="fc-start">${tm.done ? "Time another stance" : "10-second timer"}</button>`}</div>` : ""}
+      ${s.q ? `<p><b>${esc(s.q)}</b></p>` : ""}<div class="fx-tracks">${s.opts.map(([v, l]) => `<button class="fx-track${a[s.k] === v ? " on" : ""}" data-fcopt="${v}"><b>${esc(l)}</b></button>`).join("")}</div>`;
+  }
+  const vis = CHK.filter((x) => shown(x, a)), at = vis.indexOf(s);
+  return `<section class="fx fx-chkv">${top}<p class="eyebrow">Fitness check · ${at + 1} of ${vis.length}</p><h1>${esc(s.h)}</h1>
+    <div class="fx-pbar" aria-hidden="true">${vis.map((_, j) => `<i class="${j < at ? "on" : j === at ? "now" : ""}"></i>`).join("")}</div>
+    ${fig && window.NMFig ? NMFig.html(fig, s.h) : ""}${s.setup ? `<p class="fx-setup sm">${esc(s.setup)}</p>` : ""}<p class="muted">${esc(s.how)}</p>
+    <div class="fx-run">${body}</div>
+    <div class="cta-row"><button class="btn ghost sm" id="fc-prev">${at ? "Back" : "Intro"}</button><button class="btn ghost sm" id="fc-skip">Skip this one</button><button class="btn ghost sm" id="fc-pause">Stop for today</button></div>
+    <p class="muted fine">Stop for today keeps every test you've finished. Do the rest any other day.</p></section>`;
+}
+// v258: what to expect first, energy asked first, split across days, and tired days can't move the plan down.
+const EXPECT = [
+  ["Body measurements and resting pulse", "Optional. About 2 minutes. Skip them if you like."],
+  ["Legs", "Stand up and sit down from a chair for 30 seconds. Can't stand without help? One tap and it moves on."],
+  ["Upper body", "Push-ups against a chair, a wall, or the floor for 60 seconds. You pick the version."],
+  ["Core", "Lean back a little in your chair for 60 seconds. The floor versions are optional."],
+  ["Balance", "Stand at a counter with a chair behind you, up to 10 seconds per stance. Skip it if standing isn't safe today."],
+  ["Flexibility", "Sitting down, reach toward your toes. No timer."],
+  ["Stamina", "March in your chair for up to 2 minutes. Stop whenever you want. Stopping early is useful information, not failing."],
+];
+const FEELW = { 3: "Fine", 2: "A bit tired", 1: "Wiped out" };
+const part = () => fit().part || null;
+const partN = (a, i) => CHK.slice(0, i).filter((x) => shown(x, a)).length; // parts you got through, done or skipped
+function vIntro(top) {
+  const C = fChk, pt = part(), f = C.feel;
+  const resume = pt ? `<div class="fx-sec fc-part"><p class="eyebrow">Started ${esc(dayLbl(pt.d0))}</p><p><b>You got through ${partN(pt.a, pt.i)} of ${CHK.filter((x) => shown(x, pt.a)).length} parts.</b> You'll pick up where you stopped.</p><button class="linkish sm" id="fc-over">Start over instead</button></div>` : "";
+  const next = f === 3 ? `<p class="sm">Good. Start whenever you're ready.</p><div class="cta-row"><button class="btn primary lg" id="fc-go">${pt ? "Keep going" : "Start the check"}</button></div>`
+    : f === 2 ? `<p class="sm fc-tired"><b>That's OK.</b> These results get a "tired day" tag. A tired day can't move your plan down, and later checks get compared to your better days. Doing just a few tests today is fine.</p><div class="cta-row"><button class="btn primary lg" id="fc-go">${pt ? "Keep going" : "Start the check"}</button></div>`
+    : f === 1 ? `<p class="sm fc-tired"><b>Today is a good day to skip testing.</b> That's the right call, not a failure. Your plan stays where it is.</p><div class="cta-row"><button class="btn primary" id="fc-later">Remind me in 2 days</button><button class="btn ghost" id="fc-x2">Back to Exercise</button></div><div class="cta-row"><button class="btn ghost sm" id="fc-go">Do one test anyway</button></div>`
+    : "";
+  return `<section class="fx fx-chkv">${top}<p class="eyebrow">Move</p><h1>Fitness check</h1>
+    <p class="muted">Your own starting line, not a grade. Here's exactly what happens, so nothing is a surprise.</p>
+    ${resume}
+    <h2 class="fc-h2">What to expect</h2>
+    <ol class="fx-cl fc-exp">${EXPECT.map(([h, d]) => `<li><b>${h}.</b> ${d}</li>`).join("")}</ol>
+    <p class="muted sm">If you max out a test, it offers a harder version. You never have to take it.</p>
+    <h2 class="fc-h2">The rules</h2>
+    <ul class="fc-rules sm"><li>Skip any test.</li><li>Stop anytime. Everything you finished is kept.</li><li>Do the rest another day. You can split it over a week or longer.</li><li>A tired day can't move your plan down.</li></ul>
+    <p class="fx-safe sm"><b>Safety first.</b> Not mid-flare. Cool room, water nearby, chair behind you for anything standing. Stop for chest pain, dizziness, new numbness, or legs going heavy. Not medical advice. A physical therapist can do a fuller version.</p>
+    <div class="fld fc-feel"><span><b>How's your energy right now?</b></span><div class="chips" role="radiogroup" aria-label="Energy right now">${[3, 2, 1].map((v) => `<button role="radio" aria-checked="${f === v}" data-fcfeel="${v}">${FEELW[v]}</button>`).join("")}</div></div>
+    ${next}
+    <p class="muted fine fx-src">Adapted from ${CHK_SRC.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join(", ")}.</p></section>`;
+}
+// Comparisons use your latest check that wasn't a tired day, so a rough day doesn't look like a step back.
+const baseCheck = () => { const L = checks(); for (let i = L.length - 1; i >= 0; i--) if (!L[i].tired) return L[i]; return L[L.length - 1] || null; };
+function vResult() {
+  const C = fChk, a = C.a, L = levels(a), r = recommend(L, a.feel, a.gear), prev = baseCheck(), P = prog(), T = PROG[r.track];
+  const same = P && P.n < P_N && P.track === r.track, tired = a.feel != null && a.feel <= 2, hold = tired && P && P.n < P_N && !same;
+  const rows = Object.keys(CLBL).map((k) => L[k] == null ? `<li><span>${CLBL[k]}</span><span class="muted">Skipped</span></li>` : `<li><span>${CLBL[k]}</span><span class="fc-lv"><i style="--lv:${L[k]}"></i></span><span><b>${LVW[L[k]]}</b> · ${esc(rawLbl(k, a))}${prev && prev.a[k] != null ? `<em class="muted"> was ${esc(rawLbl(k, prev.a))}</em>` : ""}</span></li>`).join("");

@@ -1,0 +1,37 @@
+const {chromium}=require('/home/user/node_modules/playwright');
+const fake=(iso)=>`(()=>{const R=Date,T=new R('${iso}').getTime(),o=R.now();class D extends R{constructor(...a){if(a.length)super(...a);else super(T+(R.now()-o));}static now(){return T+(R.now()-o);}};window.Date=D;})()`;
+(async()=>{const b=await chromium.launch();const errs=[];const o={};
+const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,serviceWorkers:'block',timezoneId:'America/Chicago'});await ctx.addInitScript(fake('2026-11-28T10:00:00'));
+const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
+const S=()=>p.evaluate(()=>JSON.parse(localStorage.nextmove));
+await p.goto('http://localhost:8777/');await p.waitForTimeout(800);await p.click('.tabs [data-view="list"]');await p.waitForTimeout(300);await p.click('#t3-demo');await p.waitForTimeout(300);
+await p.click('.tabs [data-view="brief"]');await p.waitForTimeout(300);o.introBtn=!!await p.$('.sr-intro [data-coach]');
+const checkin=async(a)=>{await p.click('.tabs [data-view="brief"]').catch(()=>{});await p.waitForTimeout(200);const n=await p.$('#sr-new');if(n)await n.click();else await p.click('#b-resit');await p.waitForTimeout(200);
+ for(const [k,v] of [['time',a.time],['fuel',a.fuel],['loc',a.loc],['body',a.body]]){await p.click(`.sr-o[data-k="${k}"][data-o="${v}"]`);await p.waitForTimeout(350);if(await p.$(`.sr-o[data-k="${k}"]`))await p.click('#sr-skip');await p.waitForTimeout(200);}
+ if(a.pain!=null)await p.click(`[data-srp="${a.pain}"]`);for(const h of a.head||[])await p.click(`.sr-o[data-k="head"][data-o="${h}"]`);
+ for(const t of a.tags||[])await p.click(`.sr-t[data-t="${t}"]`);await p.click('#sr-finish2');await p.waitForTimeout(400);};
+await checkin({time:60,fuel:1,loc:'home',body:3,pain:7,head:['anxious'],tags:['Too hot']});
+let s=await S();o.care=s.tasks.filter(t=>t.care&&!t.done).map(t=>t.care);
+o.planBtn=!!await p.$('.co-row [data-coach]');await p.waitForTimeout(2500);
+await p.click('.co-row [data-coach]');await p.waitForTimeout(400);
+o.t1=await p.$eval('.co-t',e=>e.textContent);o.t1care=s.tasks.find(t=>t.title===o.t1)?.care||null;await p.screenshot({path:'/tmp/wq3/coach-pick.png'});
+await p.click('#co-skip');await p.waitForTimeout(300);o.t2=await p.$eval('.co-t',e=>e.textContent);
+await p.click('#co-done');await p.waitForTimeout(400);o.t3=await p.$eval('.co-t',e=>e.textContent);
+await p.click('#co-done');await p.waitForTimeout(400);o.pace=await p.$eval('.co-t',e=>e.textContent);await p.screenshot({path:'/tmp/wq3/coach-pace.png'});
+await p.click('#co-brk');await p.waitForTimeout(300);o.brk=await p.$eval('.co-t',e=>e.textContent);
+await p.click('#co-back');await p.waitForTimeout(300);o.after=await p.$eval('.co-t',e=>e.textContent);
+o.ov1=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
+// nurse: age check-in 2h
+const age=async()=>{await p.evaluate(()=>{const S=JSON.parse(localStorage.nextmove);S.lastSitrep.at=Date.now()-2*3600e3;if(S.sitrep)S.sitrep.at=S.lastSitrep.at;delete S.nurse;localStorage.nextmove=JSON.stringify(S);});await p.reload();await p.waitForTimeout(700);await p.click('.tabs [data-view="brief"]');await p.waitForTimeout(400);};
+await age();o.nurseQ=await p.$eval('.nurse h2',e=>e.textContent).catch(()=>null);await p.$eval('.nurse',e=>e.scrollIntoView({block:'center'})).catch(()=>{});await p.screenshot({path:'/tmp/wq3/nurse-ask.png'});
+const before=(await S()).tasks.filter(t=>t.care&&!t.done).map(t=>t.care);
+await p.click('[data-nu="better"]');await p.waitForTimeout(400);o.better=await p.$eval('.nurse',e=>e.innerText.replace(/\s+/g,' ')).catch(()=>null);
+o.careAfter=(await S()).tasks.filter(t=>t.care&&!t.done).map(t=>t.care);o.careBefore=before;
+await age();await p.click('[data-nu="worse"]');await p.waitForTimeout(400);o.worse=await p.$eval('.nurse.bad h2',e=>e.textContent).catch(()=>null);await p.$eval('.nurse',e=>e.scrollIntoView({block:'start'}));await p.screenshot({path:'/tmp/wq3/nurse-worse.png'});
+await age();await p.click('[data-nu="same"]');await p.waitForTimeout(400);o.same=await p.$eval('.nurse h2',e=>e.textContent).catch(()=>null);
+await p.evaluate(()=>{const S=JSON.parse(localStorage.nextmove);S.nurse.snooze=1;localStorage.nextmove=JSON.stringify(S);});await p.reload();await p.waitForTimeout(600);await p.click('.tabs [data-view="brief"]');await p.waitForTimeout(300);
+o.reask=await p.$eval('.nurse h2',e=>e.textContent).catch(()=>null);
+o.dbg=await p.evaluate(()=>({n:JSON.parse(localStorage.nextmove).nurse,at:JSON.parse(localStorage.nextmove).lastSitrep.at,now:Date.now()}));console.log(JSON.stringify(o.dbg));o.ok=null;await p.click('[data-nu="better"]');await p.waitForTimeout(300);await p.click('[data-nu="ok"]');await p.waitForTimeout(300);o.gone=!await p.$('.nurse');
+o.guides=await p.evaluate(()=>GUIDES.filter(g=>g.grp==='coach').length);o.grp=await p.evaluate(()=>typeof GRPS!=='undefined');
+o.ov2=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
+console.log(JSON.stringify({o,errs},null,1));await b.close()})();

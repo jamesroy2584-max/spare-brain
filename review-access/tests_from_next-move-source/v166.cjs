@@ -1,0 +1,14 @@
+const {chromium}=require('/home/user/node_modules/playwright');
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:412,height:917},deviceScaleFactor:2,serviceWorkers:'block'})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));const o={};
+await p.goto('http://localhost:8777/?qa#wrap');await p.waitForTimeout(900);await p.dispatchEvent('#bw-grid .bw-b:not(.pp)','pointerdown');await p.waitForTimeout(300);
+await p.goto('http://localhost:8777/manifest.webmanifest');await p.evaluate(()=>{const S=JSON.parse(localStorage.nextmove);Object.assign(S.clk.rpg,{on:true,fl:35,best:35,gold:100,atk:true,seen:Date.now(),evP:null,sto:false,own:5,eq:5,arm:5,mat:{gl:20,sc:4,em:0,gm:2,tf:0},fg:{w:{5:3},a:4},pk:{t:"shop",v:"forge"}});S.clk.bwa='off';localStorage.nextmove=JSON.stringify(S);});
+await p.goto('http://localhost:8777/?qa#wrap');await p.waitForTimeout(1200);
+o.evShown=await p.isVisible('#cr-ev');
+await p.evaluate(()=>document.querySelector('[data-cr="shop"]').click());await p.waitForTimeout(400);
+const rd=()=>p.evaluate(()=>({mats:document.querySelector('#cr-shop .cr-mats')?.textContent,lv:[...document.querySelectorAll('#cr-shop .cr-lv')].map(x=>x.textContent).join(','),btn:[...document.querySelectorAll('#cr-shop [data-pk^="fg"]')].map(x=>x.disabled),st:JSON.parse(localStorage.nextmove).clk.rpg.mat}));
+o.before=await rd();
+await p.click('#cr-shop [data-pk="fgw"]');await p.waitForTimeout(500);o.after1=await rd();
+const dis=await p.$eval('#cr-shop [data-pk="fga"]',e=>e.disabled); if(!dis){await p.click('#cr-shop [data-pk="fga"]');await p.waitForTimeout(500);} o.after2=await rd();
+await p.evaluate(()=>document.querySelector('#cr-fgh')?.scrollIntoView());await p.screenshot({path:'/tmp/wq3/v166.png'});
+o.evText=(await p.$eval('#cr-ev',e=>e.textContent).catch(()=>'')).slice(0,80);
+console.log(JSON.stringify({o,errs},null,1));await b.close();})();

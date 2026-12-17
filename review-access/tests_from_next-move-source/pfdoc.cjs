@@ -1,0 +1,16 @@
+const {chromium}=require('/home/user/node_modules/playwright');
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,serviceWorkers:'block'})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+const o={};await p.goto('http://localhost:8777/#hurt');await p.waitForTimeout(900);
+await p.click('[data-pf="next"]');await p.click('[data-pfw="lowback"]');await p.click('[data-pf="next"]');await p.click('[data-pfe="tight"]');await p.click('[data-pf="next"]');await p.click('[data-pfc="sit"], [data-pfc]');await p.click('[data-pf="next"]');await p.click('[data-pf="next"]');
+await p.click('[data-pfd="0"]');await p.click('[data-pfdoc]');await p.fill('#pf-note','Woke me up twice');
+await p.locator('.pf-doc').screenshot({path:'/tmp/wq3/pfdoc.png'});
+await p.click('[data-pf="save"]');o.entry=await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>localStorage.getItem(k).includes('"pf"'))));return s.pf.at(-1)});
+await p.fill('#pf-note','Woke me up three times');await p.waitForTimeout(200);
+await p.evaluate(()=>location.hash='#hx');await p.waitForTimeout(800);
+o.sum=await p.$eval('#hx-sum',e=>e.textContent.split('\n').filter(l=>/Pain entries|^- /.test(l)));
+o.picks=await p.$$eval('[data-pfdk]',a=>a.map(x=>x.getAttribute('aria-checked')));
+await p.locator('.hx-doc').screenshot({path:'/tmp/wq3/hxdoc.png'});
+await p.click('[data-pfdk]');o.after=await p.$eval('#hx-sum',e=>/Pain entries I picked/.test(e.textContent));
+await p.click('[data-pfdk]');o.back=await p.$eval('#hx-sum',e=>/Pain entries I picked/.test(e.textContent));
+o.ov=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
+console.log(JSON.stringify({o,errs},null,1));await b.close()})();

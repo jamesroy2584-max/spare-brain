@@ -1,0 +1,86 @@
+    <section class="pf-wrap pf-call"><h2>When to call</h2><p>${esc(K.call)}</p><p class="muted sm">${esc(NURSE)}</p>${K.tel ? `<div class="cta-row"><a class="btn sos sm" href="tel:911">Call 911</a></div>` : ""}</section>
+    <div class="pf-nav">${d.saved ? `<button class="btn primary lg" data-sf="done">Done</button>` : `<button class="btn ghost" data-sf="back">Back</button><button class="btn primary lg" data-sf="save">Save. Check on me later</button>`}</div>
+    <p class="muted fine">Saved on this phone only. Not medical advice.</p>`;
+}
+function docBox() {
+  return `<section class="pf-wrap pf-doc"><h2>For your doctor</h2>
+    <button type="button" class="pf-step pf-docchk${d.doc ? " on" : ""}" role="checkbox" aria-checked="${d.doc}" data-sfdoc><span class="pf-box" aria-hidden="true"></span><span><b>Add this to my doctor summary</b><span class="sm">Shows up dated, with what was going on and what you tried. Find it under Health, How you've been.</span></span></button>
+    ${d.doc ? `<label class="fld"><span>Anything else for the doctor? <em>(optional)</em></span><textarea id="sf-note" rows="2" maxlength="200" placeholder="Like: fever came back on day 3, or started after the new med">${esc(d.note)}</textarea></label>` : ""}</section>`;
+}
+function fmtAgo(t) { const h = (Date.now() - t) / 36e5; return h < 1 ? "Earlier today" : h < 24 ? `${Math.round(h)} hours ago` : h < 48 ? "Yesterday" : `${Math.round(h / 24)} days ago`; }
+function helpedBefore(k) {
+  const L = log().filter((e) => e.res === "better" && e.k === k && (e.tried || []).length), e = L[L.length - 1]; if (!e) return null;
+  const KK = e.m === "tired" ? TKIND : KIND; return { e, steps: e.tried.map((i) => KK[e.k]?.steps[i]?.[0]).filter(Boolean) };
+}
+
+function view() {
+  if (!d) start();
+  if (d.flag) return vFlag();
+  if (!d.m) return vPick();
+  return { safe: vSafe, what: vWhat, more: vMore, feel: vFeel, clue: vClue, bat: vBat, plan: vPlan }[d.step]();
+}
+function toggle(arr, k) { const i = arr.indexOf(k); if (i >= 0) arr.splice(i, 1); else arr.push(k); }
+function bind(m) {
+  const re = () => H.render();
+  const tog = (attr, arr, excl) => $$(`[data-${attr}]`, m).forEach((b) => b.onclick = () => {
+    const k = b.getAttribute("data-" + attr); toggle(arr, k);
+    if (excl && k === excl && arr.includes(k)) arr.splice(0, arr.length, k); else if (excl && k !== excl) { const j = arr.indexOf(excl); if (j >= 0) arr.splice(j, 1); }
+    $$(`[data-${attr}]`, m).forEach((x) => { const on = arr.includes(x.getAttribute("data-" + attr)); x.classList.toggle("on", on); x.setAttribute("aria-checked", on); });
+    const n = $('[data-sf="next"]', m); if (n) n.textContent = arr.length ? "Next" : "Skip";
+  });
+  tog("sfs", d.sym); tog("sfe", d.feel, "dunno"); tog("sfc", d.clue);
+  const radio = (attr, key) => $$(`[data-${attr}]`, m).forEach((b) => b.onclick = () => { const v = b.getAttribute("data-" + attr); d.more[key] = d.more[key] === v ? undefined : v;
+    if (key === "fev") return re();
+    $$(`[data-${attr}]`, m).forEach((x) => x.setAttribute("aria-checked", d.more[key] === x.getAttribute("data-" + attr))); });
+  radio("sfdur", "dur"); radio("sfdir", "dir"); radio("sffev", "fev"); radio("sfflu", "flu");
+  $$("[data-sfb]", m).forEach((b) => b.onclick = () => { const v = +b.dataset.sfb; d.b = d.b === v ? undefined : v; re(); });
+  $$("[data-sfm]", m).forEach((b) => b.onclick = () => { start(b.dataset.sfm, { pickFirst: !d.m || d.pickFirst }); window.scrollTo(0, 0); re(); });
+  $$("[data-sff]", m).forEach((b) => b.onclick = () => { d.flag = b.dataset.sff; logFlag(d.flag); re(); });
+  $$("[data-sfd]", m).forEach((b) => b.onclick = () => { toggle(d.tried, +b.dataset.sfd); if (d.saved) persist(); const li = b.closest("li"), on = d.tried.includes(+b.dataset.sfd); li.classList.toggle("done", on); b.setAttribute("aria-checked", on); });
+  $$("[data-sfk]", m).forEach((b) => b.onclick = () => { d.alt = b.dataset.sfk || null; d.tried = []; re(); window.scrollTo(0, 0); });
+  const dc = $("[data-sfdoc]", m); if (dc) dc.onclick = () => { d.doc = !d.doc; if (d.saved) persist(); re(); if (d.doc) $("#sf-note")?.focus(); };
+  const nt = $("#sf-note", m); if (nt) nt.oninput = () => { d.note = nt.value.slice(0, 200); if (d.saved) persist(); };
+  $$("[data-sft]", m).forEach((b) => b.onclick = () => H.toy(b.dataset.sft));
+  $$("[data-sfg]", m).forEach((b) => b.onclick = () => H.guide(b.dataset.sfg));
+  $$("[data-sfx]", m).forEach((b) => b.onclick = () => H.fit(b.dataset.sfx));
+  bindTracker(m);
+  $$("[data-sf]", m).forEach((b) => b.onclick = () => {
+    const a = b.dataset.sf, L = STEPS(), i = L.indexOf(d.step);
+    if (a === "next") { d.step = L[Math.min(L.length - 1, i + 1)]; window.scrollTo(0, 0); return re(); }
+    if (a === "back") return back() || H.back();
+    if (a === "unflag") { d.flag = null; return re(); }
+    if (a === "save") return saveIt();
+    if (a === "done") { d = null; H.back(); }
+  });
+}
+function logFlag(f) { log().push({ d: isoOff(0), at: Date.now(), m: d.m, flag: f }); trim(); save(); }
+function trim() { const L = log(); if (L.length > SF_MAX) L.splice(0, L.length - SF_MAX); }
+let lastId = null;
+function saveIt() {
+  const R = guess(d), k = d.alt || R[0].k;
+  const e = { id: Date.now().toString(36), d: isoOff(0), at: Date.now(), m: d.m, k, tried: d.tried.slice() };
+  if (d.m === "tired") { e.feel = d.feel.slice(); e.clue = d.clue.slice(); if (d.b != null) e.b = d.b; }
+  else { e.sym = d.sym.slice(); const M = Object.fromEntries(Object.entries(d.more).filter(([, v]) => v)); if (Object.keys(M).length) e.more = M; }
+  if (d.doc) { e.doc = 1; if (d.note.trim()) e.note = d.note.trim().slice(0, 200); }
+  log().push(e); trim(); save(); lastId = e.id; d.saved = true; if (e.sym) H.offLog?.(e.sym); // v179: Felt off tracker, if used
+  toast(d.doc ? "Saved and added to your doctor summary. I'll check on you later." : "Saved. I'll check on you on the Today screen in a bit."); H.render();
+}
+function persist() { const e = log().find((x) => x.id === lastId); if (!e) return; e.tried = d.tried.slice(); if (d.doc) { e.doc = 1; const n = d.note.trim().slice(0, 200); if (n) e.note = n; else delete e.note; } else { delete e.doc; delete e.note; } save(); }
+
+// ---------- Today: follow-up (1 to 12 hours after a save) and the sick-day card ----------
+const pending = () => { const L = log(); for (let i = L.length - 1; i >= 0; i--) { const e = L[i]; if (e.flag) continue; if (e.res || e.skip) return null; const age = Date.now() - e.at; return age >= 60 * 6e4 && age <= 12 * 36e5 ? e : null; } return null; };
+const sickNow = () => { const L = log(); for (let i = L.length - 1; i >= 0; i--) { const e = L[i]; if (e.flag || e.m !== "sick") continue; if (e.res === "better" || !KIND[e.k]?.trk) return null; return Date.now() - e.at <= 48 * 36e5 ? e : null; } return null; };
+let fu = null;
+function followCard() {
+  if (fu && fu.ans) {
+    const x = log().find((y) => y.id === fu.id), KK = x?.m === "tired" ? TKIND : KIND, K = KK[x?.k] || KK.general;
+    if (fu.ans === "better") return `<section class="share-box pf-fu"><div><h2>Good. Noted what helped</h2><p class="muted sm">${x?.tried?.length ? `Next time, I'll remind you: ${esc(x.tried.map((i) => K.steps[i]?.[0]).filter(Boolean).join("; "))}.` : "Next time, tap the steps you tried so I can remind you what worked."} ${x?.m === "tired" ? "Feeling better is when crashes get set up. Go easy." : "Keep drinking and resting for another day; relapses of a bug are common when people jump back in."}</p></div><button class="btn ghost" data-sfu="ok">Got it</button></section>`;
+    if (fu.ans === "same") { const left = K.steps.map((s, i) => [s, i]).filter(([, i]) => !(x?.tried || []).includes(i));
+      return `<section class="share-box pf-fu"><div><h2>About the same. Next thing to try</h2>${left.length ? `<p><b>${esc(left[0][0][0])}.</b> ${esc(left[0][0][1] || "")}</p>` : `<p>You've done the whole list. Run the finder again, or call the nurse line if it's dragging on.</p>`}</div><div class="cta-row"><button class="btn primary" data-sfre="${x?.id || ""}">Run it again</button><button class="btn ghost" data-sfu="ok">OK</button></div></section>`; }
+    return `<section class="share-box pf-fu worse"><div><h2>Getting worse</h2><p><b>Anything new?</b> Run it again with your earlier answers filled in, and add what's changed. A new symptom can change the plan.</p><p>${esc(K.call)}</p><p class="muted sm">Worse and can't explain why? Call your doctor's office or the nurse line today. Trouble breathing, chest pain, confusion, or one-sided weakness: call 911.</p></div><div class="cta-row"><a class="btn sos sm" href="tel:911">Call 911</a><button class="btn primary" data-sfre="${x?.id || ""}">Run it again</button><button class="btn ghost" data-sfu="ok">OK</button></div></section>`;
+  }
+  const e = pending();
+  if (e) { const KK = e.m === "tired" ? TKIND : KIND, K = KK[e.k] || KK.general;
+    return `<section class="share-box pf-fu"><div><p class="eyebrow">Checking on you</p><h2>${e.m === "tired" ? "That tiredness" : esc(K.n)} from ${esc(fmtAgo(e.at).toLowerCase())}</h2><p class="muted sm">How are you doing now?</p></div>
+      <div class="cta-row"><button class="btn ghost" data-sfu="better">Better</button><button class="btn ghost" data-sfu="same">Same</button><button class="btn ghost" data-sfu="worse">Worse</button><button class="btn ghost sm" data-sfu="skip">Skip</button></div></section>`; }
+  const s = sickNow();

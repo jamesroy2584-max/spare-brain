@@ -1,0 +1,81 @@
+    fChk = null; render(); $(".fx-plan")?.scrollIntoView({ block: "start" }); toast(`${PROG[t].name} plan started${n ? " at week 2" : ""}.${rt ? " Sessions, a weekly check-in, and the next check are on your list." : ""}`, () => { fit().prog = was; save(); render(); }); };
+  const kp = $("#fc-keep", m); if (kp) kp.onclick = () => { cSave(); const rt = prog() ? cRoutine(prog().track) : false; fin(`Check saved.${rt ? " Sessions and check-ins are on your list." : ""}`); };
+  const pk = $("#fc-pick", m); if (pk) pk.onclick = () => { cSave(); delete fit().prog; save(); fin("Check saved. Pick any plan."); };
+}
+
+// ---- Weekly check-in (v191): three taps, then the plan holds, steps up, or steps back. A bad week never costs progress.
+const wks = () => (fit().wk ||= []);
+const dAgo = (d) => Math.round((new Date(today() + "T12:00") - new Date(d + "T12:00")) / 864e5);
+let wkA = {};
+const WKQ = [["feel", "How did this week's sessions feel?", [["easy", "Too easy"], ["ok", "About right"], ["hard", "Too much"], ["none", "Didn't get to any"]]], ["pain", "Anything new hurting or limiting you?", [[0, "No"], [1, "A little"], [2, "Yes, new pain or a flare"]]], ["en", "Energy this week?", [[3, "Good"], [2, "Up and down"], [1, "Low"]]]];
+function dueState() {
+  const c = checks()[checks().length - 1], f = fit();
+  if (f.later && f.later > today()) return null;
+  if (!c) return "first";
+  if (dAgo(c.d) >= 7 * every()) return "full";
+  const w = wks()[wks().length - 1], lastD = [c.d, w && w.d, prog() && prog().start].filter(Boolean).sort().pop();
+  return dAgo(lastD) >= 7 ? "week" : null;
+}
+function wkDecide(a) {
+  const P = prog(), live = P && P.n < P_N, wk = () => pWeek(P.n) + 1;
+  if (a.pain === 2 || a.feel === "hard") { if (live) { P.n = Math.max(0, (pWeek(P.n) - 1) * 3); P.done = []; } return { act: "back", msg: live ? `Stepping back to week ${wk()}. No penalty; it picks up from there.` : "Gentle week. Rest counts.", gentle: a.pain === 2 && P && !["seat", "pt", "yoga"].includes(P.track) }; }
+  if (a.en === 1) { if (live) { P.n = pWeek(P.n) * 3; P.done = []; } return { act: "repeat", msg: live ? `Low energy week, so repeating week ${wk()}. Low energy alone never moves you down.` : "Low energy week. Rest counts." }; } // v258: fatigue holds the plan; only "Too much" or new pain steps it back
+  if (a.feel === "easy" && a.pain === 0 && a.en === 3) { if (live && pWeek(P.n) < 3) { P.n = (pWeek(P.n) + 1) * 3; P.done = []; return { act: "up", msg: `Moving up to week ${wk()}.` }; } return { act: "more", msg: "Ready for more. The fitness check can place you in a harder plan." }; }
+  if (a.feel === "none") return { act: "hold", msg: "No sessions this week is fine. The plan waits right where you left it." };
+  return { act: "hold", msg: live ? `Holding steady at week ${wk()}.` : "Saved." };
+}
+function dueCard() {
+  const st = dueState(); if (!st) return "";
+  const later = `<button class="btn ghost sm" data-wklater>Later</button>`;
+  if (st === "first") return `<section class="fx-sec fx-due"><p class="eyebrow">Fitness check</p><h2>Find your starting point</h2><p class="muted sm">Takes 5 to 10 minutes. It tests your legs, upper body, core, balance, flexibility, and stamina. Measurements and pulse are optional. You see what each test involves before you start, and you can split it over several days. It works whether you use a chair or already work out. Afterward, it suggests a starter plan and offers a recheck every ${every()} week${every() === 1 ? "" : "s"}.</p><div class="cta-row"><button class="btn primary" data-fxcheck>Take the fitness check</button>${later}</div></section>`;
+  if (st === "full") return `<section class="fx-sec fx-due"><p class="eyebrow">Fitness check</p><h2>Your 4-week fitness recheck is due</h2><p class="muted sm">${part() ? `You got through ${partN(part().a, part().i)} parts so far. Pick up where you stopped.` : "Same tests as last time. It shows you what to expect first. Tired? Do a few today and the rest later, or just answer the weekly questions."}</p><div class="cta-row"><button class="btn primary" data-fxcheck>Take the check</button><button class="btn ghost sm" data-wkonly>Just the weekly questions</button>${later}</div></section>`;
+  return wkForm();
+}
+function wkForm() {
+  const P = prog(), live = P && P.n < P_N;
+  return `<section class="fx-sec fx-due fx-wk"><p class="eyebrow">Weekly check-in · 1 minute</p><h2>How was this week?</h2><p class="muted sm">${live ? `${esc(PROG[P.track].name)}, week ${pWeek(P.n) + 1}. ` : ""}Three taps. The plan holds, steps up, or steps back.</p>
+    ${WKQ.map(([k, q, o]) => `<div class="fld"><span>${q}</span><div class="chips" role="radiogroup" aria-label="${esc(q)}">${o.map(([v, l]) => `<button role="radio" aria-checked="${wkA[k] === v}" data-wkq="${k}" data-v="${v}">${l}</button>`).join("")}</div></div>`).join("")}
+    <details class="fx-wkx"><summary class="sm">Add weight or resting pulse (optional)</summary><div class="fc-body"><label class="fc-bf"><span>Weight</span><span><input type="number" inputmode="decimal" step="0.1" id="wk-wt"> lb</span></label><label class="fc-bf"><span>Resting pulse</span><span><input type="number" inputmode="numeric" id="wk-hr" placeholder="bpm"></span></label></div></details>
+    <div class="cta-row"><button class="btn primary" id="wk-save" ${WKQ.every(([k]) => wkA[k] != null) ? "" : "disabled"}>Save</button><button class="btn ghost sm" data-wkskip>Skip this week</button></div></section>`;
+}
+let wkOnly = false;
+function bWeek(m) {
+  $$("[data-wklater]", m).forEach((b) => b.onclick = () => { fit().later = isoOff(2); save(); paint(); });
+  $$("[data-wkonly]", m).forEach((b) => b.onclick = () => { wkOnly = true; paint(); });
+  $$("[data-wkq]", m).forEach((b) => b.onclick = () => { const k = b.dataset.wkq, v = b.dataset.v; wkA[k] = /^\d$/.test(v) ? +v : v; $$(`[data-wkq="${k}"]`, m).forEach((x) => x.setAttribute("aria-checked", x === b)); const sv = $("#wk-save", m); if (sv) sv.disabled = !WKQ.every(([q]) => wkA[q] != null); });
+  $$("[data-wkskip]", m).forEach((b) => b.onclick = () => { wks().push({ d: today(), skip: true }); H.linkDone("week"); wkOnly = false; save(); paint(); toast("Weekly check-in skipped. The next one is next week."); });
+  const sv = $("#wk-save", m); if (sv) sv.onclick = () => {
+    const was = JSON.stringify(fit()), a = { ...wkA }, wt = Math.round(+$("#wk-wt", m).value * 10) / 10, hr = bpm($("#wk-hr", m).value);
+    const r = wkDecide(a), rec = { d: today(), ...a, act: r.act }; if (wt > 0 && wt < 1000) rec.wt = wt; if (hr) rec.hr = hr;
+    wks().push(rec); wkA = {}; wkOnly = false; save(); H.linkDone("week"); wkLinked(); paint();
+    toast(r.msg + (r.gentle ? " Seated gentle or Lying down plans are easier on a flare." : ""), () => { const s = H.S(); s.fit = JSON.parse(was); save(); render(); });
+  };
+}
+
+// ---- Body and pulse progress (v191): from checks and weekly check-ins. Phone only.
+function series() {
+  const out = { wt: [], waist: [], hips: [], chest: [], arm: [], thigh: [], rest: [], rec: [] };
+  checks().forEach((c) => { const b = c.body || {}, h = c.hr || {}; BODYF.forEach(([k]) => { if (b[k]) out[k].push([c.d, b[k]]); }); if (h.rest) out.rest.push([c.d, h.rest]); if (h.post && h.rec) out.rec.push([c.d, h.post - h.rec]); });
+  wks().forEach((w) => { if (w.wt) out.wt.push([w.d, w.wt]); if (w.hr) out.rest.push([w.d, w.hr]); });
+  Object.values(out).forEach((s) => s.sort((x, y) => x[0].localeCompare(y[0])));
+  return out;
+}
+function spark(P, lbl) {
+  if (P.length < 2) return "";
+  const W = 300, Hh = 70, pad = 6, vs = P.map((p) => p[1]), mn = Math.min(...vs), mx = Math.max(...vs), rg = mx - mn || 1;
+  const x = (i) => pad + (i / (P.length - 1)) * (W - 2 * pad), y = (v) => pad + (1 - (v - mn) / rg) * (Hh - 2 * pad);
+  return `<svg class="fx-spark" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(lbl)}: ${P.length} readings, ${vs[0]} to ${vs[vs.length - 1]}"><path d="${P.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(p[1]).toFixed(1)}`).join(" ")}"/>${P.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="3"/>`).join("")}</svg>`;
+}
+function bodyBox() {
+  const S_ = series(), rows = [...BODYF.map(([k, l, u]) => [k, l, u]), ["rest", "Resting pulse", "bpm"], ["rec", "Pulse recovery, 1 min", "beats"]].filter(([k]) => S_[k].length);
+  if (!rows.length) return "";
+  const ht = fit().ht;
+  return `<details class="fx-sec fx-bodyx fold"><summary><b>Body and pulse</b> <span class="muted sm">${rows.length} measure${rows.length === 1 ? "" : "s"} tracked</span></summary>
+    <p class="muted sm">From your fitness checks and weekly check-ins. Stays on this phone. Change over months matters more than any one reading.${ht ? ` Height ${Math.floor(ht / 12)}′${ht % 12}″.` : ""}</p>
+    <ul class="fx-bl">${rows.map(([k, l, u]) => { const P = S_[k], f = P[0][1], z = P[P.length - 1][1], d = Math.round((z - f) * 10) / 10; return `<li><div class="fx-blh"><b>${l}</b><span>${z} ${u}${P.length > 1 ? ` <em class="muted">${d > 0 ? "+" : ""}${d} since ${esc(dayLbl(P[0][0]))}</em>` : ""}</span></div>${spark(P, l)}</li>`; }).join("")}</ul>
+    <div class="fld"><span>Full fitness check every</span><div class="chips" role="radiogroup" aria-label="Full check every">${[1, 2, 4].map((n) => `<button role="radio" aria-checked="${every() === n}" data-fxevery="${n}">${n} week${n === 1 ? "" : "s"}</button>`).join("")}</div></div>
+  </details>`;
+}
+function checkLine() { // small line on the Exercise home
+  const c = checks()[checks().length - 1];
+  if (!c && prog()) return `<p class="muted sm fx-chkl">Want to measure where you are starting from? <button class="linkish" data-fxcheck>Take the fitness check</button></p>`;

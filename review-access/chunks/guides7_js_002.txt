@@ -1,0 +1,100 @@
+    "Know the science. In one large study, conversations ended when both people wanted them to only about 2% of the time. The other person may want out too.",
+    "Wait for a breath, not a perfect moment. There's no perfect moment.",
+    "Use the sandwich: something kind, the exit, something kind. \"This was fun. I'm going to say hi to my cousin. Enjoy the party.\"",
+    "Name a destination: the snacks, the restroom, another person, a phone call. Then actually go there.",
+    "Leaving the whole party? Find the host, thank them, and go. The goodbye can be 20 seconds.",
+    "Can't find the host? Text a thank-you on the way out. Done.",
+    "Need to leave suddenly? \"I'm running out of steam, so I'm heading out. Thanks for having me.\" It's true, and nobody argues with it."
+  ],
+  shortcut: "Plan your exit time before you arrive and set a quiet phone alarm. When it buzzes, the alarm decided, not you.",
+  avoid: ["Don't over-explain. One reason is plenty. Three reasons sounds like a hostage note.", "Don't wait for the other person to end the conversation. They're waiting for you."],
+  sources: [END],
+  m: SOC({ head: ["anxious", "overwhelmed", "fine"], kw: ["leave", "exit", "trapped", "talker", "end conversation", "go home", "irish goodbye", "party"] })
+},
+{
+  id: "cringe", grp: "social", title: "Recover from a Cringe Moment", short: "You said a weird thing, and now it's 2 a.m.", mins: 10, e: 1,
+  voice: "Your brain is replaying it in high definition. Everyone else saw it in low resolution, once, and moved on.",
+  callouts: ["Say it to yourself: that was awkward.", "Decide: fix it, or let it go.", "If fixing, keep it to one sentence.", "Then stop replaying it. Turn to something else."],
+  steps: [
+    "Know the science. People expect to be judged far more harshly for blunders than they really are. The audience is kinder than the critic in your head.",
+    "Ask one question: did it hurt anyone? If no, it was just awkward. Awkward is survivable.",
+    "If yes, fix it with one sentence: \"Hey, that came out wrong earlier. What I meant was...\" Then stop talking.",
+    "If no, let it go. A short note on your phone helps: \"Cringe: the toast. Hurt anyone? No. Done.\"",
+    "Caught replaying it at 2 a.m.? Try Pocket Socrates on \"Everyone thinks I'm an idiot.\" See how sure you are by the end.",
+    "Remember the last time someone else was awkward. Do you still think about it? Exactly."
+  ],
+  shortcut: "Make it a joke the next time you see the people who were there: \"Sorry about my weird toast. I'm a better guest than speaker.\" Everyone laughs, and it's over.",
+  avoid: ["Don't send three follow-up texts apologizing. One is plenty, and zero is often fine.", "Don't avoid the person for months. That turns a tiny thing into a big one."],
+  sources: [HARSH, SPOT],
+  m: SOC({ head: ["anxious", "sleep", "scattered"], loc: ["home", "bed", "car", "out", "work"], kw: ["cringe", "embarrassed", "embarrassing", "awkward", "said something", "replay", "rumination", "regret"] })
+},
+{
+  id: "stim", grp: "social", title: "Fidget, Stim, and Self-Regulate in Public", short: "Need to move, tap, or squeeze", mins: 5, e: 1,
+  voice: "Stimming is your nervous system's volume knob. Use it.",
+  callouts: ["Pocket fidget: a smooth stone, a ring, a textured keychain.", "Quiet movement: toes, fingers, a pen click (silent kind).", "Chew: gum or a mint.", "Breaks: step out before you need to."],
+  steps: [
+    "Know what stimming is. Stimming is repeating a movement or sound because it helps you regulate. Most people do it some, like leg bouncing or pen clicking.",
+    "Pocket stims are invisible: a smooth stone, a ring to spin, a textured keychain, a bit of fabric to rub.",
+    "Low-key body stims: press your toes into your shoes, press your fingertips together, squeeze your hands under the table.",
+    "Chewing gum or a mint helps many people focus and settle.",
+    "Bigger stims, like rocking, pacing, or humming? Take a quick break somewhere private: the restroom, the porch, your car.",
+    "With people you trust, you don't have to hide it. \"I fidget, it helps me listen\" is a complete explanation.",
+    "Notice what helps. If a stim calms you, that's useful information, not something to fix."
+  ],
+  shortcut: "Keep a \"pocket kit\" in your jacket: fidget, gum, earplugs, sunglasses. Grab the jacket and you're covered.",
+  avoid: ["Don't force yourself to sit perfectly still for hours. It costs energy you'll need later.", "If a stim is hurting your skin or body, talk to a doctor or occupational therapist about swaps."],
+  sources: [STIM, NASX],
+  m: SOC({ head: ["anxious", "overwhelmed", "scattered", "bored"], loc: ["out", "work", "school", "waiting", "home"], kw: ["stim", "stimming", "fidget", "restless", "can't sit still", "adhd", "autism", "autistic", "regulate"] })
+},
+{
+  id: "hardfam", grp: "social", title: "Hard Talk with Family", short: "They know your buttons. They installed them.", mins: 20, e: 2,
+  voice: "Family can push your buttons because they installed them. You get to rewire a few.",
+  callouts: ["Pick the time: not at the big dinner.", "One topic. One ask.", "Use \"I\" sentences.", "Have an exit line ready."],
+  steps: [
+    "Pick one topic and one ask. Not the full history. \"I'd like you to stop commenting on my weight\" beats a 20-year review.",
+    "Pick the time and place. Not at the holiday table, not in front of an audience. A walk or a phone call is easier.",
+    "Write your opener on a card or phone: \"I want to talk about something that's been bugging me. Is now OK?\"",
+    "Use \"I\" sentences: \"I feel brushed off when plans change last minute. I need a day's notice.\"",
+    "Expect defensiveness. It's normal. Say \"I hear you\" and repeat your ask once, calmly.",
+    "Know your stopping point. If the talk gets loud: \"I'm going to take a break. We can pick this up later.\" Then go.",
+    "You don't need them to agree that you're right. You need them to know what you need.",
+    "Afterward, write down what was agreed, even just for yourself. Memory gets fuzzy, and families rewrite history."
+  ],
+  shortcut: "Talk side by side instead of face to face: in the car, on a walk, washing dishes. Less eye contact, less heat.",
+  avoid: ["Don't bring up five old grudges. Pick one.", "Don't try to win. Family arguments have no winners, only reruns."],
+  sources: [UNO, NO, APAH],
+  m: SOC({ head: ["anxious", "overwhelmed", "fine"], loc: ["home", "car", "out"], who: WHO_F, kw: ["family", "mom", "dad", "mother", "father", "sister", "brother", "parents", "in-laws", "relatives", "hard conversation", "argument", "fight"] })
+},
+{
+  id: "hardboss", grp: "social", title: "Hard Talk with Your Boss", short: "Need to push back, ask, or explain", mins: 20, e: 2,
+  voice: "Your boss isn't a mind reader. Sometimes the hard talk is just giving them the information.",
+  callouts: ["Book it: \"Got 15 minutes Thursday?\"", "Bring notes: problem, impact, ask.", "Ask for what you need, plainly.", "Follow up in writing."],
+  steps: [
+    "Book a time. \"Do you have 15 minutes this week? I'd like to talk about my workload.\" No ambush, and no hallway talk.",
+    "Write three lines: the problem, the impact, your ask. \"I have three deadlines Friday. Quality will suffer. Can we move one?\"",
+    "Lead with the ask, not the backstory. Bosses are busy. Bottom line first.",
+    "Bring a solution or two. \"I could hand off X, or push Y to Monday.\"",
+    "Need a change because of a health or neurodivergent condition? That's an accommodation request. You can ask in plain English. You don't need special words or a form.",
+    "Accommodation ideas: written instructions, a quieter desk, noise-canceling headphones, flexible hours, meeting agendas in advance.",
+    "If they push back, ask: \"What would work for you?\" Then think it over. You don't have to decide on the spot.",
+    "Same day, send a short email: \"Thanks for meeting. To confirm, we agreed...\" That's your record."
+  ],
+  shortcut: "Put the ask in writing first, then say, \"I sent you a note, can we talk about it?\" You get to think on paper, not on the spot.",
+  avoid: ["Don't bring up the problem when you're angry. Cool down a day if you can.", "Don't skip the follow-up email. If it isn't written down, it didn't happen."],
+  sources: [JAN, JANL, UNO],
+  m: SOC({ head: ["anxious", "overwhelmed", "fine"], loc: ["work", "home"], who: ["coworkers"], kw: ["boss", "manager", "supervisor", "work", "job", "raise", "workload", "accommodation", "ada", "hr", "push back"] })
+},
+{
+  id: "hardperson", grp: "social", title: "Dealing with a Difficult Person", short: "They don't play fair", mins: 15, e: 2,
+  voice: "Some people want a reaction more than an answer. Don't sell them one.",
+  callouts: ["Short answers.", "Calm voice, neutral face.", "Stick to facts. Keep your feelings to yourself with them.", "Exit when you can."],
+  steps: [
+    "Spot the pattern. If someone keeps baiting, twisting, or picking fights, more explaining won't fix it.",
+    "Try being a boring gray rock: short, calm, neutral answers. \"OK.\" \"I see.\" \"I'll think about it.\"",
+    "Answer only the practical part. \"You're always late and you never care.\" Reply: \"I'll be there at six.\"",
+    "Don't hand over ammunition. Skip your plans, worries, and wins around this person.",
+    "Have a go-to line: \"I'm not going to discuss that.\" Repeat it as often as needed. Same words each time.",
+    "Use text when you can. You get time to think, and you have a record.",
+    "Leave when you can: \"I need to go. Talk later.\"",
+    "Gray rock is a short-term tool, not a lifestyle. For someone you see often, a boundary or some distance may be the real fix."
+  ],

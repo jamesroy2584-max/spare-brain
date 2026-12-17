@@ -1,0 +1,68 @@
+    "Order certified copies of the death certificate. The funeral home usually does this for you. Ask for 5 to 10 copies. Banks, insurance, and agencies often want an original, not a photocopy.",
+    "Get one folder. Put in the death certificates, their Social Security number, their ID, any will, insurance papers, and bills that arrive. Keep a sheet with the date, who you called, and what they said.",
+    "Social Security: the funeral home usually reports the death. Ask them to confirm they did. Social Security then tells Medicare. Any Social Security payment for the month they died has to be returned, so don't spend it yet. Ask Social Security about survivors benefits for a spouse, children, or a disabled adult child.",
+    "Do one call a day. A good order: Social Security (if the funeral home didn't), their bank, life insurance, their employer or pension, and the VA if they were a veteran.",
+    "Then, as you have energy: credit card companies, one of the three credit bureaus (they tell the other two, and they'll flag the file to block identity theft), the DMV, the passport office, voter registration, utilities, phone, and subscriptions.",
+    "Debts: in the U.S., family members usually are not personally responsible for a person's debts. Debts are paid from what the person left. You may owe if you co-signed, held a joint account, or live in certain states with special rules. Don't pay a debt collector until you know you actually owe it.",
+    "Taxes: someone has to file a final tax return for the year they died. It isn't due until the usual tax deadline the next year. A free tax help program or a tax preparer can do it.",
+    "If there's a will, the person named in it (the executor) handles the estate. With no will, or with a house or large accounts involved, a local legal aid office or a probate lawyer can explain what your state requires.",
+    "What can wait: sorting belongings, selling the house or car, closing social media accounts. None of that needs to happen in the first month.",
+    "Put real deadlines in Dates, with what to bring. Ask for help with the calls. A friend can sit next to you on speaker, or make the call if the company allows it.",
+    "Not legal or financial advice. Rules differ by state.",
+    NOTE
+  ],
+  shortcut: "Get 5 to 10 certified death certificates. One folder plus a call log. Confirm the funeral home told Social Security. One call a day: bank, insurance, employer, credit bureau, DMV. Family usually doesn't owe the debts. Big decisions can wait.",
+  avoid: ["Don't spend a Social Security payment for the month of death. It usually has to go back.", "Don't pay a debt collector before you know you owe it.", "Don't throw away mail. Bills, statements, and insurance letters tell you which accounts exist.", "Don't post the full date of birth or address in a public obituary. Scammers use them."],
+  sources: [USAGOV, FTC_DEBT, NIA],
+  m: M({ head: ["overwhelmed", "anxious", "tired"], kw: ["death certificate", "estate", "executor", "probate", "survivors benefits", "social security death", "notify agencies", "final tax return", "after a death", "funeral home"] })
+},
+{
+  id: "grfpet", grp: "grief", title: "When a Pet Dies", short: "Pet grief is real grief", mins: 5, e: 1,
+  voice: "They were family. Grieving them is not an overreaction.",
+  callouts: ["Pet grief is real grief. Let yourself feel it.", "Put their things away only when you're ready.", "Keep a photo, their collar, or a paw print.", "Other pets grieve too. Keep their routine the same."],
+  steps: [
+    "Losing a pet can hurt as much as losing a person. They were there every day, they shaped your routine, and they loved you without conditions. Crying for weeks is normal.",
+    "If you had to choose euthanasia (putting them to sleep), guilt is very common. Choosing a peaceful end to their suffering is a caring decision, not a betrayal.",
+    "The empty spots hit hardest: the bed, the bowl, the time you used to walk or feed them. Put their things away when you're ready, whether that's the first day or months from now.",
+    "Keep something: a photo, their collar or tag, a paw print (many vets will make one if you ask), or some fur in a small envelope.",
+    "Some people find a small ritual helps: bury or scatter ashes in a favorite spot, plant something, light a candle, or write them a letter.",
+    "Other pets in the home may grieve too. They may search, eat less, or get clingy. Keep their feeding and walk times the same and give them extra attention.",
+    "Not everyone understands pet grief. Talk to people who do: other pet owners, an online pet loss group, or a pet loss support line.",
+    "In the U.S., Cornell University's Pet Loss Support Hotline is staffed by trained veterinary students: 607-218-7457. Hours vary, so call to check. It's a listening line, not a crisis line.",
+    "If kids are involved, use plain words like \"died\". Avoid \"went to sleep\", which can make a child afraid to sleep.",
+    "There's no right time to get another pet. Some people need a new one soon, some never do. Neither is wrong, and it doesn't replace the one you lost.",
+    NOTE
+  ],
+  shortcut: "Pet grief is real grief. Put their things away only when ready. Keep a photo, collar, or paw print. Keep other pets on the same routine. Talk to people who get it. U.S. pet loss line: 607-218-7457 (Cornell; call for hours).",
+  avoid: ["Don't let anyone tell you it was \"just a pet\". You don't have to argue; just find people who understand.", "Don't punish yourself over a euthanasia decision. Ending suffering is care.", "Don't rush to get a new pet to stop the feeling, unless that's truly what you want.", "Don't tell kids the pet \"went to sleep\" or \"ran away\"."],
+  sources: [CORNELL, NIA],
+  m: M({ kw: ["pet died", "dog died", "cat died", "lost my dog", "lost my cat", "pet loss", "euthanasia", "put to sleep", "rainbow bridge", "pet grief"] })
+},
+{
+  id: "grfjob", grp: "grief", title: "Losing a Job Suddenly", short: "The shock, the money, and health insurance (U.S.)", mins: 7, e: 2,
+  voice: "Losing a job is a loss, even if you hated it. The money part has deadlines, so do that first.",
+  callouts: ["The shock and shame are normal. It's a real loss.", "Apply for unemployment this week.", "Health insurance: you have 60 days to sign up for a new plan.", "Write down final pay, unused vacation days, and benefit dates."],
+  steps: [
+    "Getting fired or laid off can hit like a death: shock, anger, shame, and fear about money. It also takes away your routine and the people you saw every day. That's real grief.",
+    "Apply for unemployment this week, even if you're not sure you qualify. In the U.S., each state runs its own program. Search \"unemployment\" plus your state's name, or call the CareerOneStop helpline at 1-877-872-5627.",
+    "Ask your old employer, in writing (email is fine): when is the final paycheck, will unused vacation days be paid, when does health insurance end, and what happens to a retirement account. Write down the answers.",
+    "Health insurance: losing job coverage gives you a 60-day window to sign up for a plan at HealthCare.gov or your state's marketplace. Lower income often means a lower price. You might also qualify for Medicaid.",
+    "COBRA lets you keep your work health plan if the employer had 20 or more employees, but you may pay up to 102% of the full cost. Compare it to a marketplace plan before choosing.",
+    "Money: list the bills that must be paid (rent, utilities, food, meds, car), and the ones that can wait. Call lenders before you miss a payment and ask about hardship plans. The Money tab's budget can help.",
+    "Keep a loose daily routine: get up around the same time, get dressed, and go outside once. Job searching is work. Two or three hours a day is plenty.",
+    "Tell people. Most jobs are found through someone you know. A text is enough: \"I got laid off. If you hear of anything in X, I'd love to know.\"",
+    "If you have a disability, the Job Accommodation Network and your state's vocational rehabilitation office can help with the next job. The resume guide on the Money & paperwork shelf, under Adulting, covers the search.",
+    "If the job was a big part of who you were, it can take months to feel like yourself again. That's normal.",
+    "Not financial or legal advice. Rules differ by state.",
+    NOTE
+  ],
+  shortcut: "Apply for unemployment this week. Ask in writing: final paycheck, vacation pay, health insurance end date, retirement account. You have 60 days to pick a new health plan. Call lenders before you miss a payment. Tell people you're looking.",
+  avoid: ["Don't wait to apply for unemployment. Benefits usually start from when you apply, not when you lost the job.", "Don't sign a severance agreement on the spot. You can ask for time to read it.", "Don't let the 60-day health insurance window close.", "Don't take an expensive loan against your retirement account before checking other options."],
+  sources: [COS, HC_UNEMP, HC_SEP, COBRA],
+  m: M({ head: ["anxious", "overwhelmed", "lonely"], kw: ["fired", "laid off", "layoff", "lost my job", "job loss", "unemployed", "unemployment", "cobra", "severance", "terminated", "let go"] })
+},
+{
+  id: "grfbreak", grp: "grief", title: "After a Breakup", short: "Getting through the end of a relationship", mins: 6, e: 1,
+  voice: "A breakup is a loss of a person and of the future you'd pictured. Grieve it.",
+  callouts: ["Basics first: sleep, food, water, and a shower.", "Lean on friends. Say what you need.", "Phone face down. Mute or unfollow them for now.", "Return their things in one trip, or have a friend do it."],
+  steps: [

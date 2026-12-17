@@ -1,0 +1,37 @@
+  $$("[data-stdel]", m).forEach((b) => b.onclick = () => { const s = ST(), j = s.L.findIndex((e) => String(e.at) === b.dataset.stdel); if (j >= 0) s.L.splice(j, 1); save(); H.render(); toast("Caffeine entry removed."); });
+  const bd = $("#st-bed", m); if (bd) bd.onchange = () => { if (bd.value) ST().bed = bd.value; else delete ST().bed; save(); H.render(); };
+}
+
+const used = () => ST().L.length > 0;
+function row() {
+  const x = day(isoOff(0)), F = used() ? findings() : [];
+  const t = !used() ? "Coffee, tea, energy drinks, and meds like modafinil. Shows how they line up with your sleep." : F.length ? `Possible sleep link found. ${x.C.length ? `Today: ${x.mg} mg caffeine.` : ""}` : x.C.length || x.M.length ? `Today: ${x.mg} mg caffeine${x.C.length ? `, last at ${fmtT(x.last)}` : ""}${x.M.length ? `. ${x.M.map((e) => e.name).join(", ")}` : ""}.` : "Nothing logged yet today.";
+  return `<div class="hb-row"><div><b>Caffeine and stimulants</b><p class="muted sm">${esc(t)}</p></div><button class="btn ghost" data-stim>${used() ? "Open" : "Start"}</button></div>`;
+}
+// One line for the daily health check's food step, only for people already logging.
+function dcLine() { if (!used()) return ""; const x = day(isoOff(0)); return `<p class="muted sm fd-dcl">Caffeine so far today: <b>${x.mg} mg</b>${x.C.length ? `, last at ${esc(fmtT(x.last))}` : ""}. <button type="button" class="linkish" data-stim>Log caffeine or meds</button></p>`; }
+// Can't sleep record: only when there's an actual link to point at.
+function nightNote() { if (!used()) return ""; const F = findings(); return F.length ? `<p class="sm st-nn">${esc(fLine(F[0]))} <button type="button" class="linkish" data-stim>See caffeine and stimulants</button></p>` : ""; }
+function hist() {
+  if (!used()) return "";
+  const s = stats(isoOff(-29)), F = findings();
+  return `<section class="fx-sec st-hx"><h2>Caffeine, stimulants, and sleep</h2>
+    <p class="muted sm">Logged on ${s.n} of the last 30 days.</p>
+    ${s.cn ? `<ul class="hx-stats"><li><b>${Math.round(s.mg)}</b><span>avg mg caffeine, logged days</span></li><li><b>${s.over}</b><span>days over 400 mg</span></li><li><b>${s.late}</b><span>days with caffeine within 6 hours of bed</span></li></ul>` : ""}
+    ${s.last != null ? `<p class="muted sm">Last caffeine is usually around ${esc(fmtT(s.last))}.</p>` : ""}
+    ${s.medTxt.length ? `<p class="muted sm">Stimulant meds: ${esc(s.medTxt.join("; "))}.</p>` : ""}
+    ${F.map((o) => `<p class="sm st-f">${esc(fLine(o))}</p>`).join("")}
+    <div class="cta-row"><button class="btn ghost" data-stim>Open caffeine and stimulants</button></div></section>`;
+}
+function lines(fromD) {
+  if (!used()) return [];
+  const s = stats(fromD), out = [];
+  if (!s.n) return out;
+  if (s.cn) out.push(`Caffeine: ${s.cn} day${s.cn === 1 ? "" : "s"} logged, average ${Math.round(s.mg)} mg a day; ${s.over} day${s.over === 1 ? "" : "s"} over 400 mg; ${s.late} with caffeine within 6 hours of usual bedtime (about ${fmtT(bedMin())})${s.last != null ? `; last caffeine usually around ${fmtT(s.last)}` : ""}.`);
+  if (s.medTxt.length) out.push(`Stimulant meds taken: ${s.medTxt.join("; ")}.`);
+  findings().forEach((o) => out.push(`${fLine(o)} (Self-logged pattern, not proof.)`));
+  return out;
+}
+const qa = { night, day, links, findings, cutoff, bedMin, addEntry, dayOf };
+return { view, bind, open, back, row, dcLine, nightNote, hist, lines, qa };
+};

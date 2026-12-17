@@ -1,0 +1,66 @@
+    "Compare unit prices: the small number on the shelf tag shows price per ounce, pound, or count. The bigger package isn't always cheaper.",
+    "Store brands are usually the same quality for less. Cheaper items are often on the lowest and highest shelves; eye level is prime real estate.",
+    "Cheap, filling staples: rice, dried or canned beans, lentils, oats, pasta, eggs, potatoes, cabbage, carrots, onions, bananas, peanut butter, and frozen vegetables.",
+    "Frozen and canned fruits and vegetables are as nutritious as fresh and don't spoil. Pick low-sodium or no-salt-added cans when you can.",
+    "Buy meat on sale and freeze it in portions. Whole chickens and bigger cuts cost less per pound than pieces. Beans and eggs make a cheap protein swap a few nights a week.",
+    "Pre-cut and ready-made foods cost more, but if energy is your tightest budget, they can be worth it. Spend money where it saves the most effort.",
+    "Store loyalty programs and digital coupons help, but only for things already on your list.",
+    "Special diets (low-FODMAP, diabetic, allergy-safe): build a short list of your cheapest safe foods, and buy those in bulk when they're on sale.",
+    "Help when money runs short: SNAP food benefits (U.S.; can often be used for online orders), WIC for pregnancy and young kids, local food banks and pantries, and findhelp (all in sources). Other countries have their own programs; a local social services office knows them."
+  ],
+  shortcut: "Check what you have, make a list, shop weekly and not hungry. Compare unit prices and buy store brands. Rice, beans, oats, eggs, potatoes, frozen veg. Pickup saves energy. SNAP, WIC, and food banks if money's short.",
+  avoid: ["Don't shop hungry or without a list.", "Don't assume bulk is cheaper; check the unit price.", "Don't buy deals you won't use before they spoil.", "Don't skip food assistance out of pride. It's there for exactly this."],
+  sources: [MYPLATE, SNAP, FBANK, FINDHELP, WP_UP],
+  m: H({ head: ["hungry", "anxious", "fine"], kw: ["groceries", "grocery", "budget", "cheap food", "save money food", "grocery list", "unit price", "store brand", "coupons", "meal plan", "snap", "food stamps", "ebt", "wic", "food bank", "food pantry", "pickup"] })
+},
+{
+  id: "seatedhobby", grp: "handy", title: "Low-Energy Seated Hobbies", short: "Whittling, harmonica, ukulele, and more you can do from a chair", mins: 6, e: 1,
+  voice: "Ten minutes in a good chair counts. Stop while it's still fun.",
+  callouts: ["Whittling, with a cut-resistant carving glove.", "Ukulele: four chords play lots of songs.", "Harmonica: fits in a pocket.", "Cards and puzzles on a lap tray."],
+  steps: [
+    "Whittling: get a block of basswood (soft and forgiving), a small carving knife, and a cut-resistant glove for the hand holding the wood, plus a thumb guard for the knife hand. Beginner kits come with all of it.",
+    "Cut away from yourself with short, shallow strokes. Start with simple shapes, like a spoon blank, a bird, or a ball in a cage. Sit with a towel on your lap to catch shavings.",
+    "Harmonica: a 10-hole harmonica in the key of C is the standard beginner choice. It's cheap and fits in a pocket. Breathing in and out through the holes is also gentle breathing practice.",
+    "Ukulele: four nylon strings, easy on fingertips. The soprano or concert size is good for beginners. Tune it with a free tuner app.",
+    "Learn four chords, C, A minor, F, and G, and you can play hundreds of songs. Fingertips get sore at first; short sessions help.",
+    "Hand-friendly crafts: loom knitting is easier on hands than needles. Crochet with a fat, cushioned hook. Diamond painting and paint-by-number are low-skill and relaxing.",
+    "Puzzles and games: jigsaws on a lap tray or board you can slide away, crosswords and word searches, and cards (see the Games With No Power guide).",
+    "Watching hobbies: birdwatching from a window with a feeder and a cheap pair of binoculars, stargazing from a lawn chair, or people-watching with a sketchbook.",
+    "Drawing and journaling: a pencil and a notebook. No rules, no audience.",
+    "Pacing: pick one hobby, do 10 to 15 minutes, and stop before you're tired or sore. Keep everything in one basket by your chair, so starting takes no effort.",
+    "Hand pain or tremor: foam grips on tools and pencils, a lap desk, and a book stand or tablet holder help. Your library may lend instruments, kits, and tools (see the library guide).",
+    "Free lessons: libraries, community centers, and senior centers often run classes, and online video lessons cover nearly everything."
+  ],
+  shortcut: "Pick one: whittling (basswood, carving glove, cut away), harmonica in C, or ukulele with C, A minor, F, and G. Or loom knitting, puzzles, or birdwatching. 10–15 minutes, everything in one basket by the chair.",
+  avoid: ["Don't whittle without a glove on the holding hand.", "Don't cut toward yourself.", "Don't push through hand pain; switch hobbies or stop.", "Don't buy expensive gear before you know you like it."],
+  sources: [WP_WHIT, WP_HARM, WP_UKE],
+  m: H({ head: ["bored", "lonely", "fine"], kw: ["hobby", "hobbies", "seated hobbies", "low energy", "whittling", "carving", "wood carving", "harmonica", "ukulele", "music", "crafts", "loom knitting", "crochet", "puzzles", "birdwatching", "drawing", "something to do"] })
+},
+{
+  id: "seasonfood", grp: "handy", title: "Buying Food When It's Cheap", short: "Produce seasons and the holiday sales calendar, so you buy before prices climb", mins: 8, e: 1,
+  voice: "Buy strawberries in May and turkey in November. The calendar does the haggling.",
+  callouts: ["In-season produce: piled high and cheap.", "Holiday sales: baking supplies go on sale before the holidays.", "A simple calendar of what's cheap when.", "Stock up, then freeze or store it."],
+  steps: [
+    "Food in season is cheaper because there's a lot of it. Out of season it's shipped from far away or stored, and the price goes up. When a fruit or vegetable is piled high at the front of the store, it's usually in season.",
+    "Rough seasons in the Northern Hemisphere: winter for citrus, cabbage, and root vegetables; spring for asparagus, strawberries, peas, and greens; summer for tomatoes, corn, peaches, berries, melons, and zucchini; fall for apples, pears, pumpkins, winter squash, and sweet potatoes.",
+    "How to find yours: seasons shift with climate. In the Southern Hemisphere they're roughly flipped, and the tropics run on wet and dry seasons. Search your area's name plus \"seasonal produce guide,\" or ask a local farm extension office or farmers market. The SNAP-Ed guide (in sources) covers the U.S.",
+    "Stores run the same holiday sales every year. In the U.S.: baking supplies (flour, sugar, butter, chocolate chips), canned pumpkin, and broth drop in price in November and December.",
+    "Turkey is often cheapest in the weeks before Thanksgiving, sometimes sold below cost to get you in the door. Ham goes on sale around Easter and Christmas. Buy an extra one and freeze it.",
+    "Grilling foods (hot dogs, burgers, buns, condiments, charcoal) go on sale around the big summer holiday weekends. Chips, dips, and wings go on sale before big championship games.",
+    "Many stores hold canned-goods or \"case lot\" sales in spring or fall. Holiday candy is often half price the day after the holiday. Other countries have their own sale calendars around their own holidays.",
+    "Watch for markdowns: meat, bread, and produce near their date get marked down, often in the morning. Freeze meat and bread the same day. Bruised fruit is fine for smoothies, sauce, and baking.",
+    "Buy only what you'll eat and can store. A deal you throw away costs full price. The Freezing Food at Its Cheapest guide and the Sale Cycles guide cover storing and how much to buy.",
+    "Keep it simple: write a short list in your phone's notes, like \"November: butter, flour, turkey. May: strawberries to freeze,\" and check it at the start of each month."
+  ],
+  shortcut: "In-season produce is cheaper, so buy what's piled high. U.S. holiday sales: baking supplies and turkey in Nov–Dec, ham at Easter, grilling foods on summer holidays, candy the day after. Look up a seasonal guide for your area. Only buy what you can store and use.",
+  avoid: ["Don't buy more than you can store or eat before it spoils.", "Don't assume a big sign means a good price; check the unit price.", "Don't forget your seasons may differ from these; look up your area.", "Don't stock up on foods your diet can't handle just because they're cheap."],
+  sources: [SNAPSEAS, WP_SEASF, WP_LOSS],
+  m: H({ head: ["hungry", "anxious", "fine"], kw: ["seasonal", "in season", "seasonal food", "produce", "cheap food", "save money food", "holiday sales", "stock up", "turkey", "baking", "sales calendar", "markdowns", "farmers market", "budget"] })
+},
+{
+  id: "stockup", grp: "handy", title: "Sale Cycles and Stocking Up Smart", short: "Know a real low price, buy enough to reach the next sale, and rotate it", mins: 8, e: 1,
+  voice: "Sales come back around. Buy enough to get to the next one, not enough to fill the garage.",
+  callouts: ["A notebook of prices for things you usually buy.", "Check the sale tag against your notebook.", "Buy just enough to last until the next sale.", "Oldest in front, newest in back."],
+  steps: [
+    "Most stores put the same items on sale every few weeks, often every 6 to 12 weeks. When something hits its low price, buy enough to last until it comes around again.",
+    "Keep a price book: a page in your phone's notes with the 10 to 20 things you buy most and the lowest price you've seen for each, per ounce, pound, or count. After a month or two you'll know a real deal from a fake one.",

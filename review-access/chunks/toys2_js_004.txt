@@ -1,0 +1,98 @@
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  function addLeaves(n) { const G = g(); for (let i = 0; i < n && G.lf.length < 8; i++) G.lf.push({ x: +rnd(0.06, 0.94).toFixed(3), y: +rnd(0.06, A - 0.06).toFixed(3), a: +rnd(0, 6.28).toFixed(2), c: Math.floor(rnd(0, 3)) }); }
+  function rollStone() { const G = g(); if (!G.st.length) return false; const s = G.st[Math.floor(Math.random() * G.st.length)], a = rnd(0, 6.28), d = rnd(0.05, 0.1); s.x = clamp(s.x + Math.cos(a) * d, s.r, 1 - s.r); s.y = clamp(s.y + Math.sin(a) * d, s.r, A - s.r); s.m = 1; return true; }
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  function wind() { const G = g(); G.rk.forEach((r) => r.w = (r.w || 0) + 1); G.rk = G.rk.filter((r) => r.w < 3); }
+  function addSigil() { const G = g(); if (G.sg.length >= 3) return; G.sg.push({ x: +rnd(0.15, 0.85).toFixed(3), y: +rnd(0.2, A - 0.2).toFixed(3), k: Math.floor(rnd(0, 4)), h: 0 }); }
+  function shiftAway() { // What changed while you were gone. One shift per 5 hours, up to 4.
+    const G = g(), h = (Date.now() - (G.last || Date.now())) / 3.6e6, n = Math.min(4, Math.floor(h / 5)); if (!n) return "";
+    let lv = 0, rolled = 0, sig = 0, drift = 0; for (let i = 0; i < n; i++) drift += layDrift(0.3);
+    for (let i = 0; i < n; i++) { const r = Math.random(); const b = G.lf.length; addLeaves(Math.floor(rnd(1, 4))); lv += G.lf.length - b; wind(); if (r < 0.45 && rollStone()) rolled++; if (phaseAt() === "night" && r > 0.4) { const s0 = G.sg.length; addSigil(); sig += G.sg.length - s0; } }
+    const bits = [lv && `${lv} leaves fell`, rolled && `${rolled === 1 ? "a stone" : rolled + " stones"} rolled`, sig && "something stirred under the sand", drift > 0.02 && `things drifted toward this week's layout, ${layNow().n}`, "the wind softened your rake lines"].filter(Boolean);
+    return `While you were away, ${bits.slice(0, -1).join(", ")}${bits.length > 1 ? " and " : ""}${bits[bits.length - 1]}.`;
+  }
+
+  // Looks
+  const PAL = {
+    day: { sand: "#E8DABB", dk: "#C9B78F", lt: "#F7EEDB" },
+    dawn: { sand: "#EAD5C6", dk: "#C2A99D", lt: "#F9EDE4", tint: "rgba(255,175,150,.07)" },
+    dusk: { sand: "#E0C3B2", dk: "#B8988F", lt: "#F5E1D3", tint: "rgba(255,120,80,.08)" },
+    snow: { sand: "#EDF1F4", dk: "#C4CDD7", lt: "#FFFFFF" },
+    night: { sand: "#1C2036", dk: "#11142A", lt: "#3A4170", glow: "#5FE3C8" },
+  };
+  const TH = [["auto", "Real time"], ["dawn", "Dawn"], ["day", "Day"], ["dusk", "Dusk"], ["night", "Night"], ["snow", "Snow"]];
+  const SKY = [["clear", "Clear"], ["petals", "Petals"], ["rain", "Soft rain"], ["snow", "Snowfall"]];
+  // v130: "Real time" follows your clock. Rough sunrise and sunset by month (south-central US), so dusk comes early in winter.
+  const SUN = [[7.4, 17.9], [7.2, 18.4], [7.5, 19.6], [7.1, 20.0], [6.6, 20.3], [6.4, 20.6], [6.6, 20.5], [7.0, 20.1], [7.3, 19.5], [7.6, 19.0], [7.0, 17.6], [7.3, 17.5]];
+  function phaseAt(d = new Date()) { const h = d.getHours() + d.getMinutes() / 60, [r, z] = SUN[d.getMonth()];
+    return h >= r - 0.6 && h < r + 0.7 ? "dawn" : h >= r + 0.7 && h < z - 0.8 ? "day" : h >= z - 0.8 && h < z + 0.7 ? "dusk" : "night"; }
+  const thNow = () => g().th === "auto" ? phaseAt() : PAL[g().th] ? g().th : "day";
+  const isNight = () => thNow() === "night";
+  const phaseNow = () => { const t = thNow(); return t === "snow" ? "day" : t; }; // visitors follow the light; snow counts as daytime
+  const moonAge = (d = new Date()) => (((d - Date.UTC(2000, 0, 6, 18, 14)) / 864e5) % 29.530589 + 29.530589) % 29.530589;
+  const moonName = (a = moonAge()) => a < 1.8 || a > 27.7 ? "new moon" : a < 6.4 ? "waxing crescent" : a < 8.4 ? "first quarter" : a < 13.3 ? "waxing gibbous" : a < 16.3 ? "full moon" : a < 21.1 ? "waning gibbous" : a < 23.1 ? "last quarter" : "waning crescent";
+  const nearFull = () => Math.abs(moonAge() - 14.77) <= 2.5;
+
+  // Decorations: bought once with Calm, placed and moved like stones. Drag one off the edge to put it back in the shed.
+  const DECO = [
+    ["moss", "Moss patch", 20, "Soft and green. Visitors like to rest on it.", 0.07],
+    ["lantern", "Stone lantern", 40, "Glows at dusk and night. Moths come to it.", 0.05],
+    ["bamboo", "Bamboo", 40, "Rustles when a breeze comes through.", 0.06],
+    ["chime", "Wind chime", 50, "Plays a few soft notes on each breeze.", 0.045],
+    ["bath", "Bird bath", 60, "Sparrows visit more often.", 0.055],
+    ["bonsai", "Bonsai", 60, "Very old. Very small. Very patient.", 0.055],
+    ["sakura", "Cherry tree", 80, "Petals drift down now and then. No raking needed.", 0.09],
+    ["pond", "Koi pond", 100, "Two koi in no hurry at all. Frogs visit more.", 0.12],
+  ];
+  const DK = Object.fromEntries(DECO.map((d) => [d[0], d]));
+  const placed = (k) => g().dc.find((d) => d.k === k);
+
+  // Visitors: peaceful company. Tap one to say hello. Nothing bad happens if you don't.
+  // v130: who comes when. [key, name, note, hint, times of day, months (1-12), weight, extra rule]. Months lean south-central US.
+  const ALLY = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], MR = (a, b) => (a <= b ? ALLY.filter((m) => m >= a && m <= b) : ALLY.filter((m) => m >= a || m <= b));
+  const VIS = [
+    ["snail", "Snail", "Leaves a silver line. Takes the long way.", "", ["dawn", "day"], MR(3, 11), 2],
+    ["sparrow", "Sparrow", "Hops, pecks, hops again.", "", ["dawn", "day"], ALLY, 2, "bath"],
+    ["frog", "Frog", "Sits on a stone like it pays rent.", "", ["day", "dusk", "night"], MR(3, 10), 1, "pond"],
+    ["butterfly", "Butterfly", "Never once in a straight line.", "", ["day"], MR(3, 11), 2],
+    ["tortoise", "Tortoise", "Arrives eventually.", "", ["day"], MR(4, 10), 1],
+    ["cat", "Cat", "Naps on the warm sand. Purrs if you say hello.", "", ["dawn", "day", "dusk"], ALLY, 2],
+    ["fireflies", "Fireflies", "A slow little constellation.", "", ["dusk", "night"], MR(5, 8), 3],
+    ["owl", "Owl", "Keeps watch so you don't have to.", "", ["dusk", "night"], ALLY, 2],
+    ["moth", "Moth", "Circles the lantern, very politely.", "", ["night"], MR(4, 10), 4, "lantern"],
+    ["fox", "Fox", "Tiptoes through. Doesn't touch your lines.", "", ["dawn", "night"], ALLY, 2],
+    ["cardinal", "Cardinal", "A red coat for the gray months. Sings before you're up.", "", ["dawn", "day"], MR(11, 3), 2, "bath"],
+    ["hummer", "Hummingbird", "Hovers, thinks, zips off. Comes back to check.", "", ["day"], MR(4, 9), 2],
+    ["dragonfly", "Dragonfly", "Patrols the garden in straight, sudden lines.", "", ["day", "dusk"], MR(5, 9), 2, "pond"],
+    ["bat", "Bat", "Loops after moths. Very busy. Very quiet.", "", ["dusk", "night"], MR(4, 10), 2],
+    ["deer", "Deer", "Steps in at the edge of the light. Stays a while if you're still.", "", ["dawn", "dusk"], MR(10, 1), 1],
+    ["crane", "Crane", "Stands on one leg for a very long time.", "", ["dawn", "day"], MR(11, 2), 0, "rare"],
+    ["hare", "Moon hare", "Comes when the garden is tidy and the moon is full.", "", ["night"], ALLY, 0, "moon"],
+  ];
+  const MN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const TW = { dawn: "Dawn", day: "Day", dusk: "Dusk", night: "Night" };
+  VIS.forEach((v) => { const [, , , , t, m, , x] = v, all = m.length === 12, a = m[0], b = m[m.length - 1], wrap = !all && m.includes(1) && m.includes(12);
+    const st = wrap ? m.find((q, i) => i && q - m[i - 1] > 1) : a, en = wrap ? m[m.indexOf(st) - 1] : b;
+    const tw = t.map((q, i) => (i ? TW[q].toLowerCase() : TW[q])).join(", ").replace(/, ([^,]*)$/, " or $1");
+    v[3] = `${x === "rare" ? "Rare. " : ""}${tw}${all ? ", all year" : `, ${MN[st - 1]} to ${MN[en - 1]}`}${x === "moon" ? ", near a full moon, tidy garden" : x === "bath" ? ". A bird bath helps" : x === "pond" ? ". A pond helps" : x === "lantern" ? ", with a lantern" : ""}`; });
+  const VK = Object.fromEntries(VIS.map((v) => [v[0], v]));
+  function canCome(v, ph = phaseNow(), mo = new Date().getMonth() + 1) {
+    const [k, , , , t, m, , x] = v; if (!t.includes(ph) || !m.includes(mo)) return false;
+    if (x === "lantern" && !placed("lantern")) return false; if (x === "moon" && !nearFull()) return false;
+    if (thNow() === "snow" && ["snail", "frog", "tortoise", "butterfly", "dragonfly", "hummer"].includes(k)) return false;
+    return true;
+  }
+  const aroundNow = () => VIS.filter((v) => canCome(v));
+  function visPick() {
+    const pool = [], add = (k, w) => { for (let i = 0; i < w; i++) pool.push(k); };
+    for (const v of aroundNow()) { const [k, , , , , , w, x] = v; if (x === "rare" || x === "moon") continue; add(k, w + (x === "bath" && placed("bath") ? 4 : x === "pond" && placed("pond") ? 4 : 0)); }
+    if (Math.random() < 0.06) { const r = aroundNow().filter((v) => v[7] === "rare" || (v[7] === "moon" && !needs())); if (r.length) return pick(r)[0]; }
+    const here = vis.map((v) => v.k), p = pool.filter((k) => !here.includes(k));
+    return p.length ? pick(p) : null;
+  }
+  if (/[?&]qa\b/.test(location.search)) window.__gdn = { lay: () => layNow(), tg: () => [...layTargets().values()], left: () => layLeft(), drift: (f) => layDrift(f), steps: () => adSteps, design: () => designK(), vis: () => vis, spawn: (k) => visSpawn(k), g: () => g(), phaseAt, thNow, around: () => aroundNow().map((v) => v[0]), pick: () => visPick(), moon: () => [moonAge(), moonName()], VIS: () => VIS }; // test hook only
+  function visSpawn(k) {
+    k ||= visPick(); if (!k) return;
+    const G = g(), v = { k, x: rnd(0.15, 0.85), y: rnd(0.2, A - 0.2), t: 0, life: rnd(60, 150), ph: rnd(0, 6.28), tx: 0, ty: 0, trail: [], st: "" };
+    if (k === "frog" && G.st.length) { const s = pick(G.st); v.x = s.x; v.y = s.y - s.r * 0.4; }

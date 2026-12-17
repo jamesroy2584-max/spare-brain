@@ -1,0 +1,139 @@
+/* Phone tools (v119): flashlight, level and angle finder, plumb bob, camera plumb line, ruler, magnifier, compass,
+   sound meter, shop math. Everything runs on this phone. Camera and mic feeds never leave it and nothing is recorded.
+   Sensors: tilt comes from the accelerometer (gravity), cross-checked against the orientation sensor so the sign is
+   right on both iPhone and Android, then mapped into whatever way the screen is rotated. */
+window.NMKit = function (H) {
+"use strict";
+const { $, $$, esc, save, toast } = H;
+const S = () => H.S();
+const K = () => (S().kit ||= {});
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const R = Math.PI / 180, D = 180 / Math.PI;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+// ---------- shell ----------
+let dlg = null, cur = null, ups = [];
+let rear = null; // { t: track } real flashlight, kept across flashlight re-renders
+function rearOff() { if (!rear) return; try { rear.t.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {}); rear.t.stop(); } catch (e) {} rear = null; }
+const onStop = (f) => ups.push(f);
+function stopAll() { ups.splice(0).forEach((f) => { try { f(); } catch (e) {} }); }
+function shell() {
+  if (dlg) return dlg;
+  dlg = document.createElement("dialog"); dlg.id = "kit"; dlg.className = "full kit"; dlg.setAttribute("aria-labelledby", "kit-t");
+  dlg.innerHTML = `<div class="kit-top"><button class="btn ghost" id="kit-x">Close</button><h2 id="kit-t"></h2><button class="btn ghost sm" id="kit-hb" aria-expanded="false" aria-controls="kit-how">How to</button></div><div class="kit-how" id="kit-how" hidden></div><div class="kit-b" id="kit-b"></div>`;
+  document.body.appendChild(dlg);
+  $("#kit-x", dlg).onclick = () => dlg.close();
+  $("#kit-hb", dlg).onclick = () => { const h = $("#kit-how", dlg), o = h.hidden; h.hidden = !o; $("#kit-hb", dlg).setAttribute("aria-expanded", o); $("#kit-hb", dlg).textContent = o ? "Hide how to" : "How to"; };
+  dlg.addEventListener("close", () => { stopAll(); rearOff(); unwake(); cur = null; dlg.classList.remove("bare"); document.body.classList.remove("kit-on"); });
+  return dlg;
+}
+function open(k) {
+  if (k === "night") { fl().pre = true; save(); k = "flash"; }
+  const T = TOOLS[k]; if (!T) return;
+  const d = shell(); stopAll(); if (k !== "flash") rearOff(); cur = k;
+  $("#kit-t", d).textContent = T.n;
+  const how = $("#kit-how", d); how.hidden = true; how.innerHTML = `<ol>${T.how.map((s) => `<li>${s}</li>`).join("")}</ol>${T.src ? `<p class="muted sm">${T.src}</p>` : ""}`;
+  $("#kit-hb", d).textContent = "How to"; $("#kit-hb", d).setAttribute("aria-expanded", "false");
+  d.dataset.tool = k; d.classList.remove("bare");
+  if (k === "flash" && fl().pre) fl().nw = "red";
+  if (!d.open) d.showModal();
+  document.body.classList.add("kit-on");
+  const b = $("#kit-b", d); b.innerHTML = T.view(); T.start(b);
+  if (T.wake) wake();
+}
+function rerender() { if (!cur) return; const T = TOOLS[cur], b = $("#kit-b", dlg); stopAll(); b.innerHTML = T.view(); T.start(b); }
+
+// ---------- keep the screen awake while a tool is open ----------
+let wl = null;
+async function wake() { try { if (navigator.wakeLock) { wl = await navigator.wakeLock.request("screen"); } } catch (e) { wl = null; } }
+function unwake() { try { wl && wl.release(); } catch (e) {} wl = null; }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && cur && TOOLS[cur].wake) wake(); });
+
+// ---------- gentle beep and buzz (off unless turned on) ----------
+let actx = null;
+function beep(f = 880, ms = 90, vol = 0.08) {
+  try { actx ||= new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume();
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime; o.frequency.value = f; o.type = "sine";
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + ms / 1000);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + ms / 1000 + 0.02); } catch (e) {}
+}
+const buzz = (ms) => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+
+// ---------- screen rotation ----------
+function scrAngle() { const a = screen.orientation && typeof screen.orientation.angle === "number" ? screen.orientation.angle : typeof window.orientation === "number" ? window.orientation : 0; return ((a % 360) + 360) % 360; }
+// device-frame vector -> what the user sees (x right, y up on the screen as currently drawn)
+function toView(u) { const a = scrAngle() * R, c = Math.cos(a), s = Math.sin(a); return [u[0] * c - u[1] * s, u[0] * s + u[1] * c, u[2]]; }
+
+// ---------- tilt sensor ----------
+// cb gets the "up" unit vector in device coordinates (x right edge, y top edge, z out of the screen).
+let motionOK = false;
+async function askMotion() {
+  try {
+    if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") { const r = await DeviceMotionEvent.requestPermission(); if (r !== "granted") return false; }
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") { await DeviceOrientationEvent.requestPermission().catch(() => {}); }
+    motionOK = true; return true;
+  } catch (e) { return false; }
+}
+function listenTilt(cb, onNone) {
+  let ori = null, sign = 0, f = null, gotM = false, gotAny = false;
+  const cal = K().cal || null;
+  let first = true;
+  const emit = (v) => {
+    if (first) { first = false; document.querySelectorAll("#kit [data-nm]").forEach((x) => { x.hidden = true; x.removeAttribute("data-nm"); }); }
+    if (cal) { v = [v[0] - cal[0], v[1] - cal[1], v[2]]; }
+    const n = Math.hypot(v[0], v[1], v[2]) || 1; v = v.map((x) => x / n);
+    f = f ? f.map((x, i) => x + (v[i] - x) * 0.18) : v;
+    const m = Math.hypot(f[0], f[1], f[2]) || 1; cb(f.map((x) => x / m));
+  };
+  const onO = (e) => {
+    if (e.beta == null || e.gamma == null) return; gotAny = true;
+    const b = e.beta * R, g = e.gamma * R; ori = [-Math.sin(g) * Math.cos(b), Math.sin(b), Math.cos(g) * Math.cos(b)];
+    if (!gotM) emit(ori.slice());
+  };
+  const onM = (e) => {
+    const a = e.accelerationIncludingGravity; if (!a || a.x == null || a.y == null || a.z == null) return;
+    let v = [a.x, a.y, a.z]; const n = Math.hypot(...v); if (n < 3 || n > 20) return; gotM = true; gotAny = true;
+    v = v.map((x) => x / n);
+    if (ori) { const d = v[0] * ori[0] + v[1] * ori[1] + v[2] * ori[2]; if (Math.abs(d) > 0.6) sign = d > 0 ? 1 : -1; }
+    const s = sign || (IOS ? -1 : 1);
+    emit(v.map((x) => x * s));
+  };
+  addEventListener("deviceorientation", onO); addEventListener("devicemotion", onM);
+  const t = setTimeout(() => { if (!gotAny && onNone) onNone(); }, 1200);
+  return () => { clearTimeout(t); removeEventListener("deviceorientation", onO); removeEventListener("devicemotion", onM); };
+}
+// Shared "motion is off" box (iPhone asks permission once per visit; must come from a tap)
+function noMotionBox(b, retry) {
+  const box = $(".kit-perm", b); if (!box) return;
+  box.hidden = false; box.setAttribute("data-nm", "");
+  box.innerHTML = IOS || (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function")
+    ? `<p><b>Tilt sensor is off.</b> iPhone asks once per visit.</p><button class="btn primary lg" data-kit-perm>Turn on motion</button>`
+    : `<p><b>No tilt sensor reading.</b> This needs a phone or tablet. On a computer there's nothing to measure.</p>`;
+  const p = $("[data-kit-perm]", box); if (p) p.onclick = async () => { const ok = await askMotion(); if (ok) { box.hidden = true; retry(); } else box.innerHTML = `<p><b>Motion access was blocked.</b> In iPhone Settings, open Safari, then turn on Motion & Orientation Access. Then close and reopen this tool.</p>`; };
+}
+
+// ---------- number formatting ----------
+const f1 = (x) => (Math.abs(x) < 0.05 ? 0 : x).toFixed(1);
+function frac(inches, den = 16) {
+  const neg = inches < 0; let n = Math.round(Math.abs(inches) * den); let w = Math.floor(n / den), r = n % den, d = den;
+  while (r && r % 2 === 0) { r /= 2; d /= 2; }
+  const s = r ? (w ? `${w} ${r}/${d}` : `${r}/${d}`) : `${w}`;
+  return (neg && n ? "-" : "") + s;
+}
+function ftIn(inches, den = 16) {
+  const neg = inches < 0, a = Math.round(Math.abs(inches) * den) / den, ft = Math.floor(a / 12), i = a - ft * 12;
+  return (neg ? "-" : "") + (ft ? `${ft}' ${frac(i, den)}"` : `${frac(i, den)}"`);
+}
+const perFt = (deg) => Math.tan(Math.abs(deg) * R) * 12;
+const slopeTxt = (deg) => { const pf = perFt(deg); return `${(Math.tan(Math.abs(deg) * R) * 100).toFixed(1)}% · ${pf < 1 / 32 ? "0" : frac(pf, 16)} in per ft`; };
+
+// ---------- camera ----------
+async function camera(video, opts = {}) {
+  if (!navigator.mediaDevices?.getUserMedia) throw new Error("nocam");
+  const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: opts.w || 1920 }, height: { ideal: opts.h || 1080 } } });
+  video.srcObject = s; video.setAttribute("playsinline", ""); video.muted = true; await video.play().catch(() => {});
+  onStop(() => { s.getTracks().forEach((t) => t.stop()); video.srcObject = null; });
+  return s.getVideoTracks()[0];
+}
+const caps = (t) => { try { return t.getCapabilities ? t.getCapabilities() : {}; } catch (e) { return {}; } };
+async function torch(t, on) { try { await t.applyConstraints({ advanced: [{ torch: !!on }] }); return true; } catch (e) { return false; } }

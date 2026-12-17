@@ -1,0 +1,54 @@
+      box.innerHTML = `${evArt(s)}<p class="cr-ev-k">${isH(p.k) ? "Haunted encounter" : isQ(p.k) ? "Quest" : s[5] ? esc(SNAME[s[5]] || "Holiday") + " story" : "Stairwell story"}</p><h3>${esc(s[1])}</h3>${p.pre ? `<p class="cr-ev-pre">${esc(p.pre)}</p>` : ""}<p>${esc(s[3](r, p))}</p><div class="cr-ev-o">${opts.map(([l, , dis], i) => `<button class="btn ghost" data-ev="${i}"${dis ? " disabled" : ""}>${esc(l)}${typeof dis === "string" ? ` <span class="sm muted">(${esc(dis)})</span>` : ""}</button>`).join("")}${stxBtn(p.k)}</div>${isQ(p.k) && /[04]$/.test(p.k) ? "" : `<button class="btn ghost sm cr-ev-skip" data-ev="skip">${isQ(p.k) ? "Later" : "Skip"}</button>`}`;
+    }
+    box.querySelectorAll("[data-ev]").forEach((b) => b.onclick = () => choose(b.dataset.ev));
+    box.querySelector("button:not([disabled])")?.focus({ preventScroll: true });
+    if (res == null && C.center) C.center(box); // a new scene: bring the card into view
+  }
+  function choose(v) {
+    const r = st(), p = r.evP; if (!p) return render();
+    if (v === "go" && isQ(p.k) && p.k.endsWith("3") && qs(p.k.slice(0, 2)).s === 3.5) { r.evP = { k: p.k.slice(0, 2) + "4", ri: 0, ord: [0, 1, 2] }; save(); render(); return; }
+    if (v === "skip" && isQ(p.k) && p.k.endsWith("4")) return;
+    if (v === "go" || v === "skip") { r.evP = null; save(); render(); hud(); say(`Floor ${r.fl}. Pop to fight.`); C.center?.($("#bw-grid")); return; }
+    if (p.res != null) return render();
+    if (v === "x") { const x = stxOf(p.k); if (!x || !stxOn() || C.sv(x[0]) < x[1]) return;
+      const res = `${x[3]()}${C.train ? C.train(x[0], true) : ""}${C.xp ? C.xp(2) : ""}`.replace(/\s+/g, " ").trim();
+      C.tallySx?.(); r.jr = r.jr || {}; r.jr[p.k] = (r.jr[p.k] || 0) + 1; r.jx = r.jx || {}; r.jx[p.k] = 1; r.evP.res = res; save(); snd("buy"); C.checkAch(); hud(); render(res); return; }
+    const s = by[p.k], o = s[4](r, p)[+v]; if (!o || o[2]) return;
+    const res = o[1](); r.jr = r.jr || {};
+    if (isH(p.k)) { r.hc = r.hc || {}; const t = typeof res === "string" ? res : res?.t || ""; r.hc[p.k + ":" + v] = t.length > 220 ? t.slice(0, 217) + "..." : t; } // resident journal
+    if (res && res.next) { r.jr[p.k] = (r.jr[p.k] || 0) + 1; r.evP = { k: res.next, ri: p.ri, ord: p.ord, pre: res.t }; save(); snd("buy"); render(); return; }
+    if (isH(p.k)) { const root = p.k.replace(/2$/, ""); r.hz = r.hz || {}; r.hz[root] = 1; }
+    if (r.evP) r.evP.res = res; r.jr = r.jr || {}; r.jr[p.k] = (r.jr[p.k] || 0) + 1; save(); snd("buy"); C.checkAch(); render(res);
+  }
+  const hide = () => { const box = $("#cr-ev"); if (box) { box.hidden = true; } const g = $("#bw-grid"); if (g) g.hidden = false; };
+  // Bag section: on/off, goblin standing, and the journal of scenes found.
+  function bag() {
+    const r = st(), on = r.sto !== false;
+    return `<h3 class="cr-h">Stairwell stories <span class="muted sm">${seenN()}/${ST.length}</span></h3><div class="chips" role="radiogroup" aria-label="Stairwell stories"><button class="chip" role="radio" aria-checked="${on}" data-cr="sto1">On</button><button class="chip" role="radio" aria-checked="${!on}" data-cr="sto0">Off</button></div>
+      <p class="clk-note">${on ? `Short choice scenes between some floors. Always skippable. Goblins think you're: <b>${gsWord(r.gs)}</b>.` : "Off: floors go straight to the next sheet."}</p>
+      ${QUESTS.filter((q) => qs(q.id).s > 0).map((q) => { const x = qs(q.id), n = Math.min(4, Math.floor(x.s)), live = x.s < 3.5;
+        return `<p class="cr-q"><b>Quest: ${esc(q.name)}</b> <span class="muted sm">${n}/${QN}</span><br>${esc(q.hint[n])}${live ? (x.c >= QGAP ? " Next lead could turn up any floor now." : ` Next lead in about ${QGAP - x.c} floor${QGAP - x.c === 1 ? "" : "s"}.`) : ""}</p>`; }).join("")}
+      <ul class="cr-jr">${ST.map((s) => `<li class="${r.jr?.[s[0]] ? "" : "cr-un"}">${r.jr?.[s[0]] ? esc(s[1]) : "???"}</li>`).join("")}</ul>
+      ${hjHtml(r)}
+      ${(() => { const n = HS.filter((h) => r.jr?.[h[0]]).length, now = SZ(); return `<h3 class="cr-h">Holiday stories <span class="muted sm">${n}/${HS.length}</span></h3><p class="clk-note">${now && HS.some((h) => h[5] === now.k) ? `${esc(now.name)} stories are around right now.` : "They show up while holiday visitors are around."}</p><ul class="cr-jr">${HS.map((h) => `<li class="${r.jr?.[h[0]] ? "" : "cr-un"}">${r.jr?.[h[0]] ? esc(h[0].startsWith("lore_") ? `Bramble: ${SNAME[h[5]]}` : h[1]) : `??? <span class="sm">(${esc(SNAME[h[5]])})</span>`}</li>`).join("")}</ul>`; })()}`;
+  }
+  const active = () => { const r = st(); return r.bf && r.bf.fl === r.fl ? r.bf.k : null; };
+  const chip = () => { const k = active(); return k ? `<span class="cr-bf" title="${esc(BUFF[k][1])}">${esc(BUFF[k][0])}<span class="sm"> · ${esc(BUFF[k][1])}</span></span>` : ""; };
+  const qEndOf = (id) => (qs(id).s >= 4 ? qs(id).end : null);
+  // Resident journal: one fold-out page per Wing resident you've met. Choices you've tried show what happened; the rest stay ???.
+  const lbl = (l) => l.replace(/ \([\d,.]+[kKmM]? gold\)/, "");
+  function hjHtml(r) {
+    if (!C.hauntOk?.() && !Object.keys(r.hz || {}).length) return "";
+    const pages = HROOT.map((h) => { const k = h[6], met = r.jr?.[h[0]] || r.jr?.[h[0] + "2"];
+      if (!met) return `<li class="cr-hj cr-un">??? <span class="sm muted">Not met yet</span></li>`;
+      const sc = [h, by[h[0] + "2"]].filter(Boolean), rows = sc.flatMap((x) => x[4](r, {}).map((o, i) => [x[0] + ":" + i, lbl(o[0])]));
+      const found = rows.filter(([id]) => r.hc?.[id] != null).length, g = C.gob?.(k), won = r.hkBy?.[k] || 0;
+      return `<li class="cr-hj"><details><summary>${C.face ? `<span class="cr-hj-f">${C.face(k)}</span>` : ""}<b>${esc(h[1])}</b> <span class="sm muted">${found}/${rows.length} choices</span></summary>
+        ${g ? `<p class="sm">${esc(g[4])}</p>` : ""}<p class="sm muted">Met ${r.jr?.[h[0]] || 1} time${(r.jr?.[h[0]] || 1) === 1 ? "" : "s"}.${won ? ` Beaten in a fight ${won} time${won === 1 ? "" : "s"}.` : ""}</p>
+        <ul class="cr-hj-c">${rows.map(([id, l]) => r.hc?.[id] != null ? `<li><b>${esc(l)}</b><br><span class="sm">${esc(r.hc[id] || "...")}</span></li>` : `<li class="cr-un">??? <span class="sm muted">(not tried)</span></li>`).join("")}</ul></details></li>`; }).join("");
+    return `<h3 class="cr-h">Haunted encounters <span class="muted sm">${hzN()}/${HROOT.length}</span></h3><p class="clk-note">Wing residents who wander onto regular floors. Tap a name for its journal page: what you tried and what happened. Fight options put them on the next sheet for 4x gold and a treasure.</p><ul class="cr-hjl">${pages}</ul>`;
+  }
+  const hzN = () => HROOT.filter((h) => st().hz?.[h[0]]).length;
+  const holN = () => HS.filter((h) => st().jr?.[h[0]]).length;
+  return { hzN, hzTot: HROOT.length, holN, holTot: HS.length, qEndOf, maybe, force, render, hide, bag, active, chip, seenN, N: ST.length, pending: () => !!st().evP };
+};

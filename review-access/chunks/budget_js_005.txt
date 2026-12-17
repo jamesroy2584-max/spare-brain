@@ -1,0 +1,57 @@
+    save(); render(); toast(`${it.name} paid${a ? `, ${money(it.amt)} out of ${a.name}` : ""}.${nx ? ` Next: ${bFmt(nx)}.` : fin ? " That was the last payment. It's off your list." : ""}`, () => { H.S().bud = JSON.parse(copy); save(); render(); });
+  });
+  $$("[data-bd-got]", m).forEach((x) => x.onclick = () => {
+    const it = b.inc.find((y) => y.id === x.dataset.bdGot); if (!it) return;
+    const copy = JSON.stringify(b), a = b.acct[0];
+    if (a) { a.bal = Math.round((a.bal + it.amt) * 100) / 100; }
+    const nx = bNext(it.next, it.freq, it.dom); if (nx) it.next = nx; else b.inc.splice(b.inc.indexOf(it), 1);
+    save(); render(); toast(`${it.name} added${a ? ` to ${a.name}` : ""}. Update the balance if the bank shows something different.`, () => { H.S().bud = JSON.parse(copy); save(); render(); });
+  });
+  $$("[data-bd-act]", m).forEach((x) => x.onclick = () => bAct(x.dataset.bdAct));
+  WK && WK.bind(m);
+  $$("[data-bd-guide]", m).forEach((x) => x.onclick = () => H.guide && H.guide(x.dataset.bdGuide));
+  $$("[data-bd-save]", m).forEach((x) => x.onclick = () => { const g = b.goals.find((y) => y.id === x.dataset.bdSave); if (g) bEdit("goal", g); });
+  const w = $("#bd-what", m); if (w) w.onclick = () => { bWhat = bWhat === "" ? "0" : ""; render(); setTimeout(() => $("#bd-wv")?.select(), 30); };
+  const wv = $("#bd-wv", m); if (wv) wv.onchange = wv.onkeyup = (e) => { if (e.type === "keyup" && e.key !== "Enter") return; bWhat = wv.value || "0"; render(); setTimeout(() => { const n = $("#bd-wv"); n?.focus(); }, 30); };
+  const wx = $("#bd-wx", m); if (wx) wx.onclick = () => { bWhat = ""; render(); };
+  const wg = $("#bd-w2g", m); if (wg) wg.onclick = () => { const v = +bWhat; bWhat = ""; bEdit("goal"); $('#bd-b [data-bk="target"]').value = v; $('#bd-b [data-bk="name"]').focus(); };
+}
+
+function bAct(a) {
+  if (a === "date") return WK && WK.dateOpen();
+  const b = bud(), c = bCalc(), r = bRec(c);
+  const byM = (left, mo) => mo > 0 ? bMonths(c.t, Math.max(1, Math.ceil(left / mo))) : "";
+  if (a === "cushion") return r.cush ? bEdit("goal", r.cush) : bEdit("goal", null, { name: "Emergency cushion", kind: "cushion", target: r.starter, saved: 0, by: byM(r.starter, r.cushMo) });
+  if (a === "treat") {
+    const p = b.pots[0];
+    if (p) { const per = p.per || "week", fit = Math.floor(potFit(per, Math.max(0, c.safe + potRes1(p, c)), potSpent(p, c.t), c) * 100) / 100; return bEdit("pot", p, { amt: Math.min(r.base[per], fit) >= 10 ? Math.floor(Math.min(r.base[per], fit)) : Math.min(r.base[per], fit) }); }
+    return bEdit("pot", null, { name: "Fun money", per: "week", amt: r.sug.week });
+  }
+  if (a === "lumpy") { if (r.lumpG) return bEdit("goal", r.lumpG); const n = r.nextLump; return bEdit("goal", null, { name: "Yearly bills", kind: "lumpy", target: n ? +n.amt || "" : "", saved: 0, by: n ? n.next : "" }); }
+  if (a === "retire") { const g = b.goals.find((x) => x.kind === "retire"); return g ? bEdit("goal", g) : bEdit("goal", null, { name: "Retirement", kind: "retire", target: "", saved: 0, by: "" }); }
+  if (a === "debt") return bEdit("bill", null, { name: "", cat: "debt" });
+  if (a === "bill" || a === "inc") return bEdit(a);
+  if (a === "what") { bWhat = "0"; render(); setTimeout(() => $("#bd-wv")?.select(), 30); return; }
+  if (a === "lowdebt") { b.lowDebt = true; save(); render(); toast("Got it. Skipping ahead to the full cushion.", () => { delete bud().lowDebt; save(); render(); }); return; }
+  if (a === "now") {
+    if (!r.now) return; const copy = JSON.stringify(b);
+    let g = r.cush; if (!g) { g = { id: uid(), name: "Emergency cushion", kind: "cushion", target: r.cushTarget, saved: 0, by: "" }; b.goals.push(g); }
+    g.saved = Math.round(((+g.saved || 0) + r.now) * 100) / 100;
+    save(); render(); toast(`${money0(r.now)} set aside for your cushion. It stays in the bank, just not counted as spendable.`, () => { H.S().bud = JSON.parse(copy); save(); render(); });
+    return;
+  }
+  $(".bd-step")?.scrollIntoView({ block: "start" });
+}
+// Briefing card: bills due in 3 days or money running short
+function bdCard() {
+  const b = H.S().bud; if (!b || (!b.bills?.length && !b.acct?.length)) return "";
+  const c = bCalc(), t = c.t, soon = c.billE.filter((e) => e.d <= bAdd(t, 3));
+  if (!soon.length && c.low.v >= 0) return "";
+  const parts = [];
+  if (soon.length) parts.push(`${soon.length === 1 ? esc(soon[0].it.name) + " is" : soon.length + " bills are"} due ${soon.some((e) => e.late) ? "or late" : "soon"} (${money0(soon.reduce((a, e) => a + e.amt, 0))}).`);
+  if (c.low.v < 0) parts.push(`Money runs short around ${esc(bFmt(c.low.d))}.`);
+  return `<section class="also dt-card bd-card"><h2>Money</h2><p>${parts.join(" ")} Safe to spend: ${money0(c.safe)}.</p><div class="cta-row"><button class="btn ghost" data-go-money>Open Money</button></div></section>`;
+}
+WK = window.NMWealth ? window.NMWealth({ ...H, bud, bCalc, bRec, money, money0, bFmt, bD, bDays, bBalOpen }) : null;
+return { vMoney, bMoney, bdCard, bEdBind, bAct };
+};

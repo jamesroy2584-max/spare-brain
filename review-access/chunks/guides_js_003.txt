@@ -1,0 +1,47 @@
+  steps: ["Collect loose papers, notes, and receipts into one pile. Go through the pile: toss, file, or add a task.", "Empty your head: add anything new to your list.", "Review last week's calendar for loose ends.", "Review next week's calendar. Add prep tasks.", "Pick three things that matter most this week."],
+  cheese: "Do the weekly reset at the same time every week, with coffee. Habit beats willpower.",
+  avoid: ["Don't skip the weekly reset on busy weeks. Those are the weeks you need it most."],
+  sources: [["GTD: Key Steps for a Weekly Review", "https://gettingthingsdone.com/wp-content/uploads/2014/10/2016-GTD-Weekly-Review-.pdf"], ["Timely: Weekly Review", "https://www.timely.com/blog/weekly-review/"]],
+  m: { head: ["fine", "scattered"], loc: ["home", "work"] }
+},
+{
+  id: "maint", title: "Home Safety Quick Checks", short: "Smoke alarms, furnace filter, dryer lint, extinguisher", mins: 20, e: 1,
+  voice: "Four small checks that prevent big problems.",
+  callouts: ["Smoke alarms: press test monthly. Replace at 10 years.", "Furnace filter: check it; swap if gray.", "Dryer lint screen: clean every load.", "Fire extinguisher: know where it is; gauge in the green."],
+  steps: ["Press the test button on each smoke alarm.", "Check the date printed on the back of each smoke alarm. If an alarm is more than 10 years old, replace that alarm.", "Check the furnace filter. Gray and dusty? Put in a new filter.", "Clean the dryer lint screen.", "Check that the needle on the fire extinguisher's gauge is in the green. Make sure everyone in the home knows where the extinguisher is kept."],
+  cheese: "Do all of these checks on the first of the month, and add them as a repeating task on the List tab.",
+  avoid: ["Don't pull the smoke alarm battery to stop chirping. Replace it."],
+  sources: [["USFA (FEMA): Fire Safety Checklist", "https://www.usfa.fema.gov/downloads/fief/up_in_smoke_home_checklist.pdf"], ["NFPA: Steps to Safety Checklist", "https://www.nfpa.org/-/media/Project/Storefront/Catalog/Files/Home-Fire-Safety/Steps-to-Safety/S2S_Checklist20FallsDE.pdf?rev=307e262923064732b7f684f7122c22b4&hash=91C4242793DB74B1701A67D536DAFE06"]],
+  m: { head: ["fine", "bored"], loc: ["home"] }
+},
+{
+  id: "deadline", title: "Deadline Today", short: "A task is due today and you're behind", mins: 60, e: 2,
+  voice: "Clock's running. We stop reading the case file and start making the arrest.",
+  callouts: ["Check the clock. How many real hours left?", "Break the job into 3 pieces.", "Give each piece a set amount of time.", "Turn it in. Good enough and on time beats perfect and late."],
+  steps: ["Write down exactly what \"done\" means. Smallest version that counts.", "Break the task into 3 pieces and guess how long each piece takes.", "Set a timer and work on piece 1. Phone away.", "Short break, then piece 2, then 3.", "Turn the task in. Polish only if time's left."],
+  cheese: "If the work can't be done in time, tell the person now and offer a partial plus a time. Early beats a surprise.",
+  avoid: ["Don't start with the easy, low-value parts to feel busy.", "Don't polish piece 1 while pieces 2 and 3 don't exist."],
+  sources: [["Rumie: Use Timeboxing to Meet Your Deadlines", "https://learn.rumie.org/jR/bytes/use-timeboxing-to-meet-your-deadlines-in-4-steps/"], ["Asana: What Is Timeboxing", "https://asana.com/resources/what-is-timeboxing"]],
+  m: { fire: ["today"], loc: ["work", "school", "home"] }
+},
+{
+  id: "study", title: "Study Session", short: "Learn something for a class, test, or job", mins: 30, e: 2,
+  voice: "Re-reading feels like work and isn't. Testing yourself is.",
+  callouts: ["Close the book.", "With the book closed, write down everything you remember.", "Flashcards: one pile for got it, one for missed it.", "Review again: today, tomorrow, in 3 days, in a week."],
+  steps: ["Read a section once.", "Close the book. Write down everything you remember.", "Check what you missed. Make flashcards for what you missed.", "Test yourself again tomorrow, then in 3 days, then in a week.", "Spend more time on the flashcards you got wrong."],
+  cheese: "Explain the material out loud like you're teaching someone. If you can't, that's the part to study.",
+  avoid: ["Don't highlight the whole chapter and call it studying."],
+  sources: [["Birmingham City University: Active Recall", "https://www.bcu.ac.uk/exams-and-revision/best-ways-to-revise/active-recall"], ["Birmingham City University: Spaced Repetition", "https://www.bcu.ac.uk/exams-and-revision/best-ways-to-revise/spaced-repetition"]],
+  m: { loc: ["school"], kw: ["study", "exam", "test", "class", "homework"] }
+},
+{
+  id: "trapped", title: "Trapped in a Dungeon Under Someone's Porch", short: "Look, it happens", mins: 5, e: 1,
+  voice: "Okay. Hopefully this is a joke. If it isn't, this is the only guide that matters right now.",
+  callouts: ["Phone. Call 911. Can't talk safely? Text 911 where it's available.", "Find the light. Gaps, doors, vents: that's your way out or your way to be heard.", "Make noise on something metal. Bang in threes.", "Flashlight: light helps rescuers find you."],
+  steps: ["If you're in real danger: call 911 now.", "Can't speak safely? Text 911 if your area supports it. First text: where you are and what help you need.", "Tell them anything about your location: street, landmarks, what's above you.", "Save battery: screen dim, close other apps.", "If it's a joke: climb out, brush off, and go eat something. Then pick a task."],
+  cheese: "Share your location with someone you trust ahead of time. Future you will be grateful.",
+  avoid: ["Don't text anyone else first. Emergency services come first, then friends."],
+  sources: [["King County: How to Call or Text 911", "https://kingcounty.gov/en/dept/kcit/data-information-services/911-program-office/how-to-call-911-using-modern-devices"], ["Loudoun County Sheriff: How to Text 911", "https://sheriff.loudoun.gov/3740/How-to-Text-to-911"]],
+  m: { loc: ["trapped"] }
+}
+];

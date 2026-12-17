@@ -1,0 +1,87 @@
+  d.innerHTML = `<h2 tabindex="-1">What is Quick log?</h2><div class="wit-b">${witTop}<h3 class="trk-lh">What the buttons mean</h3>${legend(used())}</div><div class="cta-row"><button class="btn ghost" data-tw-go>See patterns</button><button class="btn ghost" data-tw-x>Close</button></div>`;
+  d.querySelector("[data-tw-x]").onclick = () => d.close(); d.querySelector("[data-tw-go]").onclick = () => { d.close(); H.go ? H.go("trk") : document.querySelector("[data-go-trk]")?.click(); };
+  d.showModal(); d.querySelector("h2").focus(); d.scrollTop = 0;
+}
+
+// ---- buttons ----
+function row(cls) {
+  const U = used(); if (!U.length) return "";
+  const n = (k) => T().log.filter((e) => e.k === k && e.d === today()).length;
+  return `<div class="trk-row ${cls || ""}">${U.map((p) => `<button class="trk-b" data-trk="${p[0]}" aria-label="Log: ${esc(p[2])}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[p[0]] || I.dot}</svg><span>${esc(p[1])}</span>${n(p[0]) ? `<i>${n(p[0])}</i>` : ""}</button>`).join("")}</div>`;
+}
+function todayRow() {
+  const t0 = T();
+  if (!t0.on) return t0.offerNo || t0.log.length || !S().started || (H.hOn && !H.hOn()) ? "" : `<section class="share-box rt-offer trk-offer"><div><h2>Quick log</h2><p class="muted sm">One tap when you sleep, eat, take meds, or use the bathroom. Over time it shows patterns. Stays on this phone.</p></div><div class="cta-row"><button class="btn primary" data-trk-on>Turn on</button><button class="btn ghost sm" data-trk-offno>No thanks</button></div></section>`;
+  if (!t0.today || !used().length) return "";
+  return `<section class="trk-today" aria-label="Quick log"><div class="t3-h"><h2>Quick log</h2><button class="lnk wit-l" data-trk-wit>What is this?</button><button class="btn ghost sm" data-go-trk>Patterns</button></div>${row()}</section>`;
+}
+function bind(m) { $$("[data-trk-on]", m).forEach((b) => b.onclick = () => { const t = T(); t.on = true; t.offerNo = 1; if (!used().length) DEF_ON.forEach((k) => t.use[k] = true); save(); H.render(); toast("Quick log is on. Change it anytime in Health, Trackers."); }); $$("[data-trk-offno]", m).forEach((b) => b.onclick = () => { T().offerNo = 1; save(); H.render(); toast("OK. You can turn it on later in Health, Trackers."); }); $$("[data-trk-wit]", m).forEach((b) => b.onclick = () => witPop()); $$("[data-trk]", m).forEach((b) => b.onclick = () => log(b.dataset.trk)); $$("[data-tfix]", m).forEach((b) => b.onclick = () => { const k = b.dataset.tfix; bump(k, +b.dataset.by); toast(+b.dataset.by > 0 ? "Added one." : "Took one off."); if (m.querySelector(".trk-fixf")) { H.render(); document.querySelector(`[data-tfix="${k}"][data-by="${b.dataset.by}"]:not([disabled])`)?.focus({ preventScroll: true }); } }); $$(".trk-fixf", m).forEach((d) => d.ontoggle = () => { fixOpen = d.open; }); }
+
+// ---- yes/no questions after a rough check-in ----
+const SETS = {
+  pain: { h: "About your pain", when: (sr) => (sr.pain ?? 0) >= 5 || sr.body >= 2, qs: [
+    ["worse", "Worse than yesterday?", (v) => v ? "Climbing. Note what changed: activity, sleep, weather, meds." : ""],
+    ["new", "New spot or new kind of pain?", (v) => v ? "New pain is worth a call to your doctor. Sooner if it's sudden or severe." : ""],
+    ["sleep", "Kept you up or woke you?", (v) => v ? "Pain that breaks sleep is worth telling your doctor about." : ""],
+    ["meds", "Took something for it, and it didn't help?", (v) => v ? "Not working is useful information. Tell your doctor; don't double up on your own." : ""]] },
+  tired: { h: "About your energy", when: (sr) => sr.fuel === 1, qs: [
+    ["ate", "Nothing to eat in 4+ hours?", (v) => v ? "Eat something small first. Low fuel feels a lot like fatigue." : ""],
+    ["hot", "Hot or overheated today?", (v) => v ? "Cool down first: cold drink, fan, shade. Heat makes fatigue worse for many people, especially with MS." : ""],
+    ["slept", "Less than 6 hours of sleep?", (v) => v ? "Sleep debt. A 20-minute lie-down may beat pushing through." : ""],
+    ["drowsy", "Took meds that make you drowsy in the last few hours?", (v) => v ? "Could be the meds. If it's every day around the same time, ask your doctor about timing." : ""],
+    ["did", "Did more than usual yesterday?", (v) => v ? "Could be payback from yesterday. Pace today and count rest as a task." : ""]] },
+  belly: { h: "About your belly", when: (sr) => /belly|stomach|ibs|cramp|bathroom|diarrh|constip|bloat|nause/i.test((sr.note || "") + " " + (sr.tags || []).join(" ")), qs: [
+    ["food", "Ate a possible trigger food?", (v) => v ? "Log it with the Ate button next time. Patterns show up after a couple of weeks." : ""],
+    ["urg", "Urgent bathroom trips today?", (v) => v ? "Stay close to a bathroom and drink water." : ""],
+    ["blood", "Any blood, black stool, or a fever?", (v) => v ? "Call your doctor today. Heavy bleeding, fainting, or severe pain: call 911." : ""]] }
+};
+const setsFor = (sr) => Object.entries(SETS).filter(([, s]) => s.when(sr)).map(([k]) => k);
+const ansFor = (sr) => T().ans.find((a) => a.at0 === sr.at);
+function planCard(sr) {
+  if (!sr || sr.fire === "emergency" || sr.loc === "trapped") return "";
+  const ks = setsFor(sr); if (!ks.length) return "";
+  if (!on()) {
+    if (T().offerNo) return "";
+    return `<section class="also trk-offer"><h2>Track what might be causing pain or low energy</h2><p class="muted sm">Turn on Trackers for a few yes/no questions when pain or energy is off, plus one-tap logs for sleep, meals, meds, and bathroom trips. Off until you say so. You can shut it off anytime.</p><div class="cta-row"><button class="btn primary" data-trk-yes>Turn on</button><button class="btn ghost" data-trk-no>No thanks</button></div></section>`;
+  }
+  if (!T().ask) return "";
+  const A = ansFor(sr)?.a || {};
+  return `<section class="also trk-ask"><h2>Quick yes or no</h2><p class="muted sm">Tap what fits. Skip any. Answers go in your history so patterns can show up.</p>
+    ${ks.map((k, i) => { const body = SETS[k].qs.map(([q, l, hint]) => { const v = A[k + "." + q]; const h = v != null ? hint(v) : ""; return `<div class="trk-q"><span>${esc(l)}</span><span class="yn">${yn("aq-" + k + "." + q, v)}</span></div>${h ? `<p class="trk-hint sm">${esc(h)}</p>` : ""}`; }).join("");
+      const touched = SETS[k].qs.some(([q]) => A[k + "." + q] != null);
+      return i === 0 ? `<h3>${esc(SETS[k].h)}</h3>${body}` : `<details class="trk-more"${touched ? " open" : ""}><summary>${esc(SETS[k].h)} (${SETS[k].qs.length})</summary>${body}</details>`; }).join("")}
+    <p class="muted fine">Rules of thumb. Not medical advice.</p></section>`;
+}
+function bindPlan(m, sr) {
+  const y = $("[data-trk-yes]", m); if (y) y.onclick = () => { const t = T(); t.on = true; DEF_ON.forEach((k) => t.use[k] ??= true); save(); H.render(); toast("Trackers on. Change what's tracked under Health.", () => { t.on = false; save(); H.render(); }); };
+  const n = $("[data-trk-no]", m); if (n) n.onclick = () => { T().offerNo = true; save(); H.render(); toast("OK. You can turn Trackers on under Health anytime."); };
+  $$("[data-yn^='aq-']", m).forEach((b) => b.onclick = () => {
+    const id = b.dataset.yn.slice(3), v = +b.dataset.v; let a = ansFor(sr);
+    if (!a) { a = { at0: sr.at, d: today(), a: {} }; const L = T().ans; L.push(a); if (L.length > ANS_MAX) L.splice(0, L.length - ANS_MAX); }
+    a.a[id] = a.a[id] === v ? undefined : v; save(); const y = scrollY; H.render(); scrollTo(0, y);
+  });
+}
+
+// ---- patterns ----
+const mins = (at) => { const d = new Date(at); return d.getHours() * 60 + d.getMinutes(); };
+const med = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; };
+const hm = (m) => { m = ((Math.round(m) % 1440) + 1440) % 1440; const d = new Date(2000, 0, 1, Math.floor(m / 60), m % 60); return d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }); };
+function stats(k, nDays) {
+  const from = isoOff(-nDays + 1), L = T().log.filter((e) => e.k === k && e.d >= from); if (!L.length) return null;
+  const first = L[0].d, span = Math.max(1, Math.round((new Date(today() + "T00:00") - new Date(first + "T00:00")) / 864e5) + 1);
+  const byD = {}; L.forEach((e) => byD[e.d] = (byD[e.d] || 0) + 1);
+  const out = { n: L.length, perDay: L.length / span, days: Object.keys(byD).length, span, byD };
+  if (["bed", "up", "meds"].includes(k)) { const t = L.map((e) => { const m = mins(e.at); return k === "bed" && m < 720 ? m + 1440 : m; }); out.usual = hm(med(t)); }
+  if (k === "meds") out.missed = span - out.days;
+  const pd = def(k); if (pd?.[5]) { const V = L.filter((e) => e.v != null).map((e) => e.v); if (V.length) { out.avg = V.reduce((s, x) => s + x, 0) / V.length; out.rated = V.length; out.hi = V.filter((v) => k === "stress" ? v >= 4 : v <= 2).length; out.vpain = valPain(k, L); } }
+  const p = def(k); if (p) out.q = p[3].map(([q, l]) => { const v = L.filter((e) => e.a?.[q] != null); return v.length ? `${l.replace(/\?$/, "").toLowerCase()} ${v.filter((e) => e.a[q] === 1).length} of ${v.length}` : ""; }).filter(Boolean);
+  return out;
+}
+function sleepHours(nDays) {
+  const from = Date.now() - nDays * 864e5, L = T().log.filter((e) => (e.k === "bed" || e.k === "up") && e.at >= from).sort((a, b) => a.at - b.at), hrs = [];
+  for (let i = 0; i < L.length - 1; i++) if (L[i].k === "bed" && L[i + 1].k === "up") { const h = (L[i + 1].at - L[i].at) / 36e5; if (h > 1 && h < 16) hrs.push(h); }
+  return hrs.length ? { avg: hrs.reduce((s, x) => s + x, 0) / hrs.length, n: hrs.length } : null;
+}
+// Rated trackers vs pain: average rating on higher-pain days (5+) vs lower, only with 4+ days each way and a real gap
+function valPain(k, L) {
+  const D = H.hxDays?.() || [], P = {}; D.forEach((d) => { if (d.pain != null) P[d.d] = d.pain; });

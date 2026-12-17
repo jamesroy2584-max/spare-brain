@@ -1,0 +1,71 @@
+  steps: ["Don't flush again.", "Water rising? Lift the tank lid and press the flapper closed. Turn the shutoff valve behind the toilet clockwise.", "Put towels around the base.", "Use a flange plunger. Make sure the cup is covered with water.", "Seal the plunger over the hole. Push gently first, then plunge hard 15 to 20 times.", "Still stuck? Try a toilet auger, or call a plumber."],
+  shortcut: "A squirt of dish soap and a bucket of hot (not boiling) water poured from waist height can loosen a soft clog.",
+  avoid: ["Don't use boiling water. It can crack porcelain.", "Don't mix drain chemicals, and don't plunge after using them."],
+  sources: [["The Spruce: Unclog a toilet with a plunger", "https://www.thespruce.com/unclogging-a-toilet-with-a-plunger-2719030"], ["Stroud District Council: Unblock a toilet (PDF)", "https://www.stroud.gov.uk/media/wgnbpdxx/how-to-unblock-a-toilet.pdf"]],
+  m: { loc: ["home"], kw: ["toilet", "clog", "clogged", "overflow"] }
+},
+{
+  id: "lease", grp: "adult", title: "Renting: Protect Your Deposit", short: "Signing a lease, moving in", mins: 60, e: 2,
+  voice: "Photos on day one are how you get your deposit back on the last day.",
+  callouts: ["Read the whole lease. Notice periods, fees, deposit rules.", "Photo and video every room on move-in, with timestamps.", "Fill out the move-in checklist. Keep a copy.", "Keys, codes, and the landlord's contact, all in one note."],
+  steps: ["Read the lease before signing or paying. Ask about anything unclear.", "Note: rent due date, late fees, notice period, pet rules, who fixes what.", "On move-in day, photograph and video every room, closet, and appliance.", "Fill out the move-in checklist, sign it, and keep a copy.", "Report problems in writing (email or text), not just verbally.", "At move-out, repeat the photos and request a final walkthrough."],
+  shortcut: "Email your move-in photos to yourself and the landlord. Now there's a dated record nobody can argue with.",
+  avoid: ["Don't sign anything you haven't read.", "Don't pay a deposit in cash without a receipt."],
+  sources: [["UGA Extension: Checklist for the smart renter", "https://fieldreport.caes.uga.edu/publications/C1217/essential-checklist-for-the-smart-renter/"], ["Reliant: Moving checklist for renters (PDF)", "https://www.reliant.com/content/dam/reliant/en/marketing/documents/pdfs/moving/Reliant%20Moving%20Checklist%20for%20Renters.pdf"]],
+  m: { kw: ["lease", "rent", "landlord", "apartment", "deposit", "moving"] }
+},
+/* ---------------- PEOPLE SKILLS (EQ) ---------------- */
+{
+  id: "feeling", grp: "eq", title: "Name the Feeling", short: "Something's off and you can't tell what", mins: 5, e: 1,
+  voice: "Name it to tame it. Putting a feeling into words turns the volume down.",
+  callouts: ["Check your body: chest, jaw, stomach, shoulders.", "If it were weather, what would it be? Storm, fog, heat?", "Get specific. \"Bad\" is vague. Hurt? Embarrassed? Disappointed?", "Write one sentence: \"I feel ___ because ___.\""],
+  steps: ["Pause. Notice where the feeling sits in your body.", "Pick a rough family: mad, sad, scared, glad, or ashamed.", "Get more specific: annoyed, lonely, anxious, overwhelmed, left out, embarrassed.", "Say or write it: \"I feel ___ because ___.\"", "Ask: what do I need right now? Rest, space, help, food, a talk?"],
+  shortcut: "Search \"feelings wheel\" and save the image on your phone. Pointing at a word is easier than finding one.",
+  avoid: ["Don't judge the feeling. It's information, not a verdict.", "Don't confuse thoughts with feelings. \"I feel like they hate me\" is a thought."],
+  sources: [["Torre & Lieberman: Affect labeling as emotion regulation", "https://journals.sagepub.com/doi/10.1177/1754073917742706?icid=int.sj-abstract.citing-articles.3"], ["Lieberman et al.: Putting feelings into words (PubMed)", "https://pubmed.ncbi.nlm.nih.gov/17576282/"]],
+  m: { head: ["anxious", "scattered"], kw: ["upset", "feel off", "emotional", "feeling"] }
+},
+{
+  id: "calm", grp: "eq", title: "Calm Down Before You Reply", short: "Angry, about to fire off a text", mins: 10, e: 1,
+  voice: "Angry-you writes checks calm-you has to cash. Put the phone down first.",
+  callouts: ["Phone face down. Nothing gets sent right now.", "Breathe slow: in for 4, out for 6. A few rounds.", "Cold water, on your face or in a glass.", "Give it time. Ten minutes, a walk, or sleep on it."],
+  steps: ["Stop. Don't send, post, or say the thing yet.", "Breathe slowly. Make the exhale longer than the inhale.", "Notice the body: unclench your jaw, drop your shoulders.", "Move: walk outside, splash cold water, count to 10 (or 100).", "Write the angry version in your notes app. Don't send it.", "Once calmer, ask: what outcome do I actually want? Reply for that."],
+  shortcut: "\"Let me think about this and get back to you\" is a complete reply.",
+  avoid: ["Don't decide anything big while you're flooded.", "Don't vent to someone who'll pour gas on it."],
+  sources: [["MedlinePlus: Learn to manage your anger", "https://www.medlineplus.gov/ency/patientinstructions/000858.htm"], ["Healthline: How to control anger", "https://www.healthline.com/health/mental-health/how-to-control-anger"]],
+  m: { head: ["anxious"], kw: ["angry", "mad", "furious", "pissed", "argument", "fight"] }
+},
+{
+  id: "apology", grp: "eq", title: "Apologize Well", short: "You messed up", mins: 15, e: 2,
+  voice: "No \"but.\" No \"if.\" Name it, own it, fix it, and don't do it again.",
+  callouts: ["Name exactly what you did. \"Yesterday, I said...\"", "Let them react. Listen without defending.", "Offer to repair what you can.", "Follow through. Changed behavior is the real apology."],
+  steps: ["Be specific about what you did.", "Own it: \"I was wrong\" or \"That was on me.\"", "Name the impact: \"That embarrassed you in front of everyone.\"", "Say you're sorry, plainly.", "Offer repair: \"How can I make it right?\"", "Say what you'll do differently, then do it."],
+  shortcut: "Short beats long. A long apology turns into being about you.",
+  avoid: ["Don't say \"I'm sorry if you were offended.\"", "Don't explain your reasons unless they ask."],
+  sources: [["Columbia Ombuds: Elements of an effective apology (PDF)", "https://ombuds.columbia.edu/sites/default/files/content/Self%20Help/Elements%20of%20an%20Effective%20Apology.pdf"], ["Lily Manne: How to apologize effectively", "https://www.lilymanne.com/journal/how-to-apologize-effectively"]],
+  m: { kw: ["apologize", "sorry", "messed up", "my fault", "apology"] }
+},
+{
+  id: "hardtalk", grp: "eq", title: "Have the Hard Conversation", short: "Something needs saying", mins: 30, e: 3,
+  voice: "Plan it, pick a good time, talk about the behavior, not the person.",
+  callouts: ["Write down three points. What happened, how it affects you, what you'd like.", "Sit side by side or at an angle, not face to face across a table.", "Lead with care: \"I'm bringing this up because this matters to me.\"", "Pick a good time. Not tired, not hungry, not in a rush."],
+  steps: ["Write out what you want to say: the specific behavior, its effect on you, and what you'd like instead.", "Choose a private, calm time.", "Open: \"Can we talk about something? It's important to me.\"", "Use I-statements: \"When ___ happened, I felt ___. I'd like ___.\"", "Then listen. Ask: \"How do you see it?\"", "Agree on one next step. Check back in later."],
+  shortcut: "Practice the first sentence out loud once. The opening is the hardest part.",
+  avoid: ["Don't say \"you always\" or \"you never.\"", "Don't have the talk over text if it can be done in person or on a call."],
+  sources: [["UN Ombudsman: Difficult conversation tips", "https://www.un.org/ombudsman/resources/tips/difficult-conversation"], ["Victoria Dept. of Education: Handling difficult conversations (PDF)", "https://www.education.vic.gov.au/hrweb/Documents/Handling-Difficult-Conversations-Tip-Sheet.pdf"]],
+  m: { kw: ["talk to", "conversation", "confront", "tell them", "relationship"] }
+},
+{
+  id: "boundary", grp: "eq", title: "Say No / Set a Boundary", short: "Too many asks, not enough you", mins: 10, e: 2,
+  voice: "\"No\" is a complete sentence. Kind and clear beats long and guilty.",
+  callouts: ["Kind, clear no. \"Thanks for asking. I can't this time.\"", "Your calendar is full for a reason. Protect it.", "Turn on Do Not Disturb. A boundary can be a setting.", "Rest is a valid plan."],
+  steps: ["Notice the resentment. That's usually where a boundary is missing.", "Decide your line before the conversation.", "Say it simply: \"I'm not able to do that.\"", "Skip the long explanation. One reason is plenty, zero is fine.", "Offer an alternative only if you mean it: \"I can't Saturday, but I can call Sunday.\"", "Hold the boundary if they push. Repeat the same sentence calmly."],
+  shortcut: "Buy time: \"Let me check and get back to you.\" Then decide when you're not on the spot.",
+  avoid: ["Don't over-apologize.", "Don't say yes now and resent it later."],
+  sources: [["Psych Central: 14 ways to say no", "https://psychcentral.com/blog/building-healthy-boundaries-14-different-ways-to-say-no"], ["SkillsYouNeed: Protecting your boundaries", "https://www.skillsyouneed.com/rhubarb/protecting-your-boundaries.html"]],
+  m: { head: ["overwhelmed"], kw: ["say no", "boundary", "boundaries", "too much", "too many asks", "people pleasing"] }
+},
+{
+  id: "listen", grp: "eq", title: "Listen So People Feel Heard", short: "Someone needs to vent", mins: 15, e: 1,
+  voice: "Your job isn't fixing. It's understanding. Fixing comes later, if they ask.",
+  callouts: ["Listen with your whole attention. Turn toward them.", "Phone away, face down.", "Small signals: nods, \"mm-hm,\" \"go on.\"", "Reflect it back: \"So you felt ___ when ___?\""],

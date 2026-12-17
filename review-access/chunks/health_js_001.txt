@@ -1,0 +1,83 @@
+/* Health: check-in history, simple patterns, a doctor-visit summary, and opt-in heat warnings. */
+window.NMHealth = function (H) {
+"use strict";
+const { $, $$, esc, isoOff, save, render, toast } = H;
+const today = () => isoOff(0);
+const S = () => H.S();
+const hx = () => (S().hx ||= []);
+const HX_MAX = 800; // about a year of 2 check-ins a day
+const BODYW = ["", "OK", "Some symptoms", "Bad day"], FUELW = ["", "Low", "Some", "Good"], SLEEPW = ["", "Bad", "OK", "Good"];
+const HEADW = { overwhelmed: "overwhelmed", cantstart: "can't get started", anxious: "anxious", bored: "bored", lonely: "lonely", scattered: "scattered", hungry: "hungry", sleepy: "sleepy", sad: "sad", angry: "angry", fine: "fine" };
+const SYM = /numb|tingl|vision|blur|double|dizz|vertigo|fall|fell|trip|spasm|stiff|weak|bladder|bowel|heat|fatigue|tired|pain|burn|balance|walk|speech|swallow|headache|migraine|memory|fog|tremor|flare|relapse|infusion|med|dose|side effect/i;
+
+// ---- logging ----
+function log(sr) {
+  const w = wxToday();
+  const e = { d: today(), at: sr.at || Date.now(), time: sr.time, fuel: sr.fuel, loc: sr.loc, body: sr.body, head: sr.head || [], ...(sr.pain != null ? { pain: sr.pain } : {}), ...(sr.sleep ? { sleep: sr.sleep } : {}), ...(sr.sym && sr.sym.length ? { sym: sr.sym.slice(0, 6) } : {}), ...(sr.fuel === 1 && sr.tt && sr.tt.length ? { tt: sr.tt.slice(0, 6) } : {}), ...(sr.note ? { note: String(sr.note).slice(0, 200) } : {}), ...(w ? { feels: w.max } : {}) };
+  const L = hx(); L.push(e); if (L.length > HX_MAX) L.splice(0, L.length - HX_MAX); save();
+}
+// One row per day: worst body, lowest energy, highest pain, worst sleep
+function days(from) {
+  const by = {};
+  for (const e of hx()) { if (from && e.d < from) continue; const x = (by[e.d] ||= { d: e.d, n: 0, head: new Set(), notes: [] }); x.n++;
+    if (e.body) x.body = Math.max(x.body || 0, e.body); if (e.fuel) x.fuel = Math.min(x.fuel || 9, e.fuel); if (e.pain != null) x.pain = Math.max(x.pain ?? -1, e.pain);
+    if (e.sleep) x.sleep = Math.min(x.sleep || 9, e.sleep); if (e.feels != null) x.feels = Math.max(x.feels ?? -99, e.feels); (e.head || []).forEach((h) => x.head.add(h)); (e.tt || []).forEach((t) => (x.tt ||= new Set()).add(t)); if (e.note) x.notes.push(e.note); }
+  for (const e of (H.painDays?.(from) || [])) { const x = (by[e.d] ||= { d: e.d, n: 0, head: new Set(), notes: [] }); x.pain = Math.max(x.pain ?? -1, e.p); }
+  // Quick-log sleep ratings (1-5) fold into the same bad/OK/good scale: 1-2 bad, 3 OK, 4-5 good. Worst of the day wins.
+  for (const e of (S().trk?.log || [])) { if (e.k !== "sleep" || e.v == null || (from && e.d < from)) continue; const x = (by[e.d] ||= { d: e.d, n: 0, head: new Set(), notes: [] });
+    x.sleep = Math.min(x.sleep || 9, e.v <= 2 ? 1 : e.v === 3 ? 2 : 3); x.s5 = Math.min(x.s5 || 9, e.v); }
+  // v173: energy crashes from the one-tap tracker, per day
+  for (const e of (S().trk?.log || [])) { if (e.k !== "crash" || (from && e.d < from)) continue; const x = (by[e.d] ||= { d: e.d, n: 0, head: new Set(), notes: [] }); x.crash = (x.crash || 0) + 1; }
+  return Object.values(by).sort((a, b) => a.d < b.d ? -1 : 1);
+}
+const TTW = { body: "body tired", brain: "brain tired", sleepy: "sleepy", drained: "drained by people or noise", wired: "wired but tired", nowhere: "out of nowhere, rest doesn't fix it" };
+const TTS = { body: "Body", brain: "Brain", sleepy: "Sleepy", drained: "Drained", wired: "Wired", nowhere: "Rest won't fix" };
+const ttCount = (D) => { const c = {}; D.forEach((d) => d.tt && d.tt.forEach((t) => c[t] = (c[t] || 0) + 1)); return Object.entries(c).sort((a, b) => b[1] - a[1]); };
+const ttDays = (k) => days().filter((d) => d.tt && d.tt.has(k)).length;
+// v173: tasks done per day, for the payback pattern
+function doneByDay() { const c = {}; for (const t of (S().tasks || [])) { const L = (t.log || []).filter((l) => l.a === "done"); if (L.length) L.forEach((l) => { const d = new Date(l.at).toLocaleDateString("en-CA"); c[d] = (c[d] || 0) + 1; }); else if (t.done) { const d = new Date(t.done).toLocaleDateString("en-CA"); c[d] = (c[d] || 0) + 1; } } return c; }
+const fitDays = () => new Set([...(S().fit?.log || []).map((l) => l.d), ...(S().fit?.prog?.hist || []).map((h) => h.d)]);
+
+// ---- patterns: honest and simple, only with enough data ----
+// early (v157): 2+ of each instead of 3+, but a bigger gap (25 points / 2 pain points), and direction-only wording, no numbers
+function patterns(D, early) {
+  const out = [], pct = (a) => Math.round(100 * a.filter((x) => x.body === 3).length / a.length);
+  const N = early ? 2 : 3, G = early ? 25 : 15, GP = early ? 2 : 1, ok = (A, B) => A.length >= N && B.length >= N;
+  const mo = (a, b) => a > b ? "more" : "less";
+  const cmp = (lbl, A, B, aw, bw, ew) => { if (!ok(A, B)) return; const a = pct(A), b = pct(B); if (Math.abs(a - b) < G) return; out.push(early ? `Bad body days have come up ${mo(a, b)} often ${ew}, so far.` : `${lbl}: bad body days ${a}% of the time ${aw}, ${b}% ${bw}.`); };
+  const prevSleep = (d) => d.sleep; // sleep is asked about last night, so same-day row
+  const withB = D.filter((d) => d.body);
+  cmp("Sleep", withB.filter((d) => prevSleep(d) === 1), withB.filter((d) => prevSleep(d) >= 2), "after bad sleep", "after OK or good sleep", "after a bad night's sleep");
+  cmp("Heat", withB.filter((d) => d.feels >= 90), withB.filter((d) => d.feels != null && d.feels < 90), "when it felt 90°F or hotter", "on cooler days", "on days that felt 90°F or hotter");
+  const F = fitDays(), next = (d) => { const x = new Date(d + "T12:00"); x.setDate(x.getDate() + 1); return x.toLocaleDateString("en-CA"); };
+  const byD = Object.fromEntries(D.map((d) => [d.d, d])), after = (act) => D.filter((d) => byD[next(d.d)]?.fuel && F.has(d.d) === act).map((d) => byD[next(d.d)]);
+  const A = after(true), B = after(false);
+  if (ok(A, B)) { const lo = (a) => Math.round(100 * a.filter((x) => x.fuel === 1).length / a.length), a = lo(A), b = lo(B); if (Math.abs(a - b) >= G) out.push(early ? `Low energy the next day has come up ${mo(a, b)} often after days you moved, so far.` : `Exercise: low energy the next day ${a}% of the time after you moved, ${b}% after you didn't.`); }
+  // v157: pain on days you moved vs days you didn't (same day)
+  const wp = D.filter((d) => d.pain != null), PM = wp.filter((d) => F.has(d.d)), PN = wp.filter((d) => !F.has(d.d));
+  // v173: payback. Low energy or a crash the day after a busy day (4+ tasks done) vs a lighter day.
+  const DN = doneByDay(), rough = (x) => x.fuel === 1 || x.crash > 0, hasE = (x) => x && (x.fuel || x.crash);
+  const nxt = (busy) => D.filter((d) => hasE(byD[next(d.d)]) && ((DN[d.d] || 0) >= 4) === busy).map((d) => byD[next(d.d)]);
+  const PB = nxt(true), PL = nxt(false);
+  if (ok(PB, PL)) { const r = (a) => Math.round(100 * a.filter(rough).length / a.length), a = r(PB), b = r(PL); if (Math.abs(a - b) >= G) out.push(early ? `Low energy or a crash the next day has come up ${mo(a, b)} often after busy days, so far.` : `Day after a busy day: low energy or a crash the next day ${a}% of the time after busy days (4+ tasks done), ${b}% after lighter days.`); }
+  if (ok(PM, PN)) { const av = (a) => a.reduce((s, x) => s + x.pain, 0) / a.length, a = av(PM), b = av(PN); if (Math.abs(a - b) >= GP) out.push(early ? `Pain has run ${a < b ? "lower" : "higher"} on days you moved, so far.` : `Pain: averaged ${a.toFixed(1)} on days you moved, ${b.toFixed(1)} on days you didn't.`); }
+  return out;
+}
+
+// ---- doctor summary text ----
+function summary(sinceDays) {
+  const from = isoOff(-sinceDays + 1), D = days(from), n = D.length, E = hx().filter((e) => e.d >= from);
+  const f = S().fit || {}, F = fitDays(), act = [...F].filter((d) => d >= from).length;
+  const cnt = (k, v) => D.filter((d) => d[k] === v).length;
+  const P = D.filter((d) => d.pain != null).map((d) => d.pain);
+  const heads = {}; E.forEach((e) => (e.head || []).forEach((h) => { if (h !== "fine") heads[h] = (heads[h] || 0) + 1; }));
+  const topH = Object.entries(heads).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([h, c]) => `${HEADW[h] || h} (${c})`);
+  const notes = E.filter((e) => e.note && SYM.test(e.note)).slice(-12).map((e) => `- ${e.d}: ${e.note}`);
+  const C = (f.checks || []).filter((c) => c.d >= from), c0 = (f.checks || []).filter((c) => c.d < from).pop() || C[0], c1 = C[C.length - 1];
+  const chk = (c) => !c ? "" : [c.a.legs ? (c.a.legs.cant ? "needs help to stand" : `${c.a.legs.n} chair stands in 30 sec${c.a.legs.hands ? " (used hands)" : ""}`) : "", c.a.squat ? `${c.a.squat.n} squats in 60 sec` : "", c.a.push ? `${c.a.push.n} ${({ chair: "chair", wall: "wall", knee: "knee", full: "full" })[c.a.push.v] || ""} push-ups in 60 sec` : "", c.a.core ? `${c.a.core.n} ${({ lean: "seated lean-backs", bug: "dead bugs", curl: "curl-ups" })[c.a.core.v] || "core reps"} in 60 sec` : "", c.a.bal != null ? ["can't stand unsupported", "balance: feet side by side", "balance: half step", "balance: heel to toe", "balance: one foot", "balance: one foot, eyes closed"][c.a.bal] : "", c.a.end != null ? `seated march ${c.a.end >= 120 ? "2 min" : c.a.end + " sec"}` : "", c.a.step != null ? `step test ${c.a.step >= 180 ? "3 min" : c.a.step + " sec"}` : "", c.body && c.body.wt ? `weight ${c.body.wt} lb` : "", c.hr && c.hr.rest ? `resting pulse ${c.hr.rest}` : "", c.hr && c.hr.post && c.hr.rec ? `pulse ${c.hr.post} after stamina test, ${c.hr.rec} a minute later` : ""].filter(Boolean).join(", ");
+  const L = [
+    `Symptom summary, ${fmt(from)} to ${fmt(today())} (${sinceDays} days)`,
+    `Self-reported in the Spare Brain app. ${E.length} check-ins on ${n} days.`,
+    ...(H.medLines?.(from) || []),
+    "",
+    `Body (days): ${cnt("body", 3)} bad, ${cnt("body", 2)} with some pain or symptoms, ${cnt("body", 1)} OK.`,

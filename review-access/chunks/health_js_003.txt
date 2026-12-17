@@ -1,0 +1,89 @@
+  return `<div class="hx-viz" id="hx-viz"><h3>At a glance</h3><p class="hv-n hv-pr">Symptom summary at a glance, ${esc(fmt(from))} to ${esc(fmt(today()))}. Self-reported in the Spare Brain app. Full details on the next page.</p>${out.join("")}</div>`;
+}
+
+// ---- v174: share the charts as a picture. Drawn on the phone: HTML in an SVG, onto a canvas, out as a PNG. Nothing is uploaded.
+// White background, black text. Color only where it carries meaning: body, energy, and the body map. Plain marks and bars stay gray.
+const PIC_W = 720;
+const PIC_CSS = `.shp{box-sizing:border-box;width:${PIC_W}px;padding:24px;background:#fff;color:#111;font:15px/1.4 Arial,Helvetica,sans-serif}
+.shp *{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}.shp h1{margin:0 0 2px;font-size:21px}.shp .sub{margin:0 0 14px;color:#444;font-size:13px}
+.shp .hx-viz{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;margin:0}.shp .hx-viz h3,.shp .hv-pr{display:none}
+.shp .hv-c{margin:0;padding:12px;border:1px solid #bbb;border-radius:8px;background:#fff}.shp .hv-wide{grid-column:1/-1}
+.shp figcaption{display:flex;flex-direction:column;margin-bottom:6px}.shp figcaption b{font-size:15px}.shp figcaption span{color:#444;font-size:13px}
+.shp svg{display:block;width:100%;height:auto}.shp .hv-wide svg{max-width:520px}.shp .hv-grid{stroke:#ccc;stroke-width:1}.shp .hv-t{fill:#444;font-size:11px}.shp .hv-at{fill:#111}
+.shp .hv-avg{stroke:#333;stroke-width:1.5;stroke-dasharray:5 4}.shp .hv-dot{fill:#222;stroke:#fff;stroke-width:1.5}.shp .hv-cr{fill:#111}
+.shp .hv-n{margin:6px 0 0;color:#555;font-size:12px}.shp .hv-key{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;font-size:13px}
+.shp .hv-key span{display:inline-flex;align-items:center;gap:6px}.shp .hv-sw{display:inline-block;width:12px;height:12px;border-radius:3px}.shp .hv-tri{font-style:normal;font-size:11px}
+.shp .hv-stack{display:flex;height:28px;border-radius:6px;overflow:hidden;gap:2px}.shp .hv-stack i{display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:13px;color:#fff;min-width:22px}
+.shp .b1{background:#2F7A55}.shp .b2{background:#A07A22}.shp .b3{background:#A8383D}
+.shp .hv-e.f1{fill:#A8383D}.shp .hv-e.f2{fill:#A07A22}.shp .hv-e.f3{fill:#2F7A55}.shp .hv-sw.f1{background:#A8383D}.shp .hv-sw.f2{background:#A07A22}.shp .hv-sw.f3{background:#2F7A55}
+.shp .hv-bars{display:grid;gap:8px}.shp .hv-bar{display:grid;grid-template-columns:7.2em 1fr 2.4em;align-items:center;gap:8px;font-size:13px}.shp .hv-bar b{text-align:right}
+.shp .hv-track{height:12px;border-radius:6px;background:#eee;border:1px solid #bbb;overflow:hidden}.shp .hv-track i{display:block;height:100%;background:#555}
+.shp .hv-map{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:center}.shp .hv-fig{width:100%;height:auto}
+.shp .hv-z{fill:#fff;stroke:#999;stroke-width:1.5}.shp .hv-z.on{fill:#C2410C;stroke:#7c2d12}.shp .pf-fl{fill:#444;font-size:11px}
+.shp .hv-rank{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px}.shp .hv-rank li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #ddd;padding-bottom:4px}
+.shp .foot{margin:14px 0 0;color:#555;font-size:12px}`;
+async function vizPic() {
+  const html = viz(hxRange); if (!html) return;
+  const from = isoOff(-hxRange + 1);
+  const inner = `<div class="shp"><h1>Symptom summary at a glance</h1><p class="sub">${esc(fmt(from))} to ${esc(fmt(today()))} (${hxRange} days). Self-reported in the Spare Brain app.</p>${html}<p class="foot">Self-reported, not a diagnosis. The full text summary can be copied or printed from the app.</p></div>`;
+  // measure in a clean frame that has only the picture's styles, so the size matches what gets drawn
+  const fr = document.createElement("iframe"); fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;
+  fr.style.cssText = `position:fixed;left:-${PIC_W + 200}px;top:0;width:${PIC_W}px;height:400px;border:0;visibility:hidden`;
+  document.body.appendChild(fr);
+  try {
+    const d = fr.contentDocument; d.open(); d.write(`<!doctype html><html><head><style>html,body{margin:0;background:#fff}${PIC_CSS}</style></head><body>${inner}</body></html>`); d.close();
+    const el = d.querySelector(".shp"), Hh = Math.ceil(el.getBoundingClientRect().height);
+    const xml = new XMLSerializer().serializeToString(el), css = new XMLSerializer().serializeToString(Object.assign(d.createElement("style"), { textContent: PIC_CSS }));
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${PIC_W}" height="${Hh}"><foreignObject x="0" y="0" width="${PIC_W}" height="${Hh}"><div xmlns="http://www.w3.org/1999/xhtml">${css}${xml}</div></foreignObject></svg>`;
+    const img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); await img.decode();
+    const k = 2, c = document.createElement("canvas"); c.width = PIC_W * k; c.height = Hh * k;
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.scale(k, k); g.drawImage(img, 0, 0);
+    const blob = await new Promise((ok, no) => c.toBlob((b) => b ? ok(b) : no(new Error("blob")), "image/png"));
+    const file = new File([blob], `symptom-summary-${today()}.png`, { type: "image/png" });
+    if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: "Symptom summary at a glance" }); } catch (e) { if (e?.name !== "AbortError") throw e; } }
+    else { const u = URL.createObjectURL(blob), a = Object.assign(document.createElement("a"), { href: u, download: file.name }); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast("Picture saved to your downloads."); }
+  } finally { fr.remove(); }
+}
+
+// ---- heat (opt-in, Open-Meteo) ----
+const wx = () => S().wx || null; // {on, name, lat, lon, day, max, hrs:[...], got}
+function wxToday() { const w = wx(); return w && w.on && w.day === today() && w.max != null ? w : null; }
+async function wxFetch(force) {
+  const w = wx(); if (!w || !w.on || !w.lat || !navigator.onLine) return;
+  if (!force && w.day === today() && Date.now() - (w.got || 0) < 3 * 3600e3) return;
+  try {
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=${w.lat}&longitude=${w.lon}&daily=apparent_temperature_max&hourly=apparent_temperature&temperature_unit=fahrenheit&timezone=auto&forecast_days=1`;
+    const r = await fetch(u); if (!r.ok) return; const j = await r.json();
+    w.day = (j.daily?.time || [])[0] || today(); w.max = Math.round(j.daily.apparent_temperature_max[0]); w.hrs = (j.hourly?.apparent_temperature || []).map((x) => Math.round(x)); w.got = Date.now(); save();
+    if (["brief", "more", "fit", "hx"].includes(document.body.dataset.view)) render();
+  } catch (_) {}
+}
+function hr12(h) { return h === 0 ? "midnight" : h === 12 ? "noon" : h < 12 ? `${h} AM` : `${h - 12} PM`; }
+function heatCard() {
+  const w = wxToday(); if (!w || w.max < 88) return "";
+  const hrs = w.hrs || [], now = new Date().getHours(), top = Math.max(...hrs.slice(7, 21)), hot = []; for (let h = 7; h <= 21; h++) if (hrs[h] >= top - 2) hot.push(h);
+  const peakT = hot.length ? (hot.length > 1 ? `, hottest ${hr12(hot[0])} to ${hr12(hot[hot.length - 1] + 1)}` : ` around ${hr12(hot[0])}`) : "";
+  const cool = []; for (let h = Math.max(6, now); h <= 21; h++) if (hrs[h] != null && hrs[h] < 85) cool.push(h);
+  const am = cool.filter((h) => h < 12), pm = cool.filter((h) => h >= 17);
+  const win = am.length ? `Cooler until about ${hr12(am[am.length - 1] + 1)}.` : pm.length ? `Cools off after about ${hr12(pm[0])}.` : "No cool window today.";
+  const lvl = w.max >= 103 ? ["Dangerous heat", "Stay in the cool if you can."] : w.max >= 95 ? ["Hot day", "Errands and moving early or late."] : ["Warm day", "Heat can bring MS symptoms up."];
+  return `<section class="also hx-heat ${w.max >= 103 ? "hot" : ""}"><h2>${lvl[0]}: feels like ${w.max}°F${peakT}</h2><p>${lvl[1]} ${win} Cold water, fan, cooling towel. If symptoms flare from heat, cool down; they usually ease once you do.</p></section>`;
+}
+function heatLine() { const w = wxToday(); return w && w.max >= 88 ? `It feels like ${w.max}°F today in ${w.name}.` : ""; }
+
+// ---- view ----
+let hxRange = 90, wxRes = null;
+function grid() {
+  const D = Object.fromEntries(days(isoOff(-41)).map((d) => [d.d, d])), t0 = new Date(today() + "T12:00"), dow = (t0.getDay() + 6) % 7, cells = [];
+  for (let i = dow + 28; i >= -(6 - dow); i--) { const d = isoOff(-i), x = D[d], fut = i < 0;
+    cells.push(`<i class="${fut ? "fut" : x?.body ? "b" + x.body : ""}${d === today() ? " now" : ""}" title="${esc(fmt(d))}${x?.body ? ": " + BODYW[x.body] : ""}${x?.pain != null ? ", pain " + x.pain : ""}">${+d.slice(8)}</i>`); }
+  return `<div class="fx-calg hx-g" aria-label="Body by day, last 5 weeks"><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><b>S</b>${cells.join("")}</div><p class="muted sm hx-key"><span class="hx-k b1"></span> OK <span class="hx-k b2"></span> some symptoms <span class="hx-k b3"></span> bad day</p>`;
+}
+function vHx() {
+  const D = days(isoOff(-29)), all = days(), pats = patterns(all), early = pats.length ? [] : patterns(all, true), w = wx(), last = all.slice(-7).reverse();
+  const P = D.filter((d) => d.pain != null).map((d) => d.pain);
+  return `<section class="hx">
+    <div class="g-toprow"><button class="btn ghost sm" id="hx-back" hidden>← Back</button></div>
+    <p class="eyebrow">You</p><h1>How you've been</h1>
+    <p class="muted">Every check-in is saved here, on this phone only. ${all.length ? "" : "Nothing yet. Do a check-in and it starts filling in."}</p>
+    ${all.length ? `<section class="fx-sec"><h2>Last 30 days</h2>${grid()}

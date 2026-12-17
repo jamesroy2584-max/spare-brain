@@ -1,0 +1,98 @@
+  function afterFloor() {
+    const r = st(); if (!doorsOn() || C.auto() || C.inW() || C.isBossFl() || r.pk) return false;
+    const q = dq(); let set = q.shift(); q.push(rollDoors());
+    if ((r.fl + 1) % 10 === 0) set = set.map((k) => (k === "rubble" ? (set.includes("plain") ? "rest" : "plain") : k)).filter((k, i, a) => a.indexOf(k) === i); // no skipping onto a boss floor
+    r.pk = { t: "door", set }; save(); render(); return true;
+  }
+  // Route strip under the banner: which doors are coming, so you can plan a little.
+  function strip() {
+    syncW2(); const r = st(); if (!r.on || !doorsOn() || C.inW() || C.auto()) return "";
+    const nextBoss = (r.fl + 1) % 10 === 0;
+    const th = (set) => set.map((k) => esc(DOOR[k][3])).join(" · ");
+    const names = (set) => set.map((k) => DOOR[k][0]).join(", ");
+    if (nextBoss) return `<p class="cr-route"><span class="sm">Next: boss floor. No doors, just stairs.</span></p>`;
+    const q = dq();
+    return `<p class="cr-route" aria-label="Doors after this floor: ${esc(names(q[0]))}. After that: ${esc(names(q[1]))}."><span class="sm muted">Next doors</span><span class="sm cr-rt">${th(q[0])}</span><span class="sm muted cr-rt dim">then ${th(q[1])}</span></p>`;
+  }
+  function door(k) {
+    const r = st(), prev = r.pk; r.pk = null; if (LOCK[k] && !lockOk(k)) { r.pk = prev; return; } tick(tl().d, k);
+    if (k === "treasure") { place("chest", true); save(); return `Floor ${r.fl}. Treasure room: a safe chest is on the sheet. Pop the bubble with the chest in it.`; }
+    if (k === "elite") { r.el = r.fl; C.addGob(2); save(); return `Floor ${r.fl}. Goblin camp: tougher goblins, double gold, and they carry scrap.`; }
+    if (k === "rest") { r.hp = C.maxHp(); r.fsn = Math.min(3, (r.fsn || 0) + 1); r.pk = { t: "msg", art: "sc-camp", kind: "Door", title: "Campfire", res: "You sit by the fire a while. Health full, and a snack saved for later." }; save(); return; }
+    if (k === "merchant") { r.pk = { t: "shop" }; save(); return; }
+    if (k === "bounty") { r.bd = r.fl; save(); return `Floor ${r.fl}. Bounty board: everything on this floor counts double toward your bounties.`; }
+    if (k === "mystery") { save(); if (Math.random() < 0.5 && C.forceStory?.()) return; place(pick(okPerils()), false); return `Floor ${r.fl}. Strange stairs. Something odd is on this sheet: look for the bubble with a picture in it.`; }
+    if (k === "portal") { save(); setTimeout(() => C.panel("pr"), 0); return "The portal hums. Tap the New dungeon button to see what you keep and what resets."; }
+    if (k === "haunt") { save(); setTimeout(() => C.wing?.(), 0); return "The stairs creak."; }
+    if (k.startsWith("w2_")) { save(); setTimeout(() => C.wing?.(k.slice(3)), 0); return "The door swings open."; }
+    if (LOCK[k]) {
+      const how = lockOk(k), L = LOCK[k];
+      if (how === "mat") for (const [m, n] of Object.entries(L[2])) mats()[m] -= n;
+      const pre = how === "mat" ? "You pick the lock with bent scrap. Click." : "", tr = how === "stat" ? train(L[0], true) : "";
+      const card = (title, res) => { r.pk = { t: "msg", art: DOOR[k][2], kind: "Locked door", title, res: `${pre} ${res}${tr}${xp(3)}`.replace(/\s+/g, " ").trim() }; save(); };
+      if (k === "vault") return card("Locked vault", `${how === "stat" ? "You work out the combination from the scratches on the lid." : ""} Inside: ${C.giveTri()} ${C.giveTri()}${gold(4 * G())}`);
+      if (k === "rubble") { r.lad = r.fl; return card("Rubble", `You shove the boxes aside. A shortcut: when this floor clears, you skip the next one.${mat("gl", 2)}`); }
+      if (k === "ledge") return card("High ledge", `One careful step at a time. The lantern at the end holds a live ember.${mat("em", 1)}${gold(3 * G())}`);
+      if (k === "grotto") { r.hp = C.maxHp(); return card("Hidden grotto", `A quiet pool. You sit a while. Health full.${buff(pick(["dmg", "gold", "tri", "weak"]))}${mat("tf", 1)}`); }
+    }
+    save(); return "";
+  }
+
+  // ---- Perils on the sheet ----
+  const PER = {
+    ladder: ["Rickety ladder", "sc-ladder"], hole: ["A hole", "sc-hole"], beast: ["Sleeping beast", "sc-beast"],
+    chest: ["A lone chest", "sc-chest"], mb: ["Wandering mini boss", "sc-miniboss"], shrine: ["Tiny shrine", "sc-shrine"],
+    bridge: ["Rope bridge", "sc-bridge"], trap: ["Trapdoor", "sc-trapdoor"], statue: ["Riddle statue", "sc-statue-owl"], bard: ["Goblin bard", "sc-bard"],
+  };
+  // v147 riddle statue: [question, answer, two wrong answers]
+  const SRID = [
+    ["What has one eye but can't see?", "A needle", ["A pirate", "A potato"]],
+    ["What can you catch but not throw?", "A cold", ["A ball", "A fish"]],
+    ["What goes up but never comes down?", "Your age", ["A balloon", "A goblin"]],
+    ["What has many teeth but can't bite?", "A comb", ["A mimic", "A zipper"]],
+    ["What runs but never walks?", "Water", ["A goblin late for lunch", "A clock"]],
+    ["What has a thumb and four fingers but isn't alive?", "A glove", ["A statue", "A rake"]],
+  ];
+  // v147: each one drops a keepsake the first time (a small forever perk), and its favorite material after that.
+  const MB = [
+    { k: "ladle", name: "Sir Ladle", base: "grum", art: "sc-miniboss", min: 3, text: "Sir Ladle, a wandering knight in a saucepan helmet, blocks the way and raises his spoon.",
+      line: "\"Well fought. A knight knows when he's been out-spooned.\" He bows, and his helmet falls off.", ks: ["Saucepan Helm", "+2% block"], rep: ["sc", 1] },
+    { k: "duchess", name: "The Dust Duchess", base: "nan", art: "sc-mb2", min: 3, text: "The Dust Duchess sweeps in, feather duster high. \"Kneel, or duel.\"",
+      line: "\"Hmph. You may keep your dust.\" She hands you her duster like it's a knighthood.", ks: ["Golden Duster", "10% off at Mossbottom's cart"], rep: ["gl", 3] },
+    { k: "bramble", name: "Bramblejaw", base: "bog", art: "sc-mb3", min: 3, text: "Bramblejaw bounces on his toes inside a ring of string. \"Spar? Winner gets the good stuff.\"",
+      line: "\"Ha! Good spar. Same time next week?\" He tosses you his tape.", ks: ["Sparring Tape", "+5% damage"], rep: ["em", 1] },
+    { k: "rattle", name: "Old Rattlecan", base: "glitch", art: "sc-mb4", min: 10, text: "Old Rattlecan clanks out of a side hall in tin-can armor, colander helmet bobbing on a spring. He points a whisk at you.",
+      line: "Old Rattlecan sits down with a long clank. \"Fair. My knees were going anyway.\" He unscrews the spring from his helmet and hands it over.", ks: ["Rattlecan Spring", "+3% dodge"], rep: ["sc", 2] },
+    { k: "wyrm", name: "The Tape Wyrm", base: "shriek", art: "sc-mb5", min: 20, text: "The Tape Wyrm uncoils from a hoard of tape rolls, button eyes narrowing. \"Everything sticks to me eventually. Including you.\"",
+      line: "The Tape Wyrm curls up around its tape roll and sulks. \"Take a scale. Things stick to it. You'll see.\"", ks: ["Sticky Scale", "+10% materials from goblins"], rep: ["gm", 1] },
+  ];
+  const BEAST = { k: "beast", name: "The Grumpy Beast", art: "sc-beast-awake", line: "The beast flops onto its coins, sighs, and goes back to sleep. You won, apparently. It leaves its blanket out for you.", ks: ["Beast's Blanket", "+2 max health"], rep: ["tf", 1] };
+  const MBS = [...MB, BEAST], mbBy = Object.fromEntries(MBS.map((m) => [m.k, m]));
+  const mbN = () => MBS.filter((m) => ks(m.k)).length;
+  // Called from onKill. First win: keepsake. Later wins: its favorite material.
+  function mbWin(f) {
+    const m = mbBy[f.mk]; if (!m) return ""; const r = st(); r.mbw ??= {}; const first = !r.mbw[m.k]; r.mbw[m.k] = (r.mbw[m.k] || 0) + 1; tick(tl().mk ??= {}, m.k);
+    if (first) { mbJust = { k: m.k, first: true }; if (m.k === "beast") r.hp = Math.min(C.maxHp(), C.hpNow() + 2); return ` Keepsake: ${m.ks[0]} (${m.ks[1]}, forever).`; }
+    mbJust = { k: m.k, first: false }; return mat(m.rep[0], m.rep[1]);
+  }
+  let mbJust = null;
+  // After the kill message is built: show the boss's parting line on a card. The floor waits for Onward.
+  function mbCard(f, msg) {
+    if (!f.mb || !mbJust || C.auto()) { mbJust = null; return; } const m = mbBy[mbJust.k], first = mbJust.first; mbJust = null;
+    const r = st(); r.pk = { t: "msg", art: m.art, kind: first ? "Mini boss beaten" : `Mini boss beaten (${r.mbw[m.k]}x)`, title: m.name, res: m.line, sub: msg.replace(/ Keepsake: .*?, forever\)\./, ""), ks: first ? m.ks : null }; save();
+    setTimeout(() => { if (st().pk?.t === "msg" && st().pk.title === m.name) render(); }, 450);
+  }
+  function mbHtml() {
+    return `<h3 class="cr-h">Mini bosses <span class="muted sm">${mbN()}/${MBS.length}</span></h3><p class="clk-note">They wander onto the sheet as perils. Beat each one once for a keepsake: a small perk, kept forever.</p><ul class="cr-list cr-mbl">${MBS.map((m) => { const w = st().mbw?.[m.k] || 0;
+      return w ? `<li>${pic() ? `<img class="cr-mbt" src="img/${m.art}.webp" alt="">` : ""}<span><b>${esc(m.name)}</b> <span class="muted sm">beaten ${w}x</span><br><span class="sm">${esc(m.ks[0])}: ${esc(m.ks[1])}</span></span></li>`
+        : `<li class="cr-un"><span class="cr-mbt q">?</span><span><b>???</b><br><span class="sm muted">${m.k === "beast" ? "Sleeps on coins. Wake it up." : `Wanders floor ${m.min} and deeper.`}</span></span></li>`; }).join("")}</ul>`;
+  }
+  const perilsOn = () => st().pks !== false;
+  let pkB = null; // { i, k, safe } the one peril bubble on this sheet
+  function okPerils() {
+    const r = st(), L = ["hole", "hole", "beast", "chest", "shrine", "bridge", "statue", "bard"];
+    if ((r.fl + 1) % 10 !== 0) L.push("ladder", "ladder", "trap");
+    if (r.fl >= 3) L.push("mb", "mb", "mb"); // v149: about 1 peril in 5 is a mini boss (was 1 in 13)
+    return L;
+  }
+  function paint() {

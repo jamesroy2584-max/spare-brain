@@ -1,0 +1,12 @@
+const { chromium } = require('/home/user/node_modules/playwright');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:412,height:917},deviceScaleFactor:2,serviceWorkers:'block'});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+const w=(ms=400)=>p.waitForTimeout(ms);const r={};
+await p.addInitScript(()=>{navigator.share=undefined;window.__sh=[];navigator.clipboard.writeText=t=>{window.__sh.push(t);return Promise.resolve();};});
+await p.goto('http://localhost:8777/?qa');await w(1200);await p.click('#hc-wrap [data-hc="ok"]',{timeout:1500}).catch(()=>{});
+await p.click('.tabs [data-view="tools"]');await w();await p.locator('[data-tool="more"]').click();await w();
+const box=p.locator('.share-box:has(#m-share)');await box.scrollIntoViewIfNeeded();await p.evaluate(()=>window.scrollBy(0,-80));await w(200);
+await p.screenshot({path:'/tmp/v200/ov_settings.png'});
+r.see=await box.locator('a').getAttribute('href');
+await p.click('#m-share-ov');await w(500);r.shared=await p.evaluate(()=>window.__sh.join('|'));
+const [np]=await Promise.all([ctx.waitForEvent('page'),box.locator('a').click()]);await np.waitForLoadState();r.title=await np.title();r.dev=await np.locator('text=disabled developer').count();
+console.log(JSON.stringify(r));console.log('errs',JSON.stringify(errs));await b.close();})();

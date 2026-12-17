@@ -1,0 +1,14 @@
+const {chromium}=require('/home/user/node_modules/playwright');
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,serviceWorkers:'block'})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));const o={};
+const seed=async(x)=>{await p.goto('http://localhost:8777/manifest.webmanifest');await p.evaluate((x)=>{const S=JSON.parse(localStorage.nextmove);Object.assign(S.clk.rpg,x);S.clk.bwa='off';S.clk.snd='off';localStorage.nextmove=JSON.stringify(S);},x);await p.goto('http://localhost:8777/#wrap');await p.waitForTimeout(900);};
+await p.goto('http://localhost:8777/#wrap');await p.waitForTimeout(900);await p.dispatchEvent('#bw-grid .bw-b:not(.pp)','pointerdown');await p.waitForTimeout(300);
+const B=()=>p.$eval('#cr-hud',h=>h.querySelector('.cr-ban')?.innerText.replace(/\s+/g,' ')||null);
+await seed({on:true,fl:3,best:3,gold:10,atk:true,seen:Date.now()});o.f3=await B();await p.screenshot({path:'/tmp/wq3/ban1.png'});
+await seed({fl:20,best:20});o.f20=await B();await p.locator('#cr-hud').screenshot({path:'/tmp/wq3/ban2.png'});
+await seed({fl:105,best:105,pr:2});o.f105=await B();
+await seed({fl:215,best:215,pr:0});o.f215=await B();
+await p.click('[data-cr="bag"]');await p.waitForTimeout(300);await p.click('[data-cr="ban0"]');await p.waitForTimeout(200);o.off=await B();
+o.saved=await p.evaluate(()=>JSON.parse(localStorage.nextmove).clk.rpg.ban);
+await p.click('[data-cr="ban1"]');await p.waitForTimeout(200);o.on=await B();
+o.ov=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
+console.log(JSON.stringify({o,errs},null,1));await b.close()})();

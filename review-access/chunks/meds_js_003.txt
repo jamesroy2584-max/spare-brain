@@ -1,0 +1,7 @@
+  const used = P.map((x) => [x, new Set(T.filter((e) => e.mi.includes(x.id)).map((e) => e.d)).size]).filter(([, n]) => n);
+  if (used.length) L.push("As-needed use (from my Meds log): " + used.map(([x, n]) => `${[x.n, x.ds].filter(Boolean).join(" ")} on ${n} day${n === 1 ? "" : "s"}`).join("; ") + ".");
+  return L;
+}
+const qa = () => ({ mode, n: cur().length, past: past().length, allg: M().allg.length, text: text() });
+return { view, bind, start, back, row, docPick, bindPick, lines, pick, text, qa };
+};

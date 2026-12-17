@@ -1,0 +1,73 @@
+    "A breakup can bring the same grief as a death, even if you chose it. You lose the person, the routine, and the plans you'd made. Some people also lose shared friends or a home.",
+    "Do the basics first: sleep, eat real meals, drink water, shower, and move your body a little. Breakups mess with sleep and appetite, and both make the feelings worse.",
+    "Let yourself feel it. Crying, anger, and missing them even if they hurt you are all normal. Pushing it all down usually makes it last longer.",
+    "Lean on friends and family. Tell them what helps: \"Can you just listen?\" or \"Can you get me out of the house Saturday?\"",
+    "Make contact harder for a while. Mute or unfollow them on social media, archive the old texts, and put your phone face down when you feel the urge to check. It's not petty; it gives your brain a chance to heal.",
+    "Return their things, and get yours back, in one go. Put them in a box and drop it off, mail it, or have a friend handle it, so you don't need a long goodbye conversation.",
+    "If you share a lease, kids, pets, or bills, keep those talks short and in writing. Stick to facts: dates, amounts, and who does what.",
+    "Be kind to yourself. Talk to yourself the way you'd talk to a friend going through this.",
+    "Notice the pull to text them at night. Write the message in your notes instead of sending it. Read it in the morning.",
+    "If the relationship was controlling or violent, getting out can be the most dangerous time. In the U.S., the National Domestic Violence Hotline is 1-800-799-7233, or text START to 88788.",
+    NOTE
+  ],
+  shortcut: "Basics first: sleep, food, water, shower. Let yourself feel it. Tell friends what helps. Mute or unfollow, phone face down. Return their things in one trip or through a friend. Write the 2 am text in your notes, not to them.",
+  avoid: ["Don't check their social media \"just once\". It restarts the hurt.", "Don't send the late-night text. Write it in your notes and wait until morning.", "Don't jump into big decisions, like moving or quitting, in the first few weeks unless you have to.", "Don't make friends pick sides."],
+  sources: [CC_BREAK, NIA],
+  m: M({ kw: ["breakup", "break up", "broke up", "divorce", "separated", "heartbreak", "dumped", "relationship ended", "split up"] })
+},
+{
+  id: "grffriend", grp: "grief", title: "Losing a Friendship", short: "When a friend moves away, drifts off, or the friendship ends", mins: 5, e: 1,
+  voice: "Friendships end quietly more often than loudly. It still counts as a loss.",
+  callouts: ["Losing a friend is a real loss, even with no fight.", "Write a goodbye or thank-you note, even if you never send it.", "Drifted apart? One low-pressure text is fine.", "Moved away? New friends take time. Start small."],
+  steps: [
+    "Friendships end for lots of reasons: a move, a new job, kids, illness, different politics or values, or just drifting apart. There's often no big fight, which can make it harder to grieve.",
+    "Name it to yourself: \"I miss this person, and the friendship isn't what it was.\" That's grief, and it's allowed.",
+    "If you drifted apart but still like them, send one text with no pressure: \"Saw this and thought of you. Hope you're good.\" If they answer, great. If not, you didn't lose anything.",
+    "If they moved away, pick one easy way to keep in touch: a monthly call, a group chat, or mailing a card on their birthday. Put it in Dates so you don't have to remember.",
+    "If the friendship ended over a real disagreement or hurt, you're allowed to let it go. You don't have to keep people close who make you feel bad.",
+    "If you want closure, write a letter: what you valued, what hurt, and what you wish for them. Sending it is optional. Writing it is the part that helps.",
+    "Keep the good memories. You can be glad the friendship happened and sad that it ended.",
+    "If you moved and feel alone, new friendships take time. Most people need many hours together before someone feels like a close friend. Start with one repeat thing: a class, a group, volunteering, or a regular coffee spot.",
+    "The \"Lonely: Reach Out to Someone\" guide has more small ways to connect.",
+    NOTE
+  ],
+  shortcut: "Losing a friend is real grief, even without a fight. Drifted? One no-pressure text. They moved? One easy way to keep in touch, in Dates. Ended badly? You can let it go. Write the letter even if you never send it.",
+  avoid: ["Don't send a long message listing everything they did wrong.", "Don't keep reaching out over and over if they've stopped answering.", "Don't post about the falling-out online.", "Don't assume no one wants new friends. Most adults do."],
+  sources: [MAYO_FR, NIA],
+  m: M({ kw: ["friendship", "lost a friend", "friend moved", "best friend", "falling out", "drifted apart", "ex friend", "friend breakup", "moved away", "new town"] })
+},
+{
+  id: "grfdx", grp: "grief", title: "Grieving a Diagnosis like MS", short: "Grief for the life you expected, and it comes back in waves", mins: 6, e: 1,
+  voice: "You can grieve the old plan and still build a good life on the new one. Both are true.",
+  callouts: ["Grieving the life you expected is normal.", "Using a cane or other aid is a tool, not giving up.", "Write questions down before appointments.", "Focus on what you can control: treatment, rest, and routine."],
+  steps: [
+    "A diagnosis like MS, diabetes, cancer, or any long-term illness can bring real grief: for your old body, your plans, your job, or how you saw yourself. Shock, anger, fear, denial, and even relief at finally having an answer are all normal.",
+    "Grief often comes back with each new loss: a new symptom, a relapse, needing a cane or wheelchair, stopping driving, or stopping work. That's normal, not a sign you didn't cope the first time.",
+    "Give yourself time before deciding what it all means. Early on, the worst-case stories are the loudest. Many people with MS and other long-term illnesses live full lives with treatment.",
+    "Learn about your condition from trusted sources, like your doctor and the main nonprofit for your illness (for MS, the National MS Society). Limit late-night searching and online horror stories.",
+    "Write down questions before each appointment and bring them. The Health tab's doctor summary and My meds list can come with you.",
+    "Focus on what you can control: taking treatment, rest and pacing, moving your body how you safely can, and sleep. The Living with MS shelf and the Nurse & coach shelf have guides for each.",
+    "Using a cane, walker, or other aid is a tool that keeps you doing things. It isn't giving up. The Mobility & access shelf has guides on choosing one.",
+    "Find people who get it: a support group for your condition, online or in person. Hearing from someone a few years ahead of you can help a lot.",
+    "Depression is more common with some illnesses, including MS. It's a real medical problem, not weakness. If you feel down or numb most days for two weeks or more, tell your doctor. A counselor who works with chronic illness can help.",
+    NOTE
+  ],
+  shortcut: "Grieving the life you expected is normal, and it comes back with new losses. Use trusted sources. Bring written questions to appointments. Focus on what you control. Aids are tools. Down most days for two weeks? Tell your doctor.",
+  avoid: ["Don't read online horror stories at night. Early fear is loudest at 2 am.", "Don't let pride keep you from using a cane or other aid that keeps you safe.", "Don't hide low mood from your doctor. Depression is treatable.", "Don't stop or change a treatment without talking to your doctor."],
+  sources: [APA_DX, NMSS, NIA],
+  m: M({ kw: ["diagnosis", "diagnosed", "new diagnosis", "chronic illness", "ms diagnosis", "multiple sclerosis", "disability grief", "lost my health", "illness grief", "dread disease"] })
+},
+{
+  id: "grfheavy", grp: "grief", title: "When Grief Gets Too Heavy", short: "Signs grief needs more help, and who to call", mins: 4, e: 1,
+  voice: "Needing help with grief isn't a failure. It's a sign the load is too big for one person.",
+  callouts: ["Thinking about ending your life? Call or text 988 now (U.S.).", "Tell one person close to you tonight.", "Keep water by the bed. Skip alcohol and extra pills.", "Still can't function after many months? Ask for grief counseling."],
+  steps: [
+    "If you're thinking about ending your life, or wishing you had died too, call or text 988 now (U.S.). It's free and open 24/7. Outside the U.S., call your local emergency number. If you're in danger right now, call 911.",
+    "Tell one person close to you tonight. You can say: \"I'm not okay, and I don't want to be alone right now.\"",
+    "Warning signs that grief needs more help: you can't stop thinking about the loss or can't accept it, life feels empty or pointless, you can't do daily tasks like eating or bathing, you're pulling away from everyone, or you blame yourself all the time.",
+    "Drinking more, using drugs, or taking extra pills to numb the pain is a warning sign. Tell your doctor or a counselor. You don't have to stop on your own.",
+    "Time is part of it. If it's been about a year since a death and you still can't get through daily life, doctors call this prolonged grief. It's treatable, often with a type of talk therapy made for grief.",
+    "Where to find help: your regular doctor, a grief counselor (hospice programs often offer free grief support, even if your person wasn't in hospice), or 211 (U.S.) for low-cost counseling near you.",
+    "Nights are often worst. Keep a lamp on, keep water by the bed, and put the 988 number in your phone now, before you need it.",
+    "You can find this guide again any time on the Guides tab, on the People shelf, under Grief & loss.",
+    NOTE

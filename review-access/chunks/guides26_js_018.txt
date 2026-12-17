@@ -1,0 +1,23 @@
+  callouts: ["One clean page, simple layout.", "Results with numbers, not just a list of duties.", "Use the same key words as the job post.", "Proofread, then save as a PDF."],
+  steps: [
+    "Goal: get the interview, not tell your whole history. One page is best for most people; two only for long, relevant experience.",
+    "Top: your name, city and state (no street address needed), phone, email, and a link to a work profile if you have one. Use a plain, grown-up email address.",
+    "Optional summary: 2 or 3 lines on what you do and what you're good at, written for this job. \"Patient trainer and supervisor with 10 years in sales\" beats \"Hard worker seeking opportunity.\"",
+    "Experience: newest first. Job title, employer, city, and years. Under each, 3 to 5 bullets that start with an action word (trained, ran, fixed, cut, built).",
+    "Show results, not just duties. \"Answered phones\" becomes \"Handled 60 calls a day and cut hold times.\" Numbers, sizes, and money stand out, even rough ones.",
+    "Skills: a short list that matches the job, like software, tools, licenses, languages, and certifications. Leave out skills everyone has.",
+    "Match each job: read the post and use its words for skills you really have. Many employers screen resumes with software first, so a plain layout helps: no tables, text boxes, or graphics, and normal headings like Experience, Education, and Skills.",
+    "Gaps: you don't owe a diagnosis. A short, honest line works, like \"2021–2023: Health leave, now ready for work,\" or \"Family caregiving.\" Volunteering, classes, and projects during a gap count.",
+    "Little paid experience? Put skills and volunteer work first, and include school projects, caregiving, mutual aid, and side jobs. It all shows what you can do.",
+    "Leave off: photos, age or birth date, marital status, salary history, and \"references available on request\" (it's assumed). Practices differ by country; some expect a photo or longer CV, so look up your country's norms.",
+    "Proofread the resume out loud, then have one other person read it. Save the resume as a PDF named with your name, like Firstname-Lastname-Resume.pdf.",
+    "Free help: libraries and U.S. job centers (American Job Centers, findable through CareerOneStop) review resumes for free. If you're on disability benefits, Ticket to Work (in sources) has free job help and explains how working affects benefits."
+  ],
+  shortcut: "One plain page. Name, city, phone, email. Short summary for this job. Newest jobs first with 3–5 action-word bullets showing results. Use the job post's words. Handle gaps with one honest line. Proofread out loud and save as a PDF.",
+  avoid: ["Don't lie; it gets checked.", "Don't use fancy layouts that screening software can't read.", "Don't send the same resume to every job.", "Don't explain a medical gap in detail; one line is plenty."],
+  sources: [COSRES, COSRESW, TTW, JAN],
+  m: J({ kw: ["resume", "résumé", "cv", "curriculum vitae", "write a resume", "resume tips", "employment gap", "job application", "cover letter", "ats", "skills", "work history", "ticket to work"] })
+}
+);
+window.GUIDES.forEach((g) => { if (!g.cheese && g.shortcut) g.cheese = g.shortcut; });
+})();

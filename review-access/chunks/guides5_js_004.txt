@@ -1,0 +1,18 @@
+  steps: ["Find dark sky near you: a light pollution map shows the darkest areas, and DarkSky International lists certified Dark Sky Parks.", "Many state and national parks are dark enough even without the label.", "Go near the new moon. A bright moon hides faint stars.", "Check that the park allows night use, or book a campsite.", "Bring a reclining chair or pad, a blanket, and layers.", "Use red light only. Give your eyes 20 to 30 minutes to adjust.", "Use a free star chart app, then put the phone away. Many parks and astronomy clubs run free star parties."],
+  shortcut: "No telescope needed. Binoculars show moon craters and many more stars.",
+  avoid: ["Don't check your phone at full brightness. It resets your night vision.", "Don't wander off trail in the dark. Snakes are active on warm nights."],
+  sources: [DSP, LPM, NSKY],
+  m: { ...O, kw: ["stars", "stargazing", "night sky", "milky way", "dark sky", "astronomy"] }
+},
+{
+  id: "fish1", grp: "out", title: "First Fishing Trip", short: "License, gear, a quiet bank", mins: 60, e: 1,
+  voice: "Fishing is sitting by water with a reason. The fish are optional.",
+  callouts: ["License: buy it online in minutes.", "Simple rod, hook, bobber, and worms.", "Chair, hat, water, shade.", "Check the size and catch limits for that water."],
+  steps: ["Licenses: most states require one for adults. Your state wildlife agency sells them online, usually by the day or year. Some states discount or waive them for disability, seniors, or veterans.", "Free fishing days: nearly every state has at least one each year when nobody needs a license. Take Me Fishing lists them by state.", "Some states also let you fish in state parks without a license. Check before you go.", "Gear: a basic rod and reel, small hooks, a bobber, and worms or crickets.", "Pick a shady spot near weeds, docks, or fallen trees. Fish hide there.", "Bait the hook, cast a short way, and watch the bobber. When it dips, lift the rod tip.", "Check the size and catch limits before keeping anything."],
+  shortcut: "Start with a park lake or pier on a weekday morning. Quiet water and a restroom nearby.",
+  avoid: ["Don't fish near swimmers or posted alligator areas.", "Don't leave fishing line behind. It tangles and kills birds."],
+  sources: [FLIC, FFD],
+  m: { ...O, kw: ["fishing", "fish", "license", "state park", "pier", "lake", "free fishing day"] }
+}
+);
+})();

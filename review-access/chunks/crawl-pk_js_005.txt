@@ -1,0 +1,66 @@
+        gate("gr", 4, "Hold the ropes and walk it slow", () => { peril(); return done("Slow and steady. The bridge complains the whole way, but holds." + gold(2 * G()) + mat("gl", 1) + train("gr", true) + xp(2)); }),
+        ["Go around", () => done("You find a perfectly good floor the long way round.")]]],
+      trap: () => ["sc-trapdoor", "Trapdoor", "A square of floor with a welcome mat on it. A very welcoming mat. Suspiciously welcoming. Light glows around the edges.", [
+        [p.ins ? "Check the hinges (already looked)" : ck("sm", "Check the hinges", 0.55), () => { if (roll("sm", 0.55)) { peril(); return done("You find the latch. Taped under the lid: somebody's stash." + gold(2 * G()) + mat("sc", 1) + train("sm", true) + xp(3)); } p.ins = 1; save(); return { stay: "Hinges? Floor? Hard to say. The mat smiles at you." + train("sm", false) }; }, !!p.ins],
+        ["Step on the mat", () => { peril(); r.lad = r.fl; return done("Whoosh. A chute, a pile of packing peanuts, a short nap. When this floor clears, you skip the next one." + hurt(1) + xp(2)); }],
+        [ck("hop", "Jump it and grab the mat", 0.5), () => { peril(); if (roll("hop", 0.5)) { C.bEv("jump"); return done("You snatch the mat mid-jump. There were coins under it." + gold(G()) + mat("gl", 2) + train("hop", true) + xp(2)); } return done("The mat slides. So do you." + hurt(1) + train("hop", false)); }],
+        ["Leave it", () => done("You step around the mat. It looks hurt.")]]],
+      statue: () => { const q = SRID[p.ri || 0], ans = [q[1], ...q[2]];
+        return ["sc-statue-owl", "Riddle statue", `A stone owl in a teacup hat. Three buttons sit in front of it. A voice like gravel: "${q[0]}"`, [
+          ...(p.ord || [0, 1, 2]).map((j) => [p.hn === j ? `${ans[j]} (crossed out)` : ans[j], () => { peril(); if (j === 0) return done("The owl's eyes glow. A drawer slides out of the plinth." + " " + C.giveTri() + (C.curFl() >= 15 ? mat("gm", 1) : mat("gl", 3)) + train("sm", true) + xp(3)); return done("The statue sighs, deeply disappointed, and goes back to being a statue. No harm done." + train("sm", false)); }, p.hn === j]),
+          gate("sm", 4, p.hn != null ? "Hint used" : "Ask for a hint", () => { p.hn = 1 + Math.floor(Math.random() * 2); save(); return { stay: "\"Fine.\" One button goes dark." }; }).map((x, i) => (i === 2 ? x || p.hn != null : x)),
+          ["Leave it", () => done("You leave the owl to its thoughts.")]]]; },
+      bard: () => ["sc-bard", "Goblin bard", "A goblin bard sits square in the middle of the stairs, strumming a spoon lute, eyes closed. He's on verse nine of forty. He will not move until it's done.", [
+        [ck("gab", "Sing along", 0.5), () => { peril(); if (roll("gab", 0.5)) return done("You nail the chorus. He's thrilled and plays you through." + buff("gold") + gold(G()) + train("gab", true) + xp(2)); return done("You don't know the words. He starts over from verse one. You wait. It's fine." + train("gab", false)); }],
+        [`Tip him (${fmt(G())} gold)`, () => { peril(); return done("He bows, scoots aside, and plays you a fast one for the road." + gold(-G()) + buff("dmg") + xp(1)); }, st().gold < G() && `needs ${fmt(G())} gold, you have ${fmt(st().gold)}`],
+        gate("hu", 3, "Request his favorite song", () => { peril(); return done("He tears up. Nobody ever asks. He gives you his lucky pick, still warm." + mat("em", 1) + buff("tri") + train("hu", true) + xp(2)); }),
+        ["Sit and listen", () => { const h0 = C.hpNow(); r.hp = Math.min(C.maxHp(), h0 + 2); return done(`Forty verses. Honestly, pretty good.${r.hp > h0 ? ` +${r.hp - h0} health.` : ""}`); }]]],
+      shrine: () => ["sc-shrine", "Tiny shrine", "A shrine made of a teacup, a saucer, and candle stubs. It hums.", [
+        [ck("hu", "Pray", 0.5), () => { peril(); if (roll("hu", 0.5)) { r.hp = C.maxHp(); return done("Warmth. Health full." + buff(pick(["dmg", "gold", "tri", "weak"])) + train("hu", true) + xp(2)); } return done("Nothing happens. The candle flickers politely." + train("hu", false)); }],
+        ["Trade 2 health for a blessing", () => { peril(); return done("The candles flare." + hurt(2) + buff(pick(["dmg", "gold"])) + xp(1)); }, !st().atk || C.hpNow() <= 2],
+        [`Leave an offering (${fmt(G())} gold)`, () => { peril(); return done("The teacup rattles happily." + gold(-G()) + buff("tri") + train("hu", true) + xp(1)); }, st().gold < G() && `needs ${fmt(G())} gold, you have ${fmt(st().gold)}`],
+        ["Leave it", () => done("You nod at the shrine and move on.")]]],
+    };
+    return (S[p.sc] || S.hole)();
+  }
+
+  // ---- Merchant (door) ----
+  function shopOpts(p) {
+    const g = G(), m = priceM() * (p.hg === 1 ? 0.75 : 1), pr = (n) => Math.max(1, Math.round(n * g * m)), r = st();
+    const items = [["gl", 3, 4], ["sc", 1, 10], ...(C.curFl() >= 15 ? [["gm", 1, 40]] : [])];
+    return [
+      ...items.map(([k, n, c]) => [`${n} ${MN[k]} (${fmt(pr(c))} gold)`, () => { if (r.gold < pr(c)) return { stay: "Not enough gold." }; r.gold -= pr(c); mats()[k] += n; save(); snd("buy"); return { stay: `"Pleasure." +${n} ${MN[k]}. You have ${fmt(mats()[k])}.` }; }, r.gold < pr(c), k]),
+      [`A snack to go (${fmt(pr(3))} gold)`, () => { if (r.gold < pr(3) || (r.fsn || 0) >= 3) return { stay: "Can't carry more." }; r.gold -= pr(3); r.fsn = (r.fsn || 0) + 1; save(); snd("buy"); return { stay: "Wrapped in wax paper. Saved for later." }; }, r.gold < pr(3) || (r.fsn || 0) >= 3],
+      [p.hg ? (p.hg === 1 ? "Haggled: 25% off this visit" : "He won't haggle again") : ck("gab", "Haggle", 0.5), () => { if (roll("gab", 0.5)) { p.hg = 1; save(); return { stay: "\"Fine, fine. Friend price.\" 25% off this visit." + train("gab", true) }; } p.hg = 2; save(); return { stay: "\"Prices are prices.\"" + train("gab", false) }; }, !!p.hg],
+    ];
+  }
+
+  // ---- Stats card ----
+  function statsHtml() {
+    const p = ps(), c = cap();
+    return `<p class="sm">Level <b>${p.lv}</b> · <span class="muted">${Math.floor(p.xp)}/${need(p.lv)} XP to next</span>${p.pts ? ` · <b class="cr-pts">${p.pts} point${p.pts > 1 ? "s" : ""} to spend</b>` : ""}</p>
+      <span class="cr-bar" role="progressbar" aria-label="XP" aria-valuemin="0" aria-valuemax="${need(p.lv)}" aria-valuenow="${Math.floor(p.xp)}"><b style="width:${Math.round(p.xp / need(p.lv) * 100)}%"></b></span>
+      <ul class="cr-list cr-statl">${STATS.map(([k, n, sh, d]) => `<li>${ic(k, " big")}<span><b>${n}</b> <span class="cr-sv">${p.s[k]}</span><span class="muted sm">/${c}</span><br><span class="sm">${esc(d)}</span><br><span class="sm muted">Practice: ${p.tu[k]}/12</span></span>${p.pts && p.s[k] < c ? `<button class="btn primary sm" data-pk="st_${k}" aria-label="Add a point to ${n}">+1</button>` : p.s[k] >= c ? `<span class="sm cr-tag">Max</span>` : ""}</li>`).join("")}</ul>
+      <p class="clk-note">Level up by beating goblins and facing perils. Using a stat in a check also trains it: 12 practice and it goes up by itself. Max ${c} each this dungeon, +2 more every new dungeon. Auto-pop earns half XP and never trains.</p>`;
+  }
+  function addPt(k) { const p = ps(); if (!p.pts || p.s[k] >= cap()) return; p.pts--; p.s[k]++; if (k === "gr") st().hp = Math.min(C.maxHp(), (st().hp ?? C.maxHp()) + 1); save(); snd("buy"); }
+
+  // ---- Card rendering (shares #cr-ev with stairwell stories) ----
+  const open = () => !!st().pk;
+  function render(quiet) {
+    syncW2(); const r = st(), p = r.pk, box = $("#cr-ev"), grid = $("#bw-grid"); if (!box) return false;
+    if (!p) return false;
+    grid.hidden = true; box.hidden = false; let h = "";
+    if (p.t === "door") {
+      h = `${pic() ? `<img class="cr-ev-art cr-door-art" src="img/sc-doors.webp" alt="">` : ""}<p class="cr-ev-k">Floor ${r.fl}</p><h3>Pick a door</h3>
+        <div class="cr-doors">${p.set.map((k) => { const lk = LOCK[k], ok = !lk || lockOk(k); return `<button class="cr-door${lk ? " lock" : ""}" data-pkd="${k}"${ok ? "" : " disabled"}>${pic() ? `<img src="img/${DOOR[k][2]}.webp" alt="">` : ""}<b>${esc(DOOR[k][0])}</b><span class="sm">${esc(DOOR[k][1])}</span>${lk ? `<span class="sm cr-lk${ok ? " ok" : ""}">${lockOk(k) === "stat" ? ic(lk[0]) : ""}${esc(lockTxt(k))}</span>` : ""}</button>`; }).join("")}</div>
+        <button class="btn ghost sm cr-ev-skip" data-pkd="plain">Just take the stairs</button>`;
+    } else if (p.t === "msg") {
+      h = `${art(p.art)}<p class="cr-ev-k">${esc(p.kind)}</p><h3>${esc(p.title)}</h3><p class="cr-ev-res">${esc(p.res)}</p>${p.ks ? `<p class="cr-ks"><b>New keepsake: ${esc(p.ks[0])}</b><br><span class="sm">${esc(p.ks[1])}. Kept forever. It's in the Bag.</span></p>` : ""}${p.sub ? `<p class="sm muted">${esc(p.sub)}</p>` : ""}<button class="btn primary" data-pkgo>Onward</button>`;
+    } else if (p.t === "stats") {
+      h = `<p class="cr-ev-k">You</p><h3>Stats</h3>${statsHtml()}<button class="btn primary" data-pkgo>${p.back ? "Back" : "Back to bubbles"}</button>`;
+    } else if (p.t === "shop") {
+      // v169: Buy and Forge are tabs at the top of the cart. Each tab keeps its own scroll spot.
+      const fv = p.v === "forge", tabs = `<div class="cr-tabs" role="tablist" aria-label="Mossbottom's cart"><button type="button" role="tab" aria-selected="${!fv}" data-pkv="shop">Buy</button><button type="button" role="tab" aria-selected="${fv}" data-pkv="forge">Forge${!fv && fgReady() ? ` <span class="cr-fgr">ready</span>` : ""}</button></div>`;
+      if (fv) h = `${tabs}${art("sc-forge")}<p class="cr-ev-k">Mossbottom's cart</p><h3>The forge</h3>${forgeHtml()}<button class="btn primary" data-pkgo>Onward</button>`;
+      else { const o = shopOpts(p);

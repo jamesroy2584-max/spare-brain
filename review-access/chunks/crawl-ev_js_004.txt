@@ -1,0 +1,96 @@
+    ["h_mirror2", "Mirrorgrin's offer", () => false, () => "\"I'll do the popping. You rest. I'm better at it anyway.\" It is still grinning.",
+      () => [
+        ["Trade for one floor", () => `It pops like it's showing off. Things sparkle that didn't before. ${buff("tri")}`],
+        ["Say no, politely", () => `It sulks and shoves some coins through the glass. ${gold(2 * G())}`],
+        ["Ask its name", () => "It says your name, backwards. You both stand there. That was enough for today."],
+      ], null, "mirror"],
+    ["h_butler", "The Hollow Butler", () => true, () => "A tall butler with a silver tray steps out of nowhere. A bell rings, very far away. \"Your table is ready.\"",
+      (r) => [
+        ["Take a seat", () => nx("h_butler2", "He pulls out a chair that wasn't there. A menu appears. It's handwritten, and very old.")],
+        [`Tip him (${fmt(3 * G())} gold)`, () => { gold(-3 * G()); return Math.random() < 0.08 ? `He bows so low his hat floats. He presses something into your hand. ${C.giveRel?.() || C.giveTri()}` : `"Most kind." He bows. You feel lucky. ${buff("gold")}`; }, r.gold < 3 * G()],
+        ["Decline politely", () => "\"Another time.\" He isn't there anymore. The bell stops."],
+      ], null, "butler"],
+    ["h_butler2", "Dinner with the Butler", () => false, () => "\"Soup of the day. The chef's mystery cloche. Or simply the bill.\" He waits.",
+      () => [
+        ["Soup of the day", () => `It's warm and tastes like a good memory. ${heal()} ${freeSnack()}`],
+        ["The mystery cloche", () => Math.random() < 0.6 ? `He lifts the lid. ${C.giveTri()}` : `He lifts the lid. A bat flies out and bonks you. ${hurt(1)} ${gold(G())}`],
+        ["Just the bill", () => `The bill is blank. "On the house. You actually sat down." ${gold(4 * G())}`],
+      ], null, "butler"],
+  ];
+  const HROOT = HA.filter((s) => !/2$/.test(s[0]));
+  const Q = QUESTS.flatMap((q) => q.sc.map((c, i) => [q.id + i, c[0],
+    i === 0 ? (r) => qs(q.id).s === 0 && q.start(r) : i === 4 ? () => false : (r) => qs(q.id).s === i && qs(q.id).c >= QGAP,
+    c[1], c[2]]));
+  const QK = new Set(Q.map((s) => s[0]));
+  const isQ = (k) => QK.has(k);
+  const ALL = [...ST, ...Q, ...HS, ...HA];
+  const isH = (k) => k.startsWith("h_");
+  const by = Object.fromEntries(ALL.map((s) => [s[0], s]));
+  const seenN = () => ST.filter((s) => st().jr?.[s[0]]).length;
+  // Called after a floor is cleared. About 1 in 3 floors, never a boss floor, never two in a row.
+  function maybe() {
+    const r = st(); QUESTS.forEach((q) => { const x = r[q.id]; if (x && x.s > 0 && x.s < 3.5) x.c = (x.c || 0) + 1; });
+    if (r.evFl != null && r.evFl > r.fl + 2) r.evFl = null; // v136: stale marker from an earlier dungeon blocked stories until you climbed back past it
+    if (r.sto === false || r.fl % 10 === 0 || r.fl - (r.evFl ?? -9) < 2) return false;
+    const qd = Q.find((s) => !s[0].endsWith("0") && s[2](r));
+    if (qd && Math.random() < 0.6) return start(qd);
+    if (C.hauntOk?.() && Math.random() < 0.15) { const hn = HROOT.filter((s) => !r.jr?.[s[0]]); return start(pick(hn.length && Math.random() < 0.7 ? hn : HROOT)); } // about 1 in 7 floors
+    if (Math.random() >= (HS.some((s) => s[2](r) && !r.jr?.[s[0]]) ? 0.5 : 0.35)) return false;
+    const hNew = HS.filter((s) => s[2](r) && !r.jr?.[s[0]]);
+    if (hNew.length && Math.random() < 0.6) return start(pick(hNew)); // in season: new holiday stories come first
+    const ok = [...ST, ...Q.filter((s) => s[0].endsWith("0")), ...HS].filter((s) => s[2](r)), w = ok.map((s) => (s[5] ? (r.jr?.[s[0]] ? 1 : 8) : r.jr?.[s[0]] ? 1 : 3)), tot = w.reduce((a, b) => a + b, 0); let x = Math.random() * tot, s = ok[0];
+    for (let i = 0; i < ok.length; i++) if ((x -= w[i]) < 0) { s = ok[i]; break; }
+    return start(s);
+  }
+  function start(s) {
+    const r = st(), ord = [0, 1, 2].sort(() => Math.random() - 0.5);
+    r.evP = { k: s[0], ri: Math.floor(Math.random() * RID.length), ord }; r.evFl = r.fl; save(); render(); return true;
+  }
+  // v146 stat choices: one extra option per regular story, a sure thing if your stat is high enough (no dice).
+  // Grey with "needs X n" when it isn't, so you can see what training buys. [stat, need, label, () => result]
+  const STX = {
+    cart: ["gab", 3, "Haggle for the good jar", () => { const g = gold(-G()); return `"Fine, fine. The good shelf." ${g} ${C.giveTri()}`; }],
+    kid: ["hop", 2, "Carry it up on your shoulders", () => `It giggles the whole way. Its mom packs you a lunch. ${stand(1)} ${freeSnack()}`],
+    puddle: ["sm", 3, "Read the old coins", () => `Most are buttons. Some are real, and old. ${gold(3 * G())}${C.mat ? C.mat("gl", 2) : ""}`],
+    guard: ["hu", 3, "Read its dream", () => `It's dreaming about where it hid the good stuff. You check. ${buff("tri")}`],
+    fortune: ["hu", 4, "Read the marble yourself", () => `You see it before she does. She hands you a coupon, shaken. ${buff(pick(["dmg", "gold"]))} ${gold(G())}`],
+    riddle: ["sm", 3, "Ask it a harder riddle", () => `The door thinks so hard it unhinges itself. ${C.giveTri()}${C.mat ? C.mat("gl", 1) : ""}`],
+    camp: ["gr", 3, "Stay the night", () => `Real sleep. On a dungeon floor. Somehow. ${heal()} ${buff("dmg")}`],
+    sock: ["gab", 2, "Play matchmaker", () => `You give a short speech. Both socks cry. Coins fall out of both. ${gold(5 * G())}`],
+    bard: ["gab", 3, "Sing harmony", () => `You nail the high part. The goblins hiding behind you throw coins. ${buff("gold")} ${stand(1)}`],
+    map: ["sm", 3, "Read the map properly", () => { const r = st(); r.fl++; r.best = Math.max(r.best, r.fl); r.hp = C.maxHp(); return `There's a legend on the back. You take the real shortcut, and find a purse on the way. Floor ${r.fl}. ${gold(3 * G())}`; }],
+    box: ["hu", 3, "Feel for the best one", () => `Your hand goes straight to it. ${C.giveTri()} ${gold(2 * G())}`],
+    union: ["gab", 4, "Negotiate", () => `A long meeting. Minutes are taken. Everyone signs. ${buff("calm")} ${stand(1)} ${gold(2 * G())}`],
+    // v147 holiday stories. "lore" covers every Bramble's holiday history.
+    lore: ["sm", 3, "Ask for the boss's weak spot", () => `Bramble lowers her voice. "Left side. Always the left side. Don't tell them I said." ${buff("weak")} ${gold(G())}`],
+    hw1: ["hu", 3, "Finish the ghost story yourself", () => `You add a twist about a haunted coupon. Bramble shrieks, then claps. ${buff("dmg")} ${stand(1)}`],
+    hw2: ["sm", 3, "Name the secret ingredient", () => `"Nutmeg," you say. Murk gasps. "Nobody ever gets the nutmeg." ${C.giveTri()} ${freeSnack()}`],
+    hw3: ["hu", 3, "Help her get the spell right", () => `You hum the right note. The pumpkin turns into a slightly better pumpkin. Thistle is overjoyed. ${buff("tri")}${C.mat ? C.mat("em", 1) : ""}`],
+    pir1: ["gab", 3, "Negotiate a captain's share", () => `The parrot writes you a contract in crayon. It's binding, apparently. ${gold(4 * G())} ${buff("gold")}`],
+    pir2: ["hop", 3, "Backflip off the plank", () => `Perfect landing, mostly dry. The crew loses its mind. ${stand(1)} ${gold(3 * G())}`],
+    wolf1: ["gr", 3, "Let it tackle you", () => `It does. Then it lies on you. Then it licks your ear. You are certified kind to dogs. ${heal()} ${buff("tri")} ${stand(1)}`],
+    wolf2: ["gab", 3, "Give a toast", () => `"To good girls." The Moon Howler howls so happily the walls hum. ${freeSnack()} ${buff("gold")} ${stand(1)}`],
+  };
+  const stxOf = (k) => STX[k] || (k?.startsWith("lore_") ? STX.lore : null);
+  const stxOn = () => !!C.sv && st().stx !== false;
+  function stxBtn(k) {
+    const x = stxOf(k); if (!x || !stxOn()) return ""; const [s, n, lbl] = x, v = C.sv(s), ok = v >= n, nm = C.SN?.[s] || s;
+    return `<button class="btn ghost cr-stx" data-ev="x"${ok ? "" : " disabled"}>${C.ic ? C.ic(s) : ""}${esc(lbl)} <span class="sm muted">(${ok ? `${nm} ${n}+` : `needs ${nm} ${n}, you have ${v}`})</span></button>`;
+  }
+  // v144 pictures: each story has a storybook scene (img/st-*.webp). Pictures off in the Bag: back to the goblin face.
+  const ART = { cart: "sc-merchant", camp: "sc-camp" }, ARTK = new Set(["kid", "puddle", "guard", "fortune", "riddle", "sock", "bard", "map", "box", "union", "hw1", "hw2", "hw3", "pir1", "pir2", "wolf1", "wolf2"]);
+  const evArt = (s) => { const k = ART[s[0]] || (ARTK.has(s[0]) ? "st-" + s[0] : null);
+    if (k && st().pic !== false) return `<img class="cr-ev-art" src="img/${k}.webp" alt="" decoding="async">`;
+    return s[6] && C.face ? `<span class="cr-ev-face">${C.face(s[6])}</span>` : ""; };
+  // v144: the "Strange stairs" door can start a story on purpose.
+  function force() { const r = st(), ok = [...ST, ...HS].filter((s) => s[2](r)); if (!ok.length) return false; return start(pick(ok)); }
+  function render(res) {
+    const r = st(), p = r.evP, box = $("#cr-ev"), grid = $("#bw-grid"); if (!box) return;
+    if (!p || !by[p.k]) { if (C.pk?.()) return; box.hidden = true; box.innerHTML = ""; grid.hidden = false; return; }
+    if (res == null && isQ(p.k) && p.k.endsWith("3") && qs(p.k.slice(0, 2)).s === 3.5) { p.k = p.k.slice(0, 2) + "4"; delete p.res; save(); }
+    if (res == null && p.res != null) res = p.res; // reopened after a choice: show the result again, no second reward
+    const s = by[p.k]; grid.hidden = true; box.hidden = false;
+    if (res != null) {
+      box.innerHTML = `${evArt(s)}<p class="cr-ev-k">${isH(p.k) ? "Haunted encounter" : isQ(p.k) ? "Quest" : s[5] ? esc(SNAME[s[5]] || "Holiday") + " story" : "Stairwell story"}</p><h3>${esc(s[1])}</h3><p class="cr-ev-res">${esc(res)}</p><button class="btn primary" data-ev="go">Onward</button>`;
+    } else {
+      const opts = s[4](r, p);

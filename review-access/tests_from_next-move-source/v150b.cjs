@@ -1,0 +1,14 @@
+const {chromium}=require('/home/user/node_modules/playwright');
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:412,height:917},acceptDownloads:true,serviceWorkers:'block'})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));const o={};const W=(t=300)=>p.waitForTimeout(t);
+await p.goto('http://localhost:8777/?qa#wrap');await W(900);await p.dispatchEvent('#bw-grid .bw-b:not(.pp)','pointerdown');await W(300);
+await p.goto('http://localhost:8777/manifest.webmanifest');await p.evaluate(()=>{const S=JSON.parse(localStorage.nextmove);S.clk.rpg.best=17;S.clk.rpg.fl=17;localStorage.nextmove=JSON.stringify(S);});
+await p.goto('http://localhost:8777/?qa');await W(900);await p.click('.tabs [data-view="tools"]');await W(500);await p.evaluate(()=>[...document.querySelectorAll('button,a')].find(e=>/Settings and backup/.test(e.textContent)).click());await W(600);
+const fp='/tmp/wq/bak150.json';const js=await p.evaluate(()=>JSON.stringify({app:'next-move',v:1,saved:new Date().toISOString(),state:JSON.parse(localStorage.nextmove),photos:{}}));require('fs').writeFileSync(fp,js);o.hasImp=!!(await p.$('#m-import'));
+o.inFile=JSON.parse(require('fs').readFileSync(fp,'utf8')).state.clk.rpg.best;
+await p.goto('http://localhost:8777/manifest.webmanifest');await p.evaluate(()=>{const S=JSON.parse(localStorage.nextmove);S.clk.rpg.best=1;S.clk.rpg.fl=1;localStorage.nextmove=JSON.stringify(S);});
+await p.goto('http://localhost:8777/?qa');await W(900);await p.click('.tabs [data-view="tools"]');await W(500);await p.evaluate(()=>[...document.querySelectorAll('button,a')].find(e=>/Settings and backup/.test(e.textContent)).click());await W(600);
+await p.setInputFiles('#m-import',fp);await W(500);o.dlg=await p.evaluate(()=>[...document.querySelectorAll('dialog[open], .confirm, [role=dialog]')].map(e=>e.innerText).join('|'));
+await p.screenshot({path:'/tmp/wq3/v150b.png'});
+await p.getByRole('button',{name:'Replace',exact:true}).click();await W(500);
+await p.goto('http://localhost:8777/manifest.webmanifest');o.after=await p.evaluate(()=>JSON.parse(localStorage.nextmove).clk.rpg.best);
+console.log(JSON.stringify({o,errs},null,1));await b.close();})();

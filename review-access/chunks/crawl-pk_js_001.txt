@@ -1,0 +1,121 @@
+/* Bubble Crawl, pass 1 of perils (v144): stats, perils on the sheet, doors between floors, forge materials, and the forge.
+   Same rules as the rest of the game: no timers, no reflex tests, every peril can be skipped, and nothing here knocks you
+   out. The worst outcome is a little gold or a point or two of health, never below 1. Odds are always shown before you pick.
+   Pictures are plain webp files in img/ (sc-* scenes, ic-* icons). Cards reuse the stairwell story box (#cr-ev). */
+/* v147: mini boss keepsakes and a Bosses beaten list, locked doors (stat or material), four more perils (rope bridge,
+   trapdoor, riddle statue, goblin bard), charms and relic polishing at the forge. Keepsakes, charms, and polish are kept forever. */
+window.NMCrawlPk = function (C) {
+  const { st, fmt, esc, $, $$, save, say, snd } = C;
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const pic = () => st().pic !== false;
+  const art = (k) => (pic() && k ? `<img class="cr-ev-art" src="img/${k}.webp" alt="" decoding="async">` : "");
+  const G = () => Math.max(3, Math.round(5 * 1.12 ** (C.curFl() - 1) * C.goldMul())); // a handful of gold for this floor
+
+  // ---- Stats ----
+  // [key, name, short, what it does]
+  const STATS = [
+    ["oo", "Oomph", "Hit harder", "+5% damage per point. Slams things shut."],
+    ["hop", "Hop", "Jump and dodge", "Jumps and climbs. Dodges some goblin swings."],
+    ["gr", "Grit", "Tougher", "+1 max health per point. Shrugs off traps."],
+    ["sm", "Smarts", "Spot tricks", "Inspects chests, finds another way, sometimes saves a forge material."],
+    ["hu", "Hunch", "Sense things", "Prays at shrines, reads sleeping beasts, finds more materials."],
+    ["gab", "Gab", "Talk", "Bluffs, haggles, and talks beasts down. Cheaper merchant prices."],
+  ];
+  const SN = Object.fromEntries(STATS.map((s) => [s[0], s[1]]));
+  const ic = (k, cls = "") => `<img class="cr-ic${cls}" src="img/ic-${k}.webp" alt="" aria-hidden="true">`;
+  function ps() {
+    const r = st();
+    if (!r.ps) { r.ps = { lv: 1, xp: 0, pts: 2 + (r.best > 1 ? Math.min(10, Math.floor(r.best / 4)) : 0), s: {}, tu: {} }; }
+    const p = r.ps; STATS.forEach(([k]) => { p.s[k] ??= 1; p.tu[k] ??= 0; }); return p;
+  }
+  const cap = () => 8 + 2 * (st().pr || 0);
+  const sv = (k) => ps().s[k];
+  const eff = (k) => { const v = sv(k); return v <= 10 ? v : 10 + (v - 10) * 0.5; }; // points past 10 count half
+  const bn = (k) => eff(k) - 1;
+  const need = (L) => Math.round(10 * 1.25 ** (L - 1));
+  function xp(n) {
+    const p = ps(); if (C.auto()) n *= 0.5; n *= C.difRw?.() || 1; p.xp += n; let up = 0;
+    while (p.xp >= need(p.lv)) { p.xp -= need(p.lv); p.lv++; p.pts++; up++; }
+    if (up) { snd("floor"); return ` Level ${p.lv}! +${up} stat point${up > 1 ? "s" : ""}. Tap the Level button to spend ${up > 1 ? "them" : "it"}.`; }
+    return "";
+  }
+  // Training: using a stat in a check slowly raises it. Successes count double. Never while Auto-pop runs.
+  function train(k, ok) {
+    if (C.auto()) return ""; const p = ps(); p.tu[k] += ok ? 2 : 1;
+    if (p.tu[k] < 12) return ""; p.tu[k] = 0;
+    if (p.s[k] >= cap()) return ""; p.s[k]++; return ` ${SN[k]} went up from practice (now ${p.s[k]}).`;
+  }
+  const odds = (k, base = 0.45) => Math.max(0.1, Math.min(0.95, base + 0.07 * bn(k) - 0.04 * Math.floor((C.curFl() - 1) / 10)));
+  const pct = (k, base) => Math.round(odds(k, base) * 100);
+  const roll = (k, base) => Math.random() < odds(k, base);
+  // effects other code asks for
+  const dmgM = () => (1 + 0.05 * bn("oo")) * (1 + 0.08 * wL(st().eq)) * (ks("bramble") ? 1.05 : 1) * (chOn("locket") ? 1.05 : 1);
+  const hpB = () => Math.round(bn("gr")) + (ks("beast") ? 2 : 0) + (chOn("pillow") ? 2 : 0);
+  const dodge = () => Math.min(0.25, 0.025 * bn("hop")) + (ks("rattle") ? 0.03 : 0) + (chOn("moon") ? 0.02 : 0);
+  const blockB = () => 0.015 * aL() + (ks("ladle") ? 0.02 : 0) + (chOn("moon") ? 0.03 : 0);
+  const priceM = () => (1 - Math.min(0.3, 0.03 * bn("gab"))) * (ks("duchess") ? 0.9 : 1);
+  const goldM = () => (chOn("bead") ? 1.05 : 1);
+  const matM = () => (ks("wyrm") ? 1.1 : 1) * (chOn("magnet") ? 1.15 : 1); // more material drops from goblins
+  // ---- v147 keepsakes: the first win against each mini boss. r.mbw = { key: wins }. Kept forever. ----
+  const ks = (k) => (st().mbw?.[k] || 0) > 0;
+  // ---- v147 charms: made once from materials, wear 2 at a time. Kept forever. r.chm = { own: {k:1}, on: [k] } ----
+  const CH = [
+    ["bead", "Glass Bead", "+5% gold", { gl: 15, sc: 2 }],
+    ["locket", "Ember Locket", "+5% damage", { em: 3, sc: 4 }],
+    ["pillow", "Tuft Pillow", "+2 max health", { tf: 3, gl: 8 }],
+    ["magnet", "Scrap Magnet", "+15% materials from goblins", { sc: 6, gl: 10 }],
+    ["moon", "Moon Charm", "+3% block, +2% dodge", { gm: 2, em: 2 }],
+  ];
+  const chm = () => { const r = st(); r.chm ??= { own: {}, on: [] }; return r.chm; };
+  const chOn = (k) => (st().chm?.on || []).includes(k);
+
+  // ---- Materials ----
+  const MAT = [["gl", "Bubble Glass", "Common. From goblins."], ["sc", "Goblin Scrap", "Mini bosses, mimics, goblin camps."], ["em", "Wisp Ember", "Finished wisp trails."], ["gm", "Moon Gem", "Bosses, Moon Hares, deep floors."], ["tf", "Beast Tuft", "Sleeping beasts."]];
+  const MN = Object.fromEntries(MAT.map((m) => [m[0], m[1]]));
+  const mats = () => { const r = st(); r.mat ??= {}; MAT.forEach(([k]) => { r.mat[k] ??= 0; }); return r.mat; };
+  // v146 tally: quiet counts for tuning odds and drops later. Shown (collapsed) at the bottom of Bag > Stats, with a Copy button.
+  const tl = () => { const r = st(); r.tl ??= {}; const t = r.tl; t.p ??= {}; t.d ??= {}; t.m ??= {}; t.mb ??= [0, 0]; t.fg ??= 0; t.sx ??= 0; return t; };
+  const tick = (o, k, n = 1) => { o[k] = (o[k] || 0) + n; };
+  function mat(k, n = 1) { if (n <= 0) return ""; mats()[k] += n; tick(tl().m, k, n); return ` +${n} ${MN[k]}.`; }
+  // Kill drops. Hunch finds more. Auto-pop finds half as much glass.
+  function onKill(f) {
+    const r = st(), hu = (1 + 0.06 * bn("hu")) * matM(); let m = "";
+    if (Math.random() < 0.3 * hu * (C.auto() ? 0.5 : 1)) m += mat("gl", 1);
+    if (f.boss) m += mat("gm", 2) + mat("gl", 3);
+    if (f.k === "hare") m += mat("gm", 1);
+    if (f.k === "mimic") m += mat("sc", 1 + (f.pk ? 1 : 0));
+    if (f.mb) { tl().mb[0]++; m += mat("sc", 2) + (f.beast ? mat("tf", 2) : "") + mbWin(f); }
+    if (r.el === r.fl && Math.random() < 0.35 * hu) m += mat("sc", 1); // v148: camps were stingy with scrap
+    else if (!f.boss && !f.mb && Math.random() < 0.04 * hu * (C.auto() ? 0.5 : 1)) m += mat("sc", 1); // v148: a little scrap from anyone
+    if (!f.boss && C.curFl() >= 15 && Math.random() < 0.015 * hu) m += mat("gm", 1);
+    return m + xp(f.boss ? 12 : f.mb ? 8 : f.k === "mimic" || f.k === "hare" || f.k === "toad" ? 3 : 1);
+  }
+
+  // ---- Forge: +1 to +10 on your equipped weapon and worn armor. Costs materials, never gold. ----
+  const fg = () => { const r = st(); r.fg ??= { w: {}, a: 0 }; return r.fg; };
+  const wL = (i) => fg().w[i] || 0;
+  const aL = () => fg().a || 0;
+  function cost(kind, L) {
+    if (L < 3) return { gl: [3, 5, 8][L] };
+    if (L < 6) return { gl: 10, sc: L - 2 };
+    return { gm: L - 5, sc: 3, [kind === "w" ? "em" : "tf"]: L < 8 ? 1 : 2 };
+  }
+  const can = (c) => Object.entries(c).every(([k, n]) => mats()[k] >= n);
+  // v153: quiet tag on the Shop button when a forge is affordable. The tally showed 58 glass sitting unused.
+  const fgReady = () => { const r = st(); if (r.eq == null) return false; const w = wL(r.eq); if (w < 10 && can(cost("w", w))) return true; return !!C.arm() && aL() < 10 && can(cost("a", aL())); };
+  const costHtml = (c) => Object.entries(c).map(([k, n]) => `<span class="cr-cost${mats()[k] >= n ? "" : " no"}">${ic(k)}${n} <span class="sm">${esc(MN[k])}</span> <span class="muted sm">(${fmt(mats()[k])})</span></span>`).join("");
+  function forgeHtml() {
+    const r = st(), w = C.wpn(), a = C.arm(), wl = wL(r.eq), al = aL();
+    const row = (kind, name, L, eff2) => {
+      if (L >= 10) return `<li><span class="cr-lv">+10</span><span><b>${esc(name)}</b><br><span class="sm">${eff2}. Fully forged.</span></span></li>`;
+      const c = cost(kind, L), ok = can(c);
+      const just = lastFg && lastFg.kind === kind && lastFg.to === L;
+      return `<li class="${just ? "cr-fgj" : ""}"><span class="cr-lv${just ? " cr-fgb" : ""}">+${L}</span><span><b>${esc(name)}</b>${just ? ` <span class="cr-fgn">Forged! +${L - 1} → +${L}</span>` : ""}<br><span class="sm">${eff2}. Next: +${L + 1}.</span><span class="cr-costs">${costHtml(c)}</span></span><button class="btn ${ok ? "primary" : "ghost"} sm" data-pk="fg${kind}"${ok ? "" : " disabled"}>Forge</button></li>`;
+    };
+    return `<h3 class="cr-h" id="cr-fgh">Forge</h3>${fgBanner()}<p class="clk-note">Upgrades cost materials, not gold. Weapon: +8% damage per level. Armor: +1.5% block per level. Levels stay with that item and reset with a new dungeon.${bn("sm") > 0 ? ` Smarts: ${Math.round(4 * bn("sm"))}% chance to save a material.` : ""}</p>
+      <ul class="cr-list">${row("w", w[0], wl, `+${wl * 8}% damage`)}${a ? row("a", a[0], al, `+${(al * 1.5).toFixed(1).replace(/\.0$/, "")}% block`) : `<li class="cr-un"><span class="cr-lv">-</span><span><b>No armor yet</b><br><span class="sm muted">Buy some in the Shop, then forge it.</span></span></li>`}</ul>
+      ${tradeHtml()}${charmHtml()}${relHtml()}
+      <p class="sm cr-mats">${MAT.map(([k, n]) => `<span title="${esc(n)}">${ic(k)}<b>${fmt(mats()[k])}</b></span>`).join("")}</p>`;
+  }
+  // ---- v149 scrap trade: spare Bubble Glass into Goblin Scrap, since scrap gates forge levels +3 and up ----
+  const TR = 6;

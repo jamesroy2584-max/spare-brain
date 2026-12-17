@@ -1,0 +1,74 @@
+  m: S({ head: ["anxious", "overwhelmed", "fine"], loc: ["home", "school", "out"], who: ["family", "classmates"], kw: ["teen", "teenager", "sextortion", "nudes", "blackmail", "online safety", "party safety", "drink spiking", "dating abuse", "location sharing"] })
+},
+{
+  id: "safewomen", grp: "safe", title: "Women: Dates, Rides, and Drinks", short: "Practical habits, not a list of things to fear", mins: 5, e: 2,
+  voice: "Blame belongs to the attacker. These are habits that tip the odds, not rules you're at fault for breaking.",
+  callouts: ["Check the license plate and driver match the ride app.", "Share your trip with a friend.", "Meet in public. Drive yourself.", "Keep your drink where you can see it."],
+  steps: [
+    "Nothing here is a rule you can be blamed for breaking. If something happens, it's on the person who did it. Every time.",
+    "Rideshare. Match the license plate, car, and driver photo before you open the door. Ask \"Who are you here for?\" and don't say your name first. Sit in the back seat and share your trip in the app.",
+    "First dates. Video chat first. Meet somewhere public and get there on your own. Send a friend their name, photo, and where you're going, and agree on a check-in time.",
+    "Drinks. Order your own, watch it being made, and keep it with you. Feeling far drunker than you should, sudden dizziness, or confusion? Tell staff and a friend now, and get to a hospital. Some drugs leave the body within hours, so go soon.",
+    "Walking. Keys in hand, phone away, one earbud out. Being followed? Cross the street, go into a store, and see the Being Followed guide.",
+    "At home. Don't announce when you're away online. Check who's at the door before you open it. Keep the lights on a timer.",
+    "Use the bar. Many bars have staff trained to help someone leave a bad date quietly. Just ask a bartender.",
+    "Pressure and \"no.\" Someone who keeps pushing after a clear no is showing you who they are. See the Trust Your Gut guide.",
+    "Training works. Resistance programs that mix awareness, verbal skills, and physical moves cut sexual assault risk by about half in one large study. It's worth one weekend.",
+    "If something happens, RAINN's hotline is 800-656-4673. You can get a medical exam with or without making a police report."
+  ],
+  shortcut: "For rides, check the license plate and driver photo before you get in. Share your trip with a friend. Meet in public, drive yourself. Drink in sight. If your gut says leave, leave.",
+  avoid: ["Don't get in a rideshare before checking the plate and driver.", "Don't let a date control your ride home.", "Don't blame yourself if something happens. It's never the victim's fault."],
+  sources: [UBER, DFSA, NEJM, GOF],
+  m: S({ head: ["anxious", "fine"], loc: ["out", "car", "home"], kw: ["women", "woman", "female safety", "dating safety", "first date", "rideshare", "uber", "lyft", "drink spiking", "roofie", "walking alone at night", "rainn"] })
+},
+{
+  id: "safelgbt", grp: "safe", title: "LGBTQIA+ Safety: Apps, Travel, and Hate", short: "Date safely, travel smart, and know who to call", mins: 5, e: 2,
+  voice: "You deserve to date, travel, and exist without a security briefing. Until then, here's the briefing.",
+  callouts: ["Video chat before meeting in person.", "A friend gets the details of where you'll be.", "Check the local laws before you travel.", "Hotline numbers saved in your phone."],
+  steps: [
+    "Dating apps are a known target. Fake profiles are used to rob, out, or attack people, especially gay and bi men and trans women. A quick video chat before meeting catches most fakes.",
+    "Before you meet, screenshot their profile and send it to a friend with the place and time. Pick a code word: if you text it, or miss your check-in, the friend calls you or calls for help.",
+    "Meet in public first, at a queer-friendly spot if one exists. Get there on your own and keep your phone charged.",
+    "Red flags: they won't video chat, they push to meet somewhere private right away, they change the location at the last minute, or extra people show up. Any of those, leave. Never go somewhere private with more than one person you just met.",
+    "Privacy. Turn off precise location if your app allows it. Don't show your face or workplace in public photos if being outed is a risk. Use a PIN or a disguised app icon if others use your phone.",
+    "Travel. Check the local laws and the general climate before you go, for every stop. In hostile places, keep your dating apps off or locked, and give a friend your account info in case something goes wrong.",
+    "Bathrooms and ID (trans and nonbinary folks). Know which places nearby have single-stall or all-gender restrooms. Carry ID and any letters or documents that help when your ID doesn't match how you look. Travel with a buddy when you can.",
+    "Hate incident? Get to safety first. Then see the Hate Incidents guide for how to document and report.",
+    "Support lines: Anti-Violence Project (LGBTQ+ survivors), Trevor Project (young people, 24/7), and Trans Lifeline (peer support by trans people)."
+  ],
+  shortcut: "Video chat before meeting. Send a friend a screenshot of the person's profile, the meeting place, and a code word. Public meet, your own ride. Know the laws before you travel.",
+  avoid: ["Don't meet someone who refuses to video chat.", "Don't go somewhere private with more than one person you just met.", "Don't post where you are in real time while traveling somewhere hostile."],
+  sources: [GRND, EFF, AVP, TREV, TLL],
+  m: S({ head: ["anxious", "fine", "lonely"], loc: ["out", "home"], kw: ["lgbt", "lgbtq", "lgbtqia", "gay", "lesbian", "bisexual", "trans", "transgender", "nonbinary", "queer", "dating app", "grindr", "hate crime", "pride", "outing"] })
+},
+{
+  id: "safehate", grp: "safe", title: "Hate Incidents: Stay Safe, Document, Report", short: "Targeted for who you are, now what", mins: 5, e: 2,
+  voice: "Being targeted for who you are is exhausting and wrong. You get to decide how to respond, and your safety comes first.",
+  callouts: ["Move toward other people.", "Stay calm and short. Don't argue.", "Write down the exact words they used.", "Report it: police, FBI, or a community group."],
+  steps: [
+    "Safety first. If it's safe, leave or move toward other people, staff, or a store. Call 911 if you're in danger.",
+    "Don't take the bait. Limit eye contact, keep your body language neutral, and don't argue. If you speak, keep it short and firm: \"Leave me alone.\" You are not there to change their mind.",
+    "Ask for help out loud. Point at someone specific: \"You in the blue shirt, please stay with me.\" Naming one person works much better than yelling at a crowd.",
+    "Write it down soon. Date, time, place, exact words, and what they looked like: age, height, clothes, tattoos, car, plate. Voice memos work. Do it while it's fresh.",
+    "Photos and video only if it's safe. Photograph graffiti or damage before it's cleaned up. Save texts, posts, and emails, including your own replies.",
+    "Get witness names and numbers if people stuck around.",
+    "Reporting. You can report to local police, and to the FBI by phone at 1-800-CALL-FBI or online. If police aren't safe for you, community groups take reports too, and many keep them confidential.",
+    "If you file a police report, ask that it be marked as possibly bias-motivated. Get a copy and the case number.",
+    "Language and status. You can ask for an interpreter on 911. In many places, you can report a crime no matter your immigration status. A community legal group can tell you what applies where you live.",
+    "Afterward: talk to people you trust. VictimConnect at 855-484-2846 can connect you with local help, including counseling. You may also qualify for crime victim compensation."
+  ],
+  shortcut: "Move toward people. Don't debate. Ask one specific person for help. Write down the exact words. Report to police, the FBI, or a community group.",
+  avoid: ["Don't argue or try to educate someone mid-attack.", "Don't film if it puts you at more risk.", "Don't clean up graffiti or delete messages before you document them."],
+  sources: [DOJH, FBIT, AAPI, VCON],
+  m: S({ head: ["anxious", "overwhelmed"], loc: ["out", "work", "school", "home"], kw: ["hate crime", "hate incident", "racism", "bias", "harassment", "discrimination", "marginalized", "immigrant", "religious", "antisemitism", "islamophobia", "report hate", "slur"] })
+},
+{
+  id: "safebystand", grp: "safe", title: "Bystander: Help Without Becoming a Target", short: "Someone's being harassed, here's what you can do", mins: 4, e: 2,
+  voice: "You don't have to be a hero. You just have to be the first person who doesn't look away.",
+  callouts: ["Distract: \"Hey, do you know what time it is?\"", "Get help from staff.", "Record video only if someone else is already helping.", "Check on the person afterward."],
+  steps: [
+    "There are five ways to help, and only one of them is confronting anyone. Pick whichever one feels safe for you.",
+    "Distract. Interrupt the moment, not the person. Ask the target for directions, the time, or pretend you know them: \"Sam! There you are.\" Ignore the harasser.",
+    "Delegate. Get someone else: a bus driver, store manager, security, or bartender. Call 911 if it's dangerous. If you can, check with the target first.",
+    "Document. Film or take notes only if someone else is already helping. Keep a safe distance, record street signs and landmarks, and always ask the target what they want done with it. Never post it without their permission.",
+    "Delay. Even if you couldn't stop it, help afterward. \"Are you okay? Can I walk you somewhere? Want me to sit with you?\"",

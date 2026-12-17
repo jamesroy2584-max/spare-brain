@@ -1,0 +1,85 @@
+  id: "isitclot", grp: "isit", urg: true, title: "Is It a Blood Clot?", short: "One swollen, sore leg, or sudden short breath", mins: 3, e: 1,
+  voice: "Sitting a lot raises clot risk. One leg swollen and sore is the thing to notice. Sudden short breath is the thing to act on.",
+  callouts: ["One leg or arm: swollen, sore, warm, red.", "Call your doctor today.", "Sudden short breath, chest pain on breathing: 911.", "Move your ankles every hour."],
+  steps: [
+    "Deep vein clot (DVT) signs, usually in one leg or arm: swelling, pain or tenderness you can't explain, warmth, and red or darker skin. About half of people have no symptoms.",
+    "Any of those signs: call your doctor today or go to urgent care. They'll likely do an ultrasound.",
+    "Lung clot (PE) signs: sudden trouble breathing, chest pain that's worse with a deep breath or cough, a fast or irregular heartbeat, coughing up blood, or lightheadedness and fainting. That's 911.",
+    "Higher risk: a recent hospital stay or surgery, long car or plane rides, sitting or lying down a lot, a cast, cancer, some hormones, being overweight, or a past clot.",
+    "Lower the risk: get up or do ankle pumps every hour when sitting. Point and flex your feet 10 times, roll your ankles, squeeze your calves. Drink water.",
+    "Both legs swollen at the end of a hot day, no pain, going down overnight? That's usually fluid, not a clot. Still mention it at your next visit.",
+    NOTE
+  ],
+  shortcut: "One swollen, sore, warm leg: call today. Sudden short breath or chest pain when breathing: 911.",
+  avoid: ["Don't massage a leg you think has a clot.", "Don't wait days on one swollen, painful leg.", "Don't sit through a long drive without stops."],
+  sources: [CDCVTE, CDCVTEH],
+  m: P({ head: ["anxious", "pain"], kw: ["blood clot", "clot", "dvt", "swollen leg", "leg swelling", "calf pain", "pulmonary embolism", "leg warm", "red leg", "short of breath"] })
+},
+{
+  id: "isitinfect", grp: "isit", urg: true, title: "Is It a UTI, or Is It Sepsis?", short: "Bladder signs, kidney signs, and when it's 911", mins: 3, e: 1,
+  voice: "A UTI is a nuisance. A UTI that spreads is an emergency. MS bladders get more UTIs, and UTIs fake relapses.",
+  callouts: ["Burning, urgency, cloudy pee: call today.", "Fever, back or side pain: get seen today, not tomorrow.", "Confused, clammy, racing heart: call 911.", "Say: \"Could this be sepsis?\""],
+  steps: [
+    "Bladder infection signs: burning when you pee, needing to go often or urgently, cloudy, bloody, or strong-smelling pee, and lower belly pressure.",
+    "Any of those signs: call your doctor or urgent care today for a urine test. With MS, an untreated UTI can make old symptoms flare.",
+    "Kidney spread signs: fever, chills, pain in your back or side under the ribs, nausea or vomiting. Go to urgent care or the ER today.",
+    "Sepsis is the body overreacting to any infection: UTI, skin, lungs, belly. Signs: confusion or disorientation, clammy or sweaty skin, extreme pain, fever, shivering, or feeling very cold, a fast heart rate or weak pulse, and shortness of breath.",
+    "Infection plus any of those: 911 or the ER now. Say \"I'm worried about sepsis.\" Those words speed things up.",
+    "Older adults and people with MS sometimes skip the burning and go straight to confusion or worse weakness. A sudden change with no other reason is worth a urine test.",
+    NOTE
+  ],
+  shortcut: "Burning or urgency: urine test today. Fever with back pain: today. Infection plus confusion, clammy skin, or racing heart: 911, say sepsis.",
+  avoid: ["Don't wait out a fever with back pain.", "Don't use leftover antibiotics.", "Don't assume new weakness is a relapse before ruling out a UTI."],
+  sources: [NIDUTI, CDCSEP, NMSREL],
+  m: P({ head: ["pain", "tired", "anxious"], kw: ["uti", "bladder infection", "burning pee", "burns when i pee", "urinary", "kidney infection", "sepsis", "chills", "cloudy urine", "back pain fever"] })
+},
+{
+  id: "isitallergy", grp: "isit", urg: true, title: "Is It Just Hives, or Anaphylaxis?", short: "When an allergic reaction becomes 911", mins: 2, e: 1,
+  voice: "Itchy skin alone is a bad afternoon. Itchy skin plus anything else, like throat, breathing, belly, or dizzy, is an emergency.",
+  callouts: ["Throat tight, hoarse voice, wheezing: use epinephrine, call 911.", "Symptoms in two body areas at once: same thing, epinephrine and 911.", "Lie down with legs up.", "Hives only, breathing fine: watch closely."],
+  steps: [
+    "Anaphylaxis usually starts within 5 to 30 minutes of a sting, food, or medicine, and hits more than one part of the body.",
+    "Emergency signs: throat tightness, hoarse voice, trouble swallowing, wheezing or trouble breathing, swelling of lips, tongue, or face, dizziness or fainting, vomiting or bad cramps, or a feeling that something awful is happening.",
+    "Have an epinephrine injector? Use it right away into the outer thigh, then call 911, even if you feel better. Antihistamine pills are not a substitute.",
+    "No injector: call 911 now. Lie down with legs raised, unless you're having trouble breathing; then sit up.",
+    "Hives or itching only, breathing and swallowing fine: an antihistamine and close watching are reasonable. Anything new shows up: treat it as the emergency above.",
+    "Fire ant, bee, or wasp stings: one or a few with local swelling is normal. Swelling far from the sting, or any emergency sign above, is not.",
+    "Had a big reaction once? Ask your doctor about carrying epinephrine and seeing an allergist.",
+    NOTE
+  ],
+  shortcut: "Throat, breathing, swelling, dizzy, or two body areas at once: epinephrine, then 911. Hives only: watch closely.",
+  avoid: ["Don't wait for an antihistamine to kick in when breathing is involved.", "Don't stand up fast or walk around during a severe reaction.", "Don't skip the ER after using epinephrine. Symptoms can come back."],
+  sources: [AAAAI, MLANA, CCANA],
+  m: P({ head: ["anxious"], loc: ["home", "out", "car"], kw: ["allergic reaction", "hives", "anaphylaxis", "throat swelling", "swollen lips", "bee sting", "wasp sting", "fire ant", "stung", "epipen", "epinephrine"] })
+},
+{
+  id: "isithead", grp: "isit", urg: true, title: "Hit My Head: ER or Not?", short: "Danger signs after a fall or bump", mins: 3, e: 1,
+  voice: "Most bumps are just bumps. A few aren't, and the warning signs can show up hours later. So: check now, and have someone check on you.",
+  callouts: ["Passed out, throwing up, or headache getting worse: call 911.", "On blood thinners or daily aspirin: get checked today.", "Confused, slurred speech, one side weak: call 911.", "Have someone check on you for 24 hours."],
+  steps: [
+    "911 or the ER right away: a headache that gets worse and won't quit, repeated vomiting, slurred speech, weakness or numbness, a seizure, one pupil bigger than the other, getting more confused or agitated, very drowsy or hard to wake, or passing out, even briefly.",
+    "Get checked today even if you feel fine: you take a blood thinner or daily aspirin, you're over 65, or you can't remember the fall. Bleeding inside the skull can be slow.",
+    "Neck pain or tingling in your arms or legs after the fall: stay still and call 911.",
+    "None of the above? Rest, ice the bump, use acetaminophen for pain if it's safe for you, and have someone check on you over the next day.",
+    "Mild concussion signs, like a headache, fogginess, light or noise sensitivity, or feeling off, usually ease over days to a couple of weeks. Rest your brain first, then ease back in.",
+    "Falls with MS or a cane: tell your doctor about every fall, even small ones. The I've Fallen guide covers getting up safely.",
+    NOTE
+  ],
+  shortcut: "Worse headache, vomiting, confusion, passed out: 911. On blood thinners: get checked today. Otherwise rest, ice, and someone checks on you.",
+  avoid: ["Don't drive yourself after a hard knock.", "Don't stay alone the first night if the bump was hard.", "Don't take ibuprofen or aspirin for the headache until a doctor says it's OK. They can make bleeding worse."],
+  sources: [CDCTBI, CDCTBID, AARPHEAD],
+  m: P({ head: ["anxious", "scattered"], kw: ["hit my head", "head injury", "bumped my head", "concussion", "fell and hit", "head bump", "knocked out", "blood thinner"] })
+},
+{
+  id: "isitdue", grp: "isit", title: "Checkups You Might Be Due For", short: "Quick screening list by age, in plain English", mins: 4, e: 1,
+  voice: "Screenings are the boring kind of health check. That's the point. Catching things while they're boring.",
+  callouts: ["Blood pressure check: every adult.", "Colon cancer screening: ages 45 to 75.", "Diabetes test: ages 35 to 70 if overweight.", "Ask for a yearly wellness visit."],
+  steps: [
+    "Every adult: blood pressure, depression screening, and questions about alcohol, drugs, and smoking. Anxiety screening up to 64.",
+    "Once in your life, age 18 to 79: hepatitis C. Age 15 to 65: HIV, at least once.",
+    "Colon cancer: age 45 to 75. Colonoscopy, or a stool test you do at home. Ask which fits you.",
+    "Diabetes and prediabetes: age 35 to 70 if you're overweight. A simple blood test.",
+    "Cholesterol and heart risk: age 40 to 75, your doctor estimates your 10-year risk to decide on a statin.",
+    "Lung cancer: age 50 to 80 with a 20 pack-year smoking history (a pack a day for 20 years) who still smoke or quit within 15 years. Yearly low-dose CT.",
+    "Men 65 to 75 who ever smoked: a one-time belly ultrasound for an aortic aneurysm. Women: mammograms 40 to 74 and cervical screening 21 to 65.",
+    "65 and up with fall risk: exercise programs for balance and strength.",

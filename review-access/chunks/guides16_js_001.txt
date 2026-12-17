@@ -1,0 +1,81 @@
+/* Spare Brain field guides, part 16: "Is it...?" grp "isit". Quick triage for scary symptoms: how urgent is it and who to call.
+   Each guide sorts the symptom into 911 now, today, this week, or keep an eye on it. Not medical advice, and not a diagnosis. */
+(() => {
+const AHA = ["American Heart Association: Warning signs of a heart attack", "https://www.heart.org/en/health-topics/heart-attack/warning-signs-of-a-heart-attack"];
+const AHAS = ["American Heart Association: Heart attack, stroke, and cardiac arrest symptoms", "https://www.heart.org/en/about-us/heart-attack-and-stroke-symptoms"];
+const VAHA = ["VA Health Library: Symptoms of a heart attack (aspirin only if 911 says so)", "https://www.veteranshealthlibrary.va.gov/3,82005"];
+const MAYOHA = ["Mayo Clinic: Heart attack first aid", "https://www.mayoclinic.org/first-aid/first-aid-heart-attack/basics/art-20056679"];
+const ACEPHA = ["American College of Emergency Physicians: Heart attack, know when to go", "https://www.emergencyphysicians.org/article/know-when-to-go/heart-attack"];
+const ACEP = ["American College of Emergency Physicians: Know when to go to the ER", "https://www.emergencyphysicians.org/know-when-to-go"];
+const ASA = ["American Stroke Association: Stroke warning signs", "https://www.stroke.org/en/about-stroke/stroke-symptoms"];
+const NMSREL = ["National MS Society: Managing relapses", "https://www.nationalmssociety.org/managing-ms/treating-ms/managing-relapses"];
+const AADABC = ["American Academy of Dermatology: ABCDEs of melanoma", "https://www.aad.org/public/diseases/skin-cancer/abcdes-melanoma"];
+const AADCHK = ["American Academy of Dermatology: How to check your skin", "https://www.aad.org/public/diseases/skin-cancer/find/check-skin"];
+const SCF = ["Skin Cancer Foundation: Melanoma warning signs and the ugly duckling", "https://www.skincancer.org/skin-cancer-information/melanoma/melanoma-warning-signs-and-images/"];
+const CCSKIN = ["Cleveland Clinic: Skin self-exam", "https://my.clevelandclinic.org/health/diagnostics/8648-skin-self-exam"];
+const ALZ10 = ["Alzheimer's Association: 10 early signs and symptoms", "https://www.alz.org/alzheimers-dementia/10_signs"];
+const NIAMEM = ["National Institute on Aging: Memory problems, forgetfulness, and aging", "https://www.nia.nih.gov/health/memory-loss-and-forgetfulness/memory-problems-forgetfulness-and-aging"];
+const NINDSD = ["NINDS: The dementias (reversible causes, PDF)", "https://www.ninds.nih.gov/sites/default/files/2025-05/21-NS-2252.pdf"];
+const SAGE = ["Ohio State Wexner Medical Center: Free take-home memory screening test", "https://wexnermedical.osu.edu/brain-spine-neuro/memory-disorders/sage"];
+const NIDIBS = ["NIDDK: IBS symptoms and causes", "https://www.niddk.nih.gov/health-information/digestive-diseases/irritable-bowel-syndrome/symptoms-causes"];
+const NIDAPP = ["NIDDK: Appendicitis symptoms", "https://www.niddk.nih.gov/health-information/digestive-diseases/appendicitis/symptoms-causes"];
+const CCAPP = ["Cleveland Clinic: Appendicitis", "https://my.clevelandclinic.org/health/diseases/8095-appendicitis"];
+const CDCVTE = ["CDC: Blood clots (DVT and PE) signs and symptoms", "https://www.cdc.gov/blood-clots/about/index.html"];
+const CDCVTEH = ["CDC: Blood clots after a hospital stay or surgery", "https://www.cdc.gov/blood-clots/risk-factors/ha-vte.html"];
+const CDCSEP = ["CDC: About sepsis", "https://www.cdc.gov/sepsis/about/index.html"];
+const NIDUTI = ["NIDDK: Bladder infection (UTI) in adults", "https://www.niddk.nih.gov/health-information/urologic-diseases/bladder-infection-uti-in-adults/symptoms-causes"];
+const AAAAI = ["AAAAI: Anaphylaxis", "https://www.aaaai.org/conditions-treatments/allergies/anaphylaxis"];
+const MLANA = ["MedlinePlus: Anaphylaxis", "https://medlineplus.gov/ency/article/000844.htm"];
+const CCANA = ["Cleveland Clinic: Anaphylaxis (don't swap an antihistamine for epinephrine)", "https://my.clevelandclinic.org/health/diseases/8619-anaphylaxis"];
+const CDCTBI = ["CDC: Mild TBI and concussion danger signs in adults", "https://www.cdc.gov/traumatic-brain-injury/signs-symptoms/index.html"];
+const CDCTBID = ["CDC: Concussion discharge instructions for adults (PDF)", "https://stacks.cdc.gov/view/cdc/158925/cdc_158925_DS1.pdf"];
+const AARPHEAD = ["AARP: What to do after you hit your head", "https://www.aarp.org/health/conditions-treatments/what-to-do-after-head-injury/"];
+const USPSTF = ["U.S. Preventive Services Task Force: A and B recommendations", "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation-topics/uspstf-a-and-b-recommendations"];
+const MHF = ["MyHealthfinder (HHS): Personalized checkup and screening list", "https://odphp.health.gov/myhealthfinder"];
+const MCWELL = ["Medicare.gov: Yearly wellness visits", "https://www.medicare.gov/coverage/yearly-wellness-visits"];
+
+const NOTE = "Not medical advice, and not a diagnosis. When in doubt, call. Nobody gets in trouble for a false alarm.";
+// Typed notes only: no feeling, place, or body boosts, so "anxious" alone never pulls up a heart attack guide.
+const P = (o) => ({ kw: o.kw || [] });
+
+window.GUIDES = window.GUIDES || [];
+window.GUIDES.push(
+{
+  id: "isitstart", grp: "isit", title: "Is It Serious? Start Here", short: "Four levels: 911, today, this week, or watch it", mins: 3, e: 1,
+  voice: "You don't have to figure out what it is. You only have to figure out how fast to move.",
+  callouts: ["Call 911: can't breathe, chest pain, stroke signs, passing out.", "Today: getting worse, fever with pain, can't keep water down.", "This week: new, odd, or not going away.", "Watch it: mild, familiar, getting better."],
+  steps: [
+    "911 now: trouble breathing, chest pain or pressure, stroke signs (face, arm, speech, sudden vision or balance), passing out, a seizure, heavy bleeding, sudden worst-ever headache, or confusion that's new.",
+    "ER or urgent care today: pain that keeps getting worse, fever with bad pain, can't keep fluids down, a head bump while on blood thinners, a leg that's swollen and sore on one side, or a cut that needs stitches.",
+    "Call your doctor this week: a new symptom that's hanging around, a mole that's changing, memory slips that worry you or your family, belly changes that aren't your usual.",
+    "Watch and wait: mild, familiar, and getting better. Write down what, when, and how bad (0 to 10). If the symptom gets worse or new signs show up, follow the level above this one.",
+    "Not sure which level? Many insurance cards have a free 24/7 nurse line on the back. Nurses there decide how urgent a problem is for a living. Poison help is 1-800-222-1222. Crisis is 988.",
+    "Urgent care fits sprains, UTIs, small cuts, and rashes. Chest pain, stroke signs, trouble breathing, and bad head injuries go to the ER, not urgent care.",
+    "Some scares have their own guide in this app: Stroke Check, Overheating, Relapse or Pseudo-Relapse, and I've Fallen. The other Is It guides on this shelf cover other common scares.",
+    NOTE
+  ],
+  shortcut: "Breathing, chest, stroke signs, passing out: 911. Getting worse: today. New and lingering: this week. Mild and fading: write it down.",
+  cheese: "Start a note on your phone the moment something feels off: time it started, what you were doing, what it feels like. Doctors ask exactly those three things.",
+  avoid: ["Don't drive yourself if the problem might be heart, stroke, or you might pass out.", "Don't wait for the problem to get bad enough to feel sure.", "Don't search symptoms for an hour before calling. Call, then search."],
+  sources: [ACEP, AHAS, ASA],
+  m: P({ kw: ["worried about a symptom", "health scare", "er or urgent care", "urgent care", "nurse line", "health check", "quick check", "screening"] })
+},
+{
+  id: "isitheart", grp: "isit", urg: true, title: "Is It a Heart Attack?", short: "Chest pressure, arm or jaw pain, short of breath", mins: 2, e: 1,
+  voice: "If you're asking, call. Heart attacks are often a slow squeeze, not the movie grab-your-chest moment.",
+  callouts: ["Chest pressure, squeeze, or fullness.", "Spreads: arm, back, neck, jaw, stomach.", "Short of breath, cold sweat, sick, dizzy.", "Call 911. Don't drive yourself."],
+  steps: [
+    "The classic sign is discomfort in the center of the chest lasting more than a few minutes, or that goes away and comes back. It can feel like pressure, squeezing, fullness, burning, or pain.",
+    "The pain or pressure can spread to one or both arms, the back, neck, jaw, or stomach.",
+    "Other signs: shortness of breath (with or without chest pain), a cold sweat, nausea, lightheadedness, or unusual tiredness. Women, older adults, and people with diabetes more often get these quieter signs.",
+    "Any of these: call 911. Unlock the door, sit down, and stop moving around.",
+    "Aspirin: only if the 911 dispatcher tells you to. It can be dangerous for some people. Never delay the call to find one.",
+    "Take your own nitroglycerin only if a doctor prescribed it to you.",
+    "Panic attack or heart? You can't safely tell them apart yourself, especially the first time. If you don't know the cause, treat the chest pain as a heart problem.",
+    "MS hug, heartburn, or pulled muscle? Same rule. New chest pressure gets ruled out as heart first.",
+    NOTE
+  ],
+  shortcut: "Chest pressure, or arm, jaw, or back pain with short breath or sweat: 911. Aspirin only if they say so.",
+  cheese: "The ambulance can run an ECG on the way and call ahead, so the heart team is waiting at the door.",
+  avoid: ["Don't drive yourself or let someone drive you instead of calling 911.", "Don't wait to see if the chest pain passes.", "Don't take aspirin and wait for it to work. It doesn't treat the attack."],
+  sources: [AHA, AHAS, VAHA, MAYOHA, ACEPHA],

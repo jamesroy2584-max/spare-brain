@@ -1,0 +1,75 @@
+  avoid: ["Don't rush drying. Thick, fast layers crack.", "Don't sell your copy as the original. Obviously. But label it."],
+  sources: [LOUVRE, ["Britannica: Mona Lisa", "https://www.britannica.com/topic/Mona-Lisa-painting"], ["The Met: Copyist Program", "https://www.metmuseum.org/hubs/copyist-program"]],
+  m: { ...P, kw: ["mona lisa", "master copy", "oil painting", "glazing", "paint", "painting"] }
+},
+{
+  id: "tools", grp: "fix", title: "Basic Tool Use", short: "Drill, hammer, saw, safely", mins: 20, e: 2,
+  voice: "Right tool, good condition, used the way it was made. That's most of tool safety.",
+  callouts: ["Safety glasses. Every time.", "Clamp the work. Not your hand.", "Unplug or pull the battery before changing bits or blades.", "Cut and drill away from your body."],
+  steps: ["Inspect first: cracked handle, frayed cord, dull blade? Don't use that tool.", "Put on safety glasses. Ear protection for loud tools.", "Clamp small pieces. Never hold them while drilling or cutting.", "Drill: pick the bit, tighten the chuck, start slow, keep the drill straight.", "Hammer: hold near the end of the handle, tap to start, then full swings.", "Saw: let the saw do the work. Long smooth strokes.", "Unplug before changing bits or blades. Put tools away clean."],
+  shortcut: "Mark the spot with a pencil and make a small dent with a nail first. Drill bits won't wander.",
+  avoid: ["Don't carry a power tool by its cord.", "Don't wear loose sleeves or dangling jewelry around spinning tools."],
+  sources: [OSHA, ["OSHA: Hand and Power Tools", "https://www.osha.gov/hand-power-tools"]],
+  m: { loc: ["home"], kw: ["tools", "drill", "hammer", "saw", "tool", "workshop"] }
+},
+{
+  id: "homecare", grp: "fix", title: "Basic Home Maintenance", short: "A monthly and yearly checklist", mins: 30, e: 2,
+  voice: "Fifteen minutes a month beats a weekend of disaster.",
+  callouts: ["Smoke alarm: press test monthly.", "Heating and AC filter: check monthly, change at least every 3 months.", "Outlet with Test and Reset buttons (GFCI): press Test, then Reset, monthly.", "Dryer: clean the lint screen every load; check the outside vent flap."],
+  steps: ["Monthly: test every smoke alarm.", "Monthly: check the heating and cooling (HVAC) filter. Dirty? Put in a new filter. Change the filter at least every 3 months.", "Monthly: press Test then Reset on each GFCI outlet (kitchen, bath, outside).", "Every load: clean the dryer lint screen.", "Every few months: run the dryer and check the outside flap opens and air blows out.", "Yearly: have the furnace or heat pump serviced.", "Yearly: clean the dryer vent duct, sooner if loads take longer to dry.", "Every 10 years: replace smoke alarms."],
+  shortcut: "Add \"Monthly home check\" to the List tab as a repeating task. Set the time of day you actually have energy.",
+  avoid: ["Don't ignore a GFCI that won't reset. Call an electrician.", "Don't use plastic or foil accordion dryer duct. Metal duct is safer."],
+  sources: [["USFA: Smoke Alarms", "https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/smoke-alarms/"], ["ENERGY STAR: Heat & Cool Efficiently", "https://www.energystar.gov/saveathome/heating-cooling"], ["CPSC: GFCI Fact Sheet", "https://www.cpsc.gov/s3fs-public/099_0.pdf"], ["CPSC: Overheated Clothes Dryers", "https://www.cpsc.gov/s3fs-public/5022.pdf"]],
+  m: { loc: ["home"], kw: ["maintenance", "filter", "smoke alarm", "gfci", "dryer vent", "house"] }
+},
+{
+  id: "diy", grp: "fix", title: "DIY Reference", short: "Studs, anchors, screws, sizes", mins: 10, e: 1,
+  voice: "Cheat sheet. Look it up, do the job, put the tape measure back where you found it.",
+  callouts: ["Studs: usually 16 inches apart, center to center (sometimes 24).", "Stud finder, or knock: solid sound means stud.", "Wall anchors, light to heavy: plastic, self-drilling, toggle.", "Screw into a stud whenever you can."],
+  steps: ["Heavy thing? Find a stud first. A screw into wood beats any anchor.", "Under about 10 lbs between studs: plastic or self-drilling anchor.", "Mirrors, shelves, towel bars: metal self-drilling anchor or toggle bolt.", "TV mounts and heavy cabinets: into studs only.", "Always check the weight rating on the anchor package. Pick one rated well above your item.", "Pilot hole: slightly smaller than the screw's threads. Prevents wood from splitting.", "Measure twice, cut once. Pencil marks beat memory."],
+  shortcut: "Find one stud, then measure 16 inches over to find the next. Confirm with a small nail where the hole will be hidden.",
+  avoid: ["Don't drill near outlets or switches, or straight up from them. Wires run there.", "Don't trust a mystery anchor from a mixed bag for anything over a picture frame."],
+  sources: [["This Old House: Choose the Right Hanging Hardware", "https://www.thisoldhouse.com/walls/how-to-choose-the-right-hanging-hardware"], OSHA],
+  m: { loc: ["home"], kw: ["diy", "stud", "anchor", "drywall", "screw", "hang", "shelf", "tv mount"] }
+}
+);
+
+const FS4 = ["FoodSafety.gov: 4 Steps to Food Safety", "https://www.foodsafety.gov/keep-food-safe/4-steps-to-food-safety"];
+const FST = ["FoodSafety.gov: Safe Minimum Internal Temperatures", "https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures"];
+const CK = { head: ["fine", "bored"], loc: ["home"] };
+window.GUIDES.push(
+{
+  id: "cook1", grp: "make", title: "Cooking 1: Kitchen Safety and Knife Basics", short: "Clean, separate, cut safely", mins: 20, e: 1,
+  voice: "Level one. Keep your fingers and keep your lunch down. Everything else is seasoning.",
+  callouts: ["Wash hands 20 seconds, before and after raw meat.", "Two boards: one for produce, one for raw meat.", "Sharp knife, firm grip. Other hand in a claw: fingertips tucked.", "Food thermometer: the only real way to know it's done."],
+  steps: ["Wash hands with soap for 20 seconds.", "Put a damp paper towel under the cutting board so it can't slide.", "Cut a flat side on round foods so they don't roll.", "Claw grip: curl your fingertips under, knuckles toward the blade.", "Keep raw meat on its own board and plate. Wash them in hot soapy water after.", "Use a sharp knife. Dull knives slip.", "Clean as you go. Scraps in a bowl, not a pile."],
+  shortcut: "Buy pre-cut vegetables on low-energy weeks. Cooking counts even if a store did the chopping.",
+  avoid: ["Don't try to catch a falling knife. Step back.", "Don't put cooked food back on the plate that held it raw."],
+  sources: [FS4, ["Utah State Extension: Vegetable Cutting Knife Safety", "https://extension.usu.edu/createbetterhealth/blog/vegetablecuttingknifesafety.php"]],
+  m: { ...CK, kw: ["cooking", "cook", "knife", "kitchen", "food safety", "chop"] }
+},
+{
+  id: "cook2", grp: "make", title: "Cooking 2: Eggs and Heat Control", short: "Learn your stove on cheap food", mins: 15, e: 1,
+  voice: "Eggs are cheap and they tell on you instantly. Perfect teacher.",
+  callouts: ["Nonstick pan on medium-low.", "A little butter or oil. It shimmers when hot.", "Spatula: push slowly for soft scrambled eggs.", "Done: whites and yolks firm, no liquid egg left. Safest."],
+  steps: ["Crack eggs into a bowl first, not the pan. Fish out shell.", "Add a pinch of salt and whisk with a fork.", "Pan on medium-low. Add a little butter or oil.", "Pour in eggs. Wait 10 seconds.", "Push slowly from the edges to the middle with a spatula.", "Pull the pan off the heat as soon as no liquid egg is left. Overcooked eggs go rubbery.", "Next time try fried: same heat, lid on for a minute to set the top."],
+  shortcut: "Heat control is the whole skill. Too fast and things burn outside, raw inside. When in doubt, turn the heat down.",
+  avoid: ["Don't crank the heat to save time.", "Don't use metal tools on a nonstick pan."],
+  sources: [FST, FS4],
+  m: { ...CK, kw: ["eggs", "breakfast", "cooking", "cook", "scrambled"] }
+},
+{
+  id: "cook3", grp: "make", title: "Cooking 3: One-Pan Dinner", short: "Protein, vegetables, one sheet pan", mins: 40, e: 2,
+  voice: "One pan, one oven, one thing to wash. Dinner for people with things to do.",
+  callouts: ["Sheet pan lined with foil or parchment.", "Protein: chicken pieces, sausage, tofu, or fish.", "Vegetables cut the same size, spread out.", "Thermometer in the thickest piece."],
+  steps: ["Heat the oven to about 425°F (220°C).", "Line a sheet pan with foil or parchment.", "Cut vegetables into similar-size pieces. Toss with oil and salt.", "Add the protein. Leave space between pieces so they roast instead of steam.", "Roast about 20 to 30 minutes. Flip halfway.", "Check temperature: poultry 165°F, ground meat 160°F, fish 145°F.", "Refrigerate leftovers within 2 hours."],
+  shortcut: "Hard vegetables (potatoes, carrots) go in 10 minutes early. Soft ones (zucchini, peppers) join with the protein.",
+  avoid: ["Don't crowd the pan. Crowded food goes soggy.", "Don't guess on chicken. Use the thermometer."],
+  sources: [FST, FS4],
+  m: { ...CK, kw: ["dinner", "sheet pan", "cooking", "cook", "chicken", "meal"] }
+},
+{
+  id: "cook4", grp: "make", title: "Cooking 4: Batch Cook and Leftovers", short: "Cook once, eat three times", mins: 60, e: 2,
+  voice: "Good-energy day you feeds bad-energy day you. That's the deal.",
+  callouts: ["Pot of rice or pasta.", "Big batch of one protein.", "Shallow containers so food cools fast.", "Label with the date. Eat within 3 to 4 days."],
+  steps: ["Pick a good-energy day.", "Cook a big pot of rice or pasta.", "Cook one protein in bulk: a sheet pan of chicken, a pot of beans, or ground meat.", "Roast or steam one big batch of vegetables.", "Split into shallow containers. Fridge within 2 hours.", "Label with the date. Eat within 3 to 4 days, or freeze.", "Reheat leftovers until steaming hot (165°F)."],

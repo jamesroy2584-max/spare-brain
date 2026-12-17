@@ -1,0 +1,16 @@
+const { chromium } = require('/home/user/node_modules/playwright');
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,serviceWorkers:'block'})).newPage();const U='http://localhost:8777/';
+await p.goto(U);await p.waitForTimeout(500);await p.$eval('.toy-row',e=>e.scrollIntoView({block:'center'}));await p.waitForTimeout(200);await p.screenshot({path:'/tmp/wq3/s1.png'});
+await p.goto(U+'?b=1#breathe');await p.waitForTimeout(500);await p.click('#br-go');await p.waitForTimeout(2600);await p.screenshot({path:'/tmp/wq3/s2.png'});await p.click('#clk-close');
+await p.goto(U+'?b=2#spin');await p.waitForTimeout(500);const bb=await p.$eval('#sp-field',e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]});
+await p.mouse.move(bb[0]+100,bb[1]);await p.mouse.down();for(let i=1;i<=6;i++){const a=i*0.35;await p.mouse.move(bb[0]+100*Math.cos(a),bb[1]+100*Math.sin(a));await p.waitForTimeout(12);}await p.mouse.up();await p.waitForTimeout(400);await p.screenshot({path:'/tmp/wq3/s3.png'});await p.click('#clk-close');
+await p.goto(U+'manifest.webmanifest');await p.evaluate(()=>{const S=JSON.parse(localStorage.nextmove);S.t2.g.last=Date.now()-11*3.6e6;localStorage.nextmove=JSON.stringify(S);});
+await p.goto(U+'?b=3#garden');await p.waitForTimeout(600);
+const cb=await p.$eval('#g-cv',e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width]});
+const drag=async(pts)=>{await p.mouse.move(cb[0]+pts[0][0]*cb[2],cb[1]+pts[0][1]*cb[2]);await p.mouse.down();for(const q of pts.slice(1)){await p.mouse.move(cb[0]+q[0]*cb[2],cb[1]+q[1]*cb[2],{steps:12});}await p.mouse.up();};
+for(let k=0;k<3;k++)await drag([[0.03,0.9+k*0.1],[0.3,0.84+k*0.1],[0.6,0.95+k*0.1],[0.97,0.88+k*0.1]]);
+await drag([[0.05,0.15],[0.2,0.25],[0.15,0.4],[0.05,0.5]]);
+await p.waitForTimeout(300);await p.screenshot({path:'/tmp/wq3/s4.png'});
+await p.click('[data-gth="night"]');await p.waitForTimeout(400);await p.screenshot({path:'/tmp/wq3/s5.png'});
+await p.click('#clk-close');await p.goto(U+'?b=4#toys');await p.waitForTimeout(500);await p.screenshot({path:'/tmp/wq3/s6.png'});
+await b.close();})();

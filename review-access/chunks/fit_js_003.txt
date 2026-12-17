@@ -1,0 +1,90 @@
+  ["VA: diaphragmatic breathing", "https://www.veteranshealthlibrary.va.gov/142,82451_VA"],
+  ["Merck Manual: clamshell", "https://www.merckmanuals.com/professional/multimedia/video/side-lying-hip-external-rotation-clamshell-exercise"],
+  ["Allina Health: prone T and Y", "https://www.allinahealth.org/-/media/files/ortho/shoulder/00-therapeutic-exercise-handouts--compressed-pics.pdf"],
+  ["Side-lying hip exercise study (PMC)", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3418110/"]];
+
+// 4-week beginner progression. Counts sessions, not calendar days, so a missed day never puts you behind.
+// Move: [exercise id, week-1 amount, step]. Weeks: 1 = 2 x base, 2 = 2 x (base+step), 3 = 3 x (base+step), 4 = 3 x (base+2 steps).
+const PROG = {
+  sstr: { name: "Seated strength", desc: "Legs, arms, and core from a sturdy chair. A pillow and two water bottles are optional.", setup: "Use a sturdy chair without wheels, back against a wall. Feet flat. Stop if anything hurts sharply or your legs go heavy.", A: [["shover", 4, 2], ["slegext", 6, 2], ["sdip", 3, 1], ["spalm", 10, 5], ["stoe", 8, 2]], B: [["sheel", 8, 2], ["sknee", 10, 5], ["sblade", 6, 2], ["spress", 6, 2], ["slean", 5, 5]] },
+  seat: { name: "Seated gentle", desc: "All in a chair. Best for bad days, low energy, or if standing is iffy.", A: [["smarch", 10, 4], ["slegext", 5, 2], ["sarm", 5, 2], ["shand", 8, 2], ["scatcow", 4, 2]], B: [["spunch", 10, 4], ["sroll", 6, 2], ["slean", 5, 5], ["sankle", 6, 2], ["ham", 15, 5]] },
+  bal: { name: "Balance", desc: "All standing balance work. Counter in front, chair right behind you.", setup: "Set up first: counter or sturdy table in front, a solid chair right behind you, cane within reach. Hold on as much as you need. Stop and sit if you feel unsteady, dizzy, or your legs go heavy.", A: [["bstand", 10, 5], ["bshift", 6, 2], ["bside", 5, 2], ["bheel", 5, 2], ["calf", 6, 2]], B: [["btandem", 5, 5], ["bone", 5, 3], ["bback", 5, 2], ["mountain", 20, 5], ["sit2stand", 4, 2]] },
+  stand: { name: "Standing strength", desc: "Legs, arms, and a little balance at the counter. Bridges on the bed.", A: [["sit2stand", 5, 2], ["wallpush", 6, 2], ["calf", 6, 2], ["bstand", 10, 5], ["bside", 5, 2]], B: [["bridge", 6, 2], ["bshift", 6, 2], ["bback", 5, 2], ["cmarch", 30, 15], ["mountain", 20, 5]] },
+  yoga: { name: "Stretch & yoga", desc: "Slow holds in a chair and at the counter. Nothing on the floor.", A: [["mountain", 20, 5], ["scatcow", 4, 2], ["neck", 15, 5], ["ham", 15, 5], ["twist", 15, 5]], B: [["chest", 15, 5], ["sbend", 15, 5], ["fig4", 15, 5], ["warrior", 10, 5], ["sfold", 15, 5]] },
+  pt: { name: "Lying down (physical therapy style)", desc: "Hips and upper back, all lying down. A firm bed works. Builds up to 3 sets of 10, like a typical physical therapy home program.", setup: "A firm bed is fine. You don't need to get down on the floor. Have a rolled towel for your forehead on the face-down moves. Slow and small. Stop if anything hurts sharply. If a PT gave you a program, follow their numbers.", A: [["pbreath", 120, 30, 1], ["clam", 6, 2], ["sideer", 6, 2], ["sideab", 5, 2], ["bridge", 6, 2]], B: [["pbreath", 120, 30, 1], ["pretract", 6, 2], ["proneY", 6, 2], ["proneT", 6, 2], ["proneI", 5, 2]] },
+  body: { name: "Bodyweight strength", desc: "Squats, push-ups, lunges, and core on the floor. No gear. For a solid base.", setup: "Clear a little floor space, a mat or rug helps. Counter nearby for balance. Good form beats more reps.", A: [["squat", 12, 3], ["pushup", 6, 2], ["lunge", 6, 2], ["curlup", 10, 3], ["plank", 20, 10]], B: [["split", 8, 2], ["pushup", 6, 2], ["bridge", 12, 3], ["sideplank", 15, 5], ["calf", 15, 3]] },
+  run: { name: "Walk-run", desc: "Brisk walking with short jogs that grow each week. About 30 minutes.", setup: "Good shoes, flat ground, somewhere cool. Talk-test pace: if you can't speak a sentence, slow down. Rest timer is your walk break; set it to 90 seconds.", A: [["brisk", 300, 0, 1], ["runwalk", 45, 15], ["calf", 12, 3], ["ham", 20, 5, 1]], B: [["brisk", 300, 0, 1], ["runwalk", 45, 15], ["lunge", 6, 2], ["ham", 20, 5, 1]] },
+  kb: { name: "Kettlebell", desc: "One light bell, a chair, and the floor or bed for bridges. No swings yet.", A: [["kbdead", 5, 1], ["kbgob", 5, 1], ["kbrow", 5, 1], ["kbhold", 15, 5], ["bridge", 6, 2]], B: [["kbdead", 5, 1], ["kbspress", 5, 1], ["kbcurl", 6, 2], ["sit2stand", 5, 2], ["calf", 6, 2]] },
+};
+const P_N = 12; // 4 weeks x 3 sessions
+const pWeek = (n) => Math.min(3, Math.floor(n / 3)); // 0-based
+const pDay = (n) => n % 3;
+const pKey = (n) => (n % 2 ? "B" : "A");
+function pMoves(track, n) {
+  const T = PROG[track], w = pWeek(n);
+  return T[pKey(n)].map(([id, base, step, fx]) => ({ id, sets: fx || (w < 2 ? 2 : 3), amt: base + step * (w === 0 ? 0 : w === 3 ? 2 : 1) }));
+}
+const prog = () => fit().prog || null;
+const daily = (t) => t === "yoga" || t === "pt"; // light enough to do every day
+let fDay = null; // v196: daily stretch player {k, short, i, done}
+let fSess = null; // {id, sets, amt} when an exercise is opened from the plan
+
+const fit = () => { const s = H.S(); s.fit ||= {}; const f = s.fit; f.log ||= []; f.fav ||= []; f.set ||= {}; f.rest ??= 60; f.snd ??= true; f.buzz ??= true; return f; };
+let fCat = "", fNoFloor = false, fSeat = false, fEx = null, fAll = false; // v157: fAll = "Browse all moves" folded open
+const secs = (n) => n >= 60 ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}` : `${n} sec`;
+const amtLbl = (e, a) => isHold(e) ? (a >= 60 ? `${secs(a)} min` : `${a} sec`) : `${a}`;
+const plan = (e) => { const p = fit().set[e.id] || {}; return { sets: p.sets || e.sets, amt: p.amt || e.amt, wt: p.wt || "", pace: p.pace ?? (isHold(e) ? 0 : 3) }; };
+const planLbl = (e, p = plan(e)) => `${p.sets} ${p.sets === 1 ? "set" : "sets"} of ${amtLbl(e, p.amt)}${sided(e) ? " each side" : ""}`;
+const logLbl = (l, e) => (l.secs != null ? amtLbl(e, l.secs) : `${l.reps} reps`) + (l.wt ? ` at ${l.wt} lb` : "");
+const today = () => isoOff(0);
+const dayLbl = (d) => d === today() ? "Today" : d === isoOff(-1) ? "Yesterday" : new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+
+// Sound and buzz
+let ac = null;
+function beep(f, len = 0.09, vol = 0.35) {
+  if (!fit().snd) return;
+  try { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); } if (ac.state === "suspended") ac.resume();
+    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len + 0.02); } catch (_) {}
+}
+const buzz = (ms) => { if (fit().buzz && navigator.vibrate) try { navigator.vibrate(ms); } catch (_) {} };
+let lock = null;
+async function wake(on) { try { if (on && !lock && navigator.wakeLock) { lock = await navigator.wakeLock.request("screen"); lock.addEventListener?.("release", () => { lock = null; }); } else if (!on && lock) { await lock.release(); lock = null; } } catch (_) { lock = null; } }
+
+// Run state: phase idle | count | work | switch | rest | ready | done | paused
+let R = null, tick = null;
+function newRun(e) { const p = { ...plan(e), ...(fSess && fSess.id === e.id ? { sets: fSess.sets, amt: fSess.amt } : {}) }; return { ex: e.id, set: 1, sets: p.sets, amt: p.amt, wt: p.wt, pace: isHold(e) ? 0 : p.pace, side: 0, phase: "idle", n: 0, left: 0, prev: null }; }
+function stopTick() { if (tick) { clearInterval(tick); tick = null; } }
+function logSet(e, n) {
+  if (n <= 0) return;
+  H.moved?.(); H.linkDone?.("move"); fit().log.push({ id: uid(), ex: e.id, d: today(), t: Date.now(), set: R.set, ...(isHold(e) ? { secs: n } : { reps: n }), ...(R.wt ? { wt: +R.wt } : {}) });
+  save();
+}
+function afterWork(e) {
+  stopTick();
+  if (sided(e) && R.side === 0) { R.side = 1; R.phase = "switch"; R.left = 5; beep(660, 0.15); buzz(120); startTick(e); return paint(); }
+  const n = isHold(e) ? R.amt : R.n;
+  logSet(e, n); beep(990, 0.25, 0.4); buzz([80, 60, 80]);
+  if (R.set >= R.sets) { R.phase = "done"; wake(false); pMark(e.id); if (H.linkDone("ex:" + e.id)) toast(`All ${R.sets} sets done. Checked off your list too.`); return paint(); }
+  R.phase = "rest"; R.left = fit().rest; startTick(e); paint();
+}
+function startTick(e) {
+  stopTick();
+  const step = R.phase === "work" && R.pace ? R.pace * 1000 : 1000;
+  tick = setInterval(() => {
+    if (!R) return stopTick();
+    if (R.phase === "count") { R.left--; if (R.left > 0) { beep(520); paintRun(); return; } beep(880, 0.12); R.phase = "work"; R.n = 0; R.left = isHold(e) ? R.amt : 0; startTick(e); paintRun(); return; }
+    if (R.phase === "work") {
+      if (isHold(e)) { R.left--; R.n++; if (R.left <= 3 && R.left > 0) beep(600); if (R.left <= 0) return afterWork(e); paintRun(); return; }
+      R.n++; const last = R.n >= R.amt; beep(last ? 880 : 440, 0.08); buzz(30); paintRun(); if (last) setTimeout(() => R && R.phase === "work" && afterWork(e), 350); return;
+    }
+    if (R.phase === "switch") { R.left--; if (R.left > 0) { paintRun(); return; } R.phase = "count"; R.left = 3; beep(520); startTick(e); paintRun(); return; }
+    if (R.phase === "rest") { R.left--; if (R.left <= 3 && R.left > 0) beep(600); if (R.left > 0) { paintRun(); return; } stopTick(); R.set++; R.side = 0; R.n = 0; R.phase = "ready"; beep(880, 0.3, 0.4); buzz([150, 80, 150]); paint(); }
+  }, step);
+}
+function begin(e) { // start (or restart) a set
+  R.side = 0; R.n = 0;
+  if (!R.pace && !isHold(e)) { R.phase = "work"; paint(); return; } // tap mode: no count-in
+  R.phase = "count"; R.left = 3; beep(520); wake(true); startTick(e); paint();
+}
+

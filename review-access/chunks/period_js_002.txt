@@ -1,0 +1,38 @@
+    if (a === "on") { p.on = true; save(); H.render(); toast("Period tracker on. Saved on this phone only."); }
+    else if (a === "off") { p.on = false; save(); H.render(); toast("Period tracker off. Your logs are kept until you delete them."); }
+    else if (a === "del") { if (!confirm("Delete all period logs? This can't be undone.")) return; p.d = {}; p.doc = false; save(); H.render(); toast("Period data deleted."); }
+    else if (a === "today") { sel = null; H.render(); }
+  });
+  $$("[data-pe-f]", m).forEach((b) => b.onclick = () => { const v = +b.dataset.peF, e = ent(); e.f = e.f === v ? undefined : v; if (!e.f) delete e.f; tidy(); save(); H.render(); });
+  $$("[data-pe-s]", m).forEach((b) => b.onclick = () => { const k = b.dataset.peS, e = ent(); e.s ||= []; const j = e.s.indexOf(k); if (j >= 0) e.s.splice(j, 1); else e.s.push(k); if (!e.s.length) delete e.s; tidy(); save(); H.render(); });
+  $$("[data-pe-day]", m).forEach((b) => b.onclick = () => { sel = b.dataset.peDay === today() ? null : b.dataset.peDay; H.render(); $(".pe-log")?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
+}
+
+// ---- hooks: Health hub row, doctor summary ----
+function row() {
+  const p = P(), st = p.on ? stats() : null;
+  return `<div class="hb-row"><div><b>Period tracker</b><p class="muted sm">${p.on ? (st.last ? `Day ${st.day}.${st.next && st.next >= today() ? ` Next around ${esc(fmt(st.next))}.` : ""}` : "On. Nothing logged yet.") : "Optional. Flow, symptoms, and cycle length. Saved on this phone only."}</p></div><button class="btn ghost" data-go-per>${p.on ? "Open" : "Set up"}</button></div>`;
+}
+function docPick() {
+  if (!Object.keys(P().d).length) return "";
+  const on = !!P().doc;
+  return `<div class="pf-pick"><p class="sm"><b>Period tracker</b> <span class="muted">Only added to your doctor summary if you check this box.</span></p><div class="pf-opts"><button type="button" class="pf-step${on ? " on" : ""}" role="checkbox" aria-checked="${on}" data-pe-doc><span class="pf-box" aria-hidden="true"></span><span><b>Add my period log</b><span class="sm">Cycle length, period length, flow, and symptoms</span></span></button></div></div>`;
+}
+function bindPick(m, changed) { const b = $("[data-pe-doc]", m); if (b) b.onclick = () => { P().doc = !P().doc; save(); b.classList.toggle("on", P().doc); b.setAttribute("aria-checked", P().doc); changed(); }; }
+function lines() {
+  const p = P(); if (!p.doc || !Object.keys(p.d).length) return [];
+  const st = stats(), yr = H.isoOff(-364), E = Object.entries(p.d).filter(([d]) => d >= yr), L = ["", "Period log (self-reported, last 12 months):"];
+  if (st.last) L.push(`- Last period started ${fmtY(st.last.s)}.`);
+  if (st.C.length) L.push(`- Cycle length: about ${st.ac} days${st.lo !== st.hi ? ` (range ${st.lo} to ${st.hi})` : ""}, ${st.C.length} cycle${st.C.length === 1 ? "" : "s"}.`);
+  if (st.al) L.push(`- Period length: about ${st.al} days.`);
+  const fc = [0, 0, 0, 0]; E.forEach(([, v]) => { if (v.f) fc[v.f - 1]++; });
+  if (fc.some(Boolean)) L.push(`- Flow days: ${FLOW.map(([, l], i) => fc[i] ? `${l.toLowerCase()} ${fc[i]}` : "").filter(Boolean).join(", ")}.`);
+  const sc = {}; E.forEach(([, v]) => (v.s || []).forEach((k) => sc[k] = (sc[k] || 0) + 1));
+  const top = Object.entries(sc).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  if (top.length) L.push(`- Logged with it: ${top.map(([k, n]) => `${SL[k].toLowerCase()} ${n} day${n === 1 ? "" : "s"}`).join(", ")}.`);
+  flags(st).forEach((f) => L.push("- Noted: " + f.split(". ")[0] + "."));
+  return L;
+}
+const qa = () => ({ st: stats(), flags: flags(), lines: lines() });
+return { view, bind, start, back, row, docPick, bindPick, lines, qa };
+};

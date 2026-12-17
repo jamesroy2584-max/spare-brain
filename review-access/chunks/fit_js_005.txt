@@ -1,0 +1,68 @@
+    ${isHold(e) ? "" : `<div class="fld"><span>Rep pace: the app beeps when it's time for the next rep. Beep every:</span><div class="chips" role="radiogroup" aria-label="Rep timer">${PACES.map(([v, l]) => `<button role="radio" aria-checked="${R.pace === v}" data-fxpace="${v}" ${busy ? "disabled" : ""}>${l}</button>`).join("")}</div></div>`}
+    <div class="fld"><span>Rest between sets</span><div class="chips" role="radiogroup" aria-label="Rest">${RESTS.map((v) => `<button role="radio" aria-checked="${f.rest === v}" data-fxrest="${v}">${v < 60 ? v + " sec" : (v / 60) + " min"}</button>`).join("")}</div></div>
+    <div class="chips fx-flt"><button aria-pressed="${f.snd}" data-fxsnd>Beeps</button><button aria-pressed="${f.buzz}" data-fxbuzz>Vibrate</button></div>
+    <section class="fx-log"><h2>Today</h2>${tl.length ? `<ul>${tl.map((l, i) => `<li><span>Set ${i + 1}: ${esc(logLbl(l, e))}</span><button class="btn ghost sm" data-fxdel="${l.id}" aria-label="Delete set ${i + 1}">Delete</button></li>`).join("")}</ul>` : `<p class="muted sm">No sets yet today.</p>`}</section>
+  </section>`;
+}
+// Light repaint of just the running numbers, so the timer doesn't rebuild the page every second
+function paintRun() {
+  const e = exBy(R?.ex); if (!e || !$("#fx-big")) return;
+  if (R.phase === "work" && !isHold(e) && !R.pace) return paint();
+  const box = document.querySelector(".fx-run"); if (!box) return;
+  const tmp = document.createElement("div"); tmp.innerHTML = runPanel(e); const nb = tmp.firstElementChild;
+  if (box.className !== nb.className || box.querySelector(".fx-ctl").innerHTML !== nb.querySelector(".fx-ctl").innerHTML || !!box.querySelector(".fx-beat") !== !!nb.querySelector(".fx-beat")) return paint();
+  $("#fx-big").textContent = nb.querySelector("#fx-big").textContent; $("#fx-sub").textContent = nb.querySelector("#fx-sub").textContent;
+  const u = $("#fx-unit"), nu = nb.querySelector("#fx-unit"); if (u && nu) u.textContent = nu.textContent;
+  const bt = box.querySelector(".fx-beat i"); if (bt) { bt.style.animation = "none"; void bt.offsetWidth; bt.style.animation = ""; }
+}
+function paint() { if (document.body.dataset.view === "fit") { const y = scrollY; render(); scrollTo(0, y); } }
+function setPlan(e, k, v) { const f = fit(); f.set[e.id] ||= {}; f.set[e.id][k] = v; save(); }
+
+function pMark(id) { const P = prog(); if (!P || !fSess || fSess.id !== id || P.n >= P_N) return; if (!P.done.includes(id)) { P.done.push(id); save(); } }
+function pFinish(fromTask) {
+  const P = prog(); if (!P || P.n >= P_N) return; const was = JSON.stringify(P); if (!fromTask) H.moved?.();
+  H.linkDone?.("move"); P.hist.push({ n: P.n, d: today(), moves: P.done.length }); P.n++; P.done = []; P.ask = P.n < P_N; save();
+  if (fromTask) return; // the list's own "Done" toast takes over
+  const linked = H.linkDone("plan");
+  render(); $(".fx-plan")?.scrollIntoView({ block: "start" });
+  const msg = P.n >= P_N ? "That's all 4 weeks. Seriously, nice work." : pDay(P.n) === 0 ? `Week ${pWeek(P.n - 1) + 1} done. Week ${pWeek(P.n) + 1} adds a little.` : (daily(P.track) ? (P.track === "pt" ? "Session done. These are light enough for daily, unless your PT said otherwise." : "Session done. Stretching daily is fine if it feels good.") : "Session done. Rest a day before the next one.");
+  toast(msg + (linked ? " Checked off your list too." : ""), () => { fit().prog = JSON.parse(was); save(); render(); });
+}
+function vProg() {
+  const P = prog();
+  if (!P) return `<section class="fx-plan fx-sec"><p class="eyebrow">New here?</p><h2>4-week starter plan</h2><p class="muted sm">Three short sessions a week, about 15 minutes each. It adds a few reps each week, then a third set. It counts sessions, not dates, so a missed day just waits for you. Pick one:</p>
+    <div class="fx-tracks">${Object.entries(PROG).map(([k, T]) => `<button class="fx-track" data-ptrack="${k}"><b>${esc(T.name)}</b><span>${esc(T.desc)}</span></button>`).join("")}</div></section>`;
+  const T = PROG[P.track];
+  if (P.n >= P_N) return `<section class="fx-plan fx-sec done"><p class="eyebrow">Starter plan · ${esc(T.name)}</p><h2>All 4 weeks done</h2><p class="muted sm">${P.hist.length} sessions logged. Keep going with week 4 on repeat, try another track, or build your own from the list below.</p><div class="cta-row"><button class="btn primary" data-fxcheck>Recheck my fitness</button><button class="btn ghost" id="fx-pagain">Repeat week 4</button><button class="btn ghost" id="fx-pquit">Pick a different track</button></div></section>`;
+  const w = pWeek(P.n), d = pDay(P.n), M = pMoves(P.track, P.n), all = M.every((x) => P.done.includes(x.id));
+  const last = P.hist[P.hist.length - 1], gap = last && last.d === today();
+  const ask = P.ask && last ? `<div class="fx-feel"><p class="sm"><b>How did the last session feel?</b> The plan adjusts.</p><div class="chips"><button data-pfeel="easy">Too easy</button><button data-pfeel="ok">About right</button><button data-pfeel="hard">Too much</button></div></div>` : "";
+  const bar = Array.from({ length: P_N }, (_, i) => `<i class="${i < P.n ? "on" : i === P.n ? "now" : ""}"></i>`).join("");
+  return `<section class="fx-plan fx-sec"><p class="eyebrow">Starter plan · ${esc(T.name)}</p><h2>Week ${w + 1}, session ${d + 1} of 3</h2>
+    <div class="fx-pbar" aria-label="${P.n} of ${P_N} sessions done">${bar}</div>
+    ${ask}
+    ${T.setup ? `<p class="fx-setup sm">${esc(T.setup)}</p>` : ""}
+    <p class="muted sm">${["Week 1: easy on purpose. Learn the moves.", "Week 2: a couple more reps.", "Week 3: a third set.", "Week 4: a few more reps. Last week."][w]}${gap && !daily(P.track) ? " You already did one today. Resting a day between sessions is fine too." : ""} Tap a move to start its timer. Bad day? Do one move. It counts.</p>
+    <ul class="fx-list fx-pl">${M.map((x) => { const e = exBy(x.id), ok = P.done.includes(x.id); return `<li class="${ok ? "ok" : ""}"><button class="fx-row" data-pmv="${x.id}"><span class="fx-n">${esc(e.name)}</span><span class="fx-m">${x.sets} ${x.sets === 1 ? "set" : "sets"} of ${esc(amtLbl(e, x.amt))}${sided(e) ? " each side" : ""} · ${POS[e.pos]}</span></button><button class="fx-fav fx-chk" data-pchk="${x.id}" aria-pressed="${ok}" aria-label="${ok ? "Uncheck" : "Check off"} ${esc(e.name)}">${ok ? "✓" : ""}</button></li>`; }).join("")}</ul>
+    <div class="cta-row">${H.hasLinked("plan") ? "" : `<button class="btn ghost" data-fxlist="plan">Add sessions to my list</button>`}<button class="btn ${all ? "primary" : "ghost"}" id="fx-pfin">${all ? "Finish session" : P.done.length ? `Finish with ${P.done.length} of ${M.length}` : "Mark session done"}</button></div>
+    <details class="fx-pmore"><summary>Too hard, or need a change?</summary><p class="muted sm">If a week felt rough, repeat it. Moving up only when it feels OK is the whole trick.</p><div class="cta-row"><button class="btn ghost sm" id="fx-prep">Repeat ${d === 0 && P.n > 0 ? "last" : "this"} week</button><button class="btn ghost sm" id="fx-pquit">Stop the plan</button></div></details>
+  </section>`;
+}
+function bFit(m) {
+  if (fDay) return bDay(m);
+  if (fChk) return bCheck(m);
+  $$("[data-fxcheck]", m).forEach((b) => b.onclick = () => { fChk = { i: -1, a: {} }; render(); scrollTo(0, 0); });
+  bWeek(m);
+  $$("[data-fxevery]", m).forEach((b) => b.onclick = () => { fit().every = +b.dataset.fxevery; save(); paint(); toast(`Full check every ${fit().every} week${fit().every === 1 ? "" : "s"}. Weekly check-ins in between.`); });
+  $("#fx-back", m) && ($("#fx-back", m).onclick = () => { leave(); H.back(); });
+  const all = $("#fx-all", m); if (all) all.ontoggle = () => { fAll = all.open; };
+  $$("[data-fxci]", m).forEach((b) => b.onclick = () => { leave(); H.checkin?.(); });
+  $$("[data-day]", m).forEach((b) => b.onclick = () => { leave(); fDay = { k: b.dataset.day, short: false, i: -1 }; render(); scrollTo(0, 0); });
+  $$("[data-fxcat]", m).forEach((b) => b.onclick = () => { fCat = b.dataset.fxcat; render(); });
+  $$("[data-fxf]", m).forEach((b) => b.onclick = () => { if (b.dataset.fxf === "floor") fNoFloor = !fNoFloor; else fSeat = !fSeat; render(); });
+  $$("[data-fxfav]", m).forEach((b) => b.onclick = () => { const f = fit(), id = b.dataset.fxfav, i = f.fav.indexOf(id); i < 0 ? f.fav.push(id) : f.fav.splice(i, 1); save(); paint(); });
+  $$("[data-fx]", m).forEach((b) => b.onclick = () => { fEx = b.dataset.fx; fSess = null; R = null; render(); scrollTo(0, 0); });
+  $$("[data-pmv]", m).forEach((b) => b.onclick = () => { const P = prog(), mv = pMoves(P.track, P.n).find((x) => x.id === b.dataset.pmv); fSess = mv; fEx = mv.id; R = null; render(); scrollTo(0, 0); });
+  $$("[data-ptrack]", m).forEach((b) => b.onclick = () => { fit().prog = { track: b.dataset.ptrack, n: 0, done: [], hist: [], start: today() }; save(); render(); $(".fx-plan")?.scrollIntoView({ block: "start" }); });
+  $$("[data-pchk]", m).forEach((b) => b.onclick = () => { const P = prog(), id = b.dataset.pchk, i = P.done.indexOf(id); i < 0 ? P.done.push(id) : P.done.splice(i, 1); save(); paint(); });
+  $$("[data-fxlist]", m).forEach((b) => b.onclick = () => { const k = b.dataset.fxlist; if (k === "plan") { const P = prog(); H.addLinked({ fit: "plan", title: `Starter plan: ${PROG[P.track].name.toLowerCase().replace("pt-", "PT-")} session`, rep: daily(P.track) ? 1 : 2, mins: 15, eff: P.track === "seat" || daily(P.track) ? 1 : 2, notes: "Opens the Exercise screen.\nFinish the session there and this checks itself off." }); } else { const e = exBy(k.slice(3)); H.addLinked({ fit: k, title: `Exercise: ${e.name.toLowerCase().replace("pt-", "PT-")}`, rep: 0, mins: 5, eff: e.cat === "seat" || e.cat === "yoga" || e.cat === "pt" ? 1 : 2, notes: e.how }); } paint(); });

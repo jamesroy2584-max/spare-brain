@@ -1,0 +1,5 @@
+    ["goblin", "Goblin trio", "Novel", 3, () => `${rot(3, (i) => `<path d="M-24 -18 C -28 -56 -36 -70 0 -76 C 36 -70 28 -56 24 -18 Z" fill="#4E6B3A" stroke="#22331A" stroke-width="2"/>${face(["grum", "shriek", "squib"][i])}`)}<circle r="32" fill="#4E6B3A" stroke="#22331A" stroke-width="2"/>`,
+      (A, k) => { const f = [900, 1250, 1600][((k % 3) + 3) % 3]; A.t(f, 0.09, 0.12, "square", 0, f * 1.5); }],
+  ];
+  return SK;
+};

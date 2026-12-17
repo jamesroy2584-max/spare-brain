@@ -1,0 +1,12 @@
+const {chromium}=require('/home/user/node_modules/playwright');
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:412,height:917},deviceScaleFactor:2,serviceWorkers:'block'})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));const o={};
+await p.goto('http://localhost:8777/?qa#wrap');await p.waitForTimeout(900);await p.dispatchEvent('#bw-grid .bw-b:not(.pp)','pointerdown');await p.waitForTimeout(300);
+await p.goto('http://localhost:8777/manifest.webmanifest');await p.evaluate(()=>{const S=JSON.parse(localStorage.nextmove);Object.assign(S.clk.rpg,{on:true,fl:35,best:35,gold:100,atk:true,seen:Date.now(),evP:null,sto:false,own:5,eq:5,arm:5,mat:{gl:11,sc:1,em:0,gm:2,tf:0},fg:{w:{5:1},a:0}});S.clk.bwa='off';S.clk.snd='on';localStorage.nextmove=JSON.stringify(S);});
+await p.goto('http://localhost:8777/?qa#wrap');await p.waitForTimeout(1000);
+await p.evaluate(()=>document.querySelector('[data-cr="shop"]').click());await p.waitForTimeout(400);
+await p.evaluate(()=>document.querySelector('#cr-fgh').scrollIntoView());await p.screenshot({path:'/tmp/wq3/fg-before.png'});
+await p.click('#cr-shop [data-pk="fgw"]');await p.waitForTimeout(700);
+o.banner=await p.$eval('.cr-fgd',e=>e.textContent).catch(()=>null);o.hud=await p.$eval('.cr-fgl',e=>e.textContent).catch(()=>null);
+await p.screenshot({path:'/tmp/wq3/fg-after.png'});
+await p.evaluate(()=>document.querySelector('[data-cr="bag"]').click());await p.waitForTimeout(300);o.bag=await p.$$eval('#cr-bag .cr-fgl',e=>e.map(x=>x.textContent));
+console.log(JSON.stringify({o,errs}));await b.close();})();

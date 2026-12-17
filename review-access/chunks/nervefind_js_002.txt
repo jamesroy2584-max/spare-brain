@@ -1,0 +1,94 @@
+    <div class="pf-nav"><button class="btn ghost" data-nf="unflag">I tapped that by mistake</button>${lv !== "911" ? `<button class="btn primary" data-nf="goon">I'll call. Keep going</button>` : ""}</div>`;
+}
+function vWhere() {
+  return `${head("Where do you feel it?", "Tap every spot. Both sides or one side doesn't matter here.")}
+    <section class="pf-wrap"><div class="pf-opts two">${WHERE.map(([k, l]) => chk("nfw", k, l, d.where.includes(k))).join("")}</div></section>${nav()}`;
+}
+function vFeel() {
+  return `${head("What's it like?", "Tap any that fit, even if it's only close. Mixed is normal.")}
+    <section class="pf-wrap"><div class="pf-opts">${FEEL.map(([k, l, s]) => chk("nfe", k, l, d.feel.includes(k), s)).join("")}</div></section>${nav()}`;
+}
+function vTest() {
+  return `${head("Two-minute home tests", "Optional. Compare the strange spot to a normal one. Nothing sharp or hot, ever.")}
+    ${TESTS.map(([k, h, how, opts]) => `<section class="pf-wrap nf-test"><h2>${esc(h)}</h2><p class="muted sm">${esc(how)}</p>${rad(k, opts, d.t[k])}</section>`).join("")}
+    ${nav(Object.keys(d.t).length ? "Next" : "Skip")}`;
+}
+function vRls() {
+  return `${head("About your legs", "These are the questions doctors use for restless legs. Skip any you're not sure of.")}
+    ${RLSQ.map(([k, q, s]) => `<section class="pf-wrap nf-test"><h2>${esc(q)}</h2>${s ? `<p class="muted sm">${esc(s)}</p>` : ""}${rad(k, YN, d.r[k])}</section>`).join("")}${nav()}`;
+}
+function vWhen() {
+  return `${head("A bit more", "Optional, but it changes the advice.")}
+    <section class="pf-wrap nf-test"><h2>How long has it been like this?</h2>${rad("dur", DUR, d.dur)}</section>
+    <section class="pf-wrap nf-test"><h2>How much does it bother you?</h2>${rad("both", BOTH, d.both)}</section>
+    <section class="pf-wrap nf-test"><h2>Worse when you're hot?</h2><p class="muted sm">After a shower, exercise, a warm room, or a fever.</p>${rad("heat", YN, d.heat)}</section>${nav("See what it might be")}`;
+}
+
+// ---- Patterns ----
+function dn4(x) { // DN4 interview items (tingling and pins merged here) plus touch exam items we can approximate at home
+  const f = x.feel, t = x.t || {};
+  return [f.includes("burn"), f.includes("cold"), f.includes("shock"), f.includes("pins"), f.includes("numb") || f.includes("muff"), f.includes("itch"), t.brush === "less", t.brush === "hurt"].filter(Boolean).length;
+}
+function rlsCount(x) { return ["q1", "q2", "q3", "q4"].filter((k) => (x.r || {})[k] === "y").length; }
+function guess(x) {
+  const f = x.feel, t = x.t || {}, r = x.r || {}, hurt = x.both === "hurts" || x.both === "stops", P = [];
+  const nRls = rlsCount(x);
+  if (nRls === 4 && r.cramp !== "y") P.push("rls");
+  if (f.includes("touch") || t.brush === "hurt" || t.cool === "hurt") P.push("touch");
+  if (f.some((k) => ["burn", "cold", "shock"].includes(k)) || (hurt && f.some((k) => ["pins", "itch", "wet", "tight"].includes(k)))) P.push("nerve");
+  if (f.includes("muff") || f.includes("numb") || t.brush === "less" || t.cool === "less") P.push("numb");
+  if (!P.includes("nerve") && f.some((k) => ["pins", "itch", "wet", "tight"].includes(k))) P.push("odd");
+  if (f.includes("tight") && x.where.includes("trunk")) P.push("hug");
+  if (r.cramp === "y") P.push("cramp");
+  if (nRls >= 2 && nRls < 4 && r.cramp !== "y") P.push("rlsmaybe");
+  if (!P.length) P.push("general");
+  return P;
+}
+const PAT = {
+  numb: { n: "Muffled skin", term: "reduced sensation (hypoesthesia)",
+    what: "Your nerves are sending a quieter signal than usual. In MS, spots in the brain or spinal cord can do this. The \"thin layer between my skin and the world\" feeling, or wearing a sock or glove, is one of the most common ways people describe it. It isn't dangerous by itself. The risk is hurting yourself without noticing.",
+    steps: [["Look at your feet and legs once a day", "Soles, heels, between the toes. A mirror or phone camera helps. You're looking for cuts, blisters, or burns you didn't feel."],
+      ["Test water with your elbow or a thermometer", "Not with the muffled part. Skip heating pads and hot water bottles on numb skin."],
+      ["Shoes on, and look where you step", "Muffled feet tell your brain less about where they are. Good light, cane in hand, clear floors.", ["fit", "bal"]],
+      ["Give it strong, clear input", "Firm rubbing with a towel, snug socks or leggings, or a textured mat. Some people say it makes the area feel more there. Stop if it hurts."],
+      ["Tell your neurologist", "Especially if it's new, spreading, or making you trip."]] },
+  nerve: { n: "Nerve pain", term: "neuropathic pain",
+    what: "Pain made by the nerves themselves, not by an injury in the skin or muscle. Burning, icy, and electric are the classic words. Regular painkillers often don't touch it, but there are medicines that do.",
+    steps: [["Try cool first", "Cool cloth, cool shower, a fan. If cold makes it worse, try gentle warmth instead. Never hot on skin that's numb."],
+      ["Firm, steady pressure", "A snug sock, a compression sleeve, or a flat hand. Firm touch often gets through when light touch hurts."],
+      ["Give your brain something else", "Nerve pain gets louder when you watch it.", ["toy", "wrap"]],
+      ["Take nerve pain meds as prescribed", "They work over days and weeks, not minutes. Skipping doses can bring it back."],
+      ["Ask about options", "The NMSS lists gabapentin, pregabalin, and some antidepressants for MS nerve pain, capsaicin cream for some spots, and mindfulness or CBT for living with it. Already on one and it's not enough? Say so. Doses and choices can change."]] },
+  odd: { n: "Pins and needles, and odd feelings", term: "paresthesia",
+    what: "Tingling, buzzing, trickling, or crawling with no cause on the skin. Very common in MS. Annoying, usually harmless, and often louder when you're hot or tired.",
+    steps: [["Cool down if you're warm", "Heat turns up MS sensations. A cool drink or cool cloth can turn them back down.", ["guide", "msheat"]],
+      ["Change position or move gently", "Shift, stretch, or walk a few steps."],
+      ["Itch with no rash: cool cloth, not nails", "Scratching nerve itch doesn't help and can break the skin."],
+      ["Give your brain something else", "", ["toy", "wrap"]],
+      ["Mention it at your next visit", "If it's wrecking sleep or your day, there are medicines that can help."]] },
+  touch: { n: "Touch-sensitive skin", term: "allodynia",
+    what: "Things that shouldn't hurt, do: clothes, sheets, a light touch, a breeze. The nerves are turned up too high. Light, moving touch is usually the worst.",
+    steps: [["Soft, smooth clothes", "Seamless socks, tagless shirts, cotton or silk. No elastic on the sore spot. Try snug and loose, and see which your skin likes."],
+      ["Keep the sheets off", "A pillow under the blanket at the foot of the bed holds it off your feet."],
+      ["Press, don't stroke", "Pat dry instead of rubbing. Firm touch is usually easier than light."],
+      ["Lukewarm water", "Not hot, not cold."],
+      ["Try gentle desensitizing", "A few minutes, a few times a day: rub a soft texture like silk or a cotton ball from the normal edge toward the sore patch. When that's OK, step up to a rougher one over days or weeks. Mild discomfort is OK. Stop if it's unbearable, and never on broken skin. An OT or PT can set this up with you."]] },
+  rls: { n: "Restless legs pattern", term: "restless legs syndrome (RLS)",
+    what: "You said yes to all four questions doctors use for restless legs. It's common in MS: a review found it in about 28% of people with MS, versus 8% without. It's very treatable, and a simple blood test is part of the workup.",
+    steps: [["Get up and walk, or stretch your calves", "Moving is the fastest relief, even if it only lasts while you move.", ["fit", "yoga"]],
+      ["Massage your legs", ""],
+      ["Warm bath, heating pad, or ice pack", "Warm, not hot, if heat makes your MS worse."],
+      ["Keep your brain busy in the evening", "Puzzles, a game, a hobby. Sitting bored makes it worse."],
+      ["Cut caffeine, alcohol, and nicotine, especially later in the day", "And keep a regular sleep schedule."]],
+    doc: "Ask: \"Could this be restless legs? Can you check my ferritin and transferrin saturation?\" Doctors often treat with iron when ferritin is 75 or under, which is higher than the usual normal cutoff. Ask if any of your meds can make it worse, like older allergy and sleep pills (diphenhydramine), some antidepressants, or some anti-nausea meds. Don't stop anything on your own. Current guidelines favor gabapentin or pregabalin over the older dopamine medicines. If you already take one of those, say so." },
+  rlsmaybe: { n: "Some restless legs signs", term: "possible RLS",
+    what: "You matched some, not all, of the four restless legs questions. Worth watching for a week or two.",
+    steps: [["Notice when it happens", "Evenings? Sitting still? Easing when you walk? Run this check again on a bad night."],
+      ["Walk, stretch, or massage when it starts", ""],
+      ["Cut caffeine and alcohol later in the day", ""]] },
+  hug: { n: "Squeezing band: the MS hug", term: "MS hug (dysesthesia)",
+    what: "A tight band around the chest or belly. It's a nerve sensation, but chest tightness can be your heart, so if it's new, crushing, or comes with shortness of breath, call 911.",
+    steps: [["Firm pressure or a snug wrap", "Many people find a firm hand or a snug shirt helps more than loose clothes."],
+      ["Slow breaths: in for 4, out for 6", "", ["toy", "breathe"]],
+      ["Read the MS pain guide", "", ["guide", "mspain"]]] },
+  cramp: { n: "Cramps or spasms", term: "muscle cramps or spasticity",

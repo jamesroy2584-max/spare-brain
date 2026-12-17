@@ -1,0 +1,22 @@
+const {chromium}=require('/home/user/node_modules/playwright');
+(async()=>{const b=await chromium.launch();const errs=[];const o={};
+const p=await (await b.newContext({viewport:{width:412,height:917},deviceScaleFactor:2,serviceWorkers:'block'})).newPage();p.on('pageerror',e=>errs.push(e.message));
+const W=t=>p.waitForTimeout(t);await p.goto('http://localhost:8777/');await W(800);
+const seed=async(n,lo,hi,keep)=>{await p.goto('http://localhost:8777/manifest.webmanifest');
+ await p.evaluate(([n,lo,hi,keep])=>{const S=JSON.parse(localStorage.nextmove||'{}');const iso=k=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-k);return d.toLocaleDateString('en-CA');};
+ S.started=true;delete S.lastSitrep;delete S.sitrep;S.hx=[];S.pc=[];S.fit=S.fit||{};S.fit.log=[];
+ for(let i=1;i<=n;i++){const d=iso(i),mv=i%2===0;S.hx.push({d,at:Date.now()-i*864e5,body:2,fuel:2});S.pc.push({d,p:mv?lo:hi,at:Date.now()-i*864e5});if(mv)S.fit.log.push({id:'x'+i,d,ex:'smarch',reps:10});}
+ if(!keep)delete S.cnote;localStorage.nextmove=JSON.stringify(S);},[n,lo,hi,keep]);
+ await p.goto('http://localhost:8777/?qa');await W(1000);
+ return p.$eval('.cn-card',e=>e.innerText.replace(/\n+/g,' | ')).catch(()=>null);};
+o.none=await seed(0,3,5);
+o.start=await seed(2,3,6);
+o.earlyWeak=await seed(4,3,4);
+o.early=await seed(4,3,6);
+await p.evaluate(()=>document.querySelector('.cn-card')?.scrollIntoView({block:'center'}));await W(200);await p.screenshot({path:'/tmp/wq3/v157e.png'});
+await p.click('.cn-card [data-go-hx]');await W(400);o.hx=await p.$eval('.hx-pat',e=>e.closest('section').innerText.replace(/\n+/g,' | ')).catch(()=>null);
+o.sum=await p.$eval('#hx-sum',e=>/Patterns/.test(e.textContent)).catch(()=>'nosum');
+await p.goto('http://localhost:8777/?qa');await W(800);await p.click('[data-cnote-ok]');await W(300);o.earlyGone=!(await p.$('.cn-card'));
+o.fullAfter=await seed(26,3,5,true);
+o.startShot=await seed(3,3,6);await p.evaluate(()=>document.querySelector('.cn-card')?.scrollIntoView({block:'center'}));await W(200);await p.screenshot({path:'/tmp/wq3/v157f.png'});
+console.log(JSON.stringify({o,errs},null,1));await b.close();})();

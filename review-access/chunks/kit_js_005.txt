@@ -1,0 +1,101 @@
+  $("#rc-ok", b).onclick = () => { Rr.ppi = p; Rr.cal = 1; save(); toast("Ruler calibrated for this phone."); open("ruler"); };
+  $("#rc-x", b).onclick = () => open("ruler");
+  draw();
+}
+
+// =====================================================================
+// MAGNIFIER
+// =====================================================================
+const mg = () => (K().mg ||= { z: 2, fx: "none" });
+const MFX = [["none", "Normal"], ["hc", "High contrast"], ["inv", "Inverted"], ["yb", "Yellow on black"]];
+function vMag() {
+  const M = mg();
+  return `<div class="kit-mag" id="mag"><video id="mag-v" playsinline muted class="fx-${M.fx}"></video><div class="kit-mag-fz" id="mag-st" hidden>Frozen</div></div>
+  <div class="kit-bar"><div class="chips" role="radiogroup" aria-label="Zoom">${[1, 2, 4, 6, 8].map((z) => `<button role="radio" aria-checked="${M.z === z}" data-mgz="${z}">${z}x</button>`).join("")}</div></div>
+  <div class="kit-bar"><div class="chips" role="radiogroup" aria-label="Colors">${MFX.map(([k, l]) => `<button role="radio" aria-checked="${M.fx === k}" data-mgf="${k}">${l}</button>`).join("")}</div></div>
+  <div class="kit-bar"><button class="btn primary" id="mag-fz" aria-pressed="false">Freeze</button><button class="btn ghost" id="mag-t" hidden aria-pressed="false">Light off</button></div>`;
+}
+function sMag(b) {
+  const M = mg(), v = $("#mag-v", b); let t = null, hw = false, lit = false;
+  const zoom = async () => {
+    v.style.transform = "";
+    const c = t ? caps(t) : {};
+    if (c.zoom && c.zoom.max > 1) { hw = true; try { await t.applyConstraints({ advanced: [{ zoom: clamp(M.z, c.zoom.min, c.zoom.max) }] }); const rest = M.z / clamp(M.z, c.zoom.min, c.zoom.max); if (rest > 1) v.style.transform = `scale(${rest})`; return; } catch (e) {} }
+    v.style.transform = `scale(${M.z})`;
+  };
+  camera(v).then((tr) => { t = tr; zoom(); const c = caps(tr); if (c.torch) { const tb = $("#mag-t", b); tb.hidden = false; tb.onclick = async () => { lit = !lit; await torch(tr, lit); tb.setAttribute("aria-pressed", lit); tb.textContent = lit ? "Light on" : "Light off"; }; } }).catch((e) => { $("#mag", b).outerHTML = camErr(e); });
+  $$("[data-mgz]", b).forEach((x) => x.onclick = () => { M.z = +x.dataset.mgz; save(); $$("[data-mgz]", b).forEach((y) => y.setAttribute("aria-checked", y === x)); zoom(); });
+  $$("[data-mgf]", b).forEach((x) => x.onclick = () => { M.fx = x.dataset.mgf; save(); v.className = "fx-" + M.fx; $$("[data-mgf]", b).forEach((y) => y.setAttribute("aria-checked", y === x)); });
+  const fb = $("#mag-fz", b); fb.onclick = () => { const fz = !v.paused; if (fz) v.pause(); else v.play().catch(() => {}); fb.setAttribute("aria-pressed", fz); fb.textContent = fz ? "Unfreeze" : "Freeze"; $("#mag-st", b).hidden = !fz; };
+}
+
+// =====================================================================
+// COMPASS
+// =====================================================================
+const CARD = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+const cardOf = (h) => CARD[Math.round(h / 45) % 8];
+function vComp() {
+  const mk = K().cmk;
+  let ticks = ""; for (let i = 0; i < 360; i += 10) { const big = i % 30 === 0; ticks += `<line x1="0" y1="-106" x2="0" y2="${big ? -92 : -99}" transform="rotate(${i})" class="${big ? "big" : ""}"/>`; if (big && i % 90) ticks += `<text transform="rotate(${i}) translate(0 -78)" class="deg">${i}</text>`; }
+  return `<div class="kit-perm" hidden></div>
+  <div class="kit-cp" id="cp"><svg viewBox="-125 -125 250 250" class="kit-cpsvg" aria-hidden="true"><polygon points="0,-108 -8,-123 8,-123" class="kit-lub"/>
+    <g id="cp-rose">${ticks}<text y="-52" class="c n">N</text><text x="58" y="7" class="c">E</text><text y="66" class="c">S</text><text x="-58" y="7" class="c">W</text><g id="cp-mk" ${mk == null ? 'style="display:none"' : ""}><path d="M0 -106 L-9 -88 L9 -88 Z" class="kit-cpmk" transform="rotate(${mk || 0})"/></g></g>
+    <line x1="0" y1="-36" x2="0" y2="36" class="kit-cpl"/></svg>
+  <div class="kit-read" aria-live="polite"><div class="kit-big" id="cp-h">--</div><div class="kit-sub" id="cp-s">Waiting for the compass...</div></div></div>
+  <div class="kit-bar"><button class="btn ghost" id="cp-mk-b">${mk == null ? "Mark this direction" : "Clear mark"}</button></div>`;
+}
+function sComp(b) {
+  let h = null, got = false, abs = false; const rose = $("#cp-rose", b);
+  const show = (hd) => {
+    hd = ((hd + scrAngle()) % 360 + 360) % 360;
+    if (h == null) h = hd; else { let d = ((hd - h + 540) % 360) - 180; h = (h + d * 0.2 + 360) % 360; }
+    rose.setAttribute("transform", `rotate(${-h})`);
+    const r = Math.round(h) % 360; $("#cp-h", b).textContent = `${cardOf(h)} ${r}°`;
+    const mk = K().cmk; $("#cp-s", b).textContent = mk == null ? "Magnetic north. Hold the phone flat." : (() => { const d = Math.round((((mk - h) % 360) + 540) % 360 - 180); return Math.abs(d) <= 3 ? "Facing your mark" : `Your mark is ${Math.abs(d)}° to the ${d > 0 ? "right" : "left"}`; })();
+  };
+  const onA = (e) => { if (e.alpha == null) return; got = true; abs = true; show(360 - e.alpha); };
+  const onO = (e) => { if (typeof e.webkitCompassHeading === "number") { got = true; show(e.webkitCompassHeading); } else if (e.absolute && e.alpha != null && !abs) { got = true; show(360 - e.alpha); } };
+  const start = () => {
+    addEventListener("deviceorientationabsolute", onA); addEventListener("deviceorientation", onO);
+    onStop(() => { removeEventListener("deviceorientationabsolute", onA); removeEventListener("deviceorientation", onO); });
+    const t = setTimeout(() => { if (!got) { if (IOS || typeof DeviceOrientationEvent?.requestPermission === "function") noMotionBox(b, start); else { $("#cp-s", b).textContent = "This browser doesn't share a compass heading. Try Chrome on Android or Safari on iPhone."; } } }, 1500);
+    onStop(() => clearTimeout(t));
+  };
+  start();
+  $("#cp-mk-b", b).onclick = () => { if (K().cmk != null) { delete K().cmk; save(); rerender(); return; } if (h == null) return; K().cmk = Math.round(h) % 360; save(); toast(`Marked ${cardOf(h)} ${Math.round(h) % 360}°.`); rerender(); };
+}
+
+// =====================================================================
+// SOUND METER
+// =====================================================================
+const SREF = [[30, "Whisper"], [60, "Talking"], [70, "Vacuum"], [85, "Heavy traffic. Protection after 8 hours"], [90, "Lawn mower"], [100, "Leaf blower"], [110, "Chainsaw"], [120, "Thunder, sirens up close"]];
+const safeFor = (db) => { if (db < 85) return "Safe all day"; const m = 480 / Math.pow(2, (db - 85) / 3); return m >= 60 ? `Hearing protection after about ${Math.round(m / 60)} hour${Math.round(m / 60) === 1 ? "" : "s"}` : m >= 1 ? `Hearing protection after about ${Math.round(m)} minute${Math.round(m) === 1 ? "" : "s"}` : "Hearing protection now"; };
+function vSnd() {
+  return `<div class="kit-snd" id="snd"><div class="kit-read" aria-live="off"><div class="kit-big" id="sd-n">--</div><div class="kit-sub">decibels, estimated</div></div>
+    <div class="kit-meter" aria-hidden="true"><div class="kit-mfill" id="sd-f"></div><div class="kit-mpk" id="sd-p"></div></div>
+    <div class="kit-sdrow"><span>Highest <b id="sd-mx">--</b></span><span>Average <b id="sd-av">--</b></span></div>
+    <p class="kit-sub2" id="sd-safe" aria-live="polite"></p>
+    <ul class="kit-sref">${SREF.map(([d, l]) => `<li><b>${d}</b> ${l}</li>`).join("")}</ul></div>
+  <div class="kit-bar"><button class="btn primary" id="sd-go">Start listening</button><button class="btn ghost" id="sd-rs">Reset highest</button></div>
+  <div class="kit-bar"><span class="kit-lbl">Adjust</span><button class="btn ghost sm" data-sda="-1">−1 dB</button><span id="sd-off" class="muted sm"></span><button class="btn ghost sm" data-sda="1">+1 dB</button></div>`;
+}
+function sSnd(b) {
+  const st = (K().snd ||= { off: 0 }); let run = false, mx = 0, sum = 0, n = 0, ctx = null, stream = null, iv = 0;
+  const offTxt = () => { $("#sd-off", b).textContent = st.off ? `${st.off > 0 ? "+" : ""}${st.off} dB` : "No adjustment"; };
+  offTxt();
+  const stop = () => { run = false; clearInterval(iv); try { stream && stream.getTracks().forEach((t) => t.stop()); } catch (e) {} try { ctx && ctx.close(); } catch (e) {} stream = ctx = null; const g = $("#sd-go", b); if (g) g.textContent = "Start listening"; };
+  onStop(stop);
+  $("#sd-go", b).onclick = async () => {
+    if (run) return stop();
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      ctx = new (window.AudioContext || window.webkitAudioContext)(); await ctx.resume();
+      const src = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser(); an.fftSize = 2048; src.connect(an);
+      const buf = new Float32Array(an.fftSize); let acc = 0, k = 0, sm = null;
+      run = true; $("#sd-go", b).textContent = "Stop";
+      const sample = () => { an.getFloatTimeDomainData(buf); let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i]; acc += s / buf.length; k++; };
+      const raf = () => { if (!run) return; sample(); requestAnimationFrame(raf); }; raf();
+      iv = setInterval(() => { if (!k) return; const rms = Math.sqrt(acc / k); acc = 0; k = 0; let db = 20 * Math.log10(Math.max(rms, 1e-7)) + 100 + st.off; db = clamp(db, 20, 130);
+        sm = sm == null ? db : sm + (db - sm) * 0.5; mx = Math.max(mx, sm); sum += sm; n++;
+        $("#sd-n", b).textContent = Math.round(sm); $("#sd-mx", b).textContent = Math.round(mx); $("#sd-av", b).textContent = Math.round(sum / n);
+        const p = (v) => `${clamp((v - 20) / 110, 0, 1) * 100}%`; $("#sd-f", b).style.width = p(sm); $("#sd-p", b).style.left = p(mx);

@@ -1,0 +1,128 @@
+"kbcurl": "Elbows at your sides. Curl the bell up, then lower.",
+"kbhold": "Bell at your side. Stand tall, or walk slowly.",
+"kbhalo": "Bell circles slowly around your head.",
+"bdrow": "Band around the feet. Pull the handles to your ribs.",
+"bdpull": "Arms out front. Pull the band apart across your chest.",
+"bdpress": "Band behind the back. Press both hands forward.",
+"bdcurl": "Band under the feet. Curl hands up to the shoulders.",
+"bdleg": "Band around one foot. Knee comes in, then foot pushes out.",
+"bdside": "Band above the knees. Small steps sideways.",
+"catcow": "On hands and knees. Belly drops, then back rounds up.",
+"child": "From hands and knees, sit back toward your heels, arms long.",
+"downdog": "Hips go up high, like an upside-down V.",
+"mountain": "Feet hip-width, arms at your sides. Stand tall and breathe.",
+"warrior": "Wide stance, front knee bends, arms reach out long.",
+"cobra": "Lying face down, lift your chest a little.",
+"ham": "One leg straight, heel down. Lean forward with a flat back.",
+"fig4": "Legs make a 4 shape. Lean in until you feel the hip.",
+"chest": "Forearm on the door frame. Step through to open the chest.",
+"neck": "Tip your ear toward your shoulder and hold.",
+"sfold": "Fold forward from the hips, hands sliding down the shins.",
+"sbend": "One arm reaches up and over to the side.",
+"twist": "Turn from the waist and reach for the chair back.",
+"cmarch": "Hold the counter and march, knees to a comfy height.",
+"cside": "Step side to side, arms swinging.",
+"cbox": "Keep the punches coming the whole time.",
+"carms": "Arms out to the sides, small circles.",
+"pbreath": "Hands on chest and belly. The belly rises, the chest stays still.",
+"clam": "On your side, feet together. The top knee opens like a shell.",
+"sideer": "On your side, knee bent. The foot lifts while the thigh stays down.",
+"sideab": "On your side. The straight top leg lifts a little, then lowers.",
+"pretract": "Face down, arms at your sides. Shoulder blades squeeze together.",
+"proneY": "Face down, arms overhead in a Y. Lift a few inches.",
+"proneT": "Face down, arms out to the sides in a T. Lift a few inches.",
+"proneI": "Face down, arms at your sides. Hands lift a few inches.",
+"cwalk": "Easy walk with your cane, at a pace you can still talk at.",
+"curlup": "Knees bent. Curl your head and shoulders up, hands slide to your knees.",
+"lunge": "Step one foot back and lower. Push through the front heel to stand.",
+"sideplank": "On your side, elbow under shoulder. Lift your hips and hold.",
+"brisk": "Walk fast, arms swinging. Talking takes a little effort.",
+"runwalk": "Easy jog for the timer, then walk during the rest."
+};
+// Fitness check steps reuse an exercise figure.
+const CHKFIG = { legs: "sit2stand", bal: "btandem", reach: "ham", end: "smarch" };
+// v193: a second camera angle for moves that are hard to read from one side. Top views are a front-view body turned 90 degrees.
+Object.assign(SPEC, {
+  "proneY@top": ["matT", [[F({ a: [150, 150], b: [150, 150] }), 400], [F({ a: [150, 150], b: [150, 150], af: 0.9, bf: 0.9, sh: [-2, 0] }), 900]], [], 90],
+  "proneT@top": ["matT", [[F({ a: [90, 90], b: [90, 90] }), 400], [F({ a: [90, 90], b: [90, 90], af: 0.9, bf: 0.9, sh: [-2, 0] }), 900]], [], 90],
+  "proneI@top": ["matT", [[F({ a: [178, 178], b: [178, 178] }), 400], [F({ a: [178, 178], b: [178, 178], af: 0.9, bf: 0.9, sh: [-1, 0] }), 900]], [], 90],
+  "pretract@top": ["matT", [[F({ a: [4, 2], b: [4, 2] }), 500], [F({ a: [4, 2], b: [4, 2], sh: [-4, 0] }), 900]], [], 90],
+  "deadbug@top": ["bedT", [[F({ a: [180, 180], b: [180, 180], af: 0.2, bf: 0.2, lf: 0.15, mf: 0.15 }), 300], [F({ a: [180, 180], b: [180, 180], bf: 0.2, lf: 0.15, m: [3, 0, 0] }), 400], [F({ a: [180, 180], b: [180, 180], af: 0.2, bf: 0.2, lf: 0.15, mf: 0.15 }), 300], [F({ a: [180, 180], b: [180, 180], af: 0.2, mf: 0.15, l: [3, 0, 0] }), 400]], [], -90],
+  "clam@top": ["matT", [[LB({ p: [104, 92], a: [90, 90], b: [-90, -90] }), 400], [LB({ p: [104, 92], a: [90, 90], b: [-90, -90], lf: 0.7 }), 900]]],
+  "squat@front": ["floor", [[F({}), 300], [F({ p: [100, 112], l: [25, 0, 0], m: [25, 0, 0], lf: 0.4, mf: 0.4, a: [14, 10], b: [14, 10], af: 0.55, bf: 0.55 }), 600]]],
+  "sit2stand@front": ["chairF", [[SF({}), 400], [F({}), 600]]],
+});
+// Which moves get a second angle: [label for the usual picture, other id, its label].
+const ALT = { proneY: ["Side", "proneY@top", "From above"], proneT: ["Side", "proneT@top", "From above"], proneI: ["Side", "proneI@top", "From above"], pretract: ["Side", "pretract@top", "From above"], deadbug: ["Side", "deadbug@top", "From above"], clam: ["Front", "clam@top", "From above"], squat: ["Side", "squat@front", "Front"], sit2stand: ["Side", "sit2stand@front", "Front"] };
+Object.assign(CAP, {
+"proneY@top": "From above: arms make a Y, thumbs up. Lift a little.",
+"proneT@top": "From above: arms straight out like a T. Lift a little.",
+"proneI@top": "From above: arms straight past your head. Lift a little.",
+"pretract@top": "From above: shoulder blades slide toward each other.",
+"deadbug@top": "From above: one arm and the opposite leg reach out, then switch.",
+"clam@top": "From above: hips and knees bent, feet in line with your back.",
+"squat@front": "From the front: knees point the same way as your toes.",
+"sit2stand@front": "From the front: knees stay over your feet as you stand.",
+});
+const VSEL = {}; // picked angle per move, for this visit
+// v195: drawn flip-book pictures. 4 frames each in img/x-<id>-<n>.webp. [width, height, frame order, ms per step]
+const FB_PP = [[0, 1, 2, 3, 2, 1], [1100, 420, 420, 1100, 420, 420]];
+const FLIP = {
+  clam: [480, 314], sideab: [480, 314], slean: [480, 480], sdip: [480, 437], curlup: [480, 315],
+  squat: [480, 430, null, null, "squat4"], bridge: [480, 313], bdrow: [480, 314], catcow: [480, 314],
+  smarch: [480, 480, [0, 1, 2, 3], [600, 800, 600, 800], "smarch2"],
+  // batch 2
+  slegext: [480, 480], sarm: [480, 568, null, null, "sarm2"], scatcow: [480, 479], sit2stand: [480, 480, null, null, "sit2stand2"], wallpush: [480, 480],
+  calf: [480, 447], bside: [480, 479], heelslide: [480, 354],
+  spunch: [480, 480, [0, 1, 2, 3], [500, 700, 500, 700], "spunch2"],
+  sroll: [480, 480, [0, 1, 2, 3], [800, 800, 800, 800], "sroll2"],
+  // batch 3
+  shand: [480, 479, null, null, "shand2"], ham: [480, 479], stoe: [480, 480], sheel: [480, 480], bback: [480, 480], shover: [480, 480],
+  sankle: [480, 479, [0, 1, 2, 3], [800, 800, 800, 800]],
+  bshift: [480, 480, [0, 1, 2, 3], [600, 1000, 600, 1000]],
+  cmarch: [480, 480, [0, 1, 2, 3], [500, 700, 500, 700], "cmarch2"],
+  bheel: [480, 355, [0, 1, 2, 3], [900, 600, 600, 1100]],
+  // v196: daily stretch, in bed
+  reach: [480, 314, [0, 1, 2, 3], [1000, 500, 1400, 500], "reach2"],
+  kneechest: [480, 313, [0, 1, 2, 1], [900, 500, 1400, 500], "kneechest2"],
+  kneerock: [480, 313, [0, 1, 2, 3], [700, 1000, 700, 1000]],
+  // v204: the rest of the morning and night stretch
+  neck: [480, 480, [0, 1, 2, 3], [800, 1600, 800, 1600]],
+  twist: [480, 480, [0, 1, 2, 3], [800, 1600, 800, 1600]],
+  sbend: [480, 480, [0, 1, 2, 3], [800, 900, 1600, 900]],
+  fig4: [480, 480, [0, 1, 2, 3], [900, 800, 1400, 800], "fig4b"],
+  sfold: [480, 480, [0, 1, 2, 3], [900, 800, 1600, 800]],
+  pbreath: [480, 313, [0, 1, 2, 1], [1400, 1000, 1600, 1000], "pbreath5"],
+  // v211: standing balance, body weight, kettlebell
+  mountain: [480, 480], bstand: [480, 480], bone: [480, 480], btandem: [480, 480], lunge: [480, 480],
+  pushup: [480, 313], plank: [480, 313], kbdead: [480, 480], kbgob: [480, 480],
+  // v212: seated, split squat, more kettlebell, warrior
+  spalm: [480, 480], sblade: [480, 480], spress: [480, 480], split: [480, 480], kbspress: [480, 480], warrior: [480, 480],
+  kbrow: [480, 480, [0, 2, 3, 2], [900, 500, 900, 500]],
+  kbcurl: [480, 480, [0, 2, 1, 3, 1, 2], [900, 420, 420, 900, 420, 420]],
+  kbhold: [480, 480, [1, 2, 3, 2], [1200, 1200, 1200, 1200]],
+  // v213: floor and bed core, counter push-up, step-up, swing, press, halo, band
+  pretract: [480, 317], sideplank: [480, 317], cpush: [480, 480], kbpress: [480, 480], bdpull: [480, 480],
+  deadbug: [480, 317, [0, 1], [1200, 1400], "deadbug3"],
+  kbswing: [480, 480, [0, 1, 2, 3], [600, 400, 700, 400]],
+  kbhalo: [480, 480, [0, 1, 2, 3], [800, 800, 800, 800]],
+  // v215: band, yoga floor poses, seated cardio
+  bdpress: [480, 480], bdcurl: [480, 480], bdleg: [480, 479], bdside: [480, 480],
+  child: [480, 317], downdog: [480, 317], cobra: [480, 317],
+  cside: [480, 479, [0, 1], [900, 900]],
+  cbox: [480, 480, [0, 1, 2, 3], [700, 500, 700, 500]],
+  carms: [480, 480, [0, 1, 2, 3], [600, 600, 600, 600]],
+  // v216: walks
+  cwalk: [480, 479, [0, 1, 2, 3], [550, 550, 550, 550]],
+  brisk: [480, 480, [0, 1, 2, 3], [420, 420, 420, 420]],
+  runwalk: [480, 479, [0, 1, 2, 3], [360, 360, 360, 360]],
+};
+const fbSrc = (id, n) => `img/x-${FLIP[id][4] || id}-${n}.webp`; // [4] = file name when redrawn
+const fbSeq = (id) => { const f = FLIP[id]; return f[2] ? [f[2], f[3]] : FB_PP; };
+function fbAt(id, ms) { const [q, d] = fbSeq(id), tot = d.reduce((a, b) => a + b, 0); let t = ms % tot, i = 0; while (t >= d[i]) { t -= d[i]; i++; } return q[i]; }
+function fbHtml(id, fl, vw) {
+  const f = FLIP[id], ar = `aspect-ratio:${f[0]} / ${f[1]}`;
+  if (reduce()) {
+    const pick = f[2] ? [0, 1, 3] : [0, 3];
+    return `<figure class="fig fig-steps" data-figl="${fl}" aria-label="${fl}">${pick.map((n, i) => `<div><img class="fb-one" src="${fbSrc(id, n)}" alt="" style="${ar}" decoding="async"><span>${i + 1}</span></div>`).join("")}<figcaption>${vw}${CAP[id] ? `<span class="fig-cap">${CAP[id]}</span> ` : ""}Steps 1 to ${pick.length}, then repeat.</figcaption></figure>`;
+  }

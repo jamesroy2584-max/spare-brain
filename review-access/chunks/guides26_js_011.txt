@@ -1,0 +1,66 @@
+    "Scraps: double-bag them for the trash, or bury them deep where allowed. Don't dump them at boat ramps or docks. Wash the board, knife, and your hands in hot soapy water."
+  ],
+  shortcut: "Check local rules and fish advisories. Ice it right away. Use a glove and a sharp knife. Fish to 145°F, ground game 160°F, birds 165°F, bear and wild pig 160°F. Skip sick animals.",
+  avoid: ["Don't let fish or game sit warm.", "Don't fillet without a cut-resistant glove if your grip is unsteady.", "Don't eat animals that acted sick.", "Don't undercook bear or wild pig.", "Don't eat wild freshwater fish raw."],
+  sources: [FSTEMP, EPAFISH, CWD, WP_FD, WP_FIL],
+  m: G({ head: ["hungry", "fine", "bored"], kw: ["fish", "fishing", "clean fish", "fillet", "filleting", "gut fish", "scale fish", "hunting", "deer", "venison", "game", "wild game", "field dress", "rabbit", "squirrel", "cwd", "fish advisory"] })
+},
+{
+  id: "forage", grp: "grid", title: "Foraging Carefully: Wild Food for Beginners", short: "Easy starters, deadly lookalikes, permission, and the 100 percent rule", mins: 10, e: 1,
+  voice: "If you're not 100 percent sure, it's a picture, not a snack.",
+  callouts: ["Two plant guidebooks for your area.", "Start with easy ones, like blackberries.", "Wild mushrooms: look, don't eat.", "Take a little. Leave plenty."],
+  steps: [
+    "The rule: eat nothing unless you're 100 percent sure what it is. Not 90. Plants and mushrooms that kill people often look ordinary.",
+    "Learn from more than one source: two field guides written for your region, plus an experienced local person. Foraging groups, nature centers, and extension offices often run walks. Apps can help with guesses, but they don't decide what you eat.",
+    "Easy starters with few dangerous lookalikes: blackberries and raspberries (berries made of little bumps), mulberries, and dandelions (smooth leaves, one flower per hollow stem, all parts edible).",
+    "Purslane is a good one too, but learn its lookalike, spurge, which has milky sap. Purslane's sap is clear.",
+    "Beginners, skip the carrot family entirely: anything with flat umbrella-shaped clusters of small white flowers. Poison hemlock and water hemlock are among the deadliest plants in North America and Europe, and they look like wild carrot. Wild parsnip sap can blister skin in sunlight.",
+    "Mushrooms: don't eat any wild mushroom unless an expert has identified it in person. Death caps and destroying angels look plain, taste fine, and cause liver failure. Symptoms often start 6 to 24 hours later, when poisoning is harder to treat.",
+    "Where: get permission on private land, and check the rules in parks. Many ban foraging. Avoid roadsides, sprayed lawns, railroad edges, polluted water, and spots where dogs go.",
+    "Take only a small share of any patch and leave plenty for wildlife and regrowth. Skip anything rare.",
+    "Trying something new: wash the food, eat a small amount, and wait a day before eating more. Try one new food at a time, so you'll know what caused trouble.",
+    "Cook plants from water, like watercress, rather than eating them raw. They can carry parasites.",
+    "If someone feels sick after eating a wild plant or mushroom: in the U.S., call Poison Control at 1-800-222-1222 (other countries have their own). Save a piece of what was eaten. With mushrooms, call even before symptoms start.",
+    "Seated foraging works well: berry bushes at chest height, dandelions in your own unsprayed yard, a stool and a basket."
+  ],
+  shortcut: "100 percent sure or don't eat it. Two regional guides plus a local expert. Start with blackberries, mulberries, dandelions. Skip white umbrella flowers and all wild mushrooms. Permission, clean spots, small amounts. Poison Control if sick.",
+  avoid: ["Don't eat anything identified only by an app.", "Don't eat wild mushrooms without an in-person expert ID.", "Don't touch or eat white umbrella-flowered plants as a beginner.", "Don't forage roadsides or sprayed areas.", "Don't wait for symptoms after a mushroom mistake. Call right away."],
+  sources: [POISON, WP_FOR, WP_HEM2, WP_DC, WP_MP],
+  m: G({ head: ["bored", "fine", "hungry"], kw: ["foraging", "forage", "wild food", "wild edibles", "edible plants", "blackberries", "mulberries", "dandelion", "purslane", "mushrooms", "wild mushrooms", "hemlock", "poison", "poisonous plants", "field guide"] })
+},
+{
+  id: "weather", grp: "grid", title: "Reading the Weather", short: "Clouds, wind, and pressure that warn you, plus when to get inside", mins: 8, e: 1,
+  voice: "The sky usually gives notice. Learn to read it, then still check the forecast.",
+  callouts: ["Towering cloud with a flat top: storm.", "High wisps that thicken: rain within a day or so.", "Air pressure dropping on a barometer: weather is coming.", "Weather radio for official warnings."],
+  steps: [
+    "Weather mostly moves west to east in the middle latitudes (most of the U.S., Canada, Europe). Look west to see what's coming. Near the tropics and the poles, weather often moves the other way.",
+    "Puffy white clouds with flat bottoms usually mean fair weather. If they keep growing taller through the afternoon, storms may form by evening.",
+    "A tall, towering cloud with a flat, spread-out top shaped like an anvil is a thunderstorm. Get ready to go inside.",
+    "High, thin, wispy clouds that slowly thicken into a gray sheet often mean rain or snow within a day or so. A ring (halo) around the sun or moon is the same sign.",
+    "\"Red sky at night\" sometimes works in the middle latitudes: red sunset light means clearer air to the west. A red sunrise can mean moisture moving in. Treat it as a hint, not a forecast.",
+    "Pressure: a barometer that drops quickly means stormy weather is coming. Rising means clearing. Many phones have a pressure sensor and free barometer apps that work offline.",
+    "Wind: a sudden shift in direction, a cool gust, or a sudden calm before a dark cloud often comes right before a storm.",
+    "Thunder: if you can hear thunder, you're close enough to be struck. Go inside a building or a hard-topped car. Wait 30 minutes after the last thunder before going back out.",
+    "Distance to a storm: count seconds from flash to thunder. Divide by 5 for miles, or by 3 for kilometers. Under 30 seconds means go in now.",
+    "Tornado signs: a dark, greenish sky, large hail, a loud roar like a train, or a low, rotating cloud. Go to the lowest floor, an interior room with no windows, and cover your head.",
+    "Floods: turn around at water over a road. Six inches (15 cm) of moving water can knock you down, and a foot (30 cm) can float many cars.",
+    "Watch vs. warning: a watch means conditions are right for that kind of storm, so get ready. A warning means the storm is happening or about to, so act now.",
+    "The sky is a backup. A weather radio, an alert app, or local radio is the main source (see the Radios guide). Heat and cold have their own guide too."
+  ],
+  shortcut: "Look west. Puffy clouds growing tall by afternoon: storms later. Anvil top: storm now. Thickening high wisps or a halo: rain in a day or so. Falling pressure: weather coming. Hear thunder, go inside. Turn around at flooded roads.",
+  avoid: ["Don't stay outside when you can hear thunder.", "Don't shelter under a lone tree in a storm.", "Don't drive or walk into floodwater.", "Don't rely on sky signs instead of official warnings."],
+  sources: [NWSL, NWST, NWSF, WP_CLOUD, WP_RSKY],
+  m: G({ head: ["anxious", "fine", "bored"], kw: ["weather", "clouds", "storm", "thunderstorm", "lightning", "thunder", "tornado", "flood", "barometer", "pressure", "forecast", "red sky", "halo", "watch vs warning", "severe weather"] })
+},
+{
+  id: "knots", grp: "grid", title: "Six Knots Worth Knowing", short: "A fixed loop, a quick tie to a post, an adjustable line, and joining ropes", mins: 10, e: 1,
+  voice: "Six knots cover nearly everything around the house and yard.",
+  callouts: ["Bowline: a loop that won't slip.", "Clove hitch: a quick tie around a post.", "Taut-line hitch: slides to tighten a line.", "Square knot: ties up a bundle."],
+  steps: [
+    "The picture shows where each knot gets used. For tying, the step-by-step pictures in sources are much clearer than words, so look there when you have internet. Practice each knot with a shoelace first.",
+    "Words used here: the working end is the end you tie with. The standing part is the rest of the rope.",
+    "Bowline (a fixed loop that won't slip or jam, and unties easily after a load): make a small overhand loop in the standing part. Bring the working end up through it (out of the hole), around behind the standing part (around the tree), and back down through the small loop (down the hole). Pull tight.",
+    "Clove hitch (a quick tie to a post or rail): wrap the rope around the post, cross over the first wrap, wrap again, and tuck the end under that second wrap. A clove hitch can loosen if the pull shifts, so add two half hitches for anything important.",
+    "Two half hitches (tie a rope to a ring, tree, or handle): pass the end around the object, then wrap the end around the standing part and tuck it through the loop you just made. Do this twice in the same direction.",
+    "Taut-line hitch (an adjustable loop for tent lines, tarps, and clotheslines): pass the end around the stake. Wrap the end twice around the standing part inside the loop, then once more outside the loop, and tuck the end through. Slide the knot to tighten or loosen the line.",
+    "Square knot (tie up a bundle, a bag, or a bandage): right over left and under, then left over right and under. The two loops should lie flat and match. If they don't lie flat, you've tied a granny knot, which slips.",

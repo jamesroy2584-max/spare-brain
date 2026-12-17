@@ -1,0 +1,67 @@
+    const im = new Image(); im.onload = () => { c.drawImage(im, 340, 110, 400, 504); text(); }; im.onerror = text; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    function text() { c.fillStyle = "#FFB547"; c.font = "700 46px system-ui, sans-serif"; c.textAlign = "center"; c.fillText(`${p.name || "Your bot"} says:`, 540, 690);
+      c.fillStyle = "#F3ECDF"; c.font = "600 52px system-ui, sans-serif"; const W = msg.split(" "), L = []; let s = ""; for (const w of W) { const t = s ? s + " " + w : w; if (c.measureText(t).width > 860) { L.push(s); s = w; } else s = t; } if (s) L.push(s);
+      L.slice(0, 4).forEach((l, i) => c.fillText(l, 540, 770 + i * 66)); c.fillStyle = "#b8b0a0"; c.font = "500 32px system-ui, sans-serif"; c.fillText("Made with Spare Brain, a free app", 540, 990); }
+  }
+  function bind(m) {
+    const f = F(); let funK = null;
+    $$("[data-lf-fun]", m).forEach((b) => b.onclick = () => { funK = b.dataset.lfFun; const box = $(".lf-note", m); if (funK === "smile" && box) { box.hidden = false; $("#lf-note", m).focus(); return; } add(); });
+    const add = (note) => { f.L.push({ k: funK, d: today(), at: Date.now(), ...(note ? { note } : {}) }); if (f.L.length > 400) f.L.splice(0, f.L.length - 400); save(); toast("Saved to your scrapbook."); H.render(); };
+    const sv = $("[data-lf-save]", m); if (sv) sv.onclick = () => add(($("#lf-note", m).value || "").trim().slice(0, 80));
+    $$("[data-lf-on]", m).forEach((b) => b.onchange = () => { f.on[b.dataset.lfOn] = b.checked; save(); });
+    const aw = $("#lf-away", m); if (aw) aw.onchange = () => { P().away = aw.checked; save(); };
+    $$("[data-lf-pg]", m).forEach((b) => b.onclick = () => { page = Math.max(0, page + +b.dataset.lfPg); H.render(); window.scrollTo(0, 0); });
+    $$("[data-lf-card]", m).forEach((b) => b.onclick = () => { cardD = b.dataset.lfCard; cardI = 0; cardTxt = ""; openMode("card"); });
+    $$("[data-lf-o]", m).forEach((b) => b.onclick = () => { cardI = +b.dataset.lfO; cardTxt = ""; H.render(); });
+    const own = $("#lf-own", m); if (own) own.oninput = () => { cardTxt = own.value.slice(0, 90); cardI = cardTxt.trim() ? -1 : 0; $$("[data-lf-o]", m).forEach((x) => { x.classList.toggle("on", cardI === +x.dataset.lfO); x.setAttribute("aria-pressed", String(cardI === +x.dataset.lfO)); }); paint(m); };
+    const sh = $("[data-lf-share]", m); if (sh) sh.onclick = () => { const cv = $("#lf-cv", m); cv.toBlob(async (bl) => { const file = new File([bl], `postcard-${cardD || today()}.png`, { type: "image/png" });
+      try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+      const a = document.createElement("a"); a.href = URL.createObjectURL(bl); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); toast("Postcard saved as a picture."); }, "image/png"); };
+    paint(m);
+  }
+  return { home, settings, modeV, bind, tick, stampsUp, reset: () => { page = 0; } };
+})();
+
+// ---- views ----
+// ---- v220 phase 2/3: outfits. Hats sit beside the antenna; nothing covers the light. ----
+const AN = { g: { h: [80, 71, 1], b: [100, 136], s: [126, 194] }, y: { h: [82, 83, 1], b: [100, 141], s: [130, 192] }, c: { h: [100, 104, .55], b: [100, 163, .72], s: [53, 153, .75] }, l: { h: [100, 91, 1], b: [100, 151], s: [58, 156] } };
+function accSvg(k, look) {
+  const a = AN[look] || AN.g, [hx, hy, sc] = a.h, [cx, cy] = SCR[look] || SCR.g, ln = 'stroke="#4a3b2f" stroke-width="1.6"';
+  const hat = (inner) => `<g transform="translate(${hx} ${hy}) scale(${sc}) rotate(${look === "c" || look === "l" ? 0 : -10})">${inner}</g>`;
+  if (k === "beanie") return hat(`<path d="M-17 0Q-17-22 0-23Q17-22 17 0Z" fill="#5B7DB1" ${ln}/><rect x="-18" y="-4" width="36" height="8" rx="3" fill="#EDE6D3" ${ln}/><circle cx="0" cy="-25" r="5" fill="#EDE6D3" ${ln}/>`);
+  if (k === "party") return hat(`<path d="M-13 0L0-32L13 0Z" fill="#E58FB0" ${ln}/><path d="M-8-11L8-11M-4.5-21L4.5-21" stroke="#FFF1C4" stroke-width="3"/><circle cx="0" cy="-33" r="4" fill="#FFD27A" ${ln}/>`);
+  if (k === "crown") return hat(`<path d="M-15 0V-17L-7.5-8L0-20L7.5-8L15-17V0Z" fill="#F2C14E" ${ln}/><circle cx="0" cy="-6" r="2.6" fill="#D9534F"/>`);
+  if (k === "pumpkin") return hat(`<ellipse cx="0" cy="-9" rx="13" ry="10" fill="#E8833A" ${ln}/><path d="M-4-17Q0-4 4-17M0-18V-9" stroke="#b8601f" stroke-width="1.4" fill="none"/><path d="M0-19q1-6 5-7" stroke="#5c7a3a" stroke-width="3" fill="none" stroke-linecap="round"/>`);
+  if (k === "flower") return hat(`<g transform="translate(0 -8)">${[0, 72, 144, 216, 288].map((r) => `<ellipse cx="0" cy="-6.5" rx="4.2" ry="6.2" fill="#F6A6C1" ${ln} transform="rotate(${r})"/>`).join("")}<circle r="4" fill="#FFD27A" ${ln}/></g>`);
+  if (k === "glasses" || k === "shades") { const f = k === "shades" ? 'fill="#2b2b2b" fill-opacity=".88"' : 'fill="#fff" fill-opacity=".15"'; return `<g ${ln.replace("1.6", "2.2")}><circle cx="${cx - 11}" cy="${cy - 3}" r="8.5" ${f}/><circle cx="${cx + 11}" cy="${cy - 3}" r="8.5" ${f}/><path d="M${cx - 2.5} ${cy - 4}q2.5-2 5 0" fill="none"/></g>`; }
+  if (k === "bow") { const [x, y, bs = 1] = a.b; return `<g ${ln} transform="translate(${x} ${y}) scale(${bs}) translate(${-x} ${-y})"><path d="M${x} ${y}l-13-7v14z" fill="#D9534F"/><path d="M${x} ${y}l13-7v14z" fill="#D9534F"/><circle cx="${x}" cy="${y}" r="3.6" fill="#b63c38"/></g>`; }
+  if (k === "star" || k === "leaf") { const [x, y, ss = 1] = a.s, inner = accSt(k, x, y); return ss === 1 ? inner : `<g transform="translate(${x} ${y}) scale(${ss}) translate(${-x} ${-y})">${inner}</g>`; }
+  return "";
+}
+function accSt(k, x, y) { const ln = 'stroke="#4a3b2f" stroke-width="1.6"';
+  if (k === "star") { let d = ""; for (let i = 0; i < 10; i++) { const r = i % 2 ? 3.4 : 8, t = Math.PI / 5 * i - Math.PI / 2; d += (i ? "L" : "M") + (x + r * Math.cos(t)).toFixed(1) + " " + (y + r * Math.sin(t)).toFixed(1); } return `<path d="${d}Z" fill="#FFD27A" ${ln}/>`; }
+  return `<g transform="rotate(-25 ${x} ${y})"><path d="M${x} ${y - 9}Q${x + 9} ${y} ${x} ${y + 9}Q${x - 9} ${y} ${x} ${y - 9}Z" fill="#D9822B" ${ln}/><path d="M${x} ${y - 8}V${y + 11}" stroke="#8a4f17" stroke-width="1.3"/></g>`;
+  return "";
+}
+const SHOP = [["bow", "Bow tie", 4], ["star", "Star sticker", 4], ["glasses", "Round glasses", 6], ["flower", "Flower", 6], ["party", "Party hat", 8], ["crown", "Little crown", 12]];
+const SEAS_N = { beanie: "Winter beanie", pumpkin: "Tiny pumpkin", flower: "Spring flower", shades: "Summer shades", leaf: "Autumn leaf" };
+function season() { const n = new Date(), m = n.getMonth(), d = n.getDate(); if (m === 9 && d >= 20) return "pumpkin"; if (m === 11 || m < 2) return "beanie"; if (m < 5) return "flower"; if (m < 8) return "shades"; return "leaf"; }
+function wear() { const p = P(); if (p.wear === "none") return ""; if (p.wear && (p.acc || []).includes(p.wear)) return p.wear; return p.season === false ? "" : season(); }
+
+// ---- care helpers ----
+function mark(k) { const p = P(), d = today(); p.own ||= {}; (p.own[d] ||= []).includes(k) || p.own[d].push(k); Object.keys(p.own).sort().slice(0, -21).forEach((x) => delete p.own[x]); save(); }
+let wl = null;
+async function wake() { try { if (navigator.wakeLock && !wl) { wl = await navigator.wakeLock.request("screen"); wl.addEventListener?.("release", () => { wl = null; }); } } catch (e) { wl = null; } }
+function unwake() { try { wl && wl.release(); } catch (e) {} wl = null; }
+
+// ---- modes: hang out, stay with me, doodle, tell, hug, shop ----
+let mode = null, mt = 0, mt2 = 0, mT0 = 0, mLine = "", stayK = "", crisis = false, said = "";
+const HOBBY = ["I'm reading a tiny book. You do your thing.", "Tuning my dial to a quiet station.", "Counting the stripes on a pebble.", "Humming along to nothing in particular.", "Watching dust float in my light.", "Organizing my pebbles by color. Again."];
+const TASKS = [["dishes", "Dishes", "washing my tiny cup"], ["laundry", "Laundry", "folding my little cloth"], ["paper", "Paperwork", "sorting my sticky notes"], ["tidy", "Tidying", "dusting my dial"], ["email", "Email", "clearing static off my screen"], ["ready", "Getting ready", "polishing my antenna"], ["study", "Studying", "reading my manual"], ["other", "Something else", "doing a small chore of my own"]];
+const CHORE = [[/dish|wash|cup|plate|kitchen/i, "washing my tiny cup"], [/laundr|cloth|fold|sheet/i, "folding my little cloth"], [/e-?mail|inbox|message|text|call/i, "clearing static off my screen"], [/paper|bill|form|tax|mail|budget/i, "sorting my sticky notes"], [/tidy|clean|vacuum|sweep|trash|declutter/i, "dusting my dial"], [/shower|bath|teeth|dress|ready|shave/i, "polishing my antenna"], [/study|read|homework|learn|class/i, "reading my manual"], [/cook|meal|food|eat/i, "stirring a pretend pot"]];
+const choreFor = (t) => (CHORE.find(([r]) => r.test(t)) || [0, "doing a small chore of my own"])[1];
+let stayT = null, stayEd = false;
+const CARE_ST = [["checkin", "Check-in"], ["meds", "Take meds"], ["water", "Drink water"], ["eat", "Eat something"], ["move", "Move a little"]];
+const CARE_CH = { meds: "checking my battery", water: "topping off my coolant", eat: "having a tiny snack of static", move: "rolling around my corner" };
+const HEARD = ["Tell me everything. I've got all day.", "I could listen to this forever.", "Static-free reception. I got all of it.", "That's interesting. Thank you for telling me.", "I love when you tell me about stuff."];
+const CRISIS = /suicid|kill(ing)? myself|want(ed)? to die|wanna die|end (my|it) (life|all)|self[- ]?harm|hurt(ing)? myself|cut(ting)? myself|no reason to live|better off dead/i;

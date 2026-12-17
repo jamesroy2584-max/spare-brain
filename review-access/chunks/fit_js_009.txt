@@ -1,0 +1,68 @@
+  const B = a.body || {}, pb = prev && prev.body || {}, hr = { ...(a.hr0 || {}), ...(a.hr1 || {}) }, ph = prev && prev.hr || {};
+  const extra = [...BODYF.filter(([k]) => B[k]).map(([k, l, u]) => `${l} ${B[k]} ${u}${pb[k] ? ` (was ${pb[k]})` : ""}`), hr.rest ? `Resting pulse ${hr.rest}${ph.rest ? ` (was ${ph.rest})` : ""}` : "", hr.post && hr.rec ? `Recovery: dropped ${hr.post - hr.rec} beats in 1 minute${ph.post && ph.rec ? ` (was ${ph.post - ph.rec})` : ""}` : ""].filter(Boolean);
+  return `<section class="fx fx-chkv"><div class="g-toprow"><button class="btn ghost sm" id="fc-x" hidden>← Exercise</button></div><p class="eyebrow">Fitness check · results</p><h1>${prev ? "Since last time" : "Your starting line"}</h1>
+    ${tired ? `<p class="sm fc-tired"><b>Tired day.</b> Scores often run lower when you're tired, so compare these loosely. ${P && P.n < P_N ? "Your plan stays where it is." : "Starting gentle is fine. The weekly check-in moves it up if it's too easy."}</p>` : ""}
+    ${prev && prev !== checks()[checks().length - 1] ? `<p class="muted fine">Compared with ${esc(dayLbl(prev.d))}, your last check that wasn't a tired day.</p>` : ""}
+    <ul class="fc-res">${rows}</ul>
+    ${extra.length ? `<p class="sm fc-extra">${extra.map(esc).join(" · ")}</p>` : ""}
+    ${!Object.keys(L).length ? `<div class="fx-plan fx-sec"><p class="sm">Nothing was measured this time, and that's fine. Your plan stays as it is.</p><div class="cta-row"><button class="btn primary" id="fc-keep">Save and finish</button></div></div></section>` : `    <div class="fx-plan fx-sec"><p class="eyebrow">Recommended</p><h2>${esc(T.name)}${r.n ? ", starting week 2" : ""}</h2><p class="muted sm">Because ${esc(r.why)}.${r.n ? " Your scores say week 1 would bore you." : ""} ${T.desc ? esc(T.desc) : ""}</p>${r.alt ? `<p class="muted sm">${r.alt === "kb" ? "Kettlebell plan once your scores are solid." : `Your scores also point to ${esc(PROG[r.alt].name.toLowerCase().replace("pt-", "PT-"))}. Try it after this one, or pick it below.`}</p>` : ""}
+    ${same ? `<p class="sm">That's the plan you're already on. Keep going.</p>` : ""}
+    <label class="fx-ck"><input type="checkbox" id="fc-rt" ${H.hasLinked("plan") ? "disabled" : "checked"}> ${H.hasLinked("plan") ? "Sessions are already on your list" : `Put sessions on my list (${daily(r.track) ? "daily" : "every other day"}), a weekly check-in, and the next full check`}</label>
+    <div class="cta-row">${hold ? `<button class="btn primary" id="fc-keep">Save, keep my plan</button><button class="btn ghost" id="fc-use" data-t="${r.track}" data-n="${r.n}">Switch to ${esc(T.name.toLowerCase().replace("pt-", "PT-"))} anyway</button>` : same ? `<button class="btn primary" id="fc-keep">Save and keep going</button>` : `<button class="btn primary" id="fc-use" data-t="${r.track}" data-n="${r.n}">Start ${esc(T.name.toLowerCase().replace("pt-", "PT-"))}</button>${P && P.n < P_N ? `<button class="btn ghost" id="fc-keep">Keep my current plan</button>` : `<button class="btn ghost" id="fc-pick">Pick a different plan</button>`}`}</div></div></section>`}`;
+}
+function cSave() {
+  const a = fChk.a, rec = { d: today(), a, lv: levels(a), feel: a.feel, ...(a.feel != null && a.feel <= 2 ? { tired: 1 } : {}) }; delete fit().part;
+  if (a.body && Object.keys(a.body).length) { rec.body = a.body; if (a.body.ht) fit().ht = a.body.ht; }
+  const hr = { ...(a.hr0 || {}), ...(a.hr1 || {}) }; if (Object.keys(hr).length) rec.hr = hr;
+  const C = checks(); if (C.length && C[C.length - 1].d === today()) C.pop(); C.push(rec); save(); H.linkDone("check"); return rec;
+}
+const every = () => fit().every || 4;
+function wkLinked() { if (!H.hasLinked("week")) H.addLinked({ fit: "week", title: "Weekly fitness check-in (1 min)", rep: 7, mins: 1, eff: 1, due: isoOff(7), notes: "Three quick questions on Exercise. The plan holds, steps up, or steps back." }, true); }
+function cRoutine(track) {
+  const box = $("#fc-rt"); if (!box || !box.checked || box.disabled) return false;
+  H.addLinked({ fit: "plan", title: `Starter plan: ${PROG[track].name.toLowerCase().replace("pt-", "PT-")} session`, rep: daily(track) ? 1 : 2, mins: track === "run" ? 30 : 15, eff: track === "seat" || daily(track) ? 1 : 2, notes: "Opens the Exercise screen.\nFinish the session there and this checks itself off." }, true);
+  if (!H.hasLinked("check")) H.addLinked({ ...rtDef("check"), due: isoOff(7 * every()) }, true);
+  wkLinked();
+  return true;
+}
+function bCheck(m) {
+  const C = fChk, s = CHK[C.i], tm = (C.tm ||= {});
+  const x = $("#fc-x", m); if (x) x.onclick = () => { cStop(); fChk = null; render(); scrollTo(0, 0); };
+  $$("[data-fcfeel]", m).forEach((b) => b.onclick = () => { C.feel = +b.dataset.fcfeel; render(); });
+  const go = $("#fc-go", m); if (go) go.onclick = () => { const pt = part(); C.tm = {};
+    if (pt) { C.a = { ...pt.a }; C.a.feel = Math.min(pt.a.feel ?? 3, C.feel); C.i = pt.i; C.d0 = pt.d0; } else { C.a = { feel: C.feel }; C.i = 0; }
+    while (C.i < CHK.length && !shown(CHK[C.i], C.a)) C.i++; render(); scrollTo(0, 0); };
+  const ov = $("#fc-over", m); if (ov) ov.onclick = () => { delete fit().part; save(); render(); };
+  const x2 = $("#fc-x2", m); if (x2) x2.onclick = () => { fChk = null; render(); scrollTo(0, 0); };
+  const lt = $("#fc-later", m); if (lt) lt.onclick = () => { fit().later = isoOff(2); const t = H.S().tasks.find((x) => x.fit === "check" && !x.done); if (t) t.due = isoOff(2); save(); fChk = null; render(); scrollTo(0, 0); toast("OK. The fitness check moved 2 days later. Rest well."); };
+  const ps = $("#fc-pause", m); if (ps) ps.onclick = () => { cStop(); const n = partN(C.a, C.i); if (n) { fit().part = { a: C.a, i: C.i, d0: C.d0 || today() }; save(); toast(`Saved. You got through ${n} part${n === 1 ? "" : "s"}. Pick up any day from Exercise.`); } fChk = null; render(); scrollTo(0, 0); };
+  const step = (d) => { cStop(); C.i += d; while (C.i >= 0 && C.i < CHK.length && !shown(CHK[C.i], C.a)) { delete C.a[CHK[C.i].k]; C.i += d; } C.tm = {}; if (C.i < 0) C.i = -1; render(); scrollTo(0, 0); };
+  const pv = $("#fc-prev", m); if (pv) pv.onclick = () => step(-1);
+  const sk = $("#fc-skip", m); if (sk) sk.onclick = () => { delete C.a[s.k]; step(1); };
+  $$("[data-fcopt]", m).forEach((b) => b.onclick = () => { C.a[s.k] = +b.dataset.fcopt; step(1); });
+  $$("[data-fcver]", m).forEach((b) => b.onclick = () => { tm.v = b.dataset.fcver; render(); });
+  const timer = (t0) => { C.tm = { ...tm, left: t0, n: 0, el: 0, run: true, done: false }; beep(660, 0.15); buzz(40); wake(true); render();
+    const up = s.up && !s.kind, keep = s.kind === "pulse" || s.k === "bal";
+    if (s.beat) { let bn = 0; cbeat = setInterval(() => beep(bn++ % 4 < 2 ? 620 : 520, 0.05, 0.3), s.beat); }
+    ctick = setInterval(() => { const t = C.tm; if (up) { t.el++; if (t.el >= s.t) { t.run = false; t.done = true; cStop(); beep(880, 0.3); buzz(200); render(); return; } } else { t.left--; if (t.left <= 3 && t.left > 0) beep(520, 0.06); if (t.left <= 0) { t.run = false; t.done = s.kind !== "pulse"; cStop(); beep(880, 0.3); buzz(200); render(); if (s.kind === "pulse") toast(t0 === 60 ? "One minute. Take your pulse again now." : "Time. Times your count by 4."); return; } }
+      const c = $("#fc-clock"); if (c) c.textContent = up ? secs(t.el) : keep ? `${t.left} sec` : t.left; }, 1000); };
+  const st = $("#fc-start", m); if (st) st.onclick = () => { if (s.kind === "pulse") keepVals(); timer(+(st.dataset.t || s.t)); };
+  const st2 = $("#fc-start2", m); if (st2) st2.onclick = () => { keepVals(); timer(60); };
+  const tap = $("#fc-tap", m); if (tap) tap.onpointerdown = (ev) => { ev.preventDefault(); C.tm.n++; beep(440, 0.05); buzz(20); tap.querySelector("b").textContent = C.tm.n; };
+  const sp = $("#fc-stop", m); if (sp) sp.onclick = () => { cStop(); C.tm.run = false; C.tm.done = true; render(); };
+  $$("[data-fcn]", m).forEach((b) => b.onclick = () => { tm.n = Math.max(0, Math.min(200, tm.n + +b.dataset.fcn)); render(); });
+  const hd = $("#fc-hands", m); if (hd) hd.onchange = () => { tm.hands = hd.checked; };
+  const rd = $("#fc-redo", m); if (rd) rd.onclick = () => { C.tm = { v: tm.v }; render(); };
+  const ct = $("#fc-cant", m); if (ct) ct.onclick = () => { C.a.legs = { n: 0, hands: true, cant: true }; step(1); };
+  function keepVals() {
+    if (s.kind === "pulse") { const v = {}; $$("[data-fchr]", m).forEach((i) => { const n = bpm(i.value); if (n) v[i.dataset.fchr] = n; }); if (Object.keys(v).length) C.a[s.k] = v; else delete C.a[s.k]; }
+    if (s.kind === "body") { const v = {}; const ft = +$("#fc-ft", m).value || 0, inch = +$("#fc-in", m).value || 0; if (ft >= 3 && ft <= 8) v.ht = ft * 12 + Math.min(11, Math.max(0, Math.round(inch))); $$("[data-fcb]", m).forEach((i) => { const n = Math.round(+i.value * 10) / 10; if (n > 0 && n < 1000) v[i.dataset.fcb] = n; }); if (Object.keys(v).length) C.a.body = v; else delete C.a.body; }
+  }
+  const nx = $("#fc-next", m); if (nx) nx.onclick = () => {
+    if (s.kind === "count") C.a[s.k] = s.k === "legs" ? { n: tm.n, hands: !!tm.hands } : { n: tm.n, ...(s.vers ? { v: tm.v } : {}) };
+    else if (s.k === "end" || s.k === "step") C.a[s.k] = Math.min(s.t, tm.el);
+    else keepVals();
+    step(1);
+  };
+  const fin = (msg) => { fChk = null; render(); $(".fx-plan")?.scrollIntoView({ block: "start" }); toast(msg); };
+  const use = $("#fc-use", m); if (use) use.onclick = () => { cSave(); const t = use.dataset.t, n = +use.dataset.n, was = fit().prog; fit().prog = { track: t, n, done: [], hist: [], start: today(), from: "check" }; save(); const rt = cRoutine(t);

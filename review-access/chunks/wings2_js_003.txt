@@ -1,0 +1,54 @@
+    n_horn: () => SV(`<ellipse cx="44" cy="58" rx="36" ry="30" fill="#4ECDC4" stroke="#2a8a84" stroke-width="2"/>${[[20, 44], [30, 76], [56, 82], [60, 36]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#2a8a84" opacity=".6"/>`).join("")}<path d="M20 30 Q14 10 30 6 L38 28" fill="#FFB547" stroke="#C07A1A" stroke-width="2"/>${eye(32, 46, 7)}${eye(54, 44, 7)}<path d="M50 66 L80 56 L100 40 L102 74 L80 66Z" fill="#E04A8A" stroke="#a02a5a" stroke-width="2"/><path d="M84 52 L98 60 M84 62 L98 66" stroke="#FFF6C8" stroke-width="2"/><path d="M30 64 Q40 72 50 66" stroke="#1a4a46" stroke-width="3" fill="none" stroke-linecap="round"/>${[[96, 30], [104, 84], [88, 90]].map(([x, y]) => `<path d="M${x} ${y} l3 -6 l3 6Z" fill="#FFF6C8"/>`).join("")}`),
+    n_glass: () => SV(`<rect x="14" y="-6" width="72" height="10" rx="3" fill="#7A4A2A" stroke="#4a2a14" stroke-width="2"/><rect x="14" y="92" width="72" height="10" rx="3" fill="#7A4A2A" stroke="#4a2a14" stroke-width="2"/><path d="M18 4 L18 92 M82 4 L82 92" stroke="#7A4A2A" stroke-width="4"/><path d="M24 4 Q24 34 46 46 L46 50 Q24 62 24 92 L76 92 Q76 62 54 50 L54 46 Q76 34 76 4Z" fill="#E8F6FF" fill-opacity=".5" stroke="#D8B860" stroke-width="2.5"/><path d="M30 92 Q50 70 70 92Z" fill="#D8B860"/><circle cx="50" cy="44" r="2.5" fill="#D8B860"/>${glow(38, 22, 6, "#FFF0B0")}${glow(62, 22, 6, "#FFF0B0")}<path d="M38 34 Q50 28 62 34" stroke="#4a2a14" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M34 14 L42 18 M66 14 L58 18" stroke="#4a2a14" stroke-width="3" stroke-linecap="round"/>`),
+  };
+
+  function hiss(ac, o, t, dur, f, q, amp, type = "bandpass") {
+    const n = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = noiseBuf(ac, dur + 0.05); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(amp, t + Math.min(0.02, dur / 4)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); n.connect(fl).connect(g).connect(o); n.start(t); n.stop(t + dur + 0.05);
+  }
+  const drip = (ac, o, t, f = 1400) => chirp(ac, o, t, f, f * 2.2, 0.08, 0.3, "sine");
+  const SND = {
+    c_eel: (ac, o, t) => { voice(ac, o, t, { pitch: [260, 180, 300, 160], dur: 0.6, form: [[500, 3, 1], [900, 4, 0.5]], vib: [9, 30], amp: 0.8 }); drip(ac, o, t + 0.7, 1200); },
+    c_crab: (ac, o, t) => { [0, 0.09, 0.18, 0.27].forEach((d) => chirp(ac, o, t + d, R(2400, 3000), R(1600, 2000), 0.03, 0.5, "square")); drip(ac, o, t + 0.45); drip(ac, o, t + 0.6, 1700); },
+    c_mold: (ac, o, t) => { hiss(ac, o, t, 0.4, 700, 1.5, 0.35, "lowpass"); voice(ac, o, t + 0.3, { pitch: [150, 120, 100], dur: 0.6, form: [[380, 3, 1], [700, 4, 0.5]], growl: 30, amp: 0.9 }); },
+    c_gutter: (ac, o, t) => { [0, 0.2, 0.4].forEach((d) => drip(ac, o, t + d, 900 + d * 600)); voice(ac, o, t + 0.6, { pitch: [120, 160, 90], dur: 1.0, form: [[420, 3, 1], [820, 4, 0.6]], growl: 10, vib: [5, 20], amp: 1.2 }); },
+    g_vine: (ac, o, t) => { [0, 0.15].forEach((d) => { hiss(ac, o, t + d, 0.05, 2600, 2, 0.5, "highpass"); chirp(ac, o, t + d, 200, 90, 0.08, 0.6, "square"); }); voice(ac, o, t + 0.4, { pitch: [420, 300], dur: 0.3, form: [[900, 5, 1], [1600, 6, 0.5]], growl: 20, amp: 0.8 }); },
+    g_spore: (ac, o, t) => { voice(ac, o, t, { pitch: [600, 900], dur: 0.25, form: [[1200, 5, 1], [2200, 6, 0.4]], amp: 0.6 }); hiss(ac, o, t + 0.3, 0.35, 3000, 0.7, 0.5, "highpass"); },
+    g_snail: (ac, o, t) => { voice(ac, o, t, { wave: "triangle", pitch: [200, 230, 210, 240], dur: 1.0, form: [[500, 3, 1], [1000, 4, 0.4]], vib: [3, 15], att: 0.2, amp: 0.7 }); },
+    g_queen: (ac, o, t) => { hiss(ac, o, t, 0.5, 400, 1, 0.3, "lowpass"); voice(ac, o, t + 0.3, { pitch: [180, 260, 140], dur: 1.0, form: [[480, 4, 1], [900, 5, 0.6]], growl: 16, vib: [6, 22], amp: 1.2 }); chirp(ac, o, t + 1.3, 1568, 2093, 0.25, 0.25, "triangle"); },
+    a_mouse: (ac, o, t) => { [0, 0.12, 0.24, 0.36].forEach((d) => chirp(ac, o, t + d, 2400, 2600, 0.06, 0.3, "sine")); [0.5, 0.56, 0.62].forEach((d) => chirp(ac, o, t + d, 3200, 3000, 0.02, 0.4, "square")); },
+    a_jack: (ac, o, t) => { const b = ac.createOscillator(), g = ac.createGain(); b.type = "triangle"; b.frequency.setValueAtTime(200, t); b.frequency.exponentialRampToValueAtTime(900, t + 0.25); b.frequency.exponentialRampToValueAtTime(300, t + 0.5); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55); b.connect(g).connect(o); b.start(t); b.stop(t + 0.6); voice(ac, o, t + 0.5, { pitch: [500, 800, 400], dur: 0.35, form: [[1000, 5, 1], [1800, 6, 0.5]], amp: 0.8 }); },
+    a_twirl: (ac, o, t) => { [1568, 1760, 2093, 1760, 1568, 1319].forEach((f, i) => chirp(ac, o, t + i * 0.12, f, f, 0.3, 0.2, "sine")); },
+    a_tinker: (ac, o, t) => { [0, 0.18, 0.36, 0.54].forEach((d, i) => chirp(ac, o, t + d, i % 2 ? 1200 : 1600, 900, 0.03, 0.6, "square")); voice(ac, o, t + 0.7, { pitch: [110, 140, 85], dur: 1.0, form: [[420, 4, 1], [800, 5, 0.6]], growl: 8, amp: 1.2 }); },
+    x_tinsel: (ac, o, t) => { hiss(ac, o, t, 0.6, 6000, 0.8, 0.25, "highpass"); [2637, 3136, 2637].forEach((f, i) => chirp(ac, o, t + 0.2 + i * 0.1, f, f, 0.2, 0.15, "triangle")); },
+    x_ginger: (ac, o, t) => { voice(ac, o, t, { pitch: [160, 220, 130], dur: 0.5, form: [[500, 4, 1], [950, 5, 0.5]], growl: 26, amp: 1.0 }); [0.55, 0.62].forEach((d) => hiss(ac, o, t + d, 0.04, 2000, 2, 0.5)); },
+    x_crack: (ac, o, t) => { [0, 0.2].forEach((d) => { chirp(ac, o, t + d, 900, 300, 0.05, 0.8, "square"); hiss(ac, o, t + d, 0.04, 2500, 1.5, 0.6); }); voice(ac, o, t + 0.45, { pitch: [300, 380, 260], dur: 0.35, form: [[700, 5, 1], [1300, 6, 0.5]], amp: 0.8 }); },
+    x_globe: (ac, o, t) => { for (let i = 0; i < 8; i++) chirp(ac, o, t + i * 0.06, R(2500, 4000), R(2000, 3000), 0.15, 0.12, "sine"); voice(ac, o, t + 0.5, { pitch: [130, 170, 100], dur: 1.0, form: [[440, 4, 1], [850, 5, 0.6]], growl: 12, vib: [5, 18], amp: 1.2 }); },
+    n_spark: (ac, o, t) => { for (let i = 0; i < 14; i++) hiss(ac, o, t + i * 0.03 + R(0, 0.015), 0.02, R(4000, 8000), 2, R(0.2, 0.5), "highpass"); chirp(ac, o, t + 0.5, 1319, 1760, 0.2, 0.2, "triangle"); },
+    n_balloon: (ac, o, t) => { const b = ac.createOscillator(), g = ac.createGain(); b.type = "sawtooth"; b.frequency.setValueAtTime(700, t); b.frequency.exponentialRampToValueAtTime(120, t + 0.7); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.75); b.connect(g).connect(o); b.start(t); b.stop(t + 0.8); },
+    n_horn: (ac, o, t) => { const b = ac.createOscillator(), g = ac.createGain(); b.type = "square"; b.frequency.setValueAtTime(440, t); b.frequency.linearRampToValueAtTime(470, t + 0.4); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.2, t + 0.03); g.gain.setValueAtTime(0.2, t + 0.35); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45); b.connect(g).connect(o); b.start(t); b.stop(t + 0.5); voice(ac, o, t + 0.55, { pitch: [700, 900], dur: 0.15, form: [[1200, 5, 1], [2200, 6, 0.4]], amp: 0.6 }); },
+    n_glass: (ac, o, t) => { hiss(ac, o, t, 0.7, 3000, 0.8, 0.2, "highpass"); [0, 0.5].forEach((d) => chirp(ac, o, t + d, 1047, 1040, 0.5, 0.3, "sine")); voice(ac, o, t + 0.9, { pitch: [140, 110, 80], dur: 0.9, form: [[420, 4, 1], [820, 5, 0.6]], growl: 8, amp: 1.1 }); },
+  };
+
+  MON.forEach((m) => GOB.by[m[0]] = m);
+  Object.assign(GOB.SCREAM, SND);
+  Object.assign(GOB.LVL, Object.fromEntries(MON.map(([k]) => [k, 0.85])));
+  const baseFace = GOB.face; GOB.face = (k) => (FACE[k] ? FACE[k]() : baseFace(k));
+
+  // ---- The wings ----
+  // season: holiday key from visitors.js (null = pop-up, any time). pool: [creature, weight]; holiday wings mix in that holiday's visitors.
+  // boss: [trophy key, name, creature]. art: door picture. music: track key in chip.js. lines: flavor for floors 2-5.
+  const W = [
+    { id: "cellar", name: "Flooded Cellar", door: ["Flooded stairs", "Into the Flooded Cellar.", "sc-w-cellar", "Flooded"], season: null, music: "sewer", tint: "#5fc8d8",
+      pool: [["c_eel", 34], ["c_crab", 33], ["c_mold", 33]], boss: ["w_cellar", "Grandmother Gutter", "c_gutter"],
+      intro: "The Flooded Cellar. The water's ankle deep and something's knitting down here.",
+      lines: ["The water's up to your shins.", "A pipe groans. Something groans back.", "Wet socks everywhere. None of them match.", "Someone's knitting by the boiler."] },
+    { id: "green", name: "Overgrown Greenhouse", door: ["Greenhouse door", "Into the Overgrown Greenhouse.", "sc-w-green", "Vines"], season: null, music: "foam", tint: "#8ad86a",
+      pool: [["g_vine", 34], ["g_spore", 33], ["g_snail", 33]], boss: ["w_green", "The Compost Queen", "g_queen"],
+      intro: "The Overgrown Greenhouse. Warm, damp, and every plant in here has an opinion.",
+      lines: ["The vines lean toward you.", "A mushroom sneezes. Then another.", "It smells like coffee grounds and old banana.", "Something's sitting on a throne of eggshells."] },
+    { id: "attic", name: "Clockwork Attic", door: ["Attic ladder", "Into the Clockwork Attic.", "sc-w-attic", "Attic"], season: null, music: "static", tint: "#e8c060",
+      pool: [["a_mouse", 34], ["a_jack", 33], ["a_twirl", 33]], boss: ["w_attic", "The Grand Tinker", "a_tinker"],
+      intro: "The Clockwork Attic. Everything up here ticks, and none of it is in time.",
+      lines: ["A music box starts on its own.", "Tiny footsteps, in quarter notes.", "Gears in the rafters, turning slowly.", "A workbench. Someone's still working at it."] },
+    { id: "xmas", name: "Frostbitten Workshop", door: ["Frosty workshop door", "A holiday wing, Christmas only.", "sc-w-xmas", "Workshop"], season: "xmas", music: "xmas", tint: "#ff8aa8",

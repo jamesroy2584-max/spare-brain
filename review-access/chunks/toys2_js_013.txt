@@ -1,0 +1,44 @@
+      cx.fillStyle = "#1a1a1a"; cx.beginPath(); cx.arc(x + s * 1.05, y - s * (st2 ? 1.0 : 0.8), s * 0.05, 0, 7); cx.fill(); cx.beginPath(); cx.arc(x + s * 1.27, y - s * (st2 ? 0.9 : 0.7), s * 0.05, 0, 7); cx.fill(); }
+    if (k === "hare") { const hp = !RMs && v.st !== "stand" ? Math.abs(Math.sin(t * 2)) * s * 0.2 : 0; const gr = cx.createRadialGradient(x, y, 0, x, y, s * 1.4); gr.addColorStop(0, "rgba(220,230,255,.25)"); gr.addColorStop(1, "rgba(220,230,255,0)"); cx.fillStyle = gr; cx.beginPath(); cx.arc(x, y, s * 1.4, 0, 7); cx.fill(); cx.fillStyle = "#ece9f3"; cx.beginPath(); cx.ellipse(x, y - hp, s * 0.6, s * 0.42, 0, 0, 7); cx.fill(); cx.beginPath(); cx.arc(x + s * 0.5, y - s * 0.3 - hp, s * 0.26, 0, 7); cx.fill(); cx.beginPath(); cx.ellipse(x + s * 0.42, y - s * 0.8 - hp, s * 0.08, s * 0.3, -0.15, 0, 7); cx.ellipse(x + s * 0.6, y - s * 0.78 - hp, s * 0.08, s * 0.3, 0.15, 0, 7); cx.fill(); cx.fillStyle = "#3a3a5a"; cx.beginPath(); cx.arc(x + s * 0.6, y - s * 0.34 - hp, s * 0.04, 0, 7); cx.fill(); }
+  }
+  function path(p, off, u) {
+    cx.beginPath();
+    for (let i = 0; i < p.length; i += 2) {
+      const j = Math.min(p.length - 2, i + 2), k = Math.max(0, i - 2), dx = p[j] - p[k], dy = p[j + 1] - p[k + 1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+      const x = (p[i] + nx * off) * u, y = (p[i + 1] + ny * off) * u; i ? cx.lineTo(x, y) : cx.moveTo(x, y);
+    }
+  }
+  function stone(s, u, night, C, th) {
+    const R = seed(s.k || 1), n = 10, pts = []; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, rr = s.r * (0.82 + R() * 0.3); pts.push([s.x + Math.cos(a) * rr, s.y + Math.sin(a) * rr * 0.86]); }
+    const sh = (dx, dy) => { cx.beginPath(); pts.forEach(([x, y], i) => i ? cx.lineTo((x + dx) * u, (y + dy) * u) : cx.moveTo((x + dx) * u, (y + dy) * u)); cx.closePath(); };
+    cx.fillStyle = night ? "rgba(0,0,0,.5)" : "rgba(80,60,30,.28)"; sh(0.01, 0.016); cx.fill();
+    const gr = cx.createRadialGradient((s.x - s.r * 0.35) * u, (s.y - s.r * 0.4) * u, s.r * 0.1 * u, s.x * u, s.y * u, s.r * 1.1 * u);
+    if (night) { gr.addColorStop(0, "#4A5078"); gr.addColorStop(1, "#1A1D30"); } else { const base = [["#A7A9A6", "#5E625F"], ["#B2A48E", "#6E604B"], ["#8F9696", "#4C5252"]][(s.k || 0) % 3]; gr.addColorStop(0, base[0]); gr.addColorStop(1, base[1]); }
+    cx.fillStyle = gr; sh(0, 0); cx.fill();
+    if (night) { cx.strokeStyle = C.glow; cx.globalAlpha = 0.5; cx.lineWidth = Math.max(1, 0.004 * u); sh(0, 0); cx.stroke(); cx.globalAlpha = 1; }
+    if (th === "snow") { cx.fillStyle = "rgba(255,255,255,.92)"; cx.beginPath(); cx.ellipse((s.x - s.r * 0.08) * u, (s.y - s.r * 0.42) * u, s.r * 0.72 * u, s.r * 0.36 * u, 0, 0, 7); cx.fill(); }
+    if (s.m) { cx.strokeStyle = night ? C.glow : "#FFB547"; cx.setLineDash([0.01 * u, 0.01 * u]); cx.lineWidth = Math.max(1, 0.004 * u); cx.beginPath(); cx.arc(s.x * u, s.y * u, (s.r + 0.025) * u, 0, 7); cx.stroke(); cx.setLineDash([]); }
+  }
+  function sigil(k, r) {
+    cx.beginPath();
+    if (k === 0) { cx.arc(0, 0, r, 0, 7); cx.moveTo(-r, 0); cx.lineTo(r, 0); cx.moveTo(0, -r); cx.lineTo(0, r); }
+    else if (k === 1) { for (let i = 0; i <= 5; i++) { const a = -Math.PI / 2 + (i * 4 * Math.PI) / 5; i ? cx.lineTo(Math.cos(a) * r, Math.sin(a) * r) : cx.moveTo(Math.cos(a) * r, Math.sin(a) * r); } }
+    else if (k === 2) { cx.arc(0, 0, r, 0.3, Math.PI * 2 - 0.3); cx.moveTo(r * 0.4, 0); cx.arc(0, 0, r * 0.4, 0, 7); }
+    else { cx.moveTo(0, -r); cx.lineTo(r * 0.9, r * 0.6); cx.lineTo(-r * 0.9, r * 0.6); cx.closePath(); cx.moveTo(0, -r * 0.2); cx.arc(0, r * 0.05, r * 0.22, 0, 7); }
+    cx.stroke();
+  }
+  function idol(u, eye, C) { // an old mossy standing stone with one sleepy eye. It opens when the garden gets messy.
+    const x = 0.86 * u, y = 0.13 * u, w = 0.1 * u, h = 0.16 * u;
+    cx.fillStyle = "rgba(0,0,0,.45)"; cx.beginPath(); cx.ellipse(x + 0.01 * u, y + h / 2, w * 0.7, 0.02 * u, 0, 0, 7); cx.fill();
+    cx.fillStyle = "#2E3350"; cx.beginPath(); cx.moveTo(x - w / 2, y + h / 2); cx.lineTo(x - w * 0.42, y - h / 2 + 0.02 * u); cx.quadraticCurveTo(x, y - h / 2 - 0.02 * u, x + w * 0.42, y - h / 2 + 0.02 * u); cx.lineTo(x + w / 2, y + h / 2); cx.closePath(); cx.fill();
+    cx.fillStyle = "#2F5A4A"; cx.beginPath(); cx.ellipse(x - w * 0.2, y - h * 0.38, w * 0.3, 0.014 * u, -0.2, 0, 7); cx.fill();
+    const ey = y - h * 0.08, ew = w * 0.3, eh = Math.max(0.0015 * u, 0.03 * u * eye);
+    cx.fillStyle = "#0B0D18"; cx.beginPath(); cx.ellipse(x, ey, ew, 0.03 * u, 0, 0, 7); cx.fill();
+    cx.fillStyle = C.glow; cx.globalAlpha = 0.3 + 0.7 * eye; cx.beginPath(); cx.ellipse(x, ey, ew * 0.95, eh, 0, 0, 7); cx.fill();
+    if (eye > 0.2) { cx.fillStyle = "#0B0D18"; cx.beginPath(); cx.ellipse(x, ey, ew * 0.12, eh * 0.9, 0, 0, 7); cx.fill(); }
+    cx.globalAlpha = 1;
+  }
+
+  function gInfo() { const G = g(), h = (Date.now() - (G.last || Date.now())) / 3.6e6; return { lf: G.lf.length, mv: G.st.filter((s) => s.m).length, sg: G.sg.length, away: h >= 5, night: isNight(), n: gPending() }; }
+  return { mus: () => M && M.style, gInfo, mount, show, stop, begin, took, gPending, needs: () => needs(), MODES: ["breathe", "focus", "spin", "garden"], stats: () => ({ br: dd().br, fo: Math.round(dd().fo * 10) / 10, sp: st().sp.best || 0, g: gPending(), days: streak() }) };
+};

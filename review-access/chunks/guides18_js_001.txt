@@ -1,0 +1,87 @@
+/* Spare Brain field guides, part 18 (v83): Home tech. Wi-Fi, network basics, router safety, computers, printers,
+   smart plugs, cables, and surge protection. Plain words, no jargon without a translation. */
+(() => {
+const FCCSPD = ["FCC: Broadband speed guide (Mbps by activity)", "https://www.fcc.gov/consumers/guides/broadband-speed-guide"];
+const FCCHH = ["FCC: Household broadband guide", "https://www.fcc.gov/consumers/guides/household-broadband-guide"];
+const FCCHOME = ["FCC: Broadband service for the home, a consumer's guide", "https://www.fcc.gov/research-reports/guides/broadband-service-home-consumers-guide"];
+const NGPLACE = ["NETGEAR: Best router placement", "https://www.netgear.com/hub/wifi/routers/best-wifi-router-location/"];
+const TPPLACE = ["TP-Link: Where to place your Wi-Fi router", "https://www.tp-link.com/us/blog/2480/"];
+const EPBPLACE = ["EPB: The best (and worst) places to put a router", "https://epb.com/get-connected/gig-internet/the-best-place-to-put-your-router/"];
+const RHEXT = ["RouterHaus: Extender vs mesh vs access point", "https://www.routerhaus.com/assets/blog/extender-vs-mesh-vs-access-point"];
+const RHMOCA = ["RouterHaus: MoCA vs powerline vs wireless bridge", "https://www.routerhaus.com/assets/blog/moca-vs-powerline-vs-wireless-bridge"];
+const CISAHOME = ["CISA: Home network security", "https://www.cisa.gov/news-events/news/home-network-security"];
+const CISAWIFI = ["CISA: Securing your home Wi-Fi (minimum steps)", "https://www.cisa.gov/audiences/high-risk-communities/projectupskill/module5"];
+const FTCWIFI = ["FTC: How to secure your home Wi-Fi network", "https://consumer.ftc.gov/articles/how-secure-your-home-wi-fi-network"];
+const FTCIOT = ["FTC: Securing your internet-connected devices at home", "https://consumer.ftc.gov/articles/securing-your-internet-connected-devices-home"];
+const CISAPW = ["CISA: Use strong passwords (16+ characters, password manager)", "https://www.cisa.gov/secure-our-world/use-strong-passwords"];
+const CISAMFA = ["CISA: Turn on MFA", "https://www.cisa.gov/secure-our-world/turn-mfa"];
+const CISABK = ["CISA: Data backup options and the 3-2-1 rule (PDF)", "https://www.cisa.gov/sites/default/files/publications/data_backup_options.pdf"];
+const MSPERF = ["Microsoft: Tips to improve PC performance in Windows", "https://support.microsoft.com/en-us/windows/experience/performance-optimization/tips-to-improve-pc-performance-in-windows"];
+const MSSTART = ["Microsoft: Take control of your Windows startup apps", "https://www.microsoft.com/en-us/windows/learning-center/take-control-of-windows-startup"];
+const HPOFF = ["HP Support: Printer is offline or unavailable", "https://support.hp.com/us-en/document/ish_2026537-1681507-16"];
+const HPFAQ = ["HP: Printer troubleshooting quick fixes", "https://www.hp.com/us-en/tech-takes/printers/troubleshooting/printer-troubleshooting-common-problems-quick-fixes.html"];
+const CFDNS = ["Cloudflare Learning Center: What is DNS?", "https://www.cloudflare.com/learning/dns/what-is-dns/"];
+const USBIF = ["USB-IF: USB-C cable logos (60W or 240W)", "https://www.usb.org/cable_connector"];
+const READYPWR = ["Ready.gov: Power outages (unplug to avoid surges)", "https://www.ready.gov/power-outages"];
+const SURGE = ["Snohomish PUD: Surge protection specs (UL 1449, 330 V)", "https://www.snopud.com/outages-safety/staying-safe/at-home/surge-protection/"];
+const EATON = ["Eaton: Surge protection explained (joules, let-through voltage)", "https://www.eaton.com/us/en-us/products/backup-power-ups-surge-it-power-distribution/surge-protection/surge-protection-explained.html"];
+
+const P = (o) => ({ kw: o.kw || [] });
+
+window.GUIDES = window.GUIDES || [];
+window.GUIDES.push(
+{
+  id: "wifispot", grp: "tech", title: "Max Out Your Wi-Fi: Router Placement", short: "Free fix: move the box", mins: 15, e: 1,
+  voice: "Most weak Wi-Fi is a router stuck in a closet, on the floor, or behind the TV. Moving it is free and often the whole fix.",
+  callouts: ["Central, as close to the middle of the house as the cable allows.", "Up high: 5 to 7 feet, on a shelf.", "Out in the open, not in a cabinet.", "Away from the microwave, fridge, and metal."],
+  steps: [
+    "Find where the router is now. Closet, cabinet, floor, behind the TV, or kitchen? Those spots cause most weak-Wi-Fi complaints.",
+    "Pick a new spot near the middle of the house, or between the rooms you use most (recliner, desk, TV).",
+    "Raise the router. A shelf or the top of a bookcase, about 5 to 7 feet up. Wi-Fi spreads out and a little downward, so a router on the floor sends signal into the floor.",
+    "Leave the router in the open. No cabinets, no drawers, no wedging the router behind the TV.",
+    "Keep the router a few feet from the microwave, fridge, metal shelves, mirrors, and fish tanks. Metal and water block signal. A running microwave drowns out 2.4 GHz.",
+    "Antennas? Point one straight up and one sideways.",
+    "Restart the router in the new spot, then run a speed test in your worst room. Write the number in the task notes so you can compare.",
+    "Still weak in one far room or the shop? Open the 'Dead Zones' guide."
+  ],
+  shortcut: "Middle of the house, up high, out in the open, away from the kitchen.",
+  cheese: "A longer coax or fiber jumper cable from the internet company, or a long network cable, lets you move the router without moving the wall jack. Ask the internet company for one; some don't charge for it.",
+  avoid: ["Don't hide the router in a cabinet because it's ugly. It costs you half the signal.", "Don't put the router on the floor in a corner.", "Don't buy new gear before trying a new spot."],
+  sources: [NGPLACE, TPPLACE, EPBPLACE],
+  m: P({ kw: ["wifi", "wi-fi", "weak wifi", "slow wifi", "wifi signal", "router placement", "move the router", "wifi range", "boost wifi"] })
+},
+{
+  id: "wifidead", grp: "tech", title: "Dead Zones: Mesh, Extender, or a Wire", short: "Get Wi-Fi to the far room, porch, or shop", mins: 20, e: 2,
+  voice: "A cable beats every gadget. If you can't run one, here's the order to try.",
+  callouts: ["Best: a network cable to a second access point.", "TV cable (coax) already in the wall? Use coax network (MoCA) adapters.", "No cables: a mesh kit.", "Last resort: a plug-in extender."],
+  steps: [
+    "Try the 'Router Placement' guide first. Moving the box fixes more dead zones than buying stuff does.",
+    "Can you run a network cable (Ethernet) to the weak spot? Then put a second access point or mesh unit there. This is the best option; Ethernet runs up to 328 feet.",
+    "No cable, but a TV coax jack in both rooms and no satellite TV on that line? Coax adapters (called MoCA) turn that coax into a network wire. Very steady.",
+    "No coax? Try powerline adapters, which send data through the house wiring. Results vary a lot by house. Plug them straight into the wall, not a power strip, and buy them somewhere with an easy return.",
+    "No wires at all? Use a mesh kit: two or three units that work as one network with one name. Put the second unit about halfway, where it still gets a strong signal.",
+    "A plug-in extender is the budget fix. It often cuts speed about in half and may show up as a second network name. It's fine for one TV or a thermostat.",
+    "Detached shop or barn with a clear view from the house? An outdoor point-to-point wireless bridge can reach hundreds of feet.",
+    "Test speed in the weak spot before and after. Keep whatever actually wins."
+  ],
+  shortcut: "Cable, then coax, then mesh, then powerline, then an extender.",
+  cheese: "If you have an old router, many can switch to 'access point mode.' Run a network cable from your main router to the old one, and the old one becomes a free second Wi-Fi hotspot.",
+  avoid: ["Don't put the extender or mesh unit in the dead zone itself. Put it halfway, where signal is still good.", "Don't plug powerline adapters into surge strips or battery backups.", "Don't mix brands of mesh units and expect them to cooperate."],
+  sources: [RHEXT, RHMOCA, TPPLACE],
+  m: P({ kw: ["dead zone", "wifi dead zone", "mesh", "mesh wifi", "extender", "wifi extender", "powerline", "moca", "wifi in the shop", "wifi in the garage", "wifi on the porch"] })
+},
+{
+  id: "netdown", grp: "tech", title: "Internet's Down: The Fix Ladder", short: "In order, from easiest to calling them", mins: 10, e: 1,
+  voice: "Work the ladder from the bottom. Most outages end at step three.",
+  callouts: ["One device or everything?", "Unplug modem and router, wait 30 seconds.", "Modem first, wait for solid lights, then router.", "Check the outage map on your phone's data."],
+  steps: [
+    "One device or everything? If only one, restart that device and toggle its Wi-Fi off and on. If everything is down, keep going.",
+    "Look at the boxes. Lights off? Check the power strip and plugs. Cables loose? Push them in until they click.",
+    "Unplug the power from the modem and the router (or the one combo box). Wait a full 30 seconds.",
+    "Plug in the modem first. Wait until its internet or online light is solid. That can take 2 to 5 minutes.",
+    "Then plug in the router. Give it 2 more minutes before you test.",
+    "Still down? Turn Wi-Fi off on your phone and use cell data to check your provider's outage page or app. Storms knock lines out; if it's an outage, there's nothing to fix at home.",
+    "No outage listed? Call or chat with the provider. Tell them what the modem lights are doing and that you already restarted the modem and router. That skips half the script.",
+    "Write down the date, the rep's name, and a ticket number in the task notes."
+  ],
+  shortcut: "Unplug both, 30 seconds, modem first, router second, then check the outage map.",

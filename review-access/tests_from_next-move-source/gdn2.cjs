@@ -1,0 +1,26 @@
+const { chromium } = require('/home/user/node_modules/playwright');
+(async()=>{const b=await chromium.launch();const r={};const errs=[];
+const ctx=await b.newContext({viewport:{width:412,height:917},deviceScaleFactor:2,serviceWorkers:'block',hasTouch:true,isMobile:true});const p=await ctx.newPage();
+p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
+await p.goto('http://localhost:8777/?qa#garden');await p.waitForTimeout(1200);
+await p.evaluate(()=>{__gdn.g().cm=500;});
+await p.click('#g-menu');await p.click('#g-tl-shed');await p.waitForTimeout(200);
+for(let i=0;i<8;i++){const bs=await p.$$('#g-p-shed [data-gbuy]:not([disabled])');if(!bs.length)break;await bs[0].click();await p.waitForTimeout(250);if(!(await p.$eval('#g-sheet',e=>!e.hidden))){await p.click('#g-menu');await p.click('#g-tl-shed');await p.waitForTimeout(150);}}
+r.shed=await p.$$eval('#g-p-shed .g-sb',x=>x.map(b=>b.textContent.trim()));r.cm=await p.evaluate(()=>__gdn.g().cm);
+await p.screenshot({path:'/tmp/wq3/gdn2_shed.png'});
+await p.click('#g-back');await p.waitForTimeout(400);
+for (const k of ['sparrow','snail','butterfly']) await p.evaluate(k=>__gdn.spawn(k),k);
+await p.waitForTimeout(1500);
+await p.screenshot({path:'/tmp/wq3/gdn2_vis.png'});
+const v=await p.evaluate(()=>__gdn.vis().map(v=>[v.k,v.x,v.y]));r.vis=v;
+const box=await p.$eval('#g-cv',g=>{const a=g.getBoundingClientRect();return {x:a.left,y:a.top,w:a.width,h:a.height}});
+const A=box.h/box.w; const s=v.find(q=>q[0]==='snail');
+await p.mouse.click(box.x+s[1]*box.w, box.y+s[2]/A*box.h);await p.waitForTimeout(400);
+await p.screenshot({path:'/tmp/wq3/gdn2_hello.png'});r.flo=await p.$eval('.g-flo',e=>[e.textContent,getComputedStyle(e).fontSize]).catch(()=>null);r.msg=await p.$eval('#g-msg',e=>e.textContent);r.met=await p.evaluate(()=>__gdn.g().met);
+await p.click('#g-th-x').catch(()=>{});
+await p.click('#g-menu');await p.click('#g-tl-jr');await p.waitForTimeout(200);await p.screenshot({path:'/tmp/wq3/gdn2_jr.png'});
+await p.click('#g-up'); await p.click('#g-th [data-gth=night]');await p.click('#g-back');
+for (const k of ['fireflies','owl','moth']) await p.evaluate(k=>__gdn.spawn(k),k);
+await p.waitForTimeout(1500);await p.screenshot({path:'/tmp/wq3/gdn2_night.png'});
+await p.click('#g-menu');await p.click('#g-th [data-gth=dusk]');await p.click('#g-back');await p.waitForTimeout(1200);await p.screenshot({path:'/tmp/wq3/gdn2_dusk.png'});
+console.log(JSON.stringify(r));console.log('errs',errs);await b.close();})();

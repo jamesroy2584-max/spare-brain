@@ -1,0 +1,122 @@
+/* Bubble Crawl: Stairwell stories. Short choice scenes between floors, in the style of choice-based
+   text adventures. One or two sentences, two or three big buttons, always skippable. Nothing here can
+   knock you out: the worst outcome is a little gold or 1 health (never below 1). Goblins remember how
+   you treat them (standing, -3 to +3), which unlocks or changes some scenes. Off switch lives in the Bag. */
+window.NMCrawlEv = function (C) {
+  const { st, fmt, esc, $, save, say, snd, hud } = C;
+  const G = () => Math.max(3, Math.round(5 * 1.12 ** (st().fl - 1))); // a small handful of gold for this floor
+  // ---- outcome helpers: each returns a short line ----
+  const gold = (n) => { const r = st(); n = Math.round(n); r.gold = Math.max(0, r.gold + n); return n >= 0 ? `+${fmt(n)} gold.` : `${fmt(n)} gold.`; };
+  const heal = (n) => { const r = st(), m = C.maxHp(), h = C.hpNow(); const d = Math.min(m - h, n ?? m); r.hp = h + d; return d > 0 ? `+${d} health.` : "You were already feeling great."; };
+  const hurt = (n) => { const r = st(); if (!r.atk) return "No harm done."; const h = C.hpNow(), d = Math.min(n, h - 1); r.hp = h - d; return d > 0 ? `-${d} health.` : "No harm done."; };
+  const stand = (d) => { const r = st(); r.gs = Math.max(-3, Math.min(3, (r.gs || 0) + d)); return d > 0 ? "Goblins like you a bit more." : "Goblins like you a bit less."; };
+  const BUFF = { dmg: ["Pumped", "+50% damage this floor"], gold: ["Lucky", "+50% gold this floor"], tri: ["Sharp-eyed", "more treasure this floor"], calm: ["Truce", "goblins won't swing this floor"], weak: ["Hawk-eyed", "more weak spots this floor"] };
+  const buff = (k) => { const r = st(); r.bf = { k, fl: r.fl }; return `${BUFF[k][0]}: ${BUFF[k][1]}.`; };
+  const freeSnack = () => { const r = st(); r.fsn = Math.min(3, (r.fsn || 0) + 1); return "Free snack saved for later. It shows on the Snack button."; };
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const RID = [
+    ["What has keys but can't open locks?", "A piano", ["A janitor", "A map"]],
+    ["What gets wetter the more it dries?", "A towel", ["A sponge", "A desert"]],
+    ["What has a neck but no head?", "A bottle", ["A snake", "A lamp"]],
+    ["What has hands but can't clap?", "A clock", ["A goblin", "A sock"]],
+    ["The more you take, the more you leave behind. What are they?", "Footsteps", ["Cookies", "Naps"]],
+  ];
+  const gsWord = (g) => ["Rude", "Rude", "Wary", "Okay", "Friendly", "Friendly", "Beloved"][(g || 0) + 3];
+  // [key, title, need(r), text(r, p), options(r, p) -> [label, () => result, disabled?]]
+  const ST = [
+    ["cart", "Mossbottom's cart", () => true,
+      (r) => `A goblin with a squeaky cart waves you over. "Mystery jar? ${fmt(2 * G())} gold. No refunds, no questions, possibly no jar."`,
+      (r) => [
+        [`Buy a jar (${fmt(2 * G())} gold)`, () => { gold(-2 * G()); return pick([
+          () => `It's soup. Good soup. ${heal()}`,
+          () => `${C.giveTri()} Mossbottom looks like he regrets this.`,
+          () => `It's full of coins. ${gold(5 * G())}`,
+          () => "It's a jar of air. Premium air, he insists. You feel scammed but hydrated.",
+        ])(); }, r.gold < 2 * G()],
+        ...((r.gs || 0) >= 1 ? [["Ask for a friend discount", () => `He slips you something wrapped in a leaf. "For the road, friend." ${freeSnack()}`]] : []),
+        ["Keep walking", () => "\"Your loss,\" he calls. \"Probably.\""],
+      ]],
+    ["kid", "A lost little goblin", () => true,
+      (r) => `A tiny goblin sits crying on the stairs. It lost its mom somewhere on floor ${Math.max(1, r.fl - 1)}.`,
+      () => [
+        ["Walk it back up", () => `Its mom hugs you. It smells like mushrooms. ${stand(1)}`],
+        ["Give it a coin", () => `It stops crying and bites the coin. ${gold(-1)} ${stand(1)}`],
+        ["Keep going", () => "It sniffles. You feel a little bad about it."],
+      ]],
+    ["puddle", "The wishing puddle", () => true,
+      () => "A puddle glitters with old coins. A sign says WISHES 1 GOLD. The sign is in crayon.",
+      (r) => [
+        ["Toss in a coin", () => `${gold(-1)} You wish. Something sparkles. ${buff("gold")}`, r.gold < 1 && "needs 1 gold, you have 0"],
+        ["Fish out some coins", () => `${gold(2 * G())} A goblin watching tuts loudly. ${stand(-1)}`],
+        ["Take a sip", () => `Tastes like pennies. Weirdly refreshing. ${heal(3)}`],
+      ]],
+    ["guard", "The sleeping guard", () => true,
+      () => "A goblin guard snores on a pile of lunchboxes.",
+      () => [
+        ["Tiptoe past", () => "You make it. Your knees only click once."],
+        ["Swap lunches with it", () => `Its lunch had coins in it. ${gold(2 * G())} ${stand(-1)}`],
+        ["Tuck it in", () => `It mumbles "thanks, mom." ${stand(1)}`],
+      ]],
+    ["fortune", "The marble reader", () => true,
+      () => `A goblin in a foil hat stares into a cloudy marble. "${fmt(G())} gold and I'll read your floor."`,
+      (r) => [
+        [`Pay her (${fmt(G())} gold)`, () => { gold(-G()); return `She squints. "I see..." ${buff(pick(["dmg", "gold", "tri", "weak"]))}`; }, r.gold < G()],
+        ["Ask for a free reading", () => (r.gs || 0) >= 2 ? `"For you? Fine." ${buff(pick(["dmg", "tri"]))}` : "She sees you leaving. She's right."],
+        ["Not today", () => "\"I knew you'd say that,\" she says."],
+      ]],
+    ["riddle", "The talking door", () => true,
+      (r, p) => `A door with a face clears its throat. "Answer me this: ${RID[p.ri][0]}"`,
+      (r, p) => { const [, ok, no] = RID[p.ri]; const o = [[ok, () => `"Correct. Ugh." It swings open. ${C.giveTri()}`], ...no.map((x) => [x, () => "The door blows a raspberry. No harm done. The stairs were next to it anyway."])];
+        return p.ord.map((i) => o[i]); }],
+    ["camp", "A campfire", () => true,
+      () => "Someone left a campfire going and a stool with a name on it. Not yours. Close enough.",
+      () => [
+        ["Rest a bit", () => `You sit. Your back thanks you. ${heal()}`],
+        ["Cook a snack", () => `Toasted something. Probably a mushroom. ${freeSnack()}`],
+        ["Warm your hands and go", () => `Warm hands, strong pokes. ${buff("dmg")}`],
+      ]],
+    ["sock", "A lonely sock", (r) => r.tr.sock,
+      () => "A single sock hangs from a nail, sighing. Your Cursed Sock goes very still.",
+      () => [
+        ["Introduce them", () => `They were a pair all along. The curse lifts a little and coins fall out of both. ${gold(4 * G())}`],
+        ["Let them be", () => "Some things aren't meant to be. Or are. Socks are hard to read."],
+      ]],
+    ["bard", "The soup-can bard", () => true,
+      () => "A goblin with a lute made from a soup can offers to play you a song.",
+      (r) => [
+        [`Tip him (${fmt(G())} gold)`, () => { gold(-G()); return `A battle ballad. You feel pokier. ${buff("dmg")}`; }, r.gold < G()],
+        ["Ask for a sad one", () => `Everyone cries, including two goblins hiding behind you. ${stand(1)}`],
+        ["Heckle him", () => `He throws a tomato. Fair. ${hurt(1)} ${stand(-1)}`],
+      ]],
+    ["map", "The twitching map", (r) => r.tr.map && (r.fl + 1) % 10 !== 0,
+      () => "Your Map to Nowhere twitches and points at a crack in the wall.",
+      () => [
+        ["Squeeze through", () => { const r = st(); r.fl++; r.best = Math.max(r.best, r.fl); r.hp = C.maxHp(); return `You pop out a floor deeper. Floor ${r.fl}.`; }],
+        ["Ignore it", () => "The map sulks, as much as a map can."],
+      ]],
+    ["box", "The lost and found", () => true,
+      () => "A box labeled LOST & FOUND. Three things are inside. You can take one.",
+      () => [
+        ["The shiny thing", () => `Coins, glued together. Still spends. ${gold(2 * G())}`],
+        ["The squishy thing", () => `A stress ball. You squeeze it. ${heal(3)}`],
+        ["The mystery thing", () => Math.random() < 0.5 ? C.giveTri() : "A single googly eye. You keep it anyway."],
+      ]],
+    ["union", "The goblin union", (r) => Math.abs(r.gs || 0) >= 2,
+      (r) => (r.gs || 0) >= 2 ? "A goblin in a tiny tie reads from a clipboard. \"The union has voted. You're alright.\"" : "Goblins with picket signs block the stairs. The signs say UNFAIR TO GOBLINS.",
+      (r) => (r.gs || 0) >= 2 ? [
+        ["Accept the truce", () => buff("calm")],
+        ["Ask for a cut of the dues", () => `They pass the hat. ${gold(2 * G())}`],
+      ] : [
+        [`Apologize (${fmt(G())} gold)`, () => { gold(-G()); return `They accept, grudgingly. ${stand(1)}`; }, r.gold < G()],
+        ["Push through", () => `They boo. Somebody drops coins in the shuffle. ${gold(G())} ${stand(-1)}`],
+      ]],
+  ];
+  // ---- Holiday stories: only while that holiday's visitors are around (they follow the visitors on/off switch).
+  // Bramble, a goblin historian, tells the lore of whichever holiday boss is in charge. The four fan holidays
+  // also get a two-part adventure: part two shows up on a later floor after you've seen part one.
+  const SZ = () => (C.season ? C.season() : null);
+  const inS = (k) => SZ()?.k === k;
+  const LORE = {
+    newyear: ["The Old Year is a cranky grandfather clock who refuses to end. Every January he loses. Every December he tries again.", "He keeps a scrapbook of everything that happened. He cries at the last page every time."],
+    valentine: ["The Heartbreaker was a cupid who got dumped by a balloon. Now he breaks hearts out of spite. Plunger Cupid is his apprentice, sadly.", "He writes poems. They're bad. He knows."],
+    stpat: ["The Shamrock Baron owns every four-leaf clover in the dungeon. Most are three-leaf clovers with a leaf glued on.", "He's scared of rainbows. Too bright, too judgy, he says."],

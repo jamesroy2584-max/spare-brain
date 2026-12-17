@@ -1,0 +1,86 @@
+  shortcut: "Stop shaving, wash and moisturize daily through the itch, don't shape until week 8, then let a barber set the lines once.",
+  avoid: ["Don't quit in week three.", "Don't trim the shape before week six to eight.", "Don't scratch; moisturize instead."],
+  sources: [BBGROW, AADBD, AADFH],
+  m: M({ kw: ["grow a beard", "growing beard", "beard itch", "patchy beard", "how long beard", "beard stages"] })
+},
+{
+  id: "beardtrim", grp: "beard", title: "Trim and Line Up a Beard", short: "Length, neckline, cheeks, and mustache", mins: 15, e: 2,
+  voice: "Most home trims go wrong in two ways: the neckline too high, and the cheek line too low. Avoid those and you're ahead of most beards.",
+  callouts: ["Beard dry and combed. Use a guard one size longer than you think.", "Neckline: two fingers above the Adam's apple.", "Cheek line: natural edge, strays only.", "Mustache: just off the lip, comb then trim."],
+  steps: [
+    "Trim dry and combed. Wet hair looks longer and you'll take off too much.",
+    "Sit facing a mirror with good light. Elbows on the counter.",
+    "Length: put on a guard one size longer than you want. Run it over cheeks, jaw, and chin. Go shorter next time if you need to.",
+    "Neckline: look straight ahead. Place two fingers above your Adam's apple. That's the bottom center of your beard.",
+    "Remove the guard. Make a small mark at that point, then curve the line up toward the back of each earlobe in short strokes. Do one side, then match the other.",
+    "Take off everything below the line. A razor after gives a cleaner edge if you want it.",
+    "Cheek line: comb the hair down. Remove only the stray hairs above where the beard thickens. Don't drop the line.",
+    "Mustache: comb it down and trim only what hangs past the top of your lip. Small snips with scissors or the trimmer edge.",
+    "Clean up: brush the trimmer, then moisturize. Neckline weekly, length every 1 to 3 weeks, or let a barber do the shape every 4 to 6 weeks.",
+  ],
+  shortcut: "Dry and combed, guard one size long, neckline two fingers above the Adam's apple curving to the earlobes, cheeks strays only, mustache off the lip.",
+  avoid: ["Don't set the neckline at the jaw. It makes a double chin look.", "Don't trim wet.", "Don't freehand the mustache over your lip.", "Don't chase even by going shorter and shorter. Stop and come back tomorrow."],
+  sources: [GQTR, AADBD],
+  m: M({ kw: ["trim beard", "beard neckline", "line up", "cheek line", "trim mustache", "beard shape", "neckbeard"] })
+},
+{
+  id: "beardwash", grp: "beard", title: "Beard Care: Wash, Moisturize, Comb", short: "The three-step daily routine", mins: 4, e: 1,
+  voice: "A good beard is mostly the skin under it. Three steps, a few minutes, done.",
+  callouts: ["Gentle cleanser, circles down to the skin.", "Lukewarm rinse, pat almost dry.", "Moisturizer or oil while damp.", "Comb it through and shape."],
+  steps: [
+    "Wash your face and beard once a day with a gentle cleanser, not bar soap. Massage the cleanser in circles down to the skin. In the shower counts.",
+    "Pick a cleanser by skin: oily or breakout-prone, a gel with salicylic acid labeled non-comedogenic. Dry, a hydrating fragrance-free one. Sensitive, soap-free and fragrance-free.",
+    "Rinse well with lukewarm water. Pat dry with a clean towel, leaving it a little damp.",
+    "Moisturize right away, through the hair to the skin. Breakout-prone: beard conditioner. Normal or dry: beard oil. Sensitive: a plain fragrance-free moisturizer.",
+    "Use a little. A few drops of oil is plenty; you can add more.",
+    "Comb while the beard is damp to untangle and shape. A brush helps lift flakes on longer beards.",
+    "Then hands off for the day. Touching spreads germs to the skin underneath.",
+    "Low-energy version: rinse in the shower, three drops of oil, comb. That's enough."
+  ],
+  shortcut: "Gentle cleanser to the skin, lukewarm rinse, pat almost dry, moisturizer or a few drops of oil, comb. Hands off.",
+  avoid: ["Don't wash with harsh bar soap or very hot water.", "Don't skip moisturizer because your skin is oily.", "Don't drown the beard in oil."],
+  sources: [AADBD, AADFH],
+  m: M({ kw: ["wash beard", "beard oil", "beard balm", "beard conditioner", "beard routine", "beard care", "soft beard"] })
+},
+{
+  id: "beardfix", grp: "beard", title: "Itch, Flakes, and Bumps", short: "Beard dandruff, razor bumps, breakouts", mins: 6, e: 1,
+  voice: "Most beard skin trouble has a boring fix that works if you stick with it for a few weeks. Here's how to tell them apart.",
+  callouts: ["Flakes and greasy red patches: beard dandruff.", "Bumps after shaving: ingrown hairs.", "Pimples under the beard: breakouts.", "Not clearing in a few weeks: dermatologist."],
+  steps: [
+    "Flakes, itch, and red or greasy patches: usually beard dandruff (seborrheic dermatitis). Very common.",
+    "For flakes: brush the beard gently each day before washing to lift the scale. Then wash the beard at least once a week with a dandruff shampoo. The AAD names ketoconazole 1% as one option. Follow the label.",
+    "Small, sore bumps after shaving, worse with curly or coarse hair: razor bumps (ingrown hairs). Never pick at them or pluck a hair out of one.",
+    "For razor bumps: grow the beard out if you can. Bumps usually fade within a month and clear by three. If you have to shave, follow the shave guide: warm prep, with the grain, single passes, sharp blade.",
+    "Pimples under the beard: wash daily with a gel cleanser labeled non-comedogenic, and use beard conditioner instead of heavy oil.",
+    "Itchy and dry only: more moisturizer, lukewarm water, and a fragrance-free cleanser. A new oil or balm started it? Stop that product.",
+    "See a dermatologist if it isn't better after a few weeks, or for pain, pus, spreading redness, broken skin, or patches of hair falling out.",
+    NOTE
+  ],
+  shortcut: "Flakes: brush, then dandruff shampoo weekly. Razor bumps: grow the beard out or shave with the grain. Breakouts: gel cleanser and conditioner. Not better in weeks: dermatologist.",
+  avoid: ["Don't pick or pluck bumps.", "Don't scrub hard; gentle wins.", "Don't keep piling on new products. Change one thing at a time."],
+  sources: [AADDIY, AADSD, AADRB, YALE],
+  m: M({ head: ["fine", "scattered", "sore"], kw: ["beard dandruff", "flaky beard", "razor bumps", "ingrown hair", "beard itch", "beard rash", "beard acne", "seborrheic"] })
+},
+{
+  id: "beardeasy", grp: "beard", title: "Grooming on Low-Energy Days", short: "Seated, electric, and decided ahead", mins: 5, e: 1,
+  voice: "Grooming shouldn't cost a whole morning. Set it up once so a tired day is ten minutes sitting down.",
+  callouts: ["Sit, elbows on the counter.", "Electric trimmer with one guard you never change.", "Keep everything in one basket.", "Save the rest for a better-energy day."],
+  steps: [
+    "Sit down for it. A stool at the sink or a hand mirror at the table. Rest your elbows on the counter so your arms don't tire.",
+    "Use an electric trimmer or shaver. If any part of your face feels numb or different, skip blades entirely; electric is much less likely to cut.",
+    "Pick one guard and leave it on. No decisions, same result every time.",
+    "Keep everything in one basket: trimmer, comb, cleanser, oil, small towel. Grab the basket, sit, done.",
+    "Heat makes MS fatigue worse. Groom after a lukewarm shower, not a hot one, or with a cool washcloth at the table.",
+    "Weak or shaky grip? A foam tube over the handle or a strap holder makes the trimmer easier to hold. An occupational therapist can suggest more.",
+    "Make grooming a repeat task on the day you usually have the most energy. Neckline weekly is enough for most beards.",
+    "Outsource the hard part: a barber shape every 4 to 6 weeks, or ask someone you trust to clean up the back of your neck.",
+    "Skipped a week? Nothing bad happened. Pick grooming back up on the next good day."
+  ],
+  shortcut: "Sit, elbows down, electric with one guard that stays on, keep everything in one basket, use lukewarm water not hot, and set a weekly repeating task on the List tab for your good day.",
+  avoid: ["Don't stand at the sink if your balance is off.", "Don't use a blade on numb skin.", "Don't groom right after a hot shower on a heat-sensitive day."],
+  sources: [STROKE, IOWAAT, ALSG],
+  m: M({ head: ["cantstart", "overwhelmed", "fine"], fuel: [1, 2], kw: ["tired shave", "electric razor", "shaving with ms", "shaky hands", "numb face", "easy grooming", "disability shaving"] })
+}
+);
+window.GUIDES.forEach((g) => { if (!g.cheese && g.shortcut) g.cheese = g.shortcut; });
+})();

@@ -1,0 +1,38 @@
+  steps: ["Monthly, before driving (tires cold): check all tire pressures with a gauge.", "Match the number on the driver's door sticker, not the tire sidewall.", "Oil: park level, engine off a few minutes. Pull the dipstick, wipe, push it in, pull again.", "Oil should sit between the low and full marks. Low? Add a little at a time and recheck.", "Top off washer fluid.", "Walk around with lights on: headlights, brake lights, turn signals.", "Dashboard warning light on? Look the light up in the owner's manual today, not next month."],
+  shortcut: "Keep a cheap tire gauge in the glove box. Gas stations have air; your own gauge tells you the real pressure.",
+  avoid: ["Don't check tire pressure right after a long drive. Warm tires read high.", "Don't open a hot radiator cap."],
+  sources: [["NHTSA: Tire Safety", "https://www.nhtsa.gov/vehicle-safety/tires"], ["Consumer Reports: Check Engine Oil", "https://www.consumerreports.org/cars/car-repair-maintenance/how-to-check-car-engine-oil-a7618306432/"]],
+  m: { kw: ["car", "tire pressure", "oil", "car check", "car maintenance", "dipstick"] }
+},
+{
+  id: "mow", grp: "fix", title: "Mowing and Yard Basics", short: "Healthier lawn, less work", mins: 45, e: 2,
+  voice: "Mow high, mow often enough, and the grass does half the work.",
+  callouts: ["Never cut off more than one-third of the grass height.", "Sharp blade: clean cut, not torn tips.", "Leave clippings. Free fertilizer.", "Mow dry grass. Wet is slippery."],
+  steps: ["Walk the yard first. Pick up sticks, toys, rocks.", "Set the height so you remove no more than one-third of the grass blade.", "Mow when the grass is dry.", "Leave clippings on the lawn unless they clump.", "Change direction each time so the grass doesn't lean one way.", "Stop the engine before clearing a clog. Disconnect the spark plug wire before touching the blade.", "Sharpen the blade once or twice a season."],
+  shortcut: "Follow the one-third rule: never cut off more than a third of the grass height at once. Taller grass shades out weeds. Raise the mower deck.",
+  avoid: ["Don't scalp the lawn short to mow less. It backfires.", "Don't mow slopes up and down with a riding mower. Go across, or use a push mower per the manual."],
+  sources: [["Iowa State Extension: Mowing Height and Frequency", "https://yardandgarden.extension.iastate.edu/faq/it-true-i-can-mow-less-often-if-i-cut-grass-really-short"], ["Illinois Extension: Mowing Your Lawn", "https://extension.illinois.edu/lawns/mowing-your-lawn"], ["Arkansas Extension: Mowing Your Lawn", "https://uaex.uada.edu/publications/PDF/FSA-6023.pdf"]],
+  m: { ...H, kw: ["mow", "mowing", "lawn", "grass", "yard"] }
+},
+{
+  id: "button", grp: "make", title: "Sew a Button", short: "Needle, thread, five minutes", mins: 15, e: 1,
+  voice: "The gateway sewing skill. After this, small rips stop being trash.",
+  callouts: ["Needle and about 18 inches of thread, knotted.", "Toothpick under the stitches for slack.", "X pattern on four-hole buttons.", "Wrap the stitches, then knot on the inside."],
+  steps: ["Thread the needle, pull the ends even, knot them together.", "From the inside of the fabric, push up where the button goes.", "Go up through one hole and down through the opposite one.", "Lay a toothpick across the button and stitch over it. That leaves room for the buttonhole.", "Repeat 4 to 6 times. Four holes: make an X.", "Remove the toothpick. Bring the needle up under the button and wrap the thread around the stitches a few times.", "Push the needle to the inside and knot the thread twice. Snip."],
+  shortcut: "Same needle, same idea for a small seam rip: tiny stitches just inside the original line, on the inside of the garment.",
+  avoid: ["Don't sew the button flat and tight. It won't fit through the buttonhole.", "Don't use a single thread for coats. Double it."],
+  sources: [["UF/IFAS: Sewing on a Button", "https://ask.ifas.ufl.edu/publication/4H414/pdf"], ["Arkansas Extension: Sewing on a Button", "https://uaex.uada.edu/publications/pdf/FSFCS241.pdf"]],
+  m: { ...H, kw: ["button", "sew", "sewing", "mend", "rip", "clothes"] }
+},
+{
+  id: "wood1", grp: "make", title: "Woodworking 1: Measure, Cut, Join", short: "Build a simple box", mins: 90, e: 2,
+  voice: "Square, measured, glued, screwed. Four words and you've built furniture's grandparent.",
+  callouts: ["Tape measure and pencil: mark with a V.", "Speed square (a metal triangle) for straight lines.", "Clamp the board, then cut on the waste side of the line.", "Glue plus screws. Drill small pilot holes first."],
+  steps: ["Pick a first project: a simple box or a small shelf from one board.", "Measure, mark with a V, then draw the line with a square.", "Clamp the board. Cut on the waste side of the line so the piece stays full size.", "Dry-fit the parts before gluing.", "Drill pilot holes so screws don't split the wood.", "Glue the joint, clamp, then drive the screws.", "Sand smooth, edges first. Finish with oil or paint."],
+  shortcut: "Many hardware stores will make straight cuts on boards you buy. Let them do the long cuts while you learn.",
+  avoid: ["Don't cut on the line itself. Every cut eats a little width.", "Safety glasses on. Every cut."],
+  sources: [["OSHA 3080: Hand and Power Tools", "https://www.osha.gov/sites/default/files/publications/OSHA3080.pdf"], ["OSHA: Hand and Power Tools", "https://www.osha.gov/hand-power-tools"]],
+  m: { ...H, kw: ["woodworking", "wood", "build", "saw", "shelf", "box", "project"] }
+}
+);
+window.GUIDES.forEach((g) => { if (!g.cheese && g.shortcut) g.cheese = g.shortcut; });

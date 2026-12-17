@@ -1,0 +1,88 @@
+    "Your brain. Tired brains find faces in patterns and hear voices in fans. That's normal wiring, not a sign of anything wrong.",
+    "Still unexplained after all that? Congratulations. Continue to the creature guides with a clear conscience."
+  ],
+  shortcut: "Turn off one appliance at a time for a night each. When the ghost stops, you've found it.",
+  avoid: ["Don't ignore headaches that improve when you leave the house. That points at CO, not spirits.", "Don't reach into an attic or crawlspace with a wild animal in it. Call animal control or a wildlife removal service."],
+  sources: [COH, EPA, TANDY, INFRA, HH],
+  m: B({ head: ["anxious", "fine", "bored"], kw: ["explain", "noises", "creaking", "knocking", "pipes", "attic", "carbon monoxide", "infrasound", "skeptic", "not a ghost", "real cause"] })
+},
+{
+  id: "bumphouse", grp: "bump", title: "Haunt-Proof the House", short: "Iron, salt, marks, and bottles", mins: 20, e: 1,
+  voice: "For about a thousand years, the best defense against the uninvited has been a strong threshold and good ironwork.",
+  callouts: ["Horseshoe over the door.", "Salt line on the sill.", "Daisy wheel mark (an old protective symbol) near the fireplace.", "Witch bottle by the doorway."],
+  steps: [
+    "Doors and windows are where everything gets in. Tradition protects those first, then the chimney.",
+    "Iron. Cold iron was said to repel fairies, witches, and spirits. Hang a horseshoe over the door. Points up keeps the luck in; points down pours it over you. Both camps are sure they're right.",
+    "Salt. A line of salt across a threshold or sill was believed to stop witches and spirits from crossing. Japanese shops still set small cones of salt by the door.",
+    "Marks. English builders carved daisy wheels, overlapping Vs, and mesh patterns near doors, windows, and fireplaces. Historic England has recorded hundreds. A chalk or pencil version washes off.",
+    "Bottles. A witch bottle was a sealed jar of pins, nails, and less pleasant liquids, buried under the hearth or threshold. A modern one with nails, rosemary, and vinegar is less upsetting to the next homeowner.",
+    "Bells and rowan. A bell on the door and a rowan sprig over it show up across Britain and Scandinavia.",
+    "Set it and forget it. Wards were installed once and trusted. Checking them nightly is how a ward becomes a worry."
+  ],
+  shortcut: "One horseshoe over the front door. Iron, threshold, and luck in a single nail.",
+  avoid: ["Don't salt the lawn or garden. It works on plants far better than on spirits.", "Don't carve into a rented home. Landlords are a separate category of haunting."],
+  sources: [HE, IRON, SALT, WB, WBMD],
+  m: B({ head: ["anxious", "bored", "fine"], kw: ["protect home", "ward", "salt line", "horseshoe", "witch bottle", "witch marks", "iron", "protection"] })
+},
+{
+  id: "bumpghost", grp: "bump", title: "Ghosts: The Polite Eviction", short: "Restless dead, handled with manners", mins: 15, e: 1,
+  voice: "Most ghosts, in most traditions, aren't evil. They're lost, unfinished, or simply rude. Address accordingly.",
+  callouts: ["Light in the window.", "Mirror covered.", "A place set at the table, or a small offering.", "Door open. Ask it to leave, firmly."],
+  steps: [
+    "Confirm it's a ghost. Read It's Probably Not a Ghost first. Ghosts hate being mistaken for plumbing, but they'll respect your thoroughness.",
+    "Identify the type. Irish Samhain lore expected the dead to travel and visit; families left food out and set a place. A visiting relative calls for hospitality, not an exorcist.",
+    "Covered mirrors. Many traditions, including Irish and Scottish folk custom, Victorian mourning, and Jewish shiva practice, cover mirrors after a death. The folk reasons vary: so the spirit isn't trapped or confused.",
+    "Ask what it wants. Folklore ghosts linger over unfinished business: a debt, a wrong, a missing grave marker. Fixing it is the classic cure.",
+    "Then ask it to leave. Open a door or window, state plainly that it's welcome to go, and say it out loud. Firm, not angry.",
+    "Mark the house as yours. Light, music, cooking, and company are the oldest ways to say a place belongs to the living.",
+    "If it was a loved one, it's fine to keep a candle, photo, or plate for them. Grief keeps its own customs."
+  ],
+  shortcut: "Open the door, say \"You're free to go,\" and make dinner. Ghosts rarely stay where they're outnumbered by cooking smells.",
+  avoid: ["Don't hold a séance on a night you're already scared or exhausted. You'll find what you're looking for whether it's there or not.", "Don't ignore real symptoms because you've decided it's a ghost. Headaches, dizziness, or confusion mean leave and get checked."],
+  sources: [SAMH, MIRR, HH, COH],
+  m: B({ kw: ["ghost", "spirit", "haunted house", "dead relative", "apparition", "evict ghost", "get rid of ghost"] })
+},
+{
+  id: "bumppolt", grp: "bump", title: "Poltergeists: The Noisy Roommate", short: "Knocks, thrown objects, slammed doors", mins: 15, e: 2,
+  voice: "Poltergeist means \"noisy spirit.\" It is less a haunting than a tantrum with a mailing address.",
+  callouts: ["Knocking in the walls.", "Things moved or knocked down.", "Doors that slam.", "Your log of what happened and when."],
+  steps: [
+    "Definition. From German \"Polter\" (racket) and \"Geist\" (spirit): a force blamed for unexplained noises, sudden movement, and broken household items.",
+    "Classic folklore pattern: activity clusters around one household, often during a stressful stretch, then fades on its own.",
+    "Log everything for a week: time, room, what moved, who was home, weather, what was running. Patterns are the best exorcism ever invented.",
+    "Check the mundane culprits: water hammer for bangs, drafts for slamming doors, uneven shelves and vibration for sliding objects, and pets for nearly everything.",
+    "Reduce the drama. Folk accounts agree: the more attention it gets, the louder it gets. Treat it like a toddler's tantrum and don't reward the noise.",
+    "Lower the household stress. Sleep, calm routines, and one fewer crisis have ended more poltergeists than any priest.",
+    "Still throwing plates after a quiet week? Read Demons, Jinn and Dybbuks and call your faith's professional."
+  ],
+  shortcut: "Bubble-level the shelf, latch the door, and log it. Most poltergeists quit when they're boring.",
+  avoid: ["Don't film it at 3 a.m. for a week straight. You'll lose sleep, which is the one thing that makes everything spookier.", "Don't rule out a person. If things move when someone is around, have a calm, kind conversation."],
+  sources: [POLT, TANDY, HH],
+  m: B({ head: ["anxious", "overwhelmed", "fine"], kw: ["poltergeist", "knocking", "things moving", "doors slamming", "objects thrown", "noisy ghost"] })
+},
+{
+  id: "bumpvamp", grp: "bump", title: "Vampires: The Old-World Edition", short: "Seeds, garlic, stakes, and patience", mins: 15, e: 2,
+  voice: "Forget the capes. The original Slavic and Balkan vampire was a bloated neighbor who wouldn't stay buried. Villages had procedures.",
+  callouts: ["Seeds scattered on the path.", "Garlic at doors and windows.", "Hawthorn or ash stake, kept just in case.", "Crossroads: take the long way around."],
+  steps: [
+    "Know your vampire. Folk vampires, the upir, strigoi, and vrykolakas, were the recently dead, usually blamed for sickness or bad luck in a village. Fangs and charm came much later, in novels.",
+    "Seeds. Scatter poppy seeds, millet, or mustard seed on the path or the grave. Folk vampires were compelled to count every one, and dawn would arrive first. Effective, cheap, and ideal for anyone who also cannot leave a count unfinished.",
+    "Garlic. Rub it on doors and windows or hang it in the house. It was used to protect both the living and, oddly, the corpse.",
+    "Thresholds. Most traditions agree the vampire works the doorways. See Haunt-Proof the House.",
+    "The stake. Hawthorn, ash, or aspen. It was a measure for the grave, not a weapon for a fight. File it under \"historical interest only.\"",
+    "Why it seemed real: decomposition. Bodies bloat, the skin slips, and the hair and nails seem to grow. To a frightened village, that looked like a corpse that had been busy.",
+    "Modern vampire defense: sunlight, a garlic-forward dinner, and a host who knows how to say \"no, you can't come in.\""
+  ],
+  shortcut: "A jar of poppy seeds by the door. The vampire counts; you sleep.",
+  avoid: ["Don't disturb graves. That was a crime then and a crime now.", "Don't eat raw garlic by the fistful for protection. Your stomach will hate it, and garlic is high-FODMAP."],
+  sources: [VAMP, VAMP2],
+  m: B({ kw: ["vampire", "strigoi", "upir", "garlic", "stake", "dracula", "undead", "seeds"] })
+},
+{
+  id: "bumpwolf", grp: "bump", title: "Werewolves: Containment and Cure", short: "Full moon protocols", mins: 10, e: 1,
+  voice: "European werewolf lore offers a surprising number of cures. Very few involve silver.",
+  callouts: ["Full moon tonight? Plan ahead.", "Get indoors and bar the door.", "Call them by their name.", "Exhaustion: long, hard exercise until it wears off. The classic cure."],
+  steps: [
+    "Know the lore. Werewolves were tried in courts in parts of Europe from the 15th through 17th centuries. The silver bullet arrived much later and owes most of its fame to fiction.",
+    "The tell. In folklore, a werewolf's human form gave hints: eyebrows meeting in the middle, curved fingernails, a wound that matched one dealt to a wolf.",
+    "Cure one: exhaustion. Greek and Roman sources prescribed long, hard physical activity until the condition wore off.",

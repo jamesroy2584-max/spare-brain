@@ -1,0 +1,102 @@
+    "Call right now, even if they seem fine: your vet, an emergency vet, ASPCA Animal Poison Control at (888) 426-4435, or Pet Poison Helpline at (855) 764-7661. Both hotlines run 24/7 and charge a consultation fee.",
+    "Have ready: species, breed, age, weight, what they ate, how much, and how long ago. Grab the package or label.",
+    "Don't make them vomit and don't give any medicine unless a vet or poison control tells you to.",
+    "Bag up any vomit or chewed bits and bring them along.",
+    "Skin or eyes exposed to a cleaner? Follow the label's instructions for people. Wash with soap and water or flush with water if it says so, then call.",
+    "The danger list for dogs and cats: chocolate (darker is worse), coffee and caffeine, xylitol, grapes and raisins, onion, garlic, and chives, macadamia nuts, alcohol, and raw yeast dough.",
+    "Xylitol, also called birch sugar, hides in sugar-free gum, mints, some peanut butters, chewable vitamins, toothpaste, and baked goods. It can be deadly for dogs.",
+    "Cats: true lilies and daylilies are deadly. A little pollen licked off fur or a sip of the vase water can cause kidney failure. Keep lilies out of the house entirely.",
+    "Also on the list: antifreeze, rodent bait, human medications, and household cleaners."
+  ],
+  shortcut: "Grab the package and call Animal Poison Control at (888) 426-4435 (they charge a fee). Don't make your pet throw up unless a vet tells you to.",
+  avoid: ["Don't wait for symptoms. Many poisons look fine for hours.", "Don't give hydrogen peroxide, salt, or milk unless a vet tells you to.", "Don't bring lily bouquets into a home with cats."],
+  sources: [ASPC, PPH, ASPF, FDAX, FDAL, AVT],
+  m: P({ head: ["anxious", "overwhelmed", "fine"], kw: ["poison", "ate chocolate", "xylitol", "grapes", "lily", "toxic", "dog ate", "cat ate", "poison control"] })
+},
+{
+  id: "petheat", grp: "pet", title: "Pet Heatstroke", short: "Cool first, then drive", mins: 5, e: 2,
+  voice: "Heatstroke can turn deadly in minutes. Cool them where they are, then drive.",
+  callouts: ["Into shade or AC, right now.", "Cool tap water over the body.", "Point a fan at them.", "Offer small sips. Don't force it."],
+  steps: [
+    "Signs: heavy panting that won't stop, thick drool, bright red or pale gums, wobbling, vomiting, confusion, or collapse. Flat-faced breeds, overweight, old, and thick-coated pets get it faster.",
+    "Move them to shade or air conditioning right away.",
+    "Cool first, transport second. Pour or hose cool tap water over the whole body, not ice water, and point a fan at them. Moving air is what does the cooling.",
+    "Keep water away from the nose and mouth so they don't breathe it in.",
+    "Offer small sips of water. Don't force it.",
+    "Head to the vet once cooling is underway, with the AC on high and a fan or wet towel in the car. " + CALLVET,
+    "Get them checked even if they perk up. Heatstroke can damage organs in ways that show up later.",
+    "Prevention in hot weather: walk at dawn or after dark, carry water, test pavement with the back of your hand (too hot for you is too hot for paws), and never leave a pet in a parked car, not even with the windows cracked."
+  ],
+  shortcut: "Shade, cool hose, fan, then drive. Never ice.",
+  avoid: ["Don't use ice or ice water. It slows cooling.", "Don't drape a wet towel over the back and leave it. It traps heat; keep re-wetting it or use running water.", "Don't leave a pet in a car for \"just a minute.\""],
+  sources: [RVC, AVW, AVV, AVB],
+  m: P({ head: ["anxious", "overwhelmed", "fine"], loc: ["home", "out", "car"], kw: ["heatstroke", "overheating", "hot dog", "hot car", "panting", "heat", "summer", "hot weather"] })
+},
+{
+  id: "petbloat", grp: "pet", title: "Dog Bloat (GDV)", short: "Trying to vomit, nothing comes up", mins: 3, e: 1,
+  voice: "Bloat is one of the fastest killers of big dogs. Seeing it early is the whole game.",
+  callouts: ["Trying to throw up, but nothing comes up.", "Swollen, tight belly.", "Restless and can't settle.", "Go straight to an emergency vet."],
+  steps: [
+    "Bloat, or GDV, is when the stomach fills with gas and twists. It can kill in hours. There is no home treatment.",
+    "Classic signs: trying to vomit with nothing coming up (maybe some foam), drooling, pacing and unable to lie down, looking back at their belly.",
+    "Later signs: a swollen, drum-tight belly behind the ribs, pale gums, fast breathing, weakness, collapse.",
+    "If you suspect bloat, go to the emergency vet now. Don't wait to see if the bloating passes. " + CALLVET,
+    "Highest risk: large, deep-chested dogs like Great Danes, German Shepherds, Standard Poodles, Weimaraners, Dobermans, Boxers, setters, and Saint Bernards, especially from age 7.",
+    "Lower the risk: two or three smaller meals a day instead of one big one, slow-feeder bowls for gulpers, and calm time after meals.",
+    "High-risk breed? Ask your vet about a preventive stomach-tacking surgery (gastropexy), often done during a spay or neuter."
+  ],
+  shortcut: "Retching with nothing coming up in a big dog is an ER trip. Go now.",
+  avoid: ["Don't give food, water, or medication to try to settle the stomach.", "Don't wait until morning."],
+  sources: [AAHAB, VCAB],
+  m: P({ head: ["anxious", "overwhelmed"], kw: ["bloat", "gdv", "twisted stomach", "dog retching", "swollen belly", "dry heaving"] })
+},
+{
+  id: "petpee", grp: "pet", title: "Male Cat Can't Pee", short: "Straining in the litter box is an emergency", mins: 3, e: 1,
+  voice: "A blocked male cat looks like a litter box problem and acts like a ticking clock.",
+  callouts: ["In and out of the litter box.", "Little or no pee.", "Crying, hiding, licking.", "Into the carrier and to an emergency vet."],
+  steps: [
+    "A male cat straining in the litter box with little or no pee may be blocked. That's an emergency that can kill in days, not a \"bad litter box day.\"",
+    "Signs: many trips to the box, squatting with nothing or only drops coming out, crying, blood in the urine, licking the genitals, hiding, not eating.",
+    "Go to the vet or ER vet today, even at night. " + CALLVET,
+    "Easy to confuse with constipation. Straining in the box is a vet trip either way.",
+    "Don't press on the belly. A full bladder can rupture.",
+    "After treatment, the vet may suggest wet food, more water (fountains help), less stress, and a clean box for every cat plus one, because these blockages often come back."
+  ],
+  shortcut: "A male cat straining to pee with nothing coming out needs an emergency vet today.",
+  avoid: ["Don't wait to see if the problem passes overnight.", "Don't squeeze the belly to check."],
+  sources: [ACVS, MSDU],
+  m: P({ head: ["anxious", "fine"], loc: ["home"], kw: ["cat can't pee", "blocked cat", "urinary blockage", "straining litter box", "cat peeing blood"] })
+},
+{
+  id: "petsnake", grp: "pet", title: "Pet Snakebite", short: "Collar off, keep still, go", mins: 3, e: 1,
+  voice: "There's no first aid for snakebite that beats a fast drive to the vet.",
+  callouts: ["Take the collar off.", "Carry your pet. Don't let it walk.", "Keep the bitten leg low and still.", "Leave the snake alone."],
+  steps: [
+    "Every snakebite is a vet trip, venomous or not. The U.S. has four venomous types: rattlesnakes, copperheads, cottonmouths, and coral snakes.",
+    "Take the collar off right away. Head and neck swelling can make the collar choke them.",
+    "Keep them calm and still. Carry small pets and help big dogs walk as little as possible.",
+    "Go to the vet now. " + CALLVET,
+    "Signs if you didn't see the bite: sudden pain, swelling on the face, neck, or front leg, puncture marks, wobbling, drooling, or acting strange.",
+    "Skip the old tricks: no ice, no tourniquet, no cutting, no suction. The Merck Veterinary Manual lists them as useless or harmful.",
+    "Prevention: clear tall grass, brush, and woodpiles, turn on lights and make some noise before letting pets out at night, and leash on trails."
+  ],
+  shortcut: "Collar off, carry your pet, drive to the vet. Don't treat the bite at home.",
+  avoid: ["Don't try to catch or kill the snake. A photo from a distance is plenty.", "Don't give human pain meds."],
+  sources: [TAMS, WDJ],
+  m: P({ loc: ["home", "out"], kw: ["snake bite", "rattlesnake", "copperhead", "dog bitten by snake", "cottonmouth", "venomous snake"] })
+},
+{
+  id: "petseize", grp: "pet", title: "Pet Seizure", short: "Time it, clear space, hands off", mins: 3, e: 1,
+  voice: "You can't stop a seizure. You can keep them safe and time it.",
+  callouts: ["Time how long it lasts.", "Move things out of the way so they can't get hurt.", "Keep your hands away from their mouth.", "Video it for the vet."],
+  steps: [
+    "Stay calm. A seizure looks terrible, but most end on their own within a couple of minutes.",
+    "Start a timer. How long it lasts is the most important thing the vet needs to know.",
+    "Clear space: move furniture and other pets away and block stairs. Don't restrain them.",
+    "Keep your hands away from the mouth. They can't swallow their tongue, and they may bite without knowing who you are.",
+    "Film it if you can, for the vet.",
+    "Afterward they may be confused, wobbly, or seem blind for a while. Keep the room quiet and dim, and stay nearby.",
+    "Emergency now if: it lasts more than 3 to 4 minutes, another one starts soon after, or they aren't recovering. " + CALLVET,
+    "Call the vet the same day after a first-ever seizure. Keep a log with date, time, length, and what happened before."
+  ],
+  shortcut: "Start a timer on your phone, move things away from your pet, and keep your hands off. A seizure over 4 minutes means go to the emergency vet.",

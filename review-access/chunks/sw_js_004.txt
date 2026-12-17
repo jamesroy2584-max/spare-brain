@@ -1,0 +1,78 @@
+self.addEventListener("install", (e) => { e.waitUntil(caches.open(VER).then((c) => c.addAll(CORE.map((u) => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())); });
+// Pictures live in their own cache that survives updates. Changed pictures get new filenames, so old copies are never stale.
+const IMG_C = "nm-img";
+// Pictures redrawn under the same filename. Each phone drops its saved copy once (per tag) so the new one downloads.
+// When a picture changes again, bump its tag.
+const REDO = {"img/g-acccane.webp":"286","img/g-aidstorm.webp":"286","img/g-attacker.webp":"286","img/g-bear.webp":"286","img/g-bird2.webp":"286","img/g-choking.webp":"286","img/g-grabbed.webp":"286","img/g-halpump.webp":"286","img/g-hydrate.webp":"286","img/g-monlumpy.webp":"286","img/g-mscare.webp":"286","img/g-ndshut.webp":"286","img/g-paint2.webp":"286","img/g-papmeds.webp":"286","img/g-papssdi.webp":"286","img/g-resstreet.webp":"286","img/g-safecane.webp":"286","img/g-safekids.webp":"286","img/g-smalltalk.webp":"286","img/g-snake.webp":"286","img/g-techbak.webp":"286","img/g-trailflood.webp":"286","img/g-trailstorm.webp":"286","img/g-bird1.webp":"286","img/g-bird3.webp":"286","img/g-breaker.webp":"286","img/g-button.webp":"286","img/g-camp1.webp":"286","img/g-carcheck.webp":"286","img/g-cook1.webp":"286","img/g-cook2.webp":"286","img/g-cook3.webp":"286","img/g-cook4.webp":"286","img/g-diy.webp":"286","img/g-drywall.webp":"286","img/g-faucet.webp":"286","img/g-fish1.webp":"286","img/g-halblood.webp":"286","img/g-halcane.webp":"286","img/g-halcool.webp":"286","img/g-halcos.webp":"286","img/g-halcraft.webp":"286","img/g-haldecor.webp":"286","img/g-halfood.webp":"286","img/g-halfx.webp":"286","img/g-halgo.webp":"286","img/g-halhaunt.webp":"286","img/g-hallight.webp":"286","img/g-halparty.webp":"286","img/g-halplan.webp":"286","img/g-haltot.webp":"286","img/g-homecare.webp":"286","img/g-lnt.webp":"286","img/g-mow.webp":"286","img/g-paint1.webp":"286","img/g-paint3.webp":"286","img/g-paint4.webp":"286","img/g-paint5.webp":"286","img/g-paint6.webp":"286","img/g-paint7.webp":"286","img/g-roompaint.webp":"286","img/g-runtoilet.webp":"286","img/g-sinkclog.webp":"286","img/g-stars.webp":"286","img/g-tools.webp":"286","img/g-trail1.webp":"286","img/g-trailbugs.webp":"286","img/g-trailheat.webp":"286","img/g-trailmap.webp":"286","img/g-trailpace.webp":"286","img/g-trailpack.webp":"286","img/g-trailplants.webp":"286","img/g-trailsnake.webp":"286","img/g-trailwild.webp":"286","img/g-wood1.webp":"286"};
+self.addEventListener("activate", (e) => {
+  e.waitUntil((async () => {
+    const ic = await caches.open(IMG_C);
+    for (const k of await caches.keys()) {
+      if (k === VER || k === "nm-share" || k === IMG_C || k === "nm-redo") continue;
+      try { const old = await caches.open(k); for (const r of await old.keys()) if (new URL(r.url).pathname.includes("/img/") && !(await ic.match(r))) { const hit = await old.match(r); if (hit) await ic.put(r, hit); } } catch (err) {}
+      await caches.delete(k);
+    }
+    const keep = new Set(IMGS.map((u) => new URL(u, self.registration.scope).pathname));
+    for (const r of await ic.keys()) if (!keep.has(new URL(r.url).pathname)) await ic.delete(r);
+    try { const done = await caches.open("nm-redo"); for (const [u, t] of Object.entries(REDO)) { const key = u + "?r=" + t; if (!(await done.match(key))) { await ic.delete(u, { ignoreSearch: true }); await done.put(key, new Response("1")); } } } catch (err) {}
+    await self.clients.claim();
+    // v286: only save all pictures if the person said yes (the app sends "save"). Pictures still download one at a time as guides open.
+    try { if (await (await caches.open("nm-redo")).match("save-ok")) saveImages(); } catch (err) {}
+  })());
+});
+let saving = null;
+async function tell(n) { (await self.clients.matchAll()).forEach((cl) => cl.postMessage({ t: "offline", n, of: IMGS.length })); }
+function saveImages() { return saving || (saving = (async () => {
+  const c = await caches.open(IMG_C);
+  let n = 0, i = 0;
+  for (const u of IMGS) {
+    if (await c.match(u)) n++;
+    else { try { await c.add(new Request(u, { cache: "reload" })); n++; } catch (e) {} }
+    if (++i % 8 === 0) tell(n);
+  }
+  await tell(n);
+})().finally(() => { saving = null; })); }
+self.addEventListener("message", (e) => { if (e.data === "save") e.waitUntil(caches.open("nm-redo").then((c) => c.put("save-ok", new Response("1"))).catch(() => {}).then(saveImages)); });
+// Code and pages: network first (fresh, skips the HTTP cache), cached copy if offline or slow.
+// Pictures and fonts: cache first.
+function netFirst(r, key) {
+  return new Promise((res) => {
+    let done = false;
+    const fall = () => caches.match(key || r, { ignoreSearch: true }).then((hit) => { if (!done && hit) { done = true; res(hit); } });
+    const t = setTimeout(fall, 3500);
+    fetch(r, { cache: "no-cache" }).then((net) => {
+      clearTimeout(t);
+      if (net.ok) { const cp = net.clone(); caches.open(VER).then((c) => c.put(key || r, cp)); }
+      if (!done) { done = true; res(net); }
+    }).catch(() => { clearTimeout(t); caches.match(key || r, { ignoreSearch: true }).then((hit) => { if (!done) { done = true; res(hit || Response.error()); } }); });
+  });
+}
+// Share target: another app shared text or a calendar file. Park it, then open the app.
+async function shareIn(r) {
+  try {
+    const f = await r.formData(), files = [];
+    for (const x of f.getAll("file")) if (x && x.text) files.push(await x.text());
+    const data = { title: f.get("title") || "", text: f.get("text") || "", url: f.get("url") || "", files, at: Date.now() };
+    const c = await caches.open("nm-share");
+    await c.put("shared.json", new Response(JSON.stringify(data), { headers: { "content-type": "application/json" } }));
+  } catch (e) {}
+  return Response.redirect(new URL("./?shared=1", self.registration.scope).href, 303);
+}
+self.addEventListener("fetch", (e) => {
+  const r = e.request; const u = new URL(r.url);
+  if (r.method === "POST" && u.pathname.endsWith("/share-in")) { e.respondWith(shareIn(r)); return; }
+  if (r.method !== "GET" || u.origin !== location.origin) return;
+  // Night Light: saved copy first so it opens instantly; refresh it in the background.
+  if (r.mode === "navigate" && u.pathname.includes("/light/")) {
+    const net = fetch(r, { cache: "no-cache" }).then((res) => { if (res.ok) { const cp = res.clone(); caches.open(VER).then((c) => c.put("light/index.html", cp)); } return res; }).catch(() => null);
+    e.waitUntil(net);
+    e.respondWith(caches.match("light/index.html", { ignoreSearch: true }).then((hit) => hit || net.then((res) => res || Response.error())));
+    return;
+  }
+  if (r.mode === "navigate") { e.respondWith(netFirst(r.url, u.pathname.includes("/light/") ? "light/index.html" : "index.html")); return; }
+  if (u.pathname.includes("/img/") || u.pathname.includes("/snd/") || u.pathname.includes("/fonts/") || u.pathname.includes("/icons/")) {
+    e.respondWith(caches.match(r, { ignoreSearch: true }).then((hit) => hit || fetch(r).then((res) => { if (res.ok) { const cp = res.clone(); caches.open(u.pathname.includes("/img/") ? IMG_C : VER).then((c) => c.put(r, cp)); } return res; })));
+    return;
+  }
+  e.respondWith(netFirst(r));
+});

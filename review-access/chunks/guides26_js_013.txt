@@ -1,0 +1,67 @@
+    "Finding a book on the shelf: the call number on the spine works like an address. Write it down, or ask staff to walk you there.",
+    "Research tips for anything: check who wrote the source and when, prefer .gov, .edu, and major nonprofits, and confirm important facts in a second source.",
+    "Outside the U.S.: public libraries offer most of the same. Ask at the desk what your card includes."
+  ],
+  shortcut: "Get a free card. Borrow ebooks and audiobooks, use the free databases, and ask a librarian anything. Interlibrary loan for missing books. Ask about hotspots, tools, homebound delivery, and talking books.",
+  avoid: ["Don't pay for a book, database, or class before checking whether the library has it free.", "Don't let late fees scare you off; many libraries have dropped them, and staff can often waive them.", "Don't just search the catalog. Ask a person."],
+  sources: [WCAT, NLS, WP_ILL],
+  m: H({ head: ["bored", "fine"], kw: ["library", "library card", "librarian", "research", "ebooks", "audiobooks", "free books", "interlibrary loan", "databases", "hotspot", "library of things", "talking books", "large print", "homebound"] })
+},
+{
+  id: "switchoutlet", grp: "handy", title: "Replacing a Light Switch or Outlet", short: "A like-for-like swap: power off, test, match the wires, and when to call a pro", mins: 15, e: 2,
+  voice: "Breaker off, tester says dead, then you touch it. Never in any other order.",
+  callouts: ["Turn the breaker off first.", "Check the wires with a voltage tester before you touch them.", "Black wire to brass screw, white to silver, bare copper to green.", "Screwdriver, pliers, and a photo of the old wiring."],
+  steps: [
+    "First check whether you're allowed. In some countries, states, and cities, even simple wiring legally requires a licensed electrician, and renters usually need the landlord to do it. Search your area plus \"homeowner electrical work\".",
+    "This guide covers one-for-one swaps of a standard switch or outlet in North America. If anything you see doesn't match, stop and call an electrician.",
+    "Buy a match: same type and same amp rating as the old one (the rating is stamped on the device, usually 15 or 20). Also get a non-contact voltage tester and a plug-in outlet tester. Both are cheap.",
+    "Turn off the breaker for that circuit. Check the tester on an outlet you know is live first to make sure the tester works, then on the device you're replacing. The tester should stay silent.",
+    "Remove the cover plate and the two mounting screws, and gently pull the device out. Test the wires again with the tester.",
+    "Take a photo of the wiring before you disconnect anything.",
+    "Move the wires one at a time to the same spots on the new device. Outlets: black (hot) to the brass screw, white (neutral) to the silver screw, bare copper or green to the green screw. Basic switches: the two wires go on the two brass screws, and the ground goes on green.",
+    "Bend each wire into a hook and wrap it clockwise around the screw, so tightening pulls it in. Tighten firmly. Use the side screws, not the push-in holes on the back.",
+    "Fold the wires back neatly, screw the device in, add the plate, and turn the breaker on. Test the outlet with the plug-in tester, or flip the switch.",
+    "Stop and call a pro if: the wire is dull silver (aluminum), there are scorch marks or melted plastic, there are more wires than screws, it's a light with two switches (three-way), a smart switch needs a neutral you can't find, or there's no ground wire and you want a three-prong outlet.",
+    "Kitchens, bathrooms, garages, and outdoor outlets often need ground-fault (GFCI) outlets, the ones with test and reset buttons. Press test once a month; it should click off.",
+    "Outside North America, wire colors are different (often brown live, blue neutral, green-yellow earth) and rules are stricter. Use a local guide or an electrician."
+  ],
+  shortcut: "Check that local rules let you do your own electrical work. Match the old part. Turn the breaker off, test your voltage tester on a working outlet, then test the wires. Photo first. Black to brass, white to silver, ground to green, clockwise. Call an electrician for aluminum wires, scorch marks, three-way switches, or anything that doesn't match.",
+  avoid: ["Don't trust the switch being off. Turn off the breaker and test.", "Don't use the push-in holes on the back.", "Don't work on aluminum wiring or scorched boxes yourself.", "Don't put a three-prong outlet on a box with no ground unless it's a GFCI installed correctly.", "Don't work alone on a ladder or when you're fatigued or shaky."],
+  sources: [ESFI, WP_LS, WP_GFCI],
+  m: H({ head: ["fine", "bored"], kw: ["light switch", "outlet", "replace outlet", "replace switch", "electrical", "wiring", "breaker", "gfci", "voltage tester", "receptacle", "plug", "dead outlet", "electrician", "diy electrical"] })
+},
+{
+  id: "bikefix", grp: "handy", title: "Simple Bike Fixes", short: "Air, brakes, chain, and a flat tire, the fixes that keep you rolling", mins: 15, e: 2,
+  voice: "Most bike trouble is air, brakes, or chain. Check those three first.",
+  callouts: ["Pump to the pressure printed on the tire.", "Tire levers and a patch kit for flats.", "One drop of oil on each chain link.", "Squeeze the brakes before every ride."],
+  steps: [
+    "The quick check before a ride: air, brakes, chain. It takes a minute.",
+    "Air: the right pressure is printed on the tire's sidewall. Use a floor pump with a gauge. Tires lose air slowly, so check weekly.",
+    "Brakes: squeeze each lever. The bike should stop firmly before the lever touches the handlebar. Worn pads (grooves gone) get replaced. A barrel adjuster near the lever tightens a loose cable.",
+    "Chain: wipe the chain with a rag, put one drop of bike chain oil on each link while turning the pedals backward, then wipe off the extra. A squeaky or rusty chain needs this.",
+    "Flat tire, step 1: shift to the smallest rear gear, open the brake if the brake has a quick release, and take the wheel off (a quick-release lever or a wrench on the axle nuts).",
+    "Step 2: let out any remaining air. Hook two tire levers under the tire's edge, pull one side off the rim, and pull out the tube.",
+    "Step 3: find the hole. Pump the tube up and listen, or dunk the tube in water and look for bubbles. Then run your fingers carefully inside the tire to find the thorn or glass, or you'll flat again.",
+    "Step 4: patch or replace. Patching: rough up the spot with the sandpaper in the kit, spread the glue, let it dry until it's no longer shiny, then press the patch on hard. A new tube is quicker if you have one.",
+    "Step 5: put a little air in the tube so the tube holds its shape, tuck the tube in starting at the valve, and push the tire edge back onto the rim with your thumbs. Use levers only if you have to; they can pinch the tube. Pump the tire up and check that the tire is seated evenly.",
+    "Seat height: with the pedal at the bottom, your knee should be just slightly bent.",
+    "Take the bike to a bike shop for wobbly wheels, gears that won't shift cleanly, hydraulic brakes, or anything in the bottom bracket or headset.",
+    "If balance or energy makes a regular bike hard, adult tricycles, recumbents, and electric-assist bikes are worth trying. Many bike shops have demo days."
+  ],
+  shortcut: "Before rides: air to the number on the tire, squeeze both brakes, chain clean and oiled. Flat: wheel off, use tire levers to take the tire off, find the hole and the thorn, patch or new tube, reinstall without pinching, pump up.",
+  avoid: ["Don't ride with brakes that touch the handlebar.", "Don't over-oil the chain; wipe off the extra.", "Don't skip checking inside the tire after a flat.", "Don't put oil on the rims or brake pads."],
+  sources: [PARK, WP_BT2],
+  m: H({ head: ["fine", "bored"], kw: ["bike", "bicycle", "flat tire", "bike tire", "patch tube", "inner tube", "bike chain", "chain oil", "brakes", "bike brakes", "tire pressure", "seat height", "trike", "ebike", "bike repair"] })
+},
+{
+  id: "usedcar", grp: "handy", title: "Buying a Used Car Without Getting Burned", short: "Budget, free VIN checks, a real test drive, and an independent inspection", mins: 12, e: 2,
+  voice: "Buy the inspection before you buy the car.",
+  callouts: ["Check the fluids yourself.", "Put a coin in the tire tread to check its depth.", "Paperwork: title, vehicle history report, and Buyers Guide sticker.", "Have your own mechanic inspect it."],
+  steps: [
+    "Budget the whole thing: price, tax, registration, insurance, gas, and a repair cushion. Get an insurance quote on the exact model before you buy; it can surprise you.",
+    "Get pre-approved for a loan at a bank or credit union first if you need one. Then you know your rate and can compare the dealer's offer.",
+    "Research reliable models and fair prices with the free pricing guides and the library's consumer databases (see the library guide).",
+    "Free checks with the VIN (the vehicle ID number on the dashboard and door frame): open recalls from NHTSA, theft or salvage from NICB, and title history from vehiclehistory.gov (all in sources).",
+    "Look in daylight: rust underneath, uneven gaps between panels or mismatched paint (old accident), a musty smell or silt under the carpet (flood), and fluid puddles under the car.",
+    "Tires: put a coin upside down in the tread. If the tread doesn't reach the coin's design, the tires are nearly worn out. Uneven wear can mean alignment problems.",
+    "Start the car cold if you can. Dashboard warning lights should come on briefly, then go off.",

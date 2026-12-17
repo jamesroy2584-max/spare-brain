@@ -1,0 +1,97 @@
+    "Cure two: names. Several traditions held that calling a werewolf by its human or baptismal name three times would break the change.",
+    "Cure three: the belt or skin. Some stories blame a wolf-skin belt or cloak. Remove it, burn it, done.",
+    "Containment on the night: stay indoors, keep the door shut, and do not take moonlit walks in the woods. This also prevents most real-world problems.",
+    "If you're the werewolf: you're just tired and cranky at night. Eat dinner, go to bed, and see the Sleep guide."
+  ],
+  shortcut: "Call them by name, three times, in a calm voice. Works on werewolves and most moody relatives.",
+  avoid: ["Don't follow howling into the woods at night. Real coyotes, real ankles, real trouble.", "Don't treat silver as protection. Folklore says it's mostly decorative."],
+  sources: [WOLF, WOLF2],
+  m: B({ kw: ["werewolf", "full moon", "lycanthrope", "wolf", "silver bullet", "howling"] })
+},
+{
+  id: "bumpghoul", grp: "bump", title: "Ghouls: Strike Once", short: "Desert shapeshifters and the one-blow rule", mins: 10, e: 1,
+  voice: "The ghul of Arabic folklore follows one rule above all others, and it punishes the anxious.",
+  callouts: ["Stay on the road.", "Travel with company.", "Hit once, then walk away.", "Ignore familiar voices calling from off the path."],
+  steps: [
+    "Know the ghul. In ancient Arabic folklore, ghuls were a dangerous class of jinn that haunted deserts and graveyards, shifted shape, and lured travelers off the road.",
+    "Rule one: the one-blow rule. The only defense was to strike it dead in a single blow. A second blow would bring it back to life.",
+    "This means you do not \"make sure.\" The traveler who strikes twice has undone their own work. A one-and-done mindset is required.",
+    "Rule two: don't follow. Ghuls imitate a familiar shape or voice to draw you off the path. Nobody you love is calling from the dunes at midnight.",
+    "Rule three: company. Folk tales favor groups. A ghul likes a lone traveler.",
+    "Modern application: stay on marked paths at night, share your location, and travel in pairs. It defeats ghuls and twisted ankles alike."
+  ],
+  shortcut: "Decide once, act once, walk away. The one-blow rule applies to arguments too.",
+  avoid: ["Don't go back to double-check. The story is quite clear on this.", "Don't take shortcuts across unknown ground at night."],
+  sources: [GHUL, GHUL2],
+  m: B({ loc: ["home", "out"], kw: ["ghoul", "ghul", "jinn", "desert", "shapeshifter", "graveyard"] })
+},
+{
+  id: "bumpzombie", grp: "bump", title: "Zombies: The Original Haitian Rules", short: "Before the movies got hold of them", mins: 10, e: 1,
+  voice: "The zombi of Haitian folklore was never about eating brains. It was about losing your freedom, and the cure was in the kitchen.",
+  callouts: ["Salt: the old cure in the stories.", "Remember your name and your home.", "Plenty of supplies, the modern way.", "Rest and recover."],
+  steps: [
+    "Know the zombi. In Haitian folklore, a zombi is a body without its soul, controlled by a sorcerer, or a soul without its body. It grew out of the history of slavery: the fear of being worked forever and never free.",
+    "Respect it. Zombi lore is part of Haitian culture and religion. Treat it as a tradition, not a joke at a culture's expense.",
+    "The cure is salt. Folk belief held that feeding a zombi salt woke it up. It remembered who it was and headed for home.",
+    "The movie zombie is a much later American invention. Most of its rules come from films, not from folklore.",
+    "Modern preparedness. Public health agencies have used zombies to teach real emergency readiness: water, food, medicine, a plan.",
+    "Restock the go-kit. Water, shelf-stable food, a week of medications, a charged power bank, copies of IDs."
+  ],
+  shortcut: "Pack a go-kit. A zombie plan is just an emergency plan with better marketing.",
+  avoid: ["Don't treat a sick, confused person as a \"zombie.\" Confusion and slurred speech can be a stroke: call 911.", "Don't mock the religious side of the tradition. The salt part is plenty fun on its own."],
+  sources: [ZBRIT, ZHIST, ZCDC],
+  m: B({ kw: ["zombie", "zombi", "undead", "apocalypse", "haiti", "salt", "go kit", "preparedness"] })
+},
+{
+  id: "bumpfae", grp: "bump", title: "Fair Folk Etiquette", short: "Iron, turned coats, and no free food", mins: 15, e: 1,
+  voice: "Fairies of British and Irish tradition are not small or sweet. They are neighbors with old laws and long memories. Mind your manners.",
+  callouts: ["Iron in your pocket.", "Coat turned inside out.", "Ring of mushrooms: walk around it.", "Milk and bread left out."],
+  steps: [
+    "Iron is the great protection. Folklore says the fair folk can't abide forged metal. A nail, a key, or a pocketknife counts.",
+    "Lost or turned around? \"Pixie-led\" walkers were told to turn their coat inside out or wear their hat backwards. It breaks the enchantment. A sock works in a pinch.",
+    "Don't eat their food. Accept fairy food or drink and you may never leave. Pack your own snack.",
+    "Mind your words. Many traditions advise against giving your name, and some say not to say \"thank you,\" which can imply a debt. A warm \"that's kind\" works.",
+    "Leave their places alone. Fairy rings, hawthorn trees, and Irish fairy forts were left untouched. Farmers plowed around them and roads have been rerouted.",
+    "Stay on good terms. A bowl of milk or a piece of bread left out was the traditional neighborly gesture.",
+    "Bread in the pocket was also carried for protection. It doubles as the snack you aren't eating from them."
+  ],
+  shortcut: "Keys in your pocket and your own snacks. Iron and no fairy food in one move.",
+  avoid: ["Don't step inside a mushroom ring. Go around it. Some of those mushrooms are poisonous anyway.", "Don't cut down a lone hawthorn. Irish folklore is serious about this one."],
+  sources: [FAE, FAE2, IRON],
+  m: B({ loc: ["home", "out"], kw: ["fairy", "fae", "fair folk", "fairy ring", "pixie", "changeling", "iron", "hawthorn"] })
+},
+{
+  id: "bumpbanshee", grp: "bump", title: "Banshee Protocol", short: "The wail is a warning, not a threat", mins: 5, e: 1,
+  voice: "The banshee does not cause death. She announces it. Shooting the messenger has never been more pointless.",
+  callouts: ["The cry, heard near water at night.", "A comb on the ground: leave it.", "Call your family.", "Grieve out loud (keen), then rest."],
+  steps: [
+    "Know her. The bean sí, \"woman of the fairy mound,\" is the death messenger of Irish folklore. Her keening cry warns that someone in a family is about to die.",
+    "She attends particular families. Old stories tie her to the old Irish families, the O's and the Macs.",
+    "She isn't hostile. Her cry is a mourning song, linked to the real tradition of keening women who sang laments at wakes.",
+    "Don't pick up a comb you find on the ground. Folklore says it may be hers, and she'll come back for it.",
+    "Practical response: call the people you love. A warning you can't verify is still a good excuse to check in.",
+    "Ireland's National Folklore Collection, recognized by UNESCO, holds hundreds of banshee accounts if you'd like further reading at a safe distance."
+  ],
+  shortcut: "Hear wailing? Text your family \"thinking of you.\" Covers banshees, foxes, and guilt.",
+  avoid: ["Don't confuse a fox or barn owl with a banshee. Both scream at night and neither is a death notice.", "Don't panic over an omen. Folklore says it's a message, not a sentence you can change by worrying."],
+  sources: [BAN, BAN2],
+  m: B({ head: ["anxious", "lonely", "fine"], kw: ["banshee", "wailing", "screaming at night", "omen", "irish", "keening"] })
+},
+{
+  id: "bumpdemon", grp: "bump", title: "Demons, Jinn, and Dybbuks", short: "When to call a professional", mins: 10, e: 1,
+  voice: "Every major tradition with demons also has a strict procedure for them, and step one is always a doctor.",
+  callouts: ["See a doctor first. Many scary symptoms have medical causes.", "Talk to clergy from your own faith.", "Use your faith's own texts and prayers.", "Rest and company afterward."],
+  steps: [
+    "Rule one, across traditions: check health first. Sudden personality changes, voices, or wild behavior can be medical or mental-health emergencies. Call your doctor, or call or text 988.",
+    "Catholic tradition: a major exorcism may be performed only by a priest with the bishop's express permission, after an assessment that rules out medical and psychological causes. Many dioceses have a designated exorcist.",
+    "Islamic tradition: protection from harmful jinn comes through reciting the Quran and prescribed remembrances, especially Ayat al-Kursi. Ask your imam.",
+    "Jewish folklore: a dybbuk is a wandering, troubled human spirit that clings to the living. In 16th to 17th century Eastern Europe it was expelled by a rabbi through a religious rite. Ask a rabbi.",
+    "Other faiths have their own specialists and customs. The shared rule: go to the trained professional of that tradition, not someone selling a cleanse online.",
+    "Afterward, rest, eat, and keep people around. Every tradition agrees that isolation helps nobody."
+  ],
+  shortcut: "Doctor, then clergy. The professionals in every tradition insist on that order.",
+  avoid: ["Don't pay a stranger for an online curse removal. That's the scams guide, not this one.", "Don't hold someone down or deny them food, water, or medical care for any spiritual reason. Ever."],
+  sources: [USCCB, DYB, JINN],
+  m: B({ head: ["anxious", "overwhelmed", "fine"], kw: ["demon", "possession", "exorcism", "jinn", "djinn", "dybbuk", "evil spirit", "possessed"] })
+},
+{
