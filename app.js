@@ -22,7 +22,7 @@ let S = store.get(KEY, null) || store.get("wdidn", null) || fresh();
 if (!NM_OLD) S.newU = 1;
 S.ctx ||= { time: 30, energy: 2, cat: "any" };
 S.tasks.forEach((t) => { t.log ||= []; t.where ||= "any"; });
-const save = () => store.set(KEY, S);
+const save = () => store.set(KEY, S); // v302: returns "ok", "temp" (kept only until the app closes), or "fail"
 S.bak ||= { last: 0, base: Date.now(), snooze: 0, on: true };
 const BAK_DAYS = 30;
 const bakDue = () => S.bak.on && S.tasks.length > 0 && Date.now() - (S.bak.last || S.bak.base) > BAK_DAYS * 864e5 && Date.now() > (S.bak.snooze || 0);
@@ -32,6 +32,14 @@ if (S.sitrep && Date.now() - (S.sitrep.at || 0) > 3 * 3600e3) S.sitrep = null; /
 let taskId = null, taskFrom = "list", taskPet = null; // v236: one task screen
 let view = "sitrep", guideId = null, guideFrom = "guides", sq = 0, draftSR = null, lastUndo = null, stuckCat = null, stuckSeed = 0, snoozeOpen = false;
 if (!store.persistent) $("#preview-note").hidden = false;
+/* v302: say so plainly when this phone stops saving. One quiet line, gone after the next save that works. */
+let saveBad = false;
+window.addEventListener("nm-save", (e) => {
+  if (!store.persistent) return; const bad = !e.detail.ok; if (bad === saveBad) return; saveBad = bad;
+  let n = $("#save-note");
+  if (!n) { n = document.createElement("div"); n.id = "save-note"; n.className = "note"; n.setAttribute("role", "status"); n.innerHTML = 'This phone didn\'t save your last change. It\'s here for now, but could be lost when the app closes. <button type="button" class="btn ghost sm" id="save-note-bak">Make a backup now</button>'; $("#preview-note").after(n); $("#save-note-bak", n).onclick = () => doBackup(); }
+  n.hidden = !bad;
+});
 
 const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
 const today0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
@@ -2836,12 +2844,14 @@ function vMore() {
     <h2>Your data</h2>
     <p class="muted">Saved on this device only. No account. A few exceptions: if you turn on heat warnings, your town's map coordinates go to a weather service, and if you search foods online, only the search words go to two public food databases. Back up if you switch phones or clear your browser. The backup file has everything: tasks, trackers, settings, photos, and your Bubble Crawl game. For just the game, use Bag > Game save code inside Bubble Crawl.</p>
     <p class="keep-line muted sm" id="m-keep">${keepLine()}</p>
-    <p class="bak-line">Last backup: <b>${esc(bakAgo())}</b></p>
+    <p class="bak-line">Last backup file made: <b>${esc(bakAgo())}</b></p>
     <label class="bak-tog"><input type="checkbox" id="m-bak-on" ${S.bak.on ? "checked" : ""}> Remind me to back up once a month</label>
     <div class="cta-row">
       <button class="btn ghost" id="m-export" data-bak="now">Download backup</button>
       <a class="btn ghost" id="m-bak-cal" target="_blank" rel="noopener">Add a monthly backup reminder to my calendar</a>
       <label class="btn ghost"><input type="file" accept="application/json,.json" id="m-import" hidden>Restore backup</label>
+      <label class="btn ghost"><input type="file" accept="application/json,.json" id="m-check" hidden>Check a backup file</label>
+      ${S.rsPrev ? `<button class="btn ghost" id="m-unrestore">Put back what was here before the restore (${esc(new Date(S.rsPrev.at).toLocaleDateString())})</button>` : ""}
       <a class="btn ghost" id="m-allcal" href="#" download="spare-brain-timed-tasks.ics">Add tasks with an exact time to my calendar</a>
       <button class="btn ghost" id="m-demo">Add example tasks</button>
       <button class="btn ghost danger" id="m-reset">Erase everything</button>
@@ -2871,22 +2881,26 @@ function bMore(m) {
   const bo = $("#m-bak-on", m); bo.onchange = () => { S.bak.on = bo.checked; save(); toast(bo.checked ? "Monthly backup reminder on." : "Backup reminder off."); };
   bakCal($("#m-bak-cal", m));
   $("#m-import", m).onchange = async (e) => {
-    const f = e.target.files[0]; if (!f) return;
-    try {
-      const d = JSON.parse(await f.text());
-      if (!["spare-brain", "next-move", "what-do-i-do-next"].includes(d.app) || !d.state?.tasks) throw 0;
-      const bf = d.state.clk?.rpg?.best, bw = d.saved ? new Date(d.saved).toLocaleDateString() : "";
-      if (!(await confirmBox(`Replace everything on this phone with this backup${bw ? ` from ${bw}` : ""}? It has ${d.state.tasks.length} task${d.state.tasks.length === 1 ? "" : "s"}${bf ? `, and your Bubble Crawl game (best floor ${bf})` : ""}.`, "Replace"))) return;
-      S = d.state; dtFix(); clkFix(); S.cols ||= []; for (const [k, v] of Object.entries(d.photos || {})) await photos.set(k, v);
-      S.bak ||= { last: 0, base: Date.now(), snooze: 0, on: true }; S.bak.last = Date.now(); save(); toast("Backup restored."); go("brief");
-    } catch (_) { toast("That file isn't a backup from this app."); }
+    const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    const c = await readBackup(f); if (!c.ok) { toast(c.why); return; }
+    const d = c.d, bf = d.state.clk?.rpg?.best, bw = d.saved ? new Date(d.saved).toLocaleDateString() : "";
+    if (!(await confirmBox(`Replace everything on this phone with this backup${bw ? ` from ${bw}` : ""}? It has ${d.state.tasks.length} task${d.state.tasks.length === 1 ? "" : "s"}${bf ? `, and your Bubble Crawl game (best floor ${bf})` : ""}. You can put back what's here now from Settings afterward.`, "Replace"))) return;
+    await doRestore(c);
   };
+  $("#m-check", m).onchange = async (e) => {
+    const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    const c = await readBackup(f); if (!c.ok) { toast(c.why); return; }
+    const n = c.d.state.tasks.length, bw = c.d.saved ? ` from ${new Date(c.d.saved).toLocaleDateString()}` : "";
+    toast(`This backup${bw} can be restored: ${n} task${n === 1 ? "" : "s"}, ${c.np} photo${c.np === 1 ? "" : "s"}. Nothing was changed.`);
+  };
+  const ur = $("#m-unrestore", m); if (ur) ur.onclick = unRestore;
   $("#m-demo", m).onclick = () => { loadDemo(); S.started = true; save(); toast("Example tasks added to your List."); go("brief"); };
   $("#m-reset", m).onclick = async () => {
     if (!(await confirmBox("Erase every task and photo on this device? This can't be undone.", "Erase"))) return;
     for (const t of S.tasks) if (t.photo?.kind === "idb") await photos.del(t.photo.key);
     for (const e of S.dt?.mine || []) if (e.pic) await photos.del(e.pic);
     for (const e of [...(S.skin || []), ...(S.spots || [])]) if (e.pic) await photos.del(e.pic);
+    await photos.del("_prev"); store.del("nextmove_prev");
     S = fresh(); save(); draftSR = null; go("sitrep");
   };
 }
@@ -2998,7 +3012,7 @@ $("#ed-form").onsubmit = async (e) => {
   { const was = S.tasks.find((x) => x.id === E.id)?.dpic; if (was && was !== E.dpic) NMPic.del(was); if (!E.dpic) { delete E.dpic; delete E.dar; } }
   const i = S.tasks.findIndex((x) => x.id === E.id);
   if (i >= 0) S.tasks[i] = E; else S.tasks.push(E);
-  S.started = true; save(); ed.close(); render(); toast(isNew ? "Added to your List." : "Task saved.");
+  S.started = true; store.last = save(); ed.close(); render(); toast(store.last !== "ok" && store.persistent ? "Changed, but this phone didn't save it. Make a backup soon." : isNew ? "Added to your List." : "Task saved.");
 };
 // v262: one shared photo piece for meds, Where I put it, Felt off, and "done looks like". Take or choose, saved on this phone.
 const NMPic = window.NMPic = {
@@ -3281,18 +3295,62 @@ const SOC_CARD = `<button class="soc-card" data-soc><span class="soc-ic" aria-hi
 function bakNudge() {
   return `<section class="bak-nudge" aria-label="Backup reminder">
     <p class="eyebrow">Monthly backup</p>
-    <p><b>Your list only lives on this phone.</b> Last backup: ${esc(bakAgo())}. One tap saves a copy to your Downloads.</p>
+    <p><b>Your list only lives on this phone.</b> Last backup: ${esc(bakAgo())}. One tap sends a copy to your downloads.</p>
     <div class="cta-row"><button class="btn primary" data-bak="now">Back up now</button><button class="btn ghost" data-bak="later">Remind me in a week</button></div>
   </section>`;
 }
 async function doBackup() {
-  const data = { app: "spare-brain", v: 1, saved: new Date().toISOString(), state: S, photos: await photos.all() };
+  const data = { app: "spare-brain", v: 1, saved: new Date().toISOString(), state: { ...S, rsPrev: undefined }, photos: await photos.all() };
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
   a.download = `spare-brain-backup-${isoOff(0)}.json`;
   document.body.appendChild(a); a.click(); a.remove();
   S.bak.last = Date.now(); S.bak.snooze = 0; save();
-  toast("Backup saved to Downloads. Next reminder in a month.");
+  toast("Backup file sent to your downloads. To make sure it works, use Check a backup file in Settings. Next reminder in a month.");
+}
+/* v302: restore checks the file and tries it on a copy first, keeps what's here now so it can be put back,
+   and only replaces anything once every photo and the new data are saved on this phone. */
+const BAK_APPS = ["spare-brain", "next-move", "what-do-i-do-next"];
+const isObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+async function readBackup(f) {
+  let d; try { d = JSON.parse(await f.text()); } catch (_) { return { ok: false, why: "That file can't be read. It may be damaged, or it isn't a backup." }; }
+  if (!isObj(d) || !BAK_APPS.includes(d.app)) return { ok: false, why: "That file isn't a backup from this app." };
+  if (d.v != null && !(d.v === 1)) return { ok: false, why: "That backup is from a newer version of Spare Brain. Update the app, then try again." };
+  if (!isObj(d.state) || !Array.isArray(d.state.tasks) || !d.state.tasks.every(isObj)) return { ok: false, why: "That backup is damaged: its task list can't be read. Nothing was changed." };
+  if (d.photos != null && (!isObj(d.photos) || !Object.entries(d.photos).every(([k, v]) => typeof v === "string" && !k.startsWith("_")))) return { ok: false, why: "That backup is damaged: some photos can't be read. Nothing was changed." };
+  const cand = JSON.parse(JSON.stringify(d.state)), keep = S;
+  try { S = cand; S.ctx ||= { time: 30, energy: 2, cat: "any" }; S.tasks.forEach((t) => { t.log ||= []; t.where ||= "any"; }); dtFix(); clkFix(); S.cols ||= []; S.bak ||= { last: 0, base: Date.now(), snooze: 0, on: true }; }
+  catch (_) { return { ok: false, why: "That backup couldn't be opened by this version of the app. Nothing was changed." }; }
+  finally { S = keep; }
+  delete cand.rsPrev;
+  return { ok: true, d, cand, np: Object.keys(d.photos || {}).length };
+}
+async function doRestore(c) {
+  const { d, cand } = c, ph = Object.entries(d.photos || {});
+  if (!store.persistent) { S = cand; for (const [k, v] of ph) await photos.set(k, v); toast("Backup restored for now. This browser doesn't save, so it resets when you leave."); go("brief"); return; }
+  // 1. Keep what's here now.
+  const prev = JSON.stringify({ ...S, rsPrev: undefined });
+  let kept = await photos.set("_prev", prev);
+  if (kept) store.del("nextmove_prev"); else kept = store.set("nextmove_prev", JSON.parse(prev)) === "ok";
+  if (!kept && !(await confirmBox("This phone couldn't keep a copy of what's here now, so you won't be able to put it back. Replace it anyway?", "Replace anyway"))) return;
+  // 2. Photos first. If any fail, stop before touching the data.
+  let bad = 0; for (const [k, v] of ph) if (!(await photos.set(k, v))) bad++;
+  if (bad) { toast(`${bad} of ${ph.length} photos couldn't be saved on this phone, so nothing was replaced. The phone may be full.`); return; }
+  // 3. The new data.
+  cand.bak.last = Date.now(); if (kept) cand.rsPrev = { at: Date.now() };
+  if (store.set(KEY, cand) !== "ok") { store.set(KEY, S); toast("This phone couldn't save the backup, so nothing was replaced. The phone may be full."); return; }
+  // 4. Restart so every start-up fix runs. If start-up fails, store.js puts the old data back.
+  store.set("nm_rs", { n: cand.tasks.length, p: ph.length });
+  location.reload();
+}
+async function unRestore() {
+  const x = store.get("nextmove_prev", null); let prev = x && JSON.stringify(x); if (!prev) prev = await photos.get("_prev");
+  if (!prev) { toast("The copy from before the restore isn't on this phone anymore."); delete S.rsPrev; save(); render(); return; }
+  if (!(await confirmBox("Put back what was on this phone before the restore? What's here now will be replaced.", "Put it back"))) return;
+  let p; try { p = JSON.parse(prev); } catch (_) { toast("The copy from before the restore is damaged. Nothing was changed."); return; }
+  delete p.rsPrev;
+  if (store.set(KEY, p) !== "ok") { store.set(KEY, S); toast("This phone couldn't save, so nothing was changed. The phone may be full."); return; }
+  await photos.del("_prev"); store.del("nextmove_prev"); location.reload();
 }
 function bindBak(m) {
   $$("[data-bak]", m).forEach((b) => b.onclick = async () => {
@@ -3932,7 +3990,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 12, 2026 (301)";
+const APP_VER = "Dec 16, 2026 (302)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -4193,6 +4251,8 @@ function supBox() {
 takeShared();
 applyPick();
 if (S.newU && !S.pick && !location.hash && ((!/[?&]qa\b/.test(location.search) && !navigator.webdriver) || /[?&]setup\b/.test(location.search))) { view = "setup"; render(); }
+{ const rs = store.get("nm_rs", null); if (rs) { store.del("nm_rs"); setTimeout(() => toast(`Backup restored: ${rs.n} task${rs.n === 1 ? "" : "s"}, ${rs.p} photo${rs.p === 1 ? "" : "s"}. To undo, go to Settings.`), 600); }
+  if (store.get("nm_rsfail", null)) { store.del("nm_rsfail"); setTimeout(() => toast("That backup couldn't be opened, so what was here before was put back."), 600); } }
 if (!S.rn200) { S.rn200 = 1; save(); if (NM_OLD) setTimeout(() => toast("Next Move is now called Spare Brain. Same app, same lists, nothing lost."), 1500); }
 })();
 
