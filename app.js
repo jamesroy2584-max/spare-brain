@@ -629,7 +629,7 @@ function vSitrep() {
       <p class="muted sm">${PRIV_SHORT}</p>
     </section>`;
     const sosLine = SOS_LINE;
-    return picCard() + NMPF.followCard() + NMSF.followCard() + COACH.card() + intro + PET.strip() + lvCard("ql", NMT.todayRow) + lvCard("rt", RT.todayCard) + NMHX.heatCard() + lvCard("dt", dtCard) + lvCard("cn", coachNote) + lvMoreBtn() + sosLine;
+    return picCard() + NMPF.followCard() + NMSF.followCard() + COACH.card() + (S.first === "list" ? vTop3(false) : "") + intro + PET.strip() + lvCard("ql", NMT.todayRow) + lvCard("rt", RT.todayCard) + NMHX.heatCard() + lvCard("dt", dtCard) + lvCard("cn", coachNote) + lvMoreBtn() + sosLine;
   }
   const top = (n) => `<div class="sr-top"><button class="btn ghost sm" id="sr-back">${sq ? "Back" : "Cancel"}</button><span class="muted sm">Step ${sq + 1} of ${SR_N}${sq >= SRQ.length ? " · optional" : ""}</span><button class="btn ghost sm" id="sr-skip">${sq < SRQ.length ? "Skip" : "Done"}</button></div>
     <div class="bar" aria-hidden="true"><i style="width:${Math.round((sq / SR_N) * 100)}%"></i></div>`;
@@ -1055,6 +1055,7 @@ const PRIV_LIST = `<ul class="muted sm priv-l"><li><b>Shared list:</b> the list'
 /* v312: level lists live up here so the first render can use them */
 const LVLS = [["few", "Just the basics", "Today, List and Toolbox, with big buttons. Everything else is one tap away under More things."], ["mine", "My picks", "The basics plus the parts you choose."], ["all", "Everything", "The full app, with every part and card showing."]];
 const LV_CARDS = [["qb", "Quick buttons", "Guides, Food, Dates and Budget buttons on Today."], ["ql", "Quick log", "The one-tap tracker row on Today."], ["rt", "Daily routines card", "Today's routines, on Today."], ["dt", "Dates card", "Coming birthdays and holidays, on Today."], ["sl", "Sleep card", "Bed and wake times, on Today."], ["cn", "Weekly coach note", "A short note about your week, on Today."]];
+const FIRSTS = [["step", "One next step for me", "The two help buttons come first on Today."], ["list", "My list", "Your Top 3 tasks come first, with the help buttons right under them."]];
 const LV_HIDE = { few: ["qb", "ql", "rt", "dt", "sl", "cn"], mine: ["cn"] };
 const LV_PARTS = [["health", "Health tab", "health"], ["fit", "Exercise tab", "fit"], ["toys", "Toys tab", "toys"], ["money", "Money", "money"]];
 const askBtn = (q, label = "Ask Perplexity") => `<a class="btn ghost ask" href="${esc(pplx(q))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>${esc(label)}</a>${navigator.onLine ? "" : `<p class="muted fine off-note">You're offline. Ask Perplexity needs internet. The guides here still work.</p>`}`;
@@ -4006,7 +4007,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 17, 2026 (312)";
+const APP_VER = "Dec 17, 2026 (313)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -4254,11 +4255,12 @@ function bLvMore(m) {
   $$("[data-lvshow]", m).forEach((b) => b.onclick = () => { (S.lvShow ||= {})[b.dataset.lvshow] = 1; save(); toast("Turned on. It shows on Today when it has something for you."); render(); });
 }
 document.addEventListener("click", (e) => { if (e.target.closest?.("[data-lvmore]")) go("lvmore"); });
+function firstRows(cur, nm) { return FIRSTS.map(([k, h, d]) => `<label class="pk-row"><input type="radio" name="${nm}" value="${k}" ${cur === k ? "checked" : ""}><span><b>${h}</b><span class="muted sm">${d}</span></span></label>`).join(""); }
 function lvRows(cur, nm) { return LVLS.map(([k, h, d]) => `<label class="pk-row"><input type="radio" name="${nm}" value="${k}" ${cur === k ? "checked" : ""}><span><b>${h}</b><span class="muted sm">${d}</span></span></label>`).join(""); }
 /* v306: setup asks one question per screen, and every screen can be skipped. A skipped question stores nothing:
    no boxes checked keeps every part showing, and a skipped bot question leaves the app's normal default. */
-let pkStep = 0, pkSel = {}, pkHb = null, pkLvl = null;
-const pkSteps = () => ["lvl", ...(pkLvl === "mine" ? ["parts"] : []), "read", "bot"];
+let pkStep = 0, pkSel = {}, pkHb = null, pkLvl = null, pkFirst = null;
+const pkSteps = () => ["lvl", ...(pkLvl === "mine" ? ["parts"] : []), "first", "read", "bot"];
 function vSetup() {
   const ST = pkSteps(), PK_N = ST.length, kind = ST[pkStep];
   const top = `<div class="sr-top"><button class="btn ghost sm" id="pk-back" ${pkStep ? "" : "hidden"}>Back</button><span class="muted sm">Step ${pkStep + 1} of ${PK_N}</span><span></span></div>
@@ -4276,6 +4278,10 @@ function vSetup() {
     <fieldset class="pk-set"><legend class="sr">Parts of the app to show</legend>${pickRows((k) => !!pkSel[k])}</fieldset>
     <p class="muted sm">Always shown: your List, the daily check-in, field guides, and the red SOS button at the top right.</p>
     <div class="cta-row pk-go"><button class="btn primary" id="pk-next">Next</button></div>`;
+  else if (kind === "first") body = `<h1>When you open the app, what should come first?</h1>
+    <p class="muted">Either way, everything else stays on Today, just lower down.</p>
+    <fieldset class="pk-set"><legend class="sr">What comes first on Today</legend>${firstRows(pkFirst, "pk-first")}</fieldset>
+    <div class="cta-row pk-go"><button class="btn primary" id="pk-next">Next</button></div>`;
   else if (kind === "read") body = `<h1>Easier to read?</h1>
     <p class="muted">Pick what's comfortable. You'll see the change right away. Leave it alone if it already looks fine.</p>
     ${tsBox()}${lookBox()}
@@ -4287,13 +4293,14 @@ function vSetup() {
   return `<section class="pk" aria-live="polite">${top}${body}${skip}</section>`;
 }
 function bSetup(m) {
-  const keep = () => { $$("[data-pk]", m).forEach((c) => { pkSel[c.dataset.pk] = c.checked; }); const r = $('input[name="pk-hb"]:checked', m); if (r) pkHb = r.value; const l = $('input[name="pk-lv"]:checked', m); if (l) pkLvl = l.value; };
+  const keep = () => { $$("[data-pk]", m).forEach((c) => { pkSel[c.dataset.pk] = c.checked; }); const r = $('input[name="pk-hb"]:checked', m); if (r) pkHb = r.value; const l = $('input[name="pk-lv"]:checked', m); if (l) pkLvl = l.value; const f = $('input[name="pk-first"]:checked', m); if (f) pkFirst = f.value; };
   const fin = () => {
     keep();
     const any = PICKS.some(([k]) => pkSel[k]), picks = {}; if (any) for (const [k] of PICKS) picks[k] = pkSel[k] ? 1 : 0; /* nothing checked = nothing hidden */
     if (pkLvl) setLvl(pkLvl, pkLvl === "mine" ? picks : null); else S.pick = {}; /* skipped = everything, as before; no S.lvl stored */
+    if (pkFirst) S.first = pkFirst; /* skipped = Today as it is now, nothing stored */
     if (pkHb) { S.pet = S.pet || {}; S.pet.hb = pkHb; } /* skipped = the app's normal default, nothing stored */
-    pkStep = 0; pkSel = {}; pkHb = null; pkLvl = null;
+    pkStep = 0; pkSel = {}; pkHb = null; pkLvl = null; pkFirst = null;
     save(); applyPick(); go("sitrep", { root: true }); window.scrollTo(0, 0);
   };
   const step = (d) => { keep(); pkStep = Math.max(0, Math.min(pkSteps().length - 1, pkStep + d)); render(); window.scrollTo(0, 0); };
@@ -4309,10 +4316,12 @@ function bSetup(m) {
 function pickBox() {
   const cards = lvHide() ? `<h3>Cards on Today</h3><fieldset class="pk-set"><legend class="sr">Cards on Today</legend>${LV_CARDS.filter(([k]) => lvHide().includes(k)).map(([k, h, d]) => `<label class="pk-row"><input type="checkbox" data-lvc="${k}" ${cardOn(k) ? "checked" : ""}><span><b>${h}</b><span class="muted sm">${d}</span></span></label>`).join("")}</fieldset>` : "";
   return `<h2>What you see</h2><h3>How much is on screen</h3><p class="muted sm">Changing this only changes what shows. Nothing is deleted.</p><fieldset class="pk-set"><legend class="sr">How much is on screen</legend>${lvRows(S.lvl || "all", "st-lv")}</fieldset>
+    <h3>What comes first on Today</h3><fieldset class="pk-set"><legend class="sr">What comes first on Today</legend>${firstRows(S.first || "step", "st-first")}</fieldset>
     <h3>Parts of the app</h3><p class="muted sm">Turn parts on or off. Hiding something keeps its data.</p><fieldset class="pk-set"><legend class="sr">Parts of the app to show</legend>${pickRows(pickOn)}</fieldset>${cards}`;
 }
 function bindPick(m) {
   $$('input[name="st-lv"]', m).forEach((c) => c.onchange = () => { setLvl(c.value, null); toast("Changed what's on screen. Nothing was deleted."); render(); });
+  $$('input[name="st-first"]', m).forEach((c) => c.onchange = () => { S.first = c.value; save(); toast("Changed what comes first on Today."); });
   $$("[data-lvc]", m).forEach((c) => c.onchange = () => { (S.lvShow ||= {})[c.dataset.lvc] = c.checked ? 1 : 0; save(); toast(c.checked ? "It's on Today now." : "Hidden from Today."); });
   $$("[data-pk]", m).forEach((c) => c.onchange = () => { S.pick = S.pick || {}; for (const [k] of PICKS) if (S.pick[k] == null) S.pick[k] = 1; S.pick[c.dataset.pk] = c.checked ? 1 : 0; save(); applyPick(); toast(c.checked ? "Turned on." : "Hidden. Your data is kept."); });
 }
