@@ -3992,7 +3992,7 @@ const DOWN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", 
 function addFromHash() {
   const p = new URLSearchParams(location.hash.slice(1)), g = GUIDES.find((x) => x.id === p.get("add")); if (!g) return false;
   const rep = [0, 1, 7, 14, 30, 90, 365].includes(+p.get("rep")) ? +p.get("rep") : 0, dw = p.has("dow") ? Math.min(6, Math.max(0, +p.get("dow") | 0)) : null;
-  const tod = Object.hasOwn(TODW, p.get("tod") || "") ? p.get("tod") : null, due = dw == null ? isoOff(0) : isoOff((dw - new Date().getDay() + 7) % 7);
+  const tod = Object.prototype.hasOwnProperty.call(TODW, p.get("tod") || "") ? p.get("tod") : null, due = dw == null ? isoOff(0) : isoOff((dw - new Date().getDay() + 7) % 7);
   const o = { title: g.title, cat: "selfcare", mins: MINS.find((x) => x >= g.mins) || 120, eff: g.e, imp: 2, notes: g.steps.join("\n"), photo: { kind: "url", src: `img/g-${g.id}.webp` }, ar: 0.75, guide: g.id, rep, due, ...(tod ? { tod } : {}) };
   const old = S.tasks.find((t) => t.guide === g.id && !t.done);
   if (old) Object.assign(old, { rep, due, ...(tod ? { tod } : {}) }); else S.tasks.push(newTask(o));
@@ -4005,7 +4005,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 17, 2026 (315)";
+const APP_VER = "Dec 17, 2026 (316)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
