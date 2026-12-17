@@ -2914,3 +2914,12 @@ body:has(.trk-pop) .pt-dock, body:has(.trk-pop) .pt-float { display: none; }
 .pk .share-box { margin: 12px 0; }
 .priv-l { margin: 6px 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; }
 .priv-l b { color: var(--tx); }
+/* v312: how much is on screen */
+.lv-l { list-style: none; padding: 0; margin: 8px 0 16px; display: grid; gap: 10px; }
+.lv-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px; border: 1px solid var(--line, rgba(127,127,127,.3)); border-radius: 12px; }
+.lv-row > span:first-child { display: grid; gap: 2px; min-width: 0; flex: 1 1 180px; }
+.lv-row .cta-row { margin: 0; }
+.lv-more { margin: 16px 0; }
+body.lvl-few #main .btn { min-height: 56px; font-size: 1.08em; }
+body.lvl-few #main .btn.sm { min-height: 44px; }
+body.lvl-few .tabs button { min-height: 60px; font-size: 1.05em; }

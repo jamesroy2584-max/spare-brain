@@ -344,10 +344,10 @@ function render() {
   $$(".tabs button").forEach((b) => b.dataset.view === tabOf(view) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   const m = $("#main");
   scrSave(m);
-  const V = { setup: [vSetup, bSetup], shared: [NMSH.view, NMSH.bind], rt: [RT.view, (m) => { m.querySelector(".wit")?.insertAdjacentHTML("afterend", SLP.rtBox()); RT.bView(m); bWit(m); }], sitrep: [vSitrep, bSitrep], brief: [vBrief, bBrief], list: [vList, bList], task: [vTask, bTask], guides: [vGuides, bGuides], guide: [vGuide, bGuide], gset: [vGset, bGset], dates: [vDates, bDates], spot: [vSpot, bSpot], skin: [vSkin, bSkin], money: [vMoney, bMoney], fit: [vFit, bFit], hx: [NMHX.vHx, NMHX.bHx], more: [vMore, bMore], toys: [vToys, bToys], health: [vHealth, bHealth], tools: [vTools, bTools], sf: [NMSF.view, NMSF.bind], pain: [NMP.vPain, NMP.bPain], dc: [DC.view, DC.bind], food: [FOOD.view, (m) => FOOD.bind(m)], stim: [STIM.view, (m) => STIM.bind(m)], pf: [NMPF.view, NMPF.bind], nf: [NMNF.view, NMNF.bind], meds: [MEDS.view, MEDS.bind], night: [NIGHT.view, (m) => { NIGHT.bind(m); bindGuideLinks(m); }], per: [PER.view, PER.bind], coach: [vCoachG, (m) => { COACH.bind(m); if ($(".co-g", m)) { bGuide(m); $$("[data-co-end]", m).forEach((b) => b.onclick = () => $("#co-done", m)?.click()); } }], trk: [NMT.view, NMT.bView], mv: [MVT.view, MVT.bind], pet: [PET.view, PET.bind] }[view];
+  const V = { setup: [vSetup, bSetup], lvmore: [vLvMore, bLvMore], shared: [NMSH.view, NMSH.bind], rt: [RT.view, (m) => { m.querySelector(".wit")?.insertAdjacentHTML("afterend", SLP.rtBox()); RT.bView(m); bWit(m); }], sitrep: [vSitrep, bSitrep], brief: [vBrief, bBrief], list: [vList, bList], task: [vTask, bTask], guides: [vGuides, bGuides], guide: [vGuide, bGuide], gset: [vGset, bGset], dates: [vDates, bDates], spot: [vSpot, bSpot], skin: [vSkin, bSkin], money: [vMoney, bMoney], fit: [vFit, bFit], hx: [NMHX.vHx, NMHX.bHx], more: [vMore, bMore], toys: [vToys, bToys], health: [vHealth, bHealth], tools: [vTools, bTools], sf: [NMSF.view, NMSF.bind], pain: [NMP.vPain, NMP.bPain], dc: [DC.view, DC.bind], food: [FOOD.view, (m) => FOOD.bind(m)], stim: [STIM.view, (m) => STIM.bind(m)], pf: [NMPF.view, NMPF.bind], nf: [NMNF.view, NMNF.bind], meds: [MEDS.view, MEDS.bind], night: [NIGHT.view, (m) => { NIGHT.bind(m); bindGuideLinks(m); }], per: [PER.view, PER.bind], coach: [vCoachG, (m) => { COACH.bind(m); if ($(".co-g", m)) { bGuide(m); $$("[data-co-end]", m).forEach((b) => b.onclick = () => $("#co-done", m)?.click()); } }], trk: [NMT.view, NMT.bView], mv: [MVT.view, MVT.bind], pet: [PET.view, PET.bind] }[view];
   document.body.dataset.view = view;
   m.innerHTML = V[0]();
-  if (/^(sitrep|brief|health)$/.test(view) && !(view === "sitrep" && (sosView || triKey))) { const sc = SLP.card(), ns = sc || NIGHT.strip(); if (ns) { m.insertAdjacentHTML("afterbegin", ns); NIGHT.bindStrip(m); } } // v185
+  if (/^(sitrep|brief|health)$/.test(view) && !(view === "sitrep" && (sosView || triKey))) { const sc = lvCard("sl", SLP.card), ns = sc || NIGHT.strip(); if (ns) { m.insertAdjacentHTML("afterbegin", ns); NIGHT.bindStrip(m); } } // v185
   if (view === "brief") { const pc = PET.corner(); if (pc) m.insertAdjacentHTML("beforeend", pc); } // v220
   document.querySelector(".pt-float")?.remove(); if (petWith && view !== "pet" && view !== "setup") { const fb = PET.floatBtn(petWith.title); if (fb) document.body.insertAdjacentHTML("beforeend", fb); else petWith = null; } // v225
   document.querySelector(".pt-dock")?.remove(); { const dk = !petWith && view !== "pet" && view !== "setup" ? PET.dock() : ""; if (dk) { document.body.insertAdjacentHTML("beforeend", dk); dockPlace(); } document.body.classList.toggle("has-dock", !!dk || !!petWith); } // v227
@@ -613,7 +613,7 @@ function coachNote() {
 }
 // v241: quick links on Check in and the plan. Pain and sick checks come up from the check-in itself and live on Health.
 const SOS_LINE = `<section class="sos-line" aria-label="Emergency"><p><b>Emergency?</b> Call 911, or get quick steps.</p><div class="cta-row"><a class="btn sos sm" href="tel:911">Call 911</a><button class="btn ghost sm" id="sos-open">Quick steps</button></div></section>`;
-const qBtns = () => `<span class="q-btns"><button class="btn ghost" data-go-guides>Guides</button><button class="btn ghost" data-food>Food</button><button class="btn ghost" data-go-dates>Dates</button>${pickOn("money") ? `<button class="btn ghost" data-go-money>Budget</button>` : ""}</span>`;
+const qBtns = () => !cardOn("qb") ? "" : `<span class="q-btns"><button class="btn ghost" data-go-guides>Guides</button><button class="btn ghost" data-food>Food</button><button class="btn ghost" data-go-dates>Dates</button>${pickOn("money") ? `<button class="btn ghost" data-go-money>Budget</button>` : ""}</span>`;
 function vSitrep() {
   if (!draftSR) {
     if (sosView || triKey) return `<div class="sos-top" hidden><button class="btn ghost sm" id="sos-back">← Back</button></div>` + vTriage();
@@ -629,7 +629,7 @@ function vSitrep() {
       <p class="muted sm">${PRIV_SHORT}</p>
     </section>`;
     const sosLine = SOS_LINE;
-    return picCard() + NMPF.followCard() + NMSF.followCard() + COACH.card() + intro + PET.strip() + NMT.todayRow() + RT.todayCard() + NMHX.heatCard() + dtCard() + coachNote() + sosLine;
+    return picCard() + NMPF.followCard() + NMSF.followCard() + COACH.card() + intro + PET.strip() + lvCard("ql", NMT.todayRow) + lvCard("rt", RT.todayCard) + NMHX.heatCard() + lvCard("dt", dtCard) + lvCard("cn", coachNote) + lvMoreBtn() + sosLine;
   }
   const top = (n) => `<div class="sr-top"><button class="btn ghost sm" id="sr-back">${sq ? "Back" : "Cancel"}</button><span class="muted sm">Step ${sq + 1} of ${SR_N}${sq >= SRQ.length ? " · optional" : ""}</span><button class="btn ghost sm" id="sr-skip">${sq < SRQ.length ? "Skip" : "Done"}</button></div>
     <div class="bar" aria-hidden="true"><i style="width:${Math.round((sq / SR_N) * 100)}%"></i></div>`;
@@ -1052,6 +1052,11 @@ const pplx = (q) => "https://www.perplexity.ai/search/new?q=" + encodeURICompone
 /* v310: one honest privacy line and one full list, used everywhere */
 const PRIV_SHORT = "Your data is saved on this phone. No account. A few optional features use the internet. See Settings.";
 const PRIV_LIST = `<ul class="muted sm priv-l"><li><b>Shared list:</b> the list's name, its items, and the name you give yourself go to an online database, so the other person can see them.</li><li><b>Heat warnings:</b> the town you type, then its map location, go to a weather service for the forecast.</li><li><b>Online food search and barcodes:</b> the words or barcode number you look up go to two public food databases.</li><li><b>Ask Perplexity buttons:</b> when you tap one, your question goes to Perplexity. Some buttons also add your latest check-in, your top tasks, a short summary of your last 2 weeks of health and exercise, or the answers from that screen, to get better help.</li><li><b>Feedback:</b> only the email you choose to send.</li><li><b>Visit counter:</b> counts that the app was opened. No cookies, and nothing you type or track.</li></ul><p class="muted sm">Like any website, these services can see your internet address.</p>`;
+/* v312: level lists live up here so the first render can use them */
+const LVLS = [["few", "Just the basics", "Today, List and Toolbox, with big buttons. Everything else is one tap away under More things."], ["mine", "My picks", "The basics plus the parts you choose."], ["all", "Everything", "The full app, with every part and card showing."]];
+const LV_CARDS = [["qb", "Quick buttons", "Guides, Food, Dates and Budget buttons on Today."], ["ql", "Quick log", "The one-tap tracker row on Today."], ["rt", "Daily routines card", "Today's routines, on Today."], ["dt", "Dates card", "Coming birthdays and holidays, on Today."], ["sl", "Sleep card", "Bed and wake times, on Today."], ["cn", "Weekly coach note", "A short note about your week, on Today."]];
+const LV_HIDE = { few: ["qb", "ql", "rt", "dt", "sl", "cn"], mine: ["cn"] };
+const LV_PARTS = [["health", "Health tab", "health"], ["fit", "Exercise tab", "fit"], ["toys", "Toys tab", "toys"], ["money", "Money", "money"]];
 const askBtn = (q, label = "Ask Perplexity") => `<a class="btn ghost ask" href="${esc(pplx(q))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>${esc(label)}</a>${navigator.onLine ? "" : `<p class="muted fine off-note">You're offline. Ask Perplexity needs internet. The guides here still work.</p>`}`;
 // Curated "second opinion" prompt: every sitrep answer + top tasks + the guide we picked.
 const SR_NAMES = { loc: "Where", time: "Time", fuel: "Energy", body: "Body", head: "Head", fire: "Urgent", who: "Who's around", note: "Notes" };
@@ -1330,9 +1335,9 @@ function vBrief() {
     <div class="co-row"><div class="hb">${COACH.btn("primary", "hb-co-d2")}<p class="muted sm hb-d" id="hb-co-d2">Skip the questions. Get one next step.</p></div>${qBtns()}</div>
     ${NMPF.followCard()}${NMSF.followCard()}
     ${COACH.card()}
-    ${sr.loc === "trapped" ? "" : mealAsk() + NMT.todayRow() + RT.todayCard()}
+    ${sr.loc === "trapped" ? "" : mealAsk() + lvCard("ql", NMT.todayRow) + lvCard("rt", RT.todayCard)}
     ${bakDue() ? bakNudge() : ""}
-    ${sr.loc === "trapped" ? "" : NMHX.heatCard() + dtCard() + coachNote()}
+    ${sr.loc === "trapped" ? "" : NMHX.heatCard() + lvCard("dt", dtCard) + lvCard("cn", coachNote)}
     ${SOS_LINE}`;
   if (emerg) return `${SOS_BANNER}<section class="read" aria-label="Your plan">
       <p class="eyebrow">Emergency mode</p><button class="btn resit" id="b-resit">Check in again</button>
@@ -1351,10 +1356,10 @@ function vBrief() {
     ${CARE.card(sr)}
     ${urg ? guidePart + listPart : listPart}
     ${top ? after(R.filter((r) => r.t.id !== top.t.id).slice(0, 4)) : ""}
-    ${sr.loc === "trapped" ? "" : mealAsk() + NMT.todayRow() + RT.todayCard()}
+    ${sr.loc === "trapped" ? "" : mealAsk() + lvCard("ql", NMT.todayRow) + lvCard("rt", RT.todayCard)}
     ${helpBox}
     ${bakDue() ? bakNudge() : ""}
-    ${sr.loc === "trapped" ? "" : NMHX.heatCard() + dtCard() + coachNote()}
+    ${sr.loc === "trapped" ? "" : NMHX.heatCard() + lvCard("dt", dtCard) + lvCard("cn", coachNote)}
     ${secondOpinion(sr)}
     <button class="btn resit" id="b-resit2">Check in again</button>`;
 }
@@ -3923,6 +3928,7 @@ function vTools() {
     <section class="share-box light-box"><div><h2>Flashlight shortcut for your home screen</h2><p class="muted sm">A separate red icon on your phone's home screen. Tapping the icon opens straight to a red light, which is easier on your eyes in the dark. White and Strobe (flashing) buttons are on the same screen. To add the icon: tap Open the flashlight page below. Then ${/iPhone|iPad|iPod/.test(navigator.userAgent) ? "in Safari, tap the Share button (a square with an arrow pointing up) at the bottom, then Add to Home Screen" : "in Chrome, tap the ⋮ menu at the top right, then Add to Home screen"}.</p></div><div class="cta-row"><a class="btn primary" href="light/index.html" target="_blank" rel="noopener">Open the flashlight page</a><button class="btn ghost" id="light-copy">Copy the flashlight link</button></div></section>
     <h2 class="toy-gh">Guides, lists, and settings</h2>
     <div class="tool-grid">${T.filter(([k]) => k !== "money" || pickOn("money")).map(([k, h, d, ic]) => { const b = `<button class="tool" ${k === "soc" ? "data-soc" : `data-tool="${k}"`}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span><b>${h}</b><span class="muted sm">${d}</span></span></button>`; return WIT[k] ? `<div class="tool-w">${b}<button class="lnk wit-l" data-wit-pop="${k}">What is this?</button></div>` : b; }).join("")}</div>
+    ${lvMoreBtn()}
     ${lookBox()}
     ${tsBox()}
     ${fbBox()}`;
@@ -4000,7 +4006,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 16, 2026 (311)";
+const APP_VER = "Dec 17, 2026 (312)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -4215,24 +4221,62 @@ function allTimedIcs(aEl) {
 /* v201: first-run "what do you want help with" setup, plus feedback */
 const PICKS = [["health", "Health and sleep", "Symptoms, pain, sleep, meds, food, and summaries for the doctor."], ["fit", "Exercise", "Plans from lying-down gentle to athletic, with moving pictures."], ["money", "Money", "Budget, bills, a monthly money check, and plain-English money guides."], ["toys", "Calm toys and games", "Fidget clicker, bubble wrap, breathing, rock garden, and a cozy dungeon game."]];
 function pickOn(k) { return !S.pick || S.pick[k] !== 0; }
-function applyPick() { for (const k of ["health", "fit", "toys"]) { const b = document.querySelector(`.tabs [data-view="${k}"]`); if (b) b.hidden = !pickOn(k); } }
+function applyPick() { document.body.classList.toggle("lvl-few", S.lvl === "few"); for (const k of ["health", "fit", "toys"]) { const b = document.querySelector(`.tabs [data-view="${k}"]`); if (b) b.hidden = !pickOn(k); } }
 function pickRows(pre) { return PICKS.map(([k, h, d]) => `<label class="pk-row"><input type="checkbox" data-pk="${k}" ${pre(k) ? "checked" : ""}><span><b>${h}</b><span class="muted sm">${d}</span></span></label>`).join(""); }
+/* v312: how much is on screen. One settings system: a choice writes the same S.pick boxes, plus S.lvl for which Today
+   cards show. No S.lvl (existing users, or setup skipped) = everything, exactly as before. S.lvShow keeps a card the person turned back on. */
+function lvHide() { return typeof S.lvl === "string" && Object.prototype.hasOwnProperty.call(LV_HIDE, S.lvl) ? LV_HIDE[S.lvl] : null; } /* safe with odd values from a hand-edited backup */
+function cardOn(k) { const h = lvHide(); return !h || !h.includes(k) || !!S.lvShow?.[k]; }
+function lvCard(k, f) { return cardOn(k) ? f() : ""; }
+function lvHidden() { return { parts: LV_PARTS.filter(([k]) => !pickOn(k)), cards: LV_CARDS.filter(([k]) => !cardOn(k) && (k !== "ql" || pickOn("health"))) } /* Quick log lives with Health */; }
+function lvMoreBtn() { const h = lvHidden(); if (!h.parts.length && !h.cards.length) return ""; return `<div class="cta-row lv-more"><button class="btn ghost" data-lvmore>More things Spare Brain can do</button></div>`; }
+function setLvl(v, picks) { /* picks: setup answers for My picks; null keeps the boxes as they are */
+  S.lvl = v; S.lvShow = {};
+  if (v === "few") { S.pick = {}; for (const [k] of PICKS) S.pick[k] = 0; }
+  else if (v === "all") S.pick = {};
+  else if (picks) S.pick = picks;
+  else if (S.pick && PICKS.every(([k]) => S.pick[k] === 0)) S.pick = {}; /* coming from Just the basics: show the parts again, then fine-tune */
+  save(); applyPick();
+}
+function vLvMore() {
+  const h = lvHidden();
+  const part = ([k, t, v]) => `<li class="lv-row"><span><b>${t}</b></span><span class="cta-row"><button class="btn primary sm" data-lvopen="${v}">Open</button><button class="btn ghost sm" data-lvkeep="${k}">Keep it on my screen</button></span></li>`;
+  const card = ([k, t, d]) => `<li class="lv-row"><span><b>${t}</b><span class="muted sm">${d}</span></span><span class="cta-row"><button class="btn primary sm" data-lvshow="${k}">Show it on Today</button></span></li>`;
+  return `<section class="list-h"><div><h1>More things Spare Brain can do</h1><p class="muted">These are hidden to keep your screen simple. Nothing was deleted.</p></div></section>
+    ${h.parts.length ? `<h2>Parts of the app</h2><p class="muted sm">Open one just this time, or keep it on your screen.</p><ul class="lv-l">${h.parts.map(part).join("")}</ul>` : ""}
+    ${h.cards.length ? `<h2>Cards for Today</h2><ul class="lv-l">${h.cards.map(card).join("")}</ul>` : ""}
+    ${!h.parts.length && !h.cards.length ? `<p>Everything is showing now.</p>` : ""}
+    <p class="muted sm">To change how much is on screen, go to Toolbox, then Settings and backup.</p>`;
+}
+function bLvMore(m) {
+  $$("[data-lvopen]", m).forEach((b) => b.onclick = () => go(b.dataset.lvopen));
+  $$("[data-lvkeep]", m).forEach((b) => b.onclick = () => { S.pick = S.pick || {}; for (const [k] of PICKS) if (S.pick[k] == null) S.pick[k] = 1; S.pick[b.dataset.lvkeep] = 1; save(); applyPick(); toast("It's on your screen now."); render(); });
+  $$("[data-lvshow]", m).forEach((b) => b.onclick = () => { (S.lvShow ||= {})[b.dataset.lvshow] = 1; save(); toast("Turned on. It shows on Today when it has something for you."); render(); });
+}
+document.addEventListener("click", (e) => { if (e.target.closest?.("[data-lvmore]")) go("lvmore"); });
+function lvRows(cur, nm) { return LVLS.map(([k, h, d]) => `<label class="pk-row"><input type="radio" name="${nm}" value="${k}" ${cur === k ? "checked" : ""}><span><b>${h}</b><span class="muted sm">${d}</span></span></label>`).join(""); }
 /* v306: setup asks one question per screen, and every screen can be skipped. A skipped question stores nothing:
    no boxes checked keeps every part showing, and a skipped bot question leaves the app's normal default. */
-let pkStep = 0, pkSel = {}, pkHb = null;
-const PK_N = 3;
+let pkStep = 0, pkSel = {}, pkHb = null, pkLvl = null;
+const pkSteps = () => ["lvl", ...(pkLvl === "mine" ? ["parts"] : []), "read", "bot"];
 function vSetup() {
+  const ST = pkSteps(), PK_N = ST.length, kind = ST[pkStep];
   const top = `<div class="sr-top"><button class="btn ghost sm" id="pk-back" ${pkStep ? "" : "hidden"}>Back</button><span class="muted sm">Step ${pkStep + 1} of ${PK_N}</span><span></span></div>
     <div class="bar" aria-hidden="true"><i style="width:${Math.round((pkStep / PK_N) * 100)}%"></i></div>`;
   const skip = `<p class="pk-skip"><button class="linkish" id="pk-skip">Skip, I'll try the app first</button></p><p class="muted fine">You can change all of this later: Toolbox tab, then Settings and backup. ${PRIV_SHORT}</p>`;
   let body;
-  if (pkStep === 0) body = `<p class="eyebrow">Welcome to Spare Brain</p>
-    <h1>What do you want help with?</h1>
+  if (kind === "lvl") body = `<p class="eyebrow">Welcome to Spare Brain</p>
+    <h1>How much do you want on screen?</h1>
+    <p class="muted">Pick what feels comfortable. You can change it any time, and nothing gets deleted.</p>
+    <fieldset class="pk-set"><legend class="sr">How much is on screen</legend>${lvRows(pkLvl, "pk-lv")}</fieldset>
+    <p class="muted sm">Always shown: Help for right now, Just tell me what to do, your List, and the red SOS button at the top right.</p>
+    <div class="cta-row pk-go"><button class="btn primary" id="pk-next">Next</button></div>`;
+  else if (kind === "parts") body = `<h1>What do you want help with?</h1>
     <p class="muted">Check the parts you want to see. If you leave them all unchecked, everything stays on.</p>
     <fieldset class="pk-set"><legend class="sr">Parts of the app to show</legend>${pickRows((k) => !!pkSel[k])}</fieldset>
     <p class="muted sm">Always shown: your List, the daily check-in, field guides, and the red SOS button at the top right.</p>
     <div class="cta-row pk-go"><button class="btn primary" id="pk-next">Next</button></div>`;
-  else if (pkStep === 1) body = `<h1>Easier to read?</h1>
+  else if (kind === "read") body = `<h1>Easier to read?</h1>
     <p class="muted">Pick what's comfortable. You'll see the change right away. Leave it alone if it already looks fine.</p>
     ${tsBox()}${lookBox()}
     <div class="cta-row pk-go"><button class="btn primary" id="pk-next">Next</button></div>`;
@@ -4243,28 +4287,33 @@ function vSetup() {
   return `<section class="pk" aria-live="polite">${top}${body}${skip}</section>`;
 }
 function bSetup(m) {
-  const keep = () => { $$("[data-pk]", m).forEach((c) => { pkSel[c.dataset.pk] = c.checked; }); const r = $('input[name="pk-hb"]:checked', m); if (r) pkHb = r.value; };
+  const keep = () => { $$("[data-pk]", m).forEach((c) => { pkSel[c.dataset.pk] = c.checked; }); const r = $('input[name="pk-hb"]:checked', m); if (r) pkHb = r.value; const l = $('input[name="pk-lv"]:checked', m); if (l) pkLvl = l.value; };
   const fin = () => {
     keep();
-    const any = PICKS.some(([k]) => pkSel[k]);
-    S.pick = {}; if (any) for (const [k] of PICKS) S.pick[k] = pkSel[k] ? 1 : 0; /* nothing checked = nothing hidden */
+    const any = PICKS.some(([k]) => pkSel[k]), picks = {}; if (any) for (const [k] of PICKS) picks[k] = pkSel[k] ? 1 : 0; /* nothing checked = nothing hidden */
+    if (pkLvl) setLvl(pkLvl, pkLvl === "mine" ? picks : null); else S.pick = {}; /* skipped = everything, as before; no S.lvl stored */
     if (pkHb) { S.pet = S.pet || {}; S.pet.hb = pkHb; } /* skipped = the app's normal default, nothing stored */
-    pkStep = 0; pkSel = {}; pkHb = null;
+    pkStep = 0; pkSel = {}; pkHb = null; pkLvl = null;
     save(); applyPick(); go("sitrep", { root: true }); window.scrollTo(0, 0);
   };
-  const step = (d) => { keep(); pkStep = Math.max(0, Math.min(PK_N - 1, pkStep + d)); render(); window.scrollTo(0, 0); };
+  const step = (d) => { keep(); pkStep = Math.max(0, Math.min(pkSteps().length - 1, pkStep + d)); render(); window.scrollTo(0, 0); };
   $("#pk-next", m)?.addEventListener("click", () => step(1));
   $("#pk-back", m)?.addEventListener("click", () => step(-1));
   $("#pk-done", m)?.addEventListener("click", fin);
   $("#pk-skip", m)?.addEventListener("click", fin);
   $$("[data-pk]", m).forEach((c) => c.onchange = () => { pkSel[c.dataset.pk] = c.checked; });
+  $$('input[name="pk-lv"]', m).forEach((c) => c.onchange = () => { pkLvl = c.value; render(); });
   $$("[data-ts]", m).forEach((b) => b.onclick = () => { keep(); S.ts = +b.dataset.ts; save(); applyTs(); render(); });
   $$("[data-look]", m).forEach((b) => b.onclick = () => { keep(); S.theme = b.dataset.look; save(); applyTheme(); render(); });
 }
 function pickBox() {
-  return `<h2>What you see</h2><p class="muted sm">Turn parts of the app on or off. Hiding something keeps its data.</p><fieldset class="pk-set"><legend class="sr">Parts of the app to show</legend>${pickRows(pickOn)}</fieldset>`;
+  const cards = lvHide() ? `<h3>Cards on Today</h3><fieldset class="pk-set"><legend class="sr">Cards on Today</legend>${LV_CARDS.filter(([k]) => lvHide().includes(k)).map(([k, h, d]) => `<label class="pk-row"><input type="checkbox" data-lvc="${k}" ${cardOn(k) ? "checked" : ""}><span><b>${h}</b><span class="muted sm">${d}</span></span></label>`).join("")}</fieldset>` : "";
+  return `<h2>What you see</h2><h3>How much is on screen</h3><p class="muted sm">Changing this only changes what shows. Nothing is deleted.</p><fieldset class="pk-set"><legend class="sr">How much is on screen</legend>${lvRows(S.lvl || "all", "st-lv")}</fieldset>
+    <h3>Parts of the app</h3><p class="muted sm">Turn parts on or off. Hiding something keeps its data.</p><fieldset class="pk-set"><legend class="sr">Parts of the app to show</legend>${pickRows(pickOn)}</fieldset>${cards}`;
 }
 function bindPick(m) {
+  $$('input[name="st-lv"]', m).forEach((c) => c.onchange = () => { setLvl(c.value, null); toast("Changed what's on screen. Nothing was deleted."); render(); });
+  $$("[data-lvc]", m).forEach((c) => c.onchange = () => { (S.lvShow ||= {})[c.dataset.lvc] = c.checked ? 1 : 0; save(); toast(c.checked ? "It's on Today now." : "Hidden from Today."); });
   $$("[data-pk]", m).forEach((c) => c.onchange = () => { S.pick = S.pick || {}; for (const [k] of PICKS) if (S.pick[k] == null) S.pick[k] = 1; S.pick[c.dataset.pk] = c.checked ? 1 : 0; save(); applyPick(); toast(c.checked ? "Turned on." : "Hidden. Your data is kept."); });
 }
 const FEEDBACK_TO = "sparebrain.feedback@gmail.com";
