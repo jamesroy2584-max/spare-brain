@@ -176,7 +176,8 @@ const r0 = (x) => Math.round(x || 0), r5 = (x) => Math.round((x || 0) / 5) * 5, 
 const num = (x) => r0(x).toLocaleString();
 const today = () => isoOff(0);
 const cset = () => new Set(F().prof?.cond || []);
-const noCal = () => cset().has("ed"); // hide calorie and weight numbers
+const minor = () => { const a = +F().prof?.age; return a > 0 && a < 18; };
+const noCal = () => cset().has("ed") || minor(); /* hide calorie, BMI and weight numbers (eating disorder history, or under 18: v309) */
 const mode = () => noCal() ? "protein" : (F().mode || "protein");
 
 /* ---------- guidance ---------- */
@@ -185,7 +186,7 @@ function calc() {
   const c = cset(), kg = p.wt * 0.45359237, cm = p.ht * 2.54, m = cm / 100, bmi = kg / (m * m);
   const adult = p.age >= 18;
   const base = 10 * kg + 6.25 * cm - 5 * p.age, bmr = p.sex === "m" ? base + 5 : p.sex === "f" ? base - 161 : base - 78;
-  let actK = p.act || "sit"; if (c.has("chair") && (actK === "mod" || actK === "high")) actK = "light";
+  const actK = p.act || "sit"; /* v309: keep the activity the person picked, wheelchair or not */
   const af = { sit: 1.2, light: 1.375, mod: 1.55, high: 1.725 }[actK];
   const keep = r10(bmr * af), floor = p.sex === "m" ? 1500 : p.sex === "f" ? 1200 : 1350;
   const noLose = c.has("preg") || c.has("ed") || bmi < 18.5 || !adult;
@@ -254,7 +255,7 @@ function amtD(it, x) {
 }
 /* Decide what to do next from the person's goal, conditions, and what is left today. */
 function nextPlan(T, g, md) {
-  const G = calc(), goal = G?.goal || "keep", ed = !!G?.c?.has("ed"), glp = !!G?.c?.has("glp"), cal = md !== "protein" && !!g.kcal;
+  const G = calc(), goal = G?.goal || "keep", ed = !!G?.c?.has("ed"), preg = !!G?.c?.has("preg"), glp = !!G?.c?.has("glp"), cal = md !== "protein" && !!g.kcal;
   const pL = (g.p || 0) - T.p, kL = cal ? g.kcal - T.k : null, fiG = G?.fiber || 0, fiL = fiG ? fiG - T.fi : 0, floor = G?.floor || 0, late = new Date().getHours() >= 18, mk = T.miss || {};
   const P = { focus: "", head: "", say: [] };
   /* v307: unknown numbers are disclosed, never read as 0 */
@@ -264,6 +265,8 @@ function nextPlan(T, g, md) {
   const lowNote = !cal && goal === "lose" && !ed && floor && late && !mk.k && T.k < floor ? `Check that you have eaten enough today. When losing weight, eating very little is not advised without a doctor watching${glp ? ". A GLP-1 can hide hunger, so this is easy to miss" : ""}.` : "";
   const fin = () => { [gapK, lowNote].forEach((t) => t && P.say.push(t)); return P; };
   /* v307: at or past the calorie goal. Protein is still mentioned, and hunger is never forbidden. */
+  /* v309: pregnancy or breastfeeding: never say "past your goal" */
+  if (cal && kL <= 0 && preg && !ed) { P.head = "You have reached today's calorie number."; P.say.push("During pregnancy or breastfeeding, needs go up and change. Eat when you are hungry. Your care team can set your numbers."); if (pL > 0.5) P.say.push(`You are still about ${r0(pL)} g short on protein. A food with protein is a good choice.`); return fin(); }
   if (cal && kL <= 0 && !ed) {
     P.head = kL < 0 ? `You are past today's calorie goal by ${num(Math.round(-kL))}.` : "You have reached today's calorie goal.";
     P.say.push(goal === "lose" ? "You don't need to eat more to meet today's plan. One day over does not undo your progress. Tomorrow starts fresh, and you do not need to eat less tomorrow to make up for it." : "You have eaten enough to meet today's plan.");
@@ -322,7 +325,7 @@ const topBar = (lbl) => `<div class="dy-top"><button type="button" class="btn gh
 const NOTMED = `<p class="fd-nm sm"><b>Not medical advice.</b> General standards for adults, adjusted with what you told the app. Check with your doctor or a registered dietitian before changing how you eat.</p>`;
 function bar(label, v, goal, unit, range, miss) {
   const pct = goal ? Math.min(100, (v / goal) * 100) : 0;
-  return `<div class="fd-bar"><div class="fd-bl"><b>${esc(label)}</b><span><b>${num(v)}</b> of ${num(goal)} ${unit}</span></div><div class="fd-tr" role="img" aria-label="${esc(label)}: ${num(v)} of ${num(goal)} ${unit}"><i style="width:${pct.toFixed(1)}%"></i></div>${goal ? `<p class="fd-left sm">${v < goal ? `<b>${num(Math.round(goal - v))}${unit ? " " + unit : " cal"}</b> left` : v === goal ? "Goal reached" : `<b>${num(Math.round(v - goal))}${unit ? " " + unit : " cal"}</b> over the goal`}</p>` : ""}${range ? `<p class="muted fine">${esc(range)}</p>` : ""}${miss ? `<p class="muted fine">Some foods today don't list ${esc(label.toLowerCase())}, so the real total is probably higher than this.</p>` : ""}</div>`;
+  return `<div class="fd-bar"><div class="fd-bl"><b>${esc(label)}</b><span><b>${num(v)}</b> of ${num(goal)} ${unit}</span></div><div class="fd-tr" role="img" aria-label="${esc(label)}: ${num(v)} of ${num(goal)} ${unit}"><i style="width:${pct.toFixed(1)}%"></i></div>${goal ? `<p class="fd-left sm">${v < goal ? `<b>${num(Math.round(goal - v))}${unit ? " " + unit : " cal"}</b> left` : v === goal ? "Goal reached" : `<b>${num(Math.round(v - goal))}${unit ? " " + unit : " cal"}</b> ${!unit && cset().has("preg") ? "past the starting number" : "over the goal"}`}</p>` : ""}${range ? `<p class="muted fine">${esc(range)}</p>` : ""}${miss ? `<p class="muted fine">Some foods today don't list ${esc(label.toLowerCase())}, so the real total is probably higher than this.</p>` : ""}</div>`;
 }
 function amt(it) { const md = mode(), g = (v, u) => v == null ? `${u} unknown` : `${r0(v)} g ${u}`, bits = [g(it.p, "protein")]; if (md !== "protein") bits.unshift(it.k == null ? "calories unknown" : `${num(it.k)} cal`); if (md === "macro") bits.push(g(it.c, "carbs"), g(it.f, "fat")); return bits.join(" · "); }
 const foodBtn = (it, i, tag) => `<li><button type="button" class="nd" data-fdpick="${tag}:${i}"><span class="nd-t">${esc(it.name)}</span><span class="nd-s">${esc(it.por)} · ${esc(amt(it))}</span></button></li>`;
@@ -359,7 +362,7 @@ function vSetup() {
   return `${topBar(F().prof ? "Food" : "Back")}<p class="eyebrow">Food · setup</p><h1>About you</h1>
     <p class="muted">Used only to estimate your numbers, on this phone. Skip what you'd rather not say; the estimates just get rougher.</p>
     <h2 class="fd-h2">What to track</h2>${rad("mode", MODES.map(([k, t]) => [k, t]), p.mode)}
-    ${ed ? `<p class="muted sm">With an eating disorder history, the app keeps to protein only and hides calories and weight numbers. A dietitian who knows your history can tell you more.</p>` : ""}
+    ${ed ? `<p class="muted sm">With an eating disorder history, the app keeps to protein only and hides calories and weight numbers. A dietitian who knows your history can tell you more.</p>` : p.age > 0 && p.age < 18 ? `<p class="muted sm">Under 18, the app keeps to protein only and hides calories and weight numbers. A doctor or dietitian can tell you more.</p>` : ""}
     <h2 class="fd-h2">Body</h2>
     <div class="fd-grid">
       <label class="fld"><span>Height, feet</span><input id="fd-ft" type="number" inputmode="numeric" min="3" max="8" value="${ft}"></label>
@@ -384,7 +387,7 @@ function vGuide() {
   if (!G) return `${topBar("Food")}<p class="eyebrow">Food</p><h1>Your numbers</h1><p class="muted">Add your height, weight, and age to get estimates.</p><div class="dc-nav"><button type="button" class="btn primary lg" data-fdgo="setup">Set up</button></div>${NOTMED}`;
   const N = [], c = G.c;
   if (!G.adult) N.push(`These standards are for adults. For anyone under 18, growth changes everything; ask a pediatrician or dietitian. Protein only is shown.`);
-  if (c.has("chair")) N.push(`Wheelchair users usually burn fewer calories than standard tables assume, so the estimate may run high. Watch your weight trend and adjust.`);
+  if (c.has("chair")) N.push(`Wheelchair users usually burn fewer calories than standard tables assume, so the estimate may run high. If you are active in your chair, pick the activity level that matches. Watch your weight trend and adjust.`);
   if (c.has("walk")) N.push(`Limited walking lowers daily burn too. Seated strength work helps protect muscle; see the Exercise tab.`);
   if (c.has("ms")) N.push(`There's no proven MS diet. General healthy eating, lean protein, fruit and vegetables, and fiber are what MS groups recommend. ${a("ms")}, ${a("ms2")}.`);
   if (c.has("kid")) N.push(`<b>Kidney disease:</b> protein needs depend on your stage and treatment, and too much can strain the kidneys. The app shows the general adult amount and won't raise it. Ask your doctor or a kidney dietitian for your number. ${a("ckd")}.`);
@@ -401,7 +404,7 @@ function vGuide() {
   const bodyL = noCal() ? "" : `<section class="fd-card"><h2>Body</h2>
       <p>BMI <b>${G.bmi.toFixed(1)}</b>, in the CDC's "${esc(G.cat)}" range. ${a("bmi")}.</p>
       <p class="muted sm">BMI is a rough screen. It can't tell muscle from fat and can mislead for athletes, older adults, and some bodies. ${a("bmi2")}.</p>
-      ${G.p.waist ? `<p>Waist <b>${G.p.waist} in</b>. ${G.p.waist > (G.p.sex === "f" ? 35 : 40) ? `That's above the ${G.p.sex === "f" ? 35 : 40} in mark where health risks start to climb.` : `Under the ${G.p.sex === "f" ? 35 : G.p.sex === "m" ? 40 : "35 to 40"} in risk mark.`} ${a("waist")}.</p>` : ""}</section>`;
+      ${G.p.waist ? `<p>Waist <b>${G.p.waist} in</b>. ${((w, sx) => sx ? (w > (sx === "f" ? 35 : 40) ? `That's above the ${sx === "f" ? 35 : 40} in mark where health risks start to climb.` : `Under the ${sx === "f" ? 35 : 40} in risk mark.`) : w > 40 ? "That's above both risk marks (35 in for women, 40 in for men) where health risks start to climb." : w > 35 ? "That's between the risk marks (35 in for women, 40 in for men) where health risks start to climb." : "Under both risk marks (35 in for women, 40 in for men).")(G.p.waist, G.p.sex)} ${a("waist")}.</p>` : ""}</section>`;
   const macroL = md === "macro" && !noCal() ? `<section class="fd-card"><h2>Carbs and fat</h2><p>Carbs <b>${G.cLo} to ${G.cHi} g</b> (45 to 65% of calories). Fat <b>${G.fLo} to ${G.fHi} g</b> (20 to 35%). Protein can be 10 to 35%. ${a("amdr")}.</p></section>` : "";
   return `${topBar("Food")}<p class="eyebrow">Food</p><h1>Your numbers</h1>
     <p class="muted">Estimates from accepted standards, adjusted with your answers.</p>
@@ -418,12 +421,20 @@ function vGuide() {
         ${md !== "protein" ? `<label class="fld"><span>Calories</span><input id="fd-gk" type="number" inputmode="numeric" min="0" max="8000" value="${f.goals?.kcal || ""}" placeholder="${G.sug.kcal}"></label>` : ""}
         ${md === "macro" ? `<label class="fld"><span>Carbs, g</span><input id="fd-gc" type="number" inputmode="numeric" min="0" max="900" value="${f.goals?.c || ""}" placeholder="${G.sug.c}"></label><label class="fld"><span>Fat, g</span><input id="fd-gf" type="number" inputmode="numeric" min="0" max="400" value="${f.goals?.f || ""}" placeholder="${G.sug.f}"></label>` : ""}
       </div>
-      ${md !== "protein" && f.goals?.kcal && +f.goals.kcal < 1200 ? `<p class="fd-note sm">Under 1,200 a day is usually only done with a doctor watching. ${a("niddk")}.</p>` : ""}
+      ${tgtNotes(G, true)}
       <div class="dc-nav"><button type="button" class="btn primary lg" data-fdgsave>Save and start logging</button><button type="button" class="btn ghost lg" data-fdgo="setup">Change my answers</button></div></section>
     ${NOTMED}
     <details class="fold fd-src"><summary><b>Sources</b><span class="muted sm">Standards and studies used</span></summary><ul class="fd-ul sm">${Object.keys(SRC).filter((k) => k !== "usda" && k !== "off" && !(noCal() && /^(bmi|bmi2|waist|nhlbi|niddk|medl|msj|amdr)$/.test(k))).map((k) => `<li>${a(k)}</li>`).join("")}</ul></details>`;
 }
 
+/* v309: gentle notes about typed-in targets and pregnancy. No new numbers. */
+function tgtNotes(G, src) {
+  const f = F(), o = f.goals || {}, c = G.c, out = [];
+  if (mode() !== "protein" && +o.kcal && +o.kcal < G.floor) out.push(`Your calorie target is under ${num(G.floor)} a day. That is usually only done with a doctor watching.${src ? ` ${a("niddk")}.` : ""}`);
+  if (c.has("kid") && +o.p && +o.p > G.pHi) out.push(`With kidney disease, check this protein target with your kidney doctor or dietitian.${src ? ` ${a("ckd")}.` : ""}`);
+  if (c.has("preg") && !src) out.push("During pregnancy or breastfeeding, needs go up. These numbers are a starting point. Your care team can set yours.");
+  return out.map((t) => `<p class="fd-note sm">${t}</p>`).join("");
+}
 function vHome() {
   const f = F(), md = mode(), g = goals(), L = dayLog(dayIso()), T = tot(L), U = usual();
   const dl = dOff === 0 ? "Today" : dOff === -1 ? "Yesterday" : new Date(dayIso() + "T12:00").toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
@@ -436,6 +447,7 @@ function vHome() {
       ${bar("Protein", T.p, g.p, "g", pR, T.miss.p)}
       ${md !== "protein" ? bar("Calories", T.k, g.kcal, "", "", T.miss.k) : ""}
       ${md === "macro" ? bar("Carbs", T.c, g.c, "g", "", T.miss.c) + bar("Fat", T.f, g.f, "g", "", T.miss.f) : ""}
+      ${G ? tgtNotes(G, false) : ""}
       ${L.length ? `<p class="muted fine">Fiber so far: ${r0(T.fi)} g${G ? ` of about ${G.fiber}` : ""}.${T.miss.fi ? " Some foods don't list fiber." : ""}</p>` : ""}
     </section>
     ${sugCard(T, g, md)}
@@ -677,9 +689,10 @@ function bind(m) {
     rd(); const f = F(), p = sd;
     if (p.ht && (p.ht < 36 || p.ht > 96)) { toast("That height looks wrong. Check the feet and inches."); return; }
     if (p.wt && (p.wt < 60 || p.wt > 800)) { toast("That weight looks wrong. Type it in pounds."); return; }
+    if (p.age && (p.age < 10 || p.age > 110)) { toast("That age looks wrong. Type your age in years."); return; }
     f.prof = { ht: p.ht || 0, wt: p.wt || 0, age: p.age || 0, waist: p.waist || 0, sex: p.sex || "", act: p.act || "sit", goal: p.cond.includes("ed") ? "keep" : p.goal || "keep", cond: [...p.cond] };
     f.mode = p.mode || "protein"; f.wtOn = p.cond.includes("ed") ? false : !!p.wtOn; f.ask = !!p.ask; if (p.sug !== undefined) f.sug = !!p.sug;
-    if (p.wt && !f.wt.some((w) => w.d === today()) && !p.cond.includes("ed")) f.wt.push({ d: today(), lb: p.wt, ...(p.waist ? { waist: p.waist } : {}) });
+    if (p.wt && !f.wt.some((w) => w.d === today()) && !p.cond.includes("ed") && !(p.age > 0 && p.age < 18)) f.wt.push({ d: today(), lb: p.wt, ...(p.waist ? { waist: p.waist } : {}) });
     save(); sd = null; go("guide");
   });
   // guide targets
