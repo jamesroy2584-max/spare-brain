@@ -194,15 +194,17 @@ function calc() {
   if (goal === "lose") { kcal = keep - 500; if (kcal < floor) { kcal = floor; floored = true; } }
   if (goal === "gain") kcal = keep + 300;
   kcal = r10(kcal);
-  // Protein: g per kg. Higher BMIs use the weight at BMI 25 for your height so the number isn't inflated.
-  const ref = bmi >= 30 ? 25 * m * m : kg, refUsed = bmi >= 30;
+  /* Protein: g per kg. v308: at BMI 30 and up, count the weight at BMI 30 plus 40% of the weight above it, so the target rises smoothly (no drop at BMI 30). */
+  const w30 = 30 * m * m, ref = bmi >= 30 ? w30 + 0.4 * (kg - w30) : kg, refUsed = bmi >= 30;
   let lo = 0.8, hi = 0.8, why = "rda";
   if (p.age >= 65) { lo = 1.0; hi = 1.2; why = "older"; if (c.has("ms")) { lo = 1.2; hi = 1.5; why = "olderill"; } }
   if (c.has("glp") && goal === "lose") { lo = Math.max(lo, 1.2); hi = Math.max(hi, 1.5); why = "glp"; }
   if (c.has("kid")) { lo = 0.8; hi = 0.8; why = "kid"; }
   const pLo = r5(ref * lo), pHi = r5(ref * hi);
   const cLo = r5(kcal * 0.45 / 4), cHi = r5(kcal * 0.65 / 4), fLo = r5(kcal * 0.20 / 9), fHi = r5(kcal * 0.35 / 9);
-  const pSug = pLo, fatSug = r5(kcal * 0.30 / 9), carbSug = Math.max(cLo, r5((kcal - pSug * 4 - fatSug * 9) / 4));
+  const pSug = pLo; let fatSug = r5(kcal * 0.30 / 9), carbSug = r5((kcal - pSug * 4 - fatSug * 9) / 4);
+  /* v308: if carbs would fall under their usual minimum, lower fat first (not under its own minimum), so protein + carbs + fat stay at the calorie goal */
+  if (carbSug < cLo) { fatSug = Math.max(fLo, r5((kcal - pSug * 4 - cLo * 4) / 9)); carbSug = Math.max(0, r5((kcal - pSug * 4 - fatSug * 9) / 4)); }
   const cat = bmi < 18.5 ? "underweight" : bmi < 25 ? "healthy weight" : bmi < 30 ? "overweight" : bmi < 35 ? "obesity, class 1" : bmi < 40 ? "obesity, class 2" : "obesity, class 3";
   return { p, c, kg, bmi, cat, keep, kcal, goal, floor, floored, noLose, adult, actK, af, ref, refUsed, lo, hi, why, pLo, pHi, cLo, cHi, fLo, fHi, fiber: r0(kcal / 1000 * 14), sug: { p: pSug, kcal, c: carbSug, f: fatSug } };
 }
@@ -404,7 +406,7 @@ function vGuide() {
   return `${topBar("Food")}<p class="eyebrow">Food</p><h1>Your numbers</h1>
     <p class="muted">Estimates from accepted standards, adjusted with your answers.</p>
     <section class="fd-card"><h2>Protein</h2><p><b>${G.pLo === G.pHi ? G.pLo : `${G.pLo} to ${G.pHi}`} g a day.</b> ${whyP}</p>
-      ${G.refUsed ? `<p class="muted sm">For higher BMIs this uses the weight at BMI 25 for your height (${r0(G.ref / 0.45359237)} lb), so the target isn't inflated by body fat.</p>` : ""}
+      ${G.refUsed ? `<p class="muted sm">For higher BMIs this counts the weight at BMI 30 for your height plus part of the weight above it (${r0(G.ref / 0.45359237)} lb in all), so the target rises with your weight but is not inflated by body fat.</p>` : ""}
       <p class="muted sm">Spread it out: a palm-sized portion of meat, fish, eggs, dairy, tofu, or beans at each meal gets most people there.</p></section>
     ${kcalL}${macroL}
     <section class="fd-card"><h2>Fiber</h2><p>About <b>${G.fiber} g</b> a day (14 g per 1,000 calories). ${a("fiber")}.</p></section>
