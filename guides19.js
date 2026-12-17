@@ -30,7 +30,7 @@ window.GUIDES.push(
     "Go to Today and tap \"Just tell me what to do.\" The app shows one task, picked from what fits your time, energy, and place right now.",
     "Can't face that task? Tap \"Not now.\" No guilt, no reason. The app picks another task.",
     "Do the task badly if you have to. Starting counts.",
-    "Tap Done. The app picks the next task, and suggests a break before you crash.",
+    "Tap Done. The app picks the next task. Need a rest? Tap \"I need a break\" any time. Stay as long as you like.",
     "Bigger choices (money, doctors, plans): write the two options down and decide tomorrow morning after you eat. Tired brains make worse calls.",
     "Take choices off the table for good: same breakfast, same meds time, same few outfits. Every fixed thing is one less decision."
   ],

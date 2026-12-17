@@ -118,8 +118,8 @@ function showPop(e, dup) {
 // v262: a photo with a Felt off log (a rash, swelling, a flare). Shows in Recent and the doctor summary.
 function offPic(e) {
   const el = pop && $(".trk-offpic", pop), P = window.NMPic; if (!el || !P) return;
-  el.innerHTML = `<span class="sm">Photo? <span class="muted">Optional. Like a rash or swelling.</span></span>${e.pic ? `<span class="sm"><b>Photo added.</b></span>` : ""}<div class="photo-actions">${P.btns("off", !!e.pic)}${e.pic ? `<button type="button" class="btn ghost sm" data-pic-askb>Ask Perplexity about it</button>` : ""}</div>`;
-  const ab = $("[data-pic-askb]", el); if (ab) ab.onclick = () => { clearTimeout(popT); P.ask(e.pic, e.par); };
+  el.innerHTML = `<span class="sm">Photo? <span class="muted">Optional. Like a rash or swelling.</span></span>${e.pic ? `<span class="sm"><b>Photo added.</b></span>` : ""}<div class="photo-actions">${P.btns("off", !!e.pic)}${e.pic ? `<button type="button" class="btn ghost sm" data-pic-askb>Ask Perplexity about it</button>` : ""}</div>${e.pic ? `<p class="muted sm trk-askn">Ask Perplexity sends this photo to the Perplexity app, outside Spare Brain, only when you tap it. It can't diagnose from a photo.</p>` : ""}`;
+  const ab = $("[data-pic-askb]", el); if (ab) ab.onclick = () => { clearTimeout(popT); P.ask(e.pic, "off"); };
   P.bind(el, (_, key, ar) => { if (e.pic) P.del(e.pic); if (key) { e.pic = key; e.par = ar; } else { delete e.pic; delete e.par; } save(); offPic(e); clearTimeout(popT); popT = setTimeout(() => { hidePop(); H.render(); }, 25000); }, "off");
 }
 function offNote(e) { // the 911 line when it's bad, plus any gentle flag this log just tipped over

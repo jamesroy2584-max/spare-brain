@@ -16,11 +16,11 @@ const EFF = [[1, "Easy"], [2, "Medium"], [3, "Hard"]];
 const fmtMins = (m) => (m >= 60 ? (m % 60 ? `${Math.floor(m / 60)} hr ${m % 60} min` : `${m / 60} hr`) : `${m} min`);
 
 /* ---------- state ---------- */
-const fresh = () => ({ tasks: [], ctx: { time: 30, energy: 2, cat: "any", loc: null }, started: false, sitrep: null, lastSitrep: null });
+const fresh = () => ({ tasks: [], ctx: { time: 30, energy: 2, cat: "any", loc: null, est: ["time", "energy"] }, started: false, sitrep: null, lastSitrep: null });
 const NM_OLD = !!(store.get(KEY, null) || store.get("wdidn", null));
 let S = store.get(KEY, null) || store.get("wdidn", null) || fresh();
 if (!NM_OLD) S.newU = 1;
-S.ctx ||= { time: 30, energy: 2, cat: "any" };
+S.ctx ||= { time: 30, energy: 2, cat: "any", est: ["time", "energy"] }; /* v317: est = values nobody reported, so wording says they are a guess */
 S.tasks.forEach((t) => { t.log ||= []; t.where ||= "any"; });
 const save = () => store.set(KEY, S); // v302: returns "ok", "temp" (kept only until the app closes), or "fail"
 S.bak ||= { last: 0, base: Date.now(), snooze: 0, on: true };
@@ -94,15 +94,16 @@ function score(t, ctx = S.ctx) {
   s += Math.min(age * 1.2, 15);
   if (age >= 7) why.push({ k: "age", up: true, txt: `On your list ${age} days` });
   const took = st.avg ? `usually takes you ${fmtMins(mins)}` : fmtMins(mins);
-  if (ctx.time && mins > ctx.time) { s -= 45; fits = false; why.push({ k: "time", up: false, txt: `${st.avg ? "Usually takes you" : "Takes"} ${fmtMins(mins)}, you have ${ctx.time >= 999 ? "all day" : fmtMins(ctx.time)}` }); }
+  const gT = (ctx.est || []).includes("time"), gE = (ctx.est || []).includes("energy");
+  if (ctx.time && mins > ctx.time) { s -= 45; fits = false; why.push({ k: "time", up: false, txt: gT ? `${st.avg ? "Usually takes you" : "Takes"} ${fmtMins(mins)}. You didn't say how much time you have, so I guessed ${ctx.time >= 999 ? "all day" : fmtMins(ctx.time)}` : `${st.avg ? "Usually takes you" : "Takes"} ${fmtMins(mins)}, you have ${ctx.time >= 999 ? "all day" : fmtMins(ctx.time)}` }); }
   else if (mins <= 15) { s += 8; why.push({ k: "time", up: true, txt: `Quick win: ${took}` }); }
-  else why.push({ k: "time", up: true, txt: `Fits your time (${took})` });
+  else why.push({ k: "time", up: true, txt: gT ? `Takes ${took}` : `Fits your time (${took})` });
   const here = ctx.loc ? LOCMAP[ctx.loc] : null;
   if (here && t.where && t.where !== "any" && t.where !== here) { s -= 60; fits = false; why.push({ k: "where", up: false, txt: `Needs you at ${WHERE.find((w) => w[0] === t.where)[1].toLowerCase()}` }); }
   if (t.care) why.unshift({ k: "care", up: true, txt: t.mine ? `Added by your check-in (${t.careWhy || "how you're doing"}). You changed it, so it stays until you finish or delete it` : `Added by your check-in (${t.careWhy || "how you're doing"}). ${["cool", "meds", "wash", "teeth"].includes(t.care) ? "Stays until you mark it done, or clears by tomorrow" : "Clears when you check in better, or by tomorrow"}` });
   if (st.done >= 2) why.push({ k: "hist", up: true, txt: `You've done this ${st.done} times` });
-  if (t.eff > ctx.energy) { s -= 18 * (t.eff - ctx.energy); fits = false; why.push({ k: "eff", up: false, txt: "Needs more energy than you've got right now" }); }
-  else if (ctx.energy === 1 && t.eff === 1) { s += 6; why.push({ k: "eff", up: true, txt: "Easy on a low-energy day" }); }
+  if (t.eff > ctx.energy) { s -= 18 * (t.eff - ctx.energy); fits = false; why.push({ k: "eff", up: false, txt: gE ? "May need more energy than you have. You didn't say your energy, so I guessed" : "Needs more energy than you've got right now" }); }
+  else if (ctx.energy === 1 && t.eff === 1) { s += 6; why.push({ k: "eff", up: true, txt: gE ? "Easy effort" : "Easy on a low-energy day" }); }
   if (ctx.cat && ctx.cat !== "any" && t.cat !== ctx.cat) { s -= 100; fits = false; }
   if (t.rep > 0 && (t.lastDone || 0) >= today0() && (dueDays(t.due) ?? 1) > 0) { s -= 70; why.unshift({ k: "due", up: false, txt: "Already done today. Next one is " + dueLabel(t.due, t.at).replace(/^Due/, "due") }); }
   // Future-dated tasks and repeats already done today can't be done right now.
@@ -224,8 +225,8 @@ function ctxBar(showCat = true) {
   </section>`;
 }
 function bindCtx(root) {
-  $$("[data-time]", root).forEach((b) => b.onclick = () => { S.ctx.time = +b.dataset.time; save(); render(); });
-  $$("[data-energy]", root).forEach((b) => b.onclick = () => { S.ctx.energy = +b.dataset.energy; save(); render(); });
+  $$("[data-time]", root).forEach((b) => b.onclick = () => { S.ctx.time = +b.dataset.time; S.ctx.est = (S.ctx.est || []).filter((k) => k !== "time"); save(); render(); });
+  $$("[data-energy]", root).forEach((b) => b.onclick = () => { S.ctx.energy = +b.dataset.energy; S.ctx.est = (S.ctx.est || []).filter((k) => k !== "energy"); save(); render(); });
   const c = $("#ctx-cat", root); if (c) c.onchange = () => { S.ctx.cat = c.value; save(); render(); };
 }
 // v299: meal links. MEAL_W = how close counts as the same meal.
@@ -917,7 +918,7 @@ function vCoachG() { // v239: the Coach shows the task's guide right under its b
 }
 const COACH = window.NMCoach({ inlineGuide: true, fit: (t) => !!t.fit, meta: (t) => taskMeta(t), edit: (t) => openEditor(t), hc: (t) => DC.isHc(t), S: () => S, save: () => save(), render: () => render(), go: (v) => go(v), esc: (s) => esc(s), ranked: (c) => todayRanked(c),
   // v304: a check-in under 3 hours old is current. Anything older is not treated as a fact: pick something short and easy, and say so.
-  ctx: () => { const sr = S.sitrep; return sr && sr.at && Date.now() - sr.at < 3 * 36e5 ? { fresh: true, ago: timeAgo(sr.at), ctx: S.ctx } : { fresh: false, ctx: { time: 15, energy: 1, cat: "any", loc: null } }; },
+  ctx: () => { const sr = S.sitrep; return sr && sr.at && Date.now() - sr.at < 3 * 36e5 ? { fresh: true, ago: timeAgo(sr.at), ctx: S.ctx } : { fresh: false, ctx: { time: 15, energy: 1, cat: "any", loc: null, est: ["time", "energy"] } }; },
   checkin: () => { draftSR = {}; sq = 0; go("sitrep"); }, empty: () => !active().length, guides: () => { gOnly = ""; gPick = null; go("guides"); }, left: (t) => atLeft(t), at: (t) => fmtAt(t.at), inMins: (n) => inMins(n), complete: (t) => complete(t), focus: (t) => t && openFocus(t),
   task: (id) => S.tasks.find((t) => t.id === id), toy: (k) => openClk(k), guide: (id) => GUIDES.find((g) => g.id === id), fmtMins: (n) => fmtMins(n), effMins: (t) => effMins(t),
   bindGuides: (m) => $$("[data-guide]", m).forEach((b) => b.onclick = () => { guideFrom = view === "coach" || view === "sitrep" ? "brief" : view; guideId = b.dataset.guide; go("guide"); }) });
@@ -929,6 +930,7 @@ function finishSR(sr) {
   { const sy = sr.sym || []; if (sy.includes("sick") || sy.includes("dizzy")) NMT.offFrom(sy.includes("dizzy") ? ["dizzy"] : [], "sr"); } // v179: Felt off logs itself
   S.sitrep = sr; S.lastSitrep = sr; S.started = true;
   S.ctx.time = sr.time || S.ctx.time || 30; S.ctx.energy = Math.min(sr.fuel || 2, NMP.energyCap(sr.pain)); S.ctx.loc = sr.loc || null; S.ctx.cat = "any";
+  S.ctx.est = [...(sr.time ? [] : ["time"]), ...(sr.fuel || NMP.energyCap(sr.pain) < 3 ? [] : ["energy"])]; /* v317: skipped answers stay unknown; wording calls these a guess */
   draftSR = null; sq = 0; sessionSkip.clear(); save(); go("brief");
 }
 function bSitrep(m) {
@@ -1382,6 +1384,9 @@ function bindGuideLinks(m) {
 const NMD = window.NM_DATES;
 const dtFix = () => { S.dt ||= { mine: [], hide: {}, done: {}, cats: { us: true, rel: true } }; S.dt.cats ||= { us: true, rel: true }; S.dt.hide ||= {}; S.dt.done ||= {}; S.dt.mine ||= []; };
 dtFix();
+/* v317: est only ever holds "time" or "energy". Clean it on load and restore so file data can't reach the page. */
+function estFix() { if (S.ctx && S.ctx.est !== undefined) S.ctx.est = Array.isArray(S.ctx.est) ? S.ctx.est.filter((k) => k === "time" || k === "energy") : []; }
+estFix();
 // v151 one-time cleanup: clear safety-guide steps that got pasted onto an unrelated task.
 if (!S.mig151) { S.tasks.forEach((t) => { const L = (t.notes || "").split("\n").map((s) => s.trim()).filter(Boolean); if (L.length < 2) return; const g = GUIDES.find((x) => (NO_STEP_GRP.has(x.grp) || x.grp === "pet") && x.steps?.length && L.every((s) => x.steps.includes(s))); if (g && t.guide !== g.id && !(t.title || "").toLowerCase().includes(g.title.toLowerCase())) t.notes = ""; }); S.mig151 = true; save(); }
 let dtF = "all";
@@ -2745,7 +2750,7 @@ function vList() {
   const doneToday = done.filter((t) => t.done >= today0()).length + S.tasks.filter((t) => !t.done && t.rep > 0 && (t.lastDone || 0) >= today0()).length;
   const emptyF = listCats.size ? "No tasks match these filters." : listAv === "today" ? "Nothing on your list is available to do today." : listAv === "due" ? "Nothing on your list is due today or overdue." : "No tasks match these filters.";
   return `<section class="list-h">
-      <div><h1>Your list</h1><p class="muted">${R.length} to do${doneToday ? ` · ${doneToday} done today` : ""}. Ranked for your last check-in.</p></div>
+      <div><h1>Your list</h1><p class="muted">${R.length} to do${doneToday ? ` · ${doneToday} done today` : ""}. ${S.lastSitrep ? "Ranked for your last check-in." : "No check-in yet, so time and energy are a guess."}</p></div>
       <div class="cta-row"><button class="btn ghost" data-go-rt>Routines</button><button class="btn ghost" data-act="adddate">Add a date</button><button class="lnk wit-l" data-wit-pop="both">What are these?</button><button class="btn primary" data-act="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add task</button></div>
     </section>
     ${mealAsk()}${dtListBox()}
@@ -3043,12 +3048,15 @@ const NMPic = window.NMPic = {
   del: (key) => { if (key) photos.del(key); },
   // v262: send a skin photo to Perplexity through the phone's share menu. The app never sends it by itself.
   ASKQ: "I took this photo of a new or changing spot, mole, or rash on my skin. What could it be, what should I watch for, and how soon should a doctor look at it? I know you can't diagnose it from a photo.",
-  async ask(key) {
+  /* v317: Felt off photos can be swelling or a flare, not only skin, so they get their own question */
+  ASKQ_OFF: "I took this photo of something on my body that felt off, like a rash, swelling, or a flare. What could it be, what should I watch for, and how soon should a doctor look at it? I know you can't diagnose it from a photo.",
+  async ask(key, kind = "skin") {
     const d = key && await photos.get(key); if (!d) return toast("Couldn't find that photo.");
-    try { const f = new File([await (await fetch(d)).blob()], "skin-photo.jpg", { type: "image/jpeg" });
-      if (navigator.canShare?.({ files: [f] })) { toast("Pick Perplexity in the share menu."); await navigator.share({ files: [f], text: NMPic.ASKQ }); return; } } catch (e) { if (e?.name === "AbortError") return; }
-    const a = document.createElement("a"); a.href = d; a.download = "skin-photo.jpg"; document.body.appendChild(a); a.click(); a.remove();
-    window.open("https://www.perplexity.ai/search?q=" + encodeURIComponent(NMPic.ASKQ), "_blank", "noopener");
+    const q = kind === "off" ? NMPic.ASKQ_OFF : NMPic.ASKQ, fn = kind === "off" ? "photo.jpg" : "skin-photo.jpg";
+    try { const f = new File([await (await fetch(d)).blob()], fn, { type: "image/jpeg" });
+      if (navigator.canShare?.({ files: [f] })) { toast("Pick Perplexity in the share menu."); await navigator.share({ files: [f], text: q }); return; } } catch (e) { if (e?.name === "AbortError") return; }
+    const a = document.createElement("a"); a.href = d; a.download = fn; document.body.appendChild(a); a.click(); a.remove();
+    window.open("https://www.perplexity.ai/search?q=" + encodeURIComponent(q), "_blank", "noopener");
     toast("Photo saved to Downloads. Attach it in Perplexity with the + button.");
   },
   hydrate: (root) => hydrate(root),
@@ -3334,7 +3342,7 @@ async function readBackup(f) {
   if (!isObj(d.state) || !Array.isArray(d.state.tasks) || !d.state.tasks.every(isObj)) return { ok: false, why: "That backup is damaged: its task list can't be read. Nothing was changed." };
   if (d.photos != null && (!isObj(d.photos) || !Object.entries(d.photos).every(([k, v]) => typeof v === "string" && !k.startsWith("_")))) return { ok: false, why: "That backup is damaged: some photos can't be read. Nothing was changed." };
   const cand = JSON.parse(JSON.stringify(d.state)), keep = S;
-  try { S = cand; S.ctx ||= { time: 30, energy: 2, cat: "any" }; S.tasks.forEach((t) => { t.log ||= []; t.where ||= "any"; }); dtFix(); clkFix(); S.cols ||= []; S.bak ||= { last: 0, base: Date.now(), snooze: 0, on: true }; }
+  try { S = cand; S.ctx ||= { time: 30, energy: 2, cat: "any", est: ["time", "energy"] }; S.tasks.forEach((t) => { t.log ||= []; t.where ||= "any"; }); dtFix(); clkFix(); estFix(); S.cols ||= []; S.bak ||= { last: 0, base: Date.now(), snooze: 0, on: true }; }
   catch (_) { return { ok: false, why: "That backup couldn't be opened by this version of the app. Nothing was changed." }; }
   finally { S = keep; }
   delete cand.rsPrev;
@@ -4005,7 +4013,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 17, 2026 (316)";
+const APP_VER = "Dec 17, 2026 (317)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
