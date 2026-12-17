@@ -2939,3 +2939,9 @@ body.lvl-few .tabs button { min-height: 60px; font-size: 1.05em; }
 #dh h1, #dh h2, #dh h3, #dh li, #dh p { overflow-wrap: anywhere; } /* long names with no spaces still wrap */
 #dh .dh-seg button { overflow-wrap: normal; word-break: normal; hyphens: manual; }
 :root[data-theme="light"] .dh-seg button[aria-checked="true"] { color: #fff; } /* light theme: the app-wide .seg pick is dark on dark; fixed here for this tool only */
+/* v319: larger text on narrow phones: when Back shows, the app name steps aside so Back, logo and SOS don't overlap. The logo stays. */
+@media (max-width: 370px) { html.ts-l .top:has(#b-back:not([hidden])) .brand span { display: none; } }
+@media (max-width: 400px) { html.ts-xl .top:has(#b-back:not([hidden])) .brand span { display: none; } }
+@media (max-width: 330px) { .top:has(#b-back:not([hidden])) .brand span { display: none; } }
+/* v319: light theme: the picked answer in a .seg row was dark text on a dark fill (contrast about 1.1). */
+:root[data-theme="light"] .seg button[aria-checked="true"] { color: #fff; }

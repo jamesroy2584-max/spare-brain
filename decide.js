@@ -10,11 +10,26 @@ window.NMDecide = function (H) {
   const { W, R, wName, rName } = window.DHCalc;
   const SUG = ["Cost", "Comfort", "Time", "Effort", "Taste", "Fun"];
   let D = null, from = "toolbox", editing = false, undo = null, mode = null;
-  const load = () => { try { const d = JSON.parse(localStorage.getItem(KEY)); return d && typeof d === "object" && Array.isArray(d.reqs) && Array.isArray(d.facs) ? d : null; } catch (_) { return null; } };
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (_) {} };
-  const clear = () => { try { localStorage.removeItem(KEY); } catch (_) {} };
+  /* v319: a saved draft is rebuilt field by field, so a damaged or edited one can't crash the screens. Same limits as the screens: 3 must-haves, 4 things that matter. */
+  const str = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
+  const yn = (v) => (v === "y" || v === "n" || v === "u" ? v : null);
+  const num = (v, lo, hi) => (v === "u" ? "u" : Number.isInteger(v) && v >= lo && v <= hi ? v : null);
+  function clean(d) {
+    if (!d || typeof d !== "object" || Array.isArray(d)) return null;
+    const reqs = (Array.isArray(d.reqs) ? d.reqs : []).filter((r) => r && typeof r === "object" && str(r.t, 40).trim()).slice(0, 3).map((r) => ({ t: str(r.t, 40).trim(), a: yn(r.a), b: yn(r.b) }));
+    const seenT = new Set();
+    const facs = (Array.isArray(d.facs) ? d.facs : []).filter((f) => { if (!f || typeof f !== "object") return false; const t = str(f.t, 30).trim().toLowerCase(); if (!t || seenT.has(t)) return false; seenT.add(t); return true; })
+      .slice(0, 4).map((f) => ({ t: str(f.t, 30).trim(), w: num(f.w, 1, 3), ra: num(f.ra, 0, 4), rb: num(f.rb, 0, 4), want: str(f.want, 40), seen: f.seen !== false }));
+    return { a: str(d.a, 40), b: str(d.b, 40), reqs, facs, step: typeof d.step === "string" ? d.step : "names", t: Number.isFinite(d.t) ? d.t : Date.now() };
+  }
+  const load = () => { try { return clean(JSON.parse(localStorage.getItem(KEY))); } catch (_) { return null; } };
+  /* v319: saving and clearing report whether they worked, so the screens never claim a save or clear that didn't happen. */
+  let warned = false;
+  const save = (quiet) => { try { localStorage.setItem(KEY, JSON.stringify(D)); return true; } catch (_) { if (!warned && !quiet) { warned = true; H.toast("This phone didn't let Spare Brain save. Your answers are here for now, but may not be kept."); } return false; } };
+  const clear = () => { try { localStorage.removeItem(KEY); } catch (_) {} try { return localStorage.getItem(KEY) === null; } catch (_) { return false; } };
   const blank = () => ({ a: "", b: "", reqs: [], facs: [], step: "names", t: Date.now() });
-  const N = (k) => esc(D[k] || (k === "a" ? "Choice 1" : "Choice 2"));
+  const Nr = (k) => D[k] || (k === "a" ? "Choice 1" : "Choice 2"); /* v319: raw name for labels that seg() escapes itself */
+  const N = (k) => esc(Nr(k));
   const steps = () => ["names", "reqs", ...D.reqs.map((_, i) => "req:" + i), "facs", ...D.facs.map((_, i) => "fac:" + i), "result"];
   const okStep = (s) => steps().includes(s);
   const top = () => { window.scrollTo(0, 0); const h = $("#dh h1"); if (h) h.focus({ preventScroll: true }); };
@@ -47,7 +62,7 @@ window.NMDecide = function (H) {
   function vReq(i) {
     const r = D.reqs[i];
     return `${prog()}<h1 tabindex="-1">${esc(r.t)}</h1><p>Does each choice have this?</p>
-    ${["a", "b"].map((k) => `<div class="dh-box"><h2>${N(k)}</h2>${seg(N(k) + ": " + r.t, [["y", "Yes"], ["n", "No"], ["u", "Not sure"]], r[k], k)}</div>`).join("")}
+    ${["a", "b"].map((k) => `<div class="dh-box"><h2>${N(k)}</h2>${seg(Nr(k) + ": " + r.t, [["y", "Yes"], ["n", "No"], ["u", "Not sure"]], r[k], k)}</div>`).join("")}
     <p class="muted sm">Not sure is fine. It stays not sure. It never counts as a yes.</p>${foot()}`;
   }
   function vFacs() {
@@ -69,7 +84,7 @@ window.NMDecide = function (H) {
     <div class="dh-box"><p class="eyebrow">Part 2 · About the choices</p>
       <label class="fld"><span>What do you want from ${lc}? (optional)</span><input id="dh-want" maxlength="40" autocomplete="off" value="${esc(f.want || "")}" placeholder="For example: quiet"></label>
       <h2>${ask}</h2>
-      ${["a", "b"].map((k) => `<h3>${N(k)}</h3>${seg(N(k) + ": " + f.t, R, f["r" + k], "r" + k).replace("dh-seg", "dh-seg r5")}<div class="chips dh-nsr">${unsure(f["r" + k], "r" + k)}</div>`).join("")}</div>
+      ${["a", "b"].map((k) => `<h3>${N(k)}</h3>${seg(Nr(k) + ": " + f.t, R, f["r" + k], "r" + k).replace("dh-seg", "dh-seg r5")}<div class="chips dh-nsr">${unsure(f["r" + k], "r" + k)}</div>`).join("")}</div>
     ${foot("Next", more ? `<div class="cta-row stack"><button class="btn ghost lg dh-peek" data-dh="peek">See where this stands</button></div>` : "")}`;
   }
   function vResult() {
@@ -148,10 +163,10 @@ window.NMDecide = function (H) {
     const a = t.dataset.dh; if (!a) return;
     if (a === "next") { grab(); if (s === "names" && (!D.a || !D.b)) { H.toast("Type both choices first."); return; } next(); }
     else if (a === "back") { grab(); if (!back()) leave(); }
-    else if (a === "stop") { grab(); save(); mode = "stopped"; draw(); top(); }
+    else if (a === "stop") { grab(); if (!save(true)) { H.toast("This phone didn't let Spare Brain save, so this can't be kept for later. Your answers are still on screen."); return; } mode = "stopped"; draw(); top(); }
     else if (a === "peek") { grab(); go("result"); }
     else if (a === "leave") leave();
-    else if (a === "done") { clear(); D = null; undo = null; leave(); H.toast("Cleared. Nothing from this comparison is left on your phone."); }
+    else if (a === "done") { if (!clear()) { H.toast("Spare Brain couldn't clear this from your phone. Try again."); return; } D = null; undo = null; leave(); H.toast("Cleared. Nothing from this comparison is left on your phone."); }
     else if (a === "resume") { mode = null; draw(); top(); }
     else if (a === "over") { mode = "over"; draw(); top(); }
     else if (a === "overno") { mode = load() ? "resume" : null; if (!load()) save(); draw(); top(); }

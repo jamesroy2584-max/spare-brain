@@ -4015,7 +4015,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 17, 2026 (318)";
+const APP_VER = "Dec 17, 2026 (319)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -4205,7 +4205,7 @@ function applyTheme() {
   const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = light ? "#F6F3EC" : "#0E0F11";
 }
 darkMQ?.addEventListener?.("change", () => { if (S.theme === "auto") applyTheme(); });
-function applyTs() { const z = S.ts || 1; document.documentElement.style.zoom = z === 1 ? "" : String(z); }
+function applyTs() { const z = S.ts || 1, h = document.documentElement; h.style.zoom = z === 1 ? "" : String(z); h.classList.toggle("ts-l", z > 1 && z < 1.2); h.classList.toggle("ts-xl", z >= 1.2); } // v319: classes let the header make room at larger text
 var SRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 function micBtn(id) { return SRec ? `<button type="button" class="mic" data-mic="${id}" aria-label="Speak instead of typing"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>` : ""; }
 var recOn = null;
