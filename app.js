@@ -344,7 +344,7 @@ function render() {
   $$(".tabs button").forEach((b) => b.dataset.view === tabOf(view) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   const m = $("#main");
   scrSave(m);
-  const V = { setup: [vSetup, bSetup], lvmore: [vLvMore, bLvMore], shared: [NMSH.view, NMSH.bind], rt: [RT.view, (m) => { m.querySelector(".wit")?.insertAdjacentHTML("afterend", SLP.rtBox()); RT.bView(m); bWit(m); }], sitrep: [vSitrep, bSitrep], brief: [vBrief, bBrief], list: [vList, bList], task: [vTask, bTask], guides: [vGuides, bGuides], guide: [vGuide, bGuide], gset: [vGset, bGset], dates: [vDates, bDates], spot: [vSpot, bSpot], skin: [vSkin, bSkin], money: [vMoney, bMoney], fit: [vFit, bFit], hx: [NMHX.vHx, NMHX.bHx], more: [vMore, bMore], toys: [vToys, bToys], health: [vHealth, bHealth], tools: [vTools, bTools], sf: [NMSF.view, NMSF.bind], pain: [NMP.vPain, NMP.bPain], dc: [DC.view, DC.bind], food: [FOOD.view, (m) => FOOD.bind(m)], stim: [STIM.view, (m) => STIM.bind(m)], pf: [NMPF.view, NMPF.bind], nf: [NMNF.view, NMNF.bind], meds: [MEDS.view, MEDS.bind], night: [NIGHT.view, (m) => { NIGHT.bind(m); bindGuideLinks(m); }], per: [PER.view, PER.bind], coach: [vCoachG, (m) => { COACH.bind(m); if ($(".co-g", m)) { bGuide(m); $$("[data-co-end]", m).forEach((b) => b.onclick = () => $("#co-done", m)?.click()); } }], trk: [NMT.view, NMT.bView], mv: [MVT.view, MVT.bind], pet: [PET.view, PET.bind] }[view];
+  const V = { setup: [vSetup, bSetup], lvmore: [vLvMore, bLvMore], rt: [RT.view, (m) => { m.querySelector(".wit")?.insertAdjacentHTML("afterend", SLP.rtBox()); RT.bView(m); bWit(m); }], sitrep: [vSitrep, bSitrep], brief: [vBrief, bBrief], list: [vList, bList], task: [vTask, bTask], guides: [vGuides, bGuides], guide: [vGuide, bGuide], gset: [vGset, bGset], dates: [vDates, bDates], spot: [vSpot, bSpot], skin: [vSkin, bSkin], money: [vMoney, bMoney], fit: [vFit, bFit], hx: [NMHX.vHx, NMHX.bHx], more: [vMore, bMore], toys: [vToys, bToys], health: [vHealth, bHealth], tools: [vTools, bTools], sf: [NMSF.view, NMSF.bind], pain: [NMP.vPain, NMP.bPain], dc: [DC.view, DC.bind], food: [FOOD.view, (m) => FOOD.bind(m)], stim: [STIM.view, (m) => STIM.bind(m)], pf: [NMPF.view, NMPF.bind], nf: [NMNF.view, NMNF.bind], meds: [MEDS.view, MEDS.bind], night: [NIGHT.view, (m) => { NIGHT.bind(m); bindGuideLinks(m); }], per: [PER.view, PER.bind], coach: [vCoachG, (m) => { COACH.bind(m); if ($(".co-g", m)) { bGuide(m); $$("[data-co-end]", m).forEach((b) => b.onclick = () => $("#co-done", m)?.click()); } }], trk: [NMT.view, NMT.bView], mv: [MVT.view, MVT.bind], pet: [PET.view, PET.bind] }[view];
   document.body.dataset.view = view;
   m.innerHTML = V[0]();
   if (/^(sitrep|brief|health)$/.test(view) && !(view === "sitrep" && (sosView || triKey))) { const sc = lvCard("sl", SLP.card), ns = sc || NIGHT.strip(); if (ns) { m.insertAdjacentHTML("afterbegin", ns); NIGHT.bindStrip(m); } } // v185
@@ -361,7 +361,6 @@ function render() {
   $$("[data-go-dates]", m).forEach((b) => b.onclick = () => go("dates"));
   $$("[data-go-money]", m).forEach((b) => b.onclick = () => go("money"));
   $$("[data-go-guides]", m).forEach((b) => b.onclick = () => { gOnly = ""; gPick = null; go("guides"); });
-  $$("[data-sh-open]", m).forEach((b) => b.onclick = () => go("shared"));
   $$("[data-go-hx]", m).forEach((b) => b.onclick = () => openHx());
   $$("[data-go-meds]", m).forEach((b) => b.onclick = () => { MEDS.start(); go("meds"); });
   $$("[data-go-skin]", m).forEach((b) => b.onclick = () => go("skin"));
@@ -421,7 +420,7 @@ function openHx() { if (view !== "hx") hxFrom = view === "sitrep" ? "brief" : vi
 function openFit() { if (view !== "fit") fitFrom = view === "guide" ? "guides" : view; go("fit"); }
 /* Navigation: an in-app back stack, one browser-history guard so a swipe-back steps back instead of closing the app, and a header Back button. */
 const ROOTV = new Set(["sitrep", "brief"]);
-const TAB_OF = { shared: "list", sitrep: "brief", brief: "brief", coach: "brief", list: "list", toys: "toys", fit: "fit", health: "health", hx: "health", pain: "health", dc: "health", food: "health", stim: "health", pf: "health", sf: "health", nf: "health", meds: "health", per: "health", night: "health", trk: "health", mv: "health", pet: "toys", rt: "list", tools: "tools", guides: "tools", gset: "tools", dates: "tools", money: "tools", more: "tools" };
+const TAB_OF = { sitrep: "brief", brief: "brief", coach: "brief", list: "list", toys: "toys", fit: "fit", health: "health", hx: "health", pain: "health", dc: "health", food: "health", stim: "health", pf: "health", sf: "health", nf: "health", meds: "health", per: "health", night: "health", trk: "health", mv: "health", pet: "toys", rt: "list", tools: "tools", guides: "tools", gset: "tools", dates: "tools", money: "tools", more: "tools" };
 function tabOf(v) { if (v === "task") return taskFrom === "task" ? "list" : tabOf(taskFrom); if (v === "guide") return { health: "health", pf: "health", sf: "health", nf: "health", brief: "brief", sitrep: "brief", list: "list" }[guideFrom] || "tools"; return TAB_OF[v] || v; }
 let NAV = [], shownGuide = null, navArmed = false, navExitT = 0;
 function navArm() { if (navArmed) return; try { history.pushState({ nm: 1 }, ""); navArmed = true; } catch {} }
@@ -1051,7 +1050,7 @@ function sitList(sr) {
 const pplx = (q) => "https://www.perplexity.ai/search/new?q=" + encodeURIComponent(q.slice(0, 3000));
 /* v310: one honest privacy line and one full list, used everywhere */
 const PRIV_SHORT = "Your data is saved on this phone. No account. A few optional features use the internet. See Settings.";
-const PRIV_LIST = `<ul class="muted sm priv-l"><li><b>Shared list:</b> the list's name, its items, and the name you give yourself go to an online database, so the other person can see them.</li><li><b>Heat warnings:</b> the town you type, then its map location, go to a weather service for the forecast.</li><li><b>Online food search and barcodes:</b> the words or barcode number you look up go to two public food databases.</li><li><b>Ask Perplexity buttons:</b> when you tap one, your question goes to Perplexity. Some buttons also add your latest check-in, your top tasks, a short summary of your last 2 weeks of health and exercise, or the answers from that screen, to get better help.</li><li><b>Feedback:</b> only the email you choose to send.</li><li><b>Visit counter:</b> counts that the app was opened. No cookies, and nothing you type or track.</li></ul><p class="muted sm">Like any website, these services can see your internet address.</p>`;
+const PRIV_LIST = `<ul class="muted sm priv-l"><li><b>Heat warnings:</b> the town you type, then its map location, go to a weather service for the forecast.</li><li><b>Online food search and barcodes:</b> the words or barcode number you look up go to two public food databases.</li><li><b>Ask Perplexity buttons:</b> when you tap one, your question goes to Perplexity. Some buttons also add your latest check-in, your top tasks, a short summary of your last 2 weeks of health and exercise, or the answers from that screen, to get better help.</li><li><b>Feedback:</b> only the email you choose to send.</li><li><b>Visit counter:</b> counts that the app was opened. No cookies, and nothing you type or track.</li></ul><p class="muted sm">Like any website, these services can see your internet address.</p>`;
 /* v312: level lists live up here so the first render can use them */
 const LVLS = [["few", "Just the basics", "Today, List and Toolbox, with big buttons. Everything else is one tap away under More things."], ["mine", "My picks", "The basics plus the parts you choose."], ["all", "Everything", "The full app, with every part and card showing."]];
 const LV_CARDS = [["qb", "Quick buttons", "Guides, Food, Dates and Budget buttons on Today."], ["ql", "Quick log", "The one-tap tracker row on Today."], ["rt", "Daily routines card", "Today's routines, on Today."], ["dt", "Dates card", "Coming birthdays and holidays, on Today."], ["sl", "Sleep card", "Bed and wake times, on Today."], ["cn", "Weekly coach note", "A short note about your week, on Today."]];
@@ -3967,7 +3966,7 @@ async function shareLink(title, textMsg, url) {
 let pfInit = false, pfReady = false, sfInit = null;
 const KIT_H = { nightlight: "night", redlight: "night", flashlight: "flash", torch: "flash", level: "level", plumb: "plumb", plumbbob: "plumb", ruler: "ruler", magnifier: "mag", magnify: "mag", compass: "comp", sound: "snd", decibel: "snd", decibels: "snd", shopmath: "shop", tapemath: "shop", concrete: "shop" };
 function openFromHash() {
-  if (/^#join=/.test(location.hash)) { history.replaceState(null, "", location.pathname + location.search); return false; } // shared lists retired in v241
+  if (/^#join=/.test(location.hash)) { history.replaceState(null, "", location.pathname + location.search); return false; } // old shared-list invite links (feature removed in v314) just open the app
   const th = location.hash.toLowerCase().replace(/^#\/?/, "");
   if (TOY_H[th]) { history.replaceState(null, "", location.pathname + location.search); setTimeout(() => openClk(TOY_H[th]), 0); return false; }
   if (window.NMKit && /^[a-z]+$/.test(th) && KIT_H[th]) { history.replaceState(null, "", location.pathname + location.search); setTimeout(() => NMK.open(KIT_H[th]), 0); return false; }
@@ -4002,12 +4001,11 @@ function addFromHash() {
   setTimeout(() => toast(`${old ? "Updated" : "Added"}: ${g.title}, ${when}${tod ? " " + TOD.find((x) => x[0] === tod)[1].toLowerCase() : ""}. First one ${dueDays(due) === 0 ? "today" : dueDays(due) === 1 ? "tomorrow" : DOWN[dw]}.`), 300);
   return true;
 }
-NMSH.init({ S: () => S, save: () => save(), render: () => render(), toast: (t) => toast(t), esc: (x) => esc(x), view: () => view, confirm: (a, b) => confirmBox(a, b), shareUrl: () => SHARE_URL, shareLink: (a, b, c) => shareLink(a, b, c), addTask: (title) => { S.tasks.push(newTask({ title, cat: "home", mins: 15 })); S.started = true; save(); } });
 addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 17, 2026 (313)";
+const APP_VER = "Dec 17, 2026 (314)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);

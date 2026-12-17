@@ -2,7 +2,7 @@
    a rough next-period estimate, and gentle "worth a doctor visit" notes using ACOG's typical ranges:
    cycles 21 to 35 days, periods up to 7 days, soaking through a pad or tampon every hour is a heavy-bleeding sign, and
    soaking hourly for more than 2 hours with chest pain, shortness of breath, or dizziness needs emergency care.
-   Saved on this phone only. Never part of the shared list. In the doctor summary only if you check the box.
+   Saved on this phone only. In the doctor summary only if you check the box.
    Not birth control and not medical advice. */
 window.NMPeriod = function (H) {
 "use strict";

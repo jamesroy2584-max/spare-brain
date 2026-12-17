@@ -1,7 +1,7 @@
 /* My meds (v178): the answer to "what are you taking, and how much?" when your mind goes blank at the front desk.
    A list of meds with dose, how often, what for, and who prescribed it. Allergies up top. Dose changes keep the old dose
    with dates. One tap opens a big plain card to hand to staff or read off, or copies the list for an intake form.
-   Saved on this phone only. Never part of the shared list. Goes in the doctor summary only if you check the box.
+   Saved on this phone only. Goes in the doctor summary only if you check the box.
    No interaction checks: that's a pharmacist's job. Not medical advice. */
 window.NMMeds = function (H) {
 "use strict";
