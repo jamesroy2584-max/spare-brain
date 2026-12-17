@@ -99,7 +99,7 @@ function score(t, ctx = S.ctx) {
   else why.push({ k: "time", up: true, txt: `Fits your time (${took})` });
   const here = ctx.loc ? LOCMAP[ctx.loc] : null;
   if (here && t.where && t.where !== "any" && t.where !== here) { s -= 60; fits = false; why.push({ k: "where", up: false, txt: `Needs you at ${WHERE.find((w) => w[0] === t.where)[1].toLowerCase()}` }); }
-  if (t.care) why.unshift({ k: "care", up: true, txt: t.mine ? `Added by your check-in (${t.careWhy || "how you're doing"}). You changed it, so it stays until you finish or delete it` : `Added by your check-in (${t.careWhy || "how you're doing"}). Clears when you check in better, or by tomorrow` });
+  if (t.care) why.unshift({ k: "care", up: true, txt: t.mine ? `Added by your check-in (${t.careWhy || "how you're doing"}). You changed it, so it stays until you finish or delete it` : `Added by your check-in (${t.careWhy || "how you're doing"}). ${["cool", "meds", "wash", "teeth"].includes(t.care) ? "Stays until you mark it done, or clears by tomorrow" : "Clears when you check in better, or by tomorrow"}` });
   if (st.done >= 2) why.push({ k: "hist", up: true, txt: `You've done this ${st.done} times` });
   if (t.eff > ctx.energy) { s -= 18 * (t.eff - ctx.energy); fits = false; why.push({ k: "eff", up: false, txt: "Needs more energy than you've got right now" }); }
   else if (ctx.energy === 1 && t.eff === 1) { s += 6; why.push({ k: "eff", up: true, txt: "Easy on a low-energy day" }); }
@@ -3997,7 +3997,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 16, 2026 (304)";
+const APP_VER = "Dec 16, 2026 (305)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);

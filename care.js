@@ -1,8 +1,12 @@
 /* Auto care (v106). Check-in answers add small care tasks to the list, and a later check-in that
    shows improvement removes them. Hysteresis: a rule adds at one level and only clears at a better one,
-   so a borderline answer keeps what's there instead of flip-flopping. Unknown answers never clear. */
+   so a borderline answer keeps what's there instead of flip-flopping. Unknown or skipped answers never clear. */
 window.NMCare = function (C) {
   const H = (sr, x) => (sr.head || []).includes(x), T = (sr, x) => (sr.tags || []).includes(x);
+  /* v305: the head question and the tap-any list are on the optional last screen. A skipped screen is not
+     an answer. Head rules clear only when the head question was answered; tap-any rules never clear from a
+     check-in, because not tapping something doesn't mean it's done. */
+  const HA = (sr) => (sr.head || []).length > 0;
   // [id, title, mins, eff, imp, cat, guide, window [startHour, endHour) or null, add(sr) -> reason|null, clear(sr) -> reason|null, steps]
   const R = [
     ["pain", "Pain care: heat or ice, then lie down 20 min", 20, 1, 3, "selfcare", "pain", null,
@@ -10,38 +14,38 @@ window.NMCare = function (C) {
       (s) => s.pain != null && s.pain <= 4 && s.body != null && s.body < 3 ? `pain down to ${s.pain}` : s.pain == null && s.body === 1 ? "body feeling OK" : null,
       "Heat or ice, whichever usually helps\nMeds if they're due\nLie down 20 minutes, phone face down"],
     ["cool", "Cool down: cold drink, fan, cool cloth", 10, 1, 3, "selfcare", "msheat", null,
-      (s) => T(s, "Too hot") || T(s, "Overheating") ? "too hot" : null, (s) => !T(s, "Too hot") && !T(s, "Overheating") ? "cooled off" : null,
+      (s) => T(s, "Too hot") || T(s, "Overheating") ? "too hot" : null, () => null,
       "Cold drink, sip it\nFan on you, or AC\nCool wet cloth on neck and wrists\nOld symptoms flaring in heat usually ease once you cool"],
     ["meds", "Take your meds", 2, 1, 3, "medical", "meds", null,
-      (s) => T(s, "Meds not taken") ? "meds not taken" : null, (s) => !T(s, "Meds not taken") ? "meds not flagged" : null, ""],
+      (s) => T(s, "Meds not taken") ? "meds not taken" : null, () => null, ""],
     ["rest", "Rest 20 minutes, lying down", 20, 1, 3, "selfcare", "fatigue", null,
       (s) => s.fuel === 1 ? "low energy" : T(s, "Wiped out") ? "wiped out" : null,
       (s) => s.fuel >= 2 && !T(s, "Wiped out") ? "energy back up" : null,
       "Somewhere cool\nTimer for 20 minutes\nNo screens if you can stand it"],
     ["eat", "Eat something easy", 10, 1, 3, "selfcare", "hungry", null,
       (s) => H(s, "hungry") || T(s, "Haven't eaten") ? "haven't eaten" : null,
-      (s) => !H(s, "hungry") && !T(s, "Haven't eaten") ? "not hungry now" : null, "Something gentle on your stomach\nGlass of water with it"],
+      (s) => HA(s) && !H(s, "hungry") && !T(s, "Haven't eaten") ? "not hungry now" : null, "Something gentle on your stomach\nGlass of water with it"],
     ["water", "Drink a glass of water", 2, 1, 2, "selfcare", null, null,
       (s) => s.body >= 2 || s.fuel === 1 ? (s.body >= 2 ? "pain or symptoms" : "low energy") : null,
       (s) => s.body === 1 && (s.fuel == null || s.fuel >= 2) ? "body feeling OK" : null, ""],
     ["breathe", "Breathe slow for 2 minutes", 3, 1, 3, "selfcare", "anxious", null,
-      (s) => H(s, "anxious") ? "anxious" : null, (s) => !H(s, "anxious") ? "not anxious now" : null, "In for 4, out for 6\nOr open Breathe in Toys"],
+      (s) => H(s, "anxious") ? "anxious" : null, (s) => HA(s) && !H(s, "anxious") ? "not anxious now" : null, "In for 4, out for 6\nOr open Breathe in Toys"],
     ["dump", "Write down everything on your mind, then circle one thing", 5, 1, 3, "selfcare", "overwhelmed", null,
       (s) => H(s, "overwhelmed") || H(s, "scattered") ? (H(s, "overwhelmed") ? "overwhelmed" : "scattered") : null,
-      (s) => !H(s, "overwhelmed") && !H(s, "scattered") ? "head clearer" : null, "Everything on paper or in a note\nCircle the one that matters most\nThat's it"],
+      (s) => HA(s) && !H(s, "overwhelmed") && !H(s, "scattered") ? "head clearer" : null, "Everything on paper or in a note\nCircle the one that matters most\nThat's it"],
     ["start", "Spend two minutes on the smallest task", 2, 1, 2, "selfcare", "cantstart", null,
-      (s) => H(s, "cantstart") ? "can't get started" : null, (s) => !H(s, "cantstart") ? "got moving" : null, "Pick the smallest piece\nSet 2 minutes\nStopping after is allowed"],
+      (s) => H(s, "cantstart") ? "can't get started" : null, (s) => HA(s) && !H(s, "cantstart") ? "got moving" : null, "Pick the smallest piece\nSet 2 minutes\nStopping after is allowed"],
     ["nap", "Short rest or nap, 20 min", 20, 1, 2, "selfcare", "fatigue", [9, 15],
       (s) => s.sleep === 1 ? "bad sleep" : null, (s) => s.sleep >= 2 ? "slept better" : null, "Before 3 PM so tonight isn't wrecked\nSet an alarm"],
     ["wind", "Wind down: screens off, lights low", 15, 1, 2, "selfcare", "sleep", [20, 29],
       (s) => s.sleep === 1 || H(s, "sleep") ? (H(s, "sleep") ? "can't sleep" : "bad sleep") : null,
-      (s) => s.sleep >= 2 && !H(s, "sleep") ? "sleep back on track" : null, "Phone across the room\nCool room\nSame time as last night"],
+      (s) => s.sleep >= 2 && HA(s) && !H(s, "sleep") ? "sleep back on track" : null, "Phone across the room\nCool room\nSame time as last night"],
     ["reach", "Message someone you like", 5, 1, 2, "social", "lonely", null,
-      (s) => H(s, "lonely") ? "lonely" : null, (s) => !H(s, "lonely") ? "less lonely" : null, "One line is plenty"],
+      (s) => H(s, "lonely") ? "lonely" : null, (s) => HA(s) && !H(s, "lonely") ? "less lonely" : null, "One line is plenty"],
     ["wash", "Quick wash-up, sitting is fine", 10, 2, 2, "selfcare", null, null,
-      (s) => T(s, "Haven't showered") ? "haven't showered" : null, (s) => !T(s, "Haven't showered") ? "not flagged" : null, "Washcloth counts\nShower chair counts"],
+      (s) => T(s, "Haven't showered") ? "haven't showered" : null, () => null, "Washcloth counts\nShower chair counts"],
     ["teeth", "Brush your teeth", 3, 1, 2, "selfcare", null, null,
-      (s) => T(s, "Teeth not brushed") ? "teeth not brushed" : null, (s) => !T(s, "Teeth not brushed") ? "not flagged" : null, ""],
+      (s) => T(s, "Teeth not brushed") ? "teeth not brushed" : null, () => null, ""],
   ];
   const MAX = 4, LIFE = 16 * 3600e3, REDO = 3 * 3600e3;
   const st = () => { const S = C.S(); S.care = Object.assign({ on: true, off: [] }, S.care || {}); return S.care; };
@@ -49,8 +53,12 @@ window.NMCare = function (C) {
   // Drop care tasks that are stale (open too long, or finished a while ago). Called on render.
   function tidy() {
     const S = C.S(), now = Date.now(), n = S.tasks.length;
-    S.tasks = S.tasks.filter((t) => !t.care || t.mine || (t.done ? now - t.done < LIFE : now - t.created < LIFE)); // v303: never clear a care task the person changed
-    if (S.tasks.length !== n) C.save();
+    let ch = false;
+    /* v305: a finished care task the person changed becomes a normal finished task, kept like their own
+       tasks until they use Clear done. Nothing is deleted. */
+    for (const t of S.tasks) if (t.care && t.mine && t.done && now - t.done >= LIFE) { delete t.care; delete t.careWhy; ch = true; }
+    S.tasks = S.tasks.filter((t) => !t.care || t.mine || (t.done ? now - t.done < LIFE : now - t.created < LIFE)); /* v303: never clear a care task the person changed */
+    if (ch || S.tasks.length !== n) C.save();
   }
   function run(sr) {
     const S = C.S(), c = st(), out = { add: [], keep: [], gone: [] }; if (!c.on) return out;
@@ -81,7 +89,7 @@ window.NMCare = function (C) {
   function settings() {
     const c = st();
     return `<h2>Auto care from check-in</h2>
-      <p class="muted">Your check-in answers add small care tasks, like water when you're hurting or a wind-down when sleep was bad. A later check-in that shows you're better clears them. Anything left clears itself by tomorrow. Not medical advice.</p>
+      <p class="muted">Your check-in answers add small care tasks, like water when you're hurting or a wind-down when sleep was bad. A later check-in that shows you're better clears them. Skipped questions never count as better. Things you tapped, like meds or a shower, stay until you mark them done. Anything left clears itself by tomorrow, unless you changed it. Not medical advice.</p>
       <label class="bak-tog"><input type="checkbox" id="care-on" ${c.on ? "checked" : ""}> Add care tasks for me</label>
       ${c.on ? `<div class="care-set">${R.map((r) => `<label class="bak-tog"><input type="checkbox" data-care="${r[0]}" ${c.off.includes(r[0]) ? "" : "checked"}> ${C.esc(r[1])}</label>`).join("")}</div>` : ""}`;
   }
