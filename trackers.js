@@ -136,10 +136,12 @@ const MOVE_RE = /\b(walk(s|ed|ing)?|stroll\w*|exercis\w*|work ?outs?|stretch\w*|
 const TIDY_RE = /\b(tidy\w*|tidi\w*|clean\w*|clean-up|declutter\w*|dish(es|washer)|laundry|vacuum\w*|sweep\w*|mop(ping)?|dust(ing)?|wipe\w*|put away|trash|garbage|recycling|organi[sz]\w*|straighten\w*|fold\w*|make the bed|sheets|chores?)\b/i;
 // v299: eating tasks ("Eat lunch", "Dinner") log Ate. Getting food ready (cook, prep, shop, order) doesn't.
 const EAT_RE = /\b(eat|breakfast|brunch|lunch|dinner|supper|snack|meal)\b/i, EAT_NOT = /\b(cook\w*|prep\w*|plan\w*|shop\w*|grocer\w*|buy|order\w*|recipe\w*|make|pack\w*|bake\w*|defrost|thaw)\b/i;
-function kindOf(t) { if (!t || t.trk) return null; if (t.fit) return "move"; if (NOT.test(t.cat || "")) return null; const s = t.title || ""; return MOVE_RE.test(s) ? "move" : TIDY_RE.test(s) ? "tidy" : EAT_RE.test(s) && !EAT_NOT.test(s) ? "eat" : null; }
+function kindOf(t) { if (!t || t.trk) return null; if (t.fit) return t.fit === "week" ? null : "move"; /* v306: the weekly fitness check-in is three questions, not movement */ if (NOT.test(t.cat || "")) return null; const s = t.title || ""; return MOVE_RE.test(s) ? "move" : TIDY_RE.test(s) ? "tidy" : EAT_RE.test(s) && !EAT_NOT.test(s) ? "eat" : null; }
 function auto(k, src) {
   if (!k || !on() || !T().use[k]) return null; const now = Date.now();
-  if (src === "fx" && T().log.some((e) => e.k === k && e.auto === "fx" && now - e.at < 2 * 36e5)) return null; // one per Exercise session, not per set
+  /* v306: one Move per session, not per set. A session ends after 30 quiet minutes, so a walk and a later
+     stretch count as two moves instead of being merged by a fixed 2-hour window. */
+  if (src === "fx") { const last = T().fxAt || 0; T().fxAt = now; if (now - last < 30 * 6e4 && T().log.some((e) => e.k === k && e.auto === "fx" && now - e.at < 6 * 36e5)) { save(); return null; } }
   if (k === "eat" && T().log.some((e) => e.k === "eat" && Math.abs(now - e.at) < 36e5)) return null; // v299: one Ate per meal, whether it came from Food, the List, or a tap
   const e = { k, at: now, d: today(), a: {}, auto: src }; T().log.push(e); save(); return e;
 }

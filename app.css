@@ -2908,3 +2908,7 @@ body:has(.trk-pop) .pt-dock, body:has(.trk-pop) .pt-float { display: none; }
 .hb-d { margin: 6px 2px 4px; }
 .co-row .hb { flex: 1 1 100%; }
 .co-basis .linkish { margin-left: 4px; }
+/* v306: one question per setup screen */
+.pk-skip { margin: 6px 0 4px; }
+.pk-skip .linkish { font-size: 1rem; min-height: 44px; padding: 8px 0; }
+.pk .share-box { margin: 12px 0; }

@@ -208,7 +208,7 @@ function begin(e) { // start (or restart) a set
 function vFit() { return fDay ? vDay() : fChk ? vCheck() : fEx ? vEx(exBy(fEx)) : vHome(); }
 function weekDays() { const L = fit().log, s = new Set(); for (let i = 0; i < 7; i++) { const d = isoOff(-i); if (L.some((l) => l.d === d)) s.add(d); } return s.size; }
 function vHome() {
-  const f = fit(), L = f.log, tN = L.filter((l) => l.d === today()).length;
+  const f = fit(), L = f.log, tL = L.filter((l) => l.d === today()), tN = tL.filter((l) => !String(l.ex).startsWith("day:")).length, tR = tL.length - tN; /* v306: a finished routine is a session, not a set */
   const list = EX.filter((e) => (!fCat || e.cat === fCat) && (!fNoFloor || e.pos !== "floor") && (!fSeat || e.pos === "seat" || e.pos === "bed"));
   const favs = list.filter((e) => f.fav.includes(e.id));
   const row = (e) => { const last = [...L].reverse().find((l) => l.ex === e.id); return `<li><button class="fx-row fx-hasth" data-fx="${e.id}">${window.NMFig ? `<span class="fx-th" aria-hidden="true">${NMFig.thumb(e.id)}</span>` : ""}<span class="fx-n">${esc(e.name)}</span><span class="fx-m">${esc(planLbl(e))} · ${POS[e.pos]}${last ? ` · last ${esc(dayLbl(last.d).toLowerCase())}` : ""}</span></button><button class="fx-fav" data-fxfav="${e.id}" aria-pressed="${f.fav.includes(e.id)}" aria-label="${f.fav.includes(e.id) ? "Remove from" : "Add to"} favorites: ${esc(e.name)}">${f.fav.includes(e.id) ? "★" : "☆"}</button></li>`; };
@@ -219,7 +219,7 @@ function vHome() {
     <div class="chips fx-flt" aria-label="Filters"><button aria-pressed="${fNoFloor}" data-fxf="floor">No getting on the floor</button><button aria-pressed="${fSeat}" data-fxf="seat">Sitting or lying only</button></div>`;
   return `<section class="fx">
     <p class="eyebrow">Move</p><h1>Exercise</h1>
-    <p class="muted">Pick a move, then log your sets and reps. A timer counts your rest between sets. ${tN ? `<b class="fx-today">${tN} set${tN === 1 ? "" : "s"} today.</b>` : ""} ${weekDays() ? `Active ${weekDays()} of the last 7 days.` : ""}</p>
+    <p class="muted">Pick a move, then log your sets and reps. A timer counts your rest between sets. ${tN ? `<b class="fx-today">${tN} set${tN === 1 ? "" : "s"} today.</b>` : ""}${tR ? ` <b class="fx-today">${tR} routine${tR === 1 ? "" : "s"} done today.</b>` : ""} ${weekDays() ? `Active ${weekDays()} of the last 7 days.` : ""}</p>
     ${H.pain && H.pain() ? `<p class="fx-safe sm pn-fit">${H.pain()}</p>` : ""}
     ${H.heat && H.heat() ? `<p class="fx-safe sm hx-heatl"><b>Heat today.</b> ${esc(H.heat())} Move early or late, in a cool room, fan on.</p>` : ""}
     <details class="fx-safe sm"${fit().log.length ? "" : " open"}><summary><b>Go easy.</b> Stop for chest pain, dizziness, or new numbness.</summary><p>Mild effort is the goal. Heat-sensitive? Fan on, cold water, cool room. If symptoms flare from heat, stop and cool down. Not medical advice. A doctor or physical therapist can adjust it for you.</p></details>

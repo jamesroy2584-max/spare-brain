@@ -2685,7 +2685,7 @@ function card(r, label = "Your next move", note = "", hdr = "") {
 function after(list) {
   if (!list.length) return "";
   return `<section class="after"><h2>Also on your list, in order</h2><ol class="rank">${list.map((r) => `<li class="${r.fits ? "" : "nofit"}">
-    <button class="row" data-act="open" data-id="${r.t.id}"><span class="r-t">${esc(r.t.title)}</span><span class="r-m">${catChip(r.t.cat)}<span>${esc([dueLabel(r.t.due, r.t.at), fmtMins(r.t.mins)].filter(Boolean).join(" · "))}</span>${r.fits ? "" : `<span class="tag">${r.why.find((w) => !w.up && w.k !== "cat")?.txt.split(",")[0] || "Not now"}</span>`}</span></button></li>`).join("")}</ol>
+    <button class="row" data-act="open" data-id="${r.t.id}"><span class="r-t">${esc(r.t.title)}</span><span class="r-m">${catChip(r.t.cat)}<span>${esc([dueLabel(r.t.due, r.t.at), fmtMins(r.t.mins)].filter(Boolean).join(" · "))}</span>${r.fits ? "" : `<span class="tag">${esc(r.why.find((w) => !w.up && w.k !== "cat")?.txt.split(",")[0] || "Not now")}</span>`}</span></button></li>`).join("")}</ol>
     <p class="muted sm">Ranked by due date, importance, how long it's waited, and whether it fits your time and energy. <button class="linkish" data-go="more">How the app picks your next task</button></p></section>`;
 }
 function bindActs(m) {
@@ -3997,7 +3997,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 16, 2026 (305)";
+const APP_VER = "Dec 16, 2026 (306)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -4213,27 +4213,49 @@ const PICKS = [["health", "Health and sleep", "Symptoms, pain, sleep, meds, food
 function pickOn(k) { return !S.pick || S.pick[k] !== 0; }
 function applyPick() { for (const k of ["health", "fit", "toys"]) { const b = document.querySelector(`.tabs [data-view="${k}"]`); if (b) b.hidden = !pickOn(k); } }
 function pickRows(pre) { return PICKS.map(([k, h, d]) => `<label class="pk-row"><input type="checkbox" data-pk="${k}" ${pre(k) ? "checked" : ""}><span><b>${h}</b><span class="muted sm">${d}</span></span></label>`).join(""); }
+/* v306: setup asks one question per screen, and every screen can be skipped. A skipped question stores nothing:
+   no boxes checked keeps every part showing, and a skipped bot question leaves the app's normal default. */
+let pkStep = 0, pkSel = {}, pkHb = null;
+const PK_N = 3;
 function vSetup() {
-  return `<section class="pk">
-    <p class="eyebrow">Welcome to Spare Brain</p>
+  const top = `<div class="sr-top"><button class="btn ghost sm" id="pk-back" ${pkStep ? "" : "hidden"}>Back</button><span class="muted sm">Step ${pkStep + 1} of ${PK_N}</span><span></span></div>
+    <div class="bar" aria-hidden="true"><i style="width:${Math.round((pkStep / PK_N) * 100)}%"></i></div>`;
+  const skip = `<p class="pk-skip"><button class="linkish" id="pk-skip">Skip, I'll try the app first</button></p><p class="muted fine">You can change all of this later: Toolbox tab, then Settings and backup. Everything stays on this phone. No account needed.</p>`;
+  let body;
+  if (pkStep === 0) body = `<p class="eyebrow">Welcome to Spare Brain</p>
     <h1>What do you want help with?</h1>
-    <p class="muted">Check the parts of Spare Brain you want to see. Check any, or none. You can change these later: Toolbox tab, then Settings and backup.</p>
-    <fieldset class="pk-set"><legend class="sr">Parts of the app to show</legend>${pickRows(() => false)}</fieldset>
+    <p class="muted">Check the parts you want to see. If you leave them all unchecked, everything stays on.</p>
+    <fieldset class="pk-set"><legend class="sr">Parts of the app to show</legend>${pickRows((k) => !!pkSel[k])}</fieldset>
     <p class="muted sm">Always shown: your List, the daily check-in, field guides, and the red SOS button at the top right.</p>
-    <h2 class="pk-h">Want a little helper bot?</h2>
-    <p class="muted sm">A small cartoon pocket radio. The bot can sit at the edge of the screen and stay with you while you do a task. You can change this later in Settings and backup.</p>
-    <div class="pk-set" role="radiogroup" aria-label="Helper bot"><label class="pk-row"><input type="radio" name="pk-hb" value="around" checked><span><b>Yes, turn on the helper bot</b></span></label><label class="pk-row"><input type="radio" name="pk-hb" value="off"><span><b>No thanks</b><span class="muted sm">The helper bot stays hidden everywhere.</span></span></label></div>
-    <h2 class="pk-h">Your usual sleep times (optional)</h2>
-    <p class="muted sm">Used to show a reminder card before bed time, and to time a few other cards around your day. You can leave these blank. You can change these later under Health or Daily routines.</p>
-    <div class="slp-f"><label class="fld"><span>Bed time</span><input type="time" id="pk-sb"></label><label class="fld"><span>Wake time</span><input type="time" id="pk-sw"></label></div>
-    <div class="cta-row pk-go"><button class="btn primary" id="pk-done">Start with what I checked</button><button class="btn ghost" id="pk-all">Turn on everything and start</button></div>
-    <p class="muted fine">Everything you enter stays on this phone. No account needed.</p>
-  </section>`;
+    <div class="cta-row pk-go"><button class="btn primary" id="pk-next">Next</button></div>`;
+  else if (pkStep === 1) body = `<h1>Easier to read?</h1>
+    <p class="muted">Pick what's comfortable. You'll see the change right away. Leave it alone if it already looks fine.</p>
+    ${tsBox()}${lookBox()}
+    <div class="cta-row pk-go"><button class="btn primary" id="pk-next">Next</button></div>`;
+  else body = `<h1>Want a little helper bot?</h1>
+    <p class="muted">A small cartoon pocket radio. It can sit at the edge of the screen and stay with you while you do a task. Everything in the app works without it.</p>
+    <div class="pk-set" role="radiogroup" aria-label="Helper bot"><label class="pk-row"><input type="radio" name="pk-hb" value="around" ${pkHb === "around" ? "checked" : ""}><span><b>Yes, turn on the helper bot</b></span></label><label class="pk-row"><input type="radio" name="pk-hb" value="off" ${pkHb === "off" ? "checked" : ""}><span><b>No thanks</b><span class="muted sm">The helper bot stays hidden everywhere.</span></span></label></div>
+    <div class="cta-row pk-go"><button class="btn primary" id="pk-done">Start using Spare Brain</button></div>`;
+  return `<section class="pk" aria-live="polite">${top}${body}${skip}</section>`;
 }
 function bSetup(m) {
-  const fin = (all) => { { const sb = $("#pk-sb", m)?.value, sw = $("#pk-sw", m)?.value; if (sb && sw) S.slp = { ...(S.slp || {}), bed: sb, wake: sw, asked: 1 }; } S.pet = S.pet || {}; S.pet.hb = ($('input[name="pk-hb"]:checked', m) || {}).value || "around"; S.pick = {}; for (const [k] of PICKS) S.pick[k] = all || $(`[data-pk="${k}"]`, m)?.checked ? 1 : 0; save(); applyPick(); go("sitrep", { root: true }); window.scrollTo(0, 0); };
-  $("#pk-done", m).onclick = () => fin(false);
-  $("#pk-all", m).onclick = () => fin(true);
+  const keep = () => { $$("[data-pk]", m).forEach((c) => { pkSel[c.dataset.pk] = c.checked; }); const r = $('input[name="pk-hb"]:checked', m); if (r) pkHb = r.value; };
+  const fin = () => {
+    keep();
+    const any = PICKS.some(([k]) => pkSel[k]);
+    S.pick = {}; if (any) for (const [k] of PICKS) S.pick[k] = pkSel[k] ? 1 : 0; /* nothing checked = nothing hidden */
+    if (pkHb) { S.pet = S.pet || {}; S.pet.hb = pkHb; } /* skipped = the app's normal default, nothing stored */
+    pkStep = 0; pkSel = {}; pkHb = null;
+    save(); applyPick(); go("sitrep", { root: true }); window.scrollTo(0, 0);
+  };
+  const step = (d) => { keep(); pkStep = Math.max(0, Math.min(PK_N - 1, pkStep + d)); render(); window.scrollTo(0, 0); };
+  $("#pk-next", m)?.addEventListener("click", () => step(1));
+  $("#pk-back", m)?.addEventListener("click", () => step(-1));
+  $("#pk-done", m)?.addEventListener("click", fin);
+  $("#pk-skip", m)?.addEventListener("click", fin);
+  $$("[data-pk]", m).forEach((c) => c.onchange = () => { pkSel[c.dataset.pk] = c.checked; });
+  $$("[data-ts]", m).forEach((b) => b.onclick = () => { keep(); S.ts = +b.dataset.ts; save(); applyTs(); render(); });
+  $$("[data-look]", m).forEach((b) => b.onclick = () => { keep(); S.theme = b.dataset.look; save(); applyTheme(); render(); });
 }
 function pickBox() {
   return `<h2>What you see</h2><p class="muted sm">Turn parts of the app on or off. Hiding something keeps its data.</p><fieldset class="pk-set"><legend class="sr">Parts of the app to show</legend>${pickRows(pickOn)}</fieldset>`;

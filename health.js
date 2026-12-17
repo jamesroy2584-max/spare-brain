@@ -36,7 +36,8 @@ const ttCount = (D) => { const c = {}; D.forEach((d) => d.tt && d.tt.forEach((t)
 const ttDays = (k) => days().filter((d) => d.tt && d.tt.has(k)).length;
 // v173: tasks done per day, for the payback pattern
 function doneByDay() { const c = {}; for (const t of (S().tasks || [])) { const L = (t.log || []).filter((l) => l.a === "done"); if (L.length) L.forEach((l) => { const d = new Date(l.at).toLocaleDateString("en-CA"); c[d] = (c[d] || 0) + 1; }); else if (t.done) { const d = new Date(t.done).toLocaleDateString("en-CA"); c[d] = (c[d] || 0) + 1; } } return c; }
-const fitDays = () => new Set([...(S().fit?.log || []).map((l) => l.d), ...(S().fit?.prog?.hist || []).map((h) => h.d)]);
+/* v306: days you moved counts every kind of movement: Exercise, the starter plan, and Move logs (walks, list tasks, taps). */
+const fitDays = () => new Set([...(S().fit?.log || []).map((l) => l.d), ...(S().fit?.prog?.hist || []).map((h) => h.d), ...(S().trk?.log || []).filter((e) => e.k === "move").map((e) => e.d)]);
 
 // ---- patterns: honest and simple, only with enough data ----
 // early (v157): 2+ of each instead of 3+, but a bigger gap (25 points / 2 pain points), and direction-only wording, no numbers
@@ -52,7 +53,7 @@ function patterns(D, early) {
   const F = fitDays(), next = (d) => { const x = new Date(d + "T12:00"); x.setDate(x.getDate() + 1); return x.toLocaleDateString("en-CA"); };
   const byD = Object.fromEntries(D.map((d) => [d.d, d])), after = (act) => D.filter((d) => byD[next(d.d)]?.fuel && F.has(d.d) === act).map((d) => byD[next(d.d)]);
   const A = after(true), B = after(false);
-  if (ok(A, B)) { const lo = (a) => Math.round(100 * a.filter((x) => x.fuel === 1).length / a.length), a = lo(A), b = lo(B); if (Math.abs(a - b) >= G) out.push(early ? `Low energy the next day has come up ${mo(a, b)} often after days you moved, so far.` : `Exercise: low energy the next day ${a}% of the time after you moved, ${b}% after you didn't.`); }
+  if (ok(A, B)) { const lo = (a) => Math.round(100 * a.filter((x) => x.fuel === 1).length / a.length), a = lo(A), b = lo(B); if (Math.abs(a - b) >= G) out.push(early ? `Low energy the next day has come up ${mo(a, b)} often after days you moved, so far.` : `Moving: low energy the next day ${a}% of the time after you moved, ${b}% after you didn't.`); }
   // v157: pain on days you moved vs days you didn't (same day)
   const wp = D.filter((d) => d.pain != null), PM = wp.filter((d) => F.has(d.d)), PN = wp.filter((d) => !F.has(d.d));
   // v173: payback. Low energy or a crash the day after a busy day (4+ tasks done) vs a lighter day.
