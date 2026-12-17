@@ -101,6 +101,7 @@ window.GUIDES.push(
 },
 {
   id: "isitmole", grp: "isit", title: "Does This Mole Look Bad?", short: "The ABCDE check and the odd-one-out rule", mins: 5, e: 1,
+  rel: [["isitchange", "A change worth getting checked"]],
   voice: "Most moles are boring. You're looking for the one that's changing or doesn't match its neighbors.",
   callouts: ["A: halves don't match.", "B: ragged or blurry edge.", "C: more than one color.", "D: bigger than a pencil eraser. E: changing."],
   steps: [
@@ -235,6 +236,7 @@ window.GUIDES.push(
 },
 {
   id: "isitdue", grp: "isit", title: "Checkups You Might Be Due For", short: "Quick screening list by age, in plain English", mins: 4, e: 1,
+  rel: [["isitscreen", "Home stool screening: what results mean"], ["isitaccess", "Help with cost and access"]],
   voice: "Screenings are the boring kind of health check. That's the point. Catching things while they're boring.",
   callouts: ["Blood pressure check: every adult.", "Colon cancer screening: ages 45 to 75.", "Diabetes test: ages 35 to 70 if overweight.", "Ask for a yearly wellness visit."],
   steps: [
