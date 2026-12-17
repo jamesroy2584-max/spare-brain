@@ -1,0 +1,89 @@
+  else if (k === "cork") { nz("bandpass", 1500, 1.4, 0, 0.022, 1.3); osc("sine", 950, 260, 0, 0.05, 0.6); nz("highpass", 4500, 0.7, 0, 0.005, 0.6); }
+  else { nz("highpass", 5200, 0.7, 0, 0.004, 0.9); osc("sine", 3300, 2500, 0, 0.022, 0.45); }
+}
+function bwSndPaint() {
+  const box = $("#bw-snd"); if (!box) return; const cur = S.clk.bwp || "snap";
+  box.innerHTML = `<h3 class="cr-h">Pop sound</h3><p class="sm muted">Tap one to hear it. It's saved right away.${S.clk.snd === "off" ? " Sound is set to Silent in the Clicker, so pops are quiet." : ""}</p><div class="bw-pops" role="radiogroup" aria-label="Pop sound">${BW_POPS.map(([k, n, d]) => `<button type="button" class="bw-pop" role="radio" aria-checked="${k === cur}" data-bwp="${k}"><b>${n}</b><span class="sm muted">${d}</span></button>`).join("")}</div>
+    <div class="fld"><span>Auto-pop sound</span><div class="chips" role="radiogroup" aria-label="Auto-pop sound">${[["soft", "Soft"], ["off", "Silent"]].map(([k, n]) => `<button type="button" role="radio" aria-checked="${(S.clk.bwas === "off" ? "off" : "soft") === k}" data-bwas="${k}">${n}</button>`).join("")}</div></div>
+    <p class="sm muted">Soft plays auto pops at half volume. Your own taps stay full volume.</p>`;
+  $$("#bw-snd [data-bwas]").forEach((b) => b.onclick = () => { S.clk.bwas = b.dataset.bwas; save(); bwSndPaint(); });
+  $$("#bw-snd [data-bwp]").forEach((b) => b.onclick = () => { S.clk.bwp = b.dataset.bwp; save(); bwSndPaint(); bwPopSound(); bwSndBtn(); });
+}
+function bwSndBtn() { const b = $("#bw-sndb"); if (b) b.textContent = "Pop sound: " + (BW_POPS.find((x) => x[0] === (S.clk.bwp || "snap"))?.[1] || "Snap"); }
+function clkBuzz(down) {
+  if (!S.clk.buzz) return;
+  if (navigator.vibrate) { navigator.vibrate(down ? 22 : 8); return; }
+  if (IOS && down) { // iOS 18+: toggling a switch control gives a system haptic tick
+    if (!clkHap) { clkHap = document.createElement("label"); clkHap.setAttribute("aria-hidden", "true"); clkHap.style.cssText = "position:fixed;left:-9999px;opacity:0"; const i = document.createElement("input"); i.type = "checkbox"; i.setAttribute("switch", ""); i.tabIndex = -1; clkHap.append(i); $("#clk").append(clkHap); }
+    clkHap.click();
+  }
+}
+const clkToday = () => S.clk.d[isoOff(0)] || 0;
+function clkCount() {
+  const k = isoOff(0), hr = new Date().getHours();
+  S.clk.d[k] = (S.clk.d[k] || 0) + 1;
+  (S.clk.h[k] ||= Array(24).fill(0))[hr]++; clkDirty = true;
+  clearTimeout(clkSaveT); clkSaveT = setTimeout(clkSave, 800);
+}
+function clkSave() {
+  clearTimeout(clkSaveT); if (!clkDirty) return; clkDirty = false;
+  const cut = isoOff(-400), cutH = isoOff(-30);
+  for (const k of Object.keys(S.clk.d)) if (k < cut) delete S.clk.d[k];
+  for (const k of Object.keys(S.clk.h)) if (k < cutH) delete S.clk.h[k];
+  save();
+}
+function clkBase() { // usual = median of the last 14 days that had any clicks (not counting today)
+  const v = []; for (let i = 1; i <= 14; i++) { const n = S.clk.d[isoOff(-i)] || 0; if (n > 0) v.push(n); }
+  if (v.length < 3) return null;
+  v.sort((a, b) => a - b); const m = v.length >> 1; return v.length % 2 ? v[m] : Math.round((v[m - 1] + v[m]) / 2);
+}
+function clkHigh(n, base) { if (base == null || n < 30) return 0; const r = n / Math.max(base, 1); return n >= Math.max(2 * base, base + 50) ? (r >= 3 ? 2 : 1) : 0; }
+function clkStats() {
+  const k = isoOff(0), n = clkToday(), base = clkBase(), hi = clkHigh(n, base), tag = S.clk.tag[k];
+  const days = []; for (let i = 13; i >= 0; i--) { const d = isoOff(-i); days.push([d, S.clk.d[d] || 0, S.clk.tag[d]]); }
+  const max = Math.max(10, ...days.map((x) => x[1]));
+  const H = S.clk.h[k]; let pk = -1; if (H) { const m = Math.max(...H); if (m >= 10) pk = H.indexOf(m); }
+  const hrName = (h) => new Date(2000, 0, 1, h).toLocaleTimeString(undefined, { hour: "numeric" });
+  const tagged = {}; for (const [d, t] of Object.entries(S.clk.tag)) if (t) tagged[t] = (tagged[t] || 0) + 1;
+  const tagLine = Object.keys(tagged).length ? "Your tagged high days: " + Object.entries(tagged).sort((a, b) => b[1] - a[1]).map(([t, c]) => `${c} ${CLK_TAG.find((x) => x[0] === t)?.[1].toLowerCase() || t}`).join(", ") + "." : "";
+  const read = base == null ? "After you use the clicker on a few different days, this shows how today compares to your usual." : hi ? `High-click day: about ${Math.round(n / Math.max(base, 1))}× your usual of ${base}.` : `Your usual is about ${base} a day.`;
+  return `<p class="clk-read${hi ? " hi" : ""}">${esc(read)}${pk >= 0 ? ` Busiest hour: ${esc(hrName(pk))}.` : ""}</p>
+    ${hi || tag ? `<div class="fld"><span>${tag ? "Tagged. Change it?" : "Stress or excitement? Tag it so the pattern means something later."}</span><div class="chips" role="radiogroup" aria-label="What kind of day">${CLK_TAG.map(([t, l]) => `<button role="radio" aria-checked="${tag === t}" data-clk-tag="${t}">${l}</button>`).join("")}</div></div>` : ""}
+    <div class="clk-bars" role="img" aria-label="Clicks per day, last 14 days">${days.map(([d, c, t]) => `<span class="${clkHigh(c, base) ? "hi" : ""}${d === k ? " now" : ""}" title="${esc(dtFmt(d))}: ${c}${t ? ", " + t : ""}"><i style="height:${Math.round((c / max) * 100)}%"></i><b>${new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "narrow" })}</b></span>`).join("")}</div>
+    ${tagLine ? `<p class="muted sm">${esc(tagLine)}</p>` : ""}
+    <p class="muted fine">A count is a clue, not a diagnosis. High days can mean stress, excitement, boredom, or a long phone call. Counts stay on this device.</p>`;
+}
+function clkPaint() {
+  $("#clk-n").textContent = clkToday().toLocaleString();
+  $("#clk-stats").innerHTML = clkStats();
+  $$("#clk-stats [data-clk-tag]").forEach((b) => b.onclick = () => { const k = isoOff(0); S.clk.tag[k] = S.clk.tag[k] === b.dataset.clkTag ? undefined : b.dataset.clkTag; if (!S.clk.tag[k]) delete S.clk.tag[k]; save(); clkPaint(); });
+  $("#clk-snd").innerHTML = CLK_SND.map(([k, l]) => `<button type="button" role="radio" aria-checked="${S.clk.snd === k}" data-k="${k}">${l}</button>`).join("") + `<button type="button" class="sb-mix" data-k="board">Soundboard: ${esc(sndLabel(S.clk.snd).includes(":") || S.clk.snd.includes(".") ? sndLabel(S.clk.snd) : "49 more")}</button>`;
+  $$("#clk-snd button").forEach((b) => b.onclick = () => { if (b.dataset.k === "board") { clkMode("click"); clkBoardOpen(true); return; } S.clk.snd = b.dataset.k; save(); clkPaint(); clkSndShow(); clkSound(true); setTimeout(() => clkSound(false), 120); });
+  clkSndShow();
+  $("#clk-buzz").checked = !!S.clk.buzz; $("#clk-vol").value = Math.round(S.clk.vol * 100);
+}
+let wakeL = null;
+const T2 = window.NMToys2({ S: () => S, save, toast, isoOff, audio: () => clkAudio(),
+  count: () => { clkCount(); $("#clk-n").textContent = clkToday().toLocaleString(); },
+  hap: (ms) => { if (!S.clk.buzz) return; if (navigator.vibrate) navigator.vibrate(ms); else if (IOS) clkBuzz(true); },
+  wake: async (on) => { try { if (on && navigator.wakeLock && !wakeL) wakeL = await navigator.wakeLock.request("screen"); else if (!on && wakeL) { wakeL.release(); wakeL = null; } } catch (e) { wakeL = null; } } });
+const CLK_MODES = ["click", "wrap", "spin", "game", "breathe", "focus", "garden"];
+// Once a season, offer the season's music box tunes. One tap, remembered. Never switches on its own.
+function boxOffer() {
+  const old = $("#clk-offer"); if (old) old.remove();
+  const sk = BOX.season(), id = sk + "-" + (sk === "ny" && new Date().getMonth() === 0 ? new Date().getFullYear() - 1 : new Date().getFullYear());
+  if (S.clk.mode !== "click" || S.clk.boxAsk === "never" || S.clk.boxSeen === id || S.clk.snd === "box.season" || S.clk.snd === "off") return;
+  const el = document.createElement("div"); el.className = "clk-offer"; el.id = "clk-offer"; el.setAttribute("role", "group"); el.setAttribute("aria-label", "Season tunes");
+  el.innerHTML = `<p><b>${esc(BOX.seasonName(sk))} tunes are in.</b> Each press plays the next bit of ${esc(BOX.seasonTunes(sk).map((t) => t.name).slice(0, 3).join(", "))}.</p><div class="clk-offer-b"><button type="button" class="btn primary sm" data-bo="yes">Play them</button><button type="button" class="btn ghost sm" data-bo="no">Not now</button><button type="button" class="btn ghost sm" data-bo="never">Stop asking</button></div>`;
+  $("#clk-stage").append(el);
+  el.querySelectorAll("[data-bo]").forEach((b) => b.onclick = () => { const k = b.dataset.bo; S.clk.boxSeen = id; if (k === "never") S.clk.boxAsk = "never";
+    if (k === "yes") { S.clk.boxPrev = S.clk.snd; S.clk.snd = "box.season"; BOX.pos.list = ""; toast("Music box on. Change it any time under Sound."); }
+    save(); el.remove(); clkPaint(); $("#clk-btn").focus(); });
+}
+function openClk(mode) { clkAudio(); clkApplySkin(); clkPaint(); T2.begin(); clkMode(CLK_MODES.includes(mode) ? mode : CLK_MODES.includes(S.clk.mode) ? S.clk.mode : "click"); $("#clk").showModal(); setTimeout(() => (S.clk.mode === "wrap" ? $("#bwg-ttl") : S.clk.mode === "garden" ? $("#g-ttl") : S.clk.mode === "click" ? $("#clk-btn") : $("#ts-ttl"))?.focus(), 30); }
+function clkBind() {
+  const b = $("#clk-btn"), dl = $("#clk"); let held = 0;
+  const down = (e) => { e.preventDefault(); held++; b.classList.add("down"); clkSound(true); clkBuzz(true); clkCount(); $("#clk-n").textContent = clkToday().toLocaleString(); };
+  const up = () => { if (!held) return; held = Math.max(0, held - 1); if (!held) b.classList.remove("down"); clkSound(false); clkBuzz(false); };
+  b.addEventListener("pointerdown", (e) => { try { b.setPointerCapture(e.pointerId); } catch (x) {} down(e); });
+  b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up);

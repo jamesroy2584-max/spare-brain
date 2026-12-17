@@ -1,0 +1,101 @@
+  const t = isoOff(0), nx = (r.ev.prep || []).map((p) => NMD.addD(r.ev.date, -p.d)).filter((d) => d > t && d <= r.ev.date).sort()[0];
+  return r.on > t ? r.on : nx || (r.ev.date >= t ? r.ev.date : t);
+}
+function dtTask(r) {
+  const t = isoOff(0), g = r.p.g && GUIDES.find((x) => x.id === r.p.g);
+  S.tasks.push(newTask({ title: r.p.t, cat: r.ev.cat === "mine" ? "social" : "home", mins: 30, eff: 2, imp: 2, due: dtDue(r), notes: `For ${r.ev.name}, ${dtFmt(r.ev.date)}.${g ? "\nGuide: " + g.title : ""}`, ...(g ? { guide: g.id, photo: { kind: "url", src: `img/g-${g.id}.webp` }, ar: 0.75 } : {}) }));
+  S.started = true; save();
+}
+function bDates(m) {
+  bindGuideLinks(m);
+  const E = dtEvents(), P = dtPreps(E), find = (k) => P.find((r) => r.k === k);
+  $("#dt-new", m).onclick = () => dtEdit(null);
+  $$("[data-dt-ed]", m).forEach((b) => b.onclick = () => dtEdit(S.dt.mine.find((e) => e.id === b.dataset.dtEd)));
+  $$("[data-dt-pic]", m).forEach((b) => b.onclick = () => { const e = S.dt.mine.find((x) => x.id === b.dataset.dtPic); if (e?.pic) openViewer({ id: "", title: e.name, photo: { kind: "idb", key: e.pic }, ar: e.ar || 1 }); });
+  $$("[data-dt-f]", m).forEach((b) => b.onclick = () => { dtF = b.dataset.dtF; render(); });
+  $$("[data-dt-open]", m).forEach((b) => b.onclick = () => { const t = S.tasks.find((x) => x.id === b.dataset.dtOpen); if (t) openEditor(t); });
+  bDtRows(m);
+  $("#dt-pick", m).onclick = dtPick;
+  $$("[data-dt-tdone]", m).forEach((b) => b.onclick = () => { const x = S.tasks.find((y) => y.id === b.dataset.dtTdone); if (x) complete(x); });
+  bWit(m);
+}
+function dtIcs() {
+  const E = dtEvents(), t = isoOff(0), d8 = (s) => s.replace(/-/g, ""), stamp = icsDate(new Date());
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Spare Brain//Dates//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+  const ev = (uid, day, title, desc) => L.push("BEGIN:VEVENT", "UID:" + uid + "@nextmove", "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + d8(day), "DTEND;VALUE=DATE:" + d8(NMD.addD(day, 1)),
+    icsFold("SUMMARY:" + icsEsc(title)), icsFold("DESCRIPTION:" + icsEsc(desc)), "TRANSP:TRANSPARENT", "BEGIN:VALARM", "ACTION:DISPLAY", icsFold("DESCRIPTION:" + icsEsc(title)), "TRIGGER:PT9H", "END:VALARM", "END:VEVENT");
+  for (const r of dtPreps(E)) if (r.on >= t && !r.done) { const g = r.p.g && GUIDES.find((x) => x.id === r.p.g); ev("p-" + r.k.replace(/[^\w-]/g, "-"), r.on, "Prep: " + r.p.t, `For ${r.ev.name}, ${dtFmt(r.ev.date)}.${g ? `\nGuide: ${g.title}\n${SHARE_URL}#g=${g.id}` : ""}\nOpen Spare Brain: ${SHARE_URL}`); }
+  for (const e of E) if (e.cat === "mine" && e.date >= t) ev("m-" + e.id.replace(/[^\w-]/g, "-"), e.date, e.name, (e.note ? e.note + "\n" : "") + "From Spare Brain");
+  for (const e of dtTasks()) { const x = e.task; if (x.at) { const [y, mo, d] = x.due.split("-").map(Number), [hh, mm] = x.at.split(":").map(Number); L.push(...icsEvent(x, new Date(y, mo - 1, d, hh, mm), "t-" + x.id).map(icsFold)); } else ev("t-" + x.id, x.due, x.title, "On your Spare Brain list.\nOpen Spare Brain: " + SHARE_URL); }
+  for (const x of RT.tasks()) { L.push(...icsEvent(x, RT.startOf(x), "rt-" + x.rt.replace(/[^\w-]/g, "-")).map(icsFold)); x.rem = { k: RT.remKey(x), at: Date.now() }; }
+  save(); L.push("END:VCALENDAR"); return L.join("\r\n");
+}
+let DTE = null;
+function dtEdit(e, pre) {
+  DTE = e ? { ...e, prep: [...(e.prep || NMD.MINE_PREP[e.kind] || [1])] } : pre ? { id: "", note: "", ...pre } : { id: "", name: "", date: isoOff(7), kind: "birthday", yearly: true, note: "", prep: [...NMD.MINE_PREP.birthday] };
+  $("#dt-h").textContent = e ? "Edit date" : "Add a date";
+  $("#dt-name").value = DTE.name; $("#dt-date").value = DTE.date; $("#dt-yearly").checked = DTE.yearly; $("#dt-note").value = DTE.note || "";
+  DTE.pic0 = e?.pic || null; DTE.pnew = null; DTE.prm = false; DTE.pdata = null; dtPic();
+  if (e?.pic) photos.get(e.pic).then((v) => { if (v && DTE.id === e.id && !DTE.pnew) { DTE.pdata = v; dtPic(); } });
+    $("#dt-del").hidden = !e; dtEdChips(); $("#dt-ed").showModal(); setTimeout(() => $("#dt-name").focus(), 50);
+}
+// v261: a photo on a date (take one or pick one). Stored on this phone like task photos.
+function dtPic() {
+  const el = $("#dt-pic"), d = DTE.pnew?.data || (DTE.pic0 && !DTE.prm ? DTE.pdata : null);
+  el.innerHTML = d ? `<img src="${esc(d)}" alt="Photo for this date">` : "";
+  $("#dt-unpic").hidden = !d; $("#dt-cam-lbl").textContent = d ? "Take a new photo" : "Take photo"; $("#dt-file-lbl").textContent = d ? "Choose a different photo" : "Choose a photo";
+}
+function dtEdChips() {
+  $("#dt-kind").innerHTML = DT_KIND.map(([k, n]) => `<button type="button" role="radio" aria-checked="${DTE.kind === k}" data-k="${k}">${n}</button>`).join("");
+  $("#dt-prep").innerHTML = DT_PREP.map(([d, n]) => `<button type="button" aria-pressed="${DTE.prep.includes(d)}" data-d="${d}">${n} before</button>`).join("");
+  $$("#dt-kind button").forEach((b) => b.onclick = () => { const was = DTE.kind; DTE.kind = b.dataset.k; if (was !== DTE.kind) { DTE.prep = [...(NMD.MINE_PREP[DTE.kind] || [1])]; DTE.yearly = $("#dt-yearly").checked = ["birthday", "anniv"].includes(DTE.kind); } dtEdChips(); });
+  $$("#dt-prep button").forEach((b) => b.onclick = () => { const d = +b.dataset.d; DTE.prep = DTE.prep.includes(d) ? DTE.prep.filter((x) => x !== d) : [...DTE.prep, d].sort((a, b) => b - a); dtEdChips(); });
+}
+function dtEdBind() {
+  $("#dt-cam").onchange = $("#dt-file").onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try { DTE.pnew = await shrink(f); DTE.prm = false; dtPic(); } catch (_) { toast("Couldn't read that photo. Try a JPG or PNG."); }
+    e.target.value = "";
+  };
+  $("#dt-unpic").onclick = () => { DTE.pnew = null; DTE.prm = true; dtPic(); };
+  $("#dt-form").onsubmit = (ev) => {
+    ev.preventDefault();
+    const name = $("#dt-name").value.trim(), date = $("#dt-date").value;
+    if (!name || !/^\d{4}-\d\d-\d\d$/.test(date)) { toast(!name ? "Give it a name." : "Pick a date."); return; }
+    const rec = { id: DTE.id || uid(), name, date, kind: DTE.kind, yearly: $("#dt-yearly").checked, note: $("#dt-note").value.trim(), prep: DTE.prep, ...(DTE.tid ? { tid: DTE.tid } : {}) };
+    if (DTE.pnew) { const key = "d_" + rec.id; photos.set(key, DTE.pnew.data); rec.pic = key; rec.ar = DTE.pnew.ar; }
+    else if (DTE.pic0 && !DTE.prm) { rec.pic = DTE.pic0; if (DTE.ar) rec.ar = DTE.ar; }
+    else if (DTE.pic0) photos.del(DTE.pic0);
+    const i = S.dt.mine.findIndex((x) => x.id === rec.id); if (i >= 0) S.dt.mine[i] = rec; else S.dt.mine.push(rec);
+    save(); $("#dt-ed").close(); if (view === "dates" || view === "list" || rec.tid) render(); toast(i >= 0 ? "Saved in Dates." : "Added to Dates.");
+  };
+  $("#dt-del").onclick = async () => { if (!(await confirmBox(`Delete ${DTE.name}?`, "Delete"))) return; if (DTE.pic0) photos.del(DTE.pic0); S.dt.mine = S.dt.mine.filter((x) => x.id !== DTE.id); save(); $("#dt-ed").close(); render(); toast(`${DTE.name} deleted from Dates.`); };
+}
+function dtPick() {
+  const grp = (c, n) => `<fieldset class="dt-fs"><legend><label class="dt-ck"><input type="checkbox" data-cat="${c}" ${S.dt.cats[c] !== false ? "checked" : ""}> <b>${n}</b></label></legend>
+    ${NMD.HOLIDAYS.filter((h) => h.cat === c).filter((h, i, a) => a.findIndex((x) => x.key === h.key) === i).map((h) => `<label class="dt-ck"><input type="checkbox" data-key="${h.key}" ${!S.dt.hide[h.key] ? "checked" : ""} ${S.dt.cats[c] === false ? "disabled" : ""}> ${esc(h.name)}</label>`).join("")}</fieldset>`;
+  $("#dtp-b").innerHTML = grp("us", "US holidays") + grp("rel", "Religious & cultural days");
+  $$("#dtp-b [data-cat]").forEach((c) => c.onchange = () => { S.dt.cats[c.dataset.cat] = c.checked; save(); dtPick(); render(); });
+  $$("#dtp-b [data-key]").forEach((c) => c.onchange = () => { if (c.checked) delete S.dt.hide[c.dataset.key]; else S.dt.hide[c.dataset.key] = 1; save(); render(); });
+  if (!$("#dt-pk").open) $("#dt-pk").showModal();
+}
+function dtCard() {
+  const s = dtSoon(); if (!s) return "";
+  const n = s.next && dtTo(s.next.date);
+  const line = s.next ? `${s.next.name} ${n <= 0 ? (s.next.days > 1 ? "is on now" : "is today") : n === 1 ? "is tomorrow" : `in ${n} days`}.` : "";
+  const prep = s.due.length ? `Things to get ready now: ${s.due[0].p.t}${s.due[0].ev && s.due[0].ev.name ? ` (for ${s.due[0].ev.name})` : ""}${s.due.length > 1 ? `, and ${s.due.length - 1} more` : ""}.` : "";
+  return `<section class="also dt-card"><h2>Holidays and dates coming up</h2><p>${esc([line, prep].filter(Boolean).join(" "))}</p><div class="cta-row"><button class="btn ghost" data-go-dates>Open Dates</button></div></section>`;
+}
+
+/* Stim clicker: a heavy, satisfying button. Counts clicks per day so busy-hands days stand out. */
+const clkFix = () => { S.clk ||= {}; const c = S.clk; c.d ||= {}; c.h ||= {}; c.tag ||= {}; c.snd ||= "thock"; if (c.buzz === undefined) c.buzz = true; if (c.vol === undefined) c.vol = 0.8; c.skin ||= "auto"; if (c.snd === "theme") c.snd = "thock"; delete c.tsnd; };
+clkFix();
+
+/* Clicker looks. Pick one any time, or "auto" follows the calendar. */
+const RG = (a, b, c, d) => `radial-gradient(circle at 38% 30%, ${a} 0%, ${b} 38%, ${c} 78%, ${d} 100%)`;
+const DISH = (a, b) => `radial-gradient(circle at 50% 60%, ${a}, ${b})`;
+const SHINE = "radial-gradient(circle at 36% 28%, rgba(255,255,255,.55), rgba(255,255,255,0) 42%)";
+const W = (x) => `<svg viewBox="0 0 100 100" aria-hidden="true">${x}</svg>`;
+const CLK_SKINS = [
+  // [key, label, group, cap, dish|null, base, baseShadow, emblem]
+  ["classic", "Classic amber", "any", RG("#FFD58A", "#FFB547", "#D9861C", "#A8620F"), DISH("#E39A2E", "#C77A14"), "#2A1C08", "#1A1105", ""],

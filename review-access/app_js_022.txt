@@ -1,0 +1,103 @@
+let tg = { on: false, score: 0, end: 0, iv: 0, mode: 30 };
+function tgPaint() {
+  S.clk.tgm ??= 30; tg.mode = S.clk.tgm;
+  $$("#tg-stage [data-tgm]").forEach((b) => b.setAttribute("aria-checked", String(+b.dataset.tgm === tg.mode)));
+  $("#tg-best").textContent = (S.clk.best || 0).toLocaleString();
+  $("#tg-tl").textContent = tg.mode ? "seconds" : "no timer"; if (!tg.on) $("#tg-time").textContent = tg.mode ? tg.mode : "–";
+  $("#tg-score").textContent = tg.score;
+  $("#tg-go").textContent = tg.on ? "Stop" : "Start";
+  if (!tg.on && !$("#tg-msg").textContent) $("#tg-msg").textContent = "Tap the dot as it moves. Misses don't count against you.";
+}
+function tgMove() {
+  const f = $("#tg-field"), d = $("#tg-dot"), W = f.clientWidth, H = f.clientHeight, s = d.offsetWidth || 72;
+  d.style.left = Math.round(Math.random() * Math.max(0, W - s)) + "px"; d.style.top = Math.round(Math.random() * Math.max(0, H - s)) + "px";
+}
+function tgStart() {
+  tg = { ...tg, on: true, score: 0, end: tg.mode ? Date.now() + tg.mode * 1000 : 0 };
+  $("#tg-msg").textContent = ""; $("#tg-dot").hidden = false; tgMove(); tgPaint();
+  clearInterval(tg.iv); tg.iv = setInterval(() => { if (!tg.end) return; const left = Math.max(0, Math.ceil((tg.end - Date.now()) / 1000)); $("#tg-time").textContent = left; if (left <= 0) tgStop(); }, 200);
+}
+function tgStop(quiet) {
+  clearInterval(tg.iv); const was = tg.on; tg.on = false; const d = $("#tg-dot"); if (d) d.hidden = true;
+  if (was && !quiet) { const best = S.clk.best || 0, nb = tg.score > best && tg.mode; if (nb) { S.clk.best = tg.score; save(); }
+    $("#tg-msg").textContent = tg.mode ? (nb ? `New best: ${tg.score}.` : `${tg.score} hits. Best is ${best}.`) : `${tg.score} hits.`; }
+  if ($("#tg-stage") && !$("#tg-stage").hidden) tgPaint();
+}
+// v165: the Tap game has its own hit sounds, separate from the Clicker. Volume is shared.
+const TG_SND = [["ding", "Ding"], ["notes", "Notes"], ["wood", "Wood block"], ["boop", "Boop"], ["drum", "Drum"], ["clicker", "Clicker sound"], ["off", "Off"]];
+const TG_SCALE = [392, 440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+function tgSound(force) {
+  const k = force || S.clk.tgs || "ding"; if (k === "off") return;
+  if (k === "clicker") { clkSound(true); setTimeout(() => clkSound(false), 60); return; }
+  const ac = clkAudio(); if (!ac) return;
+  const t = ac.currentTime + 0.002, out = ac.createGain(); out.gain.value = Math.max(0, Math.min(1, S.clk.vol)) * 0.55; out.connect(ac.destination);
+  const osc = (type, f0, f1, at, len, peak) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t + at); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + at + len * 0.6); g.gain.setValueAtTime(0.0001, t + at); g.gain.exponentialRampToValueAtTime(peak, t + at + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + at + len); o.connect(g).connect(out); o.start(t + at); o.stop(t + at + len + 0.02); };
+  if (k === "ding") { osc("sine", 1318.5, 1318.5, 0, 0.5, 0.5); osc("sine", 2637, 2637, 0, 0.18, 0.12); osc("sine", 3950, 3950, 0, 0.08, 0.05); }
+  else if (k === "notes") { const f = TG_SCALE[(Math.max(1, tg.score) - 1) % TG_SCALE.length]; osc("triangle", f, f, 0, 0.32, 0.55); osc("sine", f * 2, f * 2, 0, 0.14, 0.12); }
+  else if (k === "wood") { osc("triangle", 1100, 900, 0, 0.07, 0.7); osc("sine", 640, 600, 0, 0.05, 0.4); const n = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = clkNoise; fl.type = "bandpass"; fl.frequency.value = 2500; fl.Q.value = 2; g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.015); n.connect(fl).connect(g).connect(out); n.start(t); n.stop(t + 0.04); }
+  else if (k === "boop") { osc("sine", 300, 620, 0, 0.12, 0.7); }
+  else if (k === "drum") { osc("sine", 180, 55, 0, 0.22, 0.95); const n = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = clkNoise; fl.type = "lowpass"; fl.frequency.value = 1200; g.gain.setValueAtTime(0.4, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.03); n.connect(fl).connect(g).connect(out); n.start(t); n.stop(t + 0.05); }
+}
+function tgSndPaint() { const b = $("#tg-snd"); if (!b) return; const cur = S.clk.tgs || "ding"; b.innerHTML = TG_SND.map(([k, l]) => `<button type="button" role="radio" aria-checked="${k === cur}" data-tgs="${k}">${l}</button>`).join(""); }
+function tgHit(e) {
+  e.preventDefault(); if (!tg.on) return;
+  tg.score++; $("#tg-score").textContent = tg.score;
+  tgSound(); clkBuzz(true); setTimeout(() => clkBuzz(false), 30); clkCount(); $("#clk-n").textContent = clkToday().toLocaleString();
+  tgMove();
+}
+/* v125: Bubble wrap game mode. The play area is a fixed, full-screen frame that never scrolls.
+   Big bottom bar (Auto-pop, Bag, Shop, Menu). Everything else lives in a Menu sheet with its own scroll. */
+let bwgMenu = false;
+const BWG_P = [["cr-bty", "Bounty board"], ["cr-bag", "Bag"], ["cr-shop", "Shop"], ["cr-ach", "Achievements"], ["cr-pr", "New dungeon"], ["bw-log", "Goblins found"], ["bw-snd", "Pop sound"], ["bwg-how", "How to play"], ["bw-cal", "Events calendar"], ["bw-mus", "Music"]];
+const BWG_TOYS = [["click", "Clicker"], ["spin", "Spinner"], ["game", "Tap game"], ["breathe", "Breathe"], ["focus", "Focus"], ["garden", "Rock garden"]];
+function bwgLay() {
+  const h = $("#cr-hud"), slot = $("#bwg-slot"), grp = $("#bwg-crawl"); if (!h || !slot) return;
+  const btns = $(".cr-btns", h);
+  if (btns) { // HUD buttons move out of the play area: Bag + Shop to the bottom bar, the rest into the Menu
+    slot.innerHTML = ""; grp.innerHTML = "";
+    [...btns.children].forEach((b) => { b.classList.remove("sm"); const k = b.dataset.cr; if (k === "bag" || k === "shop") { b.classList.add("bwg-big"); slot.append(b); } else { b.classList.add("bwg-tile"); grp.append(b); } });
+    btns.remove();
+  } else if (!$(".cr-stats", h)) { slot.innerHTML = ""; grp.innerHTML = ""; }
+  const on = !!$(".cr-stats", h), open = BWG_P.find(([id]) => $("#" + id) && !$("#" + id).hidden), show = bwgMenu || !!open;
+  $("#bwg-sheet").hidden = !show; $("#bwg-tiles").hidden = !!open; $("#bwg-up").hidden = !open; $("#cr-back").hidden = !show;
+  $("#bwg-sh-t").textContent = open ? open[1] : "Menu";
+  $("#bwg-menu").setAttribute("aria-expanded", String(show));
+  $("#bwg-menu").classList.toggle("dot", !!$(".btn.primary", grp));
+  $("#bwg-ttl").textContent = on ? "Bubble Crawl" : "Bubble wrap";
+  const bn = $(".cr-ban", h), f = $("#bwg-frame");
+  f.classList.toggle("boss", !!bn?.classList.contains("boss")); f.classList.toggle("wing", !!bn?.classList.contains("wing"));
+  bwgSwipeBtn(); requestAnimationFrame(bwgFit);
+}
+function bwgFit() { // size the sheet to the space left, so all 48 bubbles show at once
+  const p = $("#bwg-play"), g = $("#bw-grid"); if (!p || !g || $("#bw-stage").hidden) return;
+  const n = g.childElementCount || 48, cols = +g.dataset.cols || 6, rows = Math.ceil(n / cols), gap = 6, pad = 20, cap = ($(".bwg-cap", p)?.offsetHeight || 18) + 4;
+  const w = p.clientWidth - 16, hh = p.clientHeight - 16 - cap; if (w <= 0 || hh <= 0) return;
+  const cell = Math.max(16, Math.min((w - pad - gap * (cols - 1)) / cols, (hh - pad - gap * (rows - 1)) / rows));
+  g.style.width = Math.floor(cell * cols + gap * (cols - 1) + pad) + "px";
+}
+function bwgSwipeBtn() { const z = $("#bwg-size"); if (z) z.textContent = "Bubble size: " + bwSz()[1]; const b = $("#bwg-swipe"); if (!b) return; const on = S.clk.bwsw !== false; b.textContent = "Swipe to pop: " + (on ? "On" : "Off"); b.setAttribute("aria-pressed", String(on)); }
+function bwgHow() {
+  return `<p>Tap a bubble to pop it. Slide a finger across to pop a row (if sliding pops bubbles by accident, open Menu and turn off Swipe to pop). Pop the whole sheet and a new one comes.</p>
+  <h3>Bubble Crawl</h3>
+  <ul class="bwg-leg">
+    <li><b>Goblin</b> Hides under a bubble. Keep tapping it to beat it. It drops gold.</li>
+    <li><b>Bounties</b> Menu, then Bounties. Three small jobs for extra gold. No timers. Swap any you don't like.</li>
+    <li><b>Mastery</b> Beat one kind of goblin 10, 50, 250 times for +5% damage against it per rank.</li>
+    <li><b>Auto helpers</b> Auto-buy and Auto-snack start off. If either is on, a strip above the bubbles says so, with a Turn off button.</li>
+    <li><b>Health</b> Goblins hit back when Fight back is on (Bag). At 0 you get knocked out and start the floor over.</li>
+    <li><b>Snack</b> The button next to Health. Heals half. 2 per floor. Eating is free time: goblins wait.</li>
+    <li><b>Weak spot</b> A glowing goblin. Its guard is down for 3 pops: tap that goblin for triple damage.</li>
+    <li><b>Wisp</b> A glowing blue bubble. Tap it, it hops. Follow it 5 times for a prize. It waits forever.</li>
+    <li><b>Focus</b> Each bubble you pop yourself adds 1, up to 50. At 25: +25% damage and gold. At 50: +50%. It counts pops, never time.</li>
+    <li><b>Floors</b> Clear a sheet to go down a floor. Every 10th floor has a boss.</li>
+    <li><b>Bag</b> Weapons, treasures, and settings: Fight back, Auto-snack, warnings.</li>
+    <li><b>Shop</b> Spend gold on weapons, armor, and upgrades.</li>
+    <li><b>Auto-pop</b> Pops for you. Lets Focus drift down. Pauses while the Menu is open.</li>
+  </ul>
+  <p class="muted sm">Plain bubble wrap: open the Menu and pick Just pop. Want the goblins back: Play Bubble Crawl.</p>`;
+}
+/* v128: Events calendar. What's on now and what's coming, from the same dates the visitors use. */
+const evDay = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+const evIn = (d) => Math.round((evDay(d) - evDay(new Date())) / 864e5);
+function evRange(a, b) {
+  const f = (d, o) => d.toLocaleDateString(undefined, o);

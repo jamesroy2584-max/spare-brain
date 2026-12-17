@@ -1,0 +1,98 @@
+  const V = { setup: [vSetup, bSetup], shared: [NMSH.view, NMSH.bind], rt: [RT.view, (m) => { m.querySelector(".wit")?.insertAdjacentHTML("afterend", SLP.rtBox()); RT.bView(m); bWit(m); }], sitrep: [vSitrep, bSitrep], brief: [vBrief, bBrief], list: [vList, bList], task: [vTask, bTask], guides: [vGuides, bGuides], guide: [vGuide, bGuide], gset: [vGset, bGset], dates: [vDates, bDates], spot: [vSpot, bSpot], skin: [vSkin, bSkin], money: [vMoney, bMoney], fit: [vFit, bFit], hx: [NMHX.vHx, NMHX.bHx], more: [vMore, bMore], toys: [vToys, bToys], health: [vHealth, bHealth], tools: [vTools, bTools], sf: [NMSF.view, NMSF.bind], pain: [NMP.vPain, NMP.bPain], dc: [DC.view, DC.bind], food: [FOOD.view, (m) => FOOD.bind(m)], stim: [STIM.view, (m) => STIM.bind(m)], pf: [NMPF.view, NMPF.bind], nf: [NMNF.view, NMNF.bind], meds: [MEDS.view, MEDS.bind], night: [NIGHT.view, (m) => { NIGHT.bind(m); bindGuideLinks(m); }], per: [PER.view, PER.bind], coach: [vCoachG, (m) => { COACH.bind(m); if ($(".co-g", m)) { bGuide(m); $$("[data-co-end]", m).forEach((b) => b.onclick = () => $("#co-done", m)?.click()); } }], trk: [NMT.view, NMT.bView], mv: [MVT.view, MVT.bind], pet: [PET.view, PET.bind] }[view];
+  document.body.dataset.view = view;
+  m.innerHTML = V[0]();
+  if (/^(sitrep|brief|health)$/.test(view) && !(view === "sitrep" && (sosView || triKey))) { const sc = SLP.card(), ns = sc || NIGHT.strip(); if (ns) { m.insertAdjacentHTML("afterbegin", ns); NIGHT.bindStrip(m); } } // v185
+  if (view === "brief") { const pc = PET.corner(); if (pc) m.insertAdjacentHTML("beforeend", pc); } // v220
+  document.querySelector(".pt-float")?.remove(); if (petWith && view !== "pet" && view !== "setup") { const fb = PET.floatBtn(petWith.title); if (fb) document.body.insertAdjacentHTML("beforeend", fb); else petWith = null; } // v225
+  document.querySelector(".pt-dock")?.remove(); { const dk = !petWith && view !== "pet" && view !== "setup" ? PET.dock() : ""; if (dk) { document.body.insertAdjacentHTML("beforeend", dk); dockPlace(); } document.body.classList.toggle("has-dock", !!dk || !!petWith); } // v227
+  bindCtx(m);
+  V[1](m);
+  SLP.bind(m); // v252 sleep window
+  if (view === "sitrep" && !draftSR) { const dc = DRN.card(); if (dc) m.insertAdjacentHTML("afterbegin", dc); } DRN.bind(m); // v255 energy dip
+  { const tdy = /^(sitrep|brief)$/.test(view), ln = PET.lifeTick(tdy); // v256: one unprompted bot line per open, wind-down first
+    if (tdy && SLP.wind() && !SLP.said()) setTimeout(() => { if (PET.say(SLP.windLine())) SLP.markSaid(); }, 600);
+    else if (ln) setTimeout(() => PET.say(`While you were away: ${ln}`), 600); }
+  $$("[data-go-dates]", m).forEach((b) => b.onclick = () => go("dates"));
+  $$("[data-go-money]", m).forEach((b) => b.onclick = () => go("money"));
+  $$("[data-go-guides]", m).forEach((b) => b.onclick = () => { gOnly = ""; gPick = null; go("guides"); });
+  $$("[data-sh-open]", m).forEach((b) => b.onclick = () => go("shared"));
+  $$("[data-go-hx]", m).forEach((b) => b.onclick = () => openHx());
+  $$("[data-go-meds]", m).forEach((b) => b.onclick = () => { MEDS.start(); go("meds"); });
+  $$("[data-go-skin]", m).forEach((b) => b.onclick = () => go("skin"));
+  $$("[data-go-per]", m).forEach((b) => b.onclick = () => { PER.start(); go("per"); });
+  $$("[data-go-night]", m).forEach((b) => b.onclick = () => { NIGHT.start(true); go("night"); });
+  $$("[data-go-night-rec]", m).forEach((b) => b.onclick = () => { NIGHT.start(false); go("night"); });
+  $$("[data-go-pain]", m).forEach((b) => b.onclick = () => openPain());
+  $$("[data-cnote-ok]", m).forEach((b) => b.onclick = () => { S.cnote = wkKey() + b.dataset.cnoteOk; save(); render(); });
+  $$("[data-go-pf]", m).forEach((b) => b.onclick = () => openPF());
+  NMPF.bindFollow(m);
+  $$("[data-go-sf]", m).forEach((b) => b.onclick = () => openSF(b.dataset.goSf, b.dataset.sfSym));
+  NMSF.bindFollow(m);
+  $$("[data-go-nf]", m).forEach((b) => b.onclick = () => openNF());
+  $$("[data-go-trk]", m).forEach((b) => b.onclick = () => go("trk"));
+  NMT.bind(m);
+  RT.bindRows(m);
+  $$("[data-hc]", m).forEach((b) => b.onclick = () => go("health"));
+  $$("[data-fit]", m).forEach((b) => b.onclick = () => openFitAt({ cat: b.dataset.fit || "" }));
+  $$("[data-fitex]", m).forEach((b) => b.onclick = () => openFitAt({ ex: b.dataset.fitex }));
+  $$("[data-fitplan]", m).forEach((b) => b.onclick = () => openFitAt({ plan: true, cat: "" }));
+  $$("[data-fitcheck]", m).forEach((b) => b.onclick = () => openFitAt({ check: true }));
+  $$("[data-view-photo]", m).forEach((el) => { const open = () => openViewer(S.tasks.find((t) => t.id === el.dataset.viewPhoto)); el.onclick = open; el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } }; });
+  hydrate(m);
+  if (view === "guide") shownGuide = guideId;
+  navBtn();
+  scrRestore(m); scrOnly = gOnly;
+}
+/* v192: Back returns you to where you were. Each screen remembers its scroll spot and open folds when you leave it;
+   a back step (header Back, swipe back, or any in-page back button) puts them back. Forward moves still start at the top. */
+const SCR = new Map(); let scrOnly = "", scrBack = false, scrBackT = 0;
+try { history.scrollRestoration = "manual"; } catch (_) {}
+function scrKey(m, v = view) { const h = m.querySelector("h1"), e = m.querySelector(".eyebrow"); return `${v}|${v === "guides" ? scrOnly : ""}|${h ? h.textContent.trim().slice(0, 60) : ""}|${e ? e.textContent.trim().slice(0, 40) : ""}`; }
+function scrSave(m) { if (!m.firstElementChild) return; SCR.set(scrKey(m, document.body.dataset.view || view), { y: window.scrollY, open: [...m.querySelectorAll("details")].map((d) => d.open) }); if (SCR.size > 80) SCR.delete(SCR.keys().next().value); }
+function scrRestore(m) {
+  if (!scrBack) return; scrBack = false;
+  const s = SCR.get(scrKey(m)); if (!s) return;
+  const D = [...m.querySelectorAll("details")]; if (D.length === s.open.length) D.forEach((d, i) => { if (d.open !== s.open[i]) d.open = s.open[i]; });
+  const y = s.y; setTimeout(() => window.scrollTo({ top: y }), 0); setTimeout(() => { if (Math.abs(window.scrollY - y) > 40) window.scrollTo({ top: y }); }, 120);
+}
+function scrMarkBack() { scrBack = true; clearTimeout(scrBackT); scrBackT = setTimeout(() => { scrBack = false; }, 400); }
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest && ev.target.closest("button, a"); if (!b || !b.closest("#main, header")) return;
+  const t = b.textContent.trim(), id = b.id || "";
+  if (id === "b-back" || /-(back|x|prev)$/.test(id) || id === "fx-list" || /^←/.test(t) || /^back$/i.test(t) || Object.values(b.dataset).includes("back")) scrMarkBack();
+}, true);
+let fitFrom = "sitrep";
+let hxFrom = "health";
+let painFrom = "health";
+let pfFrom = "health";
+let sfFrom = "health";
+let nfFrom = "health";
+function openNF() { if (view !== "nf") { nfFrom = view === "sitrep" ? (S.sitrep && planFresh() ? "brief" : "sitrep") : view === "pf" ? pfFrom : view; NMNF.start(); } window.scrollTo(0, 0); go("nf"); }
+function openSF(mode, sym) { if (view !== "sf") sfFrom = view === "sitrep" ? (S.sitrep && planFresh() ? "brief" : "sitrep") : view === "pf" ? pfFrom : view; NMSF.start(mode || "", sym ? { sym: [sym] } : {}); window.scrollTo(0, 0); go("sf"); }
+function openPF() { if (view !== "pf") { pfFrom = view === "sitrep" ? (S.sitrep && planFresh() ? "brief" : "sitrep") : view; NMPF.start(); } go("pf"); }
+function openPain() { if (view !== "pain") { painFrom = view === "sitrep" ? "brief" : view; NMP.reset(); } go("pain"); }
+function openHx() { if (view !== "hx") hxFrom = view === "sitrep" ? "brief" : view; go("hx"); }
+function openFit() { if (view !== "fit") fitFrom = view === "guide" ? "guides" : view; go("fit"); }
+/* Navigation: an in-app back stack, one browser-history guard so a swipe-back steps back instead of closing the app, and a header Back button. */
+const ROOTV = new Set(["sitrep", "brief"]);
+const TAB_OF = { shared: "list", sitrep: "brief", brief: "brief", coach: "brief", list: "list", toys: "toys", fit: "fit", health: "health", hx: "health", pain: "health", dc: "health", food: "health", stim: "health", pf: "health", sf: "health", nf: "health", meds: "health", per: "health", night: "health", trk: "health", mv: "health", pet: "toys", rt: "list", tools: "tools", guides: "tools", gset: "tools", dates: "tools", money: "tools", more: "tools" };
+function tabOf(v) { if (v === "task") return taskFrom === "task" ? "list" : tabOf(taskFrom); if (v === "guide") return { health: "health", pf: "health", sf: "health", nf: "health", brief: "brief", sitrep: "brief", list: "list" }[guideFrom] || "tools"; return TAB_OF[v] || v; }
+let NAV = [], shownGuide = null, navArmed = false, navExitT = 0;
+function navArm() { if (navArmed) return; try { history.pushState({ nm: 1 }, ""); navArmed = true; } catch {} }
+function navBack() {
+  const d = document.querySelector("dialog[open]");
+  if (d) { if (d.requestClose) d.requestClose(); else d.close(); if (d.open) d.close(); return true; }
+  scrMarkBack();
+  if (view === "sitrep" && draftSR) { $("#sr-back")?.click(); return true; }
+  if (view === "sitrep" && (sosView || triKey)) { ($("#tri-back") || $("#sos-back"))?.click(); return true; }
+  if (view === "fit" && NMF.back?.()) return true;
+  if (view === "dc" && DC.back()) return true;
+  if (view === "food" && FOOD.back()) return true;
+  if (view === "stim" && STIM.back()) return true;
+  if (view === "mv" && MVT.back()) return true;
+  if (view === "pet" && PET.back()) return true;
+  if (view === "pf" && NMPF.back()) return true;
+  if (view === "sf" && NMSF.back()) return true;
+  if (view === "nf" && NMNF.back()) return true;
+  if (view === "meds" && MEDS.back()) return true;
+  if (view === "hx" && $("#hx-back") && NAV.length === 0) { go("health", { back: 1 }); return true; }

@@ -1,0 +1,112 @@
+      photo: { kind: "url", src: "img/dryer.webp" }, ar: 0.753,
+      anno: [{ t: "circle", x: .5, y: .62, rx: .4, ry: .17, c: A }, { t: "arrow", x1: .5, y1: .9, x2: .5, y2: .81, c: A },
+        { t: "text", x: .29, y: .945, s: "Peel lint off every load", c: A }, { t: "text", x: .03, y: .06, s: "Lint = fire risk", c: R }] }),
+    newTask({ title: "Call to book the overdue dentist cleaning", cat: "medical", due: isoOff(-2), mins: 15, imp: 3, eff: 2, created: ago(15), notes: "Have the insurance card out\nAsk for a morning slot" }),
+    newTask({ title: "Pay the electric bill", cat: "money", due: isoOff(3), rep: 30, mins: 10, imp: 3, eff: 1, created: ago(2) }),
+    newTask({ title: "Text an old friend back", cat: "social", mins: 5, imp: 1, eff: 1, created: ago(9), notes: "A meme counts" }),
+    newTask({ title: "Clear one garage shelf", where: "home", cat: "home", mins: 120, imp: 1, eff: 3, created: ago(30), notes: "Keep / donate / trash piles\nOne shelf only. Not the garage." }),
+    newTask({ title: "Finish the chapter you started", cat: "fun", mins: 30, imp: 1, eff: 1, created: ago(4) })
+  );
+}
+
+/* ---------- editor ---------- */
+let E = null;
+const ed = $("#editor");
+function chipRadios(el, opts, val, onPick) {
+  el.innerHTML = opts.map(([v, l, color]) => `<button type="button" role="radio" aria-checked="${v === val}" data-v="${v}" ${color ? `style="--cc:${color}"` : ""}>${color ? "<i></i>" : ""}${l}</button>`).join("");
+  $$("button", el).forEach((b) => b.onclick = () => { $$("button", el).forEach((x) => x.setAttribute("aria-checked", x === b)); onPick(b.dataset.v); });
+}
+function edPhoto() {
+  const slot = $("#f-photo");
+  if (E.photo) {
+    slot.innerHTML = annoHTML({ ...E, title: E.title || "task" });
+    if (E.photo.kind === "data") $("img", slot).src = E.photo.data;
+    hydrate(slot);
+  } else slot.innerHTML = `<p class="muted sm">A photo with arrows on it is great for anything you'll forget how to do.</p>`;
+  $("#f-mark").hidden = $("#f-unphoto").hidden = !E.photo;
+  $("#f-file-lbl").textContent = E.photo ? "Choose a different photo" : "Choose a photo";
+  // v262: "What done looks like" photo, separate from the reference photo
+  const dn = $("#f-done"); if (dn) { dn.innerHTML = NMPic.field("done", E.dpic, "What done looks like <em>(optional)</em>") + `<p class="muted sm">A photo of the finished task, like the kitchen clean enough. A clear finish line, so you know when to stop.</p>`; hydrate(dn);
+    NMPic.bind(dn, (_, key, ar) => { const was = S.tasks.find((x) => x.id === E.id)?.dpic; if (E.dpic && E.dpic !== was) NMPic.del(E.dpic); E.dpic = key || undefined; E.dar = ar || undefined; edPhoto(); }, "done"); } $("#f-cam-lbl").textContent = E.photo ? "Take a new photo" : "Take photo";
+}
+function fGuide() {
+  const el = $("#f-guide"), g = gOf(E);
+  el.hidden = !g; if (!g) return;
+  el.innerHTML = `<button type="button" class="btn ghost sm" id="f-gopen">Open the guide: ${esc(g.title)}</button>`;
+  $("#f-gopen").onclick = () => { ed.close(); guideFrom = view === "guide" ? guideFrom : view; guideId = g.id; go("guide"); };
+}
+function openEditor(t, pre) {
+  E = t ? JSON.parse(JSON.stringify(t)) : newTask(pre || {});
+  E._isNew = !t;
+  $("#ed-title").textContent = t ? "Edit task" : "New task";
+  $("#f-title").value = E.title; $("#f-due").value = E.due || ""; $("#f-at").value = E.at || ""; $("#f-rep").value = String(E.rep || 0); $("#f-notes").value = E.notes || "";
+  chipRadios($("#f-cat"), Object.entries(CATS).map(([k, v]) => [k, v.label, v.color]), E.cat, (v) => { E.cat = v; titleSugg(); stepSugg(); });
+  chipRadios($("#f-mins"), MINS.map((m) => [String(m), fmtMins(m)]), String(E.mins), (v) => E.mins = +v);
+  chipRadios($("#f-imp"), IMP.map(([v, l]) => [String(v), l]), String(E.imp), (v) => E.imp = +v);
+  chipRadios($("#f-eff"), EFF.map(([v, l]) => [String(v), l]), String(E.eff), (v) => E.eff = +v);
+  chipRadios($("#f-where"), WHERE, E.where || "any", (v) => E.where = v);
+  chipRadios($("#f-early"), [["1", "Yes, early is fine"], ["0", "No, only on that day"]], canEarly(E) ? "1" : "0", (v) => E.early = v === "1");
+  chipRadios($("#f-tod"), TOD, E.win ? "" : E.tod || "any", (v) => { E.tod = v === "any" ? null : v; E.win = null; });
+  const st = stats(E), h = $("#f-hist");
+  h.hidden = !(st.done || st.skips);
+  h.textContent = [st.done ? `Done ${st.done} time${st.done > 1 ? "s" : ""}` : "", st.avg ? `usually takes you ${fmtMins(st.avg)}` : "", st.skips ? `passed on ${st.skips} time${st.skips > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ").replace(/^./, (c) => c.toUpperCase()) + ".";
+  $("#f-del").hidden = !t;
+  fGuide();
+  edPhoto(); titleSugg(); stepSugg(); dueSugg(); atSugg();
+  ed.showModal();
+  setTimeout(() => $("#f-title").focus(), 30);
+}
+$$("[data-close]").forEach((b) => b.onclick = () => b.closest("dialog").close());
+$("#f-file").onchange = $("#f-cam").onchange = async (e) => { // v260: Take photo opens the camera; both save the picture in the task
+  const f = e.target.files[0]; if (!f) return;
+  try { const { data, ar } = await shrink(f); E.photo = { kind: "data", data }; E.ar = ar; E.anno = []; edPhoto(); }
+  catch (_) { toast("Couldn't read that photo. Try a JPG or PNG."); }
+  e.target.value = "";
+};
+$("#f-unphoto").onclick = () => { E.photo = null; E.anno = []; edPhoto(); };
+$("#f-mark").onclick = () => openMarker();
+$("#f-del").onclick = async () => {
+  if (!(await confirmBox(`Delete "${E.title}"?`, "Delete"))) return;
+  const t = S.tasks.find((x) => x.id === E.id);
+  if (t?.photo?.kind === "idb") photos.del(t.photo.key);
+  S.tasks = S.tasks.filter((x) => x.id !== E.id); save(); ed.close(); render(); toast("Task deleted.");
+};
+$("#ed-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const title = $("#f-title").value.trim();
+  if (!title) { $("#f-title").focus(); return; }
+  if (($("#f-due").value || null) !== E.due) delete E.dom;
+  E.title = title; E.due = $("#f-due").value || null; E.at = $("#f-at").value || null;
+  if (E.at && !E.due) E.due = nextAtDate(E.at); // a time with no date means the next time that clock comes around
+  E.rep = +$("#f-rep").value; if (E.rep !== 1) delete E.dow; E.notes = $("#f-notes").value.trim();
+  if (E.photo?.kind === "data") { const key = "p_" + E.id; await photos.set(key, E.photo.data); E.photo = { kind: "idb", key }; }
+  const isNew = E._isNew; delete E._isNew;
+  { const was = S.tasks.find((x) => x.id === E.id)?.dpic; if (was && was !== E.dpic) NMPic.del(was); if (!E.dpic) { delete E.dpic; delete E.dar; } }
+  const i = S.tasks.findIndex((x) => x.id === E.id);
+  if (i >= 0) S.tasks[i] = E; else S.tasks.push(E);
+  S.started = true; save(); ed.close(); render(); toast(isNew ? "Added to your List." : "Task saved.");
+};
+// v262: one shared photo piece for meds, Where I put it, Felt off, and "done looks like". Take or choose, saved on this phone.
+const NMPic = window.NMPic = {
+  key: (p) => (p || "x") + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+  async store(file, pre) { const { data, ar } = await shrink(file); const key = NMPic.key(pre); await photos.set(key, data); return { key, ar }; },
+  btns: (name, has) => `<label class="btn ghost sm"><input type="file" accept="image/*" capture="environment" data-pic-in="${name}" hidden>${has ? "Take a new photo" : "Take photo"}</label><label class="btn ghost sm"><input type="file" accept="image/*" data-pic-in="${name}" hidden>${has ? "Choose a different photo" : "Choose a photo"}</label>${has ? `<button type="button" class="btn ghost sm danger" data-pic-rm="${name}">Remove photo</button>` : ""}`,
+  field: (name, key, label) => `<div class="fld pic-f"><span>${label}</span>${key ? `<img class="pic-prev" data-pkey="${esc(key)}" alt="">` : ""}<div class="photo-actions">${NMPic.btns(name, !!key)}</div></div>`,
+  thumb: (key, title, ar, cls = "", ask = "") => key ? `<button type="button" class="pic-th ${cls}"${ask ? ` data-pic-ask="${esc(ask)}"` : ""} data-pic-v="${esc(key)}" data-pic-t="${esc(title || "photo")}" data-pic-ar="${+ar || 1}" aria-label="See the photo: ${esc(title || "photo")}"><img data-pkey="${esc(key)}" alt=""></button>` : "",
+  bind(root, onSet, pre) {
+    $$("[data-pic-in]", root).forEach((inp) => inp.onchange = async () => { const f = inp.files[0]; if (!f) return; try { const r = await NMPic.store(f, pre); onSet(inp.dataset.picIn, r.key, r.ar); } catch (_) { toast("Couldn't read that photo. Try a JPG or PNG."); } inp.value = ""; });
+    $$("[data-pic-rm]", root).forEach((b) => b.onclick = () => onSet(b.dataset.picRm, null, null));
+  },
+  del: (key) => { if (key) photos.del(key); },
+  // v262: send a skin photo to Perplexity through the phone's share menu. The app never sends it by itself.
+  ASKQ: "I took this photo of a new or changing spot, mole, or rash on my skin. What could it be, what should I watch for, and how soon should a doctor look at it? I know you can't diagnose it from a photo.",
+  async ask(key) {
+    const d = key && await photos.get(key); if (!d) return toast("Couldn't find that photo.");
+    try { const f = new File([await (await fetch(d)).blob()], "skin-photo.jpg", { type: "image/jpeg" });
+      if (navigator.canShare?.({ files: [f] })) { toast("Pick Perplexity in the share menu."); await navigator.share({ files: [f], text: NMPic.ASKQ }); return; } } catch (e) { if (e?.name === "AbortError") return; }
+    const a = document.createElement("a"); a.href = d; a.download = "skin-photo.jpg"; document.body.appendChild(a); a.click(); a.remove();
+    window.open("https://www.perplexity.ai/search?q=" + encodeURIComponent(NMPic.ASKQ), "_blank", "noopener");
+    toast("Photo saved to Downloads. Attach it in Perplexity with the + button.");
+  },
+  hydrate: (root) => hydrate(root),
+};

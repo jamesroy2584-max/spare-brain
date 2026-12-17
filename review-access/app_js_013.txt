@@ -1,0 +1,100 @@
+// v263: on the plan card each answer gets a light shaded chip so it stands out
+function readHTML(sr) { const P = readPairs(sr); return P.length ? P.map(([k, v]) => `<span class="rc"><span class="rc-k">${esc(k)}:</span> <span class="rc-v">${esc(v)}</span></span>`).join(" ") : "You skipped the check-in questions."; }
+// v263: real task names instead of "Something's due today"
+function dueLine(sr) {
+  if (sr.fire === "emergency") return "You picked Emergency.";
+  const open = S.tasks.filter((t) => !t.done && t.due), od = open.filter((t) => dueDays(t.due) < 0).sort((a, b) => a.due.localeCompare(b.due)), td = open.filter((t) => dueDays(t.due) === 0).sort((a, b) => (a.at || "99").localeCompare(b.at || "99"));
+  const nm = (t, late) => `${t.title} (${late ? (-dueDays(t.due) === 1 ? "1 day late" : -dueDays(t.due) + " days late") : t.at ? fmtClock(t.at) : "any time today"})`;
+  const lst = (L, late) => L.slice(0, 2).map((t) => nm(t, late)).join(", ") + (L.length > 2 ? `, and ${L.length - 2} more` : "");
+  const out = [];
+  if (od.length) out.push(`Overdue: ${lst(od, 1)}.`);
+  if (td.length) out.push(`Due today: ${lst(td)}.`);
+  return out.length ? out.join("\n") : "Nothing on your list is due today.";
+}
+const fmtClock = (hm) => { const [H, M] = hm.split(":").map(Number); return `${H % 12 || 12}${M ? ":" + String(M).padStart(2, "0") : ""} ${H < 12 ? "AM" : "PM"}`; };
+// v263: why a guide was picked, in the person's own answer words
+function whyGuide(sr) {
+  const hq = SR.find((x) => x.k === "head"), h = (sr.head || []).filter((x) => x !== "fine").map((x) => (hq.opts.find((o) => o[0] === x) || [0, ""])[1]).filter(Boolean);
+  if (sr.body === 3) return "Body: Bad day"; if (sr.fuel === 1) return "Energy: Low"; if (h.length) return "Feeling: " + h[0]; return "";
+}
+function guideFirst(sr, top) {
+  if (!top) return true;
+  if (sr.loc === "trapped" || sr.fire === "emergency" || sr.body === 3 || sr.fuel === 1) return true;
+  if ((sr.head || []).some((h) => ["overwhelmed", "anxious", "cantstart", "sleep", "hungry"].includes(h))) return !(sr.fire === "today" && dueDays(top.t.due) === 0);
+  return false;
+}
+function guideCard(g, big) {
+  return `<article class="gcard ${big ? "big" : ""}">
+    <div class="gc-img"><img src="img/g-${g.id}.webp" alt="Illustrated plate for ${esc(g.title)}" loading="lazy" decoding="async"></div>
+    <div class="gc-b">
+      <p class="eyebrow">${big ? "Start with this guide" : "Guide picked from your check-in"}</p>
+      <h${big ? 1 : 2} class="gc-t">${esc(g.title)}</h${big ? 1 : 2}>
+      <p class="voice">"${esc(g.voice)}"</p>
+      <p class="meta">${fmtMins(g.mins)} · ${EFF[g.e - 1][1]} effort · ${g.steps.length} steps</p>
+      <div class="cta-row"><button class="btn ${big ? "primary lg" : "ghost"}" data-guide="${g.id}">Open the guide</button>${big ? `<button class="btn ghost lg" data-gstart="${g.id}">Start ${fmtMins(g.mins)} timer</button>` : ""}</div>
+    </div>
+  </article>`;
+}
+/* Every issue from the check-in, in a sensible order: safety, eat, pain, energy, sleep, feelings, then the rest */
+function needs(sr) {
+  if (sr.loc === "trapped" || sr.fire === "emergency") return [];
+  const NS = noteScores(sr), out = [], byId = (id) => GUIDES.find((x) => x.id === id);
+  const add = (id) => { const g = byId(id); if (g && !meHide(g) && !out.some((x) => x.id === id)) out.push(g); };
+  const core = ["hungry", "pain", "fatigue", "sleep"];
+  const hits = [...NS].filter(([id, v]) => v >= 45 || (v >= 35 && core.includes(id))).sort((a, b) => b[1] - a[1]).map(([id]) => id);
+  hits.filter((id) => URGENT(byId(id))).forEach(add);
+  if (hits.includes("caremeds")) add("caremeds"); // meds are time-sensitive
+  const head = sr.head || [];
+  if (head.includes("hungry") || hits.includes("hungry")) add("hungry");
+  if (sr.body === 3 || hits.includes("pain")) add("pain");
+  if (sr.fuel === 1 || hits.includes("fatigue")) add("fatigue");
+  if (head.includes("sleep") || hits.includes("sleep")) add("sleep");
+  head.forEach((h) => add(h));
+  hits.forEach(add);
+  return out.slice(0, 4);
+}
+function bNight(m) { $$("[data-night]", m).forEach((b) => b.onclick = () => NMK.open("night")); }
+function vBrief() {
+  const sr = S.sitrep;
+  const R = todayRanked();
+  const T3 = top3List(); let top = T3.find((r) => r.fits);
+  // v254: a head start on tomorrow says so, and names what's waiting today
+  let nxNote = "", nxToday = "";
+  if (top && top.early) {
+    top = { ...top, why: [{ k: "due", up: true, txt: dueLabel(top.t.due, top.t.at) + ". Fine to do early." }, ...top.why.filter((w) => w.k !== "due")] };
+    const wt = T3.find((r) => !r.fits && (dueDays(r.t.due) ?? 1) <= 0);
+    // v259: what's next today gets its own full-size box above the head start, not small print
+    nxNote = wt ? "" : `<p class="nx-note">Nothing else due today fits your time and energy right now.</p>`;
+    if (wt) nxToday = `<section class="nx-today" aria-labelledby="nxt-t"><div class="next-h"><p class="eyebrow">Next for today</p>${catChip(wt.t.cat)}</div>
+      <h2 id="nxt-t">${esc(wt.t.title)}</h2><p class="meta">${esc([t3Why(wt), /^Takes /.test(t3Why(wt)) ? "" : fmtMins(effMins(wt.t))].filter(Boolean).join(" · "))}</p>
+      <div class="acts"><button class="btn good lg" data-act="done" data-id="${wt.t.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-11"/></svg>Done</button><button class="btn ghost lg" data-act="open" data-id="${wt.t.id}">Open it</button></div></section>`;
+  }
+  const G = rankGuides(sr), NL = needs(sr), g = NL.length >= 2 ? NL[0] : G[0].g;
+  const NS = noteScores(sr), noteHit = NS.has(g.id), hasNote = !!(sr.note || "").trim();
+  let g2 = G.map((x) => x.g).filter((x) => x.id !== g.id && !NL.includes(x)).slice(0, 2);
+  const both = spookyNote(sr) && invadeNote(sr); // "invaded by ghosts": folklore first, but keep the real-intruder guide close
+  if (both && g.id !== "intruder") g2 = [GUIDES.find((x) => x.id === "intruder"), ...g2.filter((x) => x.id !== "intruder")].slice(0, 3);
+  const multi = NL.length >= 2;
+  const gf = guideFirst(sr, top) || noteHit || multi;
+  const said = hasNote && noteHit ? (URGENT(g) ? `Your note mentions something that could be dangerous. If anyone is in danger, call 911 first. Then open the "${g.title}" guide, just below.` : `Your note matches the "${g.title}" guide. Start there. It's in the "Help based on your check-in" box below.`) : "";
+  const emerg = sr.fire === "emergency";
+  const urg = NL.some(URGENT) || (noteHit && URGENT(g)) || both;
+  const HB = `"Help based on your check-in"`, where1 = urg ? "It's the first card below." : `It's in the ${HB} box below.`, wy = whyGuide(sr);
+  const thenT = top ? ` After that, do the task "${top.t.title}".` : "";
+  const call = emerg ? "Pick what's happening from the emergency guides below. Everything else can wait." : sr.loc === "trapped" ? "Getting out comes first. Your list can wait."
+    : multi ? (NL.some(URGENT) ? "If anyone is in danger, call 911 first. " : "") + `Your check-in matches ${NL.length} guides. Do them in this order: ${NL.map((x) => `"${x.title}"`).join(", then ")}. ${urg ? "They're listed just below." : `They're at the top of the ${HB} box below.`}${thenT}`
+    : said ? said + (both ? " If a real person might be in the house, get out and call 911." : "") + (top && !URGENT(g) ? thenT : "")
+    : gf && top ? `Start with the "${g.title}" guide${wy ? `, because you checked in with ${wy}` : ""}. ${where1}${thenT}`
+    : gf ? `Nothing on your list fits your time and energy right now. Try the "${g.title}" guide${wy ? `, picked because you checked in with ${wy}` : ""}. ${where1}`
+    : "";
+  const listPart = sr.loc === "trapped" || emerg ? "" : !R.length
+    ? `<section class="empty"><h2>${active().some(repResting) ? "All caught up. Your repeating tasks are done for now." : S.tasks.some((t) => !t.done) ? "Everything on your list is snoozed." : "Your list is empty."}</h2><p class="muted">Add what's on your plate and I'll rank it next time.</p><div class="cta-row"><button class="btn primary" data-act="add">Add a task</button><button class="btn ghost" id="b-demo">Load example tasks</button></div></section>`
+    : top && top.early && S.hsMin === top.t.id ? nxToday + `<section class="nx-min"><p class="eyebrow">Head start on tomorrow</p><p class="nx-min-t">${esc(top.t.title)}</p><button class="btn ghost" data-hs="show" data-id="${top.t.id}">Show it</button></section>`
+    : top ? nxToday + card(top, top.early ? "Head start on tomorrow" : multi ? "After the guides: your task" : gf ? "After the guide: your task" : "Suggested task", nxNote, top.early ? `<button class="btn ghost sm nx-hide" data-hs="min" data-id="${top.t.id}">Minimize</button>` : "")
+    : `<section class="empty"><h2>Nothing on your list fits right now.</h2><p class="muted">Closest is <b>${esc(R[0].t.title)}</b> (${R[0].why.filter((w) => !w.up).map((w) => esc(w.txt.toLowerCase())).join("; ") || "can't do it from here"}).</p></section>`;
+  const guidePart = guideCard(g, gf);
+  const noMatch = hasNote && !noteHit && !NS.size ? `<p class="muted sm">Nothing in the guides matches your note exactly. Ask Perplexity below; your note is included.</p>` : "";
+  const loop = sr.loc !== "trapped" && (sr.head || []).some((h) => ["anxious", "overwhelmed", "scattered"].includes(h));
+  // v249: the check-in help (guides, nurse check, tired tips, trackers) sits in one box under your buttons and next task.
+  // "Hide for now" lasts until the next check-in. Anything urgent stays up top and can't be hidden.
+  const needsL = multi ? `<ol class="needs">${NL.map((x) => `<li><button class="nd" data-guide="${x.id}"><span class="nd-t">${esc(x.title)}</span><span class="nd-s">${esc(x.short)} · ${fmtMins(x.mins)}</span></button></li>`).join("")}</ol>` : "";

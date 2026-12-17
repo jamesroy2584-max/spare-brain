@@ -1,0 +1,109 @@
+document.addEventListener("click", (ev) => { const b = ev.target.closest?.("[data-pic-v]"); if (!b) return; ev.preventDefault(); ev.stopPropagation(); openViewer({ id: "", title: b.dataset.picT, photo: { kind: "idb", key: b.dataset.picV }, ar: +b.dataset.picAr || 1 }, b.dataset.picAsk ? b.dataset.picV : ""); }, true);
+function shrink(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight));
+      const w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url);
+      try { res({ data: c.toDataURL("image/jpeg", 0.8), ar: h / w }); }
+      catch (_) { const fr = new FileReader(); fr.onload = () => res({ data: fr.result, ar: h / w }); fr.onerror = rej; fr.readAsDataURL(file); }
+    };
+    img.onerror = rej; img.src = url;
+  });
+}
+
+/* ---------- markup ---------- */
+const mk = $("#marker");
+let tool = "arrow", color = "#FFB547", draft = null, work = [];
+const HINTS = { arrow: "Drag from where the arrow starts to what it points at.", circle: "Drag across the thing you want circled.", box: "Drag from one corner to the other.", num: "Tap to drop the next step number.", text: "Type the label above, then tap where it goes." };
+function openMarker() {
+  work = JSON.parse(JSON.stringify(E.anno || []));
+  drawMarker(); mk.showModal();
+}
+function drawMarker() {
+  const host = $("#mk-anno"), ar = E.ar || 0.75;
+  host.style.aspectRatio = 1 / ar;
+  const src = E.photo.kind === "data" ? E.photo.data : E.photo.kind === "url" ? E.photo.src : null;
+  if (!host.dataset.ready || host.dataset.src !== (src || E.photo.key)) {
+    host.innerHTML = `<img alt="Photo being marked up"><svg viewBox="0 0 1000 ${1000 * ar}" preserveAspectRatio="none"></svg>`;
+    host.dataset.ready = 1; host.dataset.src = src || E.photo.key;
+    if (src) $("img", host).src = src; else photos.get(E.photo.key).then((v) => v && ($("img", host).src = v));
+    bindDraw($("svg", host));
+  }
+  $("svg", host).setAttribute("viewBox", `0 0 1000 ${1000 * ar}`);
+  $("svg", host).innerHTML = [...work, ...(draft ? [draft] : [])].map((a) => shapeSVG(a, ar)).join("");
+  $("#mk-undo").disabled = !work.length; $("#mk-clear").disabled = !work.length;
+}
+function bindDraw(svg) {
+  const pt = (e) => { const r = svg.getBoundingClientRect(); return [Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), Math.max(0, Math.min(1, (e.clientY - r.top) / r.height))]; };
+  let start = null;
+  svg.onpointerdown = (e) => {
+    e.preventDefault(); const [x, y] = pt(e);
+    if (tool === "num") { work.push({ t: "num", x, y, n: work.filter((a) => a.t === "num").length + 1, c: color }); drawMarker(); return; }
+    if (tool === "text") { const s = $("#mk-text").value.trim(); if (!s) { toast("Type the label first."); $("#mk-text").focus(); return; } work.push({ t: "text", x, y, s, c: color }); $("#mk-text").value = ""; drawMarker(); return; }
+    start = [x, y]; svg.setPointerCapture(e.pointerId);
+  };
+  svg.onpointermove = (e) => {
+    if (!start) return; const [x, y] = pt(e), [sx, sy] = start;
+    if (tool === "arrow") draft = { t: "arrow", x1: sx, y1: sy, x2: x, y2: y, c: color };
+    else if (tool === "circle") draft = { t: "circle", x: (sx + x) / 2, y: (sy + y) / 2, rx: Math.abs(x - sx) / 2, ry: Math.abs(y - sy) / 2, c: color };
+    else draft = { t: "box", x: Math.min(sx, x), y: Math.min(sy, y), w: Math.abs(x - sx), h: Math.abs(y - sy), c: color };
+    drawMarker();
+  };
+  svg.onpointerup = svg.onpointercancel = () => {
+    if (draft) { const big = draft.t === "arrow" ? Math.hypot(draft.x2 - draft.x1, draft.y2 - draft.y1) > 0.03 : (draft.rx ?? draft.w) > 0.01; if (big) work.push(draft); }
+    draft = null; start = null; drawMarker();
+  };
+}
+$$("[data-tool]").forEach((b) => b.onclick = () => { tool = b.dataset.tool; $$("[data-tool]").forEach((x) => x.setAttribute("aria-pressed", x === b)); $("#mk-text").hidden = tool !== "text"; $("#mk-hint").textContent = HINTS[tool]; if (tool === "text") $("#mk-text").focus(); });
+$$("[data-color]").forEach((b) => b.onclick = () => { color = b.dataset.color; $$("[data-color]").forEach((x) => x.setAttribute("aria-pressed", x === b)); });
+$("#mk-undo").onclick = () => { work.pop(); drawMarker(); };
+$("#mk-clear").onclick = () => { work = []; drawMarker(); };
+$("#mk-done").onclick = () => { E.anno = work; mk.close(); edPhoto(); };
+
+/* ---------- viewer ---------- */
+let vwAsk = "";
+function openViewer(t, ask = "") { if (!t) return; vwAsk = ask; $("#vw-ask").hidden = $("#vw-askn").hidden = !ask; $("#vw-stage").innerHTML = annoHTML(t, { cls: "big" }); hydrate($("#vw-stage")); vwName = (t.title || "photo").replace(/[^\w ]+/g, "").trim().replace(/ +/g, "-").toLowerCase().slice(0, 40) || "photo"; $("#vw-share").hidden = !navigator.canShare; $("#viewer").showModal(); }
+let vwName = "photo";
+// v260: Save and Share include the markup
+const vwPic = async () => { const b = $("#vw-stage .anno"); if (!b) return null; await flatten($("#vw-stage")); return b.dataset.flat ? $("img", b).src : await flatPic(b); };
+$("#vw-save").onclick = async () => { const u = await vwPic(); if (!u) return toast("Couldn't save that picture."); const a = document.createElement("a"); a.href = u; a.download = vwName + ".jpg"; document.body.appendChild(a); a.click(); a.remove(); toast("Saved to your Downloads, with the markup."); };
+$("#vw-ask").onclick = () => NMPic.ask(vwAsk);
+$("#vw-share").onclick = async () => { const u = await vwPic(); if (!u) return; try { const f = new File([await (await fetch(u)).blob()], vwName + ".jpg", { type: "image/jpeg" }); if (navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f] }); else toast("Sharing isn't available here. Try Save picture."); } catch (_) {} };
+$("#viewer").onclick = (e) => { if (e.target.id === "viewer" || e.target.id === "vw-stage") $("#viewer").close(); };
+
+/* ---------- focus timer ---------- */
+const fo = $("#focus"); let foT = null, foTask = null, foLeft = 0, foTotal = 0, foPaused = false;
+function openFocus(t) {
+  foTask = t; foTotal = foLeft = effMins(t) * 60; foPaused = false;
+  $("#fo-title").textContent = t.title; $("#fo-pause").textContent = "Pause";
+  tick(); clearInterval(foT); foT = setInterval(() => { if (!foPaused) { foLeft--; tick(); } }, 1000);
+  fo.querySelector(".pt-fobot")?.remove(); const tb = PET.timerBot(); if (tb) $("#fo-sub").insertAdjacentHTML("afterend", tb);
+  fo.showModal();
+}
+function tick() {
+  const over = foLeft < 0, a = Math.abs(foLeft);
+  $("#fo-time").textContent = (over ? "+" : "") + Math.floor(a / 60) + ":" + String(a % 60).padStart(2, "0");
+  const C = 2 * Math.PI * 52, p = over ? 1 : 1 - foLeft / foTotal;
+  const ring = $("#fo-ring"); ring.style.strokeDasharray = C; ring.style.strokeDashoffset = C * (1 - p); ring.classList.toggle("over", over);
+  $("#fo-sub").textContent = over ? "Time's up. Done, or keep going? Both count." : foPaused ? "Paused." : "Just this. Nothing else.";
+}
+$("#fo-pause").onclick = () => { foPaused = !foPaused; $("#fo-pause").textContent = foPaused ? "Resume" : "Pause"; tick(); };
+$("#fo-done").onclick = () => { clearInterval(foT); fo.close(); if (foTask.guide === true) toast("Guide run done. Good."); else complete(foTask, (foTotal - foLeft) / 60); };
+$("#fo-stop").onclick = () => { clearInterval(foT); fo.close(); toast("Timer stopped. The task is still on your List."); };
+fo.onclose = () => clearInterval(foT);
+
+
+/* ---------- Pocket Socrates ---------- */
+const SOC_Q = {
+  define: { lens: "Socrates", q: "What exactly do the key words mean?", hint: "Pick the fuzziest word in the claim, like \"always,\" \"failure,\" \"everyone,\" or \"dangerous.\" Define it so a stranger would agree.",
+    quote: "...the unexamined life is not worth living...", cite: ["Plato, Apology 38a, trans. Benjamin Jowett", "https://standardebooks.org/ebooks/plato/dialogues/benjamin-jowett/text/apology"] },
+  epictetus: { lens: "Epictetus", q: "Is this the event, or my judgment of the event?", hint: "Split it in two. What happened, the part a camera could record? And what's the story you're telling about it?",
+    quote: "Men are disturbed not by the things which happen, but by the opinions about the things.", cite: ["Epictetus, Enchiridion 5, 19th-century translation", "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0236:text=enc:chapter=5"] },
+  evidence: { lens: "The ladder", q: "What's the evidence?", hint: "Make two piles: what you've seen yourself, and what you heard, read, or assumed. Which pile is bigger?" },
+  marcus: { lens: "Marcus Aurelius", q: "What is this, in itself?", hint: "Strip off the labels and the drama. Describe it in plain, boring words. What's left?",
+    quote: "This thing, what is it in itself, in its own constitution?", cite: ["Marcus Aurelius, Meditations 8.11, trans. George Long", "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long/text/book-8"] },
+  seneca: { lens: "Seneca", q: "Am I suffering more in imagination than in reality?", hint: "Is this about something happening now, or something you fear might happen? What has actually happened so far?",
+    quote: "There are more things, Lucilius, likely to frighten us than there are to crush us; we suffer more often in imagination than in reality.", cite: ["Seneca, Letter 13, trans. Richard M. Gummere", "https://standardebooks.org/ebooks/seneca/moral-letters-to-lucilius/richard-m-gummere/text/letter-13"] },

@@ -1,0 +1,62 @@
+      <label class="fld"><span>Inches</span><input id="fd-in" type="number" inputmode="numeric" min="0" max="11" value="${inch}"></label>
+      <label class="fld"><span>Weight, lb</span><input id="fd-wt" type="number" inputmode="decimal" min="60" max="800" value="${p.wt || ""}"></label>
+      <label class="fld"><span>Age</span><input id="fd-age" type="number" inputmode="numeric" min="10" max="110" value="${p.age || ""}"></label>
+      <label class="fld fd-wide"><span>Waist, inches <em>(optional)</em></span><input id="fd-waist" type="number" inputmode="decimal" min="20" max="80" value="${p.waist || ""}" placeholder="Around your belly, just above the hip bones"></label>
+    </div>
+    <h2 class="fd-h2">Body type for the formula</h2><p class="muted sm">The calorie formula differs by sex. Pick "not sure" to use the middle.</p>${rad("sex", [["m", "Male"], ["f", "Female"], ["", "Not sure or skip"]], p.sex || "")}
+    <h2 class="fd-h2">How active, most days</h2>${rad("act", ACTS.map(([k, t]) => [k, t]), p.act || "sit")}<p class="muted sm" id="fd-actd">${esc(actD)}</p>
+    ${ed ? "" : `<h2 class="fd-h2">Goal</h2>${rad("goal", GOALS.filter(([k]) => !(k === "lose" && noLose)), noLose && p.goal === "lose" ? "keep" : p.goal || "keep")}${noLose ? `<p class="muted sm">Weight loss is left out ${p.cond.includes("preg") ? "during pregnancy or breastfeeding; ask your OB or midwife about your needs" : ""}.</p>` : ""}`}
+    <h2 class="fd-h2">Anything that changes the advice?</h2><p class="muted sm">Tap any that fit.</p>
+    <div class="chips">${CONDS.map(([k, l]) => `<button type="button" aria-pressed="${p.cond.includes(k)}" data-fdc="${k}">${esc(l)}</button>`).join("")}</div>
+    ${ed ? "" : `<label class="fd-chk"><input type="checkbox" id="fd-wton"${p.wtOn ? " checked" : ""}> Offer a weekly weigh-in in the daily health check</label>`}
+    <label class="fd-chk"><input type="checkbox" id="fd-ask"${p.ask ? " checked" : ""}> After I check off a meal on my List, ask if I want to log the food</label>
+    <label class="fd-chk"><input type="checkbox" id="fd-sug"${(p.sug ?? sugOn()) ? " checked" : ""}> On the Food screen, show a What to do next card, with foods I have logged before and how much of each to eat</label>
+    <div class="dc-nav"><button type="button" class="btn primary lg" data-fdsave>See my numbers</button></div>${NOTMED}`;
+}
+
+function vGuide() {
+  const G = calc(), f = F(), md = mode(), g = goals();
+  if (!G) return `${topBar("Food")}<p class="eyebrow">Food</p><h1>Your numbers</h1><p class="muted">Add your height, weight, and age to get estimates.</p><div class="dc-nav"><button type="button" class="btn primary lg" data-fdgo="setup">Set up</button></div>${NOTMED}`;
+  const N = [], c = G.c;
+  if (!G.adult) N.push(`These standards are for adults. For anyone under 18, growth changes everything; ask a pediatrician or dietitian. Protein only is shown.`);
+  if (c.has("chair")) N.push(`Wheelchair users usually burn fewer calories than standard tables assume, so the estimate may run high. Watch your weight trend and adjust.`);
+  if (c.has("walk")) N.push(`Limited walking lowers daily burn too. Seated strength work helps protect muscle; see the Exercise tab.`);
+  if (c.has("ms")) N.push(`There's no proven MS diet. General healthy eating, lean protein, fruit and vegetables, and fiber are what MS groups recommend. ${a("ms")}, ${a("ms2")}.`);
+  if (c.has("kid")) N.push(`<b>Kidney disease:</b> protein needs depend on your stage and treatment, and too much can strain the kidneys. The app shows the general adult amount and won't raise it. Ask your doctor or a kidney dietitian for your number. ${a("ckd")}.`);
+  if (c.has("dia")) N.push(`<b>Diabetes:</b> carbs move blood sugar the most. Spreading them evenly through the day usually helps. Your care team can set your carb target.`);
+  if (c.has("glp")) N.push(`<b>GLP-1 medicine:</b> appetite can drop so far it's easy to undereat. Experts put protein first so weight lost is mostly fat, not muscle, and pair it with strength work. Many people aim for 80 to 120 g a day. ${a("glp")}.`);
+  if (c.has("preg")) N.push(`<b>Pregnancy or breastfeeding:</b> calorie and protein needs go up. Your OB, midwife, or dietitian should set them. Weight-loss targets are off.`);
+  if (c.has("ed")) N.push(`<b>Eating disorder history:</b> calories, BMI, and weight numbers are hidden. Protein only. If tracking starts to feel bad, stop; that matters more than any number.`);
+  const whyP = { rda: `The general adult amount is 0.8 g per kg of body weight a day. ${a("rda")}.`, older: `At 65 and up, experts suggest 1.0 to 1.2 g per kg to protect muscle. ${a("protage")}.`, olderill: `At 65+ with a chronic illness, experts suggest 1.2 to 1.5 g per kg. ${a("espen")}.`, glp: `While losing weight on a GLP-1, a consensus statement suggests 1.2 to 1.5 g per kg. ${a("glpc")}.`, kid: `General adult amount, not raised because of kidney disease. ${a("ckd")}.` }[G.why];
+  const kcalL = noCal() || !G.adult ? "" : `<section class="fd-card"><h2>Calories</h2>
+      <p>About <b>${num(G.keep)}</b> a day to hold steady.${G.goal === "lose" ? ` To lose about 1 lb a week: <b>${num(G.kcal)}</b>.` : G.goal === "gain" ? ` To gain slowly: about <b>${num(G.kcal)}</b>.` : ""}</p>
+      ${G.goal === "lose" ? `<p class="muted sm">Cutting about 500 a day loses roughly 1 lb a week; 1 to 2 lb a week is the usual safe pace. ${a("nhlbi")}. ${G.floored ? `Your estimate hit the floor: eating under ${num(G.floor)} a day isn't advised without a doctor's supervision${c.has("glp") ? "; the GLP-1 consensus puts the minimum at 1,000 to 1,200" : ""}. ${a("medl")}, ${a("niddk")}.` : `Eating under ${num(G.floor)} a day isn't advised without medical supervision. ${a("medl")}.`}</p>` : ""}
+      ${G.goal === "gain" ? `<p class="muted sm">A rough starting point. Weigh in weekly and adjust.</p>` : ""}
+      <p class="muted fine">Estimated with the Mifflin-St Jeor formula (×${G.af} for ${(ACTS.find((x) => x[0] === G.actK) || ACTS[0])[1].toLowerCase()}), the one dietitians' groups recommend. It lands within about 10% for most people, so treat it as a starting guess. ${a("msj")}.</p></section>`;
+  const bodyL = noCal() ? "" : `<section class="fd-card"><h2>Body</h2>
+      <p>BMI <b>${G.bmi.toFixed(1)}</b>, in the CDC's "${esc(G.cat)}" range. ${a("bmi")}.</p>
+      <p class="muted sm">BMI is a rough screen. It can't tell muscle from fat and can mislead for athletes, older adults, and some bodies. ${a("bmi2")}.</p>
+      ${G.p.waist ? `<p>Waist <b>${G.p.waist} in</b>. ${G.p.waist > (G.p.sex === "f" ? 35 : 40) ? `That's above the ${G.p.sex === "f" ? 35 : 40} in mark where health risks start to climb.` : `Under the ${G.p.sex === "f" ? 35 : G.p.sex === "m" ? 40 : "35 to 40"} in risk mark.`} ${a("waist")}.</p>` : ""}</section>`;
+  const macroL = md === "macro" && !noCal() ? `<section class="fd-card"><h2>Carbs and fat</h2><p>Carbs <b>${G.cLo} to ${G.cHi} g</b> (45 to 65% of calories). Fat <b>${G.fLo} to ${G.fHi} g</b> (20 to 35%). Protein can be 10 to 35%. ${a("amdr")}.</p></section>` : "";
+  return `${topBar("Food")}<p class="eyebrow">Food</p><h1>Your numbers</h1>
+    <p class="muted">Estimates from accepted standards, adjusted with your answers.</p>
+    <section class="fd-card"><h2>Protein</h2><p><b>${G.pLo === G.pHi ? G.pLo : `${G.pLo} to ${G.pHi}`} g a day.</b> ${whyP}</p>
+      ${G.refUsed ? `<p class="muted sm">For higher BMIs this uses the weight at BMI 25 for your height (${r0(G.ref / 0.45359237)} lb), so the target isn't inflated by body fat.</p>` : ""}
+      <p class="muted sm">Spread it out: a palm-sized portion of meat, fish, eggs, dairy, tofu, or beans at each meal gets most people there.</p></section>
+    ${kcalL}${macroL}
+    <section class="fd-card"><h2>Fiber</h2><p>About <b>${G.fiber} g</b> a day (14 g per 1,000 calories). ${a("fiber")}.</p></section>
+    ${bodyL}
+    ${N.length ? `<section class="fd-card"><h2>Because of what you told me</h2><ul class="fd-ul">${N.map((x) => `<li>${x}</li>`).join("")}</ul></section>` : ""}
+    <section class="fd-card"><h2>Targets in use</h2><p class="muted sm">Numbers you type in replace the estimates. Leave a box blank to use the estimate.</p>
+      <div class="fd-grid">
+        <label class="fld"><span>Protein, g</span><input id="fd-gp" type="number" inputmode="numeric" min="0" max="400" value="${f.goals?.p || ""}" placeholder="${G.sug.p}"></label>
+        ${md !== "protein" ? `<label class="fld"><span>Calories</span><input id="fd-gk" type="number" inputmode="numeric" min="0" max="8000" value="${f.goals?.kcal || ""}" placeholder="${G.sug.kcal}"></label>` : ""}
+        ${md === "macro" ? `<label class="fld"><span>Carbs, g</span><input id="fd-gc" type="number" inputmode="numeric" min="0" max="900" value="${f.goals?.c || ""}" placeholder="${G.sug.c}"></label><label class="fld"><span>Fat, g</span><input id="fd-gf" type="number" inputmode="numeric" min="0" max="400" value="${f.goals?.f || ""}" placeholder="${G.sug.f}"></label>` : ""}
+      </div>
+      ${md !== "protein" && f.goals?.kcal && +f.goals.kcal < 1200 ? `<p class="fd-note sm">Under 1,200 a day is usually only done with a doctor watching. ${a("niddk")}.</p>` : ""}
+      <div class="dc-nav"><button type="button" class="btn primary lg" data-fdgsave>Save and start logging</button><button type="button" class="btn ghost lg" data-fdgo="setup">Change my answers</button></div></section>
+    ${NOTMED}
+    <details class="fold fd-src"><summary><b>Sources</b><span class="muted sm">Standards and studies used</span></summary><ul class="fd-ul sm">${Object.keys(SRC).filter((k) => k !== "usda" && k !== "off" && !(noCal() && /^(bmi|bmi2|waist|nhlbi|niddk|medl|msj|amdr)$/.test(k))).map((k) => `<li>${a(k)}</li>`).join("")}</ul></details>`;
+}
+
+function vHome() {

@@ -1,0 +1,75 @@
+  if (petWith && petWith.ext && view !== "pet") petWith = null; // v238: started from Today or Coach, so Back goes straight back there
+  if (petWith && view !== "pet") { const w = petWith; petWith = null; const t = NAV[NAV.length - 1]; if (t && t.v === "pet") NAV.pop(); if (w.ext) PET.setStay(w); else PET.openStay(); go("pet", { back: 1 }); window.scrollTo(0, 0); return true; } // v230: Back after a task with the bot returns to side by side
+  if (view === "task" && taskPet) { const w = taskPet, t = NAV[NAV.length - 1]; taskPet = null; if (t && t.v === "pet") NAV.pop(); PET.openStay(); go("pet", { back: 1 }); window.scrollTo(0, 0); return true; } // v237: back to "What are you working on?" // v236: back to side by side
+  const e = NAV.pop();
+  if (e) { if (e.v === "guide") guideId = e.g; if (e.v === "task" && e.k) taskId = e.k; if (e.v === "guides") gOnly = e.o || ""; go(e.v, { back: 1 }); return true; }
+  if (!ROOTV.has(view)) { go(S.sitrep && planFresh() ? "brief" : "sitrep", { back: 1 }); return true; }
+  return false;
+}
+addEventListener("popstate", () => {
+  navArmed = false;
+  if (navBack()) { navArm(); return; }
+  toast("Swipe back again to close the app."); clearTimeout(navExitT); navExitT = setTimeout(navArm, 3500);
+});
+function navBtn() { const b = $("#b-back"); if (b) b.hidden = ROOTV.has(view) && !NAV.length && !sosView && !triKey || (view === "sitrep" && !!draftSR); }
+function go(v, o = {}) { if (v === "brief" && !S.sitrep) v = "sitrep"; if (view === "fit" && v !== "fit") fitLeave(); if (view === "food" && v !== "food") FOOD.leave(); if (view === "mv" && v !== "mv") MVT.leave(); if (view === "pet" && v !== "pet") PET.leave();
+  if (o.root) NAV = [];
+  else if (!o.back && v !== view) { const t = NAV[NAV.length - 1]; if (t && t.v === v && (v !== "guide" || t.g === guideId)) { NAV.pop(); scrMarkBack(); } else { NAV.push({ v: view, g: shownGuide, o: gOnly, k: taskId }); if (NAV.length > 40) NAV.shift(); } }
+  else if (!o.back && v === "guide" && shownGuide && shownGuide !== guideId) NAV.push({ v: "guide", g: shownGuide });
+  navArm(); view = v; snoozeOpen = false; render(); $("#main").focus({ preventScroll: true }); window.scrollTo({ top: 0 }); }
+
+/* Sitrep */
+const SR = [
+  { k: "time", q: "How much time do you have?", opts: [[15, "15 min"], [30, "30 min"], [60, "1 hour"], [120, "2 hours"], [999, "All day"]] },
+  { k: "fuel", q: "How's your energy?", opts: [[1, "Low"], [2, "Some"], [3, "Good"]] },
+  { k: "loc", q: "Where are you?", opts: [["home", "Home"], ["work", "Work"], ["school", "School"], ["car", "In the car"], ["waiting", "Waiting room or line"], ["out", "Out and about"], ["bed", "In bed"]] },
+  { k: "body", q: "How's your body?", opts: [[1, "Feeling OK"], [2, "Some pain or symptoms"], [3, "Bad day"]] },
+  { k: "head", q: "How are you feeling? Pick up to two.", multi: 2, opts: [["overwhelmed", "Overwhelmed"], ["cantstart", "Can't get started"], ["anxious", "Anxious"], ["bored", "Bored"], ["lonely", "Lonely"], ["scattered", "Scattered"], ["hungry", "Hungry"], ["sleep", "Can't sleep"], ["fine", "Fine"]] },
+  { k: "fire", auto: true, q: "Anything urgent?", opts: [["today", "Something's due today"], ["overdue", "Something's overdue"], ["none", "Nothing urgent"]] },
+  { k: "note", q: "Anything else you want to add? Optional.", text: true },
+  { k: "pain", q: "Pain right now, 0 to 10", opts: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => [n, String(n)]) },
+  { k: "sleep", q: "Sleep last night", opts: [[1, "Bad"], [2, "OK"], [3, "Good"]] },
+  // v137: what kind of symptoms, so the plan can hand you to the right nurse check. Only asked on a pain-or-symptoms day.
+  { k: "sym", q: "What kind of symptoms? Tap any that fit.", multi: 3, opts: [["pain", "Pain"], ["sick", "Sick: cold, flu, fever, stomach"], ["tired", "Wiped out"], ["dizzy", "Dizzy or woozy"], ["skin", "Cut, burn, bite, or rash"], ["flare", "Old symptoms flaring (like MS)"]] },
+  // v173: what kind of tired. Only asked on a low-energy day, on the optional last screen.
+  { k: "tt", q: "What kind of tired? Tap any.", multi: 3, opts: [["body", "Body tired: heavy, weak"], ["brain", "Brain tired: foggy, slow"], ["sleepy", "Sleepy: could nod off"], ["drained", "Drained by people or noise"], ["wired", "Wired but tired"], ["nowhere", "Out of nowhere, rest doesn't fix it"]] }
+];
+const SRQ = SR.slice(0, 4), SR_N = SRQ.length + 1; // four one-tap questions, then one optional "on your mind" screen
+const PLAN_TTL = 3 * 3600e3; // a plan stays put for 3 hours
+const planFresh = () => S.sitrep && Date.now() - (S.sitrep.at || 0) < PLAN_TTL;
+let sosView = false;
+const LBL = (k, v) => SR.find((x) => x.k === k)?.opts?.find((o) => o[0] === v)?.[1] || "";
+// ---- quick triage (start screen + SOS) ----
+let triKey = null;
+const TRI_E = [
+  ["cpr", "Not breathing or collapsed"], ["choking", "Choking"], ["bleeding", "Bad bleeding"], ["stroke", "Face drooping, slurred speech"], ["isitheart", "Chest pain or pressure"],
+  ["seizure", "Seizure"], ["breath", "Trouble breathing or allergic reaction", [["asthma", "Asthma attack, wheezing"], ["isitallergy", "Allergic reaction: swelling, hives, throat tight"], ["cpr", "Not breathing at all"]]],
+  ["lowsugar", "Shaky, sweaty, confused (low blood sugar)"], ["burn", "Burn on the skin"],
+  ["fire", "Fire or smoke", [["kitchenfire", "Fire in the house or kitchen"], ["wildfire", "Wildfire nearby"], ["burn", "Burn on the skin"]]],
+  ["gas", "Gas smell or CO alarm"], ["fallen", "Someone fell, can't get up"],
+  ["poison", "Poison or overdose", [["overdose", "Won't wake up, slow breathing (opioid overdose)"]], `<p><b>Not awake or not breathing? Call 911.</b> Otherwise call Poison Help. Free, 24/7, any language. Have the container in hand.</p><div class="cta-row"><a class="btn sos lg" href="tel:911">Call 911</a><a class="btn primary lg" href="tel:18002221222">Call Poison Help<span class="sm"> 1-800-222-1222</span></a></div>`],
+  ["crisis", "Thoughts of suicide (you or someone else)", [["support", "Help someone who isn't OK"]], `<p><b>Call or text 988.</b> Suicide and Crisis Lifeline. Free, 24/7. If someone is in immediate danger, call 911.</p><div class="cta-row"><a class="btn primary lg" href="tel:988">Call 988</a><a class="btn ghost lg" href="sms:988">Text 988</a></div>`],
+  ["person", "Danger from a person", [["intruder", "Someone broke in"], ["followed", "Being followed"], ["attacker", "Attacker or active threat"], ["grabbed", "Grabbed or held"]]],
+  ["pet", "Pet emergency", [["petcpr", "Not breathing or collapsed"], ["petchoke", "Choking, pawing at mouth"], ["petbleed", "Hit by a car or bleeding"], ["petpoison", "Ate something bad"], ["petheat", "Overheated, panting hard"], ["petbloat", "Dog retching, belly swollen"], ["petpee", "Cat straining, can't pee"], ["petsnake", "Snakebite"], ["petseize", "Seizure"], ["peter", "Not sure if it's an emergency"]], `<p><b>Call your vet or the nearest emergency vet, and head there.</b> Call on the way so they're ready. 911 is for people, not pets.</p><div class=\"cta-row\"><a class=\"btn primary lg\" href=\"https://www.google.com/maps/search/emergency+vet+near+me\" target=\"_blank\" rel=\"noopener\">Find an emergency vet</a></div><p class=\"sm\"><b>Ate something toxic?</b> Animal poison lines, open 24/7. Both charge a fee:</p><div class=\"cta-row\"><a class=\"btn ghost\" href=\"tel:18884264435\">ASPCA <span class=\"sm\">(888) 426-4435</span></a><a class=\"btn ghost\" href=\"tel:18557647661\">Pet Poison Helpline <span class=\"sm\">(855) 764-7661</span></a></div>`],
+  ["animal", "Dangerous animal", [["bear", "Bear"], ["lion", "Mountain lion"], ["dog", "Aggressive dog"], ["snake", "Snakebite"], ["bees", "Bees or wasps swarming"]]],
+  ["wx", "Weather or disaster", [["tornado", "Tornado warning"], ["flood", "Flooding"], ["wildfire", "Wildfire"], ["heat", "Overheating"], ["hypothermia", "Too cold, shivering"], ["nuclear", "Nuclear or radiation alert"], ["power", "Power's out"]]],
+  ["outside", "Lost or stranded", [["lost", "Lost outdoors"], ["water", "Need safe water"], ["hypothermia", "Getting too cold"], ["carbreak", "Car broke down"], ["trapped", "Trapped somewhere"]]],
+];
+const TRI_U = [
+  ["car", "Car trouble", [["jump", "Battery dead"], ["flat", "Flat tire"], ["carbreak", "Broke down on the road"]]],
+  ["home", "Leak, overflow, or power out at home", [["leak", "Leak or burst pipe"], ["toilet", "Toilet overflowing"], ["power", "Power's out"]]],
+  ["money", "Scam or money trouble", [["scam", "Might be a scam"], ["lostwallet", "Lost wallet or phone"], ["medbill", "Bill looks wrong"]]],
+  ["mind", "Panicking or overwhelmed", [["anxious", "Anxious, can't settle"], ["calm", "Angry, about to say something"], ["overwhelmed", "Too much at once"], ["feeling", "Don't know what I feel"]]],
+  ["body", "In pain or worn out", [["pain", "Pain flare"], ["fatigue", "No energy"], ["hungry", "Haven't eaten"]]],
+];
+// ---- top 3 on the start screen ----
+function dueTag(t) {
+  if (!t.due) return "";
+  if (t.rep > 0 && (t.lastDone || 0) >= today0() && dueDays(t.due) > 0) return `<b class="plus">Done today</b> · next ${esc(dueLabel(t.due, t.at).replace(/^Due /, ""))}`;
+  const d = Math.round((new Date(t.due + "T00:00") - today0()) / DAY), left = atLeft(t);
+  if (left != null) return left < 0 ? `<b class="minus">Was due at ${esc(fmtAt(t.at))}</b>` : `<b class="plus">Due at ${esc(fmtAt(t.at))}</b>`;
+  if (t.at && d === 1) return `Due tomorrow at ${esc(fmtAt(t.at))}`;
+  return d < 0 ? `<b class="minus">${-d} day${d === -1 ? "" : "s"} overdue</b>` : d === 0 ? `<b class="plus">Due today</b>` : d === 1 ? "Due tomorrow" : d < 7 ? `Due in ${d} days` : "";
+}
+function vTop3(onList) {
+  const FL = onList ? "" : `<button class="btn ghost sm" data-go="list">Full list</button>`;

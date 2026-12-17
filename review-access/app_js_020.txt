@@ -1,0 +1,91 @@
+  b.addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) down(e); else if (e.key === " " || e.key === "Enter") e.preventDefault(); });
+  b.addEventListener("keyup", (e) => { if (e.key === " " || e.key === "Enter") up(); });
+  b.addEventListener("contextmenu", (e) => e.preventDefault());
+  b.addEventListener("click", (e) => e.preventDefault());
+  $("#clk-close").onclick = () => dl.close(); clkModesBind();
+  dl.addEventListener("close", () => { T2.stop(); bwAutoStop(); clkSave(); const tt = toyDone(); if (["brief", "more", "guide", "toys", "list"].includes(view) || (view === "sitrep" && (tt || $(".gn-card")))) render(); });
+  $("#clk-buzz").onchange = (e) => { S.clk.buzz = e.target.checked; save(); if (e.target.checked) clkBuzz(true); };
+  $("#clk-vol").oninput = (e) => { S.clk.vol = +e.target.value / 100; };
+  $("#clk-vol").onchange = () => { save(); clkSound(true); setTimeout(() => clkSound(false), 120); };
+  $("#clk-sb").onclick = () => clkBoardOpen($("#clk-board").hidden);
+  $("#clk-look").onclick = () => { $("#clk-board").hidden = true; $("#clk-sb").setAttribute("aria-expanded", "false"); const s = $("#clk-skins"); s.hidden = !s.hidden; $("#clk-look").setAttribute("aria-expanded", String(!s.hidden)); if (!s.hidden) { clkSkinPaint(); s.scrollIntoView({ block: "nearest", behavior: "smooth" }); } };
+  $("#clk-more").onclick = () => { const s = $("#clk-panel"); s.hidden = !s.hidden; $("#clk-more").setAttribute("aria-expanded", String(!s.hidden)); };
+  document.addEventListener("click", (e) => { const t = e.target.closest("[data-clk]"); if (t) { e.preventDefault(); openClk(t.dataset.clk); return; } const sk = e.target.closest("[data-gn-skip]"); if (sk) { (S.t2 ||= {}).gn = isoOff(0); save(); const c = sk.closest(".gn-card"); if (c) c.remove(); return; } const g = e.target.closest("[data-go-toys]"); if (g) { e.preventDefault(); if ($("#clk").open) $("#clk").close(); toysFrom = view === "toys" ? toysFrom : view; go("toys"); } });
+  $("#clk-link").onclick = () => toyCopy(S.clk.mode || "click");
+  addEventListener("pagehide", clkSave);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") clkSave(); });
+}
+/* Stim toy modes: clicker, bubble wrap, tap game. Pops and hits count toward today's clicks. */
+function clkMode(m) {
+  S.clk.mode = m;
+  $$("#clk [data-cm]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.cm === m)));
+  $("#clk-stage").hidden = m !== "click"; $("#clk-skins").hidden = true; $("#clk-look").setAttribute("aria-expanded", "false"); $("#clk-board").hidden = true; $("#clk-sb").setAttribute("aria-expanded", "false");
+  $("#bw-stage").hidden = m !== "wrap"; $("#tg-stage").hidden = m !== "game";
+  if (m === "wrap" && !$("#bw-grid").childElementCount) bwSheet();
+  if (m === "wrap") { CR.show(); bwAutoSync(); bwAutoHint(); evHello(); evIntro(); } else bwAutoStop();
+  if (m !== "game") tgStop(true); else tgPaint();
+  $("#clk").classList.toggle("bwg", m === "wrap"); $("#clk").classList.toggle("gdn", m === "garden"); if (m === "wrap") { bwgMenu = false; bwgLay(); requestAnimationFrame(bwgFit); setTimeout(() => CR.wx?.(), 60); }
+  if (m === "click") boxOffer(); else $("#clk-offer")?.remove();
+  T2.show(m); $(".clk-today").hidden = ["breathe", "focus", "garden"].includes(m);
+  tsSync(m);
+}
+/* v127: one big-button shell for Clicker, Spinner, Tap game, Breathe and Focus, same as bubble wrap and the garden.
+   Top: Toys / title / ?. Bottom: the toy's main buttons + Menu. Settings live in the Menu sheet. */
+const TS_MODES = ["click", "spin", "game", "breathe", "focus"];
+const TS = {
+  click: { t: "Clicker", bar: [["Look", "#clk-skins"], ["Sound", "#clk-board"]], x: [["Button look", "#clk-skins"], ["Soundboard", "#clk-board"], ["Stats and feel", "#clk-panel"]], how: "Press and hold the big button. It clicks down, then up when you let go. Every press counts toward today's total. To change the button's look or sound, tap Look or Sound at the bottom of the screen. More settings are in Menu at the bottom right." },
+  spin: { t: "Spinner", bar: [["Spinner look", "#sp-skins"]], x: [["Spinner look", "#sp-skins"]], set: ["#sp-stage > .dt-ck"], how: "Flick the spinner with a finger to spin it. Tap the middle to stop it. It clicks as it turns. To pick a different spinner, tap Spinner look at the bottom of the screen." },
+  game: { t: "Tap game", go: "#tg-go", set: ["#tg-stage .tg-foot .chips", "#tg-snd-o"], setH: "Round", how: "Press Start, then tap the dot as it moves. Misses don't count against you. To pick 30 seconds or No timer, or change the hit sound, tap Menu at the bottom right. With the Notes hit sound, each hit plays a slightly higher note." },
+  breathe: { t: "Breathe", go: "#br-go", set: ["#br-stage .t2-opts"], how: "Press Start and follow the dot around the box: in, hold, out, hold. With Breath sounds on, you hear an inhale on the in-count, an exhale on the out-count, and a soft tap at each hold, so you can do it with your eyes closed. To change the count, how long it runs, the breath sounds, or the music, tap Menu at the bottom right. If you get light-headed, stop and breathe normally. Not medical advice." },
+  focus: { t: "Focus", go: "#fo-go", set: ["#fo-len"], setH: "How long", how: "Press Start and follow the light with your eyes. When it turns gold, tap it. Missing one is fine. To pick how long it runs, tap Menu at the bottom right." },
+};
+const TS_OPEN = { "#clk-skins": () => { if ($("#clk-skins").hidden) $("#clk-look").click(); }, "#clk-board": () => clkBoardOpen(true), "#clk-panel": () => { $("#clk-panel").hidden = false; }, "#sp-skins": () => { if ($("#sp-skins").hidden) $("#sp-skin-b").click(); } };
+const TS_PANELS = ["#clk-skins", "#clk-board", "#clk-panel", "#sp-skins", "#ts-how"];
+let tsBuilt = false;
+function tsBuild() {
+  if (tsBuilt) return; tsBuilt = true;
+  const body = $("#ts-body"); ["#clk-skins", "#clk-board", "#clk-panel"].forEach((q) => body.append($(q)));
+  body.append($("#sp-skins"));
+  $("#ts-hud").append($(".clk-today"));
+  for (const m of TS_MODES) {
+    const c = TS[m], bar = document.createElement("span"), set = document.createElement("div");
+    bar.className = "ts-grp"; bar.dataset.tsm = m; set.className = "ts-grp"; set.dataset.tsm = m;
+    (c.bar || []).forEach(([t, q]) => bar.insertAdjacentHTML("beforeend", `<button type="button" class="btn ghost bwg-big" data-tsp="${q}">${t}</button>`));
+    if (c.go) { const g = $(c.go); g.className = "btn ghost bwg-big ts-go"; bar.append(g); }
+    if (c.setH) set.insertAdjacentHTML("beforeend", `<p class="bwg-h ts-sh">${c.setH}</p>`);
+    (c.set || []).forEach((q) => { const n = $(q); if (n) set.append(n); });
+    $("#ts-slot").append(bar); $("#ts-set").append(set);
+  }
+  $("#ts-toys").innerHTML = [["wrap", "Bubble wrap"], ...BWG_TOYS].map(([k, t]) => `<button type="button" class="btn ghost bwg-tile" data-bwg-toy="${k}">${t}</button>`).join("") + `<button type="button" class="btn ghost bwg-tile g-wide" data-go-toys>All fidget toys</button>`;
+  $("#clk").addEventListener("click", (e) => { const b = e.target.closest("[data-tsp]"); if (b) tsPanel(b.dataset.tsp, b.textContent.trim()); });
+  $("#ts-menu").onclick = () => $("#ts-sheet").hidden ? tsSheet(true) : tsSheet(false);
+  $("#ts-back").onclick = () => tsSheet(false);
+  $("#ts-up").onclick = () => tsSheet(true);
+  $("#clk").addEventListener("click", (e) => { if (e.target.closest("[data-ts-link]")) toyCopy(S.clk.mode || "click"); });
+  $("#ts-help").onclick = () => tsPanel("#ts-how", "How to use");
+  $("#clk").addEventListener("cancel", (e) => { if (!$("#ts-sheet").hidden) { e.preventDefault(); tsSheet(false); } });
+}
+function tsSheet(on) { // on: show the tile list; false: back to the toy
+  const sh = $("#ts-sheet"); TS_PANELS.forEach((q) => $(q).hidden = true);
+  $("#clk-look").setAttribute("aria-expanded", "false"); $("#clk-sb").setAttribute("aria-expanded", "false"); $("#sp-skin-b")?.setAttribute("aria-expanded", "false");
+  sh.hidden = !on; $("#ts-tiles").hidden = false; $("#ts-up").hidden = true; $("#ts-sh-t").textContent = "Menu"; $("#ts-menu").setAttribute("aria-expanded", String(on));
+  if (on) { $("#ts-body").scrollTop = 0; $("#ts-back").focus(); } else if ($("#clk").open) $("#ts-ttl").focus({ preventScroll: true });
+}
+function tsPanel(q, title) {
+  tsSheet(true); $("#ts-tiles").hidden = true; $("#ts-up").hidden = false; $("#ts-sh-t").textContent = title;
+  if (q === "#ts-how") $("#ts-how").innerHTML = `<p>${TS[S.clk.mode]?.how || ""}</p>`;
+  (TS_OPEN[q] || (() => { $(q).hidden = false; }))(); $(q).hidden = false; $("#ts-body").scrollTop = 0; $("#ts-up").focus();
+}
+function tsSync(m) {
+  tsBuild(); const on = TS_MODES.includes(m), d = $("#clk"); d.classList.toggle("tsh", on);
+  if (!$("#ts-sheet").hidden) tsSheet(false);
+  if (!on) return;
+  const c = TS[m]; $("#ts-ttl").textContent = c.t;
+  $$("#ts-slot .ts-grp, #ts-set .ts-grp").forEach((g) => g.hidden = g.dataset.tsm !== m);
+  $("#ts-x").innerHTML = (c.x || []).map(([t, q]) => `<button type="button" class="btn ghost bwg-tile" data-tsp="${q}">${t}</button>`).join("") + `<button type="button" class="btn ghost bwg-tile" data-tsp="#ts-how">How to use</button><button type="button" class="btn ghost bwg-tile" data-ts-link>Copy link to this toy</button>`;
+  $$("#ts-toys [data-bwg-toy]").forEach((b) => b.hidden = b.dataset.bwgToy === m);
+  const snd = $(".t2-snd"); if (snd && snd.parentElement.id !== "g-snd-slot") $("#ts-snd").append(snd);
+  $("#ts-snd").hidden = $("#ts-snd-h").hidden = !snd || snd.hidden || snd.parentElement.id !== "ts-snd";
+}
+const GOB = window.NMGob();
+const BW_SZ = [["n", "Normal", 6, 48], ["b", "Big", 5, 35], ["h", "Huge", 4, 24]]; // v126: fewer, bigger bubbles for tired hands

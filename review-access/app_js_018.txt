@@ -1,0 +1,69 @@
+const sfxName = (k) => { if (k === "mix.all") return "Surprise me: every sound"; const [p, n] = k.split("."), P = SFX.PACKS.find((x) => x[0] === p); if (!P) return CLK_SND.find((x) => x[0] === k)?.[1] || ""; return p === "mix" ? "" : n ? (P[2].find((x) => x[0] === n)?.[1] || "") : P[1]; };
+const sndLabel = (k) => { if (k && k.startsWith("box.")) return boxName(k); if (!k || !k.includes(".")) return CLK_SND.find((x) => x[0] === k)?.[1] || "Thock"; if (k === "mix.all") return "Surprise me"; if (k.startsWith("mix.")) return "Shuffle: " + (SFX.PACKS.find((x) => x[0] === k.slice(4))?.[1] || ""); const [p, n] = k.split("."), P = SFX.PACKS.find((x) => x[0] === p); return P ? `${P[1]}: ${P[2].find((x) => x[0] === n)?.[1] || ""}` : "Thock"; };
+function clkBoardPaint() {
+  const box = $("#clk-board"); if (!box) return; const cur = S.clk.snd;
+  const ch = (k, l, cls = "") => `<button type="button" role="radio" class="${cls}" aria-checked="${cur === k}" data-sb="${k}">${esc(l)}</button>`;
+  const bn = S.clk.boxn === "note" ? "note" : "phrase", sk = BOX.season();
+  box.innerHTML = `<div class="clk-box"><h3 class="cr-h">Music box</h3><p class="clk-note">Each press plays the next bit of a tune. Old public-domain music, played like a little chiptune music box.</p>
+    <div class="fld"><span>This season</span><div class="chips" role="radiogroup" aria-label="Season tunes">${ch("box.season", `${BOX.seasonName(sk)}: all ${BOX.seasonTunes(sk).length}, one after another`, "sb-mix")}</div></div>
+    <div class="fld"><span>Each press plays</span><div class="chips" role="radiogroup" aria-label="Each press plays">${[["phrase", "A short phrase"], ["note", "One note"]].map(([k, l]) => `<button type="button" role="radio" aria-checked="${bn === k}" data-boxn="${k}">${l}</button>`).join("")}</div></div>
+    ${BOX.SEAS.map(([g, gl]) => `<div class="fld"><span>${esc(gl)}</span><div class="chips" role="radiogroup" aria-label="${esc(gl)} tunes">${BOX.TUNES.filter((t) => t.seas[0] === g).map((t) => ch("box." + t.id, t.name)).join("")}</div></div>`).join("")}
+    <p class="clk-note">This season changes on its own as the year goes. The tune name and composer show under the button as it plays.</p></div>
+    <p class="clk-note">One sound per press. Tap a sound to hear it and keep it. Shuffle plays a random one from that pack each press. No voices.</p>
+    <div class="fld"><span>Clicks</span><div class="chips" role="radiogroup" aria-label="Clicks">${CLK_SND.map(([k, l]) => ch(k, l)).join("")}</div></div>
+    <div class="fld"><span>Random</span><div class="chips" role="radiogroup" aria-label="Random">${ch("mix.all", "Surprise me: every sound", "sb-mix")}</div></div>
+    ${SFX.PACKS.map(([p, pl, list]) => `<div class="fld"><span>${esc(pl)}</span><div class="chips" role="radiogroup" aria-label="${esc(pl)}">${ch("mix." + p, "Shuffle", "sb-mix")}${list.map(([n, l]) => ch(p + "." + n, l)).join("")}</div></div>`).join("")}`;
+  $$("#clk-board [data-sb]").forEach((b) => { const t = b.dataset.sb.startsWith("box.") && BOX.tune(b.dataset.sb.slice(4)); if (t) b.title = `${t.name}, ${t.by}`;
+    b.onclick = () => { if (S.clk.snd !== b.dataset.sb) BOX.pos.list = ""; S.clk.snd = b.dataset.sb; save(); clkBoardPaint(); clkSndShow(); clkSound(true); setTimeout(() => clkSound(false), 120); }; });
+  $$("#clk-board [data-boxn]").forEach((b) => b.onclick = () => { S.clk.boxn = b.dataset.boxn; save(); clkBoardPaint(); });
+}
+function clkBoardOpen(on) { const s = $("#clk-board"); s.hidden = !on; $("#clk-sb").setAttribute("aria-expanded", String(on)); if (on) { $("#clk-skins").hidden = true; $("#clk-look").setAttribute("aria-expanded", "false"); clkBoardPaint(); s.scrollIntoView({ block: "nearest", behavior: "smooth" }); } }
+function clkSndShow() { const b = $("#clk-sb"); if (b) b.textContent = "Sound: " + sndLabel(S.clk.snd); const n = $("#clk-now"); if (n) n.textContent = ""; }
+const CLK_SND = [["thock", "Thock"], ["clack", "Clack"], ["soft", "Soft"], ["pop", "Pop"], ["off", "Silent"]]; // one sound per press, no voices
+const CLK_TAG = [["stressed", "Stressed"], ["excited", "Excited"], ["overwhelmed", "Overwhelmed"], ["bored", "Bored"], ["focused", "Focused"], ["unsure", "Not sure"]];
+let clkAC = null, clkNoise = null, clkSaveT = 0, clkHap = null, clkDirty = false;
+function clkAudio() {
+  if (!clkAC) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; clkAC = new A();
+    const n = clkAC.sampleRate * 0.05, b = clkAC.createBuffer(1, n, clkAC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2; clkNoise = b; }
+  if (clkAC.state === "suspended") clkAC.resume();
+  return clkAC;
+}
+function clkSound(down, force) {
+  const kind = force || S.clk.snd; if (S.clk.snd === "off" || kind === "off") return;
+  const ac = clkAudio(); if (!ac) return;
+  if (kind.startsWith("box.")) { if (!down) return; const r = BOX.play(ac, kind, S.clk.vol, S.clk.boxn); const n = $("#clk-now"); if (r && n) n.textContent = `${r.name} (${BOX.tune(r.id).by}), part ${r.part} of ${r.of}`; return; }
+  if (kind.includes(".")) { if (!down) return; const k = SFX.play(ac, kind, S.clk.vol * 0.9); if (k && kind.startsWith("mix.")) { const n = $("#clk-now"); if (n) n.textContent = sfxName(k); } return; }
+  const t = ac.currentTime, v = Math.max(0, Math.min(1, S.clk.vol)), out = ac.createGain(); out.gain.value = v; out.connect(ac.destination);
+  if (kind === "pop") { // bubble pop: a bright snap plus a short falling body. Nothing on release.
+    if (!down) return;
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.setValueAtTime(520 + Math.random() * 120, t); o.frequency.exponentialRampToValueAtTime(110, t + 0.06);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.9, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08); o.connect(g).connect(out); o.start(t); o.stop(t + 0.1);
+    const n = ac.createBufferSource(), f = ac.createBiquadFilter(), ng = ac.createGain(); n.buffer = clkNoise; f.type = "bandpass"; f.frequency.value = 1700 + Math.random() * 600; f.Q.value = 1.1;
+    ng.gain.setValueAtTime(1.1, t); ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.025); n.connect(f).connect(ng).connect(out); n.start(t); n.stop(t + 0.05);
+    return;
+  }
+  const P = { thock: { f0: 150, f1: 48, len: 0.16, body: 0.9, nf: 1600, ng: 0.55, q: 0.8 }, clack: { f0: 340, f1: 140, len: 0.09, body: 0.55, nf: 3800, ng: 0.8, q: 1.6 }, soft: { f0: 110, f1: 55, len: 0.12, body: 0.6, nf: 900, ng: 0.12, q: 0.7 } }[kind];
+  const up = !down, body = ac.createOscillator(), bg = ac.createGain();
+  body.type = "sine"; body.frequency.setValueAtTime(up ? P.f0 * 1.6 : P.f0, t); body.frequency.exponentialRampToValueAtTime(up ? P.f0 : P.f1, t + (up ? 0.03 : 0.07));
+  bg.gain.setValueAtTime(0.0001, t); bg.gain.exponentialRampToValueAtTime(P.body * (up ? 0.18 : 1), t + 0.003); bg.gain.exponentialRampToValueAtTime(0.0001, t + (up ? 0.04 : P.len));
+  body.connect(bg).connect(out); body.start(t); body.stop(t + P.len + 0.02);
+  const ns = ac.createBufferSource(), nf = ac.createBiquadFilter(), ng = ac.createGain();
+  ns.buffer = clkNoise; nf.type = "bandpass"; nf.frequency.value = up ? P.nf * 1.5 : P.nf; nf.Q.value = P.q;
+  ng.gain.setValueAtTime(P.ng * (up ? 0.35 : 1), t); ng.gain.exponentialRampToValueAtTime(0.0001, t + (up ? 0.015 : 0.03));
+  ns.connect(nf).connect(ng).connect(out); ns.start(t); ns.stop(t + 0.05);
+}
+// Bubble wrap pops (v105). Short, bright synth pops; "Classic" is the old rounder one.
+const BW_POPS = [["snap", "Snap", "Bright and sharp"], ["crisp", "Crisp", "Like real bubble wrap"], ["bloop", "Bloop", "Rising water bubble"], ["cork", "Cork", "Little pop gun"], ["tiny", "Tiny", "High and light"], ["rand", "Random", "A different pop each time"], ["classic", "Classic", "The old rounder pop"]];
+let bwLastPop = "";
+function bwPopSound(force) {
+  if (S.clk.snd === "off") return; const ac = clkAudio(); if (!ac) return;
+  let k = force || S.clk.bwp || "snap";
+  if (k === "classic") return clkSound(true, "pop");
+  if (k === "rand") { const pool = ["snap", "crisp", "bloop", "cork", "tiny"].filter((x) => x !== bwLastPop); k = pool[Math.floor(Math.random() * pool.length)]; }
+  bwLastPop = k;
+  const t = ac.currentTime + 0.002, out = ac.createGain(), j = 0.92 + Math.random() * 0.16; out.gain.value = Math.max(0, Math.min(1, S.clk.vol)) * 0.6 * (bwAutoNow ? 0.5 : 1); out.connect(ac.destination);
+  const osc = (type, f0, f1, at, len, peak) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0 * j, t + at); o.frequency.exponentialRampToValueAtTime(f1 * j, t + at + len); g.gain.setValueAtTime(0.0001, t + at); g.gain.exponentialRampToValueAtTime(peak, t + at + 0.0015); g.gain.exponentialRampToValueAtTime(0.0001, t + at + len); o.connect(g).connect(out); o.start(t + at); o.stop(t + at + len + 0.02); };
+  const nz = (type, f, q, at, len, peak) => { const n = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = clkNoise; fl.type = type; fl.frequency.value = f * j; fl.Q.value = q; g.gain.setValueAtTime(peak, t + at); g.gain.exponentialRampToValueAtTime(0.0001, t + at + len); n.connect(fl).connect(g).connect(out); n.start(t + at); n.stop(t + at + len + 0.02); };
+  if (k === "snap") { nz("highpass", 2600, 0.7, 0, 0.012, 1.5); osc("sine", 2400, 700, 0, 0.028, 0.5); osc("triangle", 1300, 380, 0, 0.04, 0.3); }
+  else if (k === "crisp") { nz("bandpass", 4200, 0.9, 0, 0.007, 1.7); nz("bandpass", 2300, 3, 0.004, 0.02, 0.7); osc("sine", 1050, 460, 0.002, 0.035, 0.45); }
+  else if (k === "bloop") { nz("highpass", 3200, 0.7, 0, 0.004, 0.5); osc("sine", 320, 1150, 0, 0.055, 0.75); osc("sine", 640, 2300, 0, 0.03, 0.15); }

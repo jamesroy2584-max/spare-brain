@@ -1,0 +1,105 @@
+  medical: ["Find the insurance card", "Write down your questions", "Call the office or use the portal", "Put the date on the calendar"],
+  work: ["Open the file", "Write a rough first line", "Fix it up", "Send or submit it"],
+  social: ["Pick one person", "Write a short message", "Send it"],
+  fun: ["Pick one thing", "Set an end time", "Enjoy it, no guilt"],
+  selfcare: ["Drink some water", "Set a 10-minute timer", "Do the smallest version"],
+};
+const GENERIC_STEPS = ["Set a 10-minute timer", "Do the first tiny piece", "Take a short break", "Mark it done"];
+const NOTE_SUGG = {
+  sos: ["Someone collapsed", "Someone is choking", "Stroke signs", "Bad bleeding", "Something's on fire", "I smell gas", "I fell", "Overheating", "Tornado warning", "Flooded road"],
+  surv: ["Bear nearby", "Aggressive dog", "Snakebite", "Bee swarm", "Lost on a trail", "Someone's following me", "Someone broke in", "Wildfire nearby"],
+  prep: ["Power's out", "Pipe is leaking", "Car broke down", "Weird call, maybe a scam", "Lost my wallet"],
+  life: ["Kitchen's a mess", "Meds not taken", "Haven't showered", "Teeth not brushed", "Can't make myself do basics", "Bills to pay", "Need to call someone", "Inbox is out of control", "Can't focus", "Haven't eaten", "In pain", "Can't sleep", "Big deadline", "Studying for a test", "Stuck waiting", "Angry, about to reply", "Need to apologize", "Hard conversation coming", "Friend is struggling", "Too many asks", "Medical bill looks wrong", "Car won't start", "Toilet's clogged"],
+};
+const SEARCH_SUGG = ["pain", "can't sleep", "bills", "fire", "bear", "hike", "birds", "flat tire", "apologize", "say no", "holidays", "halloween", "awkward", "paint", "drill"];
+const LABEL_SUGG = ["This one", "Turn here", "Push", "Pull", "Off", "On", "Check this", "Don't touch", "Clean this", "Size is here"];
+const suggRow = (items, target, mode, extraCls = "") => items.length ? `<div class="sugg ${extraCls}" role="group" aria-label="Suggestions">${items.map((it) => { const [label, val, meta] = Array.isArray(it) ? it : [it, it, ""]; return `<button type="button" class="sg" data-st="${target}" data-sm="${mode}" data-sv="${esc(val)}"${meta ? ` data-meta="${esc(meta)}"` : ""}>${mode === "line" || mode === "comma" ? "+ " : ""}${esc(label)}</button>`; }).join("")}</div>` : "";
+function applySugg(b) {
+  const el = document.getElementById(b.dataset.st); if (!el) return;
+  const v = b.dataset.sv, mode = b.dataset.sm;
+  if (mode === "line") el.value = el.value.trim() ? el.value.replace(/\s+$/, "") + "\n" + v : v;
+  else if (mode === "comma") el.value = el.value.trim() ? el.value.replace(/[\s,.]+$/, "") + ", " + v.charAt(0).toLowerCase() + v.slice(1) : v;
+  else el.value = v;
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+  if (mode === "line" || mode === "comma") b.remove();
+  if (b.dataset.meta) { try { sgMeta(JSON.parse(b.dataset.meta)); } catch (_) {} }
+}
+document.addEventListener("click", (e) => { const b = e.target.closest(".sg"); if (b) { e.preventDefault(); applySugg(b); } });
+/* editor: title ideas by category, as-you-type matches, step ideas, due dates */
+function titleSugg() {
+  const q = ($("#f-title")?.value || "").trim().toLowerCase();
+  const past = [...new Set(S.tasks.map((t) => t.title))];
+  const ideas = Object.entries(IDEAS).flatMap(([c, L]) => L.map((x) => ({ ...x, c })));
+  let pool;
+  if (q.length >= 2) {
+    const hit = (t) => t.toLowerCase().includes(q) && t.toLowerCase() !== q;
+    pool = [...past.filter(hit).map((t) => [t, t, ""]), ...ideas.filter((x) => hit(x.t)).map((x) => [x.t, x.t, JSON.stringify({ c: x.c, m: x.m, e: x.e, tiny: x.tiny })]), ...GUIDES.filter((g) => g.id !== "trapped" && (hit(g.title) || [g.short, ...(g.m?.kw || [])].some((k) => k.toLowerCase().includes(q)))).map((g) => [g.title, g.title, JSON.stringify({ g: g.id })])];
+  } else {
+    pool = ideas.filter((x) => x.c === E.cat).slice(0, 6).map((x) => [x.t, x.t, JSON.stringify({ c: x.c, m: x.m, e: x.e, tiny: x.tiny })]);
+  }
+  $("#f-title-s").innerHTML = (q.length >= 2 ? (pool.length ? `<p class="sg-h">Similar ideas. Tap one to use it as the task name.</p>` : "") : `<p class="sg-h">Ideas for ${esc(CATS[E.cat]?.label || "this")}. Tap one, or type your own.</p>`) + suggRow(pool.slice(0, 6), "f-title", "set");
+}
+// v151: emergency and safety guides never offer their steps for an everyday task ("Feed dog lunch" was getting the loose-dog steps).
+const NO_STEP_GRP = new Set(["sos", "surv", "safe", "isit", "bump", "resist"]);
+// Only specific keywords count (ones 2 or fewer guides share). "dog" is a search tag on 15 guides; "dog choking" is a match.
+let KWN = null; const kwN = () => { if (!KWN) { KWN = {}; GUIDES.forEach((g) => (g.m?.kw || []).forEach((k) => { KWN[k] = (KWN[k] || 0) + 1; })); } return KWN; };
+function stepSugg() {
+  const title = ($("#f-title")?.value || "").toLowerCase(), have = ($("#f-notes")?.value || "").toLowerCase();
+  const g = GUIDES.find((x) => !NO_STEP_GRP.has(x.grp) && (x.m?.kw || []).some((k) => kwN()[k] <= 2 && new RegExp("\\b" + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b").test(title)));
+  const guess = Object.entries(KEYWORDS).find(([, L]) => L.some((k) => new RegExp("\\b" + k + "\\b").test(title)))?.[0];
+  const bank = [...(STEP_BANK[guess || E.cat] || []), ...GENERIC_STEPS].filter((x) => !have.includes(x.toLowerCase()));
+  $("#f-notes-s").innerHTML = `<p class="sg-h">Tap a suggestion below to add it as the next step.</p>` + (g && !have ? `<div class="sugg"><button type="button" class="sg wide" data-st="f-notes" data-sm="set" data-sv="${esc(g.steps.join("\n"))}">Use the "${esc(g.title)}" guide steps</button></div>` : "") + suggRow([...new Set(bank)].slice(0, 7), "f-notes", "line");
+}
+function sgMeta(m) {
+  if (m.g) { const g = GUIDES.find((x) => x.id === m.g); m = { m: g.mins, e: g.e, steps: g.steps, gid: g.id }; }
+  if (m.c && CATS[m.c]) { E.cat = m.c; $$("#f-cat button").forEach((x) => x.setAttribute("aria-checked", x.dataset.v === m.c)); }
+  if (m.m) { const v = MINS.find((x) => x >= m.m) || 120; E.mins = v; $$("#f-mins button").forEach((x) => x.setAttribute("aria-checked", x.dataset.v === String(v))); }
+  if (m.e) { E.eff = m.e; $$("#f-eff button").forEach((x) => x.setAttribute("aria-checked", x.dataset.v === String(m.e))); }
+  const n = $("#f-notes");
+  if (n && !n.value.trim()) { if (m.steps) n.value = m.steps.join("\n"); else if (m.tiny) n.value = "Smallest version: " + m.tiny; }
+  if (m.gid) { E.guide = m.gid; fGuide(); }
+  stepSugg();
+}
+function dueSugg() {
+  const d = (k) => { const x = new Date(); x.setHours(12); x.setDate(x.getDate() + k); return x.toISOString().slice(0, 10); };
+  const wd = new Date().getDay(), toSat = (6 - wd + 7) % 7 || 7, toMon = (8 - wd) % 7 || 7;
+  $("#f-due-s").innerHTML = suggRow([["Today", d(0)], ["Tomorrow", d(1)], ["This weekend", d(toSat)], ["Next week", d(toMon)], ["In a month", d(30)], ["No date", ""]], "f-due", "set", "tight");
+}
+function atSugg() {
+  $("#f-at-s").innerHTML = suggRow([["9 AM", "09:00"], ["Noon", "12:00"], ["3 PM", "15:00"], ["6 PM", "18:00"], ["8 PM", "20:00"], ["No set time", ""]], "f-at", "set", "tight");
+}
+function nextAtDate(at) { const [h, m] = at.split(":").map(Number), x = new Date(); x.setHours(h, m, 0, 0); return isoOff(x > Date.now() ? 0 : 1); }
+function sitList(sr) {
+  let L = [...NOTE_SUGG.life, ...NOTE_SUGG.prep];
+  if (sr.loc === "car" || sr.loc === "out") L = ["Car broke down", "Flooded road", "Overheating", "Stuck waiting", ...L];
+  if (sr.body >= 2) L = ["In pain", "Too hot", ...L];
+  if (sr.fuel === 1) L = ["Wiped out", ...L];
+  L = L.filter((x) => !["Haven't eaten", "Can't sleep", "Can't focus"].includes(x)); // already in the feelings row
+  const T = sr.tags || [];
+  return [...new Set([...T, ...L])].slice(0, Math.max(14, T.length));
+}
+
+/* Ask Perplexity: opens a pre-filled search in a new tab */
+const pplx = (q) => "https://www.perplexity.ai/search/new?q=" + encodeURIComponent(q.slice(0, 3000));
+const askBtn = (q, label = "Ask Perplexity") => `<a class="btn ghost ask" href="${esc(pplx(q))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>${esc(label)}</a>${navigator.onLine ? "" : `<p class="muted fine off-note">You're offline. Ask Perplexity needs internet. The guides here still work.</p>`}`;
+// Curated "second opinion" prompt: every sitrep answer + top tasks + the guide we picked.
+const SR_NAMES = { loc: "Where", time: "Time", fuel: "Energy", body: "Body", head: "Head", fire: "Urgent", who: "Who's around", note: "Notes" };
+function srMissing(sr) { return SR.filter((q) => !q.auto).filter((q) => { const v = sr[q.k]; return v == null || v === "" || (Array.isArray(v) && !v.length); }).map((q) => SR_NAMES[q.k]).filter(Boolean); }
+function fullPrompt(sr) {
+  const L = (k) => LBL(k, sr[k]);
+  const line = (k, txt) => txt ? `- ${k}: ${txt}` : "";
+  const R = (typeof ranked === "function" ? todayRanked() : []);
+  const fits = R.filter((r) => r.fits).slice(0, 5), rest = fits.length ? [] : R.slice(0, 3);
+  const tl = (r, i) => {
+    const t = r.t, d = t.due ? Math.round((new Date(t.due + "T00:00") - today0()) / DAY) : null;
+    const due = d == null ? "" : d < 0 ? `, ${-d} day${d === -1 ? "" : "s"} overdue` : d === 0 ? ", due today" : d === 1 ? ", due tomorrow" : `, due in ${d} days`;
+    const due2 = due && t.at && d >= 0 ? due + " at " + fmtAt(t.at) : due;
+    return `${i + 1}. ${t.title} (about ${fmtMins(effMins(t))}, ${EFF[(t.eff || 2) - 1][1].toLowerCase()}${due2})`;
+  };
+  const G = rankGuides(sr), g = G[0]?.g;
+  const parts = [
+    "Help me decide what to do next. Here's my situation right now:",
+    line("Where", L("loc")),
+    line("Time I have", L("time")),
+    line("Energy", L("fuel")),
+    line("Body (pain or symptoms)", L("body")),

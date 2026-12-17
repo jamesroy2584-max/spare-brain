@@ -1,0 +1,139 @@
+    line("How I feel", (sr.head || []).map((h) => LBL("head", h)).join(", ")),
+    line("Anything urgent", L("fire")),
+    line("Who's around", L("who")),
+    line("Notes", (sr.note || "").trim()),
+    sr.pain != null ? line("Pain (0-10, rated by what it stops me doing)", NMP.word(sr.pain)) : "",
+    sr.sleep ? line("Sleep last night", ["", "bad", "OK", "good"][sr.sleep]) : "",
+    fits.length ? "\nMy task list, best fits first:\n" + fits.map(tl).join("\n")
+      : rest.length ? "\nNothing on my list fits right now. Closest tasks:\n" + rest.map(tl).join("\n")
+      : "\nMy task list is empty.",
+    g ? `\nThe app suggested this guide: ${g.title} (${g.short}).` : "",
+    NMF.prompt(),
+    NMHX.prompt(),
+    "\nPlease answer in this format:",
+    "1. The ONE thing to do first, and why, in two sentences.",
+    "2. Three to five short numbered steps to do it, sized to my time and energy.",
+    "3. What to do after that, if I still have time and energy.",
+    "4. One thing I can skip or put off today without guilt.",
+    "Keep it short, plain, and kind. No jargon. If anything here sounds like a safety or health emergency, tell me to call 911 first.",
+  ];
+  return parts.filter(Boolean).join("\n");
+}
+function secondOpinion(sr) {
+  const miss = srMissing(sr).filter((x) => x !== "Notes");
+  const q = fullPrompt(sr);
+  return `<section class="second" aria-label="Second opinion">
+    <p class="eyebrow">Optional</p>
+    <h2>Want another opinion? Ask Perplexity.</h2>
+    <p class="muted">Sends your check-in answers and your top 3 tasks to Perplexity as one ready-made question. You get a short plan back.</p>
+    ${miss.length ? `<p class="muted sm">You skipped: ${esc(miss.join(", "))}. It still works. More answers give Perplexity more to go on.</p>` : `<p class="muted sm">You answered every check-in question.</p>`}
+    <div class="cta-row">${askBtn(q, "Ask Perplexity with all of this")}</div>
+    <details class="sent"><summary>See exactly what gets sent</summary><pre tabindex="0">${esc(q)}</pre></details>
+    <p class="muted fine">Your answers and task names go to Perplexity only if you tap. Needs internet.</p>
+  </section>`;
+}
+function briefQuery(sr) { return fullPrompt(sr); }
+const SOS_BANNER = `<section class="sos-ban" role="alert"><p><b>If anyone is in danger, call 911 now.</b> Then use a guide while you wait.</p><a class="btn sos lg" href="tel:911">Call 911</a></section>`;
+
+/* Briefing */
+/* ---- what the note says: loose word matching plus a few plain-language synonyms ---- */
+const stemW = (w) => w.length > 5 && w.endsWith("ing") ? w.slice(0, -3) : w.length > 4 && w.endsWith("ed") ? w.slice(0, -2) : w.length > 4 && w.endsWith("es") ? w.slice(0, -2) : w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w;
+const stemT = (t) => " " + String(t || "").toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean).map(stemW).join(" ") + " ";
+const SPOOKY = /\b(supernatural|paranormal|ghost|ghosts|ghostly|haunt\w*|spirit|spirits|spook\w*|entity|entities|demon\w*|possess\w*|poltergeist|apparition|shadow (people|figure)|presence)\b/;
+const NOTE_SYN = [
+  [/\b(invad\w*|invasion|intruder|prowler|broke in|break in|breaking in|someone (is )?(in|inside) (my|the) (house|home))\b/, "intruder broke in", (t) => !SPOOKY.test(t)],
+  [SPOOKY, "ghost paranormal haunted bump in the night"],
+  [/\b(exhaust\w*|wiped out|worn out|tired|no energy)\b/, "fatigue tired no energy"],
+  [/\b(sad|depress\w*|down|low mood|crying)\b/, "sad low mood"],
+  [/\b(panic\w*|freaking out|scared|afraid|terrified)\b/, "anxious panic scared"],
+  [/\b(hurt\w*|ache\w*|aching|sore)\b/, "pain"],
+];
+// plain words for the core guides, which have no keyword list of their own
+const CORE_KW = {
+  overwhelmed: ["overwhelmed", "too much", "so much to do", "swamped", "buried", "everything at once", "brain dump"],
+  cantstart: ["cant start", "cant get started", "procrastinating", "procrastinate", "stuck", "unmotivated", "no motivation", "putting it off", "avoiding"],
+  bored: ["bored", "boring", "nothing to do"],
+  fatigue: ["tired", "exhausted", "no energy", "wiped out", "worn out", "fatigue", "drained", "sleepy", "low battery"],
+  pain: ["pain", "hurt", "hurting", "ache", "aching", "sore", "flare", "flare up", "headache", "cramps"],
+  anxious: ["anxious", "anxiety", "panic", "worried", "nervous", "scared", "freaking out", "racing thoughts"],
+  sleep: ["cant sleep", "insomnia", "up all night", "wide awake"],
+  waiting: ["waiting", "stuck waiting", "waiting room", "in line"],
+  lonely: ["lonely", "isolated", "no one to talk to", "miss my"],
+  hungry: ["hungry", "havent eaten", "starving", "need to eat", "snack"],
+  weekly: ["plan the week", "week ahead", "weekly reset"],
+  maint: ["home repair", "maintenance", "fix the house"],
+  deadline: ["deadline", "due today", "big deadline"],
+  mess: ["kitchen a mess", "place is a mess", "house is a mess", "dirty"],
+};
+const kwOf = (g) => [...(g.m?.kw || []), ...(CORE_KW[g.id] || [])];
+function noteText(sr) { const t = " " + String(sr.note || "").toLowerCase() + " "; return t + NOTE_SYN.filter(([re, , ok]) => re.test(t) && (!ok || ok(t))).map(([, add]) => add).join(" ") + " "; }
+// points per guide from the note alone
+function noteScores(sr) {
+  const out = new Map(); if (!(sr.note || "").trim()) return out;
+  const nt = stemT(noteText(sr));
+  for (const g of GUIDES) {
+    if (g.id === "trapped") continue;
+    let s = 0;
+    for (const k of kwOf(g)) { const ks = stemT(k); if (ks.trim().length > 1 && nt.includes(ks)) s += ks.trim().includes(" ") ? 45 : 35; }
+    const tw = stemT(g.title).trim().split(" ").filter((w) => w.length >= 5);
+    for (const w of tw) if (nt.includes(" " + w + " ")) s += 8;
+    if (s) out.set(g.id, Math.min(s, 160));
+  }
+  // Numbness or weakness on its own is everyday MS. It only points to the stroke check with a real warning sign, or in an arm or hand
+  // (sudden, one side, face, arm, speech, vision, worst headache). Otherwise it points to the relapse check.
+  const raw = " " + String(sr.note || "").toLowerCase().replace(/[’']/g, "") + " ";
+  if (/numb|weak|tingl|pins and needles|cant feel/.test(raw)) {
+    const red = /sudden|out of nowhere|all at once|just started|came on fast|one side|whole side|left side|right side|face|droop|arm and leg|slur|speech|cant (speak|talk)|find (the )?words|vision|cant see|blind|double|worst headache|confus/.test(raw);
+    // Arm, or hand numbness or weakness: be cautious, stroke check first, relapse check right after.
+    // Hand or finger tingling alone is everyday MS: relapse check only.
+    const tingOnly = !/numb|weak|cant feel|dropping|drop things/.test(raw);
+    const arm = /\barms?\b/.test(raw) || (!tingOnly && /\bhands?\b|\bfingers?\b|\bgrip\b/.test(raw));
+    if (red || arm) out.set("stroke", Math.max(out.get("stroke") || 0, 80));
+    if (!red && GUIDES.some((x) => x.id === "msrelapse")) out.set("msrelapse", Math.max(out.get("msrelapse") || 0, 50));
+  }
+  return out;
+}
+const spookyNote = (sr) => SPOOKY.test(" " + String(sr.note || "").toLowerCase() + " ");
+const invadeNote = (sr) => /\b(invad\w*|invasion|intruder|broke in|break in|breaking in)\b/.test(String(sr.note || "").toLowerCase());
+function rankGuides(sr) {
+  const NS = noteScores(sr);
+  const head = sr.head || [], note = " " + (sr.note || "").toLowerCase() + " ";
+  return GUIDES.map((g) => {
+    const m = g.m || {}; let s = 0;
+    if (meHide(g)) s -= 500;
+    if (sr.loc === "trapped") s += g.id === "trapped" ? 1000 : -50;
+    else if (g.id === "trapped") s -= 1000;
+    if (sr.fire === "emergency") s += g.grp === "sos" ? 60 : g.grp === "surv" ? 45 : -40;
+    else if (URGENT(g) && g.id !== "trapped") s -= 25;
+    if (sr.body === 3 && g.id === "pain") s += 90;
+    if (sr.fuel === 1 && g.id === "fatigue") s += 80;
+    if (sr.fire === "today" && g.id === "deadline") s += 25;
+    if (sr.fire === "overdue" && g.id === "overwhelmed") s += 12;
+    head.forEach((h, i) => { if ((m.head || []).includes(h)) s += 50 - i * 6; });
+    if (m.body && m.body.includes(sr.body)) s += 20;
+    if (m.fuel && m.fuel.includes(sr.fuel)) s += 20;
+    if (m.fire && m.fire.includes(sr.fire)) s += 15;
+    const ns = NS.get(g.id) || 0; if (ns) s += URGENT(g) ? 200 + ns : 60 + ns * 2; // what you typed counts most
+    if (sr.loc && (m.loc || []).includes(sr.loc)) s += 10;
+    if (sr.who && (m.who || []).includes(sr.who)) s += 12;
+    const fb = { car: "waiting", waiting: "waiting", out: "waiting", school: "study", work: "inbox", home: "mess", bed: "sleep" }[sr.loc];
+    if (fb === g.id) s += 8;
+    if (sr.time && g.mins > sr.time) s -= 15;
+    if (sr.fuel && g.e > sr.fuel) s -= 10;
+    return { g, s };
+  }).sort((a, b) => b.s - a.s);
+}
+// v263: the recap repeats the person's own check-in answers, word for word, then names what's actually due.
+function readPairs(sr) {
+  const lab = (k) => { const q = SR.find((x) => x.k === k), o = q && q.opts.find((x) => x[0] === sr[k]); return o ? o[1] : ""; };
+  const P = [], wl = lab("loc") || { trapped: "Trapped or stuck" }[sr.loc];
+  if (wl) P.push(["Where", wl]);
+  if (sr.time) P.push(["Time free", lab("time") || fmtMins(sr.time)]);
+  if (sr.fuel) P.push(["Energy", lab("fuel")]);
+  if (sr.body) P.push(["Body", lab("body")]);
+  const hq = SR.find((x) => x.k === "head"), h = (sr.head || []).map((x) => (hq.opts.find((o) => o[0] === x) || [0, ""])[1]).filter(Boolean);
+  if (h.length) P.push(["Feeling", h.join(" and ")]);
+  const nt = (sr.note || "").trim(); if (nt) P.push(["Your note", `"${nt.length > 90 ? nt.slice(0, 88) + "…" : nt}"`]);
+  return P;
+}
+function readLine(sr) { const P = readPairs(sr); return P.length ? "You checked in. " + P.map(([k, v]) => `${k}: ${v}.`).join(" ") : "You skipped the check-in questions."; }

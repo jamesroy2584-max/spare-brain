@@ -1,0 +1,90 @@
+const bwSz = () => BW_SZ.find((x) => x[0] === (S.clk.bwz || "n")) || BW_SZ[0];
+window.NMVisitors?.(GOB, () => S.clk.gob?.hol !== false);
+window.NMWing?.(GOB);
+window.NMWings2?.(GOB);
+window.NMWings3?.(GOB);
+let bwGob = {};
+const CR = window.NMCrawl({ petPop: (el) => { if (typeof PET !== "undefined" && PET && PET.pop) PET.pop(el); }, petVisit: (r, mx) => (typeof PET !== "undefined" && PET && PET.crawlVisit ? PET.crawlVisit(r, mx) : ""), lay: () => bwgLay(), S: () => S, save: () => save(), esc, $, $$, GOB, audio: () => clkAudio(), sheet: () => bwSheet(), left: () => bwLeft(), done: (ms) => bwDone(ms), popAt: (b, from) => bwPop(b, from), auto: () => bwAutoIv > 0, autoOff: () => { S.clk.bwa = "off"; save(); bwAutoSync(); } });
+if (/[?&]qa\b/.test(location.search)) { window.__wx = () => CR.wxQa?.(); window.__wxF = (v, f) => CR.wxForce?.(v, f); }
+const gobSt = () => (S.clk.gob ??= { odds: "rare", n: {} });
+function bwSheet() {
+  const [, , BW_C, BW_N] = bwSz(); $("#bw-grid").style.gridTemplateColumns = `repeat(${BW_C}, 1fr)`; $("#bw-grid").dataset.cols = BW_C;
+  $("#bw-grid").innerHTML = Array.from({ length: BW_N }, (_, i) => `<button type="button" class="bw-b" data-bw="${i}" aria-label="Bubble"></button>`).join("");
+  // Hide goblins. Rare: usually 1 to 3 a sheet. Lots: a small infestation.
+  CR.reset(); if (CR.on()) { bwGob = CR.spawn(BW_N, gobSt().odds); bwLeft(); CR.hud(); return; }
+  bwGob = {}; const o = gobSt().odds, n = o === "off" ? 0 : o === "lots" ? 5 + Math.floor(Math.random() * 4) : Math.floor(Math.random() * 3) + (Math.random() < 0.7 ? 1 : 0);
+  while (Object.keys(bwGob).length < n) bwGob[Math.floor(Math.random() * BW_N)] = GOB.pick();
+  bwLeft();
+}
+function gobCount() { return Object.values(gobSt().n).reduce((a, b) => a + b, 0); }
+function gobBtn() { const b = $("#bw-gob"); if (b) b.textContent = `Goblins found: ${gobCount()}`; }
+function gobLog() {
+  const box = $("#bw-log"), G = gobSt(), ch = (v, l) => `<button type="button" role="radio" aria-checked="${G.odds === v}" data-godds="${v}">${l}</button>`;
+  box.innerHTML = `<div class="fld"><span>Goblins</span><div class="chips" role="radiogroup" aria-label="Goblin odds">${ch("rare", "Now and then")}${ch("lots", "Infested")}${ch("off", "Off")}</div></div>
+    <p class="clk-note">Some bubbles have a goblin inside. Pop one and it screams and splats goo. It's harmless, they respawn. Turn them off if a surprise scream is too much today.</p>
+    ${gobHol(G)}
+    <ul class="gob-log">${GOB.TYPES.map(([k, nm, , goo, blurb]) => { const c = G.n[k] || 0; return c ? `<li style="--goo:${goo}"><span class="gob-mini">${GOB.face(k)}</span><span><b>${esc(nm)}</b> <span class="muted sm">x${c}</span><br><span class="sm">${esc(blurb)}</span></span></li>` : `<li class="gob-un"><span class="gob-mini">?</span><span><b>???</b><br><span class="muted sm">Not found yet. Keep popping.</span></span></li>`; }).join("")}</ul>`;
+  $$("[data-godds]", box).forEach((b) => b.onclick = () => { G.odds = b.dataset.godds; save(); gobLog(); bwSheet(); });
+  $$("[data-ghol]", box).forEach((b) => b.onclick = () => { G.hol = b.dataset.ghol === "on"; save(); gobLog(); bwSheet(); });
+}
+// Holiday visitors: on/off chips, who's visiting now, and the ones found so far.
+function gobHol(G) {
+  if (!GOB.VIS) return "";
+  const s = GOB.season(), on = G.hol !== false, ch = (v, l) => `<button type="button" role="radio" aria-checked="${on === (v === "on")}" data-ghol="${v}">${l}</button>`;
+  const row = (v) => { const c = G.n[v[0]] || 0; return c ? `<li style="--goo:${v[3]}"><span class="gob-mini">${GOB.face(v[0])}</span><span><b>${esc(v[1])}</b> <span class="muted sm">x${c} · ${esc(GOB.SEASON_NAMES[v[6]])}</span><br><span class="sm">${esc(v[4])}</span></span></li>` : `<li class="gob-un"><span class="gob-mini">?</span><span><b>???</b><br><span class="muted sm">Visiting for ${esc(GOB.SEASON_NAMES[v[6]])}. Keep popping.</span></span></li>`; };
+  const L = GOB.VIS.filter((v) => v[5] > 0 && (G.n[v[0]] || (s && v[6] === s.k)));
+  const rest = GOB.VIS.filter((v) => v[5] > 0).length - L.length;
+  return `<div class="fld"><span>Holiday visitors</span><div class="chips" role="radiogroup" aria-label="Holiday visitors">${ch("on", "On")}${ch("off", "Off")}</div></div>
+    <p class="clk-note">${s ? `Visiting now for ${esc(s.name)}.${on ? "" : " They're switched off."}` : "Nobody's visiting right now. They show up around holidays: ghosts and skeletons for Halloween, angry turkeys for Thanksgiving, Krampus and his minions for Christmas, and more."}</p>
+    ${L.length ? `<ul class="gob-log">${L.map(row).join("")}</ul>` : ""}${rest > 0 ? `<p class="sm muted">${rest} more visit at other holidays.</p>` : ""}<h3 class="cr-h">Goblins</h3>`;
+}
+const GOB_SAY = { grum: ["Grumbleguts is NOT pleased.", "Grumbleguts was eating. Was.", "A Grumbleguts. Damp and furious."], shriek: ["Shriekwick says hi. Loudly.", "That was a Shriekwick. Your ears know.", "Shriekwick! Rude, honestly."], squib: ["A Squibble. Eep eep eep.", "Tiny Squibble, huge opinions.", "Squibble evicted. It'll be back."], bog: ["Bogroot gargles in protest.", "A Bogroot. Smells like a pond.", "Bogroot! Mind the splash."], nan: ["Nan Snorkel was NAPPING.", "Nan Snorkel would like a word.", "You woke Nan Snorkel. Bold."], glitch: ["Glitchling.exe has stopped working.", "A Glitchling. Hear that dial-up?", "Glitchling! Rewind the tape."], gold: ["A Gilded Gubbin. That's the rare one.", "GOLD goblin. Make a wish, maybe.", "Gilded Gubbin! Shiny and shrieking."] };
+function gobPop(b, k) {
+  const t = GOB.by[k], G = gobSt(), first = !G.n[k]; G.n[k] = (G.n[k] || 0) + 1; save();
+  b.classList.add("gob"); b.style.setProperty("--goo", t[3]); b.setAttribute("aria-label", `Popped bubble. A ${t[1]} jumped out.`);
+  const drops = Array.from({ length: 9 }, () => { const a = Math.random() * Math.PI * 2, d = 30 + Math.random() * 40; return `<i style="--dx:${Math.round(Math.cos(a) * d)}px;--dy:${Math.round(Math.sin(a) * d)}px;--s:${(0.6 + Math.random() * 0.8).toFixed(2)}"></i>`; }).join("");
+  b.insertAdjacentHTML("beforeend", `<span class="gb-splat"></span><span class="gb-drops">${drops}</span><span class="gb-face">${GOB.face(k)}</span>`);
+  setTimeout(() => { b.querySelector(".gb-face")?.remove(); b.querySelector(".gb-drops")?.remove(); }, 1500);
+  if (S.clk.snd !== "off" && G.odds !== "off" && !(bwAutoNow && S.clk.bwas === "off")) { const ac = clkAudio(); if (ac) GOB.scream(ac, k, S.clk.vol * (bwAutoNow ? 0.4 : 1)); }
+  if (S.clk.buzz && navigator.vibrate && !bwAutoNow) navigator.vibrate([40, 50, 90]);
+  const say = GOB_SAY[k] || t[7] || [t[1] + "!"]; $("#bw-say").textContent = (first ? (GOB.isVis?.(k) ? "New visitor! " : "New goblin! ") : "") + say[Math.floor(Math.random() * say.length)];
+  gobBtn(); if (!$("#bw-log").hidden) gobLog();
+}
+function bwLeft() { const n = $$("#bw-grid .bw-b:not(.pp)").length; $("#bw-left").textContent = n ? `${n} left` : "All popped."; return n; }
+/* Auto-pop (v109): the sheet pops itself at an easy pace for low-energy days. Pauses when the screen is off,
+   the app is in the background, a panel is open, or a stairwell story is waiting. Goblins don't swing at auto pops,
+   and auto pops don't count toward today's clicks. Nothing happens while the app is closed. */
+const BW_AUTO = [["off", "Off", 0], ["slow", "Slow", 1600], ["steady", "Steady", 800]];
+let bwAutoIv = 0, bwAutoNow = false;
+const bwAutoK = () => (BW_AUTO.some((x) => x[0] === S.clk.bwa) ? S.clk.bwa : "off");
+function bwAutoStop() { clearInterval(bwAutoIv); bwAutoIv = 0; }
+function bwAutoBtn() { const b = $("#bw-auto"); if (!b) return; const k = bwAutoK(); b.innerHTML = `<span class="bwg-ak">Auto-pop<span class="bwg-c">:</span></span> <b>${BW_AUTO.find((x) => x[0] === k)[1]}</b>`; b.setAttribute("aria-pressed", String(k !== "off")); }
+function bwAutoSync() {
+  bwAutoStop(); bwAutoBtn(); const k = bwAutoK(); if (k === "off") return;
+  bwAutoIv = setInterval(bwAutoTick, BW_AUTO.find((x) => x[0] === k)[2]);
+}
+function bwAutoTick() {
+  if (!$("#clk")?.open || $("#bw-stage").hidden) return bwAutoStop();
+  if (document.hidden || !$("#cr-ev").hidden || !$("#bwg-sheet").hidden || ["bw-log", "bw-snd", "cr-bty", "cr-bag", "cr-shop", "cr-ach", "cr-pr"].some((id) => !$("#" + id).hidden)) return;
+  const n = $$("#bw-grid .bw-b:not(.pp)"), foe = $("#bw-grid .bw-b.foe");
+  const b = n.length ? n[Math.floor(Math.random() * n.length)] : foe; if (!b) return;
+  bwAutoNow = true; try { bwPop(b, "auto"); } finally { bwAutoNow = false; }
+}
+function bwAutoHint() {
+  if (bwAutoK() !== "off" || (S.ctx?.energy || 2) !== 1) return;
+  $("#bw-say").textContent = "Low-energy day? Tap Auto-pop and let the sheet pop itself. Join in whenever you feel like it.";
+}
+let bwT = 0;
+function bwDone(ms) { clearTimeout(bwT); bwT = setTimeout(() => { if (CR.on()) CR.cleared(); bwSheet(); }, ms); }
+function bwPop(b, from) {
+  if (!b) return;
+  if (b.classList.contains("foe")) { if (from === "auto") { if (S.clk.bwas !== "off") bwPopSound(); CR.tap(b, "auto"); return; } bwPopSound(); clkBuzz(true); setTimeout(() => clkBuzz(false), 30); clkCount(); $("#clk-n").textContent = clkToday().toLocaleString(); CR.tap(b); return; }
+  if (b.classList.contains("pp")) return;
+  b.classList.add("pp"); b.setAttribute("aria-label", "Popped bubble");
+  if (from === "auto") { if (S.clk.bwas !== "off") bwPopSound(); }
+  else { bwPopSound(); clkBuzz(true); setTimeout(() => clkBuzz(false), 30); clkCount(); $("#clk-n").textContent = clkToday().toLocaleString(); }
+  const gk = bwGob[b.dataset.bw];
+  if (CR.on()) { if (gk) { delete bwGob[b.dataset.bw]; CR.reveal(b, gk, gobPop, from); } else CR.onPop(b, from); if (!bwLeft() && !CR.busy()) bwDone(900); return; }
+  if (gk) { delete bwGob[b.dataset.bw]; gobPop(b, gk); }
+  if (!bwLeft()) bwDone(gk ? 1600 : 700);
+}

@@ -1,0 +1,85 @@
+    if (floor && T.k < floor) { P.focus = "fill"; P.need = floor - T.k; P.head = "You reached protein, but you have not eaten enough yet today."; P.say.push(`You are at ${num(Math.round(T.k))} calories. Eating under ${num(floor)} a day is not advised without a doctor watching${glp ? ". A GLP-1 can hide hunger, so this is easy to miss" : ""}.`); P.say.push(late ? `Before bed, try to eat about ${num(Math.round(P.need))} more calories.` : `Keep eating your normal meals today. You need about ${num(Math.round(P.need))} more calories to reach the minimum.`); return P; }
+    P.head = late ? "You are done for today. You do not need to eat more." : `You reached protein. For the rest of today, eat when you are hungry and stay under ${num(Math.round(kL))} more calories.`;
+    P.say.push(`${late ? `You reached protein and you are ${num(Math.round(kL))} calories under your goal. ` : ""}When losing weight, the calorie goal is a limit, not something you have to reach. Carbs and fat do not need to be filled.`);
+    if (fiL > 2) { P.focus = "fi"; P.room = Math.min(kL, 200); P.say.push(`If you are hungry, add fiber. You are about ${r0(fiL)} g short.`); }
+    else P.say.push(`If you are hungry, a snack under ${num(Math.round(kL))} calories is fine.`);
+    return P;
+  }
+  if (kL < 50) { P.head = "You reached today's goals."; P.say.push("You do not need to eat anything else today."); return P; }
+  P.focus = "fill"; P.need = kL; P.head = `You reached protein. ${goal === "gain" ? "To gain weight" : "To hold your weight steady"}, eat about ${num(Math.round(kL))} more calories today.`;
+  P.say.push(md === "macro" ? "Pick foods that fill what is left of your calories, carbs, and fat." : "Pick foods that fill what is left of your calories.");
+  return P;
+}
+function sugList(P, T, g, md) {
+  if (!P.focus) return [];
+  const cal = md !== "protein" && !!g.kcal, room = cal ? (P.room ?? (g.kcal - T.k)) : Infinity, pL = (g.p || 0) - T.p, G = calc(), fiL = (G?.fiber || 0) - T.fi;
+  const cL = md === "macro" && g.c ? g.c - T.c : null, fL = md === "macro" && g.f ? g.f - T.f : null, hid = F().sgHide || [];
+  const out = [];
+  Object.values(F().use).filter((u) => u.it && !hid.includes(u.it.name)).forEach((u) => {
+    const it = u.it; let best = null;
+    STEPS.forEach((x) => {
+      const k = (it.k || 0) * x, pp = (it.p || 0) * x, fi = (it.fi || 0) * x, c = (it.c || 0) * x, f = (it.f || 0) * x; let sc;
+      if (P.focus === "fill") { const need = P.need; if (k > need * 1.1 + 20) return; sc = 1 - Math.abs(need - k) / need; if (cL !== null) sc -= Math.max(0, c - Math.max(0, cL)) / (g.c || 1) + Math.max(0, f - Math.max(0, fL)) / (g.f || 1); }
+      else { if (k > room) return; if (P.focus === "p") { if (pp * 4 < k * 0.2) return; sc = Math.min(pp, pL) / pL - 0.5 * k / Math.max(room === Infinity ? 600 : room, 100); } else { if (fi < 1) return; sc = Math.min(fi, fiL) / Math.max(fiL, 1) - 0.3 * k / Math.max(room === Infinity ? 600 : room, 100); } }
+      if (!best || sc > best.sc + 1e-9) best = { it, x, sc };
+    });
+    if (best && best.sc > 0.05) out.push(best);
+  });
+  return out.sort((a, b) => b.sc - a.sc).slice(0, 3);
+}
+function sugCard(T, g, md) {
+  if (dOff !== 0 || !sugOn()) { sgL = []; return ""; }
+  const P = nextPlan(T, g, md); sgL = sugList(P, T, g, md);
+  if (!P.head) return "";
+  const line = (it, x) => [`${r0((it.p || 0) * x)} g protein`, md !== "protein" ? `${num(Math.round((it.k || 0) * x))} cal` : "", md === "macro" ? `${r0((it.c || 0) * x)} g carbs` : "", md === "macro" ? `${r0((it.f || 0) * x)} g fat` : "", P.focus === "fi" ? `${r0((it.fi || 0) * x)} g fiber` : ""].filter(Boolean).join(", ");
+  return `<section class="fd-card fd-sg"><h2 class="fd-h2">What to do next</h2><p><b>${esc(P.head)}</b></p>${P.say.map((t) => `<p class="sm">${esc(t)}</p>`).join("")}${P.focus ? `<p class="sm"><b>General ideas:</b> ${esc(GEN[P.focus])}</p><p class="muted sm">These are general food types with no amounts. Pick only ones you can eat, and check the label for serving size.</p>` : ""}${sgL.length ? `<h3 class="fd-h3">From foods you have logged before</h3><p class="muted sm">The amount is worked out for you. The app does not know what is in your kitchen or what you can eat today. Skip any that do not fit.</p>${sgL.map((o, i) => { const d = amtD(o.it, o.x); return `<div class="fd-sgr"><div><b>${esc(o.it.name)}</b><p class="sm">Eat: <b>${esc(amtW(o.x))}</b>${d ? ` (${esc(d)})` : ""}</p><p class="muted sm">That amount: ${line(o.it, o.x)}.</p></div><div class="fd-sgb"><button type="button" class="btn ghost sm" data-fdsg="${i}">Add this amount</button><button type="button" class="btn ghost sm" data-fdsgh="${i}">Never suggest this</button></div></div>`; }).join("")}` : P.focus ? `<p class="muted sm">${Object.keys(F().use).length ? "None of the foods you have logged before fit this well yet." : "After you log a few foods, ideas from your own foods, with amounts worked out for you, will show up here."}</p>` : ""}<p class="muted fine">To hide this card, <button type="button" class="linkish" data-fdsgoff>turn it off</button>. To turn it back on later, tap Change what I track at the bottom of this screen.</p>${NOTMED}</section>`;
+}
+function usual() { return Object.values(F().use).filter((u) => u.n > 0 && u.it).sort((x, y) => y.n - x.n || y.last - x.last).slice(0, 6).map((u) => u.it); }
+function saveMy(it) { const my = F().my, j = my.findIndex((x) => (it.bc && x.bc === it.bc) || x.name === it.name); if (j >= 0) my.splice(j, 1); my.unshift(it); if (my.length > 200) my.length = 200; save(); }
+
+/* ---------- pieces ---------- */
+const topBar = (lbl) => `<div class="dy-top"><button type="button" class="btn ghost sm" data-fdback hidden>← ${esc(lbl)}</button></div>`;
+const NOTMED = `<p class="fd-nm sm"><b>Not medical advice.</b> General standards for adults, adjusted with what you told the app. Check with your doctor or a registered dietitian before changing how you eat.</p>`;
+function bar(label, v, goal, unit, range) {
+  const pct = goal ? Math.min(100, (v / goal) * 100) : 0;
+  return `<div class="fd-bar"><div class="fd-bl"><b>${esc(label)}</b><span><b>${num(v)}</b> of ${num(goal)} ${unit}</span></div><div class="fd-tr" role="img" aria-label="${esc(label)}: ${num(v)} of ${num(goal)} ${unit}"><i style="width:${pct.toFixed(1)}%"></i></div>${goal ? `<p class="fd-left sm">${v < goal ? `<b>${num(Math.round(goal - v))}${unit ? " " + unit : " cal"}</b> left` : v === goal ? "Goal reached" : `<b>${num(Math.round(v - goal))}${unit ? " " + unit : " cal"}</b> over the goal`}</p>` : ""}${range ? `<p class="muted fine">${esc(range)}</p>` : ""}</div>`;
+}
+function amt(it) { const md = mode(), bits = [`${r0(it.p)} g protein`]; if (md !== "protein") bits.unshift(`${num(it.k)} cal`); if (md === "macro") bits.push(`${r0(it.c)} g carbs`, `${r0(it.f)} g fat`); return bits.join(" · "); }
+const foodBtn = (it, i, tag) => `<li><button type="button" class="nd" data-fdpick="${tag}:${i}"><span class="nd-t">${esc(it.name)}</span><span class="nd-s">${esc(it.por)} · ${esc(amt(it))}</span></button></li>`;
+
+/* ---------- views ---------- */
+function view() {
+  let b;
+  if (pick) b = vPick();
+  else if (sub === "intro" || !F().prof && sub === "home") b = vIntro();
+  else if (sub === "setup") b = vSetup();
+  else if (sub === "guide") b = vGuide();
+  else if (sub === "find") b = vFind();
+  else if (sub === "label") b = vLabel();
+  else if (sub === "scan") b = vScan();
+  else if (sub === "wt") b = vWt();
+  else b = vHome();
+  return `<section class="fx-day fd">${b}</section>`;
+}
+const backLbl = () => from === "brief" ? "Today" : from === "hx" ? "History" : "Health";
+
+function vIntro() {
+  return `${topBar(backLbl())}<p class="eyebrow">Health</p><h1>Food</h1>
+    <p class="lead">Track what you eat, as much or as little as you want. Pick a way to start. You can change it any time.</p>
+    <div class="dc-ans">${MODES.map(([k, t, d], i) => `<button type="button" class="btn ${i ? "ghost" : "primary"} lg fd-mode" data-fdmode="${k}"><b>${esc(t)}</b><span>${esc(d)}</span></button>`).join("")}</div>
+    <p class="muted sm">Scan barcodes, pick from ${FOODS.length} everyday foods, search restaurant and brand foods online, or type numbers from a label. It stays on this phone. No streaks, no red numbers.</p>${NOTMED}`;
+}
+
+function vSetup() {
+  const p = sd || (sd = { ...(F().prof || { sex: "", act: "sit", goal: "keep", cond: [] }), cond: [...(F().prof?.cond || [])], mode: F().mode || "protein", wtOn: F().wtOn !== false, ask: F().ask ?? !(F().prof?.cond || []).includes("ed") });
+  const ft = p.ht ? Math.floor(p.ht / 12) : "", inch = p.ht ? r0(p.ht % 12) : "";
+  const rad = (k, L, cur) => `<div class="chips" role="radiogroup">${L.map(([v, l]) => `<button type="button" role="radio" aria-checked="${cur === v}" data-fdr="${k}" data-v="${v}">${esc(l)}</button>`).join("")}</div>`;
+  const ed = p.cond.includes("ed"), noLose = p.cond.includes("preg") || ed;
+  const actD = (ACTS.find((x) => x[0] === p.act) || ACTS[0])[2];
+  return `${topBar(F().prof ? "Food" : "Back")}<p class="eyebrow">Food · setup</p><h1>About you</h1>
+    <p class="muted">Used only to estimate your numbers, on this phone. Skip what you'd rather not say; the estimates just get rougher.</p>
+    <h2 class="fd-h2">What to track</h2>${rad("mode", MODES.map(([k, t]) => [k, t]), p.mode)}
+    ${ed ? `<p class="muted sm">With an eating disorder history, the app keeps to protein only and hides calories and weight numbers. A dietitian who knows your history can tell you more.</p>` : ""}
+    <h2 class="fd-h2">Body</h2>
+    <div class="fd-grid">
+      <label class="fld"><span>Height, feet</span><input id="fd-ft" type="number" inputmode="numeric" min="3" max="8" value="${ft}"></label>

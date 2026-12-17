@@ -1,0 +1,115 @@
+  else if ((m = text.match(/\b(sun|mon|tue|wed|thu|fri|sat)[a-z]*\b/i)) && /^(sun|mon|tues?|wed|thu|thurs|fri|sat)(day|nesday|rsday|urday)?$/i.test(m[0])) { const w = WDAY.indexOf(m[1].toLowerCase()), d0 = new Date(today0()); d0.setDate(d0.getDate() + ((w - d0.getDay() + 7) % 7)); date = d0; hits.push(m[0]); }
+  if (date) { const w = text.match(/\b(sun|mon|tue|wed|thu|fri|sat)[a-z]*,?\s/i); if (w) hits.push(w[0]); }
+  const ap = (h, a) => { h = h % 12; return /p/i.test(a) ? h + 12 : h; };
+  if (/\ball[- ]day\b/i.test(text)) { at = null; }
+  else if ((m = text.match(/\b(\d{1,2})(?::(\d{2}))?\s*([ap]\.?\s?m\.?)?\s*(?:[–—-]|to|until)\s*(\d{1,2})(?::(\d{2}))?\s*([ap])\.?\s?m\.?/i))) {
+    let h = +m[1], mi = +(m[2] || 0);
+    if (m[3]) h = ap(h, m[3]); else { const eh = ap(+m[4], m[6]); h = ap(h, m[6]); if (h > eh) h -= 12; }
+    if (h >= 0 && h < 24 && mi < 60) at = pad2(h) + ":" + pad2(mi); hits.push(m[0]);
+  }
+  else if ((m = text.match(/\b(\d{1,2})(?::(\d{2}))?\s*([ap])\.?\s?m\b\.?/i))) { const h = ap(+m[1], m[3]), mi = +(m[2] || 0); if (h < 24 && mi < 60) at = pad2(h) + ":" + pad2(mi); hits.push(m[0]); }
+  else if ((m = text.match(/\bnoon\b/i))) { at = "12:00"; hits.push(m[0]); }
+  else if ((m = text.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/))) { at = pad2(+m[1]) + ":" + m[2]; hits.push(m[0]); }
+  // strip the date/time bits to find the title
+  const strip = (line) => { let x = line; for (const h of hits) x = x.replace(h, " "); return x.replace(/\b(at|on|from)\s*$/i, "").replace(/^[\s,·•|–—:-]+|[\s,·•|–—:-]+$/g, "").replace(/\s{2,}/g, " ").trim(); };
+  const lines = text.split("\n").map((x) => x.trim()).filter(Boolean);
+  const isUrl = (x) => /^https?:\/\/\S+$/i.test(x);
+  let title = (givenTitle || "").trim(), ti = -1;
+  if (!title) for (let i = 0; i < lines.length; i++) { if (isUrl(lines[i])) continue; const st = strip(lines[i]); if (st.length >= 2 && /[a-z]/i.test(st)) { title = st; ti = i; break; } }
+  const notes = lines.filter((x, i) => i !== ti && strip(x).length > 1 && strip(x) !== title && !/^all[- ]day$/i.test(strip(x))).join("\n");
+  title = title.replace(/^(event|invitation|invite|updated invitation):\s*/i, "").slice(0, 120);
+  return { title, due: date && !isNaN(date) ? isoOf(date) : null, at, notes: notes.slice(0, 1500) };
+}
+// .ics → events
+function parseICS(txt) {
+  const L = String(txt).replace(/\r\n?/g, "\n").replace(/\n[ \t]/g, "").split("\n");
+  const out = []; let ev = null;
+  const un = (v) => v.replace(/\\n/gi, "\n").replace(/\\([,;\\])/g, "$1").trim();
+  for (const line of L) {
+    if (/^BEGIN:VEVENT/i.test(line)) { ev = {}; continue; }
+    if (/^END:VEVENT/i.test(line)) { if (ev && ev.title) out.push(ev); ev = null; continue; }
+    if (!ev) continue;
+    const i = line.indexOf(":"); if (i < 0) continue;
+    const key = line.slice(0, i), val = line.slice(i + 1), name = key.split(";")[0].toUpperCase();
+    if (name === "SUMMARY") ev.title = un(val).slice(0, 120);
+    else if (name === "DESCRIPTION") ev.desc = un(val);
+    else if (name === "LOCATION") ev.loc = un(val);
+    else if (name === "STATUS") ev.status = val.trim().toUpperCase();
+    else if (name === "RRULE") ev.rr = val.toUpperCase();
+    else if (name === "DTSTART") {
+      const v = val.trim(), dm = v.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?/);
+      if (!dm) continue;
+      if (!dm[4] || /VALUE=DATE(?!-)/i.test(key)) { ev.due = `${dm[1]}-${dm[2]}-${dm[3]}`; ev.at = null; ev.ts = new Date(+dm[1], +dm[2] - 1, +dm[3]).getTime(); }
+      else {
+        // UTC times convert to this phone's time; zoned times are read as local clock time
+        const d = dm[7] ? new Date(Date.UTC(+dm[1], +dm[2] - 1, +dm[3], +dm[4], +dm[5])) : new Date(+dm[1], +dm[2] - 1, +dm[3], +dm[4], +dm[5]);
+        ev.due = isoOf(d); ev.at = pad2(d.getHours()) + ":" + pad2(d.getMinutes()); ev.ts = d.getTime();
+      }
+    }
+  }
+  const repOf = (rr) => { if (!rr) return 0; const f = (rr.match(/FREQ=(\w+)/) || [])[1], n = +((rr.match(/INTERVAL=(\d+)/) || [])[1] || 1); return f === "DAILY" && n === 1 ? 1 : f === "WEEKLY" ? (n === 2 ? 14 : n === 1 ? 7 : 0) : f === "MONTHLY" ? (n === 3 ? 90 : n === 1 ? 30 : 0) : f === "YEARLY" ? 365 : 0; };
+  return out.filter((e) => e.status !== "CANCELLED").map((e) => ({ title: e.title, due: e.due || null, at: e.at || null, ts: e.ts || 0, rep: repOf(e.rr), rr: !!e.rr,
+    notes: [e.loc ? "Where: " + e.loc : "", (e.desc || "").slice(0, 1200)].filter(Boolean).join("\n") }));
+}
+let CAL = null; // events in the picker
+const evToTask = (e) => ({ title: e.title, due: e.due, at: e.at, rep: e.rep || 0, notes: e.notes || "", cat: catGuess(e.title) });
+const isDupe = (e) => S.tasks.some((t) => !t.done && t.title.trim().toLowerCase() === e.title.trim().toLowerCase() && (t.due || null) === (e.due || null));
+function calWhen(e) { if (!e.due) return "No date"; const [y, m, d] = e.due.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: y !== new Date().getFullYear() ? "numeric" : undefined }) + (e.at ? " at " + fmtAt(e.at) : ""); }
+function openCal() {
+  $("#cal-start").hidden = false; $("#cal-pick").hidden = true; $("#cal-f").hidden = true; $("#cal-text").value = "";
+  $("#cal-clip").hidden = !(navigator.clipboard && navigator.clipboard.readText);
+  const d = $("#cal"); if (!d.open) d.showModal();
+}
+function pasteToEditor(raw, title) {
+  const r = parseEventText(raw, title);
+  if (!r.title) { toast("Couldn't find a title in that. Type one in."); }
+  if ($("#cal").open) $("#cal").close();
+  openEditor(null, { title: r.title, due: r.due, at: r.at, notes: r.notes, cat: catGuess(r.title || "") });
+  toast(r.due ? `Found ${calWhen(r)}. Check it, then Save.` : "No date found. Add one if it has one, then Save.");
+}
+function showPicker(evs, srcName) {
+  const today = today0(), up = evs.filter((e) => e.rr || !e.ts || e.ts >= today).sort((a, b) => a.ts - b.ts), past = evs.length - up.length;
+  CAL = up.slice(0, 200);
+  if (!CAL.length) { toast(evs.length ? "Everything in that file is in the past." : "No events found in that file."); return; }
+  $("#cal-pick-h").textContent = `${CAL.length} upcoming event${CAL.length > 1 ? "s" : ""}${srcName ? " in " + srcName : ""}${past ? `. Skipped ${past} past one${past > 1 ? "s" : ""}` : ""}. Tick the ones you want on your list.`;
+  const few = CAL.length <= 5;
+  $("#cal-list").innerHTML = CAL.map((e, i) => { const dup = isDupe(e); return `<li><label class="${dup ? "dupe" : ""}"><input type="checkbox" data-ci="${i}" ${few && !dup ? "checked" : ""}><span><b>${esc(e.title)}</b><span class="muted sm">${esc(calWhen(e))}${e.rep ? " · Repeats " + esc(REP_NAME[e.rep].toLowerCase()) : e.rr ? " · Repeats (set it in the task)" : ""}${dup ? " · Already on your list" : ""}</span></span></label></li>`; }).join("");
+  $("#cal-start").hidden = true; $("#cal-pick").hidden = false; $("#cal-f").hidden = false;
+  calCount();
+  const d = $("#cal"); if (!d.open) d.showModal();
+}
+function calCount() { const n = $$("#cal-list input:checked").length; $("#cal-add").textContent = n ? `Add ${n} task${n > 1 ? "s" : ""}` : "Add"; $("#cal-add").disabled = !n; }
+$("#cal-list").addEventListener("change", calCount);
+$("#cal-all").onclick = () => { $$("#cal-list input").forEach((x) => x.checked = true); calCount(); };
+$("#cal-none").onclick = () => { $$("#cal-list input").forEach((x) => x.checked = false); calCount(); };
+$("#cal-back").onclick = () => openCal();
+$("#cal-add").onclick = () => {
+  const pick = $$("#cal-list input:checked").map((x) => CAL[+x.dataset.ci]);
+  if (!pick.length) return;
+  pick.forEach((e) => S.tasks.push(newTask({ ...evToTask(e), created: Date.now() })));
+  S.started = true; save(); $("#cal").close(); render();
+  toast(`Added ${pick.length} task${pick.length > 1 ? "s" : ""} from your calendar.`);
+};
+$("#cal-paste-go").onclick = () => { const v = $("#cal-text").value.trim(); if (!v) { $("#cal-text").focus(); return; } if (/BEGIN:VCALENDAR/i.test(v)) showPicker(parseICS(v)); else pasteToEditor(v); };
+$("#cal-clip").onclick = async () => { try { const v = await navigator.clipboard.readText(); if (v) { $("#cal-text").value = v; } else toast("Clipboard is empty."); } catch (e) { toast("Couldn't read the clipboard. Long-press the box and tap Paste."); } };
+$("#cal-file").onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try { const t = await f.text(); if (!/BEGIN:VCALENDAR|BEGIN:VEVENT/i.test(t)) { toast("That doesn't look like a calendar file."); return; } showPicker(parseICS(t), f.name); }
+  catch (_) { toast("Couldn't read that file."); }
+};
+// Arrived from the Android share menu
+async function takeShared() {
+  if (!/[?&]shared=1/.test(location.search)) return;
+  history.replaceState(null, "", location.pathname + location.hash);
+  let data = null;
+  try { const c = await caches.open("nm-share"), r = await c.match("shared.json"); if (r) { data = await r.json(); await c.delete("shared.json"); } } catch (e) {}
+  if (!data) { toast("Nothing came through from the share. Try copy and paste instead."); openCal(); return; }
+  const ics = (data.files || []).find((x) => /BEGIN:VCALENDAR|BEGIN:VEVENT/i.test(x)) || (/BEGIN:VCALENDAR/i.test(data.text) ? data.text : "");
+  if (ics) { showPicker(parseICS(ics)); return; }
+  const body = [data.text, ...(data.files || []), data.url && !String(data.text).includes(data.url) ? data.url : ""].filter(Boolean).join("\n");
+  pasteToEditor(body, data.title && !/^https?:/i.test(data.title) ? data.title : "");
+}
+
+// ---- fidget toys: one page, direct links (#click #wrap #tap #toys) ----
+const TOY_IC = {
+  click: `<span class="clk-ic toy-ic" aria-hidden="true"></span>`,

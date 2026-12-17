@@ -1,0 +1,82 @@
+  $$("[data-dt-add]", m).forEach((b) => b.onclick = () => { const r = find(b.dataset.dtAdd); if (!r) return; dtTask(r); S.dt.done[r.k] = Date.now(); save(); render(); toast("On your list."); });
+  $$("[data-go-dates]", m).forEach((b) => b.onclick = () => go("dates"));
+}
+// List tab: live get-ready reminders and today's dates. Shown only when something is due.
+function dtListBox() {
+  const E = dtEvents(), t = isoOff(0), now = dtPreps(E).filter((r) => r.live && !r.done), td = E.filter((e) => e.date <= t && e.end >= t);
+  if (!now.length && !td.length) return "";
+  return `<section class="also dt-lb"><div class="dt-lb-h"><h2>From your dates</h2><button class="lnk" data-go-dates>All dates</button></div>
+    ${td.length ? `<p class="dt-lb-td">Today: <b>${td.map((e) => esc(e.name)).join(", ")}</b></p>` : ""}
+    ${now.length ? `<ul class="dt-preps">${now.slice(0, 6).map(dtPrepRow).join("")}</ul>` : ""}</section>`;
+}
+// "What is this?" explainers for tools people miss
+const WIT = {
+  rt: ["Daily routines", "A checklist for the basics that slip on hard days.", ["Teeth, meds, meals, water, shower, pets, and chores. Turn on only the ones you need.", "Each one shows up on your List at its time, with a how-to guide attached.", "Check it off and it comes back on its next day. Miss one and it just comes back. No streaks."], "Example: turn on Morning meds at 8:00. Every morning at 8, it's on your List."],
+  dates: ["Dates", "Birthdays, trips, appointments, and holidays, with get-ready reminders.", ["Add your own dates, and pick which holidays to show. All optional.", "Before each date, a get-ready reminder shows at the top of your List, like getting a card two weeks before a birthday.", "Tap Add to list to make a reminder a task, or Done to clear it. Tasks with a due date show here too."], "Example: add a birthday. Two weeks before, your List says Get a card or gift."],
+};
+const witBody = (k) => { const [, lead, pts, ex] = WIT[k]; return `<p>${esc(lead)}</p><ul>${pts.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><p class="muted sm">${esc(ex)}</p>`; };
+const WITO = {}; // "What is this?" boxes: closed unless opened this session
+function witBox(k) { return `<details class="wit" data-wit="${k}" ${WITO[k] ? "open" : ""}><summary>What is this?</summary><div class="wit-b">${witBody(k)}</div></details>`; }
+function bWit(m) {
+  $$("details[data-wit]", m).forEach((d) => d.ontoggle = () => { WITO[d.dataset.wit] = d.open; });
+  $$("[data-wit-pop]", m).forEach((b) => b.onclick = (ev) => { ev.stopPropagation(); witPop(b.dataset.witPop); });
+}
+function witPop(k) {
+  if (k === "both") return witBoth();
+  let d = $("#wit-d"); if (!d) { d = document.createElement("dialog"); d.id = "wit-d"; d.className = "mini wit-d"; d.setAttribute("aria-label", "What is this?"); document.body.appendChild(d); }
+  d.innerHTML = `<h2>${esc(WIT[k][0])}</h2><div class="wit-b">${witBody(k)}</div><div class="cta-row"><button class="btn primary" data-wo>Open ${esc(WIT[k][0])}</button><button class="btn ghost" data-wx>Close</button></div>`;
+  $("[data-wx]", d).onclick = () => d.close(); $("[data-wo]", d).onclick = () => { d.close(); go(k); };
+  d.showModal();
+}
+function witBoth() {
+  let d = $("#wit-d"); if (!d) { d = document.createElement("dialog"); d.id = "wit-d"; d.className = "mini wit-d"; d.setAttribute("aria-label", "What is this?"); document.body.appendChild(d); }
+  d.innerHTML = `<h2>What are these?</h2><div class="wit-b"><p><b>Routines</b> are everyday basics, like meds, meals, and teeth. Each one shows up on your List at its time.</p><p><b>Dates</b> are birthdays, trips, and holidays. A reminder to get ready shows up at the top of your List.</p><p class="muted sm">Both are optional.</p></div><div class="cta-row"><button class="btn ghost" data-wo="rt">Open Routines</button><button class="btn ghost" data-wo="dates">Open Dates</button><button class="btn ghost" data-wx>Close</button></div>`;
+  $("[data-wx]", d).onclick = () => d.close(); $$("[data-wo]", d).forEach((b) => b.onclick = () => { d.close(); go(b.dataset.wo); });
+  d.showModal();
+}
+// Tasks with a due date, as Dates entries (one-time tasks only; repeats live in Daily routines and the list)
+// v257: "Add to Dates" replaces "Remind me" (no phone calendar). Only one-off tasks get it; repeating ones already come back on the List.
+const dtOfTask = (t) => S.dt.mine.find((e) => e.tid === t.id);
+const dtBtn = (t, sz) => t.rep || t.rt || t.done ? "" : `<button class="btn ghost ${sz}" data-act="todates" data-id="${t.id}">${dtOfTask(t) ? "Edit in Dates" : "Add to Dates"}</button>`;
+function dtFromTask(t) {
+  const e = dtOfTask(t); if (e) return dtEdit(e);
+  dtEdit(null, { name: t.title.slice(0, 80), date: t.due && t.due >= isoOff(0) ? t.due : isoOff(1), kind: "event", yearly: false, prep: [1], tid: t.id });
+}
+const dtTasks = () => S.tasks.filter((x) => !x.done && !x.rt && !x.rep && !dtOfTask(x) && x.due && x.due >= isoOff(0)).map((x) => ({ id: "t:" + x.id, key: "task", task: x, name: x.title, cat: "task", date: x.due, end: x.due, days: 1, note: (x.at ? fmtAt(x.at) + " · " : "") + "On your list" }));
+function dtAgenda() {
+  const td = isoOff(0), L = RT.todays(), dn = L.filter((x) => RT.doneOn(x, td)).length, nx = L.find((x) => !RT.doneOn(x, td) && !RT.missed(x));
+  const T = S.tasks.filter((x) => !x.done && !x.rt && x.due && x.due <= td && !repResting(x) && !(x.snooze && x.snooze > Date.now())).sort((a, b) => (a.due || "").localeCompare(b.due || "") || (a.at || "99").localeCompare(b.at || "99"));
+  const row = (lab, b, sub, btn) => `<li class="dt-row task"><span class="dt-n soon">${esc(lab)}</span><span class="dt-b"><b>${esc(b)}</b>${sub ? `<span class="muted sm">${esc(sub)}</span>` : ""}</span>${btn}</li>`;
+  const rows = [
+    ...(L.length ? [row(nx ? fmtAt(nx.at) : "Routine", "Daily routine: " + dn + " of " + L.length + " done", nx ? "Next: " + nx.title : dn === L.length ? "All done" : "", `<button class="btn ghost sm" data-go-rt>Open</button>`)] : []),
+    ...T.slice(0, 8).map((x) => row(x.due < td ? "Overdue" : x.at ? fmtAt(x.at) : "Today", x.title, x.due < td ? dueLabel(x.due, x.at) : x.rep ? "Repeats" : "", `<button class="btn ghost sm" data-dt-tdone="${x.id}">Done</button>`)),
+  ];
+  return `<section class="also dt-today"><h2>Today</h2>${rows.length ? `<ul class="dt-list">${rows.join("")}</ul>` : `<p class="muted sm">Nothing due today. Tasks with a due date show up here and in the months below.</p>`}${!L.length ? `<p class="muted sm">Want teeth, meds, meals, and pets here every day? <button class="lnk" data-go-rt>Daily routines</button></p>` : ""}</section>`;
+}
+function vDates() {
+  const E = dtEvents(), t = isoOff(0), up = E.filter((e) => e.end >= t), upT = up.concat(dtTasks()).sort((a, b) => a.date.localeCompare(b.date));
+  const P = dtPreps(E), now = P.filter((r) => r.live && !r.done), soon = P.filter((r) => !r.live && r.on > t && dtTo(r.on) <= 14 && !r.done);
+  const hero = up[0];
+  const hn = hero ? dtTo(hero.date) : 0;
+  const heroH = hero ? `<section class="dt-hero ${hero.cat}" aria-label="Next up"><p class="eyebrow">Next up</p>
+      <p class="dt-big">${hn <= 0 ? (hero.days > 1 ? `Day ${1 - hn}<small> of ${hero.days}</small>` : "Today") : hn === 1 ? "Tomorrow" : `${hn}<small> days</small>`}</p>
+      <h1>${esc(hero.name)}</h1><p class="muted">${esc(dtFmt(hero.date, true))}${hero.note ? " · " + esc(hero.note) : ""}</p></section>`
+    : `<section class="empty"><h2>Nothing coming up.</h2><p class="muted">Add a date or turn some holidays on.</p></section>`;
+  const F = { all: () => true, us: (e) => e.cat === "us", rel: (e) => e.cat === "rel", mine: (e) => e.cat === "mine", task: (e) => e.cat === "task" };
+  const L = upT.filter(F[dtF] || F.all);
+  const byM = []; for (const e of L) { const k = e.date.slice(0, 7); if (!byM.length || byM[byM.length - 1][0] !== k) byM.push([k, []]); byM[byM.length - 1][1].push(e); }
+  const mName = (k) => new Date(k + "-15T12:00").toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  return `<div class="dt-top"><h1 class="h-sec">Dates</h1><button class="btn primary" id="dt-new">Add a date</button></div>
+    ${witBox("dates")}
+    ${dtAgenda()}
+    ${heroH}
+    ${now.length ? `<section class="also"><h2>Get ready now for these dates</h2><ul class="dt-preps">${now.map(dtPrepRow).join("")}</ul></section>` : ""}
+    ${soon.length ? `<section class="also"><h2>Coming in the next two weeks</h2><ul class="dt-list sm">${soon.slice(0, 6).map((r) => `<li class="dt-row"><span class="dt-n">${esc(dtIn(dtTo(r.on)))}</span><span class="dt-b"><b>${esc(r.p.t)}</b><span class="muted sm">${esc(dtFmt(r.on))}</span></span></li>`).join("")}</ul></section>` : ""}
+    <section class="also"><h2>The next 12 months</h2>
+      <div class="chips" role="radiogroup" aria-label="Show">${[["all", "All"], ["us", "US holidays"], ["rel", "Religious & cultural"], ["mine", "Mine"], ["task", "Tasks"]].map(([k, n]) => `<button role="radio" aria-checked="${dtF === k}" data-dt-f="${k}">${n}</button>`).join("")}</div>
+      ${byM.length ? byM.map(([k, es]) => `<h3 class="dt-m">${esc(mName(k))}</h3><ul class="dt-list">${es.map(dtRow).join("")}</ul>`).join("") : `<p class="muted">Nothing here yet.</p>`}
+    </section>
+    <section class="also"><h2>Settings</h2><div class="cta-row"><button class="btn ghost" id="dt-pick">Choose holidays</button></div>
+      <p class="muted fine">Spare Brain can't buzz your phone. Get-ready reminders show at the top of your List on the right day, so you see them when you open the app. Jewish holidays start at sundown the night before. Moon-based dates (Islamic, Lunar New Year, Diwali) can shift by a day locally. Diwali shows the India date.</p></section>`;
+}
+function dtDue(r) { // next prep step for this event after today, else the event itself

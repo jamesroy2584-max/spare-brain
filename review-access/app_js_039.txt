@@ -1,0 +1,110 @@
+  const details = remindDetails(t), title = "Spare Brain: " + t.title, en = new Date(st.getTime() + Math.max(5, effMins(t)) * 6e4), rr = rruleOf(t);
+  const gq = new URLSearchParams({ action: "TEMPLATE", text: title, dates: icsDate(st) + "/" + icsDate(en), details });
+  if (rr) gq.set("recur", "RRULE:" + rr);
+  const gUrl = "https://calendar.google.com/calendar/render?" + gq.toString(), E2 = (x) => encodeURIComponent(x);
+  const intent = `intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.item/event;S.title=${E2(title)};S.description=${E2(details)};l.beginTime=${st.getTime()};l.endTime=${en.getTime()};${rr ? "S.rrule=" + E2(rr) + ";" : ""}S.browser_fallback_url=${E2(gUrl)};end`;
+  return { title, details, en, rr, gUrl, intent };
+}
+// One VEVENT (unfolded lines) with an alert at the time. A stable uid means re-importing updates instead of duplicating.
+function icsEvent(t, st, uidv) {
+  const c = calPieces(t, st);
+  return ["BEGIN:VEVENT", `UID:${uidv}@mynextmove`, `DTSTAMP:${icsDate(new Date())}`, `DTSTART:${icsDate(st)}`, `DTEND:${icsDate(c.en)}`, `SUMMARY:${icsEsc(c.title)}`, `DESCRIPTION:${icsEsc(c.details)}`, `URL:${SHARE_URL}`, c.rr ? `RRULE:${c.rr}` : "",
+    "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc(t.title)}`, "TRIGGER:PT0M", "END:VALARM", "END:VEVENT"].filter(Boolean);
+}
+function rmLinks() {
+  const t = RM.t, st = rmStart();
+  const ok = st && !isNaN(st);
+  $("#rm-when").innerHTML = ok ? `Reminder: <b>${esc(st.toLocaleString(undefined, { weekday: "long", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }))}</b>${t.rep === 1 && t.dow?.length ? ", repeats " + esc(RT.daysTxt(t.dow).toLowerCase()) : REP_NAME[t.rep] ? ", repeats " + esc(REP_NAME[t.rep].toLowerCase()) : ""}.${st < Date.now() ? " <b class='minus'>That time has passed.</b>" : ""}` : "Pick a date.";
+  const details = remindDetails(t), title = "Spare Brain: " + t.title;
+  $("#rm-prev").textContent = details;
+  ["rm-android", "rm-ics", "rm-google"].forEach((id) => $("#" + id).classList.toggle("off", !ok));
+  if (!ok) return;
+  const en = new Date(st.getTime() + Math.max(5, effMins(t)) * 6e4), rr = rruleOf(t);
+  // Google Calendar (web or app)
+  const gq = new URLSearchParams({ action: "TEMPLATE", text: title, dates: icsDate(st) + "/" + icsDate(en), details });
+  if (rr) gq.set("recur", "RRULE:" + rr);
+  const gUrl = "https://calendar.google.com/calendar/render?" + gq.toString();
+  $("#rm-google").href = gUrl;
+  // Android calendar app: insert-event intent, falls back to Google Calendar
+  const E2 = (x) => encodeURIComponent(x);
+  $("#rm-android").href = `intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.item/event;S.title=${E2(title)};S.description=${E2(details)};l.beginTime=${st.getTime()};l.endTime=${en.getTime()};${rr ? "S.rrule=" + E2(rr) + ";" : ""}S.browser_fallback_url=${E2(gUrl)};end`;
+  $("#rm-android").hidden = !IS_ANDROID;
+  $("#rm-android").classList.toggle("primary", IS_ANDROID); $("#rm-ics").classList.toggle("primary", !IS_ANDROID); $("#rm-ics").classList.toggle("ghost", IS_ANDROID);
+  // .ics with two alerts: 10 minutes before and at the time
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Spare Brain//EN", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
+    `UID:${t.id}-${st.getTime()}@mynextmove`, `DTSTAMP:${icsDate(new Date())}`, `DTSTART:${icsDate(st)}`, `DTEND:${icsDate(en)}`,
+    `SUMMARY:${icsEsc(title)}`, `DESCRIPTION:${icsEsc(details)}`, `URL:${SHARE_URL}`, rr ? `RRULE:${rr}` : "",
+    "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc(t.title)}`, "TRIGGER:-PT10M", "END:VALARM",
+    "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc(t.title)}`, "TRIGGER:PT0M", "END:VALARM",
+    "END:VEVENT", "END:VCALENDAR"].filter(Boolean).map(icsFold).join("\r\n");
+  const old = $("#rm-ics").href; if (old.startsWith("blob:")) URL.revokeObjectURL(old);
+  $("#rm-ics").href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+  $("#rm-ics").download = (t.title.replace(/[^\w ]+/g, "").trim().slice(0, 40) || "reminder").replace(/ +/g, "-") + ".ics";
+}
+function openRemind(t) {
+  if (!t || !t.title) { toast("Give the task a name first."); return; }
+  const now = new Date(), H = now.getHours();
+  const days = [["today", "Today"], ["tomorrow", "Tomorrow"]];
+  if (t.due) { const dd = Math.round((new Date(t.due + "T00:00") - today0()) / DAY); if (dd >= 1) { days.push(["due", "On the due date"]); if (dd >= 2) days.push(["before", "Day before it's due"]); } }
+  days.push(["pick", "Pick a date"]);
+  const times = [["08:00", "8 AM"], ["09:00", "9 AM"], ["12:00", "Noon"], ["15:00", "3 PM"], ["18:00", "6 PM"], ["20:00", "8 PM"], ["custom", "Other time"]];
+  const firstFuture = times.find(([v]) => v !== "custom" && +v.slice(0, 2) > H);
+  const day0 = days.some((d) => d[0] === "due") ? "due" : firstFuture ? "today" : "tomorrow";
+  RM = { t, day: day0, time: day0 === "today" ? firstFuture[0] : "09:00", date: t.due && t.due > isoOff(0) ? t.due : isoOff(1), clock: "09:00" };
+  if (t.at) { // task has a time of day: remind at that time, on the due date if it's still ahead
+    const preset = times.find(([v]) => v === t.at);
+    const dd = t.due ? dueDays(t.due) : null, [h, m] = t.at.split(":").map(Number), x = new Date(); x.setHours(h, m, 0, 0);
+    RM.day = dd >= 1 ? "due" : dd === 0 && x > Date.now() ? "today" : dd === 0 ? "tomorrow" : RM.day;
+    if (RM.day === "today" && !(x > Date.now())) RM.day = "tomorrow";
+    if (preset) RM.time = t.at; else { RM.time = "custom"; RM.clock = t.at; }
+  }
+  $("#rm-task").textContent = t.title;
+  $("#rm-date").value = RM.date;
+  chipRadios($("#rm-day"), days, RM.day, (v) => { RM.day = v; $("#rm-date-w").hidden = v !== "pick"; rmLinks(); });
+  chipRadios($("#rm-time"), times, RM.time, (v) => { RM.time = v; $("#rm-clock-w").hidden = v !== "custom"; rmLinks(); });
+  $("#rm-date-w").hidden = true; $("#rm-clock").value = RM.clock; $("#rm-clock-w").hidden = RM.time !== "custom";
+  rmLinks(); $("#remind").showModal();
+}
+$("#rm-date").oninput = () => { RM.date = $("#rm-date").value; rmLinks(); };
+$("#rm-clock").oninput = () => { RM.clock = $("#rm-clock").value || "09:00"; rmLinks(); };
+["rm-android", "rm-ics", "rm-google"].forEach((id) => $("#" + id).addEventListener("click", (e) => {
+  if ($("#" + id).classList.contains("off")) { e.preventDefault(); return; }
+  const real = RM && S.tasks.find((x) => x.id === RM.t.id); if (real) { real.rem = { k: RT.remKey(RM.t), at: Date.now() }; save(); }
+  setTimeout(() => { $("#remind").close(); toast("Opening your calendar. Tap Save there."); if (real) render(); }, 300);
+}));
+$("#f-remind").onclick = () => {
+  const snap = { ...E, title: $("#f-title").value.trim(), due: $("#f-due").value || null, at: $("#f-at").value || null, rep: +$("#f-rep").value, notes: $("#f-notes").value.trim() };
+  if (snap.at && !snap.due) snap.due = nextAtDate(snap.at);
+  openRemind(snap);
+};
+
+
+// ---- add from calendar: paste, .ics file, or share from another app ----
+const MON = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const WDAY = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+const pad2 = (n) => String(n).padStart(2, "0");
+const isoOf = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+function catGuess(title) {
+  const t = title.toLowerCase();
+  const extra = { medical: ["dentist", "dental", "dr", "appt", "doctor", "doctors", "md", "nurse", "neurology", "eye exam", "optometrist", "clinic", "therapy", "therapist", "infusion", "neuro", "neurologist", "mri", "lab", "labs", "pharmacy", "checkup", "physical therapy", "pt"], money: ["bill", "rent", "pay", "payment", "bank", "tax", "taxes", "insurance"], errands: ["pick up", "pickup", "drop off", "store", "grocery", "groceries", "post office", "oil change", "dmv"], social: ["birthday", "party", "dinner with", "lunch with", "visit"] };
+  const hit = (L) => L.some((k) => new RegExp("\\b" + k + "\\b").test(t));
+  for (const [c, L] of Object.entries(extra)) if (CATS[c] && hit(L)) return c;
+  return Object.entries(KEYWORDS).find(([c, L]) => CATS[c] && hit(L))?.[0] || "home";
+}
+function fixYear(m, d, y) { // no year given: this year, or next year if that's well in the past
+  if (y) return new Date(y < 100 ? 2000 + y : y, m, d);
+  const now = new Date(), x = new Date(now.getFullYear(), m, d);
+  if (x.getTime() < today0() - 60 * DAY) x.setFullYear(x.getFullYear() + 1);
+  return x;
+}
+// Pull a title, date, time and notes out of copied or shared event text.
+function parseEventText(raw, givenTitle) {
+  const text = String(raw || "").replace(/\r/g, "").replace(/[\u202f\u00a0]/g, " ");
+  let date = null, at = null, hits = [];
+  const mN = "(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?";
+  let m;
+  if ((m = text.match(new RegExp("\\b" + mN + "\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?:,?\\s*(\\d{4}))?", "i")))) { date = fixYear(MON.indexOf(m[1].slice(0, 3).toLowerCase()), +m[2], m[3] && +m[3]); hits.push(m[0]); }
+  else if ((m = text.match(new RegExp("\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?" + mN + "(?:,?\\s*(\\d{4}))?", "i")))) { date = fixYear(MON.indexOf(m[2].slice(0, 3).toLowerCase()), +m[1], m[3] && +m[3]); hits.push(m[0]); }
+  else if ((m = text.match(/\b(\d{4})-(\d{2})-(\d{2})\b/))) { date = new Date(+m[1], +m[2] - 1, +m[3]); hits.push(m[0]); }
+  else if ((m = text.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/))) { date = fixYear(+m[1] - 1, +m[2], m[3] && +m[3]); hits.push(m[0]); }
+  else if ((m = text.match(/\b(today|tonight|tomorrow)\b/i))) { date = new Date(today0() + (/tomorrow/i.test(m[1]) ? DAY : 0)); hits.push(m[0]); }

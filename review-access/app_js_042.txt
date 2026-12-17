@@ -1,0 +1,67 @@
+    <section class="g-sec isit"><div class="g-sec-h"><h2>Health check: is it serious?</h2></div><p class="muted sm">Each check tells you whether to call 911 now, get seen today, get seen this week, or watch it at home.</p><ul class="hc-list">${h0.map(li).join("")}</ul>${fold("hf-isit", "All health checks", `${H.length} checks, heart to head injury`, restH)}</section>
+    <section class="sos-line" aria-label="Emergency"><p><b>Emergency?</b> Call 911 first.</p><div class="cta-row"><a class="btn sos sm" href="tel:911">Call 911</a></div></section>`;
+}
+function bHealth(m) { bindGuideLinks(m); $$(".hc-fold", m).forEach((d) => d.ontoggle = () => { hFold[d.id] = d.open; }); }
+// v262: Where I put it. A photo of where you stored something, a label, and search. Phone only.
+let spEd = null;
+const SP = () => (S.spots ||= []);
+function vSpot() {
+  const L = [...SP()].sort((a, b) => (a.n || "").localeCompare(b.n || "")), d = spEd;
+  const form = d ? `<form class="fx-sec sp-form" id="sp-f" autocomplete="off"><h2>${d.old ? "Edit" : "Add something"}</h2>
+      <label class="fld"><span>What is it?</span><input id="sp-n" maxlength="60" value="${esc(d.n || "")}" placeholder="Like: spare car key"></label>
+      <label class="fld"><span>Where is it? <em>(optional)</em></span><input id="sp-w" maxlength="120" value="${esc(d.w || "")}" placeholder="Like: blue tin, top shelf of the hall closet"></label>
+      ${NMPic.field("sp", d.pic, "Photo of the spot <em>(optional)</em>")}
+      <div class="pf-nav"><button class="btn ghost" type="button" data-sp="cancel">Cancel</button><button class="btn primary lg" type="submit">Save</button></div>
+      ${d.old ? `<div class="cta-row"><button class="btn ghost sm danger" type="button" data-sp="del">Delete</button></div>` : ""}</form>`
+    : `<div class="cta-row"><button class="btn primary lg" data-sp="add">Add something</button></div>`;
+  return `<section class="list-h"><div><h1>Where I put it</h1><p class="muted">Take a photo of where you stored something, give the item a name, and search for the name later. Saved on this phone only.</p></div></section>
+    ${form}
+    ${L.length && !d ? `<label class="fld sp-q"><span>Search</span><input id="sp-q" type="search" placeholder="Like: key, passport, Christmas lights" autocomplete="off"></label>
+    <ul class="sp-list">${L.map((x) => `<li class="sp-it" data-sp-s="${esc(((x.n || "") + " " + (x.w || "")).toLowerCase())}">${x.pic ? NMPic.thumb(x.pic, x.n, x.ar, "lg") : `<span class="pic-th lg none" aria-hidden="true"></span>`}<div><b>${esc(x.n)}</b>${x.w ? `<span class="sm">${esc(x.w)}</span>` : ""}<span class="muted sm">Saved ${esc(new Date(x.at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }))}</span></div><button class="btn ghost sm" data-sp-ed="${esc(x.id)}" aria-label="Edit ${esc(x.n)}">Edit</button></li>`).join("")}</ul>
+    <p class="muted sm sp-none" hidden>Nothing matches. Try another word.</p>` : !d ? `<p class="muted sm">Nothing yet. Good first ones: spare keys, passport, warranty papers, holiday decorations, the good scissors.</p>` : ""}`;
+}
+function bSpot(m) {
+  const re = () => { render(); };
+  const rd = () => { if (!spEd || !$("#sp-n", m)) return; spEd.n = $("#sp-n", m).value; spEd.w = $("#sp-w", m).value; };
+  $$("[data-sp]", m).forEach((b) => b.onclick = async () => {
+    const a = b.dataset.sp;
+    if (a === "add") { spEd = { id: uid(), n: "", w: "" }; re(); setTimeout(() => $("#sp-n")?.focus(), 50); }
+    else if (a === "cancel") { if (spEd && !spEd.old && spEd.pic) NMPic.del(spEd.pic); spEd = null; re(); }
+    else if (a === "del") { if (!(await confirmBox(`Delete ${spEd.n || "this"}?`, "Delete"))) return; NMPic.del(spEd.old?.pic); if (spEd.pic !== spEd.old?.pic) NMPic.del(spEd.pic); S.spots = SP().filter((x) => x.id !== spEd.id); spEd = null; save(); re(); toast("Deleted from Where I put it."); }
+  });
+  $$("[data-sp-ed]", m).forEach((b) => b.onclick = () => { const x = SP().find((y) => y.id === b.dataset.spEd); if (!x) return; spEd = { ...x, old: x }; re(); window.scrollTo(0, 0); });
+  const f = $("#sp-f", m);
+  if (f) {
+    $$("input", f).forEach((i) => i.oninput = rd);
+    NMPic.bind(f, (_, key, ar) => { rd(); if (spEd.pic && spEd.pic !== spEd.old?.pic) NMPic.del(spEd.pic); spEd.pic = key || undefined; spEd.ar = ar || undefined; re(); }, "spot");
+    f.onsubmit = (e) => { e.preventDefault(); rd(); const n = (spEd.n || "").trim(); if (!n) { toast("Give it a name first, like spare car key."); $("#sp-n", m).focus(); return; }
+      const rec = { id: spEd.id, n, w: (spEd.w || "").trim(), at: spEd.old?.at || Date.now(), ...(spEd.pic ? { pic: spEd.pic, ar: spEd.ar } : {}) };
+      if (spEd.old?.pic && spEd.old.pic !== rec.pic) NMPic.del(spEd.old.pic);
+      const i = SP().findIndex((x) => x.id === rec.id); if (i >= 0) SP()[i] = rec; else SP().push(rec); const was = !!spEd.old; spEd = null; save(); re(); toast(was ? "Changes saved." : `${n} saved.`); };
+  }
+  const q = $("#sp-q", m); if (q) q.oninput = () => { const v = q.value.trim().toLowerCase(); let n = 0; $$(".sp-it", m).forEach((li) => { const hit = !v || li.dataset.spS.includes(v); li.hidden = !hit; n += hit; }); $(".sp-none", m).hidden = n > 0; };
+}
+// v262: Skin photos. Dated photos of a spot or rash, newest first, so you can see if it changes. Ask Perplexity goes through the share menu.
+const SK = () => (S.skin ||= []);
+function vSkin() {
+  const L = [...SK()].sort((a, b) => b.at - a.at), fd = (t) => new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  return `<section class="list-h"><div><p class="eyebrow">Health</p><h1>Skin photos</h1><p class="muted">Take a dated photo of a mole, spot, or rash. Later photos of the same spot show you if it's changing. Saved on this phone only.</p></div></section>
+    <section class="fx-sec"><div class="photo-actions sk-add">${NMPic.btns("skin", false)}</div>
+      <p class="muted sm">Tips: good light, phone about a hand-width away, and a coin or ruler next to it for size. Same spot again in about a month.</p></section>
+    ${L.length ? `<ul class="sp-list sk-list">${L.map((x) => `<li class="sp-it">${NMPic.thumb(x.pic, "Skin photo " + fd(x.at), x.ar, "lg", "skin")}<div><b>${esc(fd(x.at))}</b><label class="sr" for="sk-${esc(x.id)}">Where on your body</label><input id="sk-${esc(x.id)}" class="sk-note" data-sk-n="${esc(x.id)}" maxlength="80" value="${esc(x.n || "")}" placeholder="Where? Like: left shoulder" autocomplete="off"><div class="cta-row"><button class="btn ghost sm" data-sk-ask="${esc(x.id)}">Ask Perplexity</button><button class="btn ghost sm danger" data-sk-del="${esc(x.id)}">Delete</button></div></div></li>`).join("")}</ul>` : `<p class="muted sm">No photos yet.</p>`}
+    <section class="share-box sk-limits"><div><h2>What this can and can't do</h2><p class="sm">It keeps dated photos so you and your doctor can see changes. It doesn't check anything by itself. <b>Ask Perplexity</b> sends the photo to the Perplexity app, outside Spare Brain, only when you tap it. Perplexity can't diagnose from a photo.</p><p class="sm"><b>See a doctor</b> for a mole that's changing, bleeding, itchy, or looks different from your others, or a rash with fever, blisters, or that spreads fast. Not medical advice.</p></div></section>`;
+}
+function bSkin(m) {
+  NMPic.bind(m, (_, key, ar) => { if (!key) return; SK().push({ id: uid(), at: Date.now(), pic: key, ar }); save(); render(); toast("Photo saved with today's date. Add where it is, if you like."); }, "skin");
+  $$("[data-sk-n]", m).forEach((i) => i.onchange = () => { const x = SK().find((y) => y.id === i.dataset.skN); if (x) { x.n = i.value.trim(); save(); } });
+  $$("[data-sk-ask]", m).forEach((b) => b.onclick = () => { const x = SK().find((y) => y.id === b.dataset.skAsk); if (x) NMPic.ask(x.pic); });
+  $$("[data-sk-del]", m).forEach((b) => b.onclick = async () => { const x = SK().find((y) => y.id === b.dataset.skDel); if (!x || !(await confirmBox("Delete this photo?", "Delete"))) return; NMPic.del(x.pic); S.skin = SK().filter((y) => y !== x); save(); render(); });
+}
+function vTools() {
+  const T = [["guides", "Field guides", `${GUIDES.length} step-by-step guides for everyday problems and emergencies, with sources.`, '<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 5v16M8 7h6"/>'],
+    ["rt", "Daily routines", "Repeating tasks like brushing teeth, meds, meals, and pet care. Each one you turn on shows up on your List at its set time.", '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5 2.5-2.5"/>'],
+    ["dates", "Dates", "Birthdays and holidays. Adds reminders to your List ahead of time so you can get ready.", '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
+    ["spot", "Where I put it", "Take a photo of where you stored something, then search for it later.", '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'],
+    ["money", "Money", "Bills, budgets, and money guides. Rules of thumb, not financial advice.", '<path d="M12 3v18M16.5 7.5C16 6 14.3 5 12 5 9.2 5 7.5 6.4 7.5 8.3c0 4.4 9 2.6 9 7.2 0 2-1.9 3.5-4.5 3.5-2.4 0-4.2-1-4.8-2.7"/>'],
+    ["soc", "Pocket Socrates", "Stuck on a thought that keeps repeating? Answer one question at a time to test whether the thought is true.", '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>'],
+    ["more", "Settings and backup", "Backups, turning parts of the app on or off, sharing the app, and how the app picks your next task.", '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>']];

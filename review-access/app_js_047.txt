@@ -1,0 +1,50 @@
+function pickRows(pre) { return PICKS.map(([k, h, d]) => `<label class="pk-row"><input type="checkbox" data-pk="${k}" ${pre(k) ? "checked" : ""}><span><b>${h}</b><span class="muted sm">${d}</span></span></label>`).join(""); }
+function vSetup() {
+  return `<section class="pk">
+    <p class="eyebrow">Welcome to Spare Brain</p>
+    <h1>What do you want help with?</h1>
+    <p class="muted">Check the parts of Spare Brain you want to see. Check any, or none. You can change these later: Toolbox tab, then Settings and backup.</p>
+    <fieldset class="pk-set"><legend class="sr">Parts of the app to show</legend>${pickRows(() => false)}</fieldset>
+    <p class="muted sm">Always shown: your List, the daily check-in, field guides, and the red SOS button at the top right.</p>
+    <h2 class="pk-h">Want a little helper bot?</h2>
+    <p class="muted sm">A small cartoon pocket radio. The bot can sit at the edge of the screen and stay with you while you do a task. You can change this later in Settings and backup.</p>
+    <div class="pk-set" role="radiogroup" aria-label="Helper bot"><label class="pk-row"><input type="radio" name="pk-hb" value="around" checked><span><b>Yes, turn on the helper bot</b></span></label><label class="pk-row"><input type="radio" name="pk-hb" value="off"><span><b>No thanks</b><span class="muted sm">The helper bot stays hidden everywhere.</span></span></label></div>
+    <h2 class="pk-h">Your usual sleep times (optional)</h2>
+    <p class="muted sm">Used to show a reminder card before bed time, and to time a few other cards around your day. You can leave these blank. You can change these later under Health or Daily routines.</p>
+    <div class="slp-f"><label class="fld"><span>Bed time</span><input type="time" id="pk-sb"></label><label class="fld"><span>Wake time</span><input type="time" id="pk-sw"></label></div>
+    <div class="cta-row pk-go"><button class="btn primary" id="pk-done">Start with what I checked</button><button class="btn ghost" id="pk-all">Turn on everything and start</button></div>
+    <p class="muted fine">Everything you enter stays on this phone. No account needed.</p>
+  </section>`;
+}
+function bSetup(m) {
+  const fin = (all) => { { const sb = $("#pk-sb", m)?.value, sw = $("#pk-sw", m)?.value; if (sb && sw) S.slp = { ...(S.slp || {}), bed: sb, wake: sw, asked: 1 }; } S.pet = S.pet || {}; S.pet.hb = ($('input[name="pk-hb"]:checked', m) || {}).value || "around"; S.pick = {}; for (const [k] of PICKS) S.pick[k] = all || $(`[data-pk="${k}"]`, m)?.checked ? 1 : 0; save(); applyPick(); go("sitrep", { root: true }); window.scrollTo(0, 0); };
+  $("#pk-done", m).onclick = () => fin(false);
+  $("#pk-all", m).onclick = () => fin(true);
+}
+function pickBox() {
+  return `<h2>What you see</h2><p class="muted sm">Turn parts of the app on or off. Hiding something keeps its data.</p><fieldset class="pk-set"><legend class="sr">Parts of the app to show</legend>${pickRows(pickOn)}</fieldset>`;
+}
+function bindPick(m) {
+  $$("[data-pk]", m).forEach((c) => c.onchange = () => { S.pick = S.pick || {}; for (const [k] of PICKS) if (S.pick[k] == null) S.pick[k] = 1; S.pick[c.dataset.pk] = c.checked ? 1 : 0; save(); applyPick(); toast(c.checked ? "Turned on." : "Hidden. Your data is kept."); });
+}
+const FEEDBACK_TO = "sparebrain.feedback@gmail.com";
+function fbHref() {
+  const body = `Type your answers under each question. Skip any you want.\n\nWhat were you trying to do?\n\n\nWhat happened instead, or what was confusing?\n\n\nWhat kind of phone are you using? (optional)\n\n\n(App version: ${APP_VER}. The app added this line. Nothing else from the app is included.)`;
+  return `mailto:${FEEDBACK_TO}?subject=${encodeURIComponent("Spare Brain feedback")}&body=${encodeURIComponent(body)}`;
+}
+function fbBox() {
+  if (!FEEDBACK_TO) return "";
+  return `<section class="share-box fb-box"><div><h2>Something confusing or broken?</h2><p class="muted sm">Tell the person who makes Spare Brain. Tap Send feedback to open your email app with a new email that has 3 short questions. Only what you type and the app's version number get sent. The person who reads it will see your email address and may reply to it. If no email opens, write to ${FEEDBACK_TO} yourself.</p></div><a class="btn ghost" href="${fbHref()}">Send feedback</a></section>`;
+}
+const SUPPORT_URL = "https://ko-fi.com/sparebrainapp";
+function supBox() {
+  if (!SUPPORT_URL) return "";
+  return `<section class="share-box sup-box"><div><h2>Support Spare Brain</h2><p class="muted sm">Spare Brain is free and stays free. If it helps and you want to, you can chip in on Ko-fi. Totally optional.</p></div><a class="btn ghost" href="${SUPPORT_URL}" target="_blank" rel="noopener">Support</a></section>`;
+}
+takeShared();
+applyPick();
+if (S.newU && !S.pick && !location.hash && ((!/[?&]qa\b/.test(location.search) && !navigator.webdriver) || /[?&]setup\b/.test(location.search))) { view = "setup"; render(); }
+if (!S.rn200) { S.rn200 = 1; save(); if (NM_OLD) setTimeout(() => toast("Next Move is now called Spare Brain. Same app, same lists, nothing lost."), 1500); }
+})();
+
+

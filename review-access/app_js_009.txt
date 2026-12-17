@@ -1,0 +1,73 @@
+  const SRCT = { yours: "Your times", taps: "From your Bed and Up taps", routines: "From your bedtime and wake-up routines", starter: "These are starter times. Tap Change to set your own" };
+  const nowM = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
+  function past() { const w = win(), b = mOf(w.bed), len = (mOf(w.wake) - b + 1440) % 1440, d = (nowM() - b + 1440) % 1440; return d >= 30 && d < len - 60; }
+  const nightKey = () => isoOff(new Date().getHours() < 12 ? -1 : 0);
+  const nextDay = () => isoOff(new Date().getHours() < 12 ? 0 : 1);
+  function heavy() { // tomorrow's hard or early tasks: the ones a short night costs most
+    const nd = nextDay(), wk = mOf(win().wake);
+    return S.tasks.filter((t) => !t.done && !t.rt && t.due && t.due <= nd && !(t.snooze && t.snooze > Date.now() + 864e5) && (t.eff === 3 || (t.due === nd && t.at && mOf(t.at) < wk + 180)))
+      .sort((a, b) => (a.at || "99").localeCompare(b.at || "99")).slice(0, 3);
+  }
+  const hvLi = (t) => `<li><b>${esc(t.title)}</b>${t.at ? " · " + esc(fmtAt(t.at)) : ""}${t.eff === 3 ? " · hard effort" : t.at ? " · early" : ""} <button class="lnk" data-slp-open="${esc(t.id)}">Open</button></li>`;
+  function tip(i) { const T = TIPS[(i ?? Math.floor(Date.now() / 864e5)) % TIPS.length]; return `${T[0]} <span class="muted fine">(${T[1]})</span>`; }
+  const WHY = [["weekend", "Weekend or day off"], ["visit", "Someone's visiting"], ["event", "Plans or an event"], ["me", "Me time"], ["cant", "Can't sleep"]];
+  const WHYTIP = { weekend: "If the next day has work or an appointment, that's the night to protect.", visit: "Good company is worth it. Say your stop time early, so leaving later is easy.", event: "Eat something and drink water before you go. Plan the ride home.", me: "Me time counts. A set end time keeps it from eating tomorrow." };
+  function plan(why) {
+    const w = win(), hv = heavy();
+    return `<ul class="slp-plan">
+      <li>Pick a stop time now, while deciding is easy.</li>
+      <li>Keep tomorrow's wake time close to ${esc(fmtAt(w.wake))}, within an hour if you can. The same wake time every day helps sleep (${CDC}).</li>
+      <li>No more caffeine tonight. Go easy on alcohol and big meals (${CDC}).</li>
+      <li>Tomorrow, a 20 to 30 minute nap before 3 PM can help. Longer or later naps can backfire (${MAYO}).</li>
+      ${WHYTIP[why] ? `<li>${esc(WHYTIP[why])}</li>` : ""}
+      ${hv.length ? `<li>Tomorrow's hard or early stuff. Plan around it, or make it smaller if you can:<ul>${hv.map(hvLi).join("")}</ul></li>` : "<li>Tomorrow looks light on hard tasks. Good night to pick.</li>"}
+    </ul>`;
+  }
+  const ddBed = () => (nowM() - mOf(win().bed) + 1440) % 1440;
+  function wind() { const d = D(); if (d.off || !S.started || win().src === "starter" || d.hide === nightKey() || (d.up && d.up.n === nightKey())) return false; const dd = ddBed(); return dd >= 1380 || dd < 30; }
+  const minsTo = () => { const dd = ddBed(); return dd >= 1380 ? Math.max(5, Math.round((1440 - dd) / 5) * 5) : 0; };
+  const bedT = () => S.tasks.find((t) => t.rt === "bedtime" && !t.done && !repResting(t));
+  function windLine() { if (!wind()) return ""; const m = minsTo(); return m ? `Bed's in about ${m} minutes. Want to start winding down?` : "It's about bed time. Want to start winding down?"; }
+  function windCard() {
+    const w = win(), m = minsTo(), bt = bedT(), hv = heavy();
+    return `<section class="share-box slp-card slp-wd" aria-label="Wind down"><div><p class="eyebrow">Wind down</p><h2>Bed at ${esc(fmtAt(w.bed))}${m ? ` (in about ${m} min)` : " (about now)"}</h2>
+      <p class="muted sm">Lighter stuff only from here. Lights low, screens down if you can.${hv.length ? ` Tomorrow has ${hv.length} hard or early task${hv.length > 1 ? "s" : ""}, so tonight's sleep counts.` : ""}</p></div>
+      <div class="cta-row">${bt ? `<button class="btn primary" data-slp-open="${esc(bt.id)}">Start bedtime routine</button>` : ""}<button class="btn ghost" data-slp="up">Staying up on purpose</button></div>
+      <div class="chips slp-why" hidden>${WHY.map(([k, l]) => `<button class="chip" data-slp-why="${k}">${l}</button>`).join("")}</div>
+      <div class="cta-row slp-l"><button class="lnk" data-slp="set">Change my times</button><button class="lnk" data-slp="hide">Not tonight</button></div></section>`;
+  }
+  function card() {
+    const d = D();
+    if (wind()) return windCard();
+    const upN = d.up && d.up.n === nightKey() && (ddBed() >= 1380 || ddBed() < 30); // v253: staying up chosen during wind-down
+    if (d.off || !S.started || (!past() && !upN) || d.hide === nightKey()) return "";
+    const w = win(), hv = heavy(), up = d.up && d.up.n === nightKey() ? d.up.why : null;
+    if (w.src === "starter" && !d.asked) return `<section class="share-box slp-card slp-ask" aria-label="Sleep"><div><p class="eyebrow">Sleep</p><h2>When do you usually go to bed and get up?</h2>
+      <p class="muted sm">So the app can plan around your energy and give a gentle nudge at your bed time, not someone else's. Night shifts are fine.</p>
+      <div class="slp-f"><label class="fld"><span>Bed time</span><input type="time" id="slp-qb" value="${esc(w.bed)}"></label><label class="fld"><span>Wake time</span><input type="time" id="slp-qw" value="${esc(w.wake)}"></label></div></div>
+      <div class="cta-row"><button class="btn primary" data-slp="qsave">Save</button><button class="btn ghost" data-slp="qok">These are fine</button><button class="lnk" data-slp="qoff">I don't want this card</button></div></section>`;
+    if (up) return `<details class="share-box slp-card slp-up"><summary><b>Staying up tonight.</b> <span class="lnk">Staying up well</span></summary>${plan(up)}
+      <div class="cta-row"><button class="btn ghost sm" data-slp="bed">Heading to bed now</button><button class="lnk" data-slp="hide">Hide for tonight</button></div></details>`;
+    return `<section class="share-box slp-card" aria-label="Sleep"><div><p class="eyebrow">Sleep</p><h2>Past your bed time (${esc(fmtAt(w.bed))})</h2>
+      <p class="muted sm">${hv.length ? "A short night costs most on hard or early tasks. Tomorrow has:" : "Tomorrow looks light, but every hour up tonight usually comes out of tomorrow's energy."}</p>
+      ${hv.length ? `<ul class="slp-hv">${hv.map(hvLi).join("")}</ul>` : ""}
+      ${w.src === "starter" ? `<p class="muted fine">These are starter times (8 hours). Change my times sets yours.</p>` : ""}</div>
+      <div class="cta-row"><button class="btn primary" data-slp="bed">Heading to bed</button><button class="btn ghost" data-slp="up">Staying up on purpose</button></div>
+      <div class="chips slp-why" hidden>${WHY.map(([k, l]) => `<button class="chip" data-slp-why="${k}">${l}</button>`).join("")}</div>
+      <div class="cta-row slp-l"><button class="lnk" data-slp="set">Change my times</button><button class="lnk" data-slp="hide">Not tonight</button></div></section>`;
+  }
+  const gap = (x, y) => { const g = Math.abs(mOf(x) - mOf(y)) % 1440; return Math.min(g, 1440 - g); };
+  function drift() { const d = D(), tp = taps(); if (!d.bed || !tp || tp.n < 5 || (gap(d.bed, tp.bed) < 60 && gap(d.wake, tp.wake) < 60)) return null; return d.driftNo === tp.bed + tp.wake ? null : tp; }
+  const driftKey = () => { const tp = taps(); return tp ? tp.bed + tp.wake : null; };
+  const driftHtml = () => { const tp = drift(); return tp ? `<p class="sm slp-dr">Your Bed and Up taps over ${tp.n} nights average ${esc(fmtAt(tp.bed))} to ${esc(fmtAt(tp.wake))}, an hour or more off from your set times. <button class="lnk" data-slp="dyes">Use these</button> <button class="lnk" data-slp="dno">Keep mine</button></p>` : ""; };
+  function hrow() { const w = win(); return `<div class="hb-row"><div><b>Sleep window</b><p class="muted sm">${esc(fmtAt(w.bed))} to ${esc(fmtAt(w.wake))} (${hTxt(hrsOf(w.bed, w.wake))}). ${SRCT[w.src]}.</p>${driftHtml()}</div><button class="btn ghost" data-slp="set">Change</button></div>`; }
+  function rtBox() { const w = win(); return `<section class="share-box slp-rt"><div><h2>Sleep window: ${esc(fmtAt(w.bed))} to ${esc(fmtAt(w.wake))}</h2><p class="muted sm">${SRCT[w.src]}. ${tip()}</p>${driftHtml()}</div><div class="cta-row"><button class="btn ghost sm" data-slp="set">Change</button><button class="btn ghost sm" data-guide="sleep">Sleep guide</button></div></section>`; }
+  function sleepyLine() { const tp = taps(); return tp && tp.n >= 3 && tp.hrs < 7 ? `Your Bed and Up taps average ${hTxt(tp.hrs)} a night over ${tp.n} nights. Adults need 7 or more (${CDC}).` : tip(); }
+  function setD() {
+    let dl = $("#slp-d"); if (!dl) { dl = document.createElement("dialog"); dl.id = "slp-d"; dl.className = "mini wit-d"; dl.setAttribute("aria-label", "Sleep window"); document.body.appendChild(dl); }
+    const w = win(), tp = taps(), rb = rtAt("bedtime"), ru = rtAt("up"), nd = nextDay();
+    const early = S.tasks.filter((t) => !t.done && !t.rt && t.due === nd && t.at).sort((a, b) => a.at.localeCompare(b.at))[0];
+    const S2 = [];
+    if (tp) S2.push([tp.bed, tp.wake, `Your Bed and Up taps: ${fmtAt(tp.bed)} to ${fmtAt(tp.wake)}, ${hTxt(tp.hrs)} on average over ${tp.n} night${tp.n > 1 ? "s" : ""}${tp.n < 5 ? " (a few more nights makes this surer)" : ""}.${tp.spread >= 2 ? ` Your bed time varied by about ${hTxt(tp.spread)}.` : ""}`]);
+    if (rb && ru) S2.push([atOf(mOf(rb) + 30), ru, `Your routines: bedtime routine at ${fmtAt(rb)}, up at ${fmtAt(ru)}.`]);
+    if (early) S2.push([atOf(mOf(early.at) - 60 - 480), atOf(mOf(early.at) - 60), `Earliest timed task ${nd === isoOff(0) ? "today" : "tomorrow"}: ${early.title} at ${fmtAt(early.at)}. For 8 hours plus an hour to get going: bed by ${fmtAt(atOf(mOf(early.at) - 540))}.`]);

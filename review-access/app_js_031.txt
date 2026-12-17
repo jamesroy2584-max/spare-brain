@@ -1,0 +1,103 @@
+    <div class="next-grid ${t.photo && !G ? "" : "nophoto"}">
+      ${G ? "" : t.photo ? `<div class="next-photo">${annoHTML(t, { btn: true })}${gOf(t) ? `<button class="btn ghost sm" data-guide="${t.guide}">Open the full guide</button>` : ""}</div>` : gOf(t) ? `<div class="next-photo"><button class="btn ghost sm" data-guide="${t.guide}">Open the full guide</button></div>` : ""}
+      <div class="next-side">
+        ${(() => { const ei = steps.findIndex((s) => /^easier way:?$/i.test(s)), main = ei < 0 ? steps : steps.slice(0, ei), ez = ei < 0 ? [] : steps.slice(ei + 1); // v259: "Easier way" is a heading, not a step
+          return (main.length ? `<h2>Steps</h2><ol class="steps">${main.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>` : "") + (ez.length ? `<h2>Easier way</h2><ul class="steps ez">${ez.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>` : ""); })()}
+        ${t.dpic ? `<h2>Done looks like this</h2><div class="dn-row">${NMPic.thumb(t.dpic, "Done looks like this: " + t.title, t.dar, "xl")}<span class="muted sm">Tap to see it big.</span></div>` : ""}
+        <h2>Why this one</h2>
+        <ul class="why">${r.why.map((w) => `<li class="${w.up ? "up" : "down"}">${esc(w.txt)}</li>`).join("")}</ul>
+      </div>
+    </div>
+    <div class="acts">
+      <button class="btn primary lg" data-act="start" data-id="${t.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg>${DC.isHc(t) ? "Walk me through it" : t.toy ? "Open a toy" : `Start a ${fmtMins(effMins(t))} timer`}</button>
+      <button class="btn good lg" data-act="done" data-id="${t.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-11"/></svg>Done</button>
+      <button class="btn ghost lg" data-act="skip" data-id="${t.id}">Not now</button>
+      <button class="btn ghost lg" data-act="edit" data-id="${t.id}">Edit details</button>
+      <button class="btn ghost lg" data-act="snooze" data-id="${t.id}" aria-expanded="${snoozeOpen}">Snooze</button>
+      ${dtBtn(t, "lg")}
+    </div>
+    <div class="snooze" ${snoozeOpen ? "" : "hidden"}>
+      <button class="btn ghost sm" data-sn="rest" data-id="${t.id}">Skip today</button>
+      <span class="lbl">Snooze until</span>
+      <button class="btn ghost sm" data-sn="hour" data-id="${t.id}">1 hour</button>
+      <button class="btn ghost sm" data-sn="tonight" data-id="${t.id}">Tonight</button>
+      <button class="btn ghost sm" data-sn="tomorrow" data-id="${t.id}">Tomorrow</button>
+      <button class="btn ghost sm" data-sn="week" data-id="${t.id}">Next week</button>
+    </div>
+  ${G ? (guideId = G.id, guideFrom = "brief", `<div class="tk-g nx-g ${G.title.trim().toLowerCase() === t.title.trim().toLowerCase() ? "same" : ""}">${vGuide()}</div><div class="tk-acts tk-end"><button class="btn good lg" data-act="done" data-id="${t.id}">Done, check it off</button></div>`) : ""}
+  </article>`;
+}
+function after(list) {
+  if (!list.length) return "";
+  return `<section class="after"><h2>Also on your list, in order</h2><ol class="rank">${list.map((r) => `<li class="${r.fits ? "" : "nofit"}">
+    <button class="row" data-act="open" data-id="${r.t.id}"><span class="r-t">${esc(r.t.title)}</span><span class="r-m">${catChip(r.t.cat)}<span>${esc([dueLabel(r.t.due, r.t.at), fmtMins(r.t.mins)].filter(Boolean).join(" · "))}</span>${r.fits ? "" : `<span class="tag">${r.why.find((w) => !w.up && w.k !== "cat")?.txt.split(",")[0] || "Not now"}</span>`}</span></button></li>`).join("")}</ol>
+    <p class="muted sm">Ranked by due date, importance, how long it's waited, and whether it fits your time and energy. <button class="linkish" data-go="more">How the app picks your next task</button></p></section>`;
+}
+function bindActs(m) {
+  const find = (id) => S.tasks.find((t) => t.id === id);
+  $$("[data-act]", m).forEach((b) => b.onclick = () => {
+    const t = find(b.dataset.id), a = b.dataset.act;
+    if (a === "add") openEditor();
+    if (a === "adddate") dtEdit(null);
+    else if (a === "edit") openEditor(t);
+    else if (a === "open") openTask(t);
+    else if (a === "done") complete(t);
+    else if (a === "skip") skip(t);
+    else if (a === "start" && (DC.isHc(t) || t.fit)) walkIn(t);
+    else if (a === "start" && t.toy) toyStart(t);
+    else if (a === "start") openFocus(t);
+    else if (a === "remind") openRemind(t);
+    else if (a === "todates") dtFromTask(t);
+    else if (a === "snooze") { snoozeOpen = !snoozeOpen; render(); }
+      });
+  $$("[data-sn]", m).forEach((b) => b.onclick = () => snooze(find(b.dataset.id), b.dataset.sn));
+  $$("[data-hs]", m).forEach((b) => b.onclick = () => { if (b.dataset.hs === "min") S.hsMin = b.dataset.id; else delete S.hsMin; save(); render(); }); // v259: minimize the head start card (stays minimized for that task)
+  $$("[data-go]", m).forEach((b) => b.onclick = () => go(b.dataset.go));
+}
+
+/* List */
+// v246: List filters. Availability (Any day / Can do today) AND categories (any of the picked ones).
+// Kept in memory only. Filtering never touches task data.
+let listAv = "any", listCats = new Set();
+// Can this task be done before its date? Set per task (t.early), or a careful guess when unset:
+// repeats, timed tasks, and medical tasks wait for their day (appointments, scheduled repeats). Other one-off tasks can be done early.
+const earlyGuess = (t) => !(t.rep > 0 || t.rt || t.at || t.cat === "medical");
+const canEarly = (t) => typeof t.early === "boolean" ? t.early : earlyGuess(t);
+// Can do today: whole-day view. Ignores the clock, energy, and place. Future-dated tasks only count if they can be done early.
+// Done, snoozed ("Not today"), and finished repeats are already off the main list.
+const avToday = (t) => { const d = dueDays(t.due); return d == null || d <= 0 || canEarly(t); };
+// v247 Due today: dated today or overdue, repeating or not. Ignores the clock. No-date and future tasks stay out.
+const dueTodayT = (t) => { const d = dueDays(t.due); return d != null && d <= 0; };
+const AVF = { today: avToday, due: dueTodayT };
+function vList() {
+  const R0 = ranked({ ...S.ctx, cat: "any" }, false), rest = R0.filter((r) => repResting(r.t)).sort((a, b) => (a.t.due || "").localeCompare(b.t.due || "")), R = R0.filter((r) => !repResting(r.t));
+  [...listCats].forEach((k) => { if (!CATS[k]) listCats.delete(k); });
+  const RA = AVF[listAv] ? R.filter((r) => AVF[listAv](r.t)) : R;
+  const shown = listOrder(RA.filter((r) => !listCats.size || listCats.has(r.t.cat)));
+  const counts = {}; RA.forEach((r) => counts[r.t.cat] = (counts[r.t.cat] || 0) + 1);
+  const hasCat = {}; R.forEach((r) => hasCat[r.t.cat] = 1);
+  const nToday = R.filter((r) => avToday(r.t)).length, nDue = R.filter((r) => dueTodayT(r.t)).length, filt = listAv !== "any" || listCats.size > 0;
+  const snoozed = S.tasks.filter((t) => !t.done && t.snooze && t.snooze > Date.now());
+  const done = S.tasks.filter((t) => t.done).sort((a, b) => b.done - a.done);
+  const doneToday = done.filter((t) => t.done >= today0()).length + S.tasks.filter((t) => !t.done && t.rep > 0 && (t.lastDone || 0) >= today0()).length;
+  const emptyF = listCats.size ? "No tasks match these filters." : listAv === "today" ? "Nothing on your list is available to do today." : listAv === "due" ? "Nothing on your list is due today or overdue." : "No tasks match these filters.";
+  return `<section class="list-h">
+      <div><h1>Your list</h1><p class="muted">${R.length} to do${doneToday ? ` · ${doneToday} done today` : ""}. Ranked for your last check-in.</p></div>
+      <div class="cta-row"><button class="btn ghost" data-go-rt>Routines</button><button class="btn ghost" data-act="adddate">Add a date</button><button class="lnk wit-l" data-wit-pop="both">What are these?</button><button class="btn primary" data-act="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add task</button></div>
+    </section>
+    ${mealAsk()}${dtListBox()}
+    ${vTop3(true)}
+    ${R.length || filt ? `<div class="lf" role="group" aria-label="Filters">
+    <div class="lf-r"><div class="chips lf-av" role="radiogroup" aria-label="When">
+      <button role="radio" aria-checked="${listAv === "any"}" data-lav="any">Any day</button>
+      <button role="radio" aria-checked="${listAv === "due"}" data-lav="due">Due today <b>${nDue}</b></button>
+      <button role="radio" aria-checked="${listAv === "today"}" data-lav="today">Can do today <b>${nToday}</b></button>
+    </div></div>
+    <div class="chips filt" role="group" aria-label="Categories. Pick one or more.">
+      <button aria-pressed="${!listCats.size}" data-lc="all">All <b>${RA.length}</b></button>
+      ${Object.entries(CATS).filter(([k]) => hasCat[k] || listCats.has(k)).map(([k, v]) => `<button aria-pressed="${listCats.has(k)}" data-lc="${k}" style="--cc:${v.color}"><i></i>${v.label} <b>${counts[k] || 0}</b></button>`).join("")}
+    </div>
+    ${filt ? `<div class="lf-r"><p class="muted sm lf-n" aria-live="polite">Showing ${shown.length} of ${R.length}.</p><button class="lnk lf-clr" data-lf-clr>Clear filters</button></div>` : ""}</div>` : ""}
+    ${shown.length ? `<ol class="tasks">${shown.map((r, i) => taskRow(r.t, i + 1, r)).join("")}</ol>`
+      : filt && R.length ? `<div class="empty sm lf-empty"><p>${emptyF}</p><div class="cta-row">${listAv !== "any" ? `<button class="btn ghost" data-lav="any">Show any day</button>` : ""}<button class="btn ghost" data-lf-clr>Clear filters</button></div></div>`
+      : `<div class="empty sm"><p class="muted">Nothing here.</p><div class="cta-row"><button class="btn ghost" data-act="add">Add one</button></div></div>`}

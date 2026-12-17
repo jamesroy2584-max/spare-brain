@@ -1,0 +1,112 @@
+  const HP = [urg ? "" : needsL, NMP.planNote(sr), nurseCard(sr), tiredCard(sr), DRN.card(), NMT.planCard(sr), urg ? "" : guidePart,
+    loop ? `<section class="also soc-loop"><h2>Stuck on the same worry?</h2>${SOC_CARD}${toyRow("Or give your hands something to do")}</section>` : "",
+    sr.loc === "trapped" || !g2.length ? "" : `<section class="also"><h2>More guides that match your check-in</h2><div class="g-grid sm">${g2.map(gTile).join("")}</div></section>`].filter((x) => x && x.trim());
+  const hid = !urg && S.ckHide === sr.at;
+  const helpBox = !HP.length ? "" : urg ? HP.join("") : `<details class="ck-help" id="ck-help"${hid ? "" : " open"}><summary><span class="ck-h">Help based on your check-in <b>(${HP.length} ${HP.length === 1 ? "item" : "items"})</b></span><span class="ck-s">${hid ? "Show" : "Hide for now"}</span></summary><div class="ck-b">${HP.join("")}</div></details>`;
+  // v293: Simple view hides the suggestions until the next check-in. Full opens after every check-in. Urgent help always shows.
+  const simple = !urg && S.ckSimple === sr.at;
+  const vw = `<div class="vw-sw" role="group" aria-label="How much to show on this screen"><button class="vw-b${simple ? " on" : ""}" data-vw="s" aria-pressed="${simple}">Simple</button><button class="vw-b${simple ? "" : " on"}" data-vw="f" aria-pressed="${!simple}">Full</button></div>
+      <p class="muted sm vw-n">${simple ? "Simple hides the suggested task and guides. Tap Full to see them again." : "Tap Simple to hide the suggested task and guides until your next check-in."}</p>`;
+  if (simple) return `<section class="read" aria-label="Your plan">
+      <p class="eyebrow">Your plan · checked in ${esc(timeAgo(sr.at))}</p><button class="btn resit" id="b-resit">Check in again</button>
+      <p class="read-t rc-row">${readHTML(sr)}</p>
+      ${vw}
+    </section>
+    <div class="co-row">${active().length ? COACH.btn() : ""}${qBtns()}</div>
+    ${NMPF.followCard()}${NMSF.followCard()}
+    ${COACH.card()}
+    ${sr.loc === "trapped" ? "" : mealAsk() + NMT.todayRow() + RT.todayCard()}
+    ${bakDue() ? bakNudge() : ""}
+    ${sr.loc === "trapped" ? "" : NMHX.heatCard() + dtCard() + coachNote()}
+    ${SOS_LINE}`;
+  if (emerg) return `${SOS_BANNER}<section class="read" aria-label="Your plan">
+      <p class="eyebrow">Emergency mode</p><button class="btn resit" id="b-resit">Check in again</button>
+      <p class="read-call">${esc(call)}</p>
+    </section>
+    <section class="also"><h2>Emergency guides</h2><div class="g-grid sm">${G.filter((x) => URGENT(x.g) && x.g.id !== "trapped").slice(0, 12).map((x) => gTile(x.g)).join("")}</div></section>`;
+  return `<section class="read" aria-label="Your plan">
+      <p class="eyebrow">Your plan · checked in ${esc(timeAgo(sr.at))}</p><button class="btn resit" id="b-resit">Check in again</button>
+      <p class="read-t rc-row">${readHTML(sr)}</p>
+      ${urg ? `<p class="read-call read-911">If anyone is in danger, call 911 first.</p>` : ""}${urg ? needsL : ""}${noMatch}
+      ${urg ? "" : vw}
+    </section>
+    <div class="co-row">${active().length ? COACH.btn() : ""}${qBtns()}</div>
+    ${NMPF.followCard()}${NMSF.followCard()}
+    ${COACH.card()}
+    ${CARE.card(sr)}
+    ${urg ? guidePart + listPart : listPart}
+    ${top ? after(R.filter((r) => r.t.id !== top.t.id).slice(0, 4)) : ""}
+    ${sr.loc === "trapped" ? "" : mealAsk() + NMT.todayRow() + RT.todayCard()}
+    ${helpBox}
+    ${bakDue() ? bakNudge() : ""}
+    ${sr.loc === "trapped" ? "" : NMHX.heatCard() + dtCard() + coachNote()}
+    ${secondOpinion(sr)}
+    <button class="btn resit" id="b-resit2">Check in again</button>`;
+}
+function bBrief(m) {
+  bNight(m);
+  bindActs(m); bindGuideLinks(m); bindBak(m); NMT.bindPlan(m, S.sitrep); COACH.bindCard(m); if ($(".nx-g", m)) bGuide(m);
+  const tk = $("[data-tt-ok]", m); if (tk) tk.onclick = () => { S.ttSeen = 1; save(); render(); };
+  const ck = $("#ck-help", m); if (ck) ck.ontoggle = () => { S.ckHide = ck.open ? 0 : S.sitrep.at; save(); const l = $(".ck-s", ck); if (l) l.textContent = ck.open ? "Hide for now" : "Show"; };
+  $$("[data-vw]", m).forEach((b) => b.onclick = () => { S.ckSimple = b.dataset.vw === "s" ? S.sitrep.at : 0; save(); render(); window.scrollTo({ top: 0 }); });
+  const so = $("#sos-open", m); if (so) so.onclick = () => { draftSR = null; triKey = null; sosView = true; go("sitrep"); window.scrollTo({ top: 0 }); };
+  $$("#b-resit, #b-resit2", m).forEach((b) => b.onclick = () => { draftSR = {}; sq = 0; go("sitrep"); });
+  const d = $("#b-demo", m); if (d) d.onclick = () => { loadDemo(); save(); render(); toast("Example tasks added."); };
+}
+function bindGuideLinks(m) {
+  $$("[data-guide]", m).forEach((b) => b.onclick = () => { guideFrom = view; guideId = b.dataset.guide; go("guide"); });
+  $$("[data-gstart]", m).forEach((b) => b.onclick = () => { const g = GUIDES.find((x) => x.id === b.dataset.gstart); openFocus({ id: "guide-" + g.id, title: g.title, mins: g.mins, guide: true }); });
+}
+
+/* Dates: countdown to holidays and personal dates, with prep reminders */
+const NMD = window.NM_DATES;
+const dtFix = () => { S.dt ||= { mine: [], hide: {}, done: {}, cats: { us: true, rel: true } }; S.dt.cats ||= { us: true, rel: true }; S.dt.hide ||= {}; S.dt.done ||= {}; S.dt.mine ||= []; };
+dtFix();
+// v151 one-time cleanup: clear safety-guide steps that got pasted onto an unrelated task.
+if (!S.mig151) { S.tasks.forEach((t) => { const L = (t.notes || "").split("\n").map((s) => s.trim()).filter(Boolean); if (L.length < 2) return; const g = GUIDES.find((x) => (NO_STEP_GRP.has(x.grp) || x.grp === "pet") && x.steps?.length && L.every((s) => x.steps.includes(s))); if (g && t.guide !== g.id && !(t.title || "").toLowerCase().includes(g.title.toLowerCase())) t.notes = ""; }); S.mig151 = true; save(); }
+let dtF = "all";
+const dtTo = (iso) => Math.round((new Date(iso + "T12:00") - new Date(today0() + DAY / 2)) / DAY);
+const dtFmt = (iso, long) => { const d = new Date(iso + "T12:00"); return d.toLocaleDateString(undefined, { weekday: long ? "long" : "short", month: "short", day: "numeric", ...(d.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}) }); };
+const dtIn = (n) => n === 0 ? "Today" : n === 1 ? "Tomorrow" : n === -1 ? "Yesterday" : n < 0 ? `${-n} days ago` : `${n} days`;
+const DT_KIND = [["birthday", "Birthday"], ["anniv", "Anniversary"], ["trip", "Trip"], ["event", "Event or appointment"], ["other", "Other"]];
+const DT_PREP = [[14, "2 weeks"], [7, "1 week"], [3, "3 days"], [2, "2 days"], [1, "1 day"]];
+function dtEvents(span = 366) {
+  if (!NMD) return [];
+  const t = isoOff(0), from = NMD.addD(t, -2), to = NMD.addD(t, span);
+  const H = NMD.holidays(from, to).filter((h) => S.dt.cats[h.cat] !== false && !S.dt.hide[h.key]);
+  const M = S.dt.mine.map((e) => {
+    const date = NMD.nextMine(e, from), y = +date.slice(0, 4) - +e.date.slice(0, 4);
+    const note = e.yearly && y > 0 && e.kind === "birthday" ? `Turns ${y}` : e.yearly && y > 0 && e.kind === "anniv" ? `${y} years` : e.note || "";
+    return { id: e.id + ":" + date, mine: e, key: "mine", name: e.name, cat: "mine", date, end: date, days: 1, note, prep: NMD.minePrep(e) };
+  }).filter((e) => e.date >= from && e.date <= to);
+  return H.concat(M).sort((a, b) => a.date.localeCompare(b.date) || (a.cat === "mine" ? -1 : 1));
+}
+function dtPreps(E) {
+  const t = isoOff(0), out = [];
+  for (const ev of E) for (const p of ev.prep || []) {
+    const on = NMD.addD(ev.date, -p.d), k = ev.id + "|" + p.d;
+    const live = p.d > 0 ? on <= t && ev.end >= t : on <= t && NMD.addD(on, 2) >= t;
+    out.push({ ev, p, on, k, live, done: !!S.dt.done[k] });
+  }
+  return out.sort((a, b) => a.on.localeCompare(b.on));
+}
+function dtSoon() { // for the Briefing
+  const E = dtEvents(30), t = isoOff(0);
+  const next = E.find((e) => e.end >= t && dtTo(e.date) <= 7);
+  const due = dtPreps(E).filter((r) => r.live && !r.done);
+  return next || due.length ? { next, due } : null;
+}
+function dtRow(ev) {
+  const n = dtTo(ev.date), on = n <= 0 && ev.end >= isoOff(0);
+  const lab = on && ev.days > 1 ? `Day ${1 - n} of ${ev.days}` : dtIn(n);
+  const pic = ev.mine?.pic ? `<button class="dt-ph" data-dt-pic="${esc(ev.mine.id)}" aria-label="See the photo for ${esc(ev.name)}"><img data-pkey="${esc(ev.mine.pic)}" alt=""></button>` : "";
+  return `<li class="dt-row ${ev.cat}${pic ? " has-ph" : ""}"><span class="dt-n${n <= 7 ? " soon" : ""}">${esc(lab)}</span>${pic}<span class="dt-b"><b>${esc(ev.name)}</b><span class="muted sm">${esc(dtFmt(ev.date))}${ev.note ? " · " + esc(ev.note) : ""}</span></span>${ev.mine ? `<button class="btn ghost sm" data-dt-ed="${ev.mine.id}">Edit</button>` : ev.task ? `<button class="btn ghost sm" data-dt-open="${esc(ev.task.id)}">Open</button>` : ""}</li>`;
+}
+function dtPrepRow(r) {
+  const g = r.p.g && GUIDES.find((x) => x.id === r.p.g), n = dtTo(r.ev.date);
+  return `<li class="dt-prep${r.done ? " done" : ""}"><p><b>${esc(r.p.t)}</b><span class="muted sm">${esc(r.ev.name)} ${n > 0 ? "in " + dtIn(n).toLowerCase() : n === 0 ? "is today" : "started " + dtIn(n).toLowerCase()}</span></p>
+    <div class="cta-row">${g ? `<button class="btn ghost sm" data-guide="${g.id}">Open guide</button>` : ""}<button class="btn ghost sm" data-dt-add="${esc(r.k)}">Add to list</button><button class="btn ghost sm" data-dt-done="${esc(r.k)}">${r.done ? "Undo" : "Done"}</button></div></li>`;
+}
+function bDtRows(m) {
+  const P = () => dtPreps(dtEvents()), find = (k) => P().find((r) => r.k === k);
+  $$("[data-dt-done]", m).forEach((b) => b.onclick = () => { const k = b.dataset.dtDone; if (S.dt.done[k]) delete S.dt.done[k]; else S.dt.done[k] = Date.now(); save(); render(); });

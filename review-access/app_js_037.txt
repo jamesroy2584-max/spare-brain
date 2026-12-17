@@ -1,0 +1,132 @@
+    $$("[data-mode]", body).forEach((b) => b.onclick = () => { r.mode = b.dataset.mode; socDraw(); });
+    $$("[data-lens]", body).forEach((b) => b.onclick = () => {
+      const id = b.dataset.lens;
+      if (id === "all") r.lenses = r.lenses.length === SOC_LENS.length ? SOC_DEF[r.kind].slice() : SOC_LENS.map((x) => x[0]);
+      else r.lenses = r.lenses.includes(id) ? r.lenses.filter((x) => x !== id) : [...r.lenses, id];
+      socDraw();
+    });
+    $$("[data-socv]", body).forEach((b) => b.onclick = () => { socView = S.soc.find((x) => x.id === b.dataset.socv); socDraw(); });
+    const fr = $("#soc-fresh"); if (fr) fr.onclick = () => { S.socDraft = null; save(); SC = { r: socNew(), i: 0 }; socDraw(); };
+    nx.textContent = "Start";
+  } else if (k === "before" || k === "after") {
+    if (k === "after" && r.after == null) r.after = r.before;
+    body.innerHTML = `<div class="st-card"><p class="eyebrow" id="soc-title">${k === "before" ? "Before we start" : "After the questions"}</p>
+      <p class="soc-claim">"${esc(r.claim)}"</p>
+      ${socSlider("soc-r", k === "before" ? r.before : r.after, k === "before" ? "How sure are you that it's true?" : "Now how sure are you?")}
+      ${k === "after" ? `<p class="muted">You started at ${r.before}%. Moving is fine. Not moving is fine too.</p>` : ""}</div>`;
+    const sl = $("#soc-r"); sl.oninput = () => { const v = +sl.value; if (k === "before") r.before = v; else r.after = v; $("#soc-r-o").textContent = v + "%"; $("#soc-r-w").textContent = socSure(v); };
+    nx.textContent = k === "before" ? "Start questions" : "See the result";
+  } else if (k === "end") {
+    body.innerHTML = socSummary(r, false); nx.textContent = "Save to journal";
+  } else {
+    const Q = SOC_Q[k];
+    body.innerHTML = `<div class="st-card"><p class="eyebrow" id="soc-title">${esc(Q.lens)}${Q.lens === "The ladder" ? "" : " lens"}</p>
+      <p class="soc-claim sm">"${esc(r.claim)}"</p>
+      <p class="st-big">${esc(Q.q)}</p><p class="muted">${esc(Q.hint)}</p>
+      ${Q.quote || Q.para ? `<figure class="soc-quote"><blockquote>${esc(Q.quote || Q.para)}</blockquote><figcaption>— <a href="${Q.cite[1]}" target="_blank" rel="noopener">${esc(Q.cite[0])}</a></figcaption></figure>` : ""}
+      <label class="fld"><span>Your answer <em>(optional)</em></span><textarea id="soc-a" rows="4" placeholder="A few words is plenty.">${esc(r.ans[k] || "")}</textarea></label></div>`;
+    const ta = $("#soc-a"); ta.oninput = () => { r.ans[k] = ta.value; };
+    nx.textContent = qi === nq - 1 ? "Done questioning" : "Next question";
+  }
+  body.scrollTop = 0;
+}
+function socGo(d) {
+  if (socView) { if (d > 0) so.close(); else { socView = null; socDraw(); } return; }
+  const r = SC.r, steps = socSteps(r), k = steps[SC.i];
+  if (d > 0 && k === "claim" && !r.claim.trim()) { toast("Type the claim first. One sentence is plenty."); $("#soc-claim")?.focus(); return; }
+  if (d > 0 && k === "end") {
+    r.at = Date.now(); S.soc.push(r); S.soc = S.soc.slice(-50); S.socDraft = null; save();
+    toast("Saved to your claims journal."); SC = { r: socNew(), i: 0 }; so.close(); return;
+  }
+  SC.i = Math.max(0, Math.min(steps.length - 1, SC.i + d));
+  S.socDraft = r.claim.trim() ? r : null; save();
+  socDraw();
+}
+$("#soc-next").onclick = () => socGo(1);
+$("#soc-prev").onclick = () => socGo(-1);
+$("#soc-close").onclick = () => so.close();
+so.onclose = () => { hush(); if (SC && SC.r.claim.trim() && !S.soc.includes(SC.r)) { S.socDraft = SC.r; save(); } };
+$("#soc-say").onclick = () => {
+  const b = $("#soc-say"); if (b.getAttribute("aria-pressed") === "true") { hush(); return; }
+  const card = $("#soc-body .st-card"); if (!card) return;
+  const parts = [...card.querySelectorAll(".eyebrow, .soc-claim, .st-big, .muted, blockquote, .q, .soc-qa p:not(.eyebrow):not(.q)")].map((e) => e.textContent.trim()).filter(Boolean);
+  sayAll(parts, b);
+};
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-soc]"); if (b) { e.preventDefault(); openSoc(); } });
+const SOC_CARD = `<button class="soc-card" data-soc><span class="soc-ic" aria-hidden="true">?</span><span><b>Pocket Socrates</b><span class="muted">Test a claim, one question at a time. With Socrates, the Stoics, Diogenes, and friends.</span></span></button>`;
+
+/* ---------- monthly backup reminder ---------- */
+function bakNudge() {
+  return `<section class="bak-nudge" aria-label="Backup reminder">
+    <p class="eyebrow">Monthly backup</p>
+    <p><b>Your list only lives on this phone.</b> Last backup: ${esc(bakAgo())}. One tap saves a copy to your Downloads.</p>
+    <div class="cta-row"><button class="btn primary" data-bak="now">Back up now</button><button class="btn ghost" data-bak="later">Remind me in a week</button></div>
+  </section>`;
+}
+async function doBackup() {
+  const data = { app: "spare-brain", v: 1, saved: new Date().toISOString(), state: S, photos: await photos.all() };
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
+  a.download = `spare-brain-backup-${isoOff(0)}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  S.bak.last = Date.now(); S.bak.snooze = 0; save();
+  toast("Backup saved to Downloads. Next reminder in a month.");
+}
+function bindBak(m) {
+  $$("[data-bak]", m).forEach((b) => b.onclick = async () => {
+    if (b.dataset.bak === "now") await doBackup();
+    else { S.bak.snooze = Date.now() + 7 * 864e5; save(); toast("Okay. The backup reminder will come back in a week."); }
+    render();
+  });
+}
+function bakCal(el) {
+  if (!el) return;
+  const st = new Date(); st.setDate(st.getDate() + 1); st.setHours(10, 0, 0, 0);
+  const en = new Date(st.getTime() + 5 * 6e4), title = "Spare Brain: back up my list";
+  const details = "Open Spare Brain > More > Download backup. Takes one tap. Keep the file somewhere safe, like cloud storage, or email it to yourself.\n" + SHARE_URL;
+  const gq = new URLSearchParams({ action: "TEMPLATE", text: title, dates: icsDate(st) + "/" + icsDate(en), details, recur: "RRULE:FREQ=MONTHLY" });
+  const gUrl = "https://calendar.google.com/calendar/render?" + gq.toString(), E2 = encodeURIComponent;
+  el.href = IS_ANDROID ? `intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.item/event;S.title=${E2(title)};S.description=${E2(details)};l.beginTime=${st.getTime()};l.endTime=${en.getTime()};S.rrule=${E2("FREQ=MONTHLY")};S.browser_fallback_url=${E2(gUrl)};end` : gUrl;
+}
+
+/* ---------- read aloud ---------- */
+function sayMark(btn, on) { if (!btn) return; btn.setAttribute("aria-pressed", on ? "true" : "false"); const l = btn.querySelector("span"); if (l) l.textContent = on ? "Stop reading" : "Read aloud"; }
+function hush() { if (!TTS) return; speechSynthesis.cancel(); sayMark(sayBtn, false); sayBtn = null; }
+function pickVoice() { const v = speechSynthesis.getVoices(); const lang = (navigator.language || "en-US").slice(0, 2); return v.find((x) => x.lang.startsWith(lang) && x.localService && x.default) || v.find((x) => x.lang.startsWith(lang) && x.localService) || v.find((x) => x.lang.startsWith(lang)) || null; }
+function sayAll(parts, btn, onEnd) {
+  if (!TTS) return;
+  speechSynthesis.cancel(); if (sayBtn && sayBtn !== btn) sayMark(sayBtn, false);
+  sayBtn = btn; sayMark(btn, true);
+  const voice = pickVoice();
+  parts.forEach((p, i) => {
+    const u = new SpeechSynthesisUtterance(p); u.rate = 0.92; u.pitch = 1; if (voice) u.voice = voice;
+    if (i === parts.length - 1) u.onend = () => { if (sayBtn === btn && !btn.dataset.keep) sayMark(btn, false); onEnd && onEnd(); };
+    speechSynthesis.speak(u);
+  });
+}
+
+/* ---------- step-by-step mode ---------- */
+const st = $("#stepper"); let stG = null, stI = 0, stLock = null, stAuto = false, stT0 = 0;
+S.glive ||= {}; S.glog ||= {};
+const fmtSecs = (x) => { x = Math.round(x); if (x < 60) return `${Math.max(1, x)} sec`; if (x < 600) { const m = Math.floor(x / 60), r = x % 60; return r ? `${m} min ${r} sec` : `${m} min`; } const m = Math.round(x / 60); return m < 60 ? `${m} min` : fmtMins(m); };
+const stLive = () => (S.glive[stG.id] ||= { at: Date.now(), secs: [] });
+function stClock() { // add time on the current step since it was shown (paused while the app is hidden)
+  if (!stG || !stT0 || stI >= stG.steps.length) { stT0 = 0; return; }
+  const ms = Math.min(Date.now() - stT0, 2 * 3600e3); stT0 = 0;
+  const L = stLive(); L.secs[stI] = (L.secs[stI] || 0) + ms / 1000; save();
+}
+const stStart = () => { stT0 = document.visibilityState === "hidden" ? 0 : Date.now(); };
+const lastRun = (id) => { const r = S.glog[id]; return r && r.length ? r[r.length - 1] : null; };
+const stPos = () => { try { return JSON.parse(localStorage.getItem("nm-steps") || "{}"); } catch (e) { return {}; } };
+const stSave = (id, i) => { const p = stPos(); if (i == null) delete p[id]; else p[id] = i; try { localStorage.setItem("nm-steps", JSON.stringify(p)); } catch (e) {} };
+async function stWake() { try { if ("wakeLock" in navigator && !stLock) { stLock = await navigator.wakeLock.request("screen"); stLock.addEventListener("release", () => { stLock = null; }); } } catch (e) {} }
+function openSteps(g) {
+  stG = g; const saved = stPos()[g.id]; stI = Number.isInteger(saved) && saved < g.steps.length ? saved : 0;
+  try { stAuto = localStorage.getItem("nm-tts") === "1"; } catch (e) { stAuto = false; }
+  $("#st-say").hidden = !TTS; $("#st-say").dataset.keep = "1";
+  if (stI === 0) delete S.glive[g.id];
+  stDraw(stI > 0); st.showModal(); stWake();
+}
+function stText(i) { const g = stG; return i < g.steps.length ? `Step ${i + 1}. ${g.steps[i]}` : `All done. Shortcut: ${g.cheese}`; }
+function stDraw(resumed) {
+  const g = stG, n = g.steps.length, end = stI >= n;

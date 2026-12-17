@@ -1,0 +1,95 @@
+  const grps = SHELVES.filter(([sk]) => !shOn || sk === shOn).map(([sk, sh, ks]) => { const inner = ks.filter((k) => !gOnly || gOnly.startsWith("@") || k === gOnly).map(one).join(""); return inner ? `<div class="g-shelf-wrap">${gOnly && !gOnly.startsWith("@") ? "" : `<div class="g-shelf" role="heading" aria-level="2">${sh}</div>`}${inner}</div>` : ""; }).join("");
+  return `<section class="list-h"><div><h1>Field guides</h1><p class="muted">${GUIDES.filter((g) => !meHide(g)).length} guides for everyday problems and emergencies, researched ahead of time. Each guide has a picture, steps, a shortcut, and sources.</p></div></section>
+    ${gOnly === "sos" ? SOS_BANNER : ""}
+    ${!gOnly && !gq && !gPick ? gsCols() : ""}
+    ${gq && TOY_Q.test(gq) ? TOY_CARD() : ""}
+    ${gq && /exercis|work ?out|stretch|yoga|kettle|balance|strength|fitness|gym|squat|push.?up|rep|sets?\b|chair|seated|walk|move/i.test(gq) ? FIT_CARD : ""}
+    ${!gOnly && (!gq || /socrat|claim|logic|argu|stoic|think|philos|belie|true|fallac|reason/i.test(gq)) ? SOC_CARD : ""}
+    <div class="g-filt chips" role="group" aria-label="Guide shelves"><button class="chip" aria-pressed="${!gOnly}" data-gf="">All</button>${SHELVES.map(([sk, sh]) => `<button class="chip" aria-pressed="${shOn === sk}" data-gf="@${sk}">${sh}</button>`).join("")}</div>
+    ${shOn ? `<div class="g-filt g-filt2 chips" role="group" aria-label="Categories on this shelf">${SHELVES.find((x) => x[0] === shOn)[2].filter((k) => GUIDES.some((g) => g.grp === k && !meHide(g))).map((k) => `<button class="chip ${k}" aria-pressed="${gOnly === k}" data-gf="${gOnly === k ? "@" + shOn : k}">${GRPS.find((x) => x[0] === k)[1]}</button>`).join("")}</div>` : ""}
+    <div class="chips g-view" role="group" aria-label="Show guides as"><button class="chip" data-gview="pic" aria-pressed="${S.gView !== "list"}">Pictures</button><button class="chip" data-gview="list" aria-pressed="${S.gView === "list"}">List</button></div>
+    <div class="gs-tools">${gPick ? `<p class="gs-hint">Tap guides to pick them. Mix any categories.</p>` : `<button class="btn ghost sm" id="gs-pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Pick guides to share</button>${gOnly && !gOnly.startsWith("@") ? `<button class="btn primary sm" data-gshare-c="${gOnly}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share all ${GUIDES.filter((g) => g.grp === gOnly).length} ${esc(GRPS.find((x) => x[0] === gOnly)?.[1] || "")} guides</button>` : ""}`}</div>
+    <label class="fld"><span class="sr">Search guides</span><input id="g-q" type="search" placeholder="Search: gas, flood, can't sleep…" value="${esc(gq)}"></label>
+    ${gq ? "" : suggRow(SEARCH_SUGG, "g-q", "set", "tight")}
+    ${grps || `<p class="muted">No guide for that yet.</p>${gq ? askBtn(gq + " — what should I do? Short steps.", "Ask Perplexity instead") : ""}`}
+    ${gsPickBar()}`;
+}
+const FIT_CARD = `<section class="share-box fx-gcard"><div><h2>Exercise</h2><p class="muted sm">Seated, balance, bodyweight, kettlebell, bands, yoga, and easy cardio. Starter plans, sets, reps, and a rep timer.</p></div><button class="btn primary" data-fit>Open Exercise</button></section>`;
+// Guides that point at the Exercise screen: [button label, category to open]
+const GUIDE_FIT = { msmove: ["Try seated and balance moves", "seat"], msfatigue: ["Gentle seated moves", "seat"], mspain: ["Gentle stretches", "yoga"], msspasm: ["Gentle stretches", "yoga"], pain: ["Gentle stretches", "yoga"], fatigue: ["Gentle seated moves", "seat"], carepace: ["Gentle seated moves", "seat"], caredip: ["Gentle seated moves", "seat"], msheat: ["Cool, seated moves", "seat"], sleep: ["Easy evening stretches", "yoga"], anxious: ["Move it out: easy cardio", "cardio"], bored: ["Try a 4-week starter plan", ""] };
+/* Sharing guides: whole categories (#c=grp) and curated sets (#s=id.id.id&n=name&t=note) */
+S.cols ||= [];
+let gPick = null, gSet = null; // gPick: Set of ids while picking; gSet: { id?, name, note, ids, incoming }
+const GS_MAX = 40;
+const gsClean = (ids) => [...new Set(ids)].filter((id) => GUIDES.some((g) => g.id === id)).slice(0, GS_MAX);
+const gsUrl = (c) => { const p = new URLSearchParams(); p.set("s", c.ids.join(".")); if (c.name) p.set("n", c.name); if (c.note) p.set("t", c.note); return `${SHARE_URL}#${p.toString()}`; };
+function gsList(ids, cap = 12) {
+  const T = ids.map((id) => GUIDES.find((g) => g.id === id)?.title).filter(Boolean);
+  return T.slice(0, cap).map((t) => "• " + t).join("\n") + (T.length > cap ? `\n…and ${T.length - cap} more` : "");
+}
+function shareCat(k) {
+  const G = GRPS.find((x) => x[0] === k); if (!G) return;
+  const ids = GUIDES.filter((g) => g.grp === k).map((g) => g.id);
+  shareLink(`Spare Brain: ${G[1]} guides`, `${G[1]}: ${ids.length} illustrated field guides from Spare Brain. ${G[2]}\n\n${gsList(ids, 8)}\n\nFree, no account, works offline.`, `${SHARE_URL}#c=${k}`);
+}
+function shareSet(c) {
+  const name = c.name || "Guides I picked for you";
+  shareLink(`Spare Brain: ${name}`, `${name}: ${c.ids.length} field ${c.ids.length === 1 ? "guide" : "guides"} from Spare Brain.${c.note ? "\n" + c.note : ""}\n\n${gsList(c.ids)}\n\nFree, no account, works offline.`, gsUrl(c));
+}
+function gsSave(c) {
+  const i = c.id ? S.cols.findIndex((x) => x.id === c.id) : -1;
+  const rec = { id: c.id || uid(), name: (c.name || "My picks").slice(0, 60), note: (c.note || "").slice(0, 200), ids: gsClean(c.ids), at: Date.now() };
+  if (i >= 0) S.cols[i] = rec; else S.cols.unshift(rec);
+  save(); return rec;
+}
+function gsCols() {
+  if (!S.cols.length) return "";
+  return `<section class="gs-cols"><h2>Your collections</h2><ul>${S.cols.map((c) => `<li><button class="gs-open" data-gs-open="${c.id}"><b>${esc(c.name)}</b><span class="muted sm">${c.ids.length} ${c.ids.length === 1 ? "guide" : "guides"}</span></button><button class="btn ghost sm" data-gs-share="${c.id}">Share</button></li>`).join("")}</ul></section>`;
+}
+function gsPickBar() {
+  if (!gPick) return "";
+  const n = gPick.size;
+  return `<div class="gs-bar" role="region" aria-label="Picked guides"><span><b>${n}</b> picked</span><button class="btn ghost sm" id="gs-cancel">Cancel</button><button class="btn primary sm" id="gs-go" ${n ? "" : "disabled"}>Share ${n || ""}</button></div>`;
+}
+function gsEdit(c) {
+  gSet = { ...c };
+  $("#gs-h").textContent = c.id ? "Edit collection" : `Share ${c.ids.length} ${c.ids.length === 1 ? "guide" : "guides"}`;
+  $("#gs-name").value = c.name || ""; $("#gs-note").value = c.note || "";
+  $("#gs-list").textContent = gsList(c.ids, 40);
+  $("#gs-del").hidden = !c.id;
+  $("#gs-ed").showModal(); setTimeout(() => $("#gs-name").focus(), 50);
+}
+function gsEdBind() {
+  const read = () => ({ ...gSet, name: $("#gs-name").value.trim().slice(0, 60), note: $("#gs-note").value.trim().slice(0, 200) });
+  $("#gs-share").onclick = () => { const c = gsSave(read()); $("#gs-ed").close(); gPick = null; shareSet(c); if (view === "guides" || view === "gset") { gSet = { ...c }; render(); } };
+  $("#gs-save").onclick = () => { const c = gsSave(read()); $("#gs-ed").close(); gPick = null; toast("Saved to Your collections."); if (view === "gset") gSet = { ...c }; render(); };
+  $("#gs-del").onclick = async () => { if (!(await confirmBox(`Delete "${gSet.name}"? The guides stay. Only the collection goes.`, "Delete"))) return; S.cols = S.cols.filter((x) => x.id !== gSet.id); save(); $("#gs-ed").close(); gSet = null; go("guides"); toast("Collection deleted."); };
+}
+function vGset() {
+  const c = gSet; if (!c) return vGuides();
+  const saved = c.id && S.cols.some((x) => x.id === c.id);
+  const G = c.ids.map((id) => GUIDES.find((g) => g.id === id)).filter(Boolean);
+  return `<div class="g-toprow"><button class="btn ghost sm" id="gs-back" hidden>← All guides</button></div>
+    <section class="list-h"><div><p class="eyebrow">${c.incoming ? "Shared with you" : "Your collection"} · ${G.length} ${G.length === 1 ? "guide" : "guides"}</p><h1>${esc(c.name || "Guides picked for you")}</h1>${c.note ? `<p class="gs-note">${esc(c.note)}</p>` : ""}</div></section>
+    <div class="cta-row">${saved ? `<button class="btn ghost" id="gs-edit">Edit</button>` : `<button class="btn primary" id="gs-keep">Save to my collections</button>`}<button class="btn ${saved ? "primary" : "ghost"}" id="gs-sh">Share</button></div>
+    <div class="g-grid gs-grid${S.gView === "list" ? " g-list" : ""}">${G.map(gTile).join("")}</div>`;
+}
+function bGset(m) {
+  bindGuideLinks(m);
+  $("#gs-back", m).onclick = () => { gSet = null; go("guides"); };
+  $("#gs-sh", m).onclick = () => shareSet(gSet);
+  const k = $("#gs-keep", m); if (k) k.onclick = () => { gSet = { ...gsSave(gSet), incoming: gSet.incoming }; render(); toast("Saved. It's at the top of the Guides tab."); };
+  const e = $("#gs-edit", m); if (e) e.onclick = () => gsEdit(gSet);
+}
+function gsFromHash() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  if (p.has("c")) { const k = p.get("c"); if (GRPS.some((x) => x[0] === k)) { gOnly = k; gq = ""; view = "guides"; return true; } return false; }
+  if (p.has("s")) {
+    const ids = gsClean((p.get("s") || "").split(/[.,]/)); if (!ids.length) return false;
+    gSet = { name: (p.get("n") || "").slice(0, 60), note: (p.get("t") || "").slice(0, 200), ids, incoming: true };
+    view = "gset"; return true;
+  }
+  return false;
+}
+function gsRepaint(m) {
+  $$(".gtile.pick", m).forEach((b) => b.setAttribute("aria-pressed", String(gPick.has(b.dataset.guide))));

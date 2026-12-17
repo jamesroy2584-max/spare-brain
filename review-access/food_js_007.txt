@@ -1,0 +1,82 @@
+  const msg = st === "busy" ? `Looking up ${found.code}…` : st === "none" ? `${found.code} isn't in Open Food Facts yet.` : st === "off" ? `You're offline. ${found.code} hasn't been scanned before, so it can't be looked up right now.` : st === "err" ? `Couldn't reach Open Food Facts. Try again in a minute.` : st === "empty" ? `Found ${esc(found.name || found.code)}, but it has no nutrition numbers.` : "";
+  return `${topBar("Food")}<p class="eyebrow">Food</p><h1>Scan a barcode</h1>
+    ${can ? (scanSt === "on" ? `<div class="fd-cam"><video id="fd-vid" playsinline muted autoplay></video><i aria-hidden="true"></i></div><p class="muted sm">Hold the barcode flat, about a hand's length away. It reads by itself.</p><div class="cta-row"><button type="button" class="btn ghost" data-fdcamx>Stop camera</button></div>`
+      : `<p class="muted">Uses your phone's camera. Nothing is recorded or sent; only the barcode number is looked up.</p>${scanSt === "denied" ? `<p class="fd-note sm">The camera is blocked for this site. Allow it in your browser's site settings, or type the number below.</p>` : ""}<div class="dc-nav"><button type="button" class="btn primary lg" data-fdcam>Start camera</button></div>`)
+      : `<p class="muted">This browser can't read barcodes with the camera. Chrome on Android can. You can type the number under the bars instead.</p>`}
+    ${msg ? `<p class="fd-note" role="status">${msg}</p>${st === "none" || st === "empty" || st === "off" ? `<div class="cta-row"><button type="button" class="btn primary" data-fdgo="label">Type it from the label</button></div>` : ""}` : ""}
+    <h2 class="fd-h2">Or type the number</h2>
+    <div class="fd-bc"><label class="fld"><span>Barcode number</span><input id="fd-bc" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="14" autocomplete="off" value="${esc(found?.code || "")}"></label><button type="button" class="btn ghost" data-fdlook>Look up</button></div>
+    <p class="muted fine">Looks up ${a("off")}, a free shared database. Good for big brands, patchier for store brands. Check the numbers against the label.</p>`;
+}
+
+/* ---------- camera + lookup ---------- */
+function camStop() { clearTimeout(scanT); scanT = 0; if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; } if (scanSt === "on") scanSt = ""; }
+async function camStart() {
+  try {
+    det ||= new window.BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e"] });
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+    scanSt = "on"; found = null; H.render(); tick();
+  } catch (e) { camStop(); scanSt = e && e.name === "NotAllowedError" ? "denied" : ""; if (!scanSt) toast("Couldn't start the camera. Type the number instead."); H.render(); }
+}
+function tick() {
+  clearTimeout(scanT);
+  scanT = setTimeout(async () => {
+    const v = document.getElementById("fd-vid"); if (!v || !stream || sub !== "scan") return;
+    try { if (v.readyState >= 2) { const r = await det.detect(v); if (r && r[0] && r[0].rawValue) { const code = r[0].rawValue; camStop(); try { navigator.vibrate?.(40); } catch (_) {} look(code); return; } } } catch (_) {}
+    tick();
+  }, 350);
+}
+const nv = (x) => x == null || x === "" || isNaN(+x) ? null : +x;
+async function look(code) {
+  code = String(code || "").replace(/\D/g, "");
+  if (code.length < 8) { toast("That number looks short. It's usually 8, 12, or 13 digits."); return; }
+  const my = F().my.find((x) => x.bc === code); if (my) { found = null; setPick(my); return; }
+  if (navigator.onLine === false) { found = { st: "off", code }; lb = null; H.render(); return; }
+  if (Date.now() - lastLook < 4000) { toast("Wait a few seconds, then try the search again."); return; }
+  lastLook = Date.now(); found = { st: "busy", code }; H.render();
+  try {
+    const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,brands,nutriments,serving_size,serving_quantity`);
+    const j = await r.json();
+    if (!j || j.status !== 1 || !j.product) { found = { st: "none", code }; lb = null; H.render(); return; }
+    const P = j.product, n = P.nutriments || {}, sq = nv(P.serving_quantity);
+    const hasServ = nv(n["energy-kcal_serving"]) != null || nv(n.proteins_serving) != null || (sq && nv(n.proteins_100g) != null);
+    const per = (k) => { const s = nv(n[k + "_serving"]); if (s != null) return s; const h = nv(n[k + "_100g"]); if (h == null) return null; return hasServ && sq ? h * sq / 100 : h; };
+    let kcal = per("energy-kcal"); if (kcal == null) { const kj = per("energy"); if (kj != null) kcal = kj / 4.184; }
+    const brand = String(P.brands || "").split(",")[0].trim(), pn = String(P.product_name || "").trim();
+    const name = (pn && brand && !pn.toLowerCase().includes(brand.toLowerCase()) ? `${brand} ${pn}` : pn || brand || "Scanned food").slice(0, 60);
+    const it = { name, por: hasServ ? String(P.serving_size || (sq ? sq + " g" : "1 serving")).slice(0, 40) : "100 g", k: r0(kcal), p: +(per("proteins") || 0).toFixed(1), c: +(per("carbohydrates") || 0).toFixed(1), f: +(per("fat") || 0).toFixed(1), fi: +(per("fiber") || 0).toFixed(1), bc: code, src: "off" };
+    if (kcal == null && per("proteins") == null) { found = { st: "empty", code, name }; lb = { name, por: "1 serving", k: "", p: "", c: "", f: "", bc: code }; H.render(); return; }
+    saveMy(it); found = null; setPick(it);
+  } catch (_) { found = { st: "err", code }; H.render(); }
+}
+function setPick(it) { pick = it; mult = 1; H.render(); window.scrollTo(0, 0); }
+
+/* ---------- bind ---------- */
+function bind(m) {
+  $$("[data-fdback]", m).forEach((b) => b.onclick = () => { if (!back()) { camStop(); H.exit(from); } });
+  $$("[data-fdgo]", m).forEach((b) => b.onclick = () => { const s = b.dataset.fdgo; if (s === "setup") sd = null; if (s === "label" && !found?.code) lb = null; if (s === "find") q = ""; if (s === "scan") found = null; go(s); });
+  $$("[data-fdmode]", m).forEach((b) => b.onclick = () => { sd = null; vSetup(); sd.mode = b.dataset.fdmode; go("setup"); });
+  // setup
+  const rd = () => { if (!sd) return; const ft = +($("#fd-ft", m)?.value || 0), inch = +($("#fd-in", m)?.value || 0); sd.ht = ft ? ft * 12 + inch : 0; sd.wt = +($("#fd-wt", m)?.value || 0) || 0; sd.age = +($("#fd-age", m)?.value || 0) || 0; sd.waist = +($("#fd-waist", m)?.value || 0) || 0; const w = $("#fd-wton", m); if (w) sd.wtOn = w.checked; const ak = $("#fd-ask", m); if (ak) sd.ask = ak.checked; const sg = $("#fd-sug", m); if (sg) sd.sug = sg.checked; };
+  $$("[data-fdr]", m).forEach((b) => b.onclick = () => { rd(); sd[b.dataset.fdr] = b.dataset.v; H.render(); });
+  $$("[data-fdc]", m).forEach((b) => b.onclick = () => { rd(); const k = b.dataset.fdc, j = sd.cond.indexOf(k); if (j >= 0) sd.cond.splice(j, 1); else sd.cond.push(k); H.render(); });
+  $$("[data-fdsave]", m).forEach((b) => b.onclick = () => {
+    rd(); const f = F(), p = sd;
+    if (p.ht && (p.ht < 36 || p.ht > 96)) { toast("That height looks wrong. Check the feet and inches."); return; }
+    if (p.wt && (p.wt < 60 || p.wt > 800)) { toast("That weight looks wrong. Type it in pounds."); return; }
+    f.prof = { ht: p.ht || 0, wt: p.wt || 0, age: p.age || 0, waist: p.waist || 0, sex: p.sex || "", act: p.act || "sit", goal: p.cond.includes("ed") ? "keep" : p.goal || "keep", cond: [...p.cond] };
+    f.mode = p.mode || "protein"; f.wtOn = p.cond.includes("ed") ? false : !!p.wtOn; f.ask = !!p.ask; if (p.sug !== undefined) f.sug = !!p.sug;
+    if (p.wt && !f.wt.some((w) => w.d === today()) && !p.cond.includes("ed")) f.wt.push({ d: today(), lb: p.wt, ...(p.waist ? { waist: p.waist } : {}) });
+    save(); sd = null; go("guide");
+  });
+  // guide targets
+  $$("[data-fdgsave]", m).forEach((b) => b.onclick = () => { const f = F(), v = (id) => { const x = $(id, m); return x && x.value !== "" ? Math.max(0, Math.round(+x.value)) : 0; }; f.goals = { p: v("#fd-gp"), kcal: v("#fd-gk") || (f.goals?.kcal && mode() === "protein" ? f.goals.kcal : 0), c: v("#fd-gc"), f: v("#fd-gf") }; save(); toast("Goals saved."); go("home"); });
+  // home
+  $$("[data-fdday]", m).forEach((b) => b.onclick = () => { dOff = Math.max(-6, Math.min(0, dOff + +b.dataset.fdday)); H.render(); });
+  $$("[data-fdus]", m).forEach((b) => b.onclick = () => { const it = usual()[+b.dataset.fdus]; if (it) { add(it, 1); H.render(); } });
+  $$("[data-fdsg]", m).forEach((b) => b.onclick = () => { const o = sgL[+b.dataset.fdsg]; if (o) { add(o.it, o.x); H.render(); } });
+  $$("[data-fdsgh]", m).forEach((b) => b.onclick = () => { const it = sgL[+b.dataset.fdsgh]?.it; if (!it) return; const f = F(); (f.sgHide = f.sgHide || []).push(it.name); save(); H.render(); toast(`${it.name} will not be suggested again.`, () => { f.sgHide = f.sgHide.filter((n) => n !== it.name); save(); H.render(); }); });
+  $$("[data-fdsgoff]", m).forEach((b) => b.onclick = () => { const f = F(); f.sug = false; save(); H.render(); toast("What to do next card turned off.", () => { f.sug = true; save(); H.render(); }); });
+  $$("[data-fddel]", m).forEach((b) => b.onclick = () => { const L = F().log, j = L.findIndex((e) => String(e.at) === b.dataset.fddel); if (j < 0) return; const [e] = L.splice(j, 1); const ta = e.ta; unTa(e); save(); H.render(); toast(`Removed ${e.name}.`, () => { if (ta && H.ate) { const t2 = H.ate(); if (t2) e.ta = t2; } L.push(e); L.sort((x, y) => x.at - y.at); save(); H.render(); }); });
+  // find
+  const qi = $("#fd-q", m);

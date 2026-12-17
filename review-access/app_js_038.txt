@@ -1,0 +1,126 @@
+  $("#st-count").textContent = end ? "Done" : `Step ${stI + 1} of ${n}`;
+  $("#st-fill").style.width = `${Math.round((Math.min(stI + (end ? 0 : 1), n) / n) * 100)}%`;
+  $("#st-body").innerHTML = end
+    ? `<div class="st-card end"><p class="eyebrow" id="st-title">${esc(g.title)}</p><p class="st-big">Done. That counts.</p>
+       ${stTimes(g)}
+       <aside class="box tip"><p class="bx-h">Shortcut</p><p>${esc(g.cheese)}</p></aside>
+       <aside class="box warn"><p class="bx-h">Don't</p><ul>${g.avoid.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></aside></div>`
+    : `<div class="st-card"><p class="eyebrow" id="st-title">${esc(g.title)}</p>
+       <button class="st-pic" id="st-pic" aria-label="Show the picture bigger"><img src="img/g-${g.id}.webp" alt=""></button>
+       <p class="st-num" aria-hidden="true">${stI + 1}</p><p class="st-big">${esc(g.steps[stI])}</p>
+       ${lastRun(g.id)?.secs?.[stI] ? `<p class="muted st-last">Last time this step took ${fmtSecs(lastRun(g.id).secs[stI])}. No rush.</p>` : ""}
+       ${resumed ? `<p class="muted st-resume">Picked up where you left off. <button class="linkish" id="st-over">Start over</button></p>` : ""}</div>`;
+  $("#st-prev").disabled = stI === 0;
+  $("#st-prev").textContent = "Back";
+  $("#st-next").textContent = end ? "Finish" : "Done with this step";
+  sayMark($("#st-say"), stAuto);
+  const pic = $("#st-pic"); if (pic) pic.onclick = () => pic.classList.toggle("big");
+  const ov = $("#st-over"); if (ov) ov.onclick = () => { stI = 0; stSave(g.id, null); delete S.glive[g.id]; save(); stDraw(); };
+  stStart();
+  $("#st-body").scrollTop = 0;
+  if (stAuto && TTS) sayAll([stText(stI)], $("#st-say"));
+}
+function stGo(d) {
+  const n = stG.steps.length;
+  if (d > 0 && stI >= n) {
+    const L = S.glive[stG.id], secs = L ? Array.from({ length: n }, (_, i) => Math.round(L.secs[i] || 0)) : [];
+    if (L) { (S.glog[stG.id] ||= []).push({ at: Date.now(), secs, total: secs.reduce((a, b) => a + b, 0) }); S.glog[stG.id] = S.glog[stG.id].slice(-10); delete S.glive[stG.id]; save(); }
+    stSave(stG.id, null); st.close(); toast(L ? `Guide done in ${fmtSecs(secs.reduce((a, b) => a + b, 0))}. Saved.` : "Guide done. Good."); render(); return;
+  }
+  stClock();
+  stI = Math.max(0, Math.min(n, stI + d)); stSave(stG.id, stI < n ? stI : null); stDraw();
+}
+$("#st-next").onclick = () => stGo(1);
+$("#st-prev").onclick = () => stGo(-1);
+$("#st-close").onclick = () => { stClock(); st.close(); };
+st.addEventListener("cancel", () => stClock());
+$("#st-say").onclick = () => {
+  stAuto = !stAuto; try { localStorage.setItem("nm-tts", stAuto ? "1" : "0"); } catch (e) {}
+  if (stAuto) sayAll([stText(stI)], $("#st-say")); else hush();
+  sayMark($("#st-say"), stAuto);
+};
+st.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") { e.preventDefault(); stGo(1); } else if (e.key === "ArrowLeft") { e.preventDefault(); stGo(-1); } });
+let stX = null, stY = null;
+$("#st-body").addEventListener("pointerdown", (e) => { stX = e.clientX; stY = e.clientY; });
+$("#st-body").addEventListener("pointerup", (e) => { if (stX == null) return; const dx = e.clientX - stX, dy = e.clientY - stY; stX = null; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) stGo(dx < 0 ? 1 : -1); });
+st.onclose = () => { stClock(); hush(); if (stLock) { stLock.release().catch(() => {}); stLock = null; } };
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && st.open) { stWake(); if (!stT0) stStart(); } if (document.visibilityState === "hidden") { hush(); if (st.open) stClock(); } });
+const stShort = (x) => { x = x.split(/[.:!?]/)[0]; if (x.length <= 36) return x; const c = x.slice(0, 36); return c.slice(0, c.lastIndexOf(" ")) + "…"; };
+function stTimes(g) {
+  const L = S.glive[g.id]; if (!L || !L.secs.some(Boolean)) return "";
+  const secs = g.steps.map((_, i) => L.secs[i] || 0), tot = secs.reduce((a, b) => a + b, 0), prev = lastRun(g.id);
+  const slow = secs.indexOf(Math.max(...secs));
+  return `<section class="st-times" aria-label="Time on each step"><p class="bx-h">Your times</p>
+    <ol>${secs.map((x, i) => `<li${i === slow && secs.length > 2 ? ' class="slow"' : ""}><span>${esc(stShort(g.steps[i]))}</span><b>${x ? fmtSecs(x) : "skipped"}</b></li>`).join("")}</ol>
+    <p class="st-tot">Total <b>${fmtSecs(tot)}</b>${prev ? ` · last time ${fmtSecs(prev.total)}` : ""}</p></section>`;
+}
+
+/* ---------- nav ---------- */
+// Fresh start: Briefing tab, app open, and coming back to the app all land on a clean start screen.
+// The last sitrep is kept only for the "Same as last time" button.
+function freshStart() {
+  S.sitrep = null; save();
+  draftSR = null; sq = 0; triKey = null; sosView = false; gq = ""; gOnly = ""; snoozeOpen = false; sessionSkip.clear();
+  NAV = []; view = "sitrep"; render(); window.scrollTo({ top: 0 });
+}
+let hiddenAt = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") { hiddenAt = Date.now(); return; }
+  if (!hiddenAt || Date.now() - hiddenAt < 30000 || document.querySelector("dialog[open]")) return;
+  if (view === "brief") planFresh() ? render() : freshStart(); // plan stays for 3 hours
+  else if (view === "sitrep" && !draftSR && !sosView && !triKey) freshStart();
+});
+$$(".tabs button").forEach((b) => b.onclick = () => { const v = b.dataset.view; sosView = false; triKey = null;
+  if (v === "brief") { NAV = []; if (planFresh()) return go("brief", { root: 1 }); return freshStart(); }
+  if (v === "fit" && view === "fit") { if (NMF.back()) return; }
+  if (v === "toys") toysFrom = view; if (v === "fit") fitFrom = view;
+  go(v, { root: 1 }); });
+$("#b-back").onclick = () => { navBack(); };
+$("#b-sos").onclick = () => { draftSR = null; triKey = null; sosView = true; go("sitrep"); };
+$("#f-title").addEventListener("input", () => { titleSugg(); stepSugg(); });
+$("#f-notes").addEventListener("input", () => { clearTimeout(window._sgT); window._sgT = setTimeout(stepSugg, 250); });
+$("#mk-text").insertAdjacentHTML("afterend", `<div id="mk-text-s" hidden>${suggRow(LABEL_SUGG, "mk-text", "set", "tight")}</div>`);
+new MutationObserver(() => { $("#mk-text-s").hidden = $("#mk-text").hidden; }).observe($("#mk-text"), { attributes: true, attributeFilter: ["hidden"] });
+// ---- calendar reminders ----
+const REP_NAME = { 1: "Daily", 7: "Weekly", 14: "Every 2 weeks", 30: "Monthly", 90: "Every 3 months", 180: "Every 6 months", 365: "Yearly" };
+const RRULE = { 1: "FREQ=DAILY", 7: "FREQ=WEEKLY", 14: "FREQ=WEEKLY;INTERVAL=2", 30: "FREQ=MONTHLY", 90: "FREQ=MONTHLY;INTERVAL=3", 180: "FREQ=MONTHLY;INTERVAL=6", 365: "FREQ=YEARLY" };
+const IS_ANDROID = /android/i.test(navigator.userAgent);
+let RM = null; // { t, day, time, date, clock }
+function remindDetails(t) {
+  const fmtD = (iso) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }); };
+  const steps = (t.notes || "").split("\n").map((x) => x.trim()).filter(Boolean);
+  const g = t.guide && GUIDES.find((x) => x.id === t.guide);
+  const sr = S.lastSitrep;
+  const L = [
+    t.title,
+    [t.due ? "Due " + fmtD(t.due) + (t.at ? " at " + fmtAt(t.at) : "") : "", t.rep === 1 && t.dow?.length ? "Repeats " + RT.daysTxt(t.dow).toLowerCase() : REP_NAME[t.rep] ? "Repeats " + REP_NAME[t.rep].toLowerCase() : ""].filter(Boolean).join(" · "),
+    [`About ${fmtMins(effMins(t))}`, `${EFF[(t.eff || 2) - 1][1]} effort`, `${IMP[(t.imp || 2) - 1][1]} importance`, t.where && t.where !== "any" ? "Where: " + (WHERE.find((w) => w[0] === t.where)?.[1] || t.where) : "", CATS[t.cat] ? "Category: " + CATS[t.cat].label : ""].filter(Boolean).join(" · "),
+    steps.length ? "\nSteps and notes:\n" + steps.map((x, i) => `${i + 1}. ${x}`).join("\n") : "",
+    g ? `\nField guide: ${g.title}\n${SHARE_URL}#g=${g.id}` : "",
+    sr ? `\nFrom your last check-in (${new Date(sr.at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}):\n${readLine(sr)}${sr.note ? "\nYour notes: " + sr.note.trim() : ""}` : "",
+    `\nOpen Spare Brain: ${SHARE_URL}`,
+  ];
+  return L.filter(Boolean).join("\n");
+}
+function rmStart() {
+  const d = new Date();
+  let day;
+  if (RM.day === "today") day = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  else if (RM.day === "tomorrow") day = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+  else { const iso = RM.day === "due" ? RM.t.due : RM.day === "before" ? isoShift(RM.t.due, -1) : RM.date; if (!iso) return null; const [y, m, dd] = iso.split("-").map(Number); day = new Date(y, m - 1, dd); }
+  const [hh, mm] = (RM.time === "custom" ? RM.clock : RM.time).split(":").map(Number);
+  day.setHours(hh, mm || 0, 0, 0);
+  return day;
+}
+function isoShift(iso, n) { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d + n).toLocaleDateString("en-CA"); }
+const icsDate = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+const icsEsc = (x) => x.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+function icsFold(line) { // fold at 73 bytes, never inside a character
+  const enc = new TextEncoder(), out = []; let cur = "", n = 0;
+  for (const ch of line) { const b = enc.encode(ch).length; if (n + b > 73) { out.push(cur); cur = " "; n = 1; } cur += ch; n += b; }
+  out.push(cur); return out.join("\r\n");
+}
+const BYDAY = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
+const rruleOf = (t) => t.rep === 1 && t.dow?.length && t.dow.length < 7 ? "FREQ=WEEKLY;BYDAY=" + t.dow.map((d) => BYDAY[d]).join(",") : RRULE[t.rep];
+// Calendar pieces for one task starting at st: Google link and Android insert intent
+function calPieces(t, st) {

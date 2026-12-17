@@ -1,0 +1,77 @@
+  return `<section class="list-h"><div><h1>Toolbox</h1><p class="muted">Phone tools, guides, lists, and settings.</p></div></section>
+    <h2 class="toy-gh">Phone tools</h2>${NMK.tiles()}
+    <section class="share-box light-box"><div><h2>Flashlight shortcut for your home screen</h2><p class="muted sm">A separate red icon on your phone's home screen. Tapping the icon opens straight to a red light, which is easier on your eyes in the dark. White and Strobe (flashing) buttons are on the same screen. To add the icon: tap Open the flashlight page below. Then ${/iPhone|iPad|iPod/.test(navigator.userAgent) ? "in Safari, tap the Share button (a square with an arrow pointing up) at the bottom, then Add to Home Screen" : "in Chrome, tap the ⋮ menu at the top right, then Add to Home screen"}.</p></div><div class="cta-row"><a class="btn primary" href="light/index.html" target="_blank" rel="noopener">Open the flashlight page</a><button class="btn ghost" id="light-copy">Copy the flashlight link</button></div></section>
+    <h2 class="toy-gh">Guides, lists, and settings</h2>
+    <div class="tool-grid">${T.filter(([k]) => k !== "money" || pickOn("money")).map(([k, h, d, ic]) => { const b = `<button class="tool" ${k === "soc" ? "data-soc" : `data-tool="${k}"`}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span><b>${h}</b><span class="muted sm">${d}</span></span></button>`; return WIT[k] ? `<div class="tool-w">${b}<button class="lnk wit-l" data-wit-pop="${k}">What is this?</button></div>` : b; }).join("")}</div>
+    ${lookBox()}
+    ${tsBox()}
+    ${fbBox()}`;
+}
+function bTools(m) {
+  bindLook(m); bWit(m);
+  $$("[data-tool]", m).forEach((b) => b.onclick = () => { const k = b.dataset.tool; if (k === "guides") { gOnly = ""; gPick = null; } go(k); });
+  $$("[data-ts]", m).forEach((b) => b.onclick = () => { S.ts = +b.dataset.ts; save(); applyTs(); render(); });
+  NMK.bindTiles(m);
+  const lc = $("#light-copy", m); if (lc) lc.onclick = async () => { const u = SHARE_URL + "light/index.html"; try { await navigator.clipboard.writeText(u); toast("Link copied. Paste it in Safari or Chrome."); } catch (e) { window.prompt("Copy this link:", u); } };
+}
+function vToys() {
+  const n = clkToday(), best = S.clk.best || 0, on = toyListed();
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  return `<section class="list-h"><div><h1>Fidget toys</h1><p class="muted">Something for your hands, or for slowing down. Your scores and settings stay on this phone.</p></div></section>
+    ${PET.tile()}
+    <p class="toy-stat"><span><b>${n.toLocaleString()}</b> clicks, pops, and taps today</span><span><b>${best.toLocaleString()}</b> best Tap game score</span></p>
+    ${[["Busy hands", 0], ["Slow down", 1]].map(([h, c]) => `<h2 class="toy-gh">${h}</h2><div class="toy-grid">${TOYS.filter((t) => !!t.calm === !!c).map(toyTile).join("")}</div>`).join("")}
+    <section class="share-box"><div><h2>Fidget break task for your List</h2><p class="muted sm">Adds a 5-minute task called Fidget break to your List. Tapping Start on the task opens a toy. The task checks itself off after about 10 clicks, a minute of breathing, or a little raking.</p></div><button class="btn primary" id="toy-add" ${on ? "disabled" : ""}>${on ? "Already on your List" : "Add to my List"}</button></section>
+    <section class="share-box"><div><h2>Open a toy from your home screen</h2><p class="muted sm">${ios ? "iPhone doesn't offer icon shortcuts for web apps. The fastest way is the Toys tab at the bottom of the screen. Or bookmark one of the toy links below in Safari." : "If Spare Brain is on your home screen, press and hold the Spare Brain icon. A menu pops up with Clicker, Bubble wrap, Breathe, and Rock garden."}</p></div></section>
+    <p class="muted sm toy-urls">Links that open each toy directly: ${TOYS.map((t) => `<a href="#${t.h}" data-clk="${t.k}">/#${t.h}</a>`).join(" · ")} · <a href="#toys" data-go-toys>/#toys</a></p>`;
+}
+function bToys(m) {
+  $$("[data-toy-link]", m).forEach((b) => b.onclick = () => toyCopy(b.dataset.toyLink));
+  const a = $("#toy-add", m); if (a) a.onclick = () => { if (toyListed()) return; const t = newTask({ title: "Fidget break", cat: "selfcare", imp: 1, mins: 5, eff: 1, due: isoOff(0), toy: "any", notes: "Any toy: clicker, bubble wrap, spinner, breathing, focus, or the rock garden. Checks itself off once you've used one for a bit." }); S.tasks.push(t); save(); render(); toast("Added to your list.", () => { S.tasks = S.tasks.filter((x) => x !== t); save(); render(); }); };
+}
+
+// ---- sharing + deep links ----
+const SHARE_URL = "https://jamesroy2584-max.github.io/spare-brain/";
+async function shareLink(title, textMsg, url) {
+  if (navigator.share) { try { await navigator.share({ title, text: textMsg, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(url); toast("Link copied. Paste it anywhere."); }
+  catch (e) { window.prompt("Copy this link:", url); }
+}
+let pfInit = false, pfReady = false, sfInit = null;
+const KIT_H = { nightlight: "night", redlight: "night", flashlight: "flash", torch: "flash", level: "level", plumb: "plumb", plumbbob: "plumb", ruler: "ruler", magnifier: "mag", magnify: "mag", compass: "comp", sound: "snd", decibel: "snd", decibels: "snd", shopmath: "shop", tapemath: "shop", concrete: "shop" };
+function openFromHash() {
+  if (/^#join=/.test(location.hash)) { history.replaceState(null, "", location.pathname + location.search); return false; } // shared lists retired in v241
+  const th = location.hash.toLowerCase().replace(/^#\/?/, "");
+  if (TOY_H[th]) { history.replaceState(null, "", location.pathname + location.search); setTimeout(() => openClk(TOY_H[th]), 0); return false; }
+  if (window.NMKit && /^[a-z]+$/.test(th) && KIT_H[th]) { history.replaceState(null, "", location.pathname + location.search); setTimeout(() => NMK.open(KIT_H[th]), 0); return false; }
+  if (th === "toys" || th === "fidget" || th === "fidgets") { view = "toys"; history.replaceState(null, "", location.pathname + location.search); return true; }
+  if (location.hash === "#move") { view = "fit"; history.replaceState(null, "", location.pathname + location.search); return true; }
+  if (/^(hurt|pain-?finder|ouch)$/.test(th)) { view = "pf"; pfFrom = "health"; pfInit = true; if (pfReady) NMPF.start(); history.replaceState(null, "", location.pathname + location.search); return true; }
+  if (/^(sick|ill|unwell|tired|fatigue|wiped)$/.test(th)) { view = "sf"; sfFrom = "health"; sfInit = /^(tired|fatigue|wiped)$/.test(th) ? "tired" : th === "unwell" ? "" : "sick"; history.replaceState(null, "", location.pathname + location.search); return true; }
+  if (/^(cantsleep|cant-sleep|insomnia|awake|sleepless)$/.test(th)) { NIGHT.start(true); view = "night"; history.replaceState(null, "", location.pathname + location.search); return true; }
+  if (/^(period|periods|cycle|menstrual)$/.test(th)) { view = "per"; history.replaceState(null, "", location.pathname + location.search); return true; }
+  if (/^(meds|medications?|medicines?|allerg(y|ies))$/.test(th)) { view = "meds"; history.replaceState(null, "", location.pathname + location.search); return true; }
+  if (/^(nerve|nerves|tingle|numb|rls)$/.test(th)) { view = "nf"; nfFrom = "health"; history.replaceState(null, "", location.pathname + location.search); return true; }
+  if (location.hash === "#hx") { view = "hx"; history.replaceState(null, "", location.pathname + location.search); return true; }
+  if (/^(routines?|daily)$/.test(th)) { view = "rt"; history.replaceState(null, "", location.pathname + location.search); return true; }
+  if (location.hash === "#dates") { view = "dates"; history.replaceState(null, "", location.pathname + location.search); return true; }
+  if (/^#(c|s)=/.test(location.hash)) { const ok = gsFromHash(); history.replaceState(null, "", location.pathname + location.search); return ok; }
+  if (/^#add=/.test(location.hash)) { const ok = addFromHash(); history.replaceState(null, "", location.pathname + location.search); return ok; }
+  const h = (location.hash.match(/^#g=([\w-]+)/) || [])[1];
+  if (h && GUIDES.some((g) => g.id === h)) { guideId = h; guideFrom = "guides"; view = "guide"; history.replaceState(null, "", location.pathname + location.search); return true; }
+  return false;
+}
+// #add=<guide>&rep=7&dow=0&tod=pm : one-tap "put this guide on my list as a repeat" (dow 0 = Sunday)
+const DOWN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+function addFromHash() {
+  const p = new URLSearchParams(location.hash.slice(1)), g = GUIDES.find((x) => x.id === p.get("add")); if (!g) return false;
+  const rep = [0, 1, 7, 14, 30, 90, 365].includes(+p.get("rep")) ? +p.get("rep") : 0, dw = p.has("dow") ? Math.min(6, Math.max(0, +p.get("dow") | 0)) : null;
+  const tod = Object.hasOwn(TODW, p.get("tod") || "") ? p.get("tod") : null, due = dw == null ? isoOff(0) : isoOff((dw - new Date().getDay() + 7) % 7);
+  const o = { title: g.title, cat: "selfcare", mins: MINS.find((x) => x >= g.mins) || 120, eff: g.e, imp: 2, notes: g.steps.join("\n"), photo: { kind: "url", src: `img/g-${g.id}.webp` }, ar: 0.75, guide: g.id, rep, due, ...(tod ? { tod } : {}) };
+  const old = S.tasks.find((t) => t.guide === g.id && !t.done);
+  if (old) Object.assign(old, { rep, due, ...(tod ? { tod } : {}) }); else S.tasks.push(newTask(o));
+  S.started = true; save(); view = "list";
+  const when = rep === 7 && dw != null ? `every ${DOWN[dw]}` : rep ? REP_NAME[rep].toLowerCase() : "today";
+  setTimeout(() => toast(`${old ? "Updated" : "Added"}: ${g.title}, ${when}${tod ? " " + TOD.find((x) => x[0] === tod)[1].toLowerCase() : ""}. First one ${dueDays(due) === 0 ? "today" : dueDays(due) === 1 ? "tomorrow" : DOWN[dw]}.`), 300);
+  return true;
+}

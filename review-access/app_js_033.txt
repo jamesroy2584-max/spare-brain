@@ -1,0 +1,81 @@
+    <p class="muted">Open any task, add a photo, then tap <b>Draw on photo</b>. Arrow: drag tail to tip. Circle and Box: drag across. Step #: tap. Label: type, then tap. Good for "which filter," "which bottle," "which breaker."</p>
+
+    <h2>Your data</h2>
+    <p class="muted">Saved on this device only. No account. A few exceptions: if you turn on heat warnings, your town's map coordinates go to a weather service, and if you search foods online, only the search words go to two public food databases. Back up if you switch phones or clear your browser. The backup file has everything: tasks, trackers, settings, photos, and your Bubble Crawl game. For just the game, use Bag > Game save code inside Bubble Crawl.</p>
+    <p class="keep-line muted sm" id="m-keep">${keepLine()}</p>
+    <p class="bak-line">Last backup: <b>${esc(bakAgo())}</b></p>
+    <label class="bak-tog"><input type="checkbox" id="m-bak-on" ${S.bak.on ? "checked" : ""}> Remind me to back up once a month</label>
+    <div class="cta-row">
+      <button class="btn ghost" id="m-export" data-bak="now">Download backup</button>
+      <a class="btn ghost" id="m-bak-cal" target="_blank" rel="noopener">Add a monthly backup reminder to my calendar</a>
+      <label class="btn ghost"><input type="file" accept="application/json,.json" id="m-import" hidden>Restore backup</label>
+      <a class="btn ghost" id="m-allcal" href="#" download="spare-brain-timed-tasks.ics">Add tasks with an exact time to my calendar</a>
+      <button class="btn ghost" id="m-demo">Add example tasks</button>
+      <button class="btn ghost danger" id="m-reset">Erase everything</button>
+    </div>
+
+    <h2>Terms</h2>
+    <ul class="muted terms">
+      <li><b>Not a substitute for help.</b> Guides are general information, not medical, legal, or financial advice. In danger, call 911. In a mental health crisis, call or text 988.</li>
+      <li><b>As is.</b> Spare Brain is free and comes with no guarantees. Use your own judgment.</li>
+      <li><b>Your stuff stays yours.</b> Tasks, notes, and check-ins are saved only on this device. Nothing is collected or sold. Heat warnings, if you turn them on, send only your town's coordinates to Open-Meteo for the forecast. Food search online sends only the words you type to USDA FoodData Central and Open Food Facts; what you eat stays on this phone.</li>
+      <li><b>Sharing is welcome.</b> Send people the link. Please don't copy, resell, or republish the app or its guides without permission.</li>
+      <li><b>Outside links</b> go to other sites with their own rules.</li>
+    </ul>
+    <details class="muted fine"><summary>Sound credits</summary><p>Clicker sounds from Wikimedia Commons: wild turkey by Jonathon Jongsma via xeno-canto (<a href="https://commons.wikimedia.org/wiki/File:Meleagris_gallopavo_-_Wild_Turkey_XC136045.ogg" target="_blank" rel="noopener">CC BY-SA 3.0</a>); crickets by Rickjpelleg (<a href="https://commons.wikimedia.org/wiki/File:Cricket_Gryllus_bimaculatus_Chirps.oga" target="_blank" rel="noopener">CC BY-SA 4.0</a>); heartbeat by EmilyHopeS (<a href="https://commons.wikimedia.org/wiki/File:Laura%27s_heartbeat_after_exercise.wav" target="_blank" rel="noopener">CC BY-SA 4.0</a>); sea waves by Ganesh Mohan T (<a href="https://commons.wikimedia.org/wiki/File:Sea_waves.wav" target="_blank" rel="noopener">CC BY-SA 4.0</a>); bee by Spanac, Free Sounds Library (<a href="https://commons.wikimedia.org/wiki/File:Bee_buzzing_sound_(animal_noises).opus" target="_blank" rel="noopener">CC BY 3.0</a>); barred owl by the National Park Service, fireworks by stephan, party horn by Flo Sorg (public domain); sleigh bells by The Midnite Wolf and wind by Tvabutzku1234 (CC0). Clips were trimmed and leveled. Voice lines are synthesized speech; the other effects are generated in the app.</p></details>
+    <p class="muted fine copy">&copy; 2026 Neoprastrism. Spare Brain. All rights reserved.</p>
+  </section>`;
+}
+function bMore(m) {
+  bindPick(m); PET.hbBind(m); CARE.bind(m); bindMe(m); bindLook(m);
+  const mov = $("#m-share-ov", m); if (mov) mov.onclick = () => shareLink("What is Spare Brain?", "A one-page overview of Spare Brain: what it does, who it's for, the optional helper bot, and how private it is. Free, no account, works offline. Printable, with a QR code.", SHARE_URL + "about/index.html");
+  const msh = $("#m-share", m); if (msh) msh.onclick = () => shareLink("Spare Brain: for days when your brain needs backup", `Spare Brain is backup for your brain. It keeps track of your tasks, health, sleep, meds, and money, and on rough days it picks the one thing you can actually do right now.\n\nPlus ${GUIDES.length} plain-language field guides, including answers doctors often don't volunteer, and emergency help for the bad days. They work with no signal.\n\nThere's also an optional helper bot you name yourself. It keeps you company through tasks, plays a soft radio, and gives hugs you can feel.\n\nFree. No account. Works offline. Your list stays on your phone.`, SHARE_URL);
+  const sv = $("#m-save", m); if (sv) sv.onclick = () => { picSaveNow(); $("#m-off").innerHTML = offStatus(); };
+  const ins = $("#m-install", m); if (ins) ins.onclick = async () => { OFF.prompt.prompt(); await OFF.prompt.userChoice; OFF.prompt = null; $("#m-off").innerHTML = offStatus(); bMore(m); };
+  bindBak(m);
+  $$("[data-ts]", m).forEach((b) => b.onclick = () => { S.ts = +b.dataset.ts; save(); applyTs(); render(); });
+  const ac = $("#m-allcal", m); if (ac) ac.onclick = () => { const n = allTimedIcs(ac); if (!n) { toast("No tasks with a due date and time of day yet."); return false; } toast(`${n} timed task${n === 1 ? "" : "s"} in the file. Open it to add them to your calendar.`); };
+  const bo = $("#m-bak-on", m); bo.onchange = () => { S.bak.on = bo.checked; save(); toast(bo.checked ? "Monthly backup reminder on." : "Backup reminder off."); };
+  bakCal($("#m-bak-cal", m));
+  $("#m-import", m).onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const d = JSON.parse(await f.text());
+      if (!["spare-brain", "next-move", "what-do-i-do-next"].includes(d.app) || !d.state?.tasks) throw 0;
+      const bf = d.state.clk?.rpg?.best, bw = d.saved ? new Date(d.saved).toLocaleDateString() : "";
+      if (!(await confirmBox(`Replace everything on this phone with this backup${bw ? ` from ${bw}` : ""}? It has ${d.state.tasks.length} task${d.state.tasks.length === 1 ? "" : "s"}${bf ? `, and your Bubble Crawl game (best floor ${bf})` : ""}.`, "Replace"))) return;
+      S = d.state; dtFix(); clkFix(); S.cols ||= []; for (const [k, v] of Object.entries(d.photos || {})) await photos.set(k, v);
+      S.bak ||= { last: 0, base: Date.now(), snooze: 0, on: true }; S.bak.last = Date.now(); save(); toast("Backup restored."); go("brief");
+    } catch (_) { toast("That file isn't a backup from this app."); }
+  };
+  $("#m-demo", m).onclick = () => { loadDemo(); S.started = true; save(); toast("Example tasks added to your List."); go("brief"); };
+  $("#m-reset", m).onclick = async () => {
+    if (!(await confirmBox("Erase every task and photo on this device? This can't be undone.", "Erase"))) return;
+    for (const t of S.tasks) if (t.photo?.kind === "idb") await photos.del(t.photo.key);
+    for (const e of S.dt?.mine || []) if (e.pic) await photos.del(e.pic);
+    for (const e of [...(S.skin || []), ...(S.spots || [])]) if (e.pic) await photos.del(e.pic);
+    S = fresh(); save(); draftSR = null; go("sitrep");
+  };
+}
+
+/* ---------- tasks ---------- */
+function newTask(o) { return { id: uid(), title: "", cat: "home", due: null, at: null, rep: 0, mins: 15, imp: 2, eff: 1, notes: "", photo: null, ar: 0.75, anno: [], created: Date.now(), done: null, skips: 0, snooze: null, where: "any", log: [], ...o }; }
+function loadDemo() {
+  const A = "#FFB547", R = "#FF4D4D", W = "#FFFFFF";
+  const ago = (d) => Date.now() - d * DAY;
+  S.tasks.push(
+    newTask({ title: "Refill the weekly pill organizer", where: "home", cat: "medical", due: isoOff(0), at: "20:00", rep: 7, mins: 10, imp: 3, eff: 1, created: ago(6), log: [{ a: "done", at: ago(14), mins: 7 }, { a: "done", at: ago(7), mins: 6 }],
+      notes: "Fill the empty days first\nCount what's left in each bottle\nUnder a week left? Call in the refill",
+      photo: { kind: "url", src: "img/pills.webp" }, ar: 0.75,
+      anno: [{ t: "circle", x: .26, y: .62, rx: .075, ry: .14, c: A }, { t: "circle", x: .503, y: .62, rx: .075, ry: .14, c: A },
+        { t: "arrow", x1: .36, y1: .88, x2: .29, y2: .79, c: A }, { t: "arrow", x1: .44, y1: .88, x2: .49, y2: .79, c: A },
+        { t: "text", x: .27, y: .925, s: "Fill the empty days", c: A },
+        { t: "arrow", x1: .66, y1: .43, x2: .49, y2: .3, c: R }, { t: "text", x: .6, y: .48, s: "Count what's left", c: R }] }),
+    newTask({ title: "Swap the AC filter", where: "home", cat: "home", due: isoOff(1), rep: 90, mins: 10, imp: 2, eff: 1, created: ago(12),
+      notes: "Slide the old filter straight out\nBuy the size printed on the frame\nNew one in, airflow arrow pointing up into the unit\nWrite the date on the frame",
+      photo: { kind: "url", src: "img/hvac.webp" }, ar: 0.75,
+      anno: [{ t: "box", x: .245, y: .655, w: .51, h: .105, c: A }, { t: "num", x: .205, y: .71, n: 1, c: A },
+        { t: "arrow", x1: .37, y1: .885, x2: .455, y2: .765, c: R }, { t: "text", x: .12, y: .935, s: "Size is printed here", c: R },
+        { t: "arrow", x1: .83, y1: .88, x2: .83, y2: .68, c: W }, { t: "text", x: .72, y: .935, s: "Airflow: up", c: W }] }),
+    newTask({ title: "Clean the dryer lint screen", where: "home", cat: "home", mins: 5, imp: 2, eff: 1, created: ago(20),
+      notes: "Pull the screen up out of the slot\nRoll the lint off with your fingers\nSlide it back until it seats",

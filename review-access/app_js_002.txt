@@ -1,0 +1,103 @@
+const winLabel = (w) => { const k = Object.keys(TODW).find((x) => TODW[x][0] === w[0] && TODW[x][1] === w[1]); return k ? `in the ${TOD.find((x) => x[0] === k)[1].toLowerCase()}`.replace("in the night", "at night") + ` (${hLbl(w[0])} to ${hLbl(w[1])})` : `between ${hLbl(w[0])} and ${hLbl(w[1])}`; };
+const active = () => S.tasks.filter((t) => !t.done && !(t.snooze && t.snooze > Date.now()));
+const repResting = (t) => t.rep > 0 && !t.done && (t.lastDone || 0) > 0 && (dueDays(t.due) ?? 0) > 0; // repeat done, next one not due yet
+const todayRanked = () => ranked().filter((r) => !repResting(r.t) && !RT.missed(r.t)); // missed routines sit on the routine card, not your Top 3 // Today screen: finished repeats live in the list's "Done for now" group
+// v248: one shared Top 3 order (Today card, the bot, check-in). Today's tasks first, fit or not, then other days.
+//  1 due today/overdue, fits, no time or its time has come   2 same, timed later today (earliest first)
+//  3 due today/overdue that don't fit right now (shown with the reason)   4 no date, fits   5 another day, OK early, fits apart from the date
+// The List keeps its own order. Skips this session still sink, as before.
+const t3Mins = (t) => { if (!t.at) return -1; const [h, m] = t.at.split(":").map(Number); return h * 60 + m; };
+const t3Late = (t) => dueDays(t.due) === 0 && t3Mins(t) > new Date().getHours() * 60 + new Date().getMinutes();
+const t3Why = (r) => { const w = r.why.find((x) => !x.up); return w ? w.txt.replace(/ \(.*\)$/, "") : "Doesn't fit right now"; };
+function top3List() {
+  let out = t3Tiers(todayRanked()); const sk = (r) => sessionSkip.has(r.t.id);
+  if (SLP.wind()) { // v253: wind-down hour. Bedtime routine first, hard tasks drop with a reason
+    const bt = out.filter((r) => r.t.rt === "bedtime"), hd = out.filter((r) => r.t.eff === 3 && r.t.rt !== "bedtime");
+    out = [...bt, ...out.filter((r) => !bt.includes(r) && !hd.includes(r)), ...hd.map((r) => ({ ...r, fits: false, why: [{ k: "wind", txt: "Close to bed time", up: false }, ...r.why] }))];
+  }
+  return [...out.filter((r) => !sk(r)), ...out.filter(sk)];
+}
+// v252: the List uses the same order: today's tiers by time, then everything else by date and time
+function listOrder(L) {
+  const o = t3Tiers(L, false).filter((r) => !((dueDays(r.t.due) ?? 0) > 0)), ids = new Set(o.map((r) => r.t.id));
+  return [...o, ...L.filter((r) => !ids.has(r.t.id)).sort((a, b) => (a.t.due || "9999").localeCompare(b.t.due || "9999") || t3Mins(a.t) - t3Mins(b.t) || b.s - a.s)];
+}
+function t3Tiers(R, mapE = true) {
+  const td = (r) => { const d = dueDays(r.t.due); return d != null && d <= 0; };
+  const byT = (a, b) => t3Mins(a.t) - t3Mins(b.t) || b.s - a.s, sk = (r) => sessionSkip.has(r.t.id);
+  const T = R.filter(td), A = T.filter((r) => r.fits && !t3Late(r.t)), B = T.filter((r) => r.fits && t3Late(r.t)).sort(byT);
+  const C = T.filter((r) => !r.fits).sort((a, b) => t3Late(a.t) - t3Late(b.t) || (t3Late(a.t) ? byT(a, b) : b.s - a.s));
+  const D = R.filter((r) => !r.t.due && r.fits);
+  const E0 = R.filter((r) => (dueDays(r.t.due) ?? 0) > 0 && canEarly(r.t) && S.ctx.loc !== "trapped" && r.why.every((w) => w.up || w.k === "due")).sort((a, b) => (a.t.due || "").localeCompare(b.t.due || "") || t3Mins(a.t) - t3Mins(b.t) || b.s - a.s);
+  const E = mapE ? E0.map((r) => ({ ...r, fits: true, early: true })) : E0;
+  return [...A, ...B, ...C, ...D, ...E];
+}
+function ranked(ctx = S.ctx, useSkips = true) {
+  return active().map((t) => ({ t, ...score(t, ctx) }))
+    .sort((a, b) => (useSkips ? sessionSkip.has(a.t.id) - sessionSkip.has(b.t.id) : 0) || (b.fits - a.fits) || (b.s - a.s));
+}
+
+/* ---------- annotations ---------- */
+function textW(s) { return s.length * 18.5 + 30; }
+function shapeSVG(a, ar) {
+  const H = 1000 * ar, X = (v) => v * 1000, Y = (v) => v * H, c = /^#[0-9a-f]{3,8}$/i.test(a.c || "") ? a.c : "#FFB547";
+  const out = "stroke=\"rgba(0,0,0,.7)\" stroke-width=\"16\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"";
+  const ink = `stroke="${c}" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
+  if (a.t === "arrow") {
+    const x1 = X(a.x1), y1 = Y(a.y1), x2 = X(a.x2), y2 = Y(a.y2);
+    const ang = Math.atan2(y2 - y1, x2 - x1), L = 38, sp = 0.5;
+    const p1 = [x2 - L * Math.cos(ang - sp), y2 - L * Math.sin(ang - sp)], p2 = [x2 - L * Math.cos(ang + sp), y2 - L * Math.sin(ang + sp)];
+    const bx = x2 - L * 0.7 * Math.cos(ang), by = y2 - L * 0.7 * Math.sin(ang);
+    const head = `M${x2},${y2} L${p1} L${p2} Z`;
+    return `<g><line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" ${out}/><path d="${head}" fill="rgba(0,0,0,.7)" stroke="rgba(0,0,0,.7)" stroke-width="10" stroke-linejoin="round"/><line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" ${ink}/><path d="${head}" fill="${c}" stroke="${c}" stroke-width="3" stroke-linejoin="round"/></g>`;
+  }
+  if (a.t === "circle") { const e = `cx="${X(a.x)}" cy="${Y(a.y)}" rx="${X(a.rx)}" ry="${Y(a.ry)}"`; return `<g><ellipse ${e} ${out}/><ellipse ${e} ${ink}/></g>`; }
+  if (a.t === "box") { const r = `x="${X(a.x)}" y="${Y(a.y)}" width="${X(a.w)}" height="${Y(a.h)}" rx="6"`; return `<g><rect ${r} ${out}/><rect ${r} ${ink}/></g>`; }
+  if (a.t === "num") return `<g><circle cx="${X(a.x)}" cy="${Y(a.y)}" r="30" fill="${c}" stroke="rgba(0,0,0,.75)" stroke-width="6"/><text x="${X(a.x)}" y="${Y(a.y) + 12}" text-anchor="middle" font-size="34" font-weight="800" fill="#111">${esc(String(a.n ?? ""))}</text></g>`;
+  if (a.t === "text") { const w = textW(a.s); let x = X(a.x); x = Math.max(4, Math.min(x, 996 - w)); const y = Y(a.y); return `<g><rect x="${x}" y="${y - 28}" width="${w}" height="56" rx="12" fill="rgba(10,10,12,.82)" stroke="${c}" stroke-width="3"/><text x="${x + 15}" y="${y + 11}" font-size="32" font-weight="700" fill="${c}">${esc(a.s)}</text></g>`; }
+  return "";
+}
+function annoHTML(t, opts = {}) {
+  if (!t.photo) return "";
+  const ar = t.ar || 0.75;
+  const src = t.photo.kind === "url" ? `src="${esc(t.photo.src)}"` : `data-pkey="${esc(t.photo.key)}"`;
+  const shapes = (t.anno || []).map((a) => shapeSVG(a, ar)).join("");
+  return `<div class="anno ${opts.cls || ""}" style="aspect-ratio:${1 / ar}"${opts.btn ? ` role="button" tabindex="0" data-view-photo="${t.id}" aria-label="Enlarge reference photo"` : ""}><img ${src} alt="${esc(opts.alt || "Reference photo for " + t.title)}" loading="lazy" decoding="async"><svg viewBox="0 0 1000 ${1000 * ar}" preserveAspectRatio="none" aria-hidden="true">${shapes}</svg>${opts.btn ? '<span class="zoom">Tap to enlarge</span>' : ""}</div>`;
+}
+async function hydrate(root = document) {
+  for (const img of $$("img[data-pkey]", root)) { const v = await photos.get(img.dataset.pkey); if (v) img.src = v; img.removeAttribute("data-pkey"); }
+  await flatten(root);
+}
+// v260: bake the markup into the photo, so a long press "Save image" keeps the arrows and circles
+async function flatPic(box) {
+  const img = $("img", box), svg = $("svg", box); if (!img || !svg) return null;
+  try { await img.decode(); } catch (_) { return null; }
+  const vb = svg.viewBox.baseVal, W = 1400, H = Math.round(W * vb.height / vb.width), c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d"), k = Math.max(W / img.naturalWidth, H / img.naturalHeight), dw = img.naturalWidth * k, dh = img.naturalHeight * k;
+  x.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  if (svg.childElementCount) { const cl = svg.cloneNode(true); cl.setAttribute("xmlns", "http://www.w3.org/2000/svg"); cl.setAttribute("width", W); cl.setAttribute("height", H); cl.setAttribute("font-family", "system-ui, sans-serif");
+    const si = new Image(); si.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(cl)); try { await si.decode(); x.drawImage(si, 0, 0, W, H); } catch (_) {} }
+  try { return c.toDataURL("image/jpeg", 0.9); } catch (_) { return null; }
+}
+const flatC = new Map();
+async function flatten(root = document) {
+  for (const box of $$(".anno", root)) { if (box.id === "mk-anno" || box.dataset.flat) continue; const svg = $("svg", box); if (!svg || !svg.childElementCount) continue;
+    const im = $("img", box), key = svg.innerHTML + "|" + im.src.length + im.src.slice(-80); let u = flatC.get(key);
+    if (!u) { u = await flatPic(box); if (!u) continue; if (flatC.size > 12) flatC.clear(); flatC.set(key, u); } $("img", box).src = u; svg.remove(); box.dataset.flat = "1"; }
+}
+
+/* ---------- shared UI bits ---------- */
+const catChip = (c) => `<span class="cat" style="--cc:${CATS[c]?.color || "#999"}">${esc(CATS[c]?.label || c)}</span>`;
+function seg(name, opts, val, extra = "") {
+  return `<div class="seg ${extra}" role="radiogroup" aria-label="${name}">${opts.map(([v, l]) => `<button type="button" role="radio" aria-checked="${v === val}" data-${name.toLowerCase().replace(/\W/g, "")}="${v}">${l}</button>`).join("")}</div>`;
+}
+function ctxBar(showCat = true) {
+  const cats = [["any", "Anything"], ...Object.entries(CATS).map(([k, v]) => [k, v.label])];
+  return `<section class="ctx" aria-label="Right now">
+    <div class="ctx-i"><span class="lbl">Time I have</span>${seg("Time", TIMES, S.ctx.time)}</div>
+    <div class="ctx-i"><span class="lbl">Energy</span>${seg("Energy", ENERGY, S.ctx.energy, "energy")}</div>
+    ${showCat ? `<label class="ctx-i"><span class="lbl">Only</span><select id="ctx-cat">${cats.map(([k, l]) => `<option value="${k}" ${S.ctx.cat === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>` : ""}
+  </section>`;
+}
+function bindCtx(root) {
+  $$("[data-time]", root).forEach((b) => b.onclick = () => { S.ctx.time = +b.dataset.time; save(); render(); });

@@ -1,0 +1,57 @@
+  ["galaxy", "Galaxy", "any", RG("#9C8CFF", "#4A36B0", "#1E1652", "#0C0928"), null, "#120D30", "#08061A", W('<g fill="#fff"><circle cx="30" cy="40" r="2.2"/><circle cx="62" cy="28" r="1.6"/><circle cx="72" cy="58" r="2.6"/><circle cx="44" cy="70" r="1.4"/><circle cx="52" cy="48" r="1.2"/><circle cx="24" cy="62" r="1.3"/><path d="M60 72l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g>')],
+  ["cookie", "Cookie", "any", RG("#F2C98A", "#D9A25C", "#B87C38", "#8A5A24"), null, "#3A2410", "#221508", W('<g fill="#4A2A14"><circle cx="34" cy="36" r="6"/><circle cx="62" cy="30" r="5"/><circle cx="70" cy="58" r="6.5"/><circle cx="44" cy="62" r="5.5"/><circle cx="30" cy="74" r="4"/><circle cx="58" cy="78" r="4"/><circle cx="50" cy="45" r="3"/></g>')],
+  ["donut", "Sprinkle donut", "any", RG("#F3C58A", "#D99A52", "#B5732E", "#8A5220"), null, "#3A2410", "#221508", W('<circle cx="50" cy="50" r="38" fill="#FF8FC1"/><circle cx="50" cy="50" r="13" fill="#5A3412"/><g stroke-width="4" stroke-linecap="round"><path d="M30 36l5-3" stroke="#fff"/><path d="M64 28l4 4" stroke="#7FE3FF"/><path d="M72 60l-2 5" stroke="#FFE066"/><path d="M38 72l5 2" stroke="#9DFF8F"/><path d="M26 56l1 5" stroke="#7FE3FF"/><path d="M60 76l5-2" stroke="#fff"/><path d="M48 24l5 1" stroke="#FFE066"/></g>')],
+  ["eye", "Googly eye", "any", RG("#FFFFFF", "#F4F4F4", "#D8D8D8", "#B4B4B4"), null, "#2A2A2E", "#141418", W('<g class="clk-pupil"><circle cx="54" cy="56" r="22" fill="#111"/><circle cx="46" cy="48" r="5" fill="#fff"/></g>')],
+  ["slime", "Slime", "any", RG("#D4FF8A", "#8CE04A", "#4FA82A", "#2F7518"), DISH("#7AD040", "#4C9A28"), "#183A0C", "#0C2006", ""],
+  ["moon", "Night moon", "any", RG("#5A6A9A", "#2C3866", "#18203E", "#0C1226"), null, "#0C1226", "#060914", W('<path d="M58 22a30 30 0 1 0 22 46A26 26 0 1 1 58 22z" fill="#FFF1C2"/><g fill="#fff"><circle cx="30" cy="30" r="1.6"/><circle cx="76" cy="34" r="1.2"/></g>')],
+  ["peppermint", "Peppermint", "winter", `${SHINE}, repeating-conic-gradient(from 8deg, #D7263D 0 15deg, #FFF4F0 15deg 30deg)`, DISH("#FFFFFF", "#F2D6D6"), "#5A0E18", "#33070D", ""],
+  ["ornament", "Ornament", "winter", RG("#FF7A7A", "#E02A2A", "#A81414", "#700A0A"), null, "#3A0606", "#200303", W('<g fill="#FFD66B"><path d="M50 26l5 15 16 1-12 10 4 16-13-9-13 9 4-16-12-10 16-1z"/></g><g fill="#FFE9A8"><circle cx="28" cy="34" r="2"/><circle cx="74" cy="68" r="2.4"/><circle cx="70" cy="30" r="1.5"/></g>')],
+  ["evergreen", "Evergreen", "winter", RG("#7FD69A", "#2E9A52", "#1A6A34", "#0E4420"), null, "#0A2A14", "#05160A", W('<path d="M50 18l18 26h-9l14 18h-10l12 16H35l12-16H37l14-18h-9z" fill="#E9FFF0" opacity=".95"/><rect x="45" y="78" width="10" height="8" fill="#E9FFF0" opacity=".95"/><g fill="#FF5A5A"><circle cx="44" cy="52" r="2.5"/><circle cx="58" cy="66" r="2.5"/></g><circle cx="56" cy="40" r="2.5" fill="#FFD66B"/>')],
+  ["snow", "Snowflake", "winter", RG("#E6F6FF", "#9DD3F2", "#5FA4D2", "#3A78A8"), null, "#12304A", "#08192A", W('<g stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"><path d="M50 20v60M24 35l52 30M24 65l52-30"/><path d="M42 24l8 8 8-8M42 76l8-8 8 8M20 44l11 3-3 11M80 56l-11-3 3-11M20 56l11-3-3-11M80 44l-11 3 3 11"/></g>')],
+  ["confetti", "New Year confetti", "winter", RG("#3A3A4A", "#22222E", "#14141C", "#0A0A10"), null, "#0A0A10", "#040406", W('<g><rect x="28" y="30" width="7" height="4" fill="#FFD66B" transform="rotate(25 31 32)"/><rect x="60" y="26" width="7" height="4" fill="#7FE3FF" transform="rotate(-30 63 28)"/><rect x="70" y="56" width="7" height="4" fill="#FF8FC1" transform="rotate(40 73 58)"/><rect x="38" y="66" width="7" height="4" fill="#9DFF8F" transform="rotate(-15 41 68)"/><circle cx="50" cy="46" r="3" fill="#FFD66B"/><circle cx="26" cy="56" r="2.5" fill="#FF8FC1"/><circle cx="58" cy="74" r="2.5" fill="#7FE3FF"/><circle cx="74" cy="38" r="2" fill="#fff"/></g>')],
+  ["pumpkin", "Pumpkin", "fall", RG("#FFB86B", "#FF8A1F", "#D9620A", "#A84506"), null, "#2A1404", "#170A02", W('<g fill="#3A1600"><path d="M28 42l12-8 4 14zM72 42l-12-8-4 14z"/><path d="M26 58q24 22 48 0l-6 4-4-5-6 6-6-6-6 6-6-6-4 5z"/></g>')],
+  ["ghost", "Friendly ghost", "fall", RG("#A98BE0", "#6A47B8", "#45288A", "#2A165A"), null, "#1A0C36", "#0D061C", W('<path d="M30 80V46a20 20 0 0 1 40 0v34l-7-6-6 6-7-6-7 6-6-6z" fill="#F7F3FF"/><g fill="#2A165A"><ellipse cx="43" cy="48" rx="3.5" ry="5"/><ellipse cx="57" cy="48" rx="3.5" ry="5"/></g><path d="M45 60q5 4 10 0" stroke="#2A165A" stroke-width="3" fill="none" stroke-linecap="round"/>')],
+  ["harvest", "Harvest leaf", "fall", RG("#F7C46A", "#E08A2A", "#B85A16", "#86380C"), null, "#2E1606", "#180B03", W('<path d="M50 18l6 14 12-6-2 14 14 2-10 10 8 8-14 2 2 12-12-8-4 14-4-14-12 8 2-12-14-2 8-8-10-10 14-2-2-14 12 6z" fill="#8A2A08" opacity=".85"/><path d="M50 40v46" stroke="#8A2A08" stroke-width="3"/>')],
+  ["heart", "Valentine heart", "spring", RG("#FFC2D6", "#FF7AA6", "#E0447A", "#A82556"), null, "#3A0A1C", "#20050F", W('<path d="M50 78S22 60 22 40a14 14 0 0 1 28-4 14 14 0 0 1 28 4c0 20-28 38-28 38z" fill="#fff" opacity=".92"/>')],
+  ["clover", "Four-leaf clover", "spring", RG("#B8F0A0", "#5CC458", "#2E8A36", "#1A5E22"), null, "#0C2A10", "#061608", W('<g fill="#E9FFE6"><circle cx="40" cy="38" r="11"/><circle cx="60" cy="38" r="11"/><circle cx="40" cy="58" r="11"/><circle cx="60" cy="58" r="11"/></g><path d="M50 50q4 18 14 28" stroke="#E9FFE6" stroke-width="4" fill="none" stroke-linecap="round"/>')],
+  ["flower", "Spring flower", "spring", RG("#D8F2FF", "#9BD8F0", "#62B0D6", "#3C86AE"), null, "#123248", "#081A28", W('<g fill="#FFE3F0"><circle cx="50" cy="30" r="12"/><circle cx="69" cy="44" r="12"/><circle cx="62" cy="67" r="12"/><circle cx="38" cy="67" r="12"/><circle cx="31" cy="44" r="12"/></g><circle cx="50" cy="50" r="10" fill="#FFC94A"/>')],
+  ["sun", "Summer sun", "spring", RG("#FFF0A0", "#FFD23A", "#F0A812", "#C07C06"), null, "#3A2804", "#201602", W('<g stroke="#B86A00" stroke-width="4" stroke-linecap="round"><path d="M50 16v10M50 74v10M16 50h10M74 50h10M26 26l7 7M67 67l7 7M26 74l7-7M67 33l7-7"/></g><circle cx="50" cy="50" r="16" fill="#FFF7D0"/>')],
+  ["firework", "Fireworks", "spring", RG("#5A6AB8", "#2A3A8A", "#18225A", "#0C1236"), null, "#0C1236", "#060A1E", W('<g stroke-width="4" stroke-linecap="round"><g stroke="#FF6B6B"><path d="M50 30v-10M50 70v10M30 50h-10M70 50h10"/></g><g stroke="#fff"><path d="M36 36l-7-7M64 64l7 7M36 64l-7 7M64 36l7-7"/></g></g><circle cx="50" cy="50" r="6" fill="#FFD66B"/>')],
+];
+const CLK_SKG = [["any", "Anytime (for the Weird)"], ["winter", "Winter holidays"], ["fall", "Halloween and fall"], ["spring", "Spring and summer"]];
+function clkAutoSkin(dt = new Date()) {
+  const m = dt.getMonth() + 1, d = dt.getDate(), y = dt.getFullYear();
+  const tg = (() => { const f = new Date(y, 10, 1).getDay(); return 1 + ((4 - f + 7) % 7) + 21; })(); // Thanksgiving day-of-month
+  if (m === 10) return "pumpkin";
+  if (m === 11) return d <= tg ? "harvest" : "ornament";
+  if (m === 12) return d <= 14 ? "evergreen" : d <= 26 ? "peppermint" : "confetti";
+  if (m === 1) return d <= 2 ? "confetti" : "snow";
+  if (m === 2) return d <= 14 ? "heart" : "snow";
+  if (m === 3) return d >= 10 && d <= 17 ? "clover" : d >= 20 ? "flower" : "classic";
+  if (m === 4 || m === 5) return "flower";
+  if ((m === 6 && d >= 28) || (m === 7 && d <= 5)) return "firework";
+  if (m >= 6 && m <= 8) return "sun";
+  return "classic";
+}
+const clkSkinKey = () => { const k = S.clk.skin === "auto" ? clkAutoSkin() : S.clk.skin; return CLK_SKINS.some((x) => x[0] === k) ? k : "classic"; };
+function clkApplySkin() {
+  const sk = CLK_SKINS.find((x) => x[0] === clkSkinKey()), [k, l, , cap, dish, base, bsh, em] = sk;
+  const r = document.documentElement.style; r.setProperty("--clk-cap", cap); r.setProperty("--clk-base", base); r.setProperty("--clk-bsh", bsh);
+  const b = $("#clk-btn"); if (!b) return;
+  b.dataset.skin = k; b.style.setProperty("--clk-dish", dish || "none");
+  const c = b.querySelector(".clk-cap"); c.classList.toggle("nodish", !dish); c.innerHTML = em ? `<span class="clk-em">${em}</span>` : "";
+  const t = $("#clk-look"); if (t) t.innerHTML = `<span class="clk-sw" style="background:${cap}"></span>Look: ${esc(l)}${S.clk.skin === "auto" ? " (auto)" : ""}`;
+}
+function clkSkinPaint() {
+  const box = $("#clk-skins"); if (!box) return; const cur = S.clk.skin;
+  const chip = (k, l, cap) => `<button type="button" role="radio" aria-checked="${cur === k}" data-skin="${k}"><span class="clk-sw" style="background:${cap}"></span>${esc(l)}</button>`;
+  box.innerHTML = `<p class="clk-note">Looks change the button only. Pick your sound under Sound.</p>
+    <p class="clk-note">Auto changes with the season: pumpkin in October, a harvest leaf until Thanksgiving, then ornament, evergreen and peppermint through Christmas, confetti for New Year, hearts in early February, and so on. Pick any look to keep it all year.</p>
+    <div class="chips clk-skg" role="radiogroup" aria-label="Button look">${chip("auto", "Auto: follows the season", CLK_SKINS.find((x) => x[0] === clkAutoSkin())[3])}</div>
+    ${CLK_SKG.map(([g, gl]) => `<div class="fld"><span>${gl}</span><div class="chips clk-skg" role="radiogroup" aria-label="${gl}">${CLK_SKINS.filter((x) => x[2] === g).map((x) => chip(x[0], x[1], x[3])).join("")}</div></div>`).join("")}`;
+  $$("#clk-skins [data-skin]").forEach((b) => b.onclick = () => { S.clk.skin = b.dataset.skin; save(); clkApplySkin(); clkSkinPaint(); });
+}
+
+const SFX = window.NMSfx();
+const BOX = window.NMBox(); // music box tunes (v131)
+const boxName = (k) => k === "box.season" ? `Music box: ${BOX.seasonName(BOX.season())} tunes` : "Music box: " + (BOX.tune(k.slice(4))?.name || "");

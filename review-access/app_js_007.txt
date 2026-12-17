@@ -1,0 +1,92 @@
+    const intro = `<section class="sr-intro card-next">
+      <p class="eyebrow">Start here</p>
+      <h1>Check in</h1>
+      <p class="muted">A few quick questions: how much time you have, your energy, where you are, how your body feels, and how you're feeling. Adding a note is optional. Then the app suggests what to do first.</p>
+      <div class="cta-row stack">
+        <button class="btn primary xl" id="sr-new">Check in</button>
+        ${active().length ? COACH.btn("ghost") : ""}
+        ${qBtns()}
+      </div>
+      <p class="muted sm">Everything stays on this device. No account.</p>
+    </section>`;
+    const sosLine = SOS_LINE;
+    return picCard() + NMPF.followCard() + NMSF.followCard() + COACH.card() + intro + PET.strip() + NMT.todayRow() + RT.todayCard() + NMHX.heatCard() + dtCard() + coachNote() + sosLine;
+  }
+  const top = (n) => `<div class="sr-top"><button class="btn ghost sm" id="sr-back">${sq ? "Back" : "Cancel"}</button><span class="muted sm">Step ${sq + 1} of ${SR_N}${sq >= SRQ.length ? " · optional" : ""}</span><button class="btn ghost sm" id="sr-skip">${sq < SRQ.length ? "Skip" : "Done"}</button></div>
+    <div class="bar" aria-hidden="true"><i style="width:${Math.round((sq / SR_N) * 100)}%"></i></div>`;
+  const chips = (Q, v, many) => `<div class="sr-opts ${many ? "many" : ""}" role="${Q.multi ? "group" : "radiogroup"}" aria-label="${esc(Q.q)}">${Q.opts.filter(([o]) => Q.k !== "sym" || o !== "flare" || meOn("ms")).map(([o, l]) => {
+      const on = Q.multi ? (v || []).includes(o) : v === o;
+      return `<button type="button" class="sr-o" data-k="${Q.k}" ${Q.multi ? `aria-pressed="${on}"` : `role="radio" aria-checked="${on}"`} data-o="${esc(o)}">${esc(l)}</button>`; }).join("")}</div>`;
+  if (sq >= SRQ.length) {
+    const H = SR.find((x) => x.k === "head");
+    const T = draftSR.tags || [];
+    const painQ = `<h2 class="sr-h2">Pain right now, 0 to 10</h2><p class="muted sm pn-tip">Rate it by what it stops you doing, not by how tough you are.</p>${NMP.scale(draftSR.pain, "srp", "Pain right now, 0 to 10")}`;
+    return `<section class="sr-q sr-last" aria-live="polite">${top()}
+      <h1 class="sr-h">Anything on your mind?</h1><p class="muted">All optional. Tap what fits, or go straight to your plan.</p>
+      <div class="cta-row"><button class="btn primary lg" id="sr-finish">Show my plan</button></div>
+      ${draftSR.body >= 2 ? `<h2 class="sr-h2">What kind of symptoms?</h2><p class="muted sm">Optional. Your plan will point you to the right nurse check.</p>${chips(SR.find((x) => x.k === "sym"), draftSR.sym, 1)}` + painQ : ""}
+      <h2 class="sr-h2">${esc(H.q)}</h2>${chips(H, draftSR.head, 1)}
+      ${draftSR.body >= 2 ? "" : painQ}
+      <h2 class="sr-h2">Sleep last night</h2>${chips(SR.find((x) => x.k === "sleep"), draftSR.sleep, 0)}
+      ${draftSR.fuel === 1 ? `<h2 class="sr-h2">What kind of tired? Tap any.</h2>${chips(SR.find((x) => x.k === "tt"), draftSR.tt, 1)}` : ""}
+      <h2 class="sr-h2">What's going on? Tap any.</h2>
+      <div class="sr-opts many" role="group" aria-label="What's going on">${sitList(draftSR).map((x) => `<button type="button" class="sr-o sr-t" aria-pressed="${T.includes(x)}" data-t="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+      <label class="fld sr-else"><span class="sr-h2">Something else?</span><span class="mic-row"><input id="sr-note" type="text" autocomplete="off" placeholder="Optional. A few words is plenty." value="${esc(draftSR.typed || "")}">${micBtn("sr-note")}</span></label>
+      <div class="cta-row"><button class="btn primary lg" id="sr-finish2">Show my plan</button></div>
+    </section>`;
+  }
+  const Q = SRQ[sq];
+  return `<section class="sr-q" aria-live="polite">${top()}
+    <h1 class="sr-h">${esc(Q.q)}</h1>
+    ${chips(Q, draftSR[Q.k], Q.opts.length > 5)}
+  </section>`;
+}
+/* v137: Nurse check. Reads the check-in (body, symptom kinds, pain, energy, sleep) and offers the one or two
+   checks that fit: Pain finder, Feeling sick, Wiped out, or the flare guide. Each check starts with its own safety screen. */
+function nurseCard(sr) {
+  if (!sr || sr.loc === "trapped") return "";
+  const sym = sr.sym || [], tags = sr.tags || [], B = [], why = [];
+  const add = (html, w) => { if (B.length < 3) { B.push(html); if (w) why.push(w); } };
+  const pain = sym.includes("pain") || (sr.pain != null && sr.pain >= 4) || tags.includes("In pain");
+  if (sym.includes("flare") && meOn("ms")) add(`<button class="btn primary" data-guide="msrelapse">Flare or relapse?</button>`, "old symptoms flaring");
+  if (sym.includes("sick")) add(`<button class="btn primary" data-go-sf="sick">Feeling sick check</button>`, "feeling sick");
+  if (sym.includes("dizzy")) add(`<button class="btn ${B.length ? "ghost" : "primary"}" data-go-sf="sick" data-sf-sym="dizzy">Dizzy check</button>`, "dizzy");
+  if (sym.includes("skin")) add(`<button class="btn ${B.length ? "ghost" : "primary"}" data-go-sf="sick">Skin and first aid</button>`, "a cut, burn, bite, or rash");
+  if (pain) add(`<button class="btn ${B.length ? "ghost" : "primary"}" data-go-pf>Pain finder</button>`, sr.pain != null ? `pain at ${sr.pain}` : "pain");
+  const tired = sym.includes("tired") || tags.includes("Wiped out") || (sr.fuel === 1 && (sr.sleep === 1 || (sr.body || 1) >= 2));
+  if (tired) add(`<button class="btn ${B.length ? "ghost" : "primary"}" data-go-sf="tired">Wiped out check</button>`, sym.includes("tired") || tags.includes("Wiped out") ? "wiped out" : sr.sleep === 1 ? "low energy after a bad night" : "low energy");
+  if (!B.length) return "";
+  const lst = why.length > 1 ? why.slice(0, -1).join(", ") + " and " + why[why.length - 1] : why[0];
+  return `<section class="share-box nurse-card" aria-label="Nurse check"><div><p class="eyebrow">Nurse check</p><h2>You checked in with ${esc(lst)}</h2><p class="muted sm">A few easy questions, starting with a safety check, then a step-by-step plan. Not medical advice.</p></div><div class="cta-row">${B.join("")}</div></section>`;
+}
+/* v173: kind of tired. One small tip per kind picked, a link to the Kinds of tired guide, and a one-time
+   "there's a name for this" note once out-of-nowhere fatigue has come up on 3 or more days. */
+const TT_TIP = { body: "Body tired: sit down for tasks and pick the lightest one.", brain: "Brain tired: fewer decisions. One simple task with written steps.", sleepy: "Sleepy: a 20-minute rest beats pushing, before 3 PM if you can.", drained: "Drained by people or noise: quiet and dim first. A calm toy helps.", wired: "Wired but tired: lie down with something boring. Screens down.", nowhere: "Out of nowhere and rest doesn't fix it: rest anyway, keep today tiny, and keep logging it." };
+/* ---------- v255: energy dip helper. When energy drops during the day, list likely reasons from what's logged here, and what helps.
+   Sources: Vancouver Coastal Health (MS fatigue: pacing, rest, heat), CDC (pacing, push and crash), MS News Today (real rest). Not medical advice. ---------- */
+const DRN = (() => {
+  const D = () => { const d = (S.drn ||= {}); d.R ||= []; return d; };
+  const H6 = 6 * 36e5, nowMin = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
+  const TAGS = [["think", "Lots of thinking or screens"], ["people", "People or noise"], ["heat", "Got hot"], ["pain", "Pain"], ["stress", "Stress or worry"]];
+  const HELP = { think: "Brain break: 15 minutes with no screens and no decisions.", people: "Quiet and dim for a bit. A calm toy helps.", heat: "Cool down: fan, cool cloth on your neck, cool drink. Even a small rise in body heat can drain you.", pain: "Ease the pain first if you can (your usual plan), then rest.", stress: "Write the worry down somewhere, then let it sit there while you rest." };
+  function doneMins(day0, cut) { // finished task minutes and medium or hard count, from day0 until day0 + cut minutes
+    let m = 0, n = 0, hv = 0; const end = day0 + cut * 6e4;
+    for (const t of S.tasks) for (const l of (t.log || [])) if (l.a === "done" && l.at >= day0 && l.at < end) { m += l.mins || t.mins || 0; n++; if ((t.eff || 1) >= 2) hv++; }
+    return { m, n, hv };
+  }
+  function effort() { // today so far vs your usual by this time of day (last 14 days with something done)
+    const t0 = today0(), cut = nowMin(), td = doneMins(t0, cut), B = [];
+    for (let i = 1; i <= 14; i++) { const x = doneMins(t0 - i * 864e5, cut); if (x.n) B.push(x.m); }
+    const base = B.length >= 3 ? Math.round(B.reduce((a, b) => a + b, 0) / B.length) : null;
+    return { ...td, base, heavy: td.m >= 45 && (base == null ? td.m >= 90 : td.m >= Math.max(45, base * 1.5)) };
+  }
+  function sleep() { // last night's Bed and Up taps, and any low sleep rating today
+    const L = (S.trk?.log || []).filter((e) => (e.k === "bed" || e.k === "up") && e.at > today0() - 864e5).sort((a, b) => a.at - b.at);
+    let hrs = null; for (let i = L.length - 1; i > 0; i--) if (L[i].k === "up" && L[i].at >= today0() && L[i - 1].k === "bed") { hrs = (L[i].at - L[i - 1].at) / 36e5; break; }
+    const avg = SLP.taps()?.hrs || null, rate = (S.trk?.log || []).some((e) => e.k === "sleep" && e.d === isoOff(0) && e.v != null && e.v <= 2) || (S.hx || []).some((e) => e.d === isoOff(0) && e.sleep === 1);
+    const up = L.filter((e) => e.k === "up" && e.at >= today0()).pop()?.at || null;
+    return { hrs, avg, rate, up, short: (hrs != null && (hrs < 6.5 || (avg && hrs < avg - 1))) || rate };
+  }
+  function trig() { // latest low check-in in the last 6 hours, or a Crash tap
+    const td = (S.hx || []).filter((e) => e.d === isoOff(0)), last = td[td.length - 1];
+    const cr = (S.trk?.log || []).filter((e) => e.k === "crash" && e.d === isoOff(0) && Date.now() - e.at < H6).pop();

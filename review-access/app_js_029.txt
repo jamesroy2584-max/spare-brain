@@ -1,0 +1,66 @@
+    <div class="fld"><span>For</span><div class="chips" role="group" aria-label="What kind of help">${AID_H.map(([k, l]) => chip("aidw", k, l, aidD.what === k)).join("")}</div></div>
+    <div class="fld"><span>When</span><div class="chips" role="group" aria-label="When">${AID_W.map(([k, l]) => chip("aidt", k, l, aidD.when === k)).join("")}</div></div>
+    ${aidD.mode === "ask" ? `<label class="aid-out"><input type="checkbox" id="aid-out" ${aidD.out ? "checked" : ""}> Add "Totally fine if not."</label>` : ""}
+    <p class="aid-msg" id="aid-msg" aria-live="polite">${esc(aidMsg())}</p>
+    ${who.length ? `<p class="sm">On your people map for ${esc(AID_H.find((x) => x[0] === aidD.what)[1].toLowerCase())}: <b>${esc(who.join(", "))}</b></p>` : `<p class="muted sm">Tip: add people in Map Your People, and it'll show who's good for this.</p>`}
+    <div class="cta-row"><button type="button" class="btn primary" id="aid-share">Send it</button><button type="button" class="btn ghost" id="aid-copy">Copy</button></div></section>`;
+}
+function aidMap() {
+  const pod = S.pod || [], inner = pod.filter((p) => p.in), outer = pod.filter((p) => !p.in);
+  const row = (p, i) => `<li><div><b>${esc(p.n)}</b><span class="muted sm">${p.h.length ? esc(p.h.map((k) => AID_H.find((x) => x[0] === k)?.[1]).filter(Boolean).join(", ")) : "Not sure yet"}</span></div><button type="button" class="btn ghost sm" data-aidrm="${i}" aria-label="Remove ${esc(p.n)}">Remove</button></li>`;
+  const list = (L, h, empty) => `<h3>${h}</h3>${L.length ? `<ul class="aid-pod">${L.map((p) => row(p, pod.indexOf(p))).join("")}</ul>` : `<p class="muted sm">${empty}</p>`}`;
+  return `<section class="aid-tool" id="aid-map" aria-label="Your people map"><h2>Your people map</h2>
+    <p class="muted sm">Names stay on this phone. Add as many or as few as you like.</p>
+    ${list(inner, "Inner ring: I'd call them in a crisis", "Empty for now. One person is a great start.")}
+    ${list(outer, "Outer ring: good for one kind of help", "Neighbors, cousins, the friend with a truck.")}
+    <div class="aid-add"><label class="fld"><span>Add someone</span><input id="aid-n" type="text" maxlength="30" placeholder="First name or nickname" value="${esc(aidAdd.n)}"></label>
+      <div class="fld"><span>Good for</span><div class="chips" role="group" aria-label="Good for">${AID_H.map(([k, l]) => `<button type="button" class="chip" data-aidh="${k}" aria-pressed="${aidAdd.h.includes(k)}">${esc(l)}</button>`).join("")}</div></div>
+      <label class="aid-out"><input type="checkbox" id="aid-in" ${aidAdd.in ? "checked" : ""}> I'd call them in a crisis</label>
+      <div class="cta-row"><button type="button" class="btn primary" id="aid-addb">Add to my map</button></div></div></section>`;
+}
+function aidRedraw(m) { const b = $("#aid-b", m), p = $("#aid-map", m); if (b) b.outerHTML = aidBuilder(); if (p) p.outerHTML = aidMap(); bAid(m); }
+function bAid(m) {
+  $$("[data-aidm]", m).forEach((b) => b.onclick = () => { aidD.mode = b.dataset.aidm; aidRedraw(m); });
+  $$("[data-aidw]", m).forEach((b) => b.onclick = () => { aidD.what = b.dataset.aidw; aidRedraw(m); });
+  $$("[data-aidt]", m).forEach((b) => b.onclick = () => { aidD.when = b.dataset.aidt; aidRedraw(m); });
+  const o = $("#aid-out", m); if (o) o.onchange = () => { aidD.out = o.checked; aidRedraw(m); };
+  const sh = $("#aid-share", m); if (sh) sh.onclick = async () => { const t = aidMsg(); if (navigator.share) { try { await navigator.share({ text: t }); return; } catch (e) { if (e && e.name === "AbortError") return; } } try { await navigator.clipboard.writeText(t); toast("Copied. Paste it into a text."); } catch (e) { toast("Couldn't copy. Long-press the message to copy it."); } };
+  const cp = $("#aid-copy", m); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(aidMsg()); toast("Copied. Paste it into a text."); } catch (e) { toast("Couldn't copy. Long-press the message to copy it."); } };
+  const n = $("#aid-n", m); if (n) n.oninput = () => { aidAdd.n = n.value; };
+  $$("[data-aidh]", m).forEach((b) => b.onclick = () => { const k = b.dataset.aidh; aidAdd.h = aidAdd.h.includes(k) ? aidAdd.h.filter((x) => x !== k) : [...aidAdd.h, k]; b.setAttribute("aria-pressed", String(aidAdd.h.includes(k))); });
+  const ib = $("#aid-in", m); if (ib) ib.onchange = () => { aidAdd.in = ib.checked; };
+  const ad = $("#aid-addb", m); if (ad) ad.onclick = () => { const nm = (aidAdd.n || "").trim().slice(0, 30); if (!nm) { toast("Add a name first."); $("#aid-n", m)?.focus(); return; }
+    S.pod ||= []; if (S.pod.length >= 40) { toast("Your people map is full at 40 people. Remove someone to add another."); return; }
+    S.pod.push({ n: nm, h: aidAdd.h.filter((k) => AID_H.some((x) => x[0] === k)), in: !!aidAdd.in }); save(); aidAdd = { n: "", h: [], in: false }; aidRedraw(m); toast(`${nm} added.`); };
+  $$("[data-aidrm]", m).forEach((b) => b.onclick = () => { const i = +b.dataset.aidrm, p = S.pod[i]; if (!p) return; S.pod.splice(i, 1); save(); aidRedraw(m); toast(`${p.n} removed.`, () => { S.pod.splice(i, 0, p); save(); aidRedraw(m); }); });
+}
+if (/[?&]qa\b/.test(location.search)) window.__aid = { S: () => S, GRPS: () => GRPS, ver: () => APP_VER, done: (id) => complete(S.tasks.find((t) => t.id === id)) };
+function bMole(m) {
+  const f = $("#mole-file", m);
+  if (f) f.onchange = () => { const file = f.files && f.files[0]; if (!file) return;
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, 480 / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      moleDraft = { img: c.toDataURL("image/jpeg", 0.72), ans: {}, where: "" }; moleRedraw(); };
+    img.onerror = () => { URL.revokeObjectURL(url); toast("Couldn't read that photo. Try another."); };
+    img.src = url; };
+  const w = $("#mole-where", m); if (w) w.oninput = () => { moleDraft.where = w.value.trim(); };
+  $$("[data-mq]", m).forEach((b) => b.onclick = () => { moleDraft.ans[b.dataset.mq] = b.dataset.a; const y = window.scrollY; moleRedraw(); window.scrollTo({ top: y }); });
+  const sv = $("#mole-save", m); if (sv) sv.onclick = () => { S.moles.push({ at: Date.now(), img: moleDraft.img, ans: { ...moleDraft.ans }, where: moleDraft.where || "" }); S.moles = S.moles.slice(-8); moleDraft = null;
+    save(); toast("Skin photo saved. Take another photo of this spot in about a month."); moleRedraw(); };
+  const cl = $("#mole-clear", m); if (cl) cl.onclick = () => { moleDraft = null; moleRedraw(); };
+  $$("[data-mdel]", m).forEach((b) => b.onclick = () => { if (!confirm("Delete this skin photo?")) return; S.moles = S.moles.filter((x) => String(x.at) !== b.dataset.mdel); save(); moleRedraw(); });
+}
+function vGuide() {
+  const g = GUIDES.find((x) => x.id === guideId) || GUIDES[0], n = GUIDES.indexOf(g) + 1;
+  const ctx = S.sitrep ? " My situation: " + readLine(S.sitrep) + (S.sitrep.note ? " " + S.sitrep.note : "") : "";
+  return `<article class="guide ${URGENT(g) ? "sos" : ""}">${URGENT(g) && !["trapped", "water", "lost"].includes(g.id) ? SOS_BANNER : ""}
+    <div class="g-toprow"><button class="btn ghost sm" id="g-back" hidden>← ${guideFrom === "pet" && petWith ? `${esc(PET.rawName() || "Back")}, to check it off` : guideFrom === "health" ? "Health" : guideFrom === "pf" ? "Pain finder" : guideFrom === "sf" ? "Back to my plan" : guideFrom === "nf" ? "Nerve and skin check" : guideFrom === "brief" ? "Your plan" : guideFrom === "sitrep" ? "Back" : guideFrom === "list" ? "My list" : guideFrom === "dates" ? "Dates" : guideFrom === "money" ? "Money" : guideFrom === "gset" && gSet ? esc((gSet.name || "Collection").slice(0, 28)) : "All guides"}</button><button class="btn ghost sm share" id="g-share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share this guide</button></div>
+    <p class="eyebrow">Field guide ${String(n).padStart(2, "0")} · ${esc(g.short)}</p>
+    <h1>${esc(g.title)}</h1>
+    <p class="voice big">"${esc(g.voice)}"</p>
+    <p class="meta">${fmtMins(g.mins)} · ${EFF[g.e - 1][1]} effort${lastRun(g.id) ? ` · Your last run: ${fmtSecs(lastRun(g.id).total)}` : ""}</p>
+    <figure class="plate">
+      <img src="img/g-${g.id}.webp" alt="Picture for ${esc(g.title)}. The numbers on the picture match the numbered list under it.">
+      <figcaption><ol class="legend">${g.callouts.map((c) => `<li>${esc(c)}</li>`).join("")}</ol></figcaption>
+    </figure>

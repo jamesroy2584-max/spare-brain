@@ -1,0 +1,100 @@
+  const R = todayRanked(), resting = active().filter(repResting).length;
+  if (!R.length && resting) return `<section class="top3 empty3"><div><h2>Top 3 right now</h2><p class="muted sm">All caught up. ${resting} repeating task${resting === 1 ? " is" : "s are"} done for now and will come back on ${resting === 1 ? "its" : "their"} next date.</p></div><div class="cta-row"><button class="btn ghost sm" data-act="add">Add a task</button>${FL}</div></section>`;
+  if (!R.length) return `<section class="top3 empty3"><div><h2>Top 3</h2><p class="muted sm">Your list is empty. Add what's on your plate and your top picks show up here.</p></div><div class="cta-row"><button class="btn ghost sm" data-act="add">Add a task</button><button class="btn ghost sm" id="t3-demo">Add examples</button></div></section>`;
+  const top = top3List().slice(0, 3), inT = new Set(top.map((r) => r.t.id));
+  const soon = R.filter((r) => r.notNow && !inT.has(r.t.id)).slice(0, 3), soonL = soon.length ? `<p class="t3-soon muted sm"><b>Later:</b> ${soon.map((r) => `${esc(r.t.title)} <span class="t3-when">(${esc(r.why.find((w) => w.k === "tod").txt.replace(/ \(.*\)$/, "").replace(/^Best /, "").replace(/^Not until /, "at "))})</span>`).join(", ")}. Not the right time yet, so they're not in your top 3.</p>` : "";
+  if (!top.length) { const nx = R.filter((r) => r.later).sort((a, b) => (a.t.due || "").localeCompare(b.t.due || ""))[0];
+    return `<section class="top3 empty3"><div><h2>Top 3 right now</h2><p class="muted sm">Nothing on your list can be done right now.${nx ? ` Next up: ${esc(nx.t.title)}, ${esc(whenLabel(nx.t.due, nx.t.at))}.` : ""} Rest counts.</p>${soonL}</div><div class="cta-row"><button class="btn ghost sm" data-act="add">Add a task</button>${FL}</div></section>`; }
+  return `<section class="top3" aria-label="Top 3 tasks">
+    <div class="t3-h"><h2>Top 3 right now</h2>${FL}</div>${PET.t3btn()}
+    <ol class="t3">${top.map((r) => { const t = r.t, dt = dueTag(t);
+      return `<li><button class="t3-main" data-act="open" data-id="${t.id}"><span class="t3-t">${esc(t.title)}</span><span class="t3-m">${fmtMins(effMins(t))} · ${EFF[(t.eff || 2) - 1][1]}${dt ? " · " + dt : ""}${r.early ? (dt ? "" : " · " + esc(dueLabel(t.due, t.at))) + " · OK early" : ""}</span>${r.fits ? "" : `<span class="t3-why">${esc(t3Why(r))}</span>`}</button>
+        <button class="btn ghost sm t3-b" data-act="start" data-id="${t.id}" aria-label="Start timer for ${esc(t.title)}">Start</button>
+        <button class="btn ghost sm t3-b" data-act="done" data-id="${t.id}" aria-label="Mark ${esc(t.title)} done">Done</button></li>`; }).join("")}</ol>${soonL}${resting && !onList ? `<p class="muted sm t3-rest">${resting} repeating task${resting === 1 ? "" : "s"} done for now. <button class="linkish" data-go="list">See them</button></p>` : ""}
+  </section>`;
+}
+
+function vTriage() {
+  const all = [...TRI_E, ...TRI_U], k = all.find((x) => x[0] === triKey);
+  if (k && (k[2] || k[3])) {
+    const urgent = TRI_E.includes(k);
+    return `<section class="tri ${urgent ? "e" : "u"}" aria-live="polite">
+      <div class="tri-top"><button class="btn ghost sm" id="tri-back" hidden>← Back</button><h1>${esc(k[1])}</h1></div>
+      ${k[3] ? `<div class="tri-act">${k[3]}</div>` : ""}
+      ${urgent && !k[3] ? `<p class="muted sm">If anyone is hurt or in danger, call 911 first.</p>` : ""}
+      ${k[2] ? `<p class="muted sm tri-lead">Or tap the button that matches what's happening to see step-by-step help.</p><div class="tri-grid">${k[2].map(([id, l]) => `<button class="tri-b ${urgent ? "e" : ""}" data-guide="${id}">${esc(l)}</button>`).join("")}</div>` : ""}
+      ${urgent && !k[3] ? `<a class="btn sos lg tri-911" href="tel:911">Call 911</a>` : ""}
+    </section>`;
+  }
+  const btn = ([key, l, kids, act], e) => `<button class="tri-b ${e ? "e" : ""}" ${kids || act ? `data-tri="${key}"` : `data-guide="${key}"`}>${esc(l)}${kids || act ? `<span aria-hidden="true">›</span>` : ""}</button>`;
+  return `<section class="tri e">
+      <div class="tri-head"><div><p class="eyebrow red">Need help now?</p><h1>Is anyone in danger?</h1></div><a class="btn sos" href="tel:911">Call 911</a></div>
+      <p class="muted sm">Tap the button that matches what's happening to see step-by-step help.</p>
+      <div class="tri-grid">${TRI_E.map((x) => btn(x, 1)).join("")}</div>
+    </section>
+    <section class="tri u">
+      <h2>Something going wrong, but not an emergency?</h2>
+      <div class="tri-grid">${TRI_U.map((x) => btn(x, 0)).join("")}</div>
+    </section>`;
+}
+function bTriage(m) {
+  $$("[data-guide]", m).forEach((b) => b.onclick = () => { guideFrom = "sitrep"; guideId = b.dataset.guide; go("guide"); });
+  $$("[data-tri]", m).forEach((b) => b.onclick = () => { triKey = b.dataset.tri; render(); window.scrollTo({ top: 0 }); });
+  const bk = $("#tri-back", m); if (bk) bk.onclick = () => { triKey = null; render(); };
+}
+
+/* Ask or add: one box on the start screen. Answer = matching guides (offline) + Perplexity; or save it as a task. */
+let askQ = "";
+function askBox() {
+  return `<div class="ask-box" role="group" aria-label="Ask or add">
+    <h2>Or ask a quick question, or add a task</h2>
+    <label class="fld"><span class="sr">Type a question or a task</span><input id="ask-q" type="text" enterkeyhint="search" autocomplete="off" placeholder="Type a question or a task" value="${esc(askQ)}"></label>
+    <div class="cta-row"><button class="btn ghost" id="ask-go">Get an answer</button><button class="btn ghost" id="ask-add">Add as task</button></div>
+    <div id="ask-out" aria-live="polite">${askQ ? askOut(askQ) : ""}</div>
+  </div>`;
+}
+function askHits(q) {
+  const NS = noteScores({ note: q }), ql = q.toLowerCase(), qw = ql.split(/\s+/).filter((w) => w.length > 2);
+  return GUIDES.filter((g) => g.id !== "trapped").map((g) => {
+    let s = NS.get(g.id) || 0;
+    const h = (g.title + " " + g.short).toLowerCase();
+    if (qw.length && qw.every((w) => h.includes(w))) s += 30;
+    return { g, s };
+  }).filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 3).map((x) => x.g);
+}
+function askOut(q) {
+  const G = askHits(q), sr = S.lastSitrep;
+  const ctx = sr && Date.now() - (sr.at || 0) < 864e5 ? ` Context: ${readLine(sr)}.` : "";
+  const urgent = G.some((g) => URGENT(g));
+  return `${urgent ? `<p class="ask-sos"><b>If anyone is in danger, call 911 now.</b> <a class="btn sos sm" href="tel:911">Call 911</a></p>` : ""}
+    ${G.length ? `<p class="sg-h">${G.length === 1 ? "This guide fits" : "These guides fit"}. Works offline.</p><div class="g-grid sm">${G.map(gTile).join("")}</div>` : `<p class="muted sm">No guide for that here. Ask Perplexity for a full answer.</p>`}
+    <div class="cta-row">${askBtn(q + "." + ctx + " Short, plain steps. Cite sources.", "Ask Perplexity")}</div>`;
+}
+function bAsk(m) {
+  const i = $("#ask-q", m); if (!i) return;
+  const out = $("#ask-out", m);
+  const go2 = () => { askQ = i.value.trim(); if (!askQ) { i.focus(); return; } out.innerHTML = askOut(askQ); $$("[data-guide]", out).forEach((b) => b.onclick = () => { guideFrom = "sitrep"; guideId = b.dataset.guide; go("guide"); }); };
+  $("#ask-go", m).onclick = go2;
+  i.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); go2(); } };
+  i.oninput = () => { if (!i.value.trim()) { askQ = ""; out.innerHTML = ""; } };
+  $("#ask-add", m).onclick = () => { const t = i.value.trim(); askQ = ""; i.value = ""; out.innerHTML = ""; openEditor(null, t ? { title: t.charAt(0).toUpperCase() + t.slice(1), cat: catGuess(t) } : undefined); };
+}
+
+// v157: weekly coach note on Today. One honest pattern from the last 4 weeks, dismissed until next Monday.
+const wkKey = () => { const d = new Date(today0()); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.toLocaleDateString("en-CA"); };
+function coachNote() {
+  let t = null; try { t = NMHX.weekNote(); } catch (_) {} if (!t || S.cnote === wkKey() + t.tier) return "";
+  const k = t.n === 1 ? "day" : "days";
+  const C = {
+    full: ["Coach note · this week", "A pattern from your last 4 weeks, not proof. It could run either way.", "See all patterns"],
+    early: ["Coach note · early look", `Based on just ${t.n} ${k} of check-ins, so it could flip. It gets sharper over the next few weeks, then you'll get real numbers.`, "See early looks"],
+    start: ["Coach note · getting to know you", "I'm watching how sleep, heat, and moving line up with pain and energy. An early look usually shows up after about a week of check-ins. No rush. Checking in whenever you feel like it is plenty.", "See history"],
+  }[t.tier];
+  return `<section class="also cn-card cn-${t.tier}"><p class="eyebrow">${C[0]}</p><p>${esc(t.text)}</p><p class="muted sm">${C[1]}</p><div class="cta-row"><button class="btn ghost" data-cnote-ok="${t.tier}">Got it</button><button class="btn ghost" data-go-hx>${C[2]}</button></div></section>`;
+}
+// v241: quick links on Check in and the plan. Pain and sick checks come up from the check-in itself and live on Health.
+const SOS_LINE = `<section class="sos-line" aria-label="Emergency"><p><b>Emergency?</b> Call 911, or get quick steps.</p><div class="cta-row"><a class="btn sos sm" href="tel:911">Call 911</a><button class="btn ghost sm" id="sos-open">Quick steps</button></div></section>`;
+const qBtns = () => `<span class="q-btns"><button class="btn ghost" data-go-guides>Guides</button><button class="btn ghost" data-food>Food</button><button class="btn ghost" data-go-dates>Dates</button>${pickOn("money") ? `<button class="btn ghost" data-go-money>Budget</button>` : ""}</span>`;
+function vSitrep() {
+  if (!draftSR) {
+    if (sosView || triKey) return `<div class="sos-top" hidden><button class="btn ghost sm" id="sos-back">← Back</button></div>` + vTriage();

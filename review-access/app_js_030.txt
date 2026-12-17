@@ -1,0 +1,74 @@
+    <div class="cta-row">${g.id === "nursecheck" ? `<button class="btn primary lg" data-dc>Walk me through it</button>` : ""}${g.id === "socguide" ? `<button class="btn primary lg" data-soc>Open Pocket Socrates</button>` : ""}${g.id === "stim" ? `<button class="btn primary lg" data-clk>Open the stim clicker</button>` : ""}${TOY_BR.has(g.id) ? `<a class="btn primary lg" href="#breathe" data-clk="breathe">Breathe with me</a>` : ""}${TOY_G.has(g.id) || TOY_BR.has(g.id) ? `</div>${toyRow(g.id === "stim" ? "All three toys" : "Something for your hands")}<div class="cta-row">` : ""}${g.bud ? `<button class="btn primary lg" data-gbud="${esc(g.bud[1])}">${esc(g.bud[0])}</button>` : ""}${GUIDE_FIT[g.id] ? `<button class="btn ghost lg" ${GUIDE_FIT[g.id][1] ? `data-fit="${GUIDE_FIT[g.id][1]}"` : "data-fitplan"}>${esc(GUIDE_FIT[g.id][0])}</button>` : ""}<button class="btn ${g.id === "socguide" || g.id === "stim" || g.id === "nursecheck" || g.bud ? "ghost" : "primary"} lg" id="g-steps">Step by step</button><button class="btn ghost lg" data-gstart="${g.id}">Start ${fmtMins(g.mins)} timer</button><button class="btn ghost lg" id="g-add">Add to my list</button></div>
+    ${g.grp === "isit" ? CALL911 : ""}${g.id === "isitmole" ? moleTool() : ""}${g.id === "aidask" || g.id === "aidoffer" ? (aidD.mode = g.id === "aidoffer" ? "offer" : "ask", aidBuilder()) : ""}${g.id === "aidpod" ? aidMap() : ""}
+    ${RT.guideBox(g.id)}
+    <div class="wt-h"><h2>Walkthrough</h2>${TTS ? `<button class="btn ghost sm st-say" id="g-say" aria-pressed="false">${SAY_ICON}<span>Read aloud</span></button>` : ""}</div>
+    <ol class="steps big">${g.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
+    <aside class="box tip"><p class="bx-h">Shortcut</p><p>${esc(g.cheese)}</p></aside>
+    <aside class="box warn"><p class="bx-h">Don't</p><ul>${g.avoid.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></aside>
+    <h2>Sources</h2>
+    <ul class="srcs">${g.sources.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul>
+    <aside class="box dig"><p class="bx-h">Dig deeper</p><p>Opens a Perplexity search with this guide and your check-in already filled in.</p>${askBtn(`${g.title}: ${g.short}.${ctx} What else should I know? Short steps, cite sources.`, "Dig deeper on Perplexity")}</aside>
+    ${URGENT(g) || g.id === "support" ? `<p class="muted fine">Field guides are a memory aid, not training or medical advice. A CPR or Stop the Bleed class is the real upgrade.</p>` : ""}
+  </article>`;
+}
+function bGuide(m) {
+  bindGuideLinks(m);
+  if ($("#mole-tool", m)) bMole(m);
+  if ($("#aid-b", m) || $("#aid-map", m)) bAid(m);
+  $("#g-back", m).onclick = () => { if (guideFrom === "pet" && petWith) { const w = petWith; petWith = null; PET.setStay(w); go("pet"); return; } go(["brief", "sitrep", "list", "dates", "money", "health", "pf", "sf", "nf"].includes(guideFrom) || (guideFrom === "gset" && gSet) ? guideFrom : "guides"); };
+  const g = GUIDES.find((x) => x.id === guideId) || GUIDES[0];
+  $("#g-share", m).onclick = () => shareLink(`Spare Brain: ${g.title}`, `${g.title}. Quick steps with a picture, from Spare Brain. Works offline.`, `${SHARE_URL}#g=${g.id}`);
+  $("#g-steps", m).onclick = () => openSteps(g);
+  $$("[data-gbud]", m).forEach((b) => b.onclick = () => { const a = b.dataset.gbud; go("money"); if (a !== "open") setTimeout(() => bAct(a), 60); });
+  const gs = $("#g-say", m);
+  if (gs) gs.onclick = () => {
+    if (gs.getAttribute("aria-pressed") === "true") { hush(); return; }
+    const parts = [g.title + ".", ...g.steps.map((x, i) => `Step ${i + 1}. ${x}`), "Shortcut. " + g.cheese];
+    sayAll(parts, gs);
+  };
+  $("#g-add", m).onclick = (e) => {
+    const cat = { pain: "medical", meds: "medical", fatigue: "selfcare", anxious: "selfcare", sleep: "selfcare", hungry: "selfcare", lonely: "social", money: "money", inbox: "work", deadline: "work", study: "work", call: "errands", waiting: "errands", bored: "fun", mess: "home", maint: "home", leak: "home", power: "home", gokit: "home", lostwallet: "money", scam: "money", carbreak: "errands", budget: "money", credit: "money", medbill: "money", complaint: "errands", jump: "errands", flat: "errands", toilet: "home", lease: "home", water: "home", hardtalk: "social", apology: "social", listen: "social", support: "social", boundary: "selfcare" }[g.id] || (g.grp === "money" || g.grp === "paper" ? "money" : g.grp === "meds" ? "medical" : g.grp === "make" ? "fun" : g.grp === "tech" ? "home" : "selfcare");
+    S.tasks.push(newTask({ title: g.title, cat, mins: MINS.find((x) => x >= g.mins) || 120, eff: g.e, imp: 2, notes: g.steps.join("\n"), photo: { kind: "url", src: `img/g-${g.id}.webp` }, ar: 0.75, guide: g.id }));
+    S.started = true; save(); e.target.textContent = "On your list"; e.target.disabled = true; toast("Added, steps and all.");
+  };
+}
+
+/* v236: one task screen. Tapping a task anywhere opens this: details and Done / Edit / Break up top, the guide or steps below. */
+function openTask(t) { if (!t) return; if (view !== "pet") taskPet = null; if (view !== "task") taskFrom = view; taskId = t.id; go("task"); }
+function vTask() {
+  const t = S.tasks.find((x) => x.id === taskId); if (!t) return `<p class="muted">That task isn't on your List anymore. It may have been deleted or finished.</p>`;
+  const g = gOf(t), steps = (t.notes || "").split("\n").map((x) => x.trim()).filter(Boolean), mini = !!S.tkMin, bn = PET.hb() === "around" && PET.rawName();
+  const start = DC.isHc(t) ? "Walk me through it" : t.fit ? "Open the exercise" : t.toy ? "Open a toy" : `Start a ${fmtMins(effMins(t))} timer`;
+  let body = "";
+  if (g) { guideId = g.id; guideFrom = "task"; body = `<div class="tk-g ${g.title.trim().toLowerCase() === t.title.trim().toLowerCase() ? "same" : ""}">${vGuide()}</div>`; }
+  else body = `${t.photo ? `<div class="next-photo">${annoHTML(t, { btn: true })}</div>` : ""}${steps.length ? `<h2>Steps</h2><ol class="steps big">${steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}`;
+  if (t.dpic) body = `<div class="dn-row tk-dn"><h2>Done looks like this</h2>${NMPic.thumb(t.dpic, "Done looks like this: " + t.title, t.dar, "xl")}<span class="muted sm">Tap the picture to see it bigger.</span></div>` + body;
+  return `<article class="next tk ${mini ? "mini" : ""}" aria-labelledby="tk-t">
+    <div class="next-h"><p class="eyebrow">Your task</p><button class="linkish tk-sz" id="tk-sz" aria-expanded="${!mini}">${mini ? "Show details" : "Hide details"}</button></div>
+    <h1 id="tk-t">${esc(t.title)}</h1>
+    ${mini ? "" : `<p class="meta tk-m">${taskMeta(t)}</p>${bn ? `<p class="muted sm">${esc(PET.rawName())} is right here with you.</p>` : ""}`}
+    <div class="tk-acts"><button class="btn good lg" data-tk-done><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-11"/></svg>Done</button><button class="btn ghost lg" data-act="edit" data-id="${t.id}">Edit details</button><button class="btn ghost lg" data-tk-brk>Take a break</button></div>
+    ${mini ? "" : `<div class="tk-acts2">${g && !DC.isHc(t) && !t.fit && !t.toy ? "" : `<button class="btn primary" data-act="start" data-id="${t.id}">${esc(start)}</button>`}<button class="btn ghost sm" data-act="snooze" data-id="${t.id}" aria-expanded="${snoozeOpen}">Snooze</button>${dtBtn(t, "sm")}</div>
+    <div class="snooze" ${snoozeOpen ? "" : "hidden"}><button class="btn ghost sm" data-sn="rest" data-id="${t.id}">Skip today</button><span class="lbl">Snooze until</span><button class="btn ghost sm" data-sn="hour" data-id="${t.id}">1 hour</button><button class="btn ghost sm" data-sn="tonight" data-id="${t.id}">Tonight</button><button class="btn ghost sm" data-sn="tomorrow" data-id="${t.id}">Tomorrow</button><button class="btn ghost sm" data-sn="week" data-id="${t.id}">Next week</button></div>`}
+  </article>
+  ${body}
+  ${g || steps.length > 3 ? `<div class="tk-acts tk-end"><button class="btn good lg" data-tk-done>Done, check it off</button><button class="btn ghost lg" data-tk-brk>Take a break</button></div>` : ""}`;
+}
+function bTask(m) {
+  const t = S.tasks.find((x) => x.id === taskId);
+  if (t && gOf(t)) bGuide(m);
+  bindActs(m);
+  $$("[data-tk-done]", m).forEach((b) => b.onclick = () => { if (!t) return; complete(t); if (taskPet) { const w = taskPet, n = NAV[NAV.length - 1]; taskPet = null; if (n && n.v === "pet") NAV.pop(); PET.setStay(w); go("pet", { back: 1 }); window.scrollTo(0, 0); return; } navBack(); });
+  $$("[data-tk-brk]", m).forEach((b) => b.onclick = () => { taskPet = null; petWith = null; toast("Opening Toys for your break. This task is still on your List."); go("toys", { root: 1 }); }); // v237: a break lands on Toys
+  const sz = $("#tk-sz", m); if (sz) sz.onclick = () => { S.tkMin = !S.tkMin; save(); render(); };
+}
+
+/* Task card */
+function card(r, label = "Your next move", note = "", hdr = "") {
+  const t = r.t, G = gOf(t), steps = (t.notes || "").split("\n").map((s) => s.trim()).filter(Boolean).filter(() => !G || (t.notes || "").trim() !== G.steps.join("\n").trim()); // v240: the guide sits in the card, so skip steps it already shows
+  const nag = (t.skips || 0) >= 3 ? `<div class="nag"><b>You've passed on this ${t.skips} times.</b> Make it smaller, snooze it, or delete it. All fine answers. <button class="linkish" data-act="edit" data-id="${t.id}">Edit it</button></div>` : "";
+  return `<article class="next" aria-live="polite" aria-labelledby="nx-t">
+    <div class="next-h"><p class="eyebrow">${esc(label)}</p>${catChip(t.cat)}${hdr}</div>
+    ${note}<h1 id="nx-t">${esc(t.title)}</h1>
+    <p class="meta">${[dueLabel(t.due, t.at), (stats(t).avg ? "Usually " : "") + fmtMins(effMins(t)), EFF[t.eff - 1][1] + " effort", t.rep ? "Repeats" : ""].filter(Boolean).map(esc).join(" · ")}</p>
+    ${nag}

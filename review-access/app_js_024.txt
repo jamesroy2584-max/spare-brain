@@ -1,0 +1,67 @@
+  const sig = w.k + JSON.stringify(w.o); if (sig === bwmSig && BWM.now) return; bwmSig = sig; BWM.play(w.k, w.o); bwmTile();
+  const n = $("#bw-mus-now"); if (n) n.textContent = bwmName(w);
+}
+function bwmTile() { const b = $("#bw-musb"); if (!b || !BWM) return; const m = S.clk.bwm || "off", w = bwmWant(true);
+  b.innerHTML = `Music<br><span class="g-sub">${m === "off" ? "Off" : esc(bwmName(w)) || "On"}</span>`; }
+function bwMus() {
+  if (!BWM) return "<p>Music isn't available in this browser.</p>";
+  const m = S.clk.bwm || "off", w = bwmWant(true), beat = S.clk.bwmb || "soft", v = Math.round((S.clk.bwmv ?? 0.4) * 100);
+  const t = (attr, val, cur, label, sub) => `<button type="button" class="btn ghost bwg-tile" data-${attr}="${val}" aria-pressed="${cur === val}">${label}${sub ? `<br><span class="g-sub">${esc(sub)}</span>` : ""}</button>`;
+  const G = [["a", "Dungeon areas"], ["s", "Special"], ["h", "Holidays"], ["w", "Seasons"]];
+  return `<p class="clk-note">Chiptunes made live on your phone, nothing to download. On Auto, every dungeon area has its own song, boss floors get a boss mix, the Haunted Wing has a waltz, and holidays take over the back half of each area. Plain bubbles follow the season. After 9 pm it all slows down and goes soft.</p>
+    <div class="bwg-grp">${t("bwm", "off", m, "Off")}${t("bwm", "auto", m, "Auto", "Follows the game")}</div>
+    <p class="cal-w"><b>Now playing</b><span class="muted" id="bw-mus-now">${m === "off" ? "Nothing. Pick Auto or a song." : esc(bwmName(w))}</span></p>
+    <label class="fld"><span>Music volume</span><input type="range" id="bw-mus-v" min="0" max="100" step="5" value="${v}" aria-label="Music volume"></label>
+    <h3 class="cr-h">Beat</h3><div class="bwg-grp">${t("bwmb", "soft", beat, "Soft")}${t("bwmb", "on", beat, "Full")}${t("bwmb", "off", beat, "No drums")}</div>
+    <h3 class="cr-h">Night</h3><div class="bwg-grp">${t("bwmn", "on", S.clk.bwmn === "off" ? "off" : "on", "Softer after 9 pm")}${t("bwmn", "off", S.clk.bwmn === "off" ? "off" : "on", "Same all day")}</div>
+    <h3 class="cr-h">Jukebox</h3><p class="sm muted">Pick one to keep it playing. Auto puts it back to following the game.</p>
+    ${G.map(([g, gl]) => `<h4 class="bwm-g">${gl}</h4><div class="bwg-grp">${BWM.TRACKS.filter((x) => x.g === g).map((x) => t("bwm", x.k, m, esc(x.n), x.b)).join("")}</div>`).join("")}`;
+}
+function bwgClose() { bwgMenu = false; $("#bwg-how").hidden = $("#bw-cal").hidden = $("#bw-mus").hidden = true; bwgLay(); $("#bwg-menu").focus(); }
+function bwgBind() {
+  $("#bwg-toys").innerHTML = BWG_TOYS.map(([k, t]) => `<button type="button" class="btn ghost bwg-tile" data-bwg-toy="${k}">${t}</button>`).join("") + `<button type="button" class="btn ghost bwg-tile" data-go-toys>All fidget toys</button>`;
+  $("#clk").addEventListener("click", (e) => { const b = e.target.closest("[data-bwg-toy]"); if (!b) return; bwgMenu = false; CR.closeAll(); $("#bwg-how").hidden = $("#bw-cal").hidden = $("#bw-mus").hidden = true; clkMode(b.dataset.bwgToy); save(); });
+  $("#bwg-menu").onclick = () => { if (!$("#bwg-sheet").hidden) return bwgClose(); calBtn(); bwgMenu = true; bwgLay(); $("#bwg-body").scrollTop = 0; $("#cr-back").focus(); };
+  $("#cr-back").addEventListener("click", () => bwgClose());
+  $("#bwg-up").onclick = () => { CR.closeAll(); $("#bwg-how").hidden = $("#bw-cal").hidden = $("#bw-mus").hidden = true; bwgMenu = true; bwgLay(); $("#bwg-body").scrollTop = 0; };
+  $("#bw-calb").onclick = () => { CR.closeAll(); $("#bwg-how").hidden = $("#bw-mus").hidden = true; $("#bw-cal").innerHTML = bwCal(); $("#bw-cal").hidden = false; bwgLay(); $("#bwg-body").scrollTop = 0; $("#bwg-up").focus(); };
+  $("#bw-cal").addEventListener("click", (e) => { const hc = e.target.closest("[data-cal-hc]"); if (hc) { const ev = GOB.schedule(new Date(), 1).find((x) => x.now && x.k === hc.dataset.calHc); if (ev) evIntro(ev); return; } if (!e.target.closest("#bw-cal-hol")) return; const G = gobSt(); G.hol = G.hol === false; save(); $("#bw-cal").innerHTML = bwCal(); calBtn(); });
+  const how = () => { CR.closeAll(); $("#bw-cal").hidden = $("#bw-mus").hidden = true; $("#bwg-how").innerHTML = bwgHow(); $("#bwg-how").hidden = false; bwgLay(); $("#bwg-body").scrollTop = 0; $("#bwg-up").focus(); };
+  $("#bwg-help").onclick = how; $("#bwg-help2").onclick = how;
+  $("#bw-musb").onclick = () => { CR.closeAll(); $("#bwg-how").hidden = $("#bw-cal").hidden = true; clkAudio(); $("#bw-mus").innerHTML = bwMus(); $("#bw-mus").hidden = false; bwgLay(); $("#bwg-body").scrollTop = 0; $("#bwg-up").focus(); };
+  $("#bw-mus").addEventListener("click", (e) => { const b = e.target.closest("[data-bwm],[data-bwmb],[data-bwmn]"); if (!b) return; clkAudio();
+    if (b.dataset.bwm) S.clk.bwm = b.dataset.bwm; if (b.dataset.bwmb) S.clk.bwmb = b.dataset.bwmb; if (b.dataset.bwmn) S.clk.bwmn = b.dataset.bwmn;
+    save(); bwmSig = ""; bwmTick(); const y = $("#bwg-body").scrollTop; $("#bw-mus").innerHTML = bwMus(); $("#bwg-body").scrollTop = y; });
+  $("#bw-mus").addEventListener("input", (e) => { if (e.target.id !== "bw-mus-v") return; S.clk.bwmv = +e.target.value / 100; BWM?.setVol(); clearTimeout(bwmVT); bwmVT = setTimeout(save, 400); });
+  setInterval(bwmTick, 800); bwmTile();
+  if (/[?&]qa\b/.test(location.search)) window.__bwm = { BWM, want: bwmWant, CR, S: () => S, ac: () => clkAC, mode: clkMode };
+  if (/[?&]qa\b/.test(location.search)) window.__box = { BOX, S: () => S, save, ac: () => clkAC, mode: clkMode, offer: boxOffer, snd: clkSound };
+  $("#bwg-size").onclick = () => { const i = BW_SZ.findIndex((x) => x[0] === bwSz()[0]), z = BW_SZ[(i + 1) % BW_SZ.length]; S.clk.bwz = z[0]; save(); bwgSwipeBtn();
+    if (!CR.on() || !$$("#bw-grid .bw-b.pp").length) { bwSheet(); bwgFit(); $("#bw-say").textContent = `${z[1]} bubbles: ${z[3]} a sheet.`; } else $("#bw-say").textContent = `${z[1]} bubbles (${z[3]} a sheet) start with the next sheet, so this floor isn't lost.`; };
+  $("#bwg-swipe").onclick = () => { S.clk.bwsw = S.clk.bwsw === false; save(); bwgSwipeBtn(); };
+  $("#clk").addEventListener("cancel", (e) => { if (!$("#bw-stage").hidden && !$("#bwg-sheet").hidden) { e.preventDefault(); CR.closeAll(); bwgClose(); } });
+  if (window.ResizeObserver) new ResizeObserver(() => bwgFit()).observe($("#bwg-play")); else addEventListener("resize", bwgFit);
+}
+function clkModesBind() {
+  $$("#clk [data-cm]").forEach((b) => b.onclick = () => { clkMode(b.dataset.cm); save(); });
+  const g = $("#bw-grid");
+  g.addEventListener("pointerdown", (e) => { const b = e.target.closest(".bw-b"); if (b) { e.preventDefault(); bwPop(b); } });
+  g.addEventListener("pointerover", (e) => { if (e.buttons && e.pointerType !== "mouse" && S.clk.bwsw !== false) { const b = e.target.closest(".bw-b"); if (b && b !== e.relatedTarget?.closest?.(".bw-b")) bwPop(b); } }); // drag a finger across to pop a row. Moving around inside one foe's art only counts once.
+  g.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { const b = e.target.closest(".bw-b"); if (b) { e.preventDefault(); bwPop(b); } } });
+  g.addEventListener("click", (e) => e.preventDefault());
+  $("#bw-new").onclick = () => { $("#bw-say").textContent = ""; bwSheet(); };
+  $("#bw-auto").onclick = () => { const i = BW_AUTO.findIndex((x) => x[0] === bwAutoK()), k = BW_AUTO[(i + 1) % BW_AUTO.length][0]; S.clk.bwa = k; save(); bwAutoSync();
+    $("#bw-say").textContent = k === "off" ? "Auto-pop off. All yours." : `Auto-pop ${k}. Goblins still hit back, so turn on Auto-snack in the Bag. It pauses when your screen turns off or a panel is open, and stops if you keep getting knocked out.`; };
+  $("#bw-gob").onclick = () => { const L = $("#bw-log"), o = L.hidden; L.hidden = !o; $("#cr-bty").hidden = $("#cr-bag").hidden = $("#cr-shop").hidden = $("#cr-ach").hidden = $("#cr-pr").hidden = $("#bw-snd").hidden = true; $("#bw-sndb").setAttribute("aria-expanded", "false"); $("#bw-gob").setAttribute("aria-expanded", String(o)); if (o) gobLog(); CR.hud(); CR.syncBack(); if (o) CR.center(L); else CR.toBubbles(); };
+  gobBtn(); bwSndBtn(); bwgBind(); calBtn();
+  $("#bw-sndb").onclick = () => { const P = $("#bw-snd"), o = P.hidden; ["bw-log", "cr-bty", "cr-bag", "cr-shop", "cr-ach", "cr-pr"].forEach((id) => $("#" + id).hidden = true); $("#bw-gob").setAttribute("aria-expanded", "false"); P.hidden = !o; $("#bw-sndb").setAttribute("aria-expanded", String(o)); if (o) bwSndPaint(); CR.hud(); CR.syncBack(); if (o) CR.center(P); else CR.toBubbles(); };
+  $("#tg-dot").addEventListener("pointerdown", tgHit);
+  $("#tg-dot").addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") tgHit(e); });
+  $("#tg-go").onclick = () => tg.on ? tgStop() : tgStart();
+  tgSndPaint(); $("#tg-snd").addEventListener("click", (e) => { const b = e.target.closest("[data-tgs]"); if (!b) return; S.clk.tgs = b.dataset.tgs; save(); tgSndPaint(); tgSound(); });
+  $$("#tg-stage [data-tgm]").forEach((b) => b.onclick = () => { if (tg.on) tgStop(true); S.clk.tgm = +b.dataset.tgm; save(); $("#tg-msg").textContent = ""; tgPaint(); });
+  $("#clk").addEventListener("close", () => tgStop(true));
+}
+function gnCard() { // Rock garden nudge: only when it needs tending, skippable for the day
+  const i = T2.gInfo(); if (!i.n || (S.t2 && S.t2.gn === isoOff(0))) return "";
+  const bits = [i.lf && (i.lf === 1 ? "a leaf" : `${i.lf} leaves`), i.mv && (i.mv === 1 ? "a stone out of place" : `${i.mv} stones out of place`), i.sg && (i.sg === 1 ? "a mark in the sand" : `${i.sg} marks in the sand`)].filter(Boolean);

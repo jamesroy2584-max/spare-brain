@@ -1,0 +1,64 @@
+const NMHX = window.NMHealth({ $, $$, esc, isoOff, save, render, toast, S: () => S, dcHist: () => DC.hist() + FOOD.hist() + STIM.hist(), dcLines: (f) => [...DC.lines(f), ...FOOD.lines(f), ...STIM.lines(f), ...MVT.lines(f)], back: () => go(hxFrom), painInter: (f) => NMP.inter(f), painAreas: (f) => NMPF.areas(f), painHeat: (c) => NMPF.heatFig(c), painRL: () => NMPF.RNAME, painLines: (f) => [...NMP.lines(f), ...NMPF.lines(f), ...NMSF.lines(f), ...NMNF.lines(f)], pfPick: (f) => NMPF.docPick(f) + NMSF.docPick(f) + MEDS.docPick() + PER.docPick(), pfBind: (m, c) => { NMPF.bindPick(m, c); NMSF.bindPick(m, c); MEDS.bindPick(m, c); PER.bindPick(m, c); }, perLines: () => PER.lines(), medLines: (f) => MEDS.lines(f), trkLines: (f) => [...NMT.lines(f), ...RT.lines(f)], painDays: (f) => NMP.days(f) });
+const NMF = window.NMFit({ checkin: () => { draftSR = {}; sq = 0; go("sitrep"); }, heat: () => NMHX.heatLine(), pain: () => NMP.fitLine(), $, $$, esc, uid, isoOff, save, render, toast, S: () => S, back: () => go(fitFrom), addLinked, hasLinked: (k) => !!fitTask(k), linkDone, unlink, isoOff, moved: () => NMT.auto("move", "fx") });
+// v196: guided daily health check
+const DC = window.NMDaily({ $, $$, esc, isoOff, save, toast, S: () => S, render: () => render(), meOn: (k) => meOn(k), foodLine: () => FOOD.dcLine() + STIM.dcLine(), wtDue: () => FOOD.wtDue(),
+  painScale: (sel, a, l) => NMP.scale(sel, a, l), bindPain: (m, a, g, st) => NMP.bindScale(m, a, g, st), painAdd: (p) => NMP.add(p, "dc"), painWord: (n) => NMP.desc(n),
+  trkQuick: (k, v) => NMT.quick(k, v), trkOn: (k) => NMT.uses(k), offLog: (sy) => NMT.offFrom(sy, "dc"),
+  hasTask: () => S.tasks.some((t) => !t.done && DC.isHc(t)),
+  addTask: () => { if (S.tasks.some((t) => !t.done && DC.isHc(t))) { toast("Already on your list."); return; } const t = newTask({ hc: 1, title: "Daily health check", rep: 1, mins: 2, eff: 1, imp: 2, cat: "medical", due: isoOff(0), guide: "nursecheck", notes: "Meds, food, pain, anything new, skin, mood\nAbout 2 minutes, one question at a time" }); S.tasks.push(t); save(); toast("Added to your list, every day.", () => { S.tasks = S.tasks.filter((x) => x !== t); save(); render(); }); },
+  taskDone: () => { const t = S.tasks.find((x) => !x.done && DC.isHc(x) && !repResting(x) && !(x.due && dueDays(x.due) > 0)); if (t) complete(t, 0, true); },
+  petName: () => PET.rawName(), exit: (f) => { if (f === "pet") { const w = petWith; petWith = null; if (w) PET.setStay(w); } go(f === "brief" ? "brief" : f || "health"); } });
+function openDC() { DC.start(/^(coach|brief|sitrep)$/.test(view) ? "brief" : view === "hx" ? "hx" : "health"); go("dc"); window.scrollTo(0, 0); }
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-dc]"); if (b) { e.preventDefault(); const t = b.dataset.id && S.tasks.find((x) => x.id === b.dataset.id); if (t) walkIn(t); else openDC(); } });
+// v198: food tracker and weekly weigh-in
+// v299: meals tie together. Food entries log Ate (one per meal). Checking off a meal can offer Food; logging food can offer to check off the meal.
+var FOOD = window.NMFood({ $, $$, esc, isoOff, save, toast, S: () => S,
+  ate: () => { S.mealAsk = null; const e = NMT.auto("eat", "food"); return e ? e.at : 0; },
+  mealCard: () => mealOffer(), 
+  unate: (at) => { if (at) NMT.unauto("food", at); },
+  render: () => render(), exit: (f) => go(f === "brief" ? "brief" : f === "hx" ? "hx" : f === "dc" ? "dc" : "health") });
+function openFood(sub) { const f = view === "dc" ? "dc" : /^(coach|brief|sitrep)$/.test(view) ? "brief" : view === "hx" ? "hx" : "health"; FOOD.open(f, sub); go("food"); window.scrollTo(0, 0); }
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-food],[data-food-wt]"); if (b) { e.preventDefault(); openFood(b.hasAttribute("data-food-wt") ? "wt" : ""); } });
+// v199: caffeine and stimulants vs sleep
+var STIM = window.NMStim({ $, $$, esc, isoOff, save, toast, S: () => S, render: () => render(), exit: (f) => go(/^(brief|hx|dc|food|night)$/.test(f) ? f : "health") });
+if (/[?&]qa\b/.test(location.search)) window.__stim = STIM.qa;
+function openStim() { const f = view === "dc" ? "dc" : /^(coach|brief|sitrep)$/.test(view) ? "brief" : /^(hx|food|night)$/.test(view) ? view : "health"; STIM.open(f); go("stim"); window.scrollTo(0, 0); }
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-stim]"); if (b) { e.preventDefault(); openStim(); } });
+// v219: Movement (steps typed in, walk mode while open, stand-ups, active minutes)
+var MVT = window.NMSteps({ $, $$, esc, isoOff, save, toast, S: () => S, render: () => render(), exit: (f) => go(/^(brief|hx|fit)$/.test(f) ? f : "health"), goFit: () => openFit(), moved: () => NMT.auto("move", "fx") });
+if (/[?&]qa\b/.test(location.search)) window.__mv = MVT.qa;
+// v220: pocket radio buddy (phase 1)
+let petFrom = "toys";
+const taskMeta = (t) => `${t.cat && CATS[t.cat] ? catChip(t.cat) : ""}<span>${[dueLabel(t.due, t.at), "About " + fmtMins(effMins(t)), EFF[(t.eff || 2) - 1][1] + " effort", t.rep ? "Repeats" : ""].filter(Boolean).map(esc).join(" · ")}</span>`; // v226
+let petWith = null; // v225: doing a list task "with" the helper bot on its own screen
+const petStart = (id, title) => { const t = S.tasks.find((x) => x.id === id); if (!petCan(t)) return false; petWith = { id, title: title || t.title };
+    if (DC.isHc(t)) { DC.start("pet"); go("dc"); }
+    else if (t.fit) openFitAt(fitOpenOf(t.fit));
+    else { taskPet = petWith; petWith = null; openTask(t); }
+    window.scrollTo(0, 0); return true; };
+function walkIn(t) { // v228: open a health check or exercise task; the bot follows if it's set to With me
+  if (!t) return; if (PET.hb() === "around" && PET.rawName()) { const f = view; if (petStart(t.id, t.title)) { petFrom = f; petWith.ext = true; return; } }
+  if (DC.isHc(t)) openDC(); else if (t.fit) openFitAt(fitOpenOf(t.fit)); }
+const petCan = (t) => !!t && (DC.isHc(t) || !!t.fit || !!gOf(t));
+var PET = window.NMPet({ $, $$, esc, isoOff, save, toast, S: () => S, wind: () => SLP.windLine(), sleep: () => SLP.taps(),
+  toys: () => { petWith = null; go("toys"); window.scrollTo(0, 0); },
+  meta: (id) => { const t = S.tasks.find((x) => x.id === id); return t ? taskMeta(t) : ""; },
+  title: (id) => S.tasks.find((x) => x.id === id)?.title || "",
+  inTop: (id) => top3List().slice(0, 3).some((r) => r.t.id === id),
+  edit: (id) => { const t = S.tasks.find((x) => x.id === id); if (!t) return; openEditor(t); ed.querySelector(".pt-edtag")?.remove(); const tg = PET.edTag(); if (tg) { $("#ed-title").parentElement.insertAdjacentHTML("afterend", tg); ed.addEventListener("close", () => ed.querySelector(".pt-edtag")?.remove(), { once: true }); } },
+  isDone: (id) => { const t = S.tasks.find((x) => x.id === id); return !t || !!t.done || (t.lastDone || 0) >= today0(); }, // done today, not just moved later
+  canOpen: (id) => petCan(S.tasks.find((x) => x.id === id)),
+  startWith: (id, title) => petStart(id, title), render: () => render(), exit: () => go(petFrom || "toys"), logTrk: (k) => NMT.auto(k, "pet"), ac: () => clkAudio(), routines: () => { const d = isoOff(0); return RT.todays().filter((t) => !RT.doneOn(t, d) && !RT.restOn(t, d)).map((t) => ({ id: t.id, title: t.title, sub: t.at ? fmtAt(t.at) : "" })); }, top3: () => top3List().slice(0, 3).map((r) => ({ id: r.t.id, title: r.t.title, sub: [dueLabel(r.t.due, r.t.at) || "No due date", fmtMins(effMins(r.t))].filter(Boolean).join(" · ") })), doneTask: (id) => { const t = S.tasks.find((x) => x.id === id); if (t) complete(t); }, nav: (a) => { if (a === "sos") { draftSR = null; triKey = null; sosView = true; go("sitrep"); window.scrollTo(0, 0); } else if (a === "checkin") { draftSR = {}; sq = 0; go("sitrep"); } else if (a === "mv") openMv(); } });
+if (/[?&]qa\b/.test(location.search)) { window.__nav = () => [NAV.map((e) => e.v), !!taskPet, taskFrom]; window.__pet = PET.qa; window.__petcv = PET.crawlVisit; window.__petpop = PET.pop; window.__top = () => todayRanked().slice(0, 3).map((r) => r.t.id); }
+document.addEventListener("click", (e) => { const f = e.target.closest("[data-pt-float]"); if (f) { e.preventDefault(); const w = petWith; petWith = null; if (w) PET.setStay(w); go("pet"); window.scrollTo(0, 0); } });
+/* v289: slide the bot button up or down the right edge; the spot is saved */
+const dockMax = (el) => Math.max(dockMin(), innerHeight - 84 - (el ? el.offsetHeight : 76));
+const dockMin = () => (document.querySelector(".tabs")?.offsetHeight || 64) + 8;
+const dockClamp = (b, el) => Math.round(Math.min(Math.max(b, dockMin()), dockMax(el)));
+function dockPlace() { const el = document.querySelector(".pt-dock"); if (el && typeof S.dockB === "number") el.style.bottom = dockClamp(S.dockB, el) + "px"; }
+let dockDrag = null, dockEat = 0;
+document.addEventListener("pointerdown", (e) => { const el = e.target.closest(".pt-dock"); if (!el) return; dockDrag = { el, y: e.clientY, b: innerHeight - el.getBoundingClientRect().bottom, on: false, nb: 0 }; });
+document.addEventListener("pointermove", (e) => { const d = dockDrag; if (!d) return; const dy = e.clientY - d.y; if (!d.on && Math.abs(dy) < 10) return; if (!d.on) { d.on = true; d.el.classList.add("drag"); } e.preventDefault(); d.nb = dockClamp(d.b - dy, d.el); d.el.style.bottom = d.nb + "px"; }, { passive: false });
+const dockEnd = () => { const d = dockDrag; dockDrag = null; if (!d || !d.on) return; d.el.classList.remove("drag"); S.dockB = d.nb; save(); dockEat = Date.now(); };
+document.addEventListener("pointerup", dockEnd); document.addEventListener("pointercancel", dockEnd);
+document.addEventListener("click", (e) => { if (Date.now() - dockEat < 500 && e.target.closest(".pt-dock")) { e.preventDefault(); e.stopPropagation(); } }, true);

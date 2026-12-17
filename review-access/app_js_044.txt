@@ -1,0 +1,83 @@
+NMSH.init({ S: () => S, save: () => save(), render: () => render(), toast: (t) => toast(t), esc: (x) => esc(x), view: () => view, confirm: (a, b) => confirmBox(a, b), shareUrl: () => SHARE_URL, shareLink: (a, b, c) => shareLink(a, b, c), addTask: (title) => { S.tasks.push(newTask({ title, cat: "home", mins: 15 })); S.started = true; save(); } });
+addEventListener("hashchange", () => { if (openFromHash()) render(); });
+openFromHash();
+
+// ---- offline / install ----
+const APP_VER = "Dec 12, 2026 (301)";
+const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
+const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
+const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const STANDALONE = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+function offStatus() {
+  if (!OFF.ok) return `<p class="muted">This browser can't save the app for offline use. Try Chrome, Edge, or Safari.</p>`;
+  const full = OFF.of && OFF.n >= OFF.of;
+  const line = full ? `<p class="off-ok"><b>Ready offline.</b> All ${G_ALL()} guides and pictures are saved on this device. Works with no signal.</p>`
+    : S.picSave !== "now" && !OFF.busy ? `<p class="muted"><b>Pictures not saved on this phone yet.</b> Guides work while you're online. Saving all the pictures uses about ${PIC_MB} MB: free on Wi-Fi, or that much of your monthly data on a phone plan. Tap Save now to save them.</p>`
+    : OFF.of ? `<p class="muted"><b>Saving for offline…</b> ${OFF.n} of ${OFF.of} pictures and sounds saved. Keep the app open on Wi-Fi for a minute.</p>`
+    : `<p class="muted"><b>Not saved for offline yet.</b> Open Spare Brain once while connected to the internet, and the app saves a copy on this phone.</p>`;
+  const install = STANDALONE ? `<p class="muted sm">Installed on this device.</p>`
+    : OFF.prompt ? `<button class="btn" id="m-install">Add to home screen</button>`
+    : IOS ? `<p class="muted sm">To add it to your home screen: tap Share, then <b>Add to Home Screen</b>.</p>`
+    : `<p class="muted sm">To add it to your home screen, use your browser's menu: <b>Install app</b> or <b>Add to Home screen</b>.</p>`;
+  return `${line}<p class="muted sm">Version ${APP_VER} · ${APP_HOME}. Your tasks always stay on this device. Calling 911 works without data. Ask Perplexity needs internet.</p><div class="cta-row">${install}${full || (!OFF.of && S.picSave === "now") ? "" : `<button class="btn ghost" id="m-save">Save now</button>`}</div>`;
+}
+const G_ALL = () => (window.GUIDES || []).length;
+// v286: ask before saving about 64 MB of pictures, so nobody burns phone data by surprise.
+const PIC_MB = 64;
+const picSaveNow = () => { S.picSave = "now"; save(); navigator.serviceWorker?.controller?.postMessage("save"); OFF.busy = true; };
+const picCard = () => (!OFF.ok || !OFF.picChecked || S.picSave !== undefined || location.protocol === "file:") ? "" : `<section class="share-box slp-card slp-ask pic-ask"><div><p class="eyebrow">Works with no signal</p><h2>Save the guide pictures on this phone?</h2>
+  <p>The guides have about ${PIC_MB} MB of pictures. Saving them now means every guide shows its pictures even with no signal, like in a storm or a dead zone.</p>
+  <p class="muted sm">On Wi-Fi this costs nothing. On a phone data plan it uses about ${PIC_MB} MB of your monthly data. If you tap Not now, guides still work while you're online, and each picture downloads when you open its guide. To save them later: Toolbox tab at the bottom right, then Settings and backup, then the Works offline section.</p></div>
+  <div class="cta-row"><button class="btn primary" data-pic="now">Save now</button><button class="btn ghost" data-pic="later">Not now</button></div></section>`;
+function offRefresh() { const b = $("#m-off"); if (b) { b.innerHTML = offStatus(); const m = b.closest("main") || document; bMore(m); } }
+if (OFF.ok && location.protocol !== "file:") {
+  const hadSW = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((reg) => {
+    // Android keeps installed apps paused, so check for updates whenever the app comes back to the screen.
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reg?.update?.().catch?.(() => {}); });
+    return navigator.serviceWorker.ready;
+  }).then(async (r) => {
+    // v286: people who already saved the pictures keep saving updates. Everyone else is asked first (about 64 MB).
+    if (S.picSave === undefined) { try { const n = (await (await caches.open("nm-img")).keys()).length; if (n > 100) { S.picSave = "now"; save(); } } catch (e) {} }
+    OFF.picChecked = true;
+    if (S.picSave === "now") r.active?.postMessage("save"); else if (view === "sitrep") render();
+  }).catch(() => { OFF.ok = false; offRefresh(); });
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadSW || reloaded) return;
+    const busy = draftSR || document.querySelector("dialog[open]") || /input|textarea/i.test(document.activeElement?.tagName || "");
+    if (busy) { toast("Update ready. It applies next time you open the app."); return; }
+    reloaded = true; location.reload();
+  });
+  navigator.serviceWorker.addEventListener("message", (e) => { if (e.data?.t === "offline") { OFF.n = e.data.n; OFF.of = e.data.of; OFF.busy = false; offRefresh(); } });
+}
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); OFF.prompt = e; offRefresh(); });
+addEventListener("offline", () => { document.body.classList.add("is-off"); toast("You're offline. Guides and your list still work."); });
+addEventListener("online", () => { document.body.classList.remove("is-off"); });
+if (!navigator.onLine) document.body.classList.add("is-off");
+const fitTask = (key) => S.tasks.find((t) => t.fit === key && !t.done);
+function addLinked(o, quiet) {
+  if (fitTask(o.fit)) { if (!quiet) toast("Already on your list."); return; }
+  const t = newTask({ cat: "selfcare", imp: 2, due: isoOff(0), ...o }); S.tasks.push(t); save(); if (quiet) return;
+  toast(`Added to your list${o.rep ? `, repeating every ${o.rep} days` : ""}.`, () => { S.tasks = S.tasks.filter((x) => x !== t); save(); render(); });
+}
+function unlink(key) { const gone = S.tasks.filter((t) => t.fit === key && !t.done); S.tasks = S.tasks.filter((t) => !gone.includes(t)); save(); return gone; }
+const fitOpenOf = (k) => k.startsWith("day:") ? { day: k.slice(4) } : k === "plan" ? { plan: true, cat: "" } : k === "check" ? { check: true } : k === "week" ? { week: true } : k === "move" ? {} : { ex: k.slice(3) };
+function linkDone(key) { const t = fitTask(key); if (!t || repResting(t) || (t.due && dueDays(t.due) > 0)) return false; complete(t, 0, true); return true; }
+const NMP = window.NMPain({ $, $$, esc, isoOff, save, toast, S: () => S, back: () => go(painFrom) });
+const NMPF = window.NMPainFind({ $, $$, esc, isoOff, save, toast, S: () => S, render: () => render(), back: () => { navBack(); }, NMP, toy: (k) => openClk(k), guide: (id) => { guideFrom = "pf"; guideId = id; go("guide"); }, fit: (c) => openFitAt({ cat: c }), sick: () => openSF(""), nf: () => openNF() });
+pfReady = true; if (pfInit) NMPF.start();
+const NMSF = window.NMSickFind({ $, $$, esc, isoOff, save, toast, S: () => S, offLog: (sy) => NMT.offFrom(sy, "sf"), render: () => render(), back: () => { navBack(); }, toy: (k) => openClk(k), guide: (id) => { guideFrom = "sf"; guideId = id; go("guide"); }, fit: (c) => openFitAt({ cat: c }), open: (fn) => { if (view !== "sf") sfFrom = view; fn(); window.scrollTo(0, 0); go("sf"); } });
+if (sfInit != null) NMSF.start(sfInit);
+if (/[?&]qa\b/.test(location.search)) window.__sf = NMSF.qa;
+const NMNF = window.NMNerveFind({ $, $$, esc, isoOff, save, toast, S: () => S, render: () => render(), back: () => { navBack(); }, toy: (k) => openClk(k), guide: (id) => { guideFrom = "nf"; guideId = id; go("guide"); }, fit: (c) => openFitAt({ cat: c }) });
+if (/[?&]qa\b/.test(location.search)) window.__nf = NMNF.qa;
+const MEDS = window.NMMeds({ $, $$, esc, isoOff, save, toast, S: () => S, render: () => render() });
+if (/[?&]qa\b/.test(location.search)) window.__meds = MEDS.qa;
+const PER = window.NMPeriod({ $, $$, esc, isoOff, save, toast, S: () => S, render: () => render() });
+if (/[?&]qa\b/.test(location.search)) window.__per = PER.qa;
+const NIGHT = window.NMNight({ $, $$, esc, isoOff, save, toast, S: () => S, render: () => render(), stimNote: () => STIM.nightNote(), home: () => go("brief", { root: 1 }),
+  park: (t) => { S.tasks.push(newTask({ title: t, due: isoOff(new Date().getHours() < 12 ? 0 : 1), notes: "Parked at night." })); save(); toast("Parked on your list for the morning."); } });
+if (/[?&]qa\b/.test(location.search)) window.__nt = NIGHT.qa;
+if (/[?&]qa\b/.test(location.search)) window.__fin = (sr) => finishSR(sr); // v179 test hook
+const NMK = window.NMKit({ $, $$, esc, save, toast, S: () => S });

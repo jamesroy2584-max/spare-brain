@@ -1,0 +1,93 @@
+  if (evDay(a).getTime() === evDay(b).getTime()) return f(a, { month: "short", day: "numeric" });
+  return a.getMonth() === b.getMonth() ? `${f(a, { month: "short", day: "numeric" })}–${b.getDate()}` : `${f(a, { month: "short", day: "numeric" })} – ${f(b, { month: "short", day: "numeric" })}`;
+}
+function evWhen(e) {
+  if (e.now) { const n = evIn(e.b); return n <= 0 ? "On now · last day today" : n === 1 ? "On now · ends tomorrow" : `On now · ${n} more days`; }
+  const n = evIn(e.a); return n === 1 ? "Starts tomorrow" : n < 8 ? `Starts in ${n} days` : n < 60 ? `In ${Math.round(n / 7)} weeks` : `In about ${Math.round(n / 30)} months`;
+}
+function calBtn() {
+  const b = $("#bw-calb"); if (!b || !GOB.schedule) return; const L = GOB.schedule(new Date(), 366), now = L.find((e) => e.now), nx = L.find((e) => !e.now);
+  b.innerHTML = `Events calendar<br><span class="g-sub">${now ? esc(now.name) + " now" : nx ? `Next: ${esc(nx.name)}, ${evIn(nx.a) === 1 ? "tomorrow" : "in " + evIn(nx.a) + " days"}` : ""}</span>`;
+}
+function evHello() { // once a day, a quiet line when a holiday is on
+  if (!GOB.schedule || gobSt().hol === false) return; const e = GOB.schedule(new Date(), 1).find((x) => x.now), d = isoOff(0); if (!e || S.clk.evd === d) return;
+  S.clk.evd = d; save(); const n = evIn(e.b); $("#bw-say").textContent = `${e.name} visitors are around ${n <= 0 ? "today only" : n === 1 ? "until tomorrow" : "until " + e.b.toLocaleDateString(undefined, { month: "short", day: "numeric" })}. Menu, then Events calendar, shows what's next.`;
+}
+// v167: a one-time intro card the first time you play during each holiday event. Seen once per event per year.
+// Re-read any time from Events calendar. Follows the Holiday visitors switch.
+const evKey = (e) => e.k + "-" + e.a.toLocaleDateString("en-CA");
+function evCardHtml(e) {
+  const G = gobSt(), r = CR.st?.() || {}, crawl = !!r.on, V = GOB.VIS.filter((v) => v[6] === e.k && v[5] > 0), pic = r.pic !== false;
+  const W = (GOB.WINGS2?.W || []).find((w) => w.season === e.k), halo = e.k === "halloween";
+  const img = !pic ? "" : W ? `img/${W.door[2]}.webp` : halo ? "img/sc-haunt.webp" : "";
+  const n = evIn(e.b), until = n <= 0 ? "Today is the last day." : `Around until ${e.b.toLocaleDateString(undefined, { month: "short", day: "numeric" })}${n === 1 ? " (tomorrow)" : `, ${n} more days`}.`;
+  const li = [];
+  if (V.length) li.push(`<li><b>${V.length} holiday visitors</b> mix in with the goblins. About 3 in 4 goblins you find will be visitors.<span class="cal-faces hc-faces">${V.map((v) => `<span class="gob-mini${G.n[v[0]] ? "" : " q"}">${G.n[v[0]] ? GOB.face(v[0]) : "?"}</span>`).join("")}</span><span class="sm muted">Faces show once you've met them.</span></li>`);
+  if (crawl) {
+    li.push(`<li><b>Holiday boss:</b> ${esc(e.boss[1])} takes over boss floors${e.alt ? ` ending in 10, 30, 50. ${esc(e.alt[1])} takes 20, 40, 60` : " ending in 0"}. Beat it for a trophy.</li>`);
+    if (W) li.push(`<li><b>Holiday wing:</b> the ${esc(W.door[0].toLowerCase())} can show up between floors. Inside is the ${esc(W.name)}, with its own creatures and a boss, ${esc(W.boss[1])}.</li>`);
+    if (halo) li.push(`<li><b>Haunted Wing:</b> the haunted stairway shows up more often during Halloween.</li>`);
+    li.push(`<li><b>Stories:</b> Bramble, a goblin historian, may stop you on the stairs to tell this holiday's tale.</li>`);
+  } else li.push(`<li>Turn on <b>Bubble Crawl</b> for a holiday boss${W ? ", a holiday wing" : ""} and stories on the stairs.</li>`);
+  li.push(`<li>Nothing here is timed. You can't miss anything for good, and it all comes back next year.</li>`);
+  return `<div class="hc-card" role="dialog" aria-modal="true" aria-labelledby="hc-t">${img ? `<img class="hc-art" src="${img}" alt="" decoding="async">` : `<div class="hc-boss">${GOB.face(e.boss[2])}</div>`}
+    <p class="cr-ev-k">Holiday event</p><h3 id="hc-t">${esc(e.name)} is here</h3><p class="sm">${esc(until)}</p><ul class="hc-l">${li.join("")}</ul>
+    <div class="hc-b"><button type="button" class="btn primary" data-hc="ok">Got it</button><button type="button" class="btn ghost" data-hc="cal">Events calendar</button></div>
+    <p class="sm muted">Holiday visitors can be turned off in Events calendar. You can reread this card there too.</p></div>`;
+}
+function evIntro(force) {
+  $("#hc-wrap")?.remove();
+  if (!GOB.schedule || (!force && gobSt().hol === false)) return false;
+  const G = gobSt(); G.intro ||= {};
+  const e = force || GOB.schedule(new Date(), 1).find((x) => x.now && !G.intro[evKey(x)]); if (!e) return false; const k = evKey(e); // overlapping holidays: next unseen one, one card per visit
+  const w = document.createElement("div"); w.id = "hc-wrap"; w.className = "hc-wrap"; w.innerHTML = evCardHtml(e); ($("#bw-stage") || $("#clk")).append(w);
+  const done = (cal) => { G.intro[k] = Date.now(); save(); w.remove(); if (cal) $("#bw-calb")?.click(); else $("#bwg-ttl")?.focus({ preventScroll: true }); };
+  w.querySelector('[data-hc="ok"]').onclick = () => done(false); w.querySelector('[data-hc="cal"]').onclick = () => done(true);
+  w.addEventListener("keydown", (ev) => { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); done(false); } });
+  w.onclick = (ev) => { if (ev.target === w) done(false); };
+  setTimeout(() => w.querySelector('[data-hc="ok"]')?.focus({ preventScroll: true }), 30);
+  return true;
+}
+function bwCal() {
+  if (!GOB.schedule) return "<p>No events found.</p>";
+  const G = gobSt(), on = G.hol !== false, L = GOB.schedule(new Date(), 366), tro = (CR.st?.() || {}).tro || {};
+  const vis = (k) => GOB.VIS.filter((v) => v[6] === k && v[5] > 0);
+  const card = (e) => {
+    const V = vis(e.k), met = V.filter((v) => G.n[v[0]]).length;
+    const boss = (b) => { const c = tro["h_" + b[0]]; return `<span class="cal-row"><span class="gob-mini">${GOB.face(b[2])}</span><span><b>${esc(b[1])}</b><br><span class="muted sm">${c ? `Holiday boss · beaten ${c}x` : "Holiday boss · floors ending in 0"}</span></span></span>`; };
+    return `<li class="cal-ev${e.now ? " now" : ""}"><div class="cal-d" aria-hidden="true"><span>${esc(e.a.toLocaleDateString(undefined, { month: "short" }))}</span><b>${e.a.getDate()}</b></div><div class="cal-b">
+      <h4>${esc(e.name)}</h4><p class="cal-w"><b>${esc(evWhen(e))}</b><span class="muted">${esc(evRange(e.a, e.b))}</span></p>
+      ${boss(e.boss)}${e.alt ? boss(e.alt) : ""}
+      ${e.now ? `<button type="button" class="btn ghost sm cal-hc" data-cal-hc="${esc(e.k)}">Read the intro card</button>` : ""}
+      ${V.length ? `<span class="cal-row"><span class="cal-faces">${V.map((v) => `<span class="gob-mini${G.n[v[0]] ? "" : " q"}">${G.n[v[0]] ? GOB.face(v[0]) : "?"}</span>`).join("")}</span></span><span class="muted sm">${met} of ${V.length} visitors met${e.now && on ? ". Pop away, they're around." : ""}</span>` : ""}
+    </div></li>`;
+  };
+  const now = L.filter((e) => e.now), next = L.filter((e, i) => !e.now && !L.slice(0, i).some((x) => x.k === e.k));
+  return `<p class="clk-note">Around each holiday, themed visitors mix in with the goblins, and in Bubble Crawl a holiday boss takes over floors ending in 0. Some holidays bring a story on the stairs too. Dates use your phone's calendar.</p>
+    <button type="button" class="btn ghost bwg-tile g-wide" id="bw-cal-hol" aria-pressed="${on}">Holiday visitors: ${on ? "On" : "Off"}</button>
+    <h3 class="cr-h">Happening now</h3>${now.length ? `<ul class="cal-list">${now.map(card).join("")}</ul>` : `<p class="sm">Nothing right now. Regular goblins only.${next[0] ? ` Next up: <b>${esc(next[0].name)}</b>, ${esc(evWhen(next[0]).toLowerCase())}.` : ""}</p>`}
+    <h3 class="cr-h">Coming up</h3><ul class="cal-list">${next.map(card).join("")}</ul>`;
+}
+// v129: chiptunes. Off until you turn it on. Auto follows the floor, boss floors, the Haunted Wing, holidays, seasons and the time of day.
+const BWM = window.NMChip ? window.NMChip(() => clkAudio(), () => S.clk.bwmv ?? 0.4, () => S.clk.bwmb || "soft") : null;
+let bwmSig = "", bwmVT = 0;
+const bwmNight = () => { const h = new Date().getHours(); return S.clk.bwmn !== "off" && (h >= 21 || h < 7); };
+function bwmWant(any) {
+  const m = S.clk.bwm || "off"; if (!BWM || m === "off") return null;
+  const st = $("#bw-stage"); if (!any && (document.visibilityState === "hidden" || !st || st.hidden || !st.getClientRects().length)) return null;
+  const night = bwmNight() ? 1 : 0;
+  if (m !== "auto") return BWM.BY[m] ? { k: m, o: { boss: 0, night, shift: 0 } } : null;
+  const hol = GOB.active?.(), H = hol && BWM.BY[hol.k] ? hol.k : null;
+  if (CR.on()) { const r = CR.st();
+    if (r.wg) { const wd = r.wg.id && GOB.WINGS2?.BY[r.wg.id], wk = wd && BWM.BY[wd.music] ? wd.music : "wing"; return { k: wk, o: { boss: r.wg.fl === 5 ? 1 : 0, night, shift: wd ? 2 : 0 } }; }
+    const fl = r.fl, ai = Math.floor((fl - 1) / 10), inA = ((fl - 1) % 10) + 1, boss = fl % 10 === 0, area = BWM.TRACKS.filter((t) => t.g === "a")[ai % 10].k;
+    return { k: H && (boss || inA >= 5) ? H : area, o: { boss: boss ? 1 : 0, night, shift: [0, 2, -2, 3, -3, 5][((r.pr || 0) + Math.floor(ai / 10)) % 6] } };
+  }
+  const mo = new Date().getMonth();
+  return { k: H || (night ? "pop" : mo === 11 || mo < 2 ? "winter" : mo < 5 ? "spring" : mo < 8 ? "summer" : "fall"), o: { boss: 0, night, shift: 0 } };
+}
+const bwmName = (w) => w ? BWM.BY[w.k].n + (w.o.boss ? " (boss mix)" : "") + (w.o.night ? " · night" : "") : "";
+function bwmTick() {
+  if (!BWM) return; const w = bwmWant();
+  if (!w) { if (BWM.now) BWM.stop(); if (bwmSig) { bwmSig = ""; bwmTile(); } return; }
+  if (!clkAC || clkAC.state !== "running") { if (clkAC) clkAC.resume?.(); return; } // starts once a tap has woken the sound

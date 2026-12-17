@@ -1,0 +1,73 @@
+window.addEventListener("resize", dockPlace);
+document.addEventListener("click", (e) => { const d = e.target.closest("[data-pt-dock]"); if (!d) return; e.preventDefault(); const k = d.dataset.ptDock; if (k === "go") { petFrom = view === "pet" ? petFrom : view; go("pet"); window.scrollTo(0, 0); } else { PET.tuck(k === "in"); render(); if (k === "in") toast(`Tucked away. Tap the little tab on the right to bring ${PET.rawName()} back.`); } }); // v227
+document.addEventListener("click", (e) => { const s = e.target.closest("[data-pet-stay]"); if (s) { e.preventDefault(); petFrom = view === "pet" ? petFrom : view; PET.openStay(); go("pet"); window.scrollTo(0, 0); } });
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-pet]"); if (b) { e.preventDefault(); petFrom = view === "pet" ? petFrom : view; go("pet"); window.scrollTo(0, 0); } });
+function openMv() { const f = /^(coach|brief|sitrep)$/.test(view) ? "brief" : /^(hx|fit)$/.test(view) ? view : "health"; MVT.open(f); go("mv"); window.scrollTo(0, 0); }
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-mv]"); if (b) { e.preventDefault(); openMv(); } });
+const NMT = window.NMTrack({ go: (v) => go(v), foodBtn: () => !(S.food?.prof?.cond || []).includes("ed") || S.food.ask === true, food: () => { S.mealAsk = null; openFood(""); }, hOn: () => pickOn("health"), $, $$, esc, isoOff, save, toast, render: () => render(), S: () => S, medPick: () => MEDS.pick(), sick: () => openSF("sick"), hxDays: (f) => NMHX.days(f), nightLine: (n) => NIGHT.line(n), nightN: () => NIGHT.lastN(), nightWhy: () => NIGHT.lastWhy(),
+  taskFor: (k) => { // the open one due now: today's, closest to this time (morning vs evening meds)
+    const L = S.tasks.filter((t) => !t.done && t.trk === k && !repResting(t) && !(t.due && dueDays(t.due) > 0)), nm = new Date().getHours() * 60 + new Date().getMinutes();
+    const dist = (t) => { if (!t.at) return 720; const [h, mm] = t.at.split(":").map(Number); return Math.abs(h * 60 + mm - nm); };
+    return L.sort((a, b) => dist(a) - dist(b))[0] || S.tasks.find((t) => !t.done && t.trk === k); },
+  doneTask: (t) => { if (!repResting(t) && !(t.due && dueDays(t.due) > 0)) complete(t, 0, true); },
+  addTask: (o) => { const t = newTask({ imp: 2, due: isoOff(0), ...o }); S.tasks.push(t); save(); toast("Added to your list, every day.", () => { S.tasks = S.tasks.filter((x) => x !== t); save(); render(); }); } });
+const RT = window.NMRoutines({ wit: (k) => witBox(k), $, $$, esc, isoOff, save, toast, render: () => render(), go: (v) => go(v), S: () => S, GUIDES, newTask: (o) => newTask(o), complete: (t) => complete(t), fmtAt, confirmBox, trkOn: () => NMT.on(), unauto: (id, at) => NMT.unauto(id, at),
+  bindGuideLinks: (m) => bindGuideLinks(m), openGuide: (id) => { guideFrom = view; guideId = id; go("guide"); }, openRemind: (t) => openRemind(t), exView: () => NMF.rtView(), exBind: (m) => NMF.rtBind(m), cal: (t, st) => calPieces(t, st), icsEvent, icsFold, IS_ANDROID });
+const { vFit, bFit, fitCard, leave: fitLeave } = NMF, fitTaskDone = (k) => NMF.taskDone(k);
+function openFitAt(o) { NMF.open(o); openFit(); }
+const { vMoney, bMoney, bdCard, bEdBind, bAct } = window.NMBudget({ $, $$, esc, uid, isoOff, save, render, toast, confirmBox, S: () => S, rt: () => RT, guide: (id) => { guideFrom = "money"; guideId = id; go("guide"); } });
+bEdBind(); dtEdBind(); clkBind(); gsEdBind(); clkApplySkin();
+if (view === "sitrep" && planFresh()) view = "brief";
+applyTs(); applyTheme(); render(); keepAsk(); NMHX.wxFetch();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) NMHX.wxFetch(); });
+/* v68: storage protection, text size, voice input, timed-task calendar export */
+var KEEP = null; // true = browser promised to keep data
+async function keepAsk() {
+  try { if (!navigator.storage?.persist) return; KEEP = await navigator.storage.persisted(); if (!KEEP && S.tasks.length + (S.hx?.length || 0) > 0) KEEP = await navigator.storage.persist(); } catch (_) {}
+  const k = document.getElementById("m-keep"); if (k) k.innerHTML = keepLine();
+}
+function keepLine() {
+  if (KEEP === true) return `Saved data: <b>locked in</b>. Your browser won't delete it on its own.`;
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent), app = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  return `Saved data: <b>not locked in yet</b>. ${ios && !app ? "On iPhone, Safari can clear sites you haven't opened in a week. Add Spare Brain to your Home Screen to keep it safe, and" : "Your browser could delete your saved data if the phone runs low on space, so"} keep backups on.`;
+}
+/* v138: Light or dark look. "auto" follows the phone. */
+const lookBox = () => `<div class="share-box"><div><h2>Dark or light screen</h2><p class="muted sm">Light can be easier to read in daylight. Auto matches your phone's setting.</p></div><div class="chips" role="radiogroup" aria-label="Look">${[["dark", "Dark"], ["light", "Light"], ["auto", "Auto"]].map(([v, l]) => `<button role="radio" aria-checked="${(S.theme || "dark") === v}" data-look="${v}">${l}</button>`).join("")}</div></div>`;
+function bindLook(m) { $$("[data-look]", m).forEach((b) => b.onclick = () => { S.theme = b.dataset.look; save(); applyTheme(); render(); }); }
+const darkMQ = window.matchMedia ? matchMedia("(prefers-color-scheme: light)") : null;
+function applyTheme() {
+  const t = S.theme || "dark", light = t === "light" || (t === "auto" && darkMQ && darkMQ.matches);
+  document.documentElement.dataset.theme = light ? "light" : "dark";
+  const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = light ? "#F6F3EC" : "#0E0F11";
+}
+darkMQ?.addEventListener?.("change", () => { if (S.theme === "auto") applyTheme(); });
+function applyTs() { const z = S.ts || 1; document.documentElement.style.zoom = z === 1 ? "" : String(z); }
+var SRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+function micBtn(id) { return SRec ? `<button type="button" class="mic" data-mic="${id}" aria-label="Speak instead of typing"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>` : ""; }
+var recOn = null;
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-mic]"); if (!b || !SRec) return; e.preventDefault();
+  if (recOn) { recOn.stop(); return; }
+  const inp = document.getElementById(b.dataset.mic); if (!inp) return;
+  const r = new SRec(); r.lang = navigator.language || "en-US"; r.interimResults = false; r.maxAlternatives = 1; recOn = r; b.classList.add("on"); b.setAttribute("aria-label", "Listening. Tap to stop.");
+  r.onresult = (ev) => { const t = ev.results[0][0].transcript.trim(); if (!t) return; inp.value = (inp.value ? inp.value.trim() + " " : "") + t.charAt(0).toUpperCase() + t.slice(1); inp.dispatchEvent(new Event("input", { bubbles: true })); };
+  r.onerror = (ev) => { if (ev.error === "not-allowed") toast("Microphone is blocked. Allow it in your browser settings, or use the keyboard's mic."); else if (ev.error !== "aborted" && ev.error !== "no-speech") toast("Couldn't hear that. Try again."); };
+  r.onend = () => { recOn = null; b.classList.remove("on"); b.setAttribute("aria-label", "Speak instead of typing"); };
+  try { r.start(); } catch (_) { recOn = null; b.classList.remove("on"); }
+});
+(function micTitle() { const i = document.getElementById("f-title"); if (!i || !SRec || i.parentElement.classList.contains("mic-row")) return; const w = document.createElement("span"); w.className = "mic-row"; i.parentNode.insertBefore(w, i); w.appendChild(i); w.insertAdjacentHTML("beforeend", micBtn("f-title")); })();
+function allTimedIcs(aEl) {
+  const T = S.tasks.filter((t) => !t.done && t.due && t.at);
+  if (!T.length) { aEl.removeAttribute("href"); return 0; }
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Spare Brain//Tasks//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+  for (const t of T) { const [h, mi] = t.at.split(":").map(Number), st = new Date(t.due + "T00:00"); st.setHours(h, mi, 0, 0); const en = new Date(st.getTime() + Math.max(15, t.mins || 15) * 6e4);
+    L.push("BEGIN:VEVENT", `UID:${t.id}-all@mynextmove`, `DTSTAMP:${icsDate(new Date())}`, `DTSTART:${icsDate(st)}`, `DTEND:${icsDate(en)}`, `SUMMARY:${icsEsc(t.title)}`, `DESCRIPTION:${icsEsc((t.notes || "").slice(0, 300))}`, t.rep > 0 ? `RRULE:FREQ=DAILY;INTERVAL=${t.rep}` : "",
+      "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc(t.title)}`, "TRIGGER:-PT10M", "END:VALARM", "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc(t.title)}`, "TRIGGER:PT0M", "END:VALARM", "END:VEVENT"); }
+  L.push("END:VCALENDAR");
+  const old = aEl.href; if (old && old.startsWith("blob:")) URL.revokeObjectURL(old);
+  aEl.href = URL.createObjectURL(new Blob([L.filter(Boolean).map(icsFold).join("\r\n")], { type: "text/calendar" })); return T.length;
+}
+/* v201: first-run "what do you want help with" setup, plus feedback */
+const PICKS = [["health", "Health and sleep", "Symptoms, pain, sleep, meds, food, and summaries for the doctor."], ["fit", "Exercise", "Plans from lying-down gentle to athletic, with moving pictures."], ["money", "Money", "Budget, bills, a monthly money check, and plain-English money guides."], ["toys", "Calm toys and games", "Fidget clicker, bubble wrap, breathing, rock garden, and a cozy dungeon game."]];
+function pickOn(k) { return !S.pick || S.pick[k] !== 0; }
+function applyPick() { for (const k of ["health", "fit", "toys"]) { const b = document.querySelector(`.tabs [data-view="${k}"]`); if (b) b.hidden = !pickOn(k); } }

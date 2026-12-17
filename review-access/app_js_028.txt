@@ -1,0 +1,74 @@
+  $$("[data-gpick-all]", m).forEach((b) => { const L = GUIDES.filter((g) => g.grp === b.dataset.gpickAll); b.textContent = L.every((g) => gPick.has(g.id)) ? "Unpick all" : "Pick all"; });
+  const n = gPick.size, go = $("#gs-go", m); $(".gs-bar b", m).textContent = n; go.textContent = "Share " + (n || ""); go.disabled = !n;
+}
+function bGuides(m) {
+  bindGuideLinks(m);
+  if (gPick) {
+    $$(".gtile", m).forEach((b) => { const id = b.dataset.guide; b.classList.add("pick"); b.setAttribute("aria-pressed", String(gPick.has(id))); b.onclick = () => { gPick.has(id) ? gPick.delete(id) : gPick.add(id); gsRepaint(m); }; });
+    $$("[data-gpick-all]", m).forEach((b) => b.onclick = () => { const L = GUIDES.filter((g) => g.grp === b.dataset.gpickAll).map((g) => g.id); const all = L.every((id) => gPick.has(id)); L.forEach((id) => all ? gPick.delete(id) : gPick.add(id)); render(); });
+    $("#gs-cancel", m).onclick = () => { gPick = null; render(); };
+    $("#gs-go", m).onclick = () => gsEdit({ name: "", note: "", ids: [...gPick] });
+  } else {
+    const pk = $("#gs-pick", m); if (pk) pk.onclick = () => { gPick = new Set(); render(); };
+  }
+  $$("[data-gshare-c]", m).forEach((b) => b.onclick = () => shareCat(b.dataset.gshareC));
+  $$("[data-sec-src]", m).forEach((b) => b.onclick = () => { const d = b.closest(".g-sec")?.querySelector(".sec-srcs"); if (!d) return; d.open = true; d.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); d.querySelector("summary")?.focus({ preventScroll: true }); });
+  $$("[data-gs-open]", m).forEach((b) => b.onclick = () => { const c = S.cols.find((x) => x.id === b.dataset.gsOpen); if (c) { gSet = { ...c }; go("gset"); } });
+  $$("[data-gs-share]", m).forEach((b) => b.onclick = () => { const c = S.cols.find((x) => x.id === b.dataset.gsShare); if (c) shareSet(c); });
+  $$("[data-gf]", m).forEach((b) => b.onclick = () => { gOnly = b.dataset.gf; render(); });
+  $$("[data-gview]", m).forEach((b) => b.onclick = () => { if ((S.gView === "list") === (b.dataset.gview === "list")) return; S.gView = b.dataset.gview; save(); render(); }); // v194: pictures or list
+  const i = $("#g-q", m); i.oninput = () => { gq = i.value; const pos = i.selectionStart; render(); const n = $("#g-q"); n.focus(); n.setSelectionRange(pos, pos); };
+}
+/* v78: "When to call 911" note on every Is it...? guide */
+const CALL911 = `<aside class="box c911" aria-label="When to call 911"><p class="bx-h">When to call 911</p><ul>
+  <li>Chest pain, pressure, or squeezing, even if it comes and goes.</li>
+  <li>Trouble breathing, or throat or tongue swelling.</li>
+  <li>Stroke signs: face drooping, arm weak, speech slurred, sudden vision or balance loss.</li>
+  <li>Passed out, or can't be woken up.</li>
+  <li>Sudden confusion with fever, clammy skin, or a racing heart.</li>
+  <li>Bleeding that won't stop with firm pressure.</li>
+  <li>A seizure in someone who doesn't have them, or one lasting over 5 minutes.</li>
+</ul><p class="sm"><b>Not sure? Call anyway.</b> Dispatchers would rather come and not be needed. Don't drive yourself.</p><div class="cta-row"><a class="btn sos" href="tel:911">Call 911</a></div></aside>`;
+/* v78: mole photo checker. Photo stays on this device. Never says "it's fine". */
+const MOLE_Q = [["a", "A: The two halves don't match"], ["b", "B: The edge is ragged, notched, or blurry"], ["c", "C: More than one color"], ["d", "D: Bigger than a pencil eraser (6 mm)"], ["e", "E: It's changed in size, shape, color, or height"], ["o", "It looks different from my other moles"], ["x", "It itches, bleeds, crusts, or won't heal"]];
+let moleDraft = null; // { img, ans:{}, where }
+S.moles ||= [];
+function moleVerdict(ans) {
+  const yes = MOLE_Q.filter(([k]) => ans[k] === "y").map(([k]) => k), uns = MOLE_Q.some(([k]) => ans[k] === "u");
+  if (yes.includes("x") || yes.includes("e")) return ["soon", "Book a skin check in the next week or two.", "Changing, bleeding, or not healing are the strongest reasons to get it looked at. Tell them which boxes you checked."];
+  if (yes.length) return ["book", "Worth a skin check. Book with a dermatologist or your primary doctor.", `You checked ${yes.map((k) => k === "o" ? "odd one out" : k.toUpperCase()).join(", ")}. Not an emergency. Don't let it slide past a few weeks.`];
+  if (uns) return ["unsure", "Not sure is a fair answer. Ask someone to look, or book a check.", "Hard-to-see spots, like your back or scalp, are what a skin check is for."];
+  return ["watch", "Nothing on the checklist. Keep watching it.", "That doesn't clear it. Recheck in a month, same light, coin next to it, and compare the photos."];
+}
+function moleTool() {
+  S.moles ||= [];
+  const d = moleDraft, done = d && MOLE_Q.every(([k]) => d.ans[k]), v = done ? moleVerdict(d.ans) : null;
+  const past = S.moles.slice().reverse();
+  return `<section class="mole-tool" id="mole-tool" aria-label="Check a mole photo">
+    <h2>Check my mole photo</h2>
+    <p class="muted sm">Take a photo with a coin or pencil eraser next to it, in good light. Then answer the checklist. The photo stays on this phone. Not medical advice, and not a diagnosis.</p>
+    ${d ? `<div class="mole-pic"><img src="${d.img}" alt="Your mole photo"></div>
+      <label class="fld"><span>Where is it? (optional)</span><input id="mole-where" type="text" maxlength="40" placeholder="Left forearm" value="${esc(d.where || "")}"></label>
+      <ol class="mole-q">${MOLE_Q.map(([k, l]) => `<li><span>${esc(l)}</span><div class="mq-b" role="group" aria-label="${esc(l)}">${[["y", "Yes"], ["n", "No"], ["u", "Not sure"]].map(([a, t]) => `<button class="chip" data-mq="${k}" data-a="${a}" aria-pressed="${d.ans[k] === a}">${t}</button>`).join("")}</div></li>`).join("")}</ol>
+      ${v ? `<div class="mole-v ${v[0]}" aria-live="polite"><p><b>${esc(v[1])}</b></p><p class="sm">${esc(v[2])}</p></div>` : `<p class="muted sm">${MOLE_Q.filter(([k]) => !d.ans[k]).length} left to answer.</p>`}
+      <div class="cta-row">${v ? `<button class="btn primary" id="mole-save">Save to compare later</button>` : ""}<button class="btn ghost" id="mole-clear">Start over</button></div>
+      <aside class="box dig"><p class="bx-h">Want a second look?</p><p class="sm">This opens Perplexity with the checklist filled in. Attach your photo there. It can describe the photo against ABCDE, but it can't clear a mole.</p>${askBtn(`I'm attaching a photo of a mole${d.where ? " on my " + d.where : ""}. Describe it against the ABCDE melanoma checklist (asymmetry, border, color, diameter, evolving) and say which points look concerning. My own answers: ${MOLE_Q.map(([k, l]) => l.split(":")[0].replace(/^It /, "") + "=" + ({ y: "yes", n: "no", u: "unsure" }[d.ans[k]] || "?")).join(", ")}. Don't diagnose. Tell me how soon to see a dermatologist.`, "Describe my photo on Perplexity")}</aside>`
+    : `<label class="btn primary lg mole-pick"><input id="mole-file" type="file" accept="image/*" class="sr">Take or pick a photo</label>`}
+    ${past.length ? `<h3>Saved checks</h3><p class="muted sm">Side by side makes changes easier to spot. That's the E.</p><ul class="mole-past">${past.map((x) => `<li><img src="${x.img}" alt="Mole photo from ${esc(new Date(x.at).toLocaleDateString())}"><div><b>${esc(x.where || "Mole")}</b><span class="muted sm">${esc(new Date(x.at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }))}</span><span class="sm">${esc(moleVerdict(x.ans)[1])}</span><button class="linkish sm" data-mdel="${x.at}">Delete</button></div></li>`).join("")}</ul>` : ""}
+  </section>`;
+}
+function moleRedraw() { const el = $("#mole-tool"); if (!el) return; el.outerHTML = moleTool(); bMole($("#main")); }
+// Mutual aid tools (v132): a help-message builder and a people map. Everything stays on this phone.
+const AID_H = [["ride", "Rides", "a ride to an appointment", "a ride"], ["meal", "Meals", "a meal or some groceries", "dropping off a meal or groceries"], ["errand", "Errands", "a quick pickup or drop-off", "an errand while I'm out"], ["talk", "Talking", "a phone call or a short visit", "a call or a visit"], ["chore", "Chores", "a chore at my place", "a chore at your place"], ["pet", "Pets", "help with my pet", "pet care"], ["paper", "Money and paperwork", "sorting out a bill or form", "a bill or form"], ["tech", "Tech", "a tech problem", "a tech problem"], ["sos", "Emergencies", "being on call for me", "being on call for you"]];
+const AID_W = [["today", "Today", "today"], ["week", "This week", "this week"], ["soon", "Whenever", "sometime soon"]];
+let aidD = { mode: "ask", what: "ride", when: "week", out: true }, aidAdd = { n: "", h: [], in: false };
+function aidMsg() {
+  const h = AID_H.find((x) => x[0] === aidD.what) || AID_H[0], w = AID_W.find((x) => x[0] === aidD.when)[2];
+  return aidD.mode === "offer" ? `Hey, I could help with ${h[3]} ${w}. Want me to? No pressure either way.` : `Hey, could you help me with ${h[2]} ${w}?${aidD.out ? " Totally fine if not." : ""}`;
+}
+function aidBuilder() {
+  const pod = S.pod || [], who = pod.filter((p) => p.h.includes(aidD.what)).map((p) => p.n);
+  const chip = (attr, k, l, on) => `<button type="button" class="chip" data-${attr}="${k}" aria-pressed="${on}">${esc(l)}</button>`;
+  return `<section class="aid-tool" id="aid-b" aria-label="Help message builder"><h2>Write the text for me</h2>
+    <p class="muted sm">Pick a few things and it writes a short message. Nothing is sent until you send it.</p>
+    <div class="chips" role="group" aria-label="Ask or offer">${chip("aidm", "ask", "I'm asking", aidD.mode === "ask")}${chip("aidm", "offer", "I'm offering", aidD.mode === "offer")}</div>

@@ -1,0 +1,87 @@
+  assume: { lens: "The ladder", q: "What has to be true for this to hold?", hint: "List the hidden assumptions underneath it. Which one is the weakest?" },
+  diogenes: { lens: "Diogenes", q: "Who benefits if I believe this?", hint: "Who's saying it, and what do they gain? Would it still sound true without the title, the uniform, or the crowd behind it?",
+    quote: "He lit a lamp in broad daylight and said, as he went about, \"I am looking for a man.\"", cite: ["Diogenes Laërtius, Lives VI.41, trans. R. D. Hicks", "https://en.wikisource.org/wiki/Lives_of_the_Eminent_Philosophers/Book_VI"] },
+  occam: { lens: "Occam", q: "Is there a simpler explanation?", hint: "Count how many things must all be true for this claim to work. Is there an explanation that needs fewer?",
+    quote: "Plurality should not be posited without necessity.", cite: ["William of Ockham, as usually translated", "https://en.wikipedia.org/wiki/Occam%27s_razor"] },
+  counter: { lens: "The ladder", q: "Can you find one counterexample?", hint: "One clear case where it isn't true. If you find one, the claim needs a \"sometimes\" or \"usually\" in it." },
+  hume: { lens: "Hume", q: "Am I jumping from \"is\" to \"ought\"?", hint: "Facts tell you what is. On their own, they don't tell you what you should do. What value is sneaking in?",
+    quote: "...I meet with no proposition that is not connected with an ought, or an ought not.", cite: ["David Hume, A Treatise of Human Nature, 3.1.1", "https://en.wikipedia.org/wiki/Is%E2%80%93ought_problem"] },
+  conseq: { lens: "The ladder", q: "If it's true, what follows?", hint: "Follow it two steps out. Do the results make sense, or do they clash with something else you believe? A clash means something has to give." },
+  camus: { lens: "Camus", q: "Does this promise more certainty than the world can give?", hint: "Some claims comfort us because they make life feel tidy. Could you live with the honest answer being \"we don't know\"?",
+    para: "Camus argued that the world never answers our demand for meaning, and that we can keep going anyway, clear-eyed. (Paraphrase.)", cite: ["Stanford Encyclopedia of Philosophy: Albert Camus", "https://plato.stanford.edu/entries/camus/"] },
+  steel: { lens: "The ladder", q: "What's the strongest case against it?", hint: "Argue the other side as well as its smartest fan would. No straw men." },
+};
+const SOC_ORDER = ["define", "epictetus", "evidence", "marcus", "seneca", "assume", "diogenes", "occam", "counter", "hume", "conseq", "camus", "steel"];
+const SOC_CORE = ["define", "evidence", "assume", "counter", "conseq", "steel"];
+const SOC_LENS = [["epictetus", "Epictetus"], ["marcus", "Marcus Aurelius"], ["seneca", "Seneca"], ["diogenes", "Diogenes"], ["camus", "Camus"], ["occam", "Occam"], ["hume", "Hume"]];
+const SOC_DEF = { self: ["epictetus", "marcus", "seneca", "camus"], world: ["diogenes", "occam", "hume", "marcus"] };
+S.soc ||= [];
+const so = $("#soc"); let SC = null, socView = null;
+const socNew = () => ({ id: uid(), at: Date.now(), claim: "", kind: "world", mode: "full", lenses: SOC_DEF.world.slice(), before: 50, after: null, ans: {} });
+function socQs(r) {
+  if (r.mode === "quick") return ["define", r.kind === "self" ? "epictetus" : "diogenes", "evidence"];
+  return SOC_ORDER.filter((k) => SOC_CORE.includes(k) || r.lenses.includes(k));
+}
+const socSteps = (r) => ["claim", "before", ...socQs(r), "after", "end"];
+function openSoc() {
+  SC = S.socDraft ? { r: S.socDraft, i: 0 } : { r: socNew(), i: 0 };
+  socView = null; socDraw(); so.showModal();
+}
+const socSure = (v) => (v <= 10 ? "Not at all sure" : v <= 35 ? "Doubtful" : v <= 65 ? "Coin flip" : v <= 90 ? "Pretty sure" : "Certain");
+function socMove(r) {
+  const d = (r.after ?? r.before) - r.before, n = Math.abs(d);
+  return d <= -20 ? `Down ${n} points. The questions found something. That's the method working.`
+    : d <= -5 ? `Down ${n} points. Worth holding a little more loosely.`
+    : d < 5 ? "About the same. Either it's solid, or it's worth another look on a fresh day."
+    : d < 20 ? `Up ${n} points. It held up.` : `Up ${n} points. It survived the questioning.`;
+}
+function socPrompt(r) {
+  const qa = socQs(r).filter((k) => (r.ans[k] || "").trim()).map((k) => `- ${SOC_Q[k].q} ${r.ans[k].trim().slice(0, 280)}`).join("\n");
+  return `Check this claim for logical consistency and facts, Socratic style. Name any fallacies, hidden assumptions, or contradictions, and what evidence would settle it. Be brief and plain.\n\nClaim: "${r.claim.trim().slice(0, 400)}"\nAbout: ${r.kind === "self" ? "myself" : "the world"}\nMy confidence: ${r.before}% before questioning, ${r.after ?? r.before}% after.${qa ? "\nMy answers:\n" + qa : ""}`.slice(0, 1900);
+}
+function socSlider(id, v, label) {
+  return `<p class="st-big">${label}</p>
+    <div class="soc-conf"><output id="${id}-o" class="soc-num">${v}%</output><p class="muted" id="${id}-w">${socSure(v)}</p>
+    <input type="range" id="${id}" min="0" max="100" step="5" value="${v}" aria-label="${esc(label)}">
+    <div class="soc-ends"><span>Not at all</span><span>Certain</span></div></div>`;
+}
+function socSummary(r, saved) {
+  const qs = socQs(r).filter((k) => (r.ans[k] || "").trim());
+  return `<div class="st-card"><p class="eyebrow" id="soc-title">${saved ? esc(new Date(r.at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })) : "Pocket Socrates"}</p>
+    <p class="soc-claim">"${esc(r.claim)}"</p>
+    <div class="soc-move"><span class="soc-num sm">${r.before}%</span><span aria-hidden="true">&rarr;</span><span class="soc-num sm">${r.after ?? r.before}%</span></div>
+    <p>${esc(socMove(r))}</p>
+    ${qs.length ? `<ol class="soc-qa">${qs.map((k) => `<li><p class="eyebrow">${esc(SOC_Q[k].lens)}</p><p class="q">${esc(SOC_Q[k].q)}</p><p>${esc(r.ans[k])}</p></li>`).join("")}</ol>` : `<p class="muted">No written answers this time. Thinking it through still counts.</p>`}
+    <div class="cta-row">${askBtn(socPrompt(r), "Ask Perplexity to check it")}</div>
+    ${saved ? `<button class="linkish soc-del" id="soc-del">Delete this one</button>` : ""}</div>`;
+}
+function socDraw() {
+  const body = $("#soc-body"), nx = $("#soc-next"), pv = $("#soc-prev");
+  hush(); sayMark($("#soc-say"), false); $("#soc-say").hidden = !TTS;
+  if (socView) { // reading a saved one from the journal
+    $("#soc-count").textContent = "Claims journal"; $("#soc-fill").style.width = "100%";
+    body.innerHTML = socSummary(socView, true); pv.disabled = false; pv.textContent = "Back"; nx.textContent = "Close";
+    $("#soc-del").onclick = async () => { if (!(await confirmBox("Delete this claim from your journal?", "Delete"))) return; S.soc = S.soc.filter((x) => x.id !== socView.id); save(); socView = null; socDraw(); };
+    body.scrollTop = 0; return;
+  }
+  const r = SC.r, steps = socSteps(r), k = steps[SC.i], nq = socQs(r).length, qi = SC.i - 2;
+  $("#soc-count").textContent = k === "claim" ? "Pocket Socrates" : k === "before" || k === "after" ? "Confidence" : k === "end" ? "Done" : `Question ${qi + 1} of ${nq}`;
+  $("#soc-fill").style.width = `${Math.round((SC.i / (steps.length - 1)) * 100)}%`;
+  pv.disabled = SC.i === 0; pv.textContent = "Back";
+  if (k === "claim") {
+    const past = S.soc.slice().reverse().slice(0, 20);
+    body.innerHTML = `<div class="st-card"><p class="eyebrow" id="soc-title">Pocket Socrates</p>
+      <p class="muted">Type a thought you want to test, like "I always mess things up." Famous philosophers ask questions about the thought, one at a time, and you answer.</p>
+      ${S.socDraft && S.socDraft.claim ? `<p class="soc-resume">Picked up where you left off. <button class="linkish" id="soc-fresh">Start a new one</button></p>` : ""}
+      <label class="fld big"><span>What thought do you want to test?</span><textarea id="soc-claim" rows="3" placeholder="e.g. &quot;I always mess things up&quot; or &quot;This diet works for everyone&quot;">${esc(r.claim)}</textarea></label>
+      <div class="soc-opt"><p class="soc-lbl">The thought is about</p><div class="chips" role="group" aria-label="What it's about">
+        <button class="chip" data-kind="self" aria-pressed="${r.kind === "self"}">Me</button><button class="chip" data-kind="world" aria-pressed="${r.kind === "world"}">The world</button></div></div>
+      <div class="soc-opt"><p class="soc-lbl">How many questions</p><div class="chips" role="group" aria-label="How many questions">
+        <button class="chip" data-mode="quick" aria-pressed="${r.mode === "quick"}">Quick: 3 questions</button><button class="chip" data-mode="full" aria-pressed="${r.mode === "full"}">Full: ${socQs({ ...r, mode: "full" }).length} questions</button></div></div>
+      ${r.mode === "full" ? `<div class="soc-opt"><p class="soc-lbl">Philosophers who ask questions <span class="muted">(Socrates is always included)</span></p><div class="chips" role="group" aria-label="Philosopher lenses">
+        ${SOC_LENS.map(([id, nm]) => `<button class="chip" data-lens="${id}" aria-pressed="${r.lenses.includes(id)}">${nm}</button>`).join("")}
+        <button class="chip" data-lens="all" aria-pressed="${r.lenses.length === SOC_LENS.length}">All of them</button></div></div>` : ""}
+      ${past.length ? `<section class="soc-jr"><h2>Claims journal</h2><ul>${past.map((x) => `<li><button data-socv="${x.id}"><span>${esc(x.claim.slice(0, 70))}${x.claim.length > 70 ? "…" : ""}</span><b>${x.before}% &rarr; ${x.after ?? x.before}%</b></button></li>`).join("")}</ul></section>` : ""}
+    </div>`;
+    const ta = $("#soc-claim"); ta.oninput = () => { r.claim = ta.value; };
+    $$("[data-kind]", body).forEach((b) => b.onclick = () => { r.kind = b.dataset.kind; r.lenses = SOC_DEF[r.kind].slice(); socDraw(); });

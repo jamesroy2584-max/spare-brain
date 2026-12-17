@@ -1,0 +1,116 @@
+(() => {
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const DAY = 864e5;
+const KEY = "nextmove";
+const GUIDES = window.GUIDES;
+GUIDES.forEach((g) => { if (!g.cheese && g.shortcut) g.cheese = g.shortcut; });
+const CATS = window.CATS, IDEAS = window.IDEAS, KEYWORDS = window.KEYWORDS;
+const TIMES = [[15, "15 min"], [30, "30 min"], [60, "1 hr"], [120, "2 hr"], [999, "All day"]];
+const ENERGY = [[1, "Low"], [2, "OK"], [3, "High"]];
+const MINS = [5, 15, 30, 60, 120];
+const IMP = [[1, "Low"], [2, "Medium"], [3, "High"]];
+const EFF = [[1, "Easy"], [2, "Medium"], [3, "Hard"]];
+const fmtMins = (m) => (m >= 60 ? (m % 60 ? `${Math.floor(m / 60)} hr ${m % 60} min` : `${m / 60} hr`) : `${m} min`);
+
+/* ---------- state ---------- */
+const fresh = () => ({ tasks: [], ctx: { time: 30, energy: 2, cat: "any", loc: null }, started: false, sitrep: null, lastSitrep: null });
+const NM_OLD = !!(store.get(KEY, null) || store.get("wdidn", null));
+let S = store.get(KEY, null) || store.get("wdidn", null) || fresh();
+if (!NM_OLD) S.newU = 1;
+S.ctx ||= { time: 30, energy: 2, cat: "any" };
+S.tasks.forEach((t) => { t.log ||= []; t.where ||= "any"; });
+const save = () => store.set(KEY, S);
+S.bak ||= { last: 0, base: Date.now(), snooze: 0, on: true };
+const BAK_DAYS = 30;
+const bakDue = () => S.bak.on && S.tasks.length > 0 && Date.now() - (S.bak.last || S.bak.base) > BAK_DAYS * 864e5 && Date.now() > (S.bak.snooze || 0);
+const bakAgo = () => { if (!S.bak.last) return "never"; const d = Math.floor((Date.now() - S.bak.last) / 864e5); return d === 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`; };
+const sessionSkip = new Set();
+if (S.sitrep && Date.now() - (S.sitrep.at || 0) > 3 * 3600e3) S.sitrep = null; // a plan lasts 3 hours, then the next open starts fresh
+let taskId = null, taskFrom = "list", taskPet = null; // v236: one task screen
+let view = "sitrep", guideId = null, guideFrom = "guides", sq = 0, draftSR = null, lastUndo = null, stuckCat = null, stuckSeed = 0, snoozeOpen = false;
+if (!store.persistent) $("#preview-note").hidden = false;
+
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const today0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const isoOff = (days) => { const d = new Date(today0() + days * DAY); return d.toLocaleDateString("en-CA"); };
+const dueDays = (iso) => { if (!iso) return null; const [y, m, d] = iso.split("-").map(Number); return Math.round((new Date(y, m - 1, d).getTime() - today0()) / DAY); };
+const fmtAt = (at) => { if (!at) return ""; const [h, m] = at.split(":").map(Number); if (h === 12 && !m) return "noon"; const x = new Date(2000, 0, 1, h, m); return x.toLocaleTimeString(undefined, { hour: "numeric", minute: m ? "2-digit" : undefined }); };
+// minutes from now until today's due time (negative = passed), or null
+const atLeft = (t) => { if (!t.at || dueDays(t.due) !== 0) return null; const [h, m] = t.at.split(":").map(Number); const x = new Date(); x.setHours(h, m, 0, 0); return Math.round((x - Date.now()) / 6e4); };
+const inMins = (n) => n < 60 ? `${n} min` : n < 120 && n % 60 ? `1 hr ${n % 60} min` : `${Math.round(n / 60)} hr`;
+const whenLabel = (iso, at) => { const d = dueDays(iso); if (d == null) return ""; const [y, m, dd] = iso.split("-").map(Number), x = new Date(y, m - 1, dd);
+  return (d === 1 ? "tomorrow" : d < 7 ? x.toLocaleDateString(undefined, { weekday: "long" }) : x.toLocaleDateString(undefined, { month: "short", day: "numeric" })) + (at ? " at " + fmtAt(at) : ""); };
+const dueLabel = (iso, at) => {
+  const d = dueDays(iso); if (d == null) return "";
+  const T = at ? " at " + fmtAt(at) : "";
+  if (d < -1) return `${-d} days overdue`; if (d === -1) return "Overdue since yesterday";
+  if (d === 0) { if (at) { const [h, m] = at.split(":").map(Number), x = new Date(); x.setHours(h, m, 0, 0); if (x < Date.now()) return `Was due at ${fmtAt(at)}`; } return "Due today" + T; }
+  if (d === 1) return "Due tomorrow" + T;
+  const [y, m, dd] = iso.split("-").map(Number);
+  if (d < 7) return `Due in ${d} days` + (at ? ", " + fmtAt(at) : "");
+  return "Due " + new Date(y, m - 1, dd).toLocaleDateString(undefined, { month: "short", day: "numeric" }) + T;
+};
+const ageDays = (t) => Math.floor((Date.now() - t.created) / DAY);
+
+/* ---------- scoring ---------- */
+const LOCMAP = { home: "home", bed: "home", work: "work", school: "school", car: "out", waiting: "out", out: "out", trapped: "none" };
+const WHERE = [["any", "Anywhere"], ["home", "Home"], ["work", "Work"], ["school", "School"], ["out", "Out"]];
+function stats(t) {
+  const L = t.log || [], m = L.filter((x) => x.a === "done" && x.mins > 0).map((x) => x.mins);
+  return { done: L.filter((x) => x.a === "done").length, skips: L.filter((x) => x.a === "skip").length, avg: m.length ? Math.max(1, Math.round(m.reduce((a, b) => a + b, 0) / m.length)) : null };
+}
+const effMins = (t) => stats(t).avg || t.mins;
+function score(t, ctx = S.ctx) {
+  const why = []; let s = 0, fits = true;
+  const st = stats(t), mins = st.avg || t.mins;
+  const d = dueDays(t.due);
+  if (d != null) {
+    if (d < 0) { s += 40 + Math.min(-d * 3, 20); why.push({ k: "due", up: true, txt: d === -1 ? "Overdue since yesterday" : `Overdue by ${-d} days` }); }
+    else if (d === 0) {
+      const left = atLeft(t);
+      if (left == null) { s += 36; why.push({ k: "due", up: true, txt: "Due today" }); }
+      else if (left < 0) { s += 42; why.push({ k: "due", up: true, txt: `Was due at ${fmtAt(t.at)}` }); }
+      else if (left <= 120) { s += 46; why.push({ k: "due", up: true, txt: `Due at ${fmtAt(t.at)}, in ${inMins(left)}` }); }
+      else { s += 30; why.push({ k: "due", up: true, txt: `Due today at ${fmtAt(t.at)}` }); }
+    }
+    else if (d === 1) { s += 30; why.push({ k: "due", up: true, txt: "Due tomorrow" + (t.at ? " at " + fmtAt(t.at) : "") }); }
+    else if (d <= 7) { s += 28 - d * 3; why.push({ k: "due", up: true, txt: `Due in ${d} days` }); }
+    else s += Math.max(0, 8 - d * 0.25);
+  }
+  s += [0, 0, 12, 24][t.imp];
+  if (t.imp === 3) why.push({ k: "imp", up: true, txt: "You marked it high importance" });
+  const age = ageDays(t);
+  s += Math.min(age * 1.2, 15);
+  if (age >= 7) why.push({ k: "age", up: true, txt: `On your list ${age} days` });
+  const took = st.avg ? `usually takes you ${fmtMins(mins)}` : fmtMins(mins);
+  if (ctx.time && mins > ctx.time) { s -= 45; fits = false; why.push({ k: "time", up: false, txt: `${st.avg ? "Usually takes you" : "Takes"} ${fmtMins(mins)}, you have ${ctx.time >= 999 ? "all day" : fmtMins(ctx.time)}` }); }
+  else if (mins <= 15) { s += 8; why.push({ k: "time", up: true, txt: `Quick win: ${took}` }); }
+  else why.push({ k: "time", up: true, txt: `Fits your time (${took})` });
+  const here = ctx.loc ? LOCMAP[ctx.loc] : null;
+  if (here && t.where && t.where !== "any" && t.where !== here) { s -= 60; fits = false; why.push({ k: "where", up: false, txt: `Needs you at ${WHERE.find((w) => w[0] === t.where)[1].toLowerCase()}` }); }
+  if (t.care) why.unshift({ k: "care", up: true, txt: `Added by your check-in (${t.careWhy || "how you're doing"}). Clears when you check in better, or by tomorrow` });
+  if (st.done >= 2) why.push({ k: "hist", up: true, txt: `You've done this ${st.done} times` });
+  if (t.eff > ctx.energy) { s -= 18 * (t.eff - ctx.energy); fits = false; why.push({ k: "eff", up: false, txt: "Needs more energy than you've got right now" }); }
+  else if (ctx.energy === 1 && t.eff === 1) { s += 6; why.push({ k: "eff", up: true, txt: "Easy on a low-energy day" }); }
+  if (ctx.cat && ctx.cat !== "any" && t.cat !== ctx.cat) { s -= 100; fits = false; }
+  if (t.rep > 0 && (t.lastDone || 0) >= today0() && (dueDays(t.due) ?? 1) > 0) { s -= 70; why.unshift({ k: "due", up: false, txt: "Already done today. Next one is " + dueLabel(t.due, t.at).replace(/^Due/, "due") }); }
+  // Future-dated tasks and repeats already done today can't be done right now.
+  const later = (d != null && d > 0) || (t.rep > 0 && (t.lastDone || 0) >= today0() && (dueDays(t.due) ?? 1) > 0);
+  if (later) { fits = false; if (!why.some((w) => w.k === "due" && !w.up)) why.unshift({ k: "due", up: false, txt: "Not until " + whenLabel(t.due, t.at) }); }
+  // Time of day: a "best time" window, or a repeating task with a set time later today (meds, routines).
+  let notNow = false; const w = winOf(t);
+  if (!later && w && !inWin(w)) { notNow = true; fits = false; s -= 30; why.unshift({ k: "tod", up: false, txt: `Best ${winLabel(w)}` }); }
+  const lf = atLeft(t);
+  if (!later && !notNow && t.rep > 0 && lf != null && lf > 90) { notNow = true; fits = false; s -= 30; why.unshift({ k: "tod", up: false, txt: `Not until ${fmtAt(t.at)}` }); }
+  if (ctx.loc === "trapped") fits = false;
+  return { s: Math.round(s), fits, why, later, notNow };
+}
+const TOD = [["any", "Any time"], ["am", "Morning"], ["pm", "Afternoon"], ["eve", "Evening"], ["night", "Night"]];
+const TODW = { am: [5, 12], pm: [12, 17], eve: [17, 22], night: [20, 26] };
+const winOf = (t) => t.win || TODW[t.tod] || null;
+const nowH = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
+const inWin = ([a, b]) => { const h = nowH(); return (h >= a && h < b) || (h + 24 >= a && h + 24 < b); };
+const hLbl = (h) => { h = h % 24; return h === 0 ? "midnight" : h === 12 ? "noon" : h < 12 ? h + " AM" : h - 12 + " PM"; };
