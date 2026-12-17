@@ -2912,3 +2912,5 @@ body:has(.trk-pop) .pt-dock, body:has(.trk-pop) .pt-float { display: none; }
 .pk-skip { margin: 6px 0 4px; }
 .pk-skip .linkish { font-size: 1rem; min-height: 44px; padding: 8px 0; }
 .pk .share-box { margin: 12px 0; }
+.priv-l { margin: 6px 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; }
+.priv-l b { color: var(--tx); }

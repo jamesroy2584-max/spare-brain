@@ -626,7 +626,7 @@ function vSitrep() {
         <div class="hb">${COACH.btn("ghost", "hb-co-d")}<p class="muted sm hb-d" id="hb-co-d">Skip the questions. Get one next step.</p></div>
         ${qBtns()}
       </div>
-      <p class="muted sm">Everything stays on this device. No account.</p>
+      <p class="muted sm">${PRIV_SHORT}</p>
     </section>`;
     const sosLine = SOS_LINE;
     return picCard() + NMPF.followCard() + NMSF.followCard() + COACH.card() + intro + PET.strip() + NMT.todayRow() + RT.todayCard() + NMHX.heatCard() + dtCard() + coachNote() + sosLine;
@@ -1049,6 +1049,9 @@ function sitList(sr) {
 
 /* Ask Perplexity: opens a pre-filled search in a new tab */
 const pplx = (q) => "https://www.perplexity.ai/search/new?q=" + encodeURIComponent(q.slice(0, 3000));
+/* v310: one honest privacy line and one full list, used everywhere */
+const PRIV_SHORT = "Your data is saved on this phone. No account. A few optional features use the internet. See Settings.";
+const PRIV_LIST = `<ul class="muted sm priv-l"><li><b>Shared list:</b> the list's name, its items, and the name you give yourself go to an online database, so the other person can see them.</li><li><b>Heat warnings:</b> the town you type, then its map location, go to a weather service for the forecast.</li><li><b>Online food search and barcodes:</b> the words or barcode number you look up go to two public food databases.</li><li><b>Ask Perplexity buttons:</b> when you tap one, your question goes to Perplexity. Some buttons also add your latest check-in, your top tasks, a short summary of your last 2 weeks of health and exercise, or the answers from that screen, to get better help.</li><li><b>Feedback:</b> only the email you choose to send.</li><li><b>Visit counter:</b> counts that the app was opened. No cookies, and nothing you type or track.</li></ul><p class="muted sm">Like any website, these services can see your internet address.</p>`;
 const askBtn = (q, label = "Ask Perplexity") => `<a class="btn ghost ask" href="${esc(pplx(q))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>${esc(label)}</a>${navigator.onLine ? "" : `<p class="muted fine off-note">You're offline. Ask Perplexity needs internet. The guides here still work.</p>`}`;
 // Curated "second opinion" prompt: every sitrep answer + top tasks + the guide we picked.
 const SR_NAMES = { loc: "Where", time: "Time", fuel: "Energy", body: "Body", head: "Head", fire: "Urgent", who: "Who's around", note: "Notes" };
@@ -1098,11 +1101,11 @@ function secondOpinion(sr) {
   return `<section class="second" aria-label="Second opinion">
     <p class="eyebrow">Optional</p>
     <h2>Want another opinion? Ask Perplexity.</h2>
-    <p class="muted">Sends your check-in answers and your top 3 tasks to Perplexity as one ready-made question. You get a short plan back.</p>
+    <p class="muted">Sends your check-in answers, your top tasks, and a short summary of your last 2 weeks of health and exercise to Perplexity as one ready-made question. You get a short plan back.</p>
     ${miss.length ? `<p class="muted sm">You skipped: ${esc(miss.join(", "))}. It still works. More answers give Perplexity more to go on.</p>` : `<p class="muted sm">You answered every check-in question.</p>`}
     <div class="cta-row">${askBtn(q, "Ask Perplexity with all of this")}</div>
     <details class="sent"><summary>See exactly what gets sent</summary><pre tabindex="0">${esc(q)}</pre></details>
-    <p class="muted fine">Your answers and task names go to Perplexity only if you tap. Needs internet.</p>
+    <p class="muted fine">This goes to Perplexity only if you tap. Needs internet.</p>
   </section>`;
 }
 function briefQuery(sr) { return fullPrompt(sr); }
@@ -2814,7 +2817,7 @@ function vMore() {
     ${PET.hbBox()}
     ${fbBox()}
     ${supBox()}
-    <p class="muted sm">Visits are counted anonymously: no cookies, and nothing you type or track. Your data stays on this phone.</p>
+    <p class="muted sm">Visits are counted anonymously: no cookies, and nothing you type or track.</p>
     <h1>Works offline</h1>
     <div class="off-box" id="m-off">${offStatus()}</div>
     <h2>How the app picks your next task</h2>
@@ -2845,7 +2848,7 @@ function vMore() {
     <p class="muted">Open any task, add a photo, then tap <b>Draw on photo</b>. Arrow: drag tail to tip. Circle and Box: drag across. Step #: tap. Label: type, then tap. Good for "which filter," "which bottle," "which breaker."</p>
 
     <h2>Your data</h2>
-    <p class="muted">Saved on this device only. No account. A few exceptions: if you turn on heat warnings, your town's map coordinates go to a weather service, and if you search foods online, only the search words go to two public food databases. Back up if you switch phones or clear your browser. The backup file has everything: tasks, trackers, settings, photos, and your Bubble Crawl game. For just the game, use Bag > Game save code inside Bubble Crawl.</p>
+    <p class="muted">Your data is saved on this phone. No account. A few optional features use the internet, and only if you use them:</p>${PRIV_LIST}<p class="muted">Back up if you switch phones or clear your browser. The backup file has everything: tasks, trackers, settings, photos, and your Bubble Crawl game. For just the game, use Bag > Game save code inside Bubble Crawl.</p>
     <p class="keep-line muted sm" id="m-keep">${keepLine()}</p>
     <p class="bak-line">Last backup file made: <b>${esc(bakAgo())}</b></p>
     <label class="bak-tog"><input type="checkbox" id="m-bak-on" ${S.bak.on ? "checked" : ""}> Remind me to back up once a month</label>
@@ -2864,7 +2867,7 @@ function vMore() {
     <ul class="muted terms">
       <li><b>Not a substitute for help.</b> Guides are general information, not medical, legal, or financial advice. In danger, call 911. In a mental health crisis, call or text 988.</li>
       <li><b>As is.</b> Spare Brain is free and comes with no guarantees. Use your own judgment.</li>
-      <li><b>Your stuff stays yours.</b> Tasks, notes, and check-ins are saved only on this device. Nothing is collected or sold. Heat warnings, if you turn them on, send only your town's coordinates to Open-Meteo for the forecast. Food search online sends only the words you type to USDA FoodData Central and Open Food Facts; what you eat stays on this phone.</li>
+      <li><b>Your stuff stays yours.</b> Your data is saved only on this phone. Nothing is collected or sold. A few optional features use the internet, only if you use them. Your data, above, lists exactly what each one sends.</li>
       <li><b>Sharing is welcome.</b> Send people the link. Please don't copy, resell, or republish the app or its guides without permission.</li>
       <li><b>Outside links</b> go to other sites with their own rules.</li>
     </ul>
@@ -3997,7 +4000,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 16, 2026 (309)";
+const APP_VER = "Dec 16, 2026 (310)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -4221,7 +4224,7 @@ const PK_N = 3;
 function vSetup() {
   const top = `<div class="sr-top"><button class="btn ghost sm" id="pk-back" ${pkStep ? "" : "hidden"}>Back</button><span class="muted sm">Step ${pkStep + 1} of ${PK_N}</span><span></span></div>
     <div class="bar" aria-hidden="true"><i style="width:${Math.round((pkStep / PK_N) * 100)}%"></i></div>`;
-  const skip = `<p class="pk-skip"><button class="linkish" id="pk-skip">Skip, I'll try the app first</button></p><p class="muted fine">You can change all of this later: Toolbox tab, then Settings and backup. Everything stays on this phone. No account needed.</p>`;
+  const skip = `<p class="pk-skip"><button class="linkish" id="pk-skip">Skip, I'll try the app first</button></p><p class="muted fine">You can change all of this later: Toolbox tab, then Settings and backup. ${PRIV_SHORT}</p>`;
   let body;
   if (pkStep === 0) body = `<p class="eyebrow">Welcome to Spare Brain</p>
     <h1>What do you want help with?</h1>
