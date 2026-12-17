@@ -99,7 +99,7 @@ function score(t, ctx = S.ctx) {
   else why.push({ k: "time", up: true, txt: `Fits your time (${took})` });
   const here = ctx.loc ? LOCMAP[ctx.loc] : null;
   if (here && t.where && t.where !== "any" && t.where !== here) { s -= 60; fits = false; why.push({ k: "where", up: false, txt: `Needs you at ${WHERE.find((w) => w[0] === t.where)[1].toLowerCase()}` }); }
-  if (t.care) why.unshift({ k: "care", up: true, txt: `Added by your check-in (${t.careWhy || "how you're doing"}). Clears when you check in better, or by tomorrow` });
+  if (t.care) why.unshift({ k: "care", up: true, txt: t.mine ? `Added by your check-in (${t.careWhy || "how you're doing"}). You changed it, so it stays until you finish or delete it` : `Added by your check-in (${t.careWhy || "how you're doing"}). Clears when you check in better, or by tomorrow` });
   if (st.done >= 2) why.push({ k: "hist", up: true, txt: `You've done this ${st.done} times` });
   if (t.eff > ctx.energy) { s -= 18 * (t.eff - ctx.energy); fits = false; why.push({ k: "eff", up: false, txt: "Needs more energy than you've got right now" }); }
   else if (ctx.energy === 1 && t.eff === 1) { s += 6; why.push({ k: "eff", up: true, txt: "Easy on a low-energy day" }); }
@@ -125,7 +125,7 @@ const hLbl = (h) => { h = h % 24; return h === 0 ? "midnight" : h === 12 ? "noon
 const winLabel = (w) => { const k = Object.keys(TODW).find((x) => TODW[x][0] === w[0] && TODW[x][1] === w[1]); return k ? `in the ${TOD.find((x) => x[0] === k)[1].toLowerCase()}`.replace("in the night", "at night") + ` (${hLbl(w[0])} to ${hLbl(w[1])})` : `between ${hLbl(w[0])} and ${hLbl(w[1])}`; };
 const active = () => S.tasks.filter((t) => !t.done && !(t.snooze && t.snooze > Date.now()));
 const repResting = (t) => t.rep > 0 && !t.done && (t.lastDone || 0) > 0 && (dueDays(t.due) ?? 0) > 0; // repeat done, next one not due yet
-const todayRanked = () => ranked().filter((r) => !repResting(r.t) && !RT.missed(r.t)); // missed routines sit on the routine card, not your Top 3 // Today screen: finished repeats live in the list's "Done for now" group
+const todayRanked = (ctx) => ranked(ctx || S.ctx).filter((r) => !repResting(r.t) && !RT.missed(r.t)); // missed routines sit on the routine card, not your Top 3 // Today screen: finished repeats live in the list's "Done for now" group
 // v248: one shared Top 3 order (Today card, the bot, check-in). Today's tasks first, fit or not, then other days.
 //  1 due today/overdue, fits, no time or its time has come   2 same, timed later today (earliest first)
 //  3 due today/overdue that don't fit right now (shown with the reason)   4 no date, fits   5 another day, OK early, fits apart from the date
@@ -619,11 +619,11 @@ function vSitrep() {
     if (sosView || triKey) return `<div class="sos-top" hidden><button class="btn ghost sm" id="sos-back">← Back</button></div>` + vTriage();
     const intro = `<section class="sr-intro card-next">
       <p class="eyebrow">Start here</p>
-      <h1>Check in</h1>
+      <h1>What's going on?</h1>
       <p class="muted">A few quick questions: how much time you have, your energy, where you are, how your body feels, and how you're feeling. Adding a note is optional. Then the app suggests what to do first.</p>
       <div class="cta-row stack">
-        <button class="btn primary xl" id="sr-new">Check in</button>
-        ${active().length ? COACH.btn("ghost") : ""}
+        <div class="hb"><button class="btn primary xl" id="sr-new" aria-describedby="hb-sr-d">Help for right now</button><p class="muted sm hb-d" id="hb-sr-d">Tell SB what's going on so the help fits.</p></div>
+        <div class="hb">${COACH.btn("ghost", "hb-co-d")}<p class="muted sm hb-d" id="hb-co-d">Skip the questions. Get one next step.</p></div>
         ${qBtns()}
       </div>
       <p class="muted sm">Everything stays on this device. No account.</p>
@@ -916,7 +916,10 @@ function vCoachG() { // v239: the Coach shows the task's guide right under its b
   if (!g) return h; guideId = g.id; guideFrom = "coach";
   return h + `<div class="tk-g co-g ${g.title.trim().toLowerCase() === t.title.trim().toLowerCase() ? "same" : ""}">${vGuide()}</div><div class="tk-acts tk-end"><button class="btn good lg" data-co-end>Done, check it off</button></div>`;
 }
-const COACH = window.NMCoach({ inlineGuide: true, fit: (t) => !!t.fit, meta: (t) => taskMeta(t), edit: (t) => openEditor(t), hc: (t) => DC.isHc(t), S: () => S, save: () => save(), render: () => render(), go: (v) => go(v), esc: (s) => esc(s), ranked: () => todayRanked(), left: (t) => atLeft(t), at: (t) => fmtAt(t.at), inMins: (n) => inMins(n), complete: (t) => complete(t), focus: (t) => t && openFocus(t),
+const COACH = window.NMCoach({ inlineGuide: true, fit: (t) => !!t.fit, meta: (t) => taskMeta(t), edit: (t) => openEditor(t), hc: (t) => DC.isHc(t), S: () => S, save: () => save(), render: () => render(), go: (v) => go(v), esc: (s) => esc(s), ranked: (c) => todayRanked(c),
+  // v304: a check-in under 3 hours old is current. Anything older is not treated as a fact: pick something short and easy, and say so.
+  ctx: () => { const sr = S.sitrep; return sr && sr.at && Date.now() - sr.at < 3 * 36e5 ? { fresh: true, ago: timeAgo(sr.at), ctx: S.ctx } : { fresh: false, ctx: { time: 15, energy: 1, cat: "any", loc: null } }; },
+  checkin: () => { draftSR = {}; sq = 0; go("sitrep"); }, empty: () => !active().length, guides: () => { gOnly = ""; gPick = null; go("guides"); }, left: (t) => atLeft(t), at: (t) => fmtAt(t.at), inMins: (n) => inMins(n), complete: (t) => complete(t), focus: (t) => t && openFocus(t),
   task: (id) => S.tasks.find((t) => t.id === id), toy: (k) => openClk(k), guide: (id) => GUIDES.find((g) => g.id === id), fmtMins: (n) => fmtMins(n), effMins: (t) => effMins(t),
   bindGuides: (m) => $$("[data-guide]", m).forEach((b) => b.onclick = () => { guideFrom = view === "coach" || view === "sitrep" ? "brief" : view; guideId = b.dataset.guide; go("guide"); }) });
 function finishSR(sr) {
@@ -1321,7 +1324,7 @@ function vBrief() {
       <p class="read-t rc-row">${readHTML(sr)}</p>
       ${vw}
     </section>
-    <div class="co-row">${active().length ? COACH.btn() : ""}${qBtns()}</div>
+    <div class="co-row"><div class="hb">${COACH.btn("primary", "hb-co-d2")}<p class="muted sm hb-d" id="hb-co-d2">Skip the questions. Get one next step.</p></div>${qBtns()}</div>
     ${NMPF.followCard()}${NMSF.followCard()}
     ${COACH.card()}
     ${sr.loc === "trapped" ? "" : mealAsk() + NMT.todayRow() + RT.todayCard()}
@@ -1339,7 +1342,7 @@ function vBrief() {
       ${urg ? `<p class="read-call read-911">If anyone is in danger, call 911 first.</p>` : ""}${urg ? needsL : ""}${noMatch}
       ${urg ? "" : vw}
     </section>
-    <div class="co-row">${active().length ? COACH.btn() : ""}${qBtns()}</div>
+    <div class="co-row"><div class="hb">${COACH.btn("primary", "hb-co-d2")}<p class="muted sm hb-d" id="hb-co-d2">Skip the questions. Get one next step.</p></div>${qBtns()}</div>
     ${NMPF.followCard()}${NMSF.followCard()}
     ${COACH.card()}
     ${CARE.card(sr)}
@@ -3009,10 +3012,14 @@ $("#ed-form").onsubmit = async (e) => {
   E.rep = +$("#f-rep").value; if (E.rep !== 1) delete E.dow; E.notes = $("#f-notes").value.trim();
   if (E.photo?.kind === "data") { const key = "p_" + E.id; await photos.set(key, E.photo.data); E.photo = { kind: "idb", key }; }
   const isNew = E._isNew; delete E._isNew;
+  // v303: changing an automatic care task in any way except its due date or time makes it yours, so the app stops clearing it.
+  let madeMine = false;
+  if (E.care && !E.mine && !isNew) { const o = S.tasks.find((x) => x.id === E.id); const K = ["title", "notes", "cat", "mins", "imp", "eff", "rep", "where", "photo", "anno", "dpic", "guide", "dow"];
+    if (o && K.some((k) => JSON.stringify(o[k] ?? null) !== JSON.stringify(E[k] ?? null))) { E.mine = Date.now(); madeMine = true; } }
   { const was = S.tasks.find((x) => x.id === E.id)?.dpic; if (was && was !== E.dpic) NMPic.del(was); if (!E.dpic) { delete E.dpic; delete E.dar; } }
   const i = S.tasks.findIndex((x) => x.id === E.id);
   if (i >= 0) S.tasks[i] = E; else S.tasks.push(E);
-  S.started = true; store.last = save(); ed.close(); render(); toast(store.last !== "ok" && store.persistent ? "Changed, but this phone didn't save it. Make a backup soon." : isNew ? "Added to your List." : "Task saved.");
+  S.started = true; store.last = save(); ed.close(); render(); toast(store.last !== "ok" && store.persistent ? "Changed, but this phone didn't save it. Make a backup soon." : isNew ? "Added to your List." : madeMine ? "Task saved. You changed it, so it's yours now. The app won't clear it." : "Task saved.");
 };
 // v262: one shared photo piece for meds, Where I put it, Felt off, and "done looks like". Take or choose, saved on this phone.
 const NMPic = window.NMPic = {
@@ -3990,7 +3997,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 16, 2026 (302)";
+const APP_VER = "Dec 16, 2026 (304)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);

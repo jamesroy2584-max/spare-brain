@@ -7,7 +7,8 @@
 window.NMCoach = function (C) {
   const $ = (s, m = document) => m.querySelector(s), esc = (s) => C.esc(s);
   let skip = new Set(), brk = 0, nDone = 0, paceAsk = false, pin = null;
-  const low = () => (C.S().ctx?.energy || 2) === 1;
+  const cx = () => (C.ctx ? C.ctx() : { fresh: true, ctx: C.S().ctx });
+  const low = () => (cx().ctx?.energy || 2) === 1;
   const paceAt = () => (low() ? 2 : 3);
   // v225: only on a rough day (low energy, high pain, anxious, overwhelmed, or tired at the latest check-in today). On a good run it stays out of the way.
   const rough = () => { if (low()) return true; const S = C.S(), sr = S.sitrep || S.lastSitrep; if (!sr || !sr.at || Date.now() - sr.at > 16 * 36e5) return false; return !!(sr.pain >= 6 || sr.body === 3 || (sr.head || []).includes("anxious") || (sr.head || []).includes("overwhelmed") || sr.fuel === 1); };
@@ -16,9 +17,9 @@ window.NMCoach = function (C) {
   // v151: a task with a set time today waits until 15 minutes before it. "Just tell me what to do" means now, not soon.
   const EARLY = 15, tooSoon = (t) => { const l = C.left(t); return l != null && l > EARLY; };
   // v294: after Edit details, the same task stays on screen even if the edit means it no longer fits right now. It says why, instead of quietly swapping in a different task.
-  function pick() { if (pin) { const P = C.ranked().find((r) => r.t.id === pin && !r.t.done); if (P) return P; pin = null; }
-    const L = C.ranked().filter((r) => r.fits && !skip.has(r.t.id) && !tooSoon(r.t)); return L.find((r) => r.t.care) || L[0] || null; }
-  function nextTimed() { return C.ranked().filter((r) => r.fits && !skip.has(r.t.id) && tooSoon(r.t)).map((r) => r.t).sort((a, b) => C.left(a) - C.left(b))[0] || null; }
+  function pick() { if (pin) { const P = C.ranked(cx().ctx).find((r) => r.t.id === pin && !r.t.done); if (P) return P; pin = null; }
+    const L = C.ranked(cx().ctx).filter((r) => r.fits && !skip.has(r.t.id) && !tooSoon(r.t)); return L.find((r) => r.t.care) || L[0] || null; }
+  function nextTimed() { return C.ranked(cx().ctx).filter((r) => r.fits && !skip.has(r.t.id) && tooSoon(r.t)).map((r) => r.t).sort((a, b) => C.left(a) - C.left(b))[0] || null; }
   function view() {
     const head = `<p class="muted sm co-n">${nDone ? `${nDone} done this round` : "Coach"}</p>`;
     if (brk > Date.now()) {
@@ -33,20 +34,24 @@ window.NMCoach = function (C) {
         <div class="co-acts"><button class="btn primary xl" id="co-brk">Take the break</button><button class="btn ghost lg" id="co-more">One more first</button><button class="btn ghost lg" id="co-stop">I'm done for now</button></div></section>`;
     }
     const r = pick();
-    const nx = r ? null : nextTimed();
+    const nx = r ? null : nextTimed(), X = cx();
+    const basis = `<p class="co-meta co-basis">${X.fresh ? `Based on your check-in ${esc(X.ago)}.` : "No recent check-in, so I looked for something short and easy."} <button class="linkish" id="co-upd">Update</button></p>`;
+    if (!r && C.empty?.()) return `<section class="coach">${head}<p class="eyebrow">Your List is empty</p><h1 class="co-t">Nothing to do on your List</h1>
+      <p class="co-why">That's allowed. If you want something, rest counts, and so does a slow breath.</p>
+      <div class="co-acts"><button class="btn primary xl" id="co-breathe">Breathe with me</button><button class="btn ghost lg" id="co-guides">Browse guides</button><button class="btn ghost lg" id="co-upd2">Help for right now</button><button class="btn ghost lg" id="co-stop">Done for now</button></div></section>`;
     if (!r) return `<section class="coach">${head}<p class="eyebrow">All set</p><h1 class="co-t">Nothing else fits right now</h1>
       ${nx ? `<p class="co-meta">Next up at ${esc(C.at(nx))}: ${esc(nx.title)}, in ${esc(C.inMins(C.left(nx)))}. I'll hand it to you when it's time.</p>` : ""}
-      <p class="co-why">${nDone ? `You did ${nDone}. That's the day handled. ` : ""}Rest counts as doing something. Check in again later and I'll pick again.</p>
-      <div class="co-acts"><button class="btn primary xl" id="co-stop">Done for now</button>${skip.size ? `<button class="btn ghost lg" id="co-reset">Show the ones I passed on</button>` : ""}</div></section>`;
+      <p class="co-why">${nDone ? `You did ${nDone}. That's the day handled. ` : ""}Rest counts as doing something. Nothing was skipped or marked late.</p>${basis}
+      <div class="co-acts"><button class="btn primary xl" id="co-stop">Done for now</button><button class="btn ghost lg" id="co-breathe">Breathe with me</button>${skip.size ? `<button class="btn ghost lg" id="co-reset">Show the ones I passed on</button>` : ""}</div></section>`;
     const t = r.t, steps = (t.notes || "").split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 4), g = t.guide && C.guide(t.guide);
     const pinNo = pin === t.id && (!r.fits || tooSoon(t)) ? [...r.why.filter((w) => !w.up).map((w) => w.txt), ...(tooSoon(t) ? [`It has a set time of ${C.at(t)}. This screen hands you timed tasks 15 minutes before their time`] : [])] : [];
     const why = r.why.find((w) => w.up && w.k === "care") || r.why.find((w) => w.up && w.k === "due") || r.why.find((w) => w.up);
     return `<section class="coach">${head}<p class="eyebrow">Do this one</p>
       <h1 class="co-t">${esc(t.title)}</h1>
-      ${C.meta ? `<p class="co-meta co-meta2">${C.meta(t)}</p>${why && why.k !== "due" ? `<p class="co-meta co-why2">${esc(why.txt.replace(/\. Clears.*$/, ""))}</p>` : ""}` : `<p class="co-meta">${esc(C.fmtMins(C.effMins(t)))}${why ? " · " + esc(why.txt.replace(/\. Clears.*$/, "")) : ""}</p>`}
+      ${C.meta ? `<p class="co-meta co-meta2">${C.meta(t)}</p>${why && why.k !== "due" ? `<p class="co-meta co-why2">${esc(why.txt.replace(/\. (Clears|You changed).*$/, ""))}</p>` : ""}` : `<p class="co-meta">${esc(C.fmtMins(C.effMins(t)))}${why ? " · " + esc(why.txt.replace(/\. (Clears|You changed).*$/, "")) : ""}</p>`}
       ${pinNo.length ? `<div class="co-pin"><p><b>Saved. After your changes, this task doesn't fit your check-in right now:</b> ${esc([...new Set(pinNo)].join(". "))}.</p><p>It's still on your List. Tap Done if you do it anyway, or Not now to see a task that fits.</p></div>` : ""}
       ${steps.length ? `<ol class="co-steps">${steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>` : ""}
-      <p class="co-why muted">${esc(line())}</p>
+      <p class="co-why muted">${esc(line())}</p>${pin === t.id ? "" : basis}
       ${C.hc?.(t) && !steps.length ? `<p class="co-why">One question at a time: meds, food, pain, anything new, skin, mood. About 2 minutes.</p>` : ""}
       <div class="co-acts">${C.hc?.(t) ? `<button class="btn primary xl" data-dc data-id="${t.id}">Walk me through it</button><button class="btn ghost lg" id="co-done" data-id="${t.id}">Already did it</button>` : `<button class="btn primary xl" id="co-done" data-id="${t.id}">Done</button>`}
         ${C.fit?.(t) ? `<button class="btn ghost lg" data-dc data-id="${t.id}">Open the exercise</button>` : ""}${C.hc?.(t) ? "" : `<button class="btn ghost lg" id="co-start" data-id="${t.id}">Start a timer</button>`}
@@ -60,6 +65,7 @@ window.NMCoach = function (C) {
     on("co-reset", () => { skip.clear(); C.render(); });
     on("co-back", () => { brk = 0; C.render(); });
     on("co-breathe", () => C.toy("breathe"));
+    on("co-upd", () => { pin = null; C.checkin?.(); }); on("co-upd2", () => { pin = null; C.checkin?.(); }); on("co-guides", () => C.guides?.());
     on("co-brk", () => { paceAsk = false; brk = Date.now() + 15 * 6e4; C.render(); });
     on("co-more", () => { paceAsk = false; C.render(); });
     on("co-skip", (b) => { pin = null; skip.add(b.dataset.id); C.render(); });
@@ -69,7 +75,7 @@ window.NMCoach = function (C) {
     C.bindGuides(m);
   }
   function open() { skip = new Set(); pin = null; paceAsk = false; if (brk && brk < Date.now()) brk = 0; C.go("coach"); }
-  const btn = (cls = "primary") => `<button class="btn ${cls} xl co-open" data-coach>Just tell me what to do</button>`;
+  const btn = (cls = "primary", d) => `<button class="btn ${cls} xl co-open" data-coach${d ? ` aria-describedby="${d}"` : ""}>Just tell me what to do</button>`;
 
   // ---- nurse follow-up ----
   const ISSUE = (sr) => sr.pain >= 6 || sr.body === 3 ? "pain" : (sr.head || []).includes("anxious") ? "anx" : (sr.head || []).includes("overwhelmed") ? "over" : sr.fuel === 1 ? "tired" : null;
@@ -109,7 +115,7 @@ window.NMCoach = function (C) {
       const S = C.S(), sr = S.lastSitrep, a = b.dataset.nu;
       if (a === "ok") { S.nurse = { ...(S.nurse || {}), show: false }; C.save(); C.render(); return; }
       const k = ISSUE(sr), n = { for: sr.at, k, t: Date.now(), show: true };
-      if (a === "better") { const ids = Q[k][1], gone = S.tasks.filter((t) => t.care && !t.done && ids.includes(t.care)); S.tasks = S.tasks.filter((t) => !gone.includes(t)); n.ans = "better"; n.cleared = gone.map((t) => t.title).join(", "); }
+      if (a === "better") { const ids = Q[k][1], gone = S.tasks.filter((t) => t.care && !t.done && !t.mine && ids.includes(t.care)); /* v303: keep care tasks the person changed */ S.tasks = S.tasks.filter((t) => !gone.includes(t)); n.ans = "better"; n.cleared = gone.map((t) => t.title).join(", "); }
       else if (a === "same") { n.ans = "same"; n.snooze = Date.now() + 2 * 3600e3; }
       else n.ans = "worse";
       S.nurse = n; C.save(); C.render();

@@ -49,7 +49,7 @@ window.NMCare = function (C) {
   // Drop care tasks that are stale (open too long, or finished a while ago). Called on render.
   function tidy() {
     const S = C.S(), now = Date.now(), n = S.tasks.length;
-    S.tasks = S.tasks.filter((t) => !t.care || (t.done ? now - t.done < LIFE : now - t.created < LIFE));
+    S.tasks = S.tasks.filter((t) => !t.care || t.mine || (t.done ? now - t.done < LIFE : now - t.created < LIFE)); // v303: never clear a care task the person changed
     if (S.tasks.length !== n) C.save();
   }
   function run(sr) {
@@ -57,7 +57,7 @@ window.NMCare = function (C) {
     tidy();
     const open = () => S.tasks.filter((t) => t.care && !t.done);
     for (const t of open()) { const r = R.find((x) => x[0] === t.care); if (!r) continue; const why = r[9](sr);
-      if (why && !r[8](sr)) { S.tasks = S.tasks.filter((x) => x !== t); out.gone.push([r[1], why]); } else out.keep.push(r[1]); }
+      if (why && !r[8](sr) && !t.mine) { S.tasks = S.tasks.filter((x) => x !== t); out.gone.push([r[1], why]); } else out.keep.push(t.mine ? `${t.title} (you changed it, so it stays)` : r[1]); }
     for (const r of R) {
       if (c.off.includes(r[0]) || open().length >= MAX) continue;
       if (["meds", "eat", "water", "wash", "teeth"].includes(r[0]) && C.covered?.(r[0])) continue; // a daily routine already has it

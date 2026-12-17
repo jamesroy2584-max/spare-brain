@@ -2902,3 +2902,9 @@ body:has(.trk-pop) .pt-dock, body:has(.trk-pop) .pt-float { display: none; }
 .fd-sgb { display: flex; gap: 6px; flex-wrap: wrap; }
 
 .fd-h3 { font-size: 1rem; margin: 14px 0 4px; }
+/* v304: Today help buttons with a short line under each */
+.hb { display: flex; flex-direction: column; width: 100%; }
+.hb .btn { width: 100%; }
+.hb-d { margin: 6px 2px 4px; }
+.co-row .hb { flex: 1 1 100%; }
+.co-basis .linkish { margin-left: 4px; }

@@ -64,7 +64,7 @@ window.GUIDES.push(
   voice: "A nurse doesn't ask how you feel in general. She checks specific things. Do the same, once a day, same time.",
   callouts: ["Meds taken? Water and food in?", "Pain number, compared to your usual.", "Fever or anything new? Write it down. New or worse for 24 hours or more? Call your doctor."],
   steps: [
-    "Pick a time and stick to it, like right after morning meds. The Check in button covers most of this.",
+    "Pick a time and stick to it, like right after morning meds. The Help for right now button covers most of this.",
     "Meds: taken? If you missed one, check the label or call your pharmacist. Don't double up unless they say to.",
     "Water and food: had a drink and something to eat in the last few hours? Dark pee means drink more.",
     "Pain: number from 0 to 10. Same as usual, or higher? Log it in the pain tracker if it's up.",
@@ -88,7 +88,7 @@ window.GUIDES.push(
     "Meds and a full glass of water. Keep both next to the bed or by the coffee so you don't have to find anything.",
     "Something easy to eat. Same breakfast most days is a feature, not a rut.",
     "Toilet and a quick wash. Washcloth counts. Sitting counts.",
-    "Now tap Check in. Fog lifts a bit after food and water, so your answers are more honest.",
+    "Now tap Help for right now. Fog lifts a bit after food and water, so your answers are more honest.",
     "Tap \"Just tell me what to do\" and do the first task the app picks.",
     "Fog not lifting after an hour, or worse than usual for days? Note it for your neurologist. Bad sleep, heat, infection, and some meds can all add to fog.",
     NOTE
