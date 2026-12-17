@@ -345,7 +345,7 @@ function render() {
   $$(".tabs button").forEach((b) => b.dataset.view === tabOf(view) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   const m = $("#main");
   scrSave(m);
-  const V = { setup: [vSetup, bSetup], lvmore: [vLvMore, bLvMore], rt: [RT.view, (m) => { m.querySelector(".wit")?.insertAdjacentHTML("afterend", SLP.rtBox()); RT.bView(m); bWit(m); }], sitrep: [vSitrep, bSitrep], brief: [vBrief, bBrief], list: [vList, bList], task: [vTask, bTask], guides: [vGuides, bGuides], guide: [vGuide, bGuide], gset: [vGset, bGset], dates: [vDates, bDates], spot: [vSpot, bSpot], skin: [vSkin, bSkin], money: [vMoney, bMoney], fit: [vFit, bFit], hx: [NMHX.vHx, NMHX.bHx], more: [vMore, bMore], toys: [vToys, bToys], health: [vHealth, bHealth], tools: [vTools, bTools], sf: [NMSF.view, NMSF.bind], pain: [NMP.vPain, NMP.bPain], dc: [DC.view, DC.bind], food: [FOOD.view, (m) => FOOD.bind(m)], stim: [STIM.view, (m) => STIM.bind(m)], pf: [NMPF.view, NMPF.bind], nf: [NMNF.view, NMNF.bind], meds: [MEDS.view, MEDS.bind], night: [NIGHT.view, (m) => { NIGHT.bind(m); bindGuideLinks(m); }], per: [PER.view, PER.bind], coach: [vCoachG, (m) => { COACH.bind(m); if ($(".co-g", m)) { bGuide(m); $$("[data-co-end]", m).forEach((b) => b.onclick = () => $("#co-done", m)?.click()); } }], trk: [NMT.view, NMT.bView], mv: [MVT.view, MVT.bind], pet: [PET.view, PET.bind] }[view];
+  const V = { setup: [vSetup, bSetup], lvmore: [vLvMore, bLvMore], rt: [RT.view, (m) => { m.querySelector(".wit")?.insertAdjacentHTML("afterend", SLP.rtBox()); RT.bView(m); bWit(m); }], sitrep: [vSitrep, bSitrep], brief: [vBrief, bBrief], list: [vList, bList], task: [vTask, bTask], guides: [vGuides, bGuides], guide: [vGuide, bGuide], gset: [vGset, bGset], dates: [vDates, bDates], spot: [vSpot, bSpot], skin: [vSkin, bSkin], money: [vMoney, bMoney], fit: [vFit, bFit], hx: [NMHX.vHx, NMHX.bHx], more: [vMore, bMore], toys: [vToys, bToys], health: [vHealth, bHealth], tools: [vTools, bTools], sf: [NMSF.view, NMSF.bind], pain: [NMP.vPain, NMP.bPain], dc: [DC.view, DC.bind], food: [FOOD.view, (m) => FOOD.bind(m)], stim: [STIM.view, (m) => STIM.bind(m)], pf: [NMPF.view, NMPF.bind], nf: [NMNF.view, NMNF.bind], meds: [MEDS.view, MEDS.bind], night: [NIGHT.view, (m) => { NIGHT.bind(m); bindGuideLinks(m); }], per: [PER.view, PER.bind], coach: [vCoachG, (m) => { COACH.bind(m); if ($(".co-g", m)) { bGuide(m); $$("[data-co-end]", m).forEach((b) => b.onclick = () => $("#co-done", m)?.click()); } }], trk: [NMT.view, NMT.bView], mv: [MVT.view, MVT.bind], pet: [PET.view, PET.bind], decide: [DH.view, DH.bind] }[view];
   document.body.dataset.view = view;
   m.innerHTML = V[0]();
   if (/^(sitrep|brief|health)$/.test(view) && !(view === "sitrep" && (sosView || triKey))) { const sc = lvCard("sl", SLP.card), ns = sc || NIGHT.strip(); if (ns) { m.insertAdjacentHTML("afterbegin", ns); NIGHT.bindStrip(m); } } // v185
@@ -422,7 +422,7 @@ function openFit() { if (view !== "fit") fitFrom = view === "guide" ? "guides" :
 /* Navigation: an in-app back stack, one browser-history guard so a swipe-back steps back instead of closing the app, and a header Back button. */
 const ROOTV = new Set(["sitrep", "brief"]);
 const TAB_OF = { sitrep: "brief", brief: "brief", coach: "brief", list: "list", toys: "toys", fit: "fit", health: "health", hx: "health", pain: "health", dc: "health", food: "health", stim: "health", pf: "health", sf: "health", nf: "health", meds: "health", per: "health", night: "health", trk: "health", mv: "health", pet: "toys", rt: "list", tools: "tools", guides: "tools", gset: "tools", dates: "tools", money: "tools", more: "tools" };
-function tabOf(v) { if (v === "task") return taskFrom === "task" ? "list" : tabOf(taskFrom); if (v === "guide") return { health: "health", pf: "health", sf: "health", nf: "health", brief: "brief", sitrep: "brief", list: "list" }[guideFrom] || "tools"; return TAB_OF[v] || v; }
+function tabOf(v) { if (v === "decide") return DH.from() === "bot" ? tabOf("pet") : "tools"; if (v === "task") return taskFrom === "task" ? "list" : tabOf(taskFrom); if (v === "guide") return { health: "health", pf: "health", sf: "health", nf: "health", brief: "brief", sitrep: "brief", list: "list" }[guideFrom] || "tools"; return TAB_OF[v] || v; }
 let NAV = [], shownGuide = null, navArmed = false, navExitT = 0;
 function navArm() { if (navArmed) return; try { history.pushState({ nm: 1 }, ""); navArmed = true; } catch {} }
 function navBack() {
@@ -441,6 +441,7 @@ function navBack() {
   if (view === "sf" && NMSF.back()) return true;
   if (view === "nf" && NMNF.back()) return true;
   if (view === "meds" && MEDS.back()) return true;
+  if (view === "decide" && DH.back()) return true; // v318: a step back inside Compare two choices
   if (view === "hx" && $("#hx-back") && NAV.length === 0) { go("health", { back: 1 }); return true; }
   if (petWith && petWith.ext && view !== "pet") petWith = null; // v238: started from Today or Coach, so Back goes straight back there
   if (petWith && view !== "pet") { const w = petWith; petWith = null; const t = NAV[NAV.length - 1]; if (t && t.v === "pet") NAV.pop(); if (w.ext) PET.setStay(w); else PET.openStay(); go("pet", { back: 1 }); window.scrollTo(0, 0); return true; } // v230: Back after a task with the bot returns to side by side
@@ -3930,6 +3931,7 @@ function vTools() {
     ["spot", "Where I put it", "Take a photo of where you stored something, then search for it later.", '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'],
     ["money", "Money", "Bills, budgets, and money guides. Rules of thumb, not financial advice.", '<path d="M12 3v18M16.5 7.5C16 6 14.3 5 12 5 9.2 5 7.5 6.4 7.5 8.3c0 4.4 9 2.6 9 7.2 0 2-1.9 3.5-4.5 3.5-2.4 0-4.2-1-4.8-2.7"/>'],
     ["soc", "Pocket Socrates", "Stuck on a thought that keeps repeating? Answer one question at a time to test whether the thought is true.", '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>'],
+    ["decide", "Compare two choices", "Stuck between two options? Say what matters, rate each one, and see which fits your answers.", '<path d="M4 7h7M4 17h7M15 7l3 3 3-3M18 10V4M15 17l3-3 3 3M18 14v6"/>'],
     ["more", "Settings and backup", "Backups, turning parts of the app on or off, sharing the app, and how the app picks your next task.", '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>']];
   return `<section class="list-h"><div><h1>Toolbox</h1><p class="muted">Phone tools, guides, lists, and settings.</p></div></section>
     <h2 class="toy-gh">Phone tools</h2>${NMK.tiles()}
@@ -3943,7 +3945,7 @@ function vTools() {
 }
 function bTools(m) {
   bindLook(m); bWit(m);
-  $$("[data-tool]", m).forEach((b) => b.onclick = () => { const k = b.dataset.tool; if (k === "guides") { gOnly = ""; gPick = null; } go(k); });
+  $$("[data-tool]", m).forEach((b) => b.onclick = () => { const k = b.dataset.tool; if (k === "guides") { gOnly = ""; gPick = null; } if (k === "decide") DH.start("toolbox"); go(k); });
   $$("[data-ts]", m).forEach((b) => b.onclick = () => { S.ts = +b.dataset.ts; save(); applyTs(); render(); });
   NMK.bindTiles(m);
   const lc = $("#light-copy", m); if (lc) lc.onclick = async () => { const u = SHARE_URL + "light/index.html"; try { await navigator.clipboard.writeText(u); toast("Link copied. Paste it in Safari or Chrome."); } catch (e) { window.prompt("Copy this link:", u); } };
@@ -4013,7 +4015,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 17, 2026 (317)";
+const APP_VER = "Dec 17, 2026 (318)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -4134,7 +4136,11 @@ function walkIn(t) { // v228: open a health check or exercise task; the bot foll
   if (!t) return; if (PET.hb() === "around" && PET.rawName()) { const f = view; if (petStart(t.id, t.title)) { petFrom = f; petWith.ext = true; return; } }
   if (DC.isHc(t)) openDC(); else if (t.fit) openFitAt(fitOpenOf(t.fit)); }
 const petCan = (t) => !!t && (DC.isHc(t) || !!t.fit || !!gOf(t));
+/* v318: Compare two choices. Leaving pops the back stack directly so the tool's own step-back doesn't run again. */
+var DH = window.NMDecide({ esc, toast, render: () => render(), botName: () => PET.rawName(), botOn: () => !!PET.rawName(),
+  leave: () => { const e = NAV.pop(); if (e) { if (e.v === "guide") guideId = e.g; if (e.v === "task" && e.k) taskId = e.k; if (e.v === "guides") gOnly = e.o || ""; go(e.v, { back: 1 }); } else go("tools", { back: 1 }); } });
 var PET = window.NMPet({ $, $$, esc, isoOff, save, toast, S: () => S, wind: () => SLP.windLine(), sleep: () => SLP.taps(),
+  decide: () => { petWith = null; DH.start("bot"); go("decide"); }, // v318
   toys: () => { petWith = null; go("toys"); window.scrollTo(0, 0); },
   meta: (id) => { const t = S.tasks.find((x) => x.id === id); return t ? taskMeta(t) : ""; },
   title: (id) => S.tasks.find((x) => x.id === id)?.title || "",

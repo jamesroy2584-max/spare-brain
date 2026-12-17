@@ -604,7 +604,7 @@ function view() {
     ${N.length ? `<div class="pt-nd">${N.map((x) => `<div class="hb-row"><p>${esc(x.q)}</p>${x.act ? `<button class="btn ghost sm" data-pt-do="${x.act}">${esc(x.b)}</button>` : ""}</div>`).join("")}</div>` : ""}
     ${!st.low && P().ask !== today() ? `<div class="pt-ask"><p><b>${nm()} could use a hand</b></p><p>“${esc(askNow()[1])}”</p><div class="pt-acts"><button class="btn primary sm" data-pt-ask>Let's do it</button><button class="btn ghost sm" data-pt-askno>Not today</button></div></div>` : ""}
     <h2 class="pt-h2">Other things to do together</h2>
-    <div class="pt-grid"><button class="btn ghost" data-pt-br>Breathe with me</button><button class="btn ghost" data-pt-m="hang">Hang out</button><button class="btn ghost" data-pt-m="doodle">Doodle together</button><button class="btn ghost" data-pt-m="tell">Tell me about it</button><button class="btn ghost" data-pt-m="hug">Hug</button></div>
+    <div class="pt-grid"><button class="btn ghost" data-pt-br>Breathe with me</button><button class="btn ghost" data-pt-m="hang">Hang out</button><button class="btn ghost" data-pt-m="doodle">Doodle together</button><button class="btn ghost" data-pt-m="tell">Tell me about it</button><button class="btn ghost" data-pt-m="hug">Hug</button><button class="btn ghost" data-pt-dh>Help me decide</button></div>
     ${radioV()}
     <section class="pt-peb"><h2 class="pt-h2">Pebbles <span class="pt-pbn">${p.pb}</span></h2>
       ${p.notes.length ? `<p class="sm">“${esc(p.notes[0].t)}”${nw ? " <b>New.</b>" : ""}</p>` : `<p class="muted sm">${nm()} brings you a pebble when you take care of yourself. Up to 3 a day.</p>`}<button class="btn ghost sm" data-pt-m="shop">Pebble shop</button></section>
@@ -637,6 +637,7 @@ function bind(m) {
   hbBind(m); LIFE.bind(m);
   $$("[data-pt-nd]", m).forEach((b) => b.onchange = () => { p.nd[b.dataset.ptNd] = b.checked; save(); });
   $$("[data-pt-do]", m).forEach((b) => b.onclick = () => { const a = b.dataset.ptDo; if (a.startsWith("trk:")) { const k = a.slice(4), d = today(); H.logTrk(k); p.own ||= {}; (p.own[d] ||= []).includes(k) || p.own[d].push(k); Object.keys(p.own).sort().slice(0, -21).forEach((x) => delete p.own[x]); save(); toast("Logged. Thanks for telling me."); H.render(); } else H.nav(a); });
+  const dh = $("[data-pt-dh]", m); if (dh) dh.onclick = () => H.decide(); // v318: Compare two choices
   const br = $("[data-pt-br]", m); if (br) br.onclick = () => { stopBr(); brN = 0; brk = setInterval(tick, 1000); brT = 0; H.render(); window.scrollTo(0, 0); };
   $$("[data-pt-m]", m).forEach((b) => b.onclick = () => openMode(b.dataset.ptM));
   const cw = $("#pt-cw", m); if (cw) cw.onchange = () => { p.crawl = cw.checked; save(); };

@@ -2910,3 +2910,32 @@ body:has(.trk-pop) .pt-dock, body:has(.trk-pop) .pt-float { display: none; }
 body.lvl-few #main .btn { min-height: 56px; font-size: 1.08em; }
 body.lvl-few #main .btn.sm { min-height: 44px; }
 body.lvl-few .tabs button { min-height: 60px; font-size: 1.05em; }
+
+/* v318: Compare two choices */
+.dh h1 { margin: 6px 0 10px; outline: none; }
+.dh h2 { font-size: 1.08rem; margin: 2px 0 8px; }
+.dh h3 { font-size: 1rem; margin: 14px 0 6px; }
+.dh .fld { margin: 12px 0; }
+.dh-box { border: 1px solid var(--line); border-radius: 14px; background: var(--s1); padding: 14px; margin: 14px 0; }
+.dh-w { border-color: color-mix(in srgb, var(--acc) 45%, var(--line)); }
+.dh-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; }
+.dh-seg button { min-height: 48px; padding: 0 4px; white-space: normal; line-height: 1.15; }
+.dh-nsr { margin-top: 8px; }
+.dh-ns { min-height: 44px; }
+.dh-list { list-style: none; padding: 0; margin: 12px 0; }
+.dh-list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.dh-foot { margin-top: 22px; }
+.dh-foot .cta-row { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+.dh-foot .cta-row .btn { width: 100%; }
+.dh-stop { text-align: center; margin: 18px 0 4px; }
+.dh-why { padding-left: 1.2em; margin: 10px 0 14px; } .dh-why li { margin: 8px 0; line-height: 1.45; }
+.dh-un { border-color: #8a6d2e; } .dh-un ul { padding-left: 1.2em; margin: 0; }
+.dh-work .dh-tbl { padding-left: 1.2em; } .dh-ed { list-style: none; padding: 0; } .dh-ed li { padding: 8px 0; }
+.dh .cta-row.stack .btn { width: 100%; }
+.dh-bot { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--s2); border: 1px solid var(--line); margin: 6px 0 12px; }
+.dh-box { container-type: inline-size; }
+.dh-seg.r5 { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); } /* 5 longer labels: always 3 + 2 */
+.dh-foot .cta-row.stack { display: flex; grid-template-columns: none; margin: 10px 0 0; }
+#dh h1, #dh h2, #dh h3, #dh li, #dh p { overflow-wrap: anywhere; } /* long names with no spaces still wrap */
+#dh .dh-seg button { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+:root[data-theme="light"] .dh-seg button[aria-checked="true"] { color: #fff; } /* light theme: the app-wide .seg pick is dark on dark; fixed here for this tool only */
