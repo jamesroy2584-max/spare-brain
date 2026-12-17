@@ -3997,7 +3997,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 16, 2026 (306)";
+const APP_VER = "Dec 16, 2026 (307)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -4094,6 +4094,7 @@ var FOOD = window.NMFood({ $, $$, esc, isoOff, save, toast, S: () => S,
   mealCard: () => mealOffer(), 
   unate: (at) => { if (at) NMT.unauto("food", at); },
   render: () => render(), exit: (f) => go(f === "brief" ? "brief" : f === "hx" ? "hx" : f === "dc" ? "dc" : "health") });
+if (/[?&]qa\b/.test(location.search)) window.__fd = FOOD.qa;
 function openFood(sub) { const f = view === "dc" ? "dc" : /^(coach|brief|sitrep)$/.test(view) ? "brief" : view === "hx" ? "hx" : "health"; FOOD.open(f, sub); go("food"); window.scrollTo(0, 0); }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-food],[data-food-wt]"); if (b) { e.preventDefault(); openFood(b.hasAttribute("data-food-wt") ? "wt" : ""); } });
 // v199: caffeine and stimulants vs sleep
