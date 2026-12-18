@@ -88,7 +88,7 @@ function summary(sinceDays) {
     ...(() => { const T = ttCount(D), nw = (T.find(([k]) => k === "nowhere") || [0, 0])[1]; return T.length ? [`Kind of tired, on low-energy days: ${T.map(([k, c]) => `${TTW[k] || k} ${c}`).join(", ")}.`, ...(nw ? [`Fatigue that came on without exertion and wasn't relieved by rest: ${nw} day${nw === 1 ? "" : "s"}.`] : [])] : []; })(),
     D.some((d) => d.sleep) ? `Sleep: bad ${cnt("sleep", 1)} nights, OK ${cnt("sleep", 2)}, good ${cnt("sleep", 3)}${D.some((d) => d.s5) ? " (check-ins plus quick-log 1-5 ratings: 1-2 bad, 3 OK, 4-5 good)" : ""}.` : "",
     topH.length ? `Most common feelings: ${topH.join(", ")}.` : "",
-    `Exercise: active on ${act} of ${sinceDays} days.${f.prog ? ` Starter plan: ${f.prog.track === "sstr" ? "seated strength" : f.prog.track === "seat" ? "seated gentle" : f.prog.track === "bal" ? "balance" : f.prog.track === "stand" ? "standing strength" : f.prog.track === "yoga" ? "stretch and yoga" : "kettlebell"}, ${f.prog.hist?.length || 0} sessions logged.` : ""}`,
+    `Exercise: activity recorded on ${act} of ${sinceDays} days. Days with nothing recorded are unknown, not counted as inactive.${f.prog ? ` Starter plan: ${f.prog.track === "sstr" ? "seated strength" : f.prog.track === "seat" ? "seated gentle" : f.prog.track === "bal" ? "balance" : f.prog.track === "stand" ? "standing strength" : f.prog.track === "yoga" ? "stretch and yoga" : "kettlebell"}, ${f.prog.hist?.length || 0} sessions logged.` : ""}`,
     c1 ? `Fitness check: ${c0 && c0 !== c1 ? `${fmt(c0.d)}: ${chk(c0)}. Latest ${fmt(c1.d)}: ${chk(c1)}.` : `${fmt(c1.d)}: ${chk(c1)}.`}` : "",
     ...(H.trkLines?.(from) || []),
     ...(H.perLines?.(from) || []),

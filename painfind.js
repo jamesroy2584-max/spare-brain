@@ -308,7 +308,7 @@ function vPlan() {
   const newNote = d.clue.includes("new") ? `<p class="pf-warn"><b>New pain you've never had before</b> is worth a call to your doctor, even if it's not severe. Try these in the meantime.</p>` : "";
   return `<section class="list-h pf-h"><div><p class="eyebrow">Pain finder · your plan</p><h1>${k === "general" ? "Here's what to try" : `Most likely: ${esc(K.n)}`}</h1>${sum ? `<p class="muted sm">${esc(sum)}</p>` : ""}</div></section>
     ${hiNote}${newNote}
-    ${hb ? `<section class="pf-wrap pf-hb"><h2>What helped last time</h2><p>${esc(fmtAgo(hb.e.at))}, for ${esc(hb.e.where?.length ? "your " + places(hb.e.where) : KIND[hb.e.k]?.n.toLowerCase() || "this")}: ${esc(hb.steps.join("; "))}.</p></section>` : ""}
+    ${hb ? `<section class="pf-wrap pf-hb"><h2>What you did last time</h2><p>${esc(fmtAgo(hb.e.at))}, for ${esc(hb.e.where?.length ? "your " + places(hb.e.where) : KIND[hb.e.k]?.n.toLowerCase() || "this")}, you ticked: ${esc(hb.steps.join("; "))}. Later you said you felt better.</p><p class="muted sm">That doesn't show which step, if any, made the difference. It's a reminder, not proof.</p></section>` : ""}
     <section class="pf-wrap"><p>${esc(K.what)}</p>${k !== "general" ? `<details class="pf-why"><summary>Why I think so</summary><ul>${top.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></details>` : ""}</section>
     <section class="pf-wrap"><h2>Try these, in order</h2><p class="muted sm">One at a time. Tap each one when you've done it. If you only do the first one, that still helps.</p>
       <ol class="pf-steps">${K.steps.map(([t, s, a], i) => `<li class="${d.tried.includes(i) ? "done" : ""}"><button type="button" class="pf-step" role="checkbox" aria-checked="${d.tried.includes(i)}" data-pfd="${i}"><span class="pf-box" aria-hidden="true"></span><span><b>${esc(t)}</b>${s ? `<span class="sm">${esc(s)}</span>` : ""}</span></button>${actBtn(a)}</li>`).join("")}</ol></section>
@@ -388,7 +388,7 @@ function followCard() {
   const e = pending(); if (!e && !fu) return "";
   if (fu && fu.ans) {
     const x = log().find((y) => y.id === fu.id), K = KIND[x?.k] || KIND.general;
-    if (fu.ans === "better") return `<section class="share-box pf-fu"><div><h2>Good. Noted what helped</h2><p class="muted sm">${x?.tried?.length ? `Next time this shows up, I'll remind you: ${esc(x.tried.map((i) => K.steps[i]?.[0]).filter(Boolean).join("; "))}.` : "Next time, tap the steps you tried so I can remind you what worked."} Feeling better is when people overdo it. Go easy.</p></div><button class="btn ghost" data-pfu="ok">Got it</button></section>`;
+    if (fu.ans === "better") return `<section class="share-box pf-fu"><div><h2>Good. Noted that you feel better</h2><p class="muted sm">${x?.tried?.length ? `Next time this shows up, I'll show what you ticked: ${esc(x.tried.map((i) => K.steps[i]?.[0]).filter(Boolean).join("; "))}.` : "Next time, tap the steps you do so I can show them to you."} Feeling better is when people overdo it. Go easy.</p></div><button class="btn ghost" data-pfu="ok">Got it</button></section>`;
     if (fu.ans === "same") { const left = K.steps.map((s, i) => [s, i]).filter(([, i]) => !(x?.tried || []).includes(i));
       return `<section class="share-box pf-fu"><div><h2>Still there. Next thing to try</h2>${left.length ? `<p><b>${esc(left[0][0][0])}.</b> ${esc(left[0][0][1] || "")}</p>` : `<p>You've tried the whole list for ${esc(K.n.toLowerCase())}. It may be a different kind of pain. Run the finder again, and consider calling your doctor if it's sticking around.</p>`}</div><div class="cta-row"><button class="btn primary" data-go-pf>Run the finder again</button><button class="btn ghost" data-pfu="ok">OK</button></div></section>`; }
     return `<section class="share-box pf-fu worse"><div><h2>Getting worse</h2><p>${esc(K.call)}</p><p class="muted sm">Worse and you can't explain why? Call your doctor's office today. Severe, sudden, or with chest pain, weakness, numbness, fever, or a head injury: call 911.</p></div><div class="cta-row"><a class="btn sos sm" href="tel:911">Call 911</a><button class="btn ghost" data-go-pf>Run the finder again</button><button class="btn ghost" data-pfu="ok">OK</button></div></section>`;
@@ -429,7 +429,7 @@ function lines(from) {
   const kinds = Object.entries(kc).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => `${KIND[k]?.n.toLowerCase() || k} ${n}`).join(", ");
   const ans = E.filter((e) => e.res), better = ans.filter((e) => e.res === "better").length;
   const F = log().filter((e) => e.flag && e.d >= from);
-  return [`Pain finder uses: ${E.length}. Most common areas: ${cnt("where", RL) || "not marked"}. Described as: ${cnt("feel", FL) || "no words"}. Best guess: ${kinds}.${ans.length ? ` Self-care helped ${better} of ${ans.length} times followed up.` : ""}`,
+  return [`Pain finder uses: ${E.length}. Most common areas: ${cnt("where", RL) || "not marked"}. Described as: ${cnt("feel", FL) || "no words"}. Best guess: ${kinds}.${ans.length ? ` Asked later how it was going: better ${better}, no change ${ans.filter((e) => e.res === "same").length}, worse ${ans.filter((e) => e.res === "worse").length} (${ans.length} answered). This is what was reported later; it doesn't show that any step caused it.` : ""}`,
     ...docLines(from),
     F.length ? `Safety flags tapped in the pain finder: ${F.map((e) => `${e.d} ${FLAGS.find((x) => x[0] === e.flag)?.[1].split(",")[0].toLowerCase() || e.flag}`).join("; ")}.` : ""].filter(Boolean);
 }
@@ -438,7 +438,7 @@ function entryLine(e) {
   const K = KIND[e.k], f = (e.feel || []).filter((x) => x !== "dunno"), c = (e.clue || []).map((k) => lc(CLUE.find((x) => x[0] === k)?.[1] || k));
   const t = (e.tried || []).map((i) => K?.steps[i]?.[0]).filter(Boolean);
   const day = new Date(e.d + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
-  return `- ${day}: ${[e.where?.length ? places(e.where) : "place not marked", f.length ? `felt ${andL(f.map((x) => FS[x] || x))}` : "", e.p != null ? `pain ${e.p}/10` : "", c.length ? `set off by: ${c.join(" / ")}` : "", K && e.k !== "general" ? `my guess: ${K.n.toLowerCase()}` : "", t.length ? `tried: ${t.map(lc).join(" + ")}` : "", e.res ? `later: ${{ better: "better", same: "no change", worse: "worse" }[e.res] || e.res}` : ""].filter(Boolean).join("; ")}.${e.note ? ` Note: ${e.note}` : ""}`;
+  return `- ${day}: ${[e.where?.length ? places(e.where) : "place not marked", f.length ? `felt ${andL(f.map((x) => FS[x] || x))}` : "", e.p != null ? `pain ${e.p}/10` : "", c.length ? `set off by: ${c.join(" / ")}` : "", K && e.k !== "general" ? `my guess: ${K.n.toLowerCase()}` : "", t.length ? `ticked as done (self-report): ${t.map(lc).join(" + ")}` : "", e.res ? `said later: ${{ better: "better", same: "no change", worse: "worse" }[e.res] || e.res}` : ""].filter(Boolean).join("; ")}.${e.note ? ` Note: ${e.note}` : ""}`;
 }
 function docLines(from) {
   const E = log().filter((e) => !e.flag && e.doc && e.d >= from).slice(-15);
