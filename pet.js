@@ -387,15 +387,29 @@ function dood(ctx, w, h, at) {
 // radio
 let RAD = null; const STN = [["hop", "Lo-fi beats"], ["vapor", "Vapor wave"], ["rock", "Soft rock"], ["jazz", "Late jazz"]];
 const rad = () => RAD || (RAD = window.NMRadio && H.ac ? window.NMRadio(H.ac) : null);
-function radResume() { const p = P(), r = rad(); if (!r || !p.ron || hb() === "off" || r.on() || hugRad || toyRad) return; r.setVol(p.vol ?? .5); r.play(p.st || "hop"); }
+function radPlay(r) { const p = P(); r.setVol(p.vol ?? .5); /* v325: seasonal songs or the old endless stations */
+  if (p.st === "songs") r.songs({ trk: p.trk || "auto", rot: !!p.rot, dj: p.dj === "some", seas: () => (window.NMRoom ? NMRoom.seas(new Date(), p.hem) : "winter"), on: (T) => { const n = document.getElementById("pt-now"); if (n) n.textContent = `Now playing: ${T.t}`; } });
+  else r.play(p.st || "hop"); }
+function radResume() { const p = P(), r = rad(); if (!r || !p.ron || hb() === "off" || r.on() || hugRad || toyRad) return; radPlay(r); }
 let toyRad = false; // v233: radio paused while a toy is open
 function radBoot() { // resume after reopening, at the first tap (phones block sound before that)
   const once = () => { document.removeEventListener("pointerdown", once, true); setTimeout(radResume, 50); }; if (P().ron) document.addEventListener("pointerdown", once, true);
   setInterval(() => { const r = rad(); if (!r) return; const toy = !!document.querySelector("dialog.clk[open]"); if (toy && r.on()) { r.stop(); toyRad = true; } else if (!toy && toyRad) { toyRad = false; radResume(); } }, 800); }
+function songsV(on) { const p = P(), r = rad(); if (!r || !r.TRACKS) return ""; const sel = p.st === "songs", k = p.trk === "auto" ? `auto-${p.hem}` : p.trk, T = sel && on ? r.songNow() : null;
+  const O = [...r.TRACKS.map((x) => [x.id, `${x.t} (${x.s})`]), ["auto-n", "Follow the season: northern half"], ["auto-s", "Follow the season: southern half"]];
+  const rg = (lab, key, cur, opts) => `<div class="chips pt-sg pt-sgo" role="radiogroup" aria-label="${lab}"><span class="muted sm">${lab}:</span>${opts.map(([v, n]) => `<button class="chip${cur === v ? " on" : ""}" role="radio" aria-checked="${cur === v}" data-pt-so="${key}:${v}">${n}</button>`).join("")}</div>`;
+  return `<h3 class="pt-h3">Seasonal songs</h3><p class="muted sm">Four short songs made for this app. Each one has an ending. Not a live broadcast.</p>
+    <div class="chips pt-sg" role="radiogroup" aria-label="Seasonal song">${O.map(([v, n]) => `<button class="chip${sel && k === v ? " on" : ""}" role="radio" aria-checked="${sel && k === v}" data-pt-trk="${v}">${n}</button>`).join("")}</div>
+    ${sel ? `${T ? `<div class="pt-rrow"><p class="sm pt-now" id="pt-now" aria-live="polite">Now playing: ${esc(T.t)}</p><button class="btn ghost sm" data-pt-nx>Next song</button></div>` : ""}
+    ${rg("When a song ends", "rot", p.rot ? "1" : "0", [["0", "Play it again"], ["1", "Play a different one"]])}
+    ${p.rot ? rg("Radio creature between songs", "dj", p.dj === "some" ? "some" : "off", [["off", "Off"], ["some", "Sometimes"]]) : ""}
+    ${p.rot && p.dj === "some" ? `<p class="muted fine">Now and then, a second or two of quiet made-up babble between songs. No real words. Softer than the music.</p>` : ""}` : ""}
+    <p class="muted fine">Sound may stop when the screen turns off. That depends on your phone.</p>`; }
 function radioV() {
   const p = P(), r = rad(); if (!r) return ""; const on = r.on(), cur = r.st() || p.st || "hop";
   return `<section class="pt-rad"><h2 class="pt-h2">Radio</h2><p class="muted sm">Soft music ${nm()} makes up as it goes. Once it's on, it plays all through the app and stays on next time, until you press Stop. After you reopen the app, it starts again at your first tap. It pauses while a toy is open.</p>
-    <div class="chips pt-dial" role="radiogroup" aria-label="Station">${STN.map(([k, n]) => `<button class="chip${cur === k ? " on" : ""}" role="radio" aria-checked="${cur === k}" data-pt-st="${k}">${n}</button>`).join("")}</div>
+    <h3 class="pt-h3">Stations</h3><div class="chips pt-dial" role="radiogroup" aria-label="Station">${STN.map(([k, n]) => `<button class="chip${cur === k ? " on" : ""}" role="radio" aria-checked="${cur === k}" data-pt-st="${k}">${n}</button>`).join("")}</div>
+    ${songsV(on)}
     <div class="pt-rrow"><button class="btn ${on ? "ghost" : "primary"} sm" data-pt-play>${on ? "Stop" : "Play"}</button><label class="pt-vol">Volume <input type="range" id="pt-vol" min="0" max="100" value="${Math.round((p.vol ?? .5) * 100)}" aria-label="Radio volume"></label></div></section>`;
 }
 function modeV() {
@@ -446,14 +460,42 @@ function modeV() {
     <button class="btn ghost pt-go" data-pt-hugd>Done</button></section>`;
   if (mode === "shop") { const own = p.acc || [], s = season();
     return `<section class="pt">${top}<p class="eyebrow">Closet</p><h1>Pebble shop</h1>
-    <div class="pt-stage">${draw(lk, "happy", 2, "", w)}</div><p class="muted">You have <b>${p.pb}</b> pebbles to spend. Anything you buy is yours to keep. Nothing ever goes away.</p>
+    <div class="pt-stage">${room(draw(lk, "happy", 2, "", w))}</div><p class="muted">You have <b>${p.pb}</b> pebbles to spend. Anything you buy is yours to keep. Nothing ever goes away.</p>
     <h2 class="pt-h2">Wear</h2><div class="chips">
       <button class="chip" aria-pressed="${!p.wear && p.season !== false}" data-pt-wr="">Season: ${SEAS_N[s]}</button>
       ${own.map((k) => `<button class="chip" aria-pressed="${p.wear === k}" data-pt-wr="${k}">${SHOP.find((x) => x[0] === k)[1]}</button>`).join("")}
       <button class="chip" aria-pressed="${p.wear === "none" || (!p.wear && p.season === false)}" data-pt-wr="none">Nothing</button></div>
     <label class="pt-chk"><input type="checkbox" id="pt-sea" ${p.season === false ? "" : "checked"}> Switch to a seasonal outfit on its own when the season changes</label>
-    <h2 class="pt-h2">Shop</h2><div class="pt-shop">${SHOP.filter(([k]) => !own.includes(k)).map(([k, n, c]) => `<div class="pt-item"><svg viewBox="0 0 200 252" class="pt-bot sm" aria-hidden="true">${accPreview(k)}</svg><span><b>${n}</b><span class="muted sm">${c} pebbles</span></span><button class="btn ghost sm" data-pt-buy="${k}" ${p.pb < c ? "disabled" : ""}>${p.pb < c ? `Need ${c - p.pb} more` : "Get it"}</button></div>`).join("") || `<p class="muted sm">You have everything. Nice closet.</p>`}</div></section>`; }
+    <h2 class="pt-h2">Shop</h2><div class="pt-shop">${SHOP.filter(([k]) => !own.includes(k)).map(([k, n, c]) => `<div class="pt-item"><svg viewBox="0 0 200 252" class="pt-bot sm" aria-hidden="true">${accPreview(k)}</svg><span><b>${n}</b><span class="muted sm">${c} pebbles</span></span><button class="btn ghost sm" data-pt-buy="${k}" ${p.pb < c ? "disabled" : ""}>${p.pb < c ? `Need ${c - p.pb} more` : "Get it"}</button></div>`).join("") || `<p class="muted sm">You have everything. Nice closet.</p>`}</div>${roomShop()}</section>`; }
   return "";
+}
+// v325: room, shelf and decorations. Uses the same pebbles and the same keep-forever rule as outfits.
+const room = (b) => (window.NMRoom ? NMRoom.html(P(), b) : b);
+const RM = () => (P().room ||= {});
+function roomShop() { const R = window.NMRoom; if (!R) return ""; const p = P(), r = RM(), own = (p.deco || []).filter((k) => R.DECO.some((d) => d[0] === k)), sh = R.shelf(p), fs = R.seas(new Date(), r.hem === "s" ? "s" : "n");
+  const bgk = r.bg === "auto" ? `auto-${r.hem}` : r.bg && r.bg !== "plain" ? r.bg : "plain";
+  const BGO = [["plain", "Plain (how it looks now)"], ["auto-n", "Change with the seasons: northern half of the world"], ["auto-s", "Change with the seasons: southern half of the world"], ...R.BG.map(([k, n]) => [k, `Always ${n.toLowerCase()}`])];
+  const nm2 = (k) => R.DECO.find((d) => d[0] === k)[1];
+  const list = R.DECO.filter(([k]) => !own.includes(k)).sort((a, b) => (b[3] === fs) - (a[3] === fs));
+  return `<h2 class="pt-h2">Room</h2><p class="muted sm">A background for ${nm()}'s screen. It only shows here and on ${nm()}'s main screen.</p>
+    <div class="chips pt-rmb" role="radiogroup" aria-label="Room background">${BGO.map(([k, n]) => `<button class="chip${bgk === k ? " on" : ""}" role="radio" aria-checked="${bgk === k}" data-pt-rbg="${k}">${n}</button>`).join("")}</div>
+    <p class="muted fine">Seasons switch on the first of December, March, June and September. Nothing is looked up. You pick the half of the world.</p>
+    <label class="pt-chk"><input type="checkbox" id="pt-rlt" ${r.lt ? "checked" : ""}> Festive lights</label>
+    <label class="pt-chk"><input type="checkbox" id="pt-rpk" ${r.pk ? "checked" : ""}> Autumn pumpkins</label>
+    <p class="muted fine">These stay off unless you turn them on. They show any time of year while on.</p>
+    <h2 class="pt-h2">Shelf</h2><p class="muted sm">Three spots. Pick what sits in each one.</p>
+    ${own.length ? `<div class="pt-shelf">${["Left spot", "Middle spot", "Right spot"].map((lb, i) => `<label class="pt-own">${lb} <select data-pt-sh="${i}"><option value="">Empty</option>${own.map((k) => `<option value="${k}"${sh[i] === k ? " selected" : ""}>${esc(nm2(k))}</option>`).join("")}</select></label>`).join("")}</div>` : `<p class="muted sm">Get a decoration below and it goes on the shelf.</p>`}
+    <h2 class="pt-h2">Decorations</h2><p class="muted sm">On sale all year. Anything you buy stays yours.</p>
+    <div class="pt-shop">${list.map(([k, n, c, se]) => `<div class="pt-item"><svg viewBox="0 0 40 40" class="pt-deco" aria-hidden="true">${R.decoSvg(k)}</svg><span><b>${n}</b><span class="muted sm">${c} pebble${c === 1 ? "" : "s"}${se && se === fs ? ` · Featured for ${se}` : ""}</span></span><button class="btn ghost sm" data-pt-dbuy="${k}" ${p.pb < c ? "disabled" : ""}>${p.pb < c ? `Need ${c - p.pb} more` : "Get it"}</button></div>`).join("") || `<p class="muted sm">You have every decoration. Cozy.</p>`}</div>`;
+}
+function roomBind(m) { const R = window.NMRoom; if (!R) return; const p = P();
+  $$("[data-pt-rbg]", m).forEach((b) => b.onclick = () => { const v = b.dataset.ptRbg, r = RM(); if (v.startsWith("auto-")) { r.bg = "auto"; r.hem = v.slice(5); p.hem = r.hem; } else r.bg = v; save(); H.render(); });
+  const lt = $("#pt-rlt", m); if (lt) lt.onchange = () => { RM().lt = lt.checked; save(); H.render(); };
+  const pk = $("#pt-rpk", m); if (pk) pk.onchange = () => { RM().pk = pk.checked; save(); H.render(); };
+  $$("[data-pt-sh]", m).forEach((sel) => sel.onchange = () => { const i = +sel.dataset.ptSh, v = sel.value, sh = [0, 1, 2].map((j) => (p.shelf || [])[j] || ""); if (v) sh.forEach((x, j) => { if (x === v) sh[j] = ""; }); sh[i] = (p.deco || []).includes(v) ? v : ""; p.shelf = sh; save(); H.render(); });
+  $$("[data-pt-dbuy]", m).forEach((b) => b.onclick = () => { const it = R.DECO.find((x) => x[0] === b.dataset.ptDbuy); p.deco ||= []; const pb = Number(p.pb) || 0;
+    if (!it || p.deco.includes(it[0]) || pb < it[2]) return; /* checked every time: no double charge, never below zero */
+    b.disabled = true; p.pb = pb - it[2]; p.deco.push(it[0]); const sh = [0, 1, 2].map((j) => (p.shelf || [])[j] || ""), e = sh.indexOf(""); if (e >= 0) sh[e] = it[0]; p.shelf = sh; save(); toast(`${it[1]}: yours to keep.${e >= 0 ? " It's on the shelf." : ""}`); H.render(); });
 }
 function accPreview(k) { return draw(P().look || "g", "happy", 2, "", k).replace(/^<svg[^>]*>|<\/svg>$/g, ""); }
 function modeBind(m) {
@@ -500,7 +542,8 @@ function modeBind(m) {
   const hd = $("[data-pt-hugd]", m); if (hd) hd.onclick = () => { mark("hug"); stopMode(); mode = null; H.render(); };
   $$("[data-pt-wr]", m).forEach((b) => b.onclick = () => { const k = b.dataset.ptWr; p.wear = k || undefined; if (!k) p.season = true; save(); H.render(); });
   const se = $("#pt-sea", m); if (se) se.onchange = () => { p.season = se.checked; save(); H.render(); };
-  $$("[data-pt-buy]", m).forEach((b) => b.onclick = () => { const it = SHOP.find((x) => x[0] === b.dataset.ptBuy); if (!it || p.pb < it[2]) return; p.pb -= it[2]; p.acc ||= []; p.acc.push(it[0]); p.wear = it[0]; save(); toast(`${it[1]}: yours to keep.`); H.render(); });
+  roomBind(m);
+  $$("[data-pt-buy]", m).forEach((b) => b.onclick = () => { const it = SHOP.find((x) => x[0] === b.dataset.ptBuy); if (!it || !(p.pb >= it[2]) || (p.acc || []).includes(it[0])) return; p.pb -= it[2]; p.acc ||= []; p.acc.push(it[0]); p.wear = it[0]; save(); toast(`${it[1]}: yours to keep.`); H.render(); });
 }
 // ---- Helper bot mode: off (gone everywhere), quiet (Toys only), around (small spots on main screens) ----
 const hb = () => (P().hb || "around");
@@ -595,7 +638,7 @@ function view() {
   const st = state(), nw = award(st), f = mood(st, brk), N = nudges(st), g = [...st.got];
   return `<section class="pt"><div class="g-toprow"><button class="btn ghost sm" data-pt-x hidden>← Back</button></div>
     <p class="eyebrow">Your pocket radio</p><h1>${nm()}</h1>
-    <div class="pt-stage${brk ? " br bout" : ""}" id="pt-bst"${brk ? ` style="--bi:${brP()[0]}s;--bo:${brP()[1]}s"` : ""}>${brk ? brDraw(p.look || "g") : draw(p.look || "g", f, st.lv, "", wear())}</div>
+    <div class="pt-stage${brk ? " br bout" : ""}" id="pt-bst"${brk ? ` style="--bi:${brP()[0]}s;--bo:${brP()[1]}s"` : ""}>${room(brk ? brDraw(p.look || "g") : draw(p.look || "g", f, st.lv, "", wear()))}</div>
     ${brk ? `<p class="pt-say pt-br" id="pt-br" aria-live="polite">Breathe in…</p>${brPick()}<button class="btn ghost pt-go" data-pt-brx>Done</button>` : `<p class="pt-say" aria-live="polite">“${esc(line(st))}”</p>`}
     ${brk ? "" : `
     ${g.length ? `<p class="muted sm pt-got">Today: ${g.map((k) => CN[k]).join(", ")}.</p>` : ""}
@@ -644,8 +687,11 @@ function bind(m) {
   const ak = $("[data-pt-ask]", m); if (ak) ak.onclick = () => { const k = askNow()[0]; p.ask = today(); mark("swap"); if (k === "water" || k === "tidy") { H.logTrk(k); mark(k === "water" ? "water" : "clean"); } if (k === "stand") mark("move"); if (k === "window") mark("calm");
     if (k === "breath") { save(); stopBr(); brN = 0; brT = 0; brk = setInterval(tick, 1000); H.render(); window.scrollTo(0, 0); return; } save(); toast("Thanks. I feel better. You helped me out."); H.render(); };
   const an = $("[data-pt-askno]", m); if (an) an.onclick = () => { p.ask = today(); save(); toast("No problem. Maybe another day."); H.render(); };
-  $$("[data-pt-st]", m).forEach((b) => b.onclick = () => { p.st = b.dataset.ptSt; save(); const r = rad(); if (r && r.on()) { r.setVol(p.vol ?? .5); r.play(p.st); } H.render(); });
-  const pl = $("[data-pt-play]", m); if (pl) pl.onclick = () => { const r = rad(); if (!r) return; if (r.on()) { r.stop(); p.ron = false; } else { r.setVol(p.vol ?? .5); r.play(p.st || "hop"); p.ron = true; } save(); H.render(); };
+  $$("[data-pt-st]", m).forEach((b) => b.onclick = () => { p.st = b.dataset.ptSt; save(); const r = rad(); if (r && r.on()) radPlay(r); H.render(); });
+  $$("[data-pt-trk]", m).forEach((b) => b.onclick = () => { const v = b.dataset.ptTrk; p.st = "songs"; if (v.startsWith("auto-")) { p.trk = "auto"; p.hem = v.slice(5); } else p.trk = v; save(); const r = rad(); if (r && r.on()) radPlay(r); H.render(); });
+  $$("[data-pt-so]", m).forEach((b) => b.onclick = () => { const [k, v] = b.dataset.ptSo.split(":"); if (k === "rot") p.rot = v === "1"; else p.dj = v; save(); const r = rad(); if (r) r.songOpt({ rot: !!p.rot, dj: p.dj === "some" }); H.render(); });
+  const nx = $("[data-pt-nx]", m); if (nx) nx.onclick = () => { const r = rad(); if (r) r.skip(); };
+  const pl = $("[data-pt-play]", m); if (pl) pl.onclick = () => { const r = rad(); if (!r) return; if (r.on()) { r.stop(); p.ron = false; } else { radPlay(r); p.ron = true; } save(); H.render(); };
   const vo = $("#pt-vol", m); if (vo) vo.oninput = () => { p.vol = vo.value / 100; const r = rad(); if (r) r.setVol(p.vol); }; if (vo) vo.onchange = () => save();
   if (brk && $("#pt-bst", m)) setTimeout(brPhase, 60);
   const bx = $("[data-pt-brx]", m); if (bx) bx.onclick = () => { stopBr(); H.render(); };
@@ -679,5 +725,5 @@ function tile() {
   return `<button class="pt-tile" data-pet>${draw(p.look || "g", st ? mood(st) : "happy", st ? st.lv : 2, "xs", p.name ? wear() : "")}<span><b>${p.name ? nm() : "Pocket radio buddy"}</b><span class="muted sm">${p.name ? esc(line(st)) : "A little friend that glows when you take care of yourself. Rest counts."}</span></span><span class="pt-tgo">${p.name ? "Visit" : "Meet"}</span></button>`;
 }
 radBoot();
-return { say: (w, r = "") => say(w, r, true), lifeTick: (t) => LIFE.tick(t), view, bind, leave, dock, tuck, timerBot, corner, tile, crawlVisit, pop, strip, setStay, floatBtn, rawName, edTag, t3btn, openStay, hbBox, hbBind, hb, back: () => { if (brk) { stopBr(); H.render(); return true; } if (mode) { const ext = mode === "stay" && stayExt; stopMode(); mode = null; stayExt = false; if (ext) return false; H.render(); return true; } return false; }, qa: { radOn: () => !!(rad() && rad().on()), state, doneOn, usual, draw, P, season, accSvg, crisis: (t) => CRISIS.test(t) } };
+return { say: (w, r = "") => say(w, r, true), lifeTick: (t) => LIFE.tick(t), view, bind, leave, dock, tuck, timerBot, corner, tile, crawlVisit, pop, strip, setStay, floatBtn, rawName, edTag, t3btn, openStay, hbBox, hbBind, hb, back: () => { if (brk) { stopBr(); H.render(); return true; } if (mode) { const ext = mode === "stay" && stayExt; stopMode(); mode = null; stayExt = false; if (ext) return false; H.render(); return true; } return false; }, qa: { rad: () => rad(), radOn: () => !!(rad() && rad().on()), state, doneOn, usual, draw, P, season, accSvg, crisis: (t) => CRISIS.test(t) } };
 };
