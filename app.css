@@ -2946,3 +2946,8 @@ body.lvl-few .tabs button { min-height: 60px; font-size: 1.05em; }
 /* v319: light theme: the picked answer in a .seg row was dark text on a dark fill (contrast about 1.1). */
 :root[data-theme="light"] .seg button[aria-checked="true"] { color: #fff; }
 .g-copy .cta-row{margin-top:14px}
+/* v320: Plan a Trip. Optional detail folds with plain (read-only) checklists. */
+.g-more p { margin: 0 0 10px; line-height: 1.5; }
+.g-more .bx-h { margin-top: 14px; }
+.trip-ck { list-style: disc; padding: 0 0 0 22px; margin: 6px 0 0; }
+.trip-ck li { padding: 5px 0; line-height: 1.4; }

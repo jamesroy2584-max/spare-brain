@@ -2599,11 +2599,13 @@ function vGuide() {
     <div class="wt-h"><h2>Walkthrough</h2>${TTS ? `<button class="btn ghost sm st-say" id="g-say" aria-pressed="false">${SAY_ICON}<span>Read aloud</span></button>` : ""}</div>
     <ol class="steps big">${g.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
     ${g.copy ? `<aside class="box tip g-copy"><p class="bx-h">Message to copy</p>${g.copy.split("\n").map((l) => `<p>${esc(l)}</p>`).join("")}<div class="cta-row"><button class="btn primary" id="g-copy">Copy message</button></div></aside>` : ""}
+    ${g.more ? `<h2>More detail</h2><p class="muted sm">Optional. Open only the parts you need. The checklists are for reading. Nothing here gets saved or ticked off.</p>${g.more.map((s, i) => `<details class="fold g-more"><summary><b>${i + 1}. ${esc(s.h)}</b></summary>${s.p.map((x) => `<p>${esc(x)}</p>`).join("")}${s.ck?.length ? `<p class="bx-h">Checklist</p><ul class="trip-ck">${s.ck.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</details>`).join("")}` : ""}
     <aside class="box tip"><p class="bx-h">Shortcut</p><p>${esc(g.cheese)}</p></aside>
     ${g.rel ? `<h2>Related guides</h2><div class="cta-row g-rel">${g.rel.filter(([id]) => GUIDES.some((x) => x.id === id)).map(([id, l]) => `<button class="btn ghost" data-guide="${id}">${esc(l)}</button>`).join("")}</div>` : ""}
     <aside class="box warn"><p class="bx-h">Don't</p><ul>${g.avoid.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></aside>
     <h2>Sources</h2>
     <ul class="srcs">${g.sources.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul>
+    ${g.checked ? `<p class="muted fine">Sources checked ${esc(g.checked)}. Rules change, so check the official sites before you book.</p>` : ""}
     <aside class="box dig"><p class="bx-h">Dig deeper</p><p>Opens a Perplexity search with this guide and your check-in already filled in.</p>${askBtn(`${g.title}: ${g.short}.${ctx} What else should I know? Short steps, cite sources.`, "Dig deeper on Perplexity")}</aside>
     ${URGENT(g) || g.id === "support" ? `<p class="muted fine">Field guides are a memory aid, not training or medical advice. A CPR or Stop the Bleed class is the real upgrade.</p>` : ""}
   </article>`;
@@ -4018,7 +4020,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 17, 2026 (320)";
+const APP_VER = "Dec 17, 2026 (321)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);

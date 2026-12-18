@@ -86,7 +86,7 @@ const H = [
 const MINE_PREP = { birthday: [14, 2], anniv: [14, 3], trip: [7, 1], event: [3, 1], other: [1] };
 const MINE_TXT = { birthday: { 14: "Get a card or gift for %", 2: "Plan the call or message for %", 1: "%: tomorrow" }, anniv: { 14: "Plan something for %", 3: "Book or buy for %", 1: "%: tomorrow" },
   trip: { 7: "Start the packing list for %", 3: "Refill meds and pack for %", 1: "Pack meds and charge everything for %" }, event: { 7: "Plan ahead for %", 3: "Prep for %: clothes, ride, exit time", 1: "Lay out what you need for %" }, other: { 14: "Two weeks to %", 7: "One week to %", 3: "Three days to %", 2: "Two days to %", 1: "%: tomorrow" } };
-const MINE_G = { trip: "hol1", event: "hol1", birthday: "holgift", anniv: "holgift" };
+const MINE_G = { trip: "trip", event: "hol1", birthday: "holgift", anniv: "holgift" };
 
 window.NM_DATES = {
   iso, addD, isoD, MINE_PREP, MINE_TXT, HOLIDAYS: H.map(([k, n, c]) => ({ key: k, name: n, cat: c })),

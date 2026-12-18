@@ -351,6 +351,8 @@ function bMoney(m) {
 
 function bAct(a) {
   if (a === "date") return WK && WK.dateOpen();
+  /* v320: Plan a Trip guide. Opens a goal form with only the name filled in. Nothing is saved until the person taps Save. */
+  if (a === "trip") return bEdit("goal", null, { name: "Trip", target: "", saved: 0, by: "" });
   const b = bud(), c = bCalc(), r = bRec(c);
   const byM = (left, mo) => mo > 0 ? bMonths(c.t, Math.max(1, Math.ceil(left / mo))) : "";
   if (a === "cushion") return r.cush ? bEdit("goal", r.cush) : bEdit("goal", null, { name: "Emergency cushion", kind: "cushion", target: r.starter, saved: 0, by: byM(r.starter, r.cushMo) });
