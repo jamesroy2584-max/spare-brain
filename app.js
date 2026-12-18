@@ -385,7 +385,7 @@ function render() {
   $$("[data-fitcheck]", m).forEach((b) => b.onclick = () => openFitAt({ check: true }));
   $$("[data-view-photo]", m).forEach((el) => { const open = () => openViewer(S.tasks.find((t) => t.id === el.dataset.viewPhoto)); el.onclick = open; el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } }; });
   hydrate(m);
-  if (view === "guide") shownGuide = guideId;
+  if (view === "guide") { shownGuide = guideId; if (!Array.isArray(S.gRecent)) S.gRecent = []; if (guideId && S.gRecent[0] !== guideId) { S.gRecent = [guideId, ...S.gRecent.filter((x) => x !== guideId)].slice(0, 6); save(); } } /* v322: Recently opened, kept on this phone */
   navBtn();
   scrRestore(m); scrOnly = gOnly;
 }
@@ -2290,15 +2290,34 @@ function clkCard() { // Briefing nudge: only on a high, untagged day
 /* Guides */
 const gTile = (g) => `<button class="gtile ${g.grp === "sos" ? "sos" : g.grp === "surv" ? "surv" : ""}" data-guide="${g.id}"><img src="img/g-${g.id}.webp" alt="" loading="lazy" decoding="async"><span class="gt-t">${esc(g.title)}</span><span class="gt-s">${esc(g.short)} · ${fmtMins(g.mins)}</span></button>`;
 let gq = "", gOnly = "";
-const GRPS = [["sos", "Emergency", "Act now. Call 911 first if anyone's in danger."], ["isit", "Is it...?", "Heart, stroke, moles, memory, belly, clots, infections, allergies, head bumps, checkups, and changes worth a cancer check. Each one sorts it: 911 now, today, this week, or keep an eye on it. Not medical advice, and not a diagnosis."], ["surv", "Survival", "Animals, wilderness, and staying safe around people. Read them before you need them."], ["safe", "Stay safe", "Awareness, gut feelings, talking it down, and self-defense for everyone. Avoid, escape, and fight only if you must."], ["home", "Home nurse", "Colds, flu, fever, sore throat, cough, stomach bugs, constipation, heartburn, allergies, cuts, burns, bites, rashes, dizziness, nosebleeds, and fatigue. Home care, what to watch, and when to call. Written with MS in mind. Not medical advice."], ["coach", "Nurse & coach", "Daily body check, crash recovery, foggy mornings, evening setup, and letting the app decide. Built for fatigue and slow processing. Not medical advice."], ["beard", "Facial hair", "Shaving, stubble, growing, trimming, beard care, and skin trouble underneath. Low-energy setups included. Skin tips mainly from the American Academy of Dermatology; not medical advice."], ["care", "Daily care", "Teeth, showers, food, water, meds, pets, laundry, dishes, bathroom, periods, and energy. Built for low-energy, neurodivergent, and disabled days. Not medical advice."], ["nd", "Autistic & ADHD", "Burnout, meltdowns, shutdowns, recovery, and masking. Words for when words are hard."], ["fod", "Low-FODMAP kitchen", "Swaps, groceries, easy meals, eating out, and flare days, based on Monash University's method. Not medical advice; a dietitian makes it easier."], ["ms", "Living with MS", "Relapses, heat, fatigue, pain, and the rest, mainly from the National MS Society. Not medical advice; bring it to your neurologist."], ["access", "Mobility & access", "Canes, rollators, the disabled parking placard, bathroom and fall-proofing, and gaming with tired hands."], ["meds", "Meds & side effects", "Nerve pain meds, GLP-1 gut trouble, dry mouth and eyes, and sorting out a new symptom. Not medical advice."], ["paper", "Insurance & benefits", "Denials, prior auths, specialty med costs, Medicare, and SSDI. Where rules differ by state, each guide says how to find yours. Not legal or financial advice."], ["pet", "Pet health", "Choking, poison, heat, bloat, and the everyday stuff. First aid until you reach the vet."], ["prep", "Prep & problems", "Home, car, money, and scams. Better read on a calm day."], ["money", "Money", "Budgeting, cushions, debt, bills, benefits, investing, and retirement in plain English. Rules of thumb, not financial advice."], ["adult", "Adulting", "The stuff nobody teaches you: cars, renting, repairs."], ["eq", "People skills", "Feelings, conflict, apologies, boundaries, and showing up for others."], ["aid", "Mutual aid", "Asking, offering, meal trains, family care, neighbors, storm check-ins, swaps, money, and groups. Small asks, small offers, no guilt."], ["social", "Social survival", "Small talk, awkward moments, hard talks, and getting out alive. Lighthearted, but it works."], ["hol", "Holiday edition", "Family, food, gifts, noise, and the drive home. Survive the season, maybe even enjoy it."], ["hal", "Halloween", "Costumes, effects, parties, food, and haunts. Spooky, safe, and low-energy."], ["bump", "Things That Go Bump", "Ghosts, vampires, fae, and everything else that goes bump. Real folklore, handled with a straight face."], ["tech", "Home tech", "Wi-Fi, networks in plain words, router safety, passwords, backups, slow computers, printers, smart plugs, cables, and surge protection."], ["fix", "Fix it", "Plumbing, electrical, walls, car, yard, and the tools to do it."], ["handy", "Home skills", "Important papers, pantry cooking, small engines, and other skills that save money and calls for help. Where rules differ by place, each guide says how to find yours."], ["grid", "Without the grid", "Power, water, food, and know-how for when the internet or the grid isn't there. Each guide has picture links for when you're online."], ["make", "Make", "Painting from color by numbers to a Mona Lisa copy, cooking, sewing, woodworking, and concrete."], ["out", "Outdoors", "Hiking, birding, camping, fishing, stargazing, and staying safe outside."], ["resist", "Quiet resistance", "Peaceful, legal ways to push back, adapted from a 1944 resistance manual. Nothing that hurts people or breaks things."], ["life", "Everyday", "Stuck, tired, sore, or scattered."], ["grief", "Grief & loss", "Death of someone you love, a pet, a job, a breakup, a friendship, or a diagnosis like MS. What's normal, what to do first, and when to get more help. Not medical advice."]];
+const GRPS = [["sos", "Emergency", "Act now. Call 911 first if anyone's in danger."], ["isit", "Is it...?", "Heart, stroke, moles, memory, belly, clots, infections, allergies, head bumps, checkups, and changes worth a cancer check. Each one sorts it: 911 now, today, this week, or keep an eye on it. Not medical advice, and not a diagnosis."], ["surv", "Survival", "Animals, wilderness, and staying safe around people. Read them before you need them."], ["safe", "Stay safe", "Awareness, gut feelings, talking it down, and self-defense for everyone. Avoid, escape, and fight only if you must."], ["home", "Home nurse", "Colds, flu, fever, sore throat, cough, stomach bugs, constipation, heartburn, allergies, cuts, burns, bites, rashes, dizziness, nosebleeds, and fatigue. Home care, what to watch, and when to call. Written with MS in mind. Not medical advice."], ["coach", "Nurse & coach", "Daily body check, crash recovery, foggy mornings, evening setup, and letting the app decide. Built for fatigue and slow processing. Not medical advice."], ["beard", "Facial hair", "Shaving, stubble, growing, trimming, beard care, and skin trouble underneath. Low-energy setups included. Skin tips mainly from the American Academy of Dermatology; not medical advice."], ["care", "Daily care", "Teeth, showers, food, water, meds, pets, laundry, dishes, bathroom, periods, and energy. Built for low-energy, neurodivergent, and disabled days. Not medical advice."], ["nd", "Autistic & ADHD", "Burnout, meltdowns, shutdowns, recovery, and masking. Words for when words are hard."], ["fod", "Low-FODMAP kitchen", "Swaps, groceries, easy meals, eating out, and flare days, based on Monash University's method. Not medical advice; a dietitian makes it easier."], ["ms", "Living with MS", "Relapses, heat, fatigue, pain, and the rest, mainly from the National MS Society. Not medical advice; bring it to your neurologist."], ["access", "Mobility & access", "Canes, rollators, the disabled parking placard, bathroom and fall-proofing, and gaming with tired hands."], ["meds", "Meds & side effects", "Nerve pain meds, GLP-1 gut trouble, dry mouth and eyes, and sorting out a new symptom. Not medical advice."], ["paper", "Benefits, insurance & papers", "Denials, prior auths, med costs, Medicare, SSDI, medical bills, complaints, wills, ID papers, small claims, and family plans. Where rules differ by state, each guide says how to find yours. Not legal or financial advice."], ["pet", "Pet health", "Choking, poison, heat, bloat, and the everyday stuff. First aid until you reach the vet."], ["prep", "Prep & problems", "Home, car, money, and scams. Better read on a calm day."], ["money", "Money", "Budgeting, cushions, debt, bills, spending less on food and utilities, benefits, investing, and retirement in plain English. Rules of thumb, not financial advice."], ["adult", "Adulting", "The stuff nobody teaches you: cars, renting, repairs."], ["eq", "People skills", "Feelings, conflict, apologies, boundaries, and showing up for others."], ["aid", "Mutual aid", "Asking, offering, meal trains, family care, neighbors, storm check-ins, swaps, money, and groups. Small asks, small offers, no guilt."], ["social", "Social survival", "Small talk, awkward moments, hard talks, and getting out alive. Lighthearted, but it works."], ["hol", "Holiday edition", "Family, food, gifts, noise, and the drive home. Survive the season, maybe even enjoy it."], ["hal", "Halloween", "Costumes, effects, parties, food, and haunts. Spooky, safe, and low-energy."], ["bump", "Things That Go Bump", "Ghosts, vampires, fae, and everything else that goes bump. Real folklore, handled with a straight face."], ["tech", "Home tech", "Wi-Fi, networks in plain words, router safety, passwords, backups, slow computers, printers, smart plugs, cables, and surge protection."], ["fix", "Fix it", "Plumbing, electrical, walls, car, yard, and the tools to do it."], ["handy", "Home skills", "Pantry cooking, small engines, bikes, light switches, the library, and other skills that save money and calls for help. Where rules differ by place, each guide says how to find yours."], ["grid", "Without the grid", "Power, water, food, and know-how for when the internet or the grid isn't there. Each guide has picture links for when you're online."], ["make", "Make", "Painting from color by numbers to a Mona Lisa copy, cooking, sewing, woodworking, and concrete."], ["out", "Outdoors", "Hiking, birding, camping, fishing, stargazing, and staying safe outside."], ["resist", "Quiet resistance", "Peaceful, legal ways to push back, adapted from a 1944 resistance manual. Nothing that hurts people or breaks things."], ["life", "Everyday", "Stuck, tired, sore, or scattered."], ["grief", "Grief & loss", "Death of someone you love, a pet, a job, a breakup, a friendship, or a diagnosis like MS. What's normal, what to do first, and when to get more help. Not medical advice."]];
 /* v194: shelves. The 30 categories sit on 6 shelves. The emergency shelf keeps its urgent-first order; the rest are A to Z.
    Inside a category, guides go A to Z after its "start here" guide, except where order matters (emergencies, safety lessons). */
-const SHELVES = [["safety", "Emergencies & safety", ["sos", "isit", "surv", "safe", "pet", "prep"]], ["health", "Health", ["nd", "home", "ms", "fod", "meds", "access", "coach"]], ["daily", "Home & daily life", ["care", "life", "beard", "fix", "tech"]], ["money", "Money & paperwork", ["adult", "paper", "money"]], ["handy", "Handy at home", ["handy"]], ["grid", "Off-grid basics", ["grid"]], ["people", "People", ["grief", "hol", "aid", "eq", "resist", "social"]], ["fun", "Hobbies & fun", ["hal", "make", "out", "bump"]]];
+/* v322: nine shelves named for what's going on. Each shelf: [key, name, categories, examples].
+   Adding guides: give each one a category (grp) from GRPS. New categories go on a shelf here.
+   A category missing from every shelf still shows, on an automatic "More guides" shelf, so nothing gets lost. */
+const SHELVES = [["now", "Emergency now", ["sos", "surv"], "Someone collapsed, fire, gas, storms, wild animals, break-ins."],
+  ["sick", "Sick, hurt or worried", ["isit", "home", "meds"], "Is it serious? Colds, fever, cuts, rashes, med side effects."],
+  ["cond", "Health conditions", ["ms", "nd", "fod", "access"], "MS, autism and ADHD, IBS, canes and getting around."],
+  ["daily", "Daily life", ["care", "life", "coach", "beard"], "Showers, teeth, meals, meds, low-energy days, feeling stuck."],
+  ["money", "Money, papers and benefits", ["money", "paper"], "Bills, budgets, spending less, insurance, SSDI, wills, family plans."],
+  ["home", "Home, car and tech", ["fix", "tech", "adult", "handy", "prep", "grid"], "Repairs, Wi-Fi, cars, renting, power outages, off-grid."],
+  ["people", "People and staying safe", ["eq", "social", "aid", "grief", "hol", "safe", "resist"], "Hard talks, saying no, asking for help, grief, holidays, staying safe."],
+  ["pets", "Pets", ["pet"], "Pet first aid, emergencies, checkups, giving pills."],
+  ["fun", "Hobbies and fun", ["make", "out", "hal", "bump"], "Painting, cooking, woodworking, hiking, birding, Halloween, folklore."]];
+/* v322: guides that were filed where nobody would look. Moved here so the guide files stay as they are. */
+const G_MOVE = { papers: "paper", smallclaims: "paper", govpapers: "paper", medbill: "paper", complaint: "paper", budgetgrocery: "money", seasonfood: "money", stockup: "money", freezepeak: "money", offseason: "money", utilcut: "money", toilet: "fix" };
+GUIDES.forEach((g) => { if (G_MOVE[g.id]) g.grp = G_MOVE[g.id]; });
+const gGrp = (k) => GRPS.find((x) => x[0] === k) || [k, "More guides", ""];
+function gShelves() { /* the nine shelves, plus "More guides" for any category not placed yet */
+  const on = new Set(SHELVES.flatMap((x) => x[2])), loose = [...new Set(GUIDES.map((g) => g.grp))].filter((k) => !on.has(k));
+  return loose.length ? [...SHELVES, ["more", "More guides", loose, "Guides that don't have a shelf yet."]] : SHELVES;
+}
 const G_KEEP = new Set(["sos", "isit", "surv", "safe", "pet"]); // order matters here
 const G_PIN = new Set(["isitstart", "msstart", "resstart", "carestart", "fodstart", "monstart", "awk", "hol1", "halplan", "bumpid", "safeloop", "coachpick", "beardpick", "aidwhat", "homekit", "maint", "tools", "trail1", "overwhelmed", "grfstart"]);
 const gKey = (t) => t.replace(/^(the|a|an) /i, "");
 function gSort(k, L) { if (G_KEEP.has(k)) return L; return L.slice().sort((a, b) => (G_PIN.has(b.id) - G_PIN.has(a.id)) || gKey(a.title).localeCompare(gKey(b.title), undefined, { numeric: true, sensitivity: "base" })); }
-const shelfOf = (k) => SHELVES.find((x) => x[2].includes(k));
+const shelfOf = (k) => gShelves().find((x) => x[2].includes(k));
 /* v138: About me. Hides sets of guides that only fit some people. Default: everything shown.
    Hidden guides still open from a direct link or a safety check. */
 const ME_SETS = [
@@ -2352,28 +2371,114 @@ function secSrcs(L) {
   const items = [...seen.values()].sort((a, b) => a.t.localeCompare(b.t));
   return `<details class="sec-srcs"><summary><h3>Sources</h3><span class="muted sm">${items.length} folklore, history, and safety references</span></summary><ul class="srcs">${items.map((x) => `<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a><span class="muted sm"> · ${esc(x.gs.join(", "))}</span></li>`).join("")}</ul></details>`;
 }
+/* v322: forgiving guide search. Allows typos, skips small words, knows a few everyday words
+   (mom = family), and puts the best matches first. Rebuilds itself when guides are added. */
+const GQ_STOP = new Set("a an the my me i im ive to of for and or is it its in on at with how what whats do does did can could should would will i'll ill be am are was were get got just help need want about from when if so our your their his her they them this that there some any wont dont doesnt isnt arent didnt very really still keep make me myself".split(" "));
+GQ_STOP.delete("will"); GQ_STOP.delete("make"); GQ_STOP.delete("ill");
+const GQ_SYN = { mom: "family", mother: "family", dad: "family", father: "family", parent: "family", parents: "family", sister: "family", brother: "family", sibling: "family", grandma: "family", grandpa: "family", grandparent: "family", relative: "family", relatives: "family", spouse: "partner", wife: "partner", husband: "partner", boyfriend: "partner", girlfriend: "partner",
+  will: "papers", wills: "papers", inheritance: "papers", estate: "papers", poa: "attorney", attorney: "papers", lawyer: "legal", ill: "sick", sick: "flu", puke: "vomit", throw: "vomit", vomiting: "stomach", poop: "bowel", pee: "bladder", insomnia: "sleep", sleepless: "sleep", tired: "fatigue", exhausted: "fatigue", sad: "grief", died: "death", dead: "death", passed: "death",
+  anxiety: "anxious", panic: "anxious", worried: "anxious", scared: "anxious", angry: "calm", mad: "calm", cash: "money", broke: "money", bill: "bills", rent: "renting", landlord: "renting", apartment: "renting", job: "work", boss: "work", fired: "job", laid: "job", doctor: "appointment", neuro: "neurologist", meds: "med", medicine: "med", pills: "med", pill: "med",
+  wifi: "wi", internet: "wi", router: "wi", car: "vehicle", truck: "car", dog: "pet", cat: "pet", puppy: "dog", kitten: "cat", snake: "snakebite", hurt: "pain", ache: "pain", sore: "pain", hurts: "pain", cry: "grief", lonely: "lonely", friend: "friendship", fight: "conflict", argue: "conflict", argument: "conflict" };
+const gqNorm = (t) => String(t || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const gqStem = (w) => w.length > 5 && w.endsWith("ing") ? w.slice(0, -3) : w.length > 4 && w.endsWith("ies") ? w.slice(0, -3) + "y" : w.length > 4 && w.endsWith("es") && /(sh|ch|x|s)es$/.test(w) ? w.slice(0, -2) : w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w.length > 4 && w.endsWith("ed") ? w.slice(0, -2) : w;
+const gqToks = (t) => gqNorm(t).split(" ").filter(Boolean).map(gqStem);
+function gqLev(a, b, max) { /* edit distance, stops early past max */
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let p = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const c = [i]; let lo = i; for (let j = 1; j <= b.length; j++) { c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); lo = Math.min(lo, c[j]); } if (lo > max) return max + 1; p = c; }
+  return p[b.length];
+}
+let gqIdx = null, gqIdxN = -1;
+function gqIndex() {
+  if (gqIdx && gqIdxN === GUIDES.length) return gqIdx;
+  const flat = (v) => typeof v === "string" ? v : Array.isArray(v) ? v.map(flat).join(" ") : v && typeof v === "object" ? Object.values(v).map(flat).join(" ") : "";
+  gqIdx = GUIDES.map((g) => ({ g, tn: gqNorm(g.title), T: [...new Set(gqToks(g.title))], K: [...new Set(gqToks(g.short + " " + (g.m?.kw || []).join(" ") + " " + (g.m?.head || "") + " " + gGrp(g.grp)[1]))], B: new Set(gqToks(flat([g.voice, g.steps, g.callouts, g.more, g.cheese, g.shortcut])).filter((w) => w.length > 2)) }));
+  gqIdxN = GUIDES.length; return gqIdx;
+}
+function gqTok(q, L, fuzzy) { /* how well one search word matches a list of words: 1 exact, less for partial or typo */
+  let best = 0;
+  for (const w of L) {
+    if (w === q) return 1;
+    if (q.length >= 3 && w.startsWith(q)) best = Math.max(best, .85);
+    else if (q.length >= 4 && w.length >= 4 && q.startsWith(w)) best = Math.max(best, .6);
+    else if (fuzzy && q.length >= 5 && w.length >= 4) { const k = q.length >= 8 ? 2 : 1, d = gqLev(q, w, k); if (d <= k) best = Math.max(best, .7); } /* typos only on longer words, so "bill" doesn't match "will" */
+  }
+  return best;
+}
+function gSearch(raw) {
+  const all = gqToks(raw), qn = gqNorm(raw);
+  let Q = all.filter((w) => !GQ_STOP.has(w)); if (!Q.length) Q = all;
+  if (!Q.length) return { hits: [], close: [] };
+  const scored = gqIndex().filter((x) => !meHide(x.g)).map((x) => {
+    let s = 0, m = 0, ms = 0, loose = 0;
+    for (const q of Q) {
+      const alt = GQ_SYN[q] ? gqStem(GQ_SYN[q]) : "";
+      const t = Math.max(gqTok(q, x.T, true) * 4, gqTok(q, x.K, true) * 2.2, x.B.has(q) ? 1 : 0, alt ? Math.max(gqTok(alt, x.T, false) * 3, gqTok(alt, x.K, false) * 1.6, x.B.has(alt) ? .7 : 0) : 0);
+      if (t >= 1) m++; if (t > 1) ms++; if (t > 0) loose++; s += t; /* ms: matched in the name or keywords, not only inside */
+    }
+    if (qn.length > 2 && x.tn.includes(qn)) s += 6; if (qn.length > 2 && x.tn.startsWith(qn)) s += 2;
+    return { g: x.g, s, m, ms, loose };
+  });
+  const need = Q.length === 1 ? 1 : Math.ceil(Q.length * .6);
+  const order = (a, b) => b.s - a.s || gKey(a.g.title).localeCompare(gKey(b.g.title));
+  const H = scored.filter((x) => x.m >= need).sort(order);
+  const hits = H.map((x) => x.g), top = H.filter((x) => x.ms >= need).map((x) => x.g), inside = H.filter((x) => x.ms < need).map((x) => x.g);
+  const close = hits.length ? [] : scored.filter((x) => x.loose > 0).sort(order).slice(0, 5).map((x) => x.g);
+  return { hits, top, inside, close };
+}
+window.gSearch = gSearch; window.gShelves = gShelves;
+const gTileC = (g) => gTile(g).replace('<span class="gt-s">', `<span class="gt-c">${esc(gGrp(g.grp)[1])}</span><span class="gt-s">`);
+if (!Array.isArray(S.gRecent)) S.gRecent = [];
+function gRecentRow() {
+  const L = (S.gRecent || []).map((id) => GUIDES.find((g) => g.id === id)).filter((g) => g && !meHide(g)).slice(0, 4);
+  if (!L.length) return "";
+  return `<section class="g-recent"><div class="g-sec-h"><h2>Recently opened</h2><button class="btn ghost sm" id="g-recent-x">Clear</button></div><div class="g-grid g-list">${L.map(gTile).join("")}</div></section>`;
+}
+function gShelfBtns() {
+  const vis = GUIDES.filter((g) => !meHide(g));
+  return `<section class="g-shelves" aria-label="Guide shelves"><h2>Browse by shelf</h2><div class="g-shelf-grid">${gShelves().map(([sk, sh, ks, ex]) => { const n = vis.filter((g) => ks.includes(g.grp)).length; return n ? `<button class="g-shelf-btn ${sk}" data-gf="@${sk}"><b>${esc(sh)}</b><span class="g-shelf-n">${n} ${n === 1 ? "guide" : "guides"}</span><span class="muted sm">${esc(ex)}</span></button>` : ""; }).join("")}</div>
+    <button class="btn ghost g-az-btn" data-gf="@az">All ${vis.length} guides, A to Z</button></section>`;
+}
 function vGuides() {
-  const q = gq.toLowerCase();
-  const qw = q.split(/\s+/).filter(Boolean);
-  const list = GUIDES.filter((g) => { if (meHide(g)) return false; if (!qw.length) return true; const h = (g.title + " " + g.short + " " + (g.m?.kw || []).join(" ")).toLowerCase(); return h.includes(q) || qw.every((w) => h.includes(w)); });
-  const one = (k) => { const G = GRPS.find((x) => x[0] === k); if (!G) return ""; const [, h, d] = G; const L = gSort(k, list.filter((g) => g.grp === k)); return L.length ? `<section class="g-sec ${k}"><div class="g-sec-h"><h2>${h}</h2>${gPick ? `<button class="btn ghost sm" data-gpick-all="${k}">${L.every((g) => gPick.has(g.id)) ? "Unpick all" : "Pick all"}</button>` : `<button class="btn ghost sm g-sec-sh" data-gshare-c="${k}" aria-label="Share all ${h} guides"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button>`}</div><p class="muted">${d}</p>${k === "bump" ? secNote(L) : ""}${k === "care" && !gPick ? RT.gCard() : ""}${secCard(k)}<div class="g-grid${S.gView === "list" ? " g-list" : ""}">${L.map(gTile).join("")}</div>${k === "bump" ? secSrcs(L) : ""}</section>` : ""; };
-  const shOn = gOnly.startsWith("@") ? gOnly.slice(1) : gOnly ? shelfOf(gOnly)?.[0] : "";
-  const grps = SHELVES.filter(([sk]) => !shOn || sk === shOn).map(([sk, sh, ks]) => { const inner = ks.filter((k) => !gOnly || gOnly.startsWith("@") || k === gOnly).map(one).join(""); return inner ? `<div class="g-shelf-wrap">${gOnly && !gOnly.startsWith("@") ? "" : `<div class="g-shelf" role="heading" aria-level="2">${sh}</div>`}${inner}</div>` : ""; }).join("");
-  return `<section class="list-h"><div><h1>Field guides</h1><p class="muted">${GUIDES.filter((g) => !meHide(g)).length} guides for everyday problems and emergencies, researched ahead of time. Each guide has a picture, steps, a shortcut, and sources.</p></div></section>
-    ${gOnly === "sos" ? SOS_BANNER : ""}
-    ${!gOnly && !gq && !gPick ? gsCols() : ""}
-    ${gq && TOY_Q.test(gq) ? TOY_CARD() : ""}
-    ${gq && /exercis|work ?out|stretch|yoga|kettle|balance|strength|fitness|gym|squat|push.?up|rep|sets?\b|chair|seated|walk|move/i.test(gq) ? FIT_CARD : ""}
-    ${!gOnly && (!gq || /socrat|claim|logic|argu|stoic|think|philos|belie|true|fallac|reason/i.test(gq)) ? SOC_CARD : ""}
-    <div class="g-filt chips" role="group" aria-label="Guide shelves"><button class="chip" aria-pressed="${!gOnly}" data-gf="">All</button>${SHELVES.map(([sk, sh]) => `<button class="chip" aria-pressed="${shOn === sk}" data-gf="@${sk}">${sh}</button>`).join("")}</div>
-    ${shOn ? `<div class="g-filt g-filt2 chips" role="group" aria-label="Categories on this shelf">${SHELVES.find((x) => x[0] === shOn)[2].filter((k) => GUIDES.some((g) => g.grp === k && !meHide(g))).map((k) => `<button class="chip ${k}" aria-pressed="${gOnly === k}" data-gf="${gOnly === k ? "@" + shOn : k}">${GRPS.find((x) => x[0] === k)[1]}</button>`).join("")}</div>` : ""}
-    <div class="chips g-view" role="group" aria-label="Show guides as"><button class="chip" data-gview="pic" aria-pressed="${S.gView !== "list"}">Pictures</button><button class="chip" data-gview="list" aria-pressed="${S.gView === "list"}">List</button></div>
-    <div class="gs-tools">${gPick ? `<p class="gs-hint">Tap guides to pick them. Mix any categories.</p>` : `<button class="btn ghost sm" id="gs-pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Pick guides to share</button>${gOnly && !gOnly.startsWith("@") ? `<button class="btn primary sm" data-gshare-c="${gOnly}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share all ${GUIDES.filter((g) => g.grp === gOnly).length} ${esc(GRPS.find((x) => x[0] === gOnly)?.[1] || "")} guides</button>` : ""}`}</div>
-    <label class="fld"><span class="sr">Search guides</span><input id="g-q" type="search" placeholder="Search: gas, flood, can't sleep…" value="${esc(gq)}"></label>
-    ${gq ? "" : suggRow(SEARCH_SUGG, "g-q", "set", "tight")}
-    ${grps || `<p class="muted">No guide for that yet.</p>${gq ? askBtn(gq + " — what should I do? Short steps.", "Ask Perplexity instead") : ""}`}
+  const vis = GUIDES.filter((g) => !meHide(g));
+  const q = gq.trim(), R = q ? gSearch(q) : null;
+  const one = (k, list) => { const [, h, d] = gGrp(k); const L = gSort(k, list.filter((g) => g.grp === k)); return L.length ? `<section class="g-sec ${k}"><div class="g-sec-h"><h2>${h}</h2>${gPick ? `<button class="btn ghost sm" data-gpick-all="${k}">${L.every((g) => gPick.has(g.id)) ? "Unpick all" : "Pick all"}</button>` : `<button class="btn ghost sm g-sec-sh" data-gshare-c="${k}" aria-label="Share all ${h} guides"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button>`}</div>${d ? `<p class="muted">${d}</p>` : ""}${k === "bump" ? secNote(L) : ""}${k === "care" && !gPick ? RT.gCard() : ""}${secCard(k)}<div class="g-grid${S.gView === "list" ? " g-list" : ""}">${L.map(gTile).join("")}</div>${k === "bump" ? secSrcs(L) : ""}</section>` : ""; };
+  const SH = gShelves();
+  const az = gOnly === "@az", shOn = az ? "" : gOnly.startsWith("@") ? gOnly.slice(1) : gOnly ? shelfOf(gOnly)?.[0] || "" : "";
+  const shelf = SH.find((x) => x[0] === shOn);
+  const browse = !q && !gOnly && !gPick; /* the front page: search, recent, shelves */
+  const viewSw = `<div class="chips g-view" role="group" aria-label="Show guides as"><button class="chip" data-gview="pic" aria-pressed="${S.gView !== "list"}">Pictures</button><button class="chip" data-gview="list" aria-pressed="${S.gView === "list"}">List</button></div>`;
+  const tools = `<div class="gs-tools">${gPick ? `<p class="gs-hint">Tap guides to pick them. Mix any categories.</p>` : `<button class="btn ghost sm" id="gs-pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Pick guides to share</button>${gOnly && !gOnly.startsWith("@") ? `<button class="btn primary sm" data-gshare-c="${gOnly}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share all ${GUIDES.filter((g) => g.grp === gOnly).length} ${esc(gGrp(gOnly)[1])} guides</button>` : ""}`}</div>`;
+  let body = "";
+  if (q) {
+    const H = R.hits;
+    const A = R.top.length ? R.top : R.inside, B = R.top.length ? R.inside : [];
+    body = `<p class="g-count" role="status">${H.length ? `${A.length} ${A.length === 1 ? "guide matches" : "guides match"}, best first.${B.length ? ` ${B.length} more mention it inside.` : ""}` : `No guide matches "${esc(q)}".${R.close.length ? " These are the closest:" : ""}`}</p>
+      ${TOY_Q.test(gq) ? TOY_CARD() : ""}${/exercis|work ?out|stretch|yoga|kettle|balance|strength|fitness|gym|squat|push.?up|rep|sets?\b|chair|seated|walk|move/i.test(gq) ? FIT_CARD : ""}${/socrat|claim|logic|argu|stoic|think|philos|belie|true|fallac|reason/i.test(gq) ? SOC_CARD : ""}
+      <div class="g-grid g-list g-results">${(H.length ? A : R.close).map(gTileC).join("")}</div>
+      ${B.length ? `<details class="g-inside"><summary>Also mentioned inside ${B.length} more ${B.length === 1 ? "guide" : "guides"}</summary><div class="g-grid g-list g-results">${B.map(gTileC).join("")}</div></details>` : ""}
+      ${H.length ? "" : `<p class="muted sm">Try one or two words, like "bills" or "sleep". Or browse the shelves.</p>${askBtn(gq + " — what should I do? Short steps.", "Ask Perplexity instead")}`}
+      <button class="btn ghost g-clear" id="g-q-x">Clear search</button>`;
+  } else if (browse) {
+    body = `${gRecentRow()}${gsCols()}${gShelfBtns()}${SOC_CARD}${viewSw}${tools}<div class="g-sugg"><h2 class="sm-h">Popular searches</h2>${suggRow(SEARCH_SUGG, "g-q", "set", "tight")}</div>`;
+  } else {
+    const allBack = `<button class="btn ghost sm g-allsh" data-gf="">← All shelves</button>`;
+    let inner;
+    if (az) inner = `<h2 class="g-shelf-h">All guides, A to Z</h2><div class="g-grid g-list g-az">${vis.slice().sort((a, b) => gKey(a.title).localeCompare(gKey(b.title), undefined, { numeric: true, sensitivity: "base" })).map(gTileC).join("")}</div>`;
+    else if (gPick && !gOnly) inner = SH.map(([sk, sh, ks]) => { const x = ks.map((k) => one(k, vis)).join(""); return x ? `<div class="g-shelf-wrap"><div class="g-shelf" role="heading" aria-level="2">${esc(sh)}</div>${x}</div>` : ""; }).join("");
+    else {
+      const ks = shelf ? shelf[2] : [gOnly];
+      const chips = shelf && ks.length > 1 ? `<div class="g-filt g-filt2 chips" role="group" aria-label="Categories on this shelf"><button class="chip" aria-pressed="${gOnly.startsWith("@")}" data-gf="@${shOn}">All ${esc(shelf[1])}</button>${ks.filter((k) => vis.some((g) => g.grp === k)).map((k) => `<button class="chip ${k}" aria-pressed="${gOnly === k}" data-gf="${k}">${esc(gGrp(k)[1])}</button>`).join("")}</div>` : "";
+      inner = `<h2 class="g-shelf-h">${esc(shelf ? shelf[1] : gGrp(gOnly)[1])}</h2>${chips}${gOnly === "sos" ? SOS_BANNER : ""}${ks.filter((k) => gOnly.startsWith("@") || k === gOnly).map((k) => one(k, vis)).join("") || `<p class="muted">No guides here right now.</p>`}`;
+    }
+    body = `${gPick ? "" : allBack}${inner}${viewSw}${tools}`;
+  }
+  return `<section class="list-h"><div><h1>Field guides</h1><p class="muted">${vis.length} guides with pictures, steps, and sources. Search, or pick a shelf.</p></div></section>
+    <label class="fld g-search"><span class="sr">Search guides</span><input id="g-q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Type a word or a name" value="${esc(gq)}"></label>
+    ${body}
     ${gsPickBar()}`;
 }
+
 const FIT_CARD = `<section class="share-box fx-gcard"><div><h2>Exercise</h2><p class="muted sm">Seated, balance, bodyweight, kettlebell, bands, yoga, and easy cardio. Starter plans, sets, reps, and a rep timer.</p></div><button class="btn primary" data-fit>Open Exercise</button></section>`;
 // Guides that point at the Exercise screen: [button label, category to open]
 const GUIDE_FIT = { msmove: ["Try seated and balance moves", "seat"], msfatigue: ["Gentle seated moves", "seat"], mspain: ["Gentle stretches", "yoga"], msspasm: ["Gentle stretches", "yoga"], pain: ["Gentle stretches", "yoga"], fatigue: ["Gentle seated moves", "seat"], carepace: ["Gentle seated moves", "seat"], caredip: ["Gentle seated moves", "seat"], msheat: ["Cool, seated moves", "seat"], sleep: ["Easy evening stretches", "yoga"], anxious: ["Move it out: easy cardio", "cardio"], bored: ["Try a 4-week starter plan", ""] };
@@ -2470,7 +2575,12 @@ function bGuides(m) {
   $$("[data-sec-src]", m).forEach((b) => b.onclick = () => { const d = b.closest(".g-sec")?.querySelector(".sec-srcs"); if (!d) return; d.open = true; d.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); d.querySelector("summary")?.focus({ preventScroll: true }); });
   $$("[data-gs-open]", m).forEach((b) => b.onclick = () => { const c = S.cols.find((x) => x.id === b.dataset.gsOpen); if (c) { gSet = { ...c }; go("gset"); } });
   $$("[data-gs-share]", m).forEach((b) => b.onclick = () => { const c = S.cols.find((x) => x.id === b.dataset.gsShare); if (c) shareSet(c); });
-  $$("[data-gf]", m).forEach((b) => b.onclick = () => { gOnly = b.dataset.gf; render(); });
+  $$("[data-gf]", m).forEach((b) => b.onclick = () => { /* v322: opening a shelf from the front page is a step Back can undo */
+    const v = b.dataset.gf, top = NAV[NAV.length - 1];
+    if (!gOnly && v) NAV.push({ v: "guides", o: "" }); else if (!v && top && top.v === "guides" && !top.o) NAV.pop();
+    gOnly = v; render(); window.scrollTo({ top: 0 }); });
+  const qx = $("#g-q-x", m); if (qx) qx.onclick = () => { gq = ""; render(); $("#g-q")?.focus(); };
+  const rx = $("#g-recent-x", m); if (rx) rx.onclick = () => { S.gRecent = []; save(); render(); toast("Cleared. The guides are still here."); };
   $$("[data-gview]", m).forEach((b) => b.onclick = () => { if ((S.gView === "list") === (b.dataset.gview === "list")) return; S.gView = b.dataset.gview; save(); render(); }); // v194: pictures or list
   const i = $("#g-q", m); i.oninput = () => { gq = i.value; const pos = i.selectionStart; render(); const n = $("#g-q"); n.focus(); n.setSelectionRange(pos, pos); };
 }
@@ -4020,7 +4130,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 17, 2026 (322)";
+const APP_VER = "Dec 17, 2026 (323)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);

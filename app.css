@@ -2951,3 +2951,29 @@ body.lvl-few .tabs button { min-height: 60px; font-size: 1.05em; }
 .g-more .bx-h { margin-top: 14px; }
 .trip-ck { list-style: disc; padding: 0 0 0 22px; margin: 6px 0 0; }
 .trip-ck li { padding: 5px 0; line-height: 1.4; }
+/* v322: guide front page: search first, then shelves */
+.g-search { margin: 6px 0 14px; }
+.g-search input { font-size: 1.05rem; min-height: 52px; }
+.g-shelves h2, .g-recent h2, .sm-h { font: 700 1rem var(--f-d); margin: 18px 0 8px; color: var(--tx); }
+.g-recent .g-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.g-recent .g-grid { border: 1px solid var(--line); border-radius: var(--r); background: var(--s1); }
+.g-shelf-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 560px) { .g-shelf-grid { grid-template-columns: 1fr 1fr; } }
+.g-shelf-btn { display: flex; flex-direction: column; gap: 3px; width: 100%; min-height: 64px; padding: 14px 16px; text-align: left; font: inherit; color: var(--tx); background: var(--s1); border: 1px solid var(--line); border-left: 4px solid var(--acc); border-radius: var(--r); cursor: pointer; }
+.g-shelf-btn.now { border-left-color: var(--bad); }
+.g-shelf-btn:hover, .g-shelf-btn:focus-visible { border-color: var(--acc); outline: none; }
+.g-shelf-btn b { font: 700 1.1rem var(--f-d); overflow-wrap: anywhere; }
+.g-shelf-n { font-size: .875rem; font-weight: 600; color: var(--tx); }
+.g-az-btn { width: 100%; margin: 12px 0 18px; }
+.g-shelf-h { font: 700 1.3rem var(--f-d); margin: 10px 0 10px; overflow-wrap: anywhere; }
+.g-allsh { margin: 0 0 6px; }
+.g-count { margin: 0 0 10px; font-weight: 600; }
+.g-clear { margin: 14px 0; }
+.gt-c { font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--mu); padding: 0 14px; }
+.g-list .gtile:has(.gt-c) { grid-template-rows: auto auto auto; }
+.g-list .gtile:has(.gt-c) img { grid-row: 1 / 4; }
+.g-list .gt-c { padding: 0; }
+.g-sugg { margin-top: 8px; }
+.g-results { border: 1px solid var(--line); border-radius: var(--r); background: var(--s1); }
+.g-inside { margin-top: 14px; }
+.g-inside summary { cursor: pointer; padding: 12px 0; font-weight: 600; min-height: 44px; }
