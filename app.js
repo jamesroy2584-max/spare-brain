@@ -262,16 +262,16 @@ document.addEventListener("click", (e) => {
   if (b.hasAttribute("data-ml-stop")) { (S.food ||= {}).ask = false; save(); render(); toast("Stopped. To turn it back on: Health tab, Food, Change what I track."); return; }
   save(); render();
 });
-function toast(msg, undo) {
+function toast(msg, undo, lab, ms) { /* v327: lab and ms let one toast offer a different button for longer */
   const el = $("#toast");
-  el.innerHTML = `<span>${esc(msg)}</span>${undo ? '<button class="t-undo">Undo</button>' : ""}`;
+  el.innerHTML = `<span>${esc(msg)}</span>${undo ? `<button class="t-undo">${esc(lab || "Undo")}</button>` : ""}`;
   el.classList.add("on");
-  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("on"), 5000);
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("on"), ms || 5000);
   if (undo) $(".t-undo", el).onclick = () => { undo(); el.classList.remove("on"); };
 }
-function confirmBox(msg, yes = "Yes") {
+function confirmBox(msg, yes = "Yes", no = "Cancel") {
   return new Promise((res) => {
-    const d = $("#confirm"); $("#cf-msg").textContent = msg; $("#cf-yes").textContent = yes;
+    const d = $("#confirm"); $("#cf-msg").textContent = msg; $("#cf-yes").textContent = yes; $("#cf-no").textContent = no;
     $("#cf-yes").onclick = () => { d.close(); res(true); };
     $("#cf-no").onclick = () => { d.close(); res(false); };
     d.onclose = () => res(false);
@@ -345,13 +345,13 @@ function render() {
   $$(".tabs button").forEach((b) => b.dataset.view === tabOf(view) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   const m = $("#main");
   scrSave(m);
-  const V = { setup: [vSetup, bSetup], lvmore: [vLvMore, bLvMore], rt: [RT.view, (m) => { m.querySelector(".wit")?.insertAdjacentHTML("afterend", SLP.rtBox()); RT.bView(m); bWit(m); }], sitrep: [vSitrep, bSitrep], brief: [vBrief, bBrief], list: [vList, bList], task: [vTask, bTask], guides: [vGuides, bGuides], guide: [vGuide, bGuide], gset: [vGset, bGset], dates: [vDates, bDates], spot: [vSpot, bSpot], skin: [vSkin, bSkin], money: [vMoney, bMoney], fit: [vFit, bFit], hx: [NMHX.vHx, NMHX.bHx], more: [vMore, bMore], toys: [vToys, bToys], health: [vHealth, bHealth], tools: [vTools, bTools], sf: [NMSF.view, NMSF.bind], pain: [NMP.vPain, NMP.bPain], dc: [DC.view, DC.bind], food: [FOOD.view, (m) => FOOD.bind(m)], stim: [STIM.view, (m) => STIM.bind(m)], pf: [NMPF.view, NMPF.bind], nf: [NMNF.view, NMNF.bind], meds: [MEDS.view, MEDS.bind], night: [NIGHT.view, (m) => { NIGHT.bind(m); bindGuideLinks(m); }], per: [PER.view, PER.bind], coach: [vCoachG, (m) => { COACH.bind(m); if ($(".co-g", m)) { bGuide(m); $$("[data-co-end]", m).forEach((b) => b.onclick = () => $("#co-done", m)?.click()); } }], trk: [NMT.view, NMT.bView], mv: [MVT.view, MVT.bind], pet: [PET.view, PET.bind], decide: [DH.view, DH.bind] }[view];
+  const V = { setup: [vSetup, bSetup], lvmore: [vLvMore, bLvMore], rt: [RT.view, (m) => { m.querySelector(".wit")?.insertAdjacentHTML("afterend", SLP.rtBox()); RT.bView(m); bWit(m); }], sitrep: [vSitrep, bSitrep], brief: [vBrief, bBrief], list: [vList, bList], task: [vTask, bTask], guides: [vGuides, bGuides], guide: [vGuide, bGuide], gset: [vGset, bGset], dates: [vDates, bDates], spot: [vSpot, bSpot], skin: [vSkin, bSkin], money: [vMoney, bMoney], fit: [vFit, bFit], hx: [NMHX.vHx, NMHX.bHx], more: [vMore, bMore], toys: [vToys, bToys], health: [vHealth, bHealth], tools: [vTools, bTools], sf: [NMSF.view, NMSF.bind], pain: [NMP.vPain, NMP.bPain], dc: [DC.view, DC.bind], food: [FOOD.view, (m) => FOOD.bind(m)], stim: [STIM.view, (m) => STIM.bind(m)], pf: [NMPF.view, NMPF.bind], nf: [NMNF.view, NMNF.bind], meds: [MEDS.view, MEDS.bind], night: [NIGHT.view, (m) => { NIGHT.bind(m); bindGuideLinks(m); }], per: [PER.view, PER.bind], coach: [vCoachG, (m) => { COACH.bind(m); if ($(".co-g", m)) { bGuide(m); $$("[data-co-end]", m).forEach((b) => b.onclick = () => $("#co-done", m)?.click()); } }], trk: [NMT.view, NMT.bView], mv: [MVT.view, MVT.bind], pet: [PET.view, PET.bind], decide: [DH.view, DH.bind], shop: [() => SHOP.view(), (m) => SHOP.bind(m)] }[view];
   document.body.dataset.view = view;
   m.innerHTML = V[0]();
   if (/^(sitrep|brief|health)$/.test(view) && !(view === "sitrep" && (sosView || triKey))) { const sc = lvCard("sl", SLP.card), ns = sc || NIGHT.strip(); if (ns) { m.insertAdjacentHTML("afterbegin", ns); NIGHT.bindStrip(m); } } // v185
   if (view === "brief") { const pc = PET.corner(); if (pc) m.insertAdjacentHTML("beforeend", pc); } // v220
   document.querySelector(".pt-float")?.remove(); if (petWith && view !== "pet" && view !== "setup") { const fb = PET.floatBtn(petWith.title); if (fb) document.body.insertAdjacentHTML("beforeend", fb); else petWith = null; } // v225
-  document.querySelector(".pt-dock")?.remove(); { const dk = !petWith && view !== "pet" && view !== "setup" ? PET.dock() : ""; if (dk) { document.body.insertAdjacentHTML("beforeend", dk); dockPlace(); } document.body.classList.toggle("has-dock", !!dk || !!petWith); } // v227
+  document.querySelector(".pt-dock")?.remove(); { const dk = !petWith && view !== "pet" && view !== "setup" ? PET.dock() : ""; if (dk) { document.body.insertAdjacentHTML("beforeend", dk); dockPlace(); dockSoon(); } document.body.classList.toggle("has-dock", !!dk || !!petWith); } // v227
   bindCtx(m);
   V[1](m);
   SLP.bind(m); // v252 sleep window
@@ -421,13 +421,13 @@ function openHx() { if (view !== "hx") hxFrom = view === "sitrep" ? "brief" : vi
 function openFit() { if (view !== "fit") fitFrom = view === "guide" ? "guides" : view; go("fit"); }
 /* Navigation: an in-app back stack, one browser-history guard so a swipe-back steps back instead of closing the app, and a header Back button. */
 const ROOTV = new Set(["sitrep", "brief"]);
-const TAB_OF = { sitrep: "brief", brief: "brief", coach: "brief", list: "list", toys: "toys", fit: "fit", health: "health", hx: "health", pain: "health", dc: "health", food: "health", stim: "health", pf: "health", sf: "health", nf: "health", meds: "health", per: "health", night: "health", trk: "health", mv: "health", pet: "toys", rt: "list", tools: "tools", guides: "tools", gset: "tools", dates: "tools", money: "tools", more: "tools" };
+const TAB_OF = { sitrep: "brief", brief: "brief", coach: "brief", list: "list", toys: "toys", fit: "fit", health: "health", hx: "health", pain: "health", dc: "health", food: "health", stim: "health", pf: "health", sf: "health", nf: "health", meds: "health", per: "health", night: "health", trk: "health", mv: "health", pet: "toys", rt: "list", tools: "tools", shop: "tools", guides: "tools", gset: "tools", dates: "tools", money: "tools", more: "tools" };
 function tabOf(v) { if (v === "decide") return DH.from() === "bot" ? tabOf("pet") : "tools"; if (v === "task") return taskFrom === "task" ? "list" : tabOf(taskFrom); if (v === "guide") return { health: "health", pf: "health", sf: "health", nf: "health", brief: "brief", sitrep: "brief", list: "list" }[guideFrom] || "tools"; return TAB_OF[v] || v; }
 let NAV = [], shownGuide = null, navArmed = false, navExitT = 0;
 function navArm() { if (navArmed) return; try { history.pushState({ nm: 1 }, ""); navArmed = true; } catch {} }
 function navBack() {
   const d = document.querySelector("dialog[open]");
-  if (d) { if (d.requestClose) d.requestClose(); else d.close(); if (d.open) d.close(); return true; }
+  if (d) { if (d.id === "editor") { edAskClose(); return true; } /* v327: unsaved task edits are never dropped silently */ if (d.requestClose) d.requestClose(); else d.close(); if (d.open) d.close(); return true; }
   scrMarkBack();
   if (view === "sitrep" && draftSR) { $("#sr-back")?.click(); return true; }
   if (view === "sitrep" && (sosView || triKey)) { ($("#tri-back") || $("#sos-back"))?.click(); return true; }
@@ -447,7 +447,7 @@ function navBack() {
   if (petWith && view !== "pet") { const w = petWith; petWith = null; const t = NAV[NAV.length - 1]; if (t && t.v === "pet") NAV.pop(); if (w.ext) PET.setStay(w); else PET.openStay(); go("pet", { back: 1 }); window.scrollTo(0, 0); return true; } // v230: Back after a task with the bot returns to side by side
   if (view === "task" && taskPet) { const w = taskPet, t = NAV[NAV.length - 1]; taskPet = null; if (t && t.v === "pet") NAV.pop(); PET.openStay(); go("pet", { back: 1 }); window.scrollTo(0, 0); return true; } // v237: back to "What are you working on?" // v236: back to side by side
   const e = NAV.pop();
-  if (e) { if (e.v === "guide") guideId = e.g; if (e.v === "task" && e.k) taskId = e.k; if (e.v === "guides") gOnly = e.o || ""; go(e.v, { back: 1 }); return true; }
+  if (e) { if (e.v === "guide") guideId = e.g; if (e.v === "task" && e.k) taskId = e.k; if (e.v === "guides") gOnly = e.o || ""; go(e.v, { back: 1 }); if (e.y) requestAnimationFrame(() => window.scrollTo(0, e.y)); /* v327: back to where you were on the page */ edResume(); return true; }
   if (!ROOTV.has(view)) { go(S.sitrep && planFresh() ? "brief" : "sitrep", { back: 1 }); return true; }
   return false;
 }
@@ -456,10 +456,17 @@ addEventListener("popstate", () => {
   if (navBack()) { navArm(); return; }
   toast("Swipe back again to close the app."); clearTimeout(navExitT); navExitT = setTimeout(navArm, 3500);
 });
+function sosLeave() { /* v327: close SOS and return to the exact place it was opened from */
+  const h = sosHold; sosHold = null;
+  if (h && h.v === "sitrep") { if (h.d) { draftSR = h.d; sq = h.q; } render(); window.scrollTo(0, h.y || 0); return; }
+  const t = NAV[NAV.length - 1];
+  if (h && t && t.v === h.v) { NAV.pop(); if (t.v === "guide") guideId = t.g; if (t.v === "task" && t.k) taskId = t.k; if (t.v === "guides") gOnly = t.o || ""; go(t.v, { back: 1 }); requestAnimationFrame(() => window.scrollTo(0, h.y || 0)); edResume(); return; }
+  render(); window.scrollTo({ top: 0 });
+}
 function navBtn() { const b = $("#b-back"); if (b) b.hidden = ROOTV.has(view) && !NAV.length && !sosView && !triKey || (view === "sitrep" && !!draftSR); }
-function go(v, o = {}) { if (v === "brief" && !S.sitrep) v = "sitrep"; window.NMTone?.stop(); /* v324: reference note never keeps playing after you move on */ if (view === "fit" && v !== "fit") fitLeave(); if (view === "food" && v !== "food") FOOD.leave(); if (view === "mv" && v !== "mv") MVT.leave(); if (view === "pet" && v !== "pet") PET.leave();
-  if (o.root) NAV = [];
-  else if (!o.back && v !== view) { const t = NAV[NAV.length - 1]; if (t && t.v === v && (v !== "guide" || t.g === guideId)) { NAV.pop(); scrMarkBack(); } else { NAV.push({ v: view, g: shownGuide, o: gOnly, k: taskId }); if (NAV.length > 40) NAV.shift(); } }
+function go(v, o = {}) { if (v === "brief" && !S.sitrep) v = "sitrep"; window.NMTone?.stop(); /* v324: reference note never keeps playing after you move on */ if (view === "fit" && v !== "fit") fitLeave(); if (view === "food" && v !== "food") FOOD.leave(); if (view === "shop" && v !== "shop") SHOP.leave(); /* v327: camera off when leaving the list */ if (view === "mv" && v !== "mv") MVT.leave(); if (view === "pet" && v !== "pet") PET.leave();
+  if (o.root) { NAV = []; edHold = null; }
+  else if (!o.back && v !== view) { const t = NAV[NAV.length - 1]; if (t && t.v === v && (v !== "guide" || t.g === guideId)) { NAV.pop(); scrMarkBack(); } else { NAV.push({ v: view, g: shownGuide, o: gOnly, k: taskId, y: Math.round(window.scrollY) || 0 }); if (NAV.length > 40) NAV.shift(); } }
   else if (!o.back && v === "guide" && shownGuide && shownGuide !== guideId) NAV.push({ v: "guide", g: shownGuide });
   navArm(); view = v; snoozeOpen = false; render(); $("#main").focus({ preventScroll: true }); window.scrollTo({ top: 0 }); }
 
@@ -482,7 +489,7 @@ const SR = [
 const SRQ = SR.slice(0, 4), SR_N = SRQ.length + 1; // four one-tap questions, then one optional "on your mind" screen
 const PLAN_TTL = 3 * 3600e3; // a plan stays put for 3 hours
 const planFresh = () => S.sitrep && Date.now() - (S.sitrep.at || 0) < PLAN_TTL;
-let sosView = false;
+let sosView = false, sosHold = null; /* v327: what to return to when SOS closes */
 const LBL = (k, v) => SR.find((x) => x.k === k)?.opts?.find((o) => o[0] === v)?.[1] || "";
 // ---- quick triage (start screen + SOS) ----
 let triKey = null;
@@ -623,7 +630,7 @@ function vSitrep() {
       <h1>What's going on?</h1>
       <p class="muted">A few quick questions: how much time you have, your energy, where you are, how your body feels, and how you're feeling. Adding a note is optional. Then the app suggests what to do first.</p>
       <div class="cta-row stack">
-        <div class="hb"><button class="btn primary xl" id="sr-new" aria-describedby="hb-sr-d">Help for right now</button><p class="muted sm hb-d" id="hb-sr-d">Tell SB what's going on so the help fits.</p></div>
+        <div class="hb"><button class="btn primary xl" id="sr-new" aria-describedby="hb-sr-d">Help for right now</button><p class="muted sm hb-d" id="hb-sr-d">Tell the app what's going on so the help fits.</p></div>
         <div class="hb">${COACH.btn("ghost", "hb-co-d")}<p class="muted sm hb-d" id="hb-co-d">Skip the questions. Get one next step.</p></div>
         ${qBtns()}
       </div>
@@ -716,9 +723,9 @@ const DRN = (() => {
   }
   function reasons(rec) {
     const e = effort(), sl = sleep(), R = [], F = [], uses = (k) => NMT.uses(k), tl = (S.trk?.log || []).filter((x) => x.d === isoOff(0));
-    if (e.heavy) { R.push(`Busy day so far: ${e.n} task${e.n > 1 ? "s" : ""} done, about ${fmtMins(e.m)}${e.hv ? ` (${e.hv} medium or hard)` : ""}.${e.base != null ? ` By this time you usually do about ${fmtMins(e.base)}.` : ""}`); F.push("Rest 20 to 30 minutes: lie down or recline, eyes closed, somewhere quiet. Phone down, it doesn't count as rest."); }
-    else if (e.n) R.push(`${e.n} task${e.n > 1 ? "s" : ""} done today, about ${fmtMins(e.m)}. Not a lot by your usual, so something else may be adding up.`);
-    if (sl.short) { R.push(sl.hrs != null ? `Short sleep: about ${Math.round(sl.hrs * 10) / 10} hours last night${sl.avg ? ` (you average ${Math.round(sl.avg * 10) / 10})` : ""}.` : "You rated last night's sleep low."); F.push(e.heavy ? "Aim for your usual bed time tonight, so tomorrow starts fuller." : "A 20-minute rest, before 3 PM if you can. Aim for your usual bed time tonight."); }
+    if (e.heavy) { R.push(`More tasks marked done than usual so far: ${e.n} task${e.n > 1 ? "s" : ""}, about ${fmtMins(e.m)}${e.hv ? ` (${e.hv} medium or hard)` : ""}.${e.base != null ? ` By this time you usually mark about ${fmtMins(e.base)} done.` : ""} The app only sees tasks you mark done.`); F.push("Rest 20 to 30 minutes: lie down or recline, eyes closed, somewhere quiet. Phone down, it doesn't count as rest."); }
+    else if (e.n) R.push(`${e.n} task${e.n > 1 ? "s" : ""} marked done today, about ${fmtMins(e.m)}. The app only sees tasks you mark done, not everything you did.`);
+    if (sl.short) { R.push(sl.hrs != null ? `Short night: about ${Math.round(sl.hrs * 10) / 10} hours from your Bed tap to your Up tap${sl.avg ? ` (your usual is about ${Math.round(sl.avg * 10) / 10})` : ""}. That's time in bed, not measured sleep.` : "You rated last night's sleep low."); F.push(e.heavy ? "Aim for your usual bed time tonight, so tomorrow starts fuller." : "A 20-minute rest, before 3 PM if you can. Aim for your usual bed time tonight."); }
     if (sl.up && (Date.now() - sl.up) / 36e5 >= 9) R.push(`You've been up about ${Math.round((Date.now() - sl.up) / 36e5)} hours.`);
     const sinceUp = sl.up || today0() + 7 * 36e5;
     if (uses("eat") && !tl.some((x) => x.k === "eat" && x.at >= sinceUp) && Date.now() - sinceUp > 3 * 36e5) { R.push("No food logged since you got up."); F.push("Eat something with some protein."); }
@@ -736,9 +743,9 @@ const DRN = (() => {
   function pattern() {
     const R = D().R; if (R.length < 3) return "";
     const L = R.slice(-10), c = (f) => L.filter(f).length, parts = [];
-    const hv = c((r) => r.heavy), sh = c((r) => r.short); if (hv >= 2) parts.push(`${hv} came on busier-than-usual days`); if (sh >= 2) parts.push(`${sh} after short or poor sleep`);
+    const hv = c((r) => r.heavy), sh = c((r) => r.short); if (hv >= 2) parts.push(`${hv} came on days with more tasks marked done than usual`); if (sh >= 2) parts.push(`${sh} came after a short night (Bed to Up taps) or a low sleep rating`);
     TAGS.forEach(([k, l]) => { const n = c((r) => (r.tags || []).includes(k)); if (n >= 2) parts.push(`${n} with ${l.toLowerCase()}`); });
-    return parts.length ? `<p class="drn-pat"><b>Your pattern so far:</b> of your last ${L.length} dips, ${parts.join(", ")}. A guess from ${L.length} times, and it gets better with more.</p>` : "";
+    return parts.length ? `<p class="drn-pat"><b>Your pattern so far:</b> of your last ${L.length} dips, ${parts.join(", ")}. This shows what happened together, not what caused it. From ${L.length} times.</p>` : "";
   }
   function card() {
     const t = trig(), d = D(); if (!t || d.ok === t.at) return "";
@@ -868,7 +875,7 @@ const SLP = (() => {
   const driftHtml = () => { const tp = drift(); return tp ? `<p class="sm slp-dr">Your Bed and Up taps over ${tp.n} nights average ${esc(fmtAt(tp.bed))} to ${esc(fmtAt(tp.wake))}, an hour or more off from your set times. <button class="lnk" data-slp="dyes">Use these</button> <button class="lnk" data-slp="dno">Keep mine</button></p>` : ""; };
   function hrow() { const w = win(); return `<div class="hb-row"><div><b>Sleep window</b><p class="muted sm">${esc(fmtAt(w.bed))} to ${esc(fmtAt(w.wake))} (${hTxt(hrsOf(w.bed, w.wake))}). ${SRCT[w.src]}.</p>${driftHtml()}</div><button class="btn ghost" data-slp="set">Change</button></div>`; }
   function rtBox() { const w = win(); return `<section class="share-box slp-rt"><div><h2>Sleep window: ${esc(fmtAt(w.bed))} to ${esc(fmtAt(w.wake))}</h2><p class="muted sm">${SRCT[w.src]}. ${tip()}</p>${driftHtml()}</div><div class="cta-row"><button class="btn ghost sm" data-slp="set">Change</button><button class="btn ghost sm" data-guide="sleep">Sleep guide</button></div></section>`; }
-  function sleepyLine() { const tp = taps(); return tp && tp.n >= 3 && tp.hrs < 7 ? `Your Bed and Up taps average ${hTxt(tp.hrs)} a night over ${tp.n} nights. Adults need 7 or more (${CDC}).` : tip(); }
+  function sleepyLine() { const tp = taps(); return tp && tp.n >= 3 && tp.hrs < 7 ? `Your Bed and Up taps average ${hTxt(tp.hrs)} in bed a night over ${tp.n} nights. That's time in bed, and sleep fits inside it. Most adults need 7 or more hours of sleep (${CDC}).` : tip(); }
   function setD() {
     let dl = $("#slp-d"); if (!dl) { dl = document.createElement("dialog"); dl.id = "slp-d"; dl.className = "mini wit-d"; dl.setAttribute("aria-label", "Sleep window"); document.body.appendChild(dl); }
     const w = win(), tp = taps(), rb = rtAt("bedtime"), ru = rtAt("up"), nd = nextDay();
@@ -939,7 +946,7 @@ function bSitrep(m) {
   if (!draftSR) { bTriage(m); bindActs(m); bAsk(m); COACH.bindCard(m); const dm = $("#t3-demo", m); if (dm) dm.onclick = () => { loadDemo(); save(); render(); toast("Example tasks added."); }; }
   $$("[data-pic]", m).forEach((b) => b.onclick = () => { if (b.dataset.pic === "now") { picSaveNow(); toast("Saving the pictures. Keep the app open for a minute or two."); } else { S.picSave = "later"; save(); } render(); });
   const so = $("#sos-open", m); if (so) so.onclick = () => { sosView = true; render(); window.scrollTo({ top: 0 }); };
-  const sb = $("#sos-back", m); if (sb) sb.onclick = () => { if (triKey) triKey = null; else sosView = false; render(); window.scrollTo({ top: 0 }); };
+  const sb = $("#sos-back", m); if (sb) sb.onclick = () => { if (triKey) { triKey = null; render(); window.scrollTo({ top: 0 }); return; } sosView = false; sosLeave(); };
   const n = $("#sr-new", m); if (n) n.onclick = () => { draftSR = {}; sq = 0; render(); };
   if (!draftSR) return;
   const last = sq >= SRQ.length;
@@ -1498,7 +1505,7 @@ function vDates() {
   const hn = hero ? dtTo(hero.date) : 0;
   const heroH = hero ? `<section class="dt-hero ${hero.cat}" aria-label="Next up"><p class="eyebrow">Next up</p>
       <p class="dt-big">${hn <= 0 ? (hero.days > 1 ? `Day ${1 - hn}<small> of ${hero.days}</small>` : "Today") : hn === 1 ? "Tomorrow" : `${hn}<small> days</small>`}</p>
-      <h1>${esc(hero.name)}</h1><p class="muted">${esc(dtFmt(hero.date, true))}${hero.note ? " · " + esc(hero.note) : ""}</p></section>`
+      <h2 class="dt-hn">${esc(hero.name)}</h2><p class="muted">${esc(dtFmt(hero.date, true))}${hero.note ? " · " + esc(hero.note) : ""}</p></section>`
     : `<section class="empty"><h2>Nothing coming up.</h2><p class="muted">Add a date or turn some holidays on.</p></section>`;
   const F = { all: () => true, us: (e) => e.cat === "us", rel: (e) => e.cat === "rel", mine: (e) => e.cat === "mine", task: (e) => e.cat === "task" };
   const L = upT.filter(F[dtF] || F.all);
@@ -2297,8 +2304,7 @@ const GRPS = [["sos", "Emergency", "Act now. Call 911 first if anyone's in dange
    Adding guides: give each one a category (grp) from GRPS. New categories go on a shelf here.
    A category missing from every shelf still shows, on an automatic "More guides" shelf, so nothing gets lost. */
 const SHELVES = [["now", "Emergency now", ["sos", "surv"], "Someone collapsed, fire, gas, storms, wild animals, break-ins."],
-  ["sick", "Sick, hurt or worried", ["isit", "home", "meds"], "Is it serious? Colds, fever, cuts, rashes, med side effects."],
-  ["cond", "Health conditions", ["ms", "nd", "fod", "access"], "MS, autism and ADHD, IBS, canes and getting around."],
+  ["health", "Health", ["isit", "home", "dig", "meds", "ms", "nd", "access"], "Is it serious? Sick at home, stomach and IBS, meds, MS, autism and ADHD, getting around."],
   ["daily", "Daily life", ["care", "life", "coach", "beard"], "Showers, teeth, meals, meds, low-energy days, feeling stuck."],
   ["money", "Money, papers and benefits", ["money", "paper"], "Bills, budgets, spending less, insurance, SSDI, wills, family plans."],
   ["home", "Home, car and tech", ["fix", "tech", "adult", "handy", "prep", "grid"], "Repairs, Wi-Fi, cars, renting, power outages, off-grid."],
@@ -2308,16 +2314,20 @@ const SHELVES = [["now", "Emergency now", ["sos", "surv"], "Someone collapsed, f
 /* v322: guides that were filed where nobody would look. Moved here so the guide files stay as they are. */
 const G_MOVE = { papers: "paper", smallclaims: "paper", govpapers: "paper", medbill: "paper", complaint: "paper", budgetgrocery: "money", seasonfood: "money", stockup: "money", freezepeak: "money", offseason: "money", utilcut: "money", toilet: "fix" };
 GUIDES.forEach((g) => { if (G_MOVE[g.id]) g.grp = G_MOVE[g.id]; });
-const gGrp = (k) => GRPS.find((x) => x[0] === k) || [k, "More guides", ""];
+/* v327: subgroups made from guides in other categories. A guide stays in its own category too; nothing is copied. */
+const GSUB = { dig: { name: "Digestive and IBS", d: "Belly pain, stomach bugs, constipation, reflux, low-FODMAP food and IBS flare days. Start with the belly check if something feels wrong. These guides also live in their own sections.", grps: ["fod"], ids: ["isitbelly", "fodstart", "fodflare", "homestomach", "homeconst", "homereflux", "medglp", "fodswap", "fodmeals", "fodout", "msbladder", "caretoilet"] } };
+const inSub = (k, g) => GSUB[k] ? GSUB[k].ids.includes(g.id) || GSUB[k].grps.includes(g.grp) : g.grp === k;
+const subIx = (k, g) => { const i = GSUB[k].ids.indexOf(g.id); return i < 0 ? 999 : i; };
+const gGrp = (k) => GSUB[k] ? [k, GSUB[k].name, GSUB[k].d] : GRPS.find((x) => x[0] === k) || [k, "More guides", ""];
 function gShelves() { /* the nine shelves, plus "More guides" for any category not placed yet */
-  const on = new Set(SHELVES.flatMap((x) => x[2])), loose = [...new Set(GUIDES.map((g) => g.grp))].filter((k) => !on.has(k));
+  const on = new Set(SHELVES.flatMap((x) => x[2].flatMap((k) => GSUB[k] ? [k, ...GSUB[k].grps] : [k]))), loose = [...new Set(GUIDES.map((g) => g.grp))].filter((k) => !on.has(k));
   return loose.length ? [...SHELVES, ["more", "More guides", loose, "Guides that don't have a shelf yet."]] : SHELVES;
 }
 const G_KEEP = new Set(["sos", "isit", "surv", "safe", "pet"]); // order matters here
 const G_PIN = new Set(["isitstart", "msstart", "resstart", "carestart", "fodstart", "monstart", "awk", "hol1", "halplan", "bumpid", "safeloop", "coachpick", "beardpick", "aidwhat", "homekit", "maint", "tools", "trail1", "overwhelmed", "grfstart"]);
 const gKey = (t) => t.replace(/^(the|a|an) /i, "");
-function gSort(k, L) { if (G_KEEP.has(k)) return L; return L.slice().sort((a, b) => (G_PIN.has(b.id) - G_PIN.has(a.id)) || gKey(a.title).localeCompare(gKey(b.title), undefined, { numeric: true, sensitivity: "base" })); }
-const shelfOf = (k) => gShelves().find((x) => x[2].includes(k));
+function gSort(k, L) { if (G_KEEP.has(k)) return L; if (GSUB[k]) return L.slice().sort((a, b) => subIx(k, a) - subIx(k, b)); return L.slice().sort((a, b) => (G_PIN.has(b.id) - G_PIN.has(a.id)) || gKey(a.title).localeCompare(gKey(b.title), undefined, { numeric: true, sensitivity: "base" })); }
+const shelfOf = (k) => gShelves().find((x) => x[2].includes(k)) || gShelves().find((x) => x[2].some((s) => GSUB[s]?.grps.includes(k)));
 /* v138: About me. Hides sets of guides that only fit some people. Default: everything shown.
    Hidden guides still open from a direct link or a safety check. */
 const ME_SETS = [
@@ -2436,19 +2446,19 @@ function gRecentRow() {
 }
 function gShelfBtns() {
   const vis = GUIDES.filter((g) => !meHide(g));
-  return `<section class="g-shelves" aria-label="Guide shelves"><h2>Browse by shelf</h2><div class="g-shelf-grid">${gShelves().map(([sk, sh, ks, ex]) => { const n = vis.filter((g) => ks.includes(g.grp)).length; return n ? `<button class="g-shelf-btn ${sk}" data-gf="@${sk}"><b>${esc(sh)}</b><span class="g-shelf-n">${n} ${n === 1 ? "guide" : "guides"}</span><span class="muted sm">${esc(ex)}</span></button>` : ""; }).join("")}</div>
+  return `<section class="g-shelves" aria-label="Guide shelves"><h2>Browse by shelf</h2><div class="g-shelf-grid">${gShelves().map(([sk, sh, ks, ex]) => { const n = vis.filter((g) => ks.some((k) => inSub(k, g))).length; return n ? `<button class="g-shelf-btn ${sk}" data-gf="@${sk}"><b>${esc(sh)}</b><span class="g-shelf-n">${n} ${n === 1 ? "guide" : "guides"}</span><span class="muted sm">${esc(ex)}</span></button>` : ""; }).join("")}</div>
     <button class="btn ghost g-az-btn" data-gf="@az">All ${vis.length} guides, A to Z</button></section>`;
 }
 function vGuides() {
   const vis = GUIDES.filter((g) => !meHide(g));
   const q = gq.trim(), R = q ? gSearch(q) : null;
-  const one = (k, list) => { const [, h, d] = gGrp(k); const L = gSort(k, list.filter((g) => g.grp === k)); return L.length ? `<section class="g-sec ${k}"><div class="g-sec-h"><h2>${h}</h2>${gPick ? `<button class="btn ghost sm" data-gpick-all="${k}">${L.every((g) => gPick.has(g.id)) ? "Unpick all" : "Pick all"}</button>` : `<button class="btn ghost sm g-sec-sh" data-gshare-c="${k}" aria-label="Share all ${h} guides"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button>`}</div>${d ? `<p class="muted">${d}</p>` : ""}${k === "bump" ? secNote(L) : ""}${k === "care" && !gPick ? RT.gCard() : ""}${secCard(k)}<div class="g-grid${S.gView === "list" ? " g-list" : ""}">${L.map(gTile).join("")}</div>${k === "bump" ? secSrcs(L) : ""}</section>` : ""; };
+  const one = (k, list) => { const [, h, d] = gGrp(k); const L = gSort(k, list.filter((g) => inSub(k, g))); return L.length ? `<section class="g-sec ${k}"><div class="g-sec-h"><h2>${h}</h2>${gPick ? `<button class="btn ghost sm" data-gpick-all="${k}">${L.every((g) => gPick.has(g.id)) ? "Unpick all" : "Pick all"}</button>` : GSUB[k] ? "" : `<button class="btn ghost sm g-sec-sh" data-gshare-c="${k}" aria-label="Share all ${h} guides"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button>`}</div>${d ? `<p class="muted">${d}</p>` : ""}${k === "bump" ? secNote(L) : ""}${k === "care" && !gPick ? RT.gCard() : ""}${secCard(k)}<div class="g-grid${S.gView === "list" ? " g-list" : ""}">${L.map(gTile).join("")}</div>${k === "bump" ? secSrcs(L) : ""}</section>` : ""; };
   const SH = gShelves();
-  const az = gOnly === "@az", shOn = az ? "" : gOnly.startsWith("@") ? gOnly.slice(1) : gOnly ? shelfOf(gOnly)?.[0] || "" : "";
+  const az = gOnly === "@az", shOn = az ? "" : gOnly.startsWith("@") ? gOnly.slice(1).replace(/\*$/, "") : gOnly ? shelfOf(gOnly)?.[0] || "" : "";
   const shelf = SH.find((x) => x[0] === shOn);
   const browse = !q && !gOnly && !gPick; /* the front page: search, recent, shelves */
   const viewSw = `<div class="chips g-view" role="group" aria-label="Show guides as"><button class="chip" data-gview="pic" aria-pressed="${S.gView !== "list"}">Pictures</button><button class="chip" data-gview="list" aria-pressed="${S.gView === "list"}">List</button></div>`;
-  const tools = `<div class="gs-tools">${gPick ? `<p class="gs-hint">Tap guides to pick them. Mix any categories.</p>` : `<button class="btn ghost sm" id="gs-pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Pick guides to share</button>${gOnly && !gOnly.startsWith("@") ? `<button class="btn primary sm" data-gshare-c="${gOnly}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share all ${GUIDES.filter((g) => g.grp === gOnly).length} ${esc(gGrp(gOnly)[1])} guides</button>` : ""}`}</div>`;
+  const tools = `<div class="gs-tools">${gPick ? `<p class="gs-hint">Tap guides to pick them. Mix any categories.</p>` : `<button class="btn ghost sm" id="gs-pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Pick guides to share</button>${gOnly && !gOnly.startsWith("@") && !GSUB[gOnly] ? `<button class="btn primary sm" data-gshare-c="${gOnly}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share all ${GUIDES.filter((g) => g.grp === gOnly).length} ${esc(gGrp(gOnly)[1])} guides</button>` : ""}`}</div>`;
   let body = "";
   if (q) {
     const H = R.hits;
@@ -2465,13 +2475,18 @@ function vGuides() {
     const allBack = `<button class="btn ghost sm g-allsh" data-gf="">← All shelves</button>`;
     let inner;
     if (az) inner = `<h2 class="g-shelf-h">All guides, A to Z</h2><div class="g-grid g-list g-az">${vis.slice().sort((a, b) => gKey(a.title).localeCompare(gKey(b.title), undefined, { numeric: true, sensitivity: "base" })).map(gTileC).join("")}</div>`;
-    else if (gPick && !gOnly) inner = SH.map(([sk, sh, ks]) => { const x = ks.map((k) => one(k, vis)).join(""); return x ? `<div class="g-shelf-wrap"><div class="g-shelf" role="heading" aria-level="2">${esc(sh)}</div>${x}</div>` : ""; }).join("");
+    else if (gPick && !gOnly) inner = SH.map(([sk, sh, ks]) => { const x = ks.filter((k) => !GSUB[k]).map((k) => one(k, vis)).join(""); return x ? `<div class="g-shelf-wrap"><div class="g-shelf" role="heading" aria-level="2">${esc(sh)}</div>${x}</div>` : ""; }).join("");
     else {
-      const ks = shelf ? shelf[2] : [gOnly];
-      const chips = shelf && ks.length > 1 ? `<div class="g-filt g-filt2 chips" role="group" aria-label="Categories on this shelf"><button class="chip" aria-pressed="${gOnly.startsWith("@")}" data-gf="@${shOn}">All ${esc(shelf[1])}</button>${ks.filter((k) => vis.some((g) => g.grp === k)).map((k) => `<button class="chip ${k}" aria-pressed="${gOnly === k}" data-gf="${k}">${esc(gGrp(k)[1])}</button>`).join("")}</div>` : "";
-      inner = `<h2 class="g-shelf-h">${esc(shelf ? shelf[1] : gGrp(gOnly)[1])}</h2>${chips}${gOnly === "sos" ? SOS_BANNER : ""}${ks.filter((k) => gOnly.startsWith("@") || k === gOnly).map((k) => one(k, vis)).join("") || `<p class="muted">No guides here right now.</p>`}`;
+      const ks = shelf ? shelf[2] : [gOnly], live = ks.filter((k) => vis.some((g) => inSub(k, g)));
+      const land = shelf && live.length > 1 && gOnly === "@" + shOn && !gPick; /* v327: a family page lists its subgroups first */
+      const all = gOnly === "@" + shOn + "*" || (!!gPick && gOnly.startsWith("@")), sub = !gOnly.startsWith("@");
+      const chips = shelf && live.length > 1 && !land ? `<div class="g-filt g-filt2 chips" role="group" aria-label="Sections in ${esc(shelf[1])}"><button class="chip" aria-pressed="${all}" data-gf="@${shOn}*">All ${esc(shelf[1])}</button>${live.map((k) => `<button class="chip ${k}" aria-pressed="${gOnly === k}" data-gf="${k}">${esc(gGrp(k)[1])}</button>`).join("")}</div>` : "";
+      const urg = shOn === "health" ? `<p class="g-urg muted sm">Danger right now? Call 911. <button class="btn ghost sm" data-gf="@now">Emergency guides</button></p>` : "";
+      const up = shelf && live.length > 1 && !land ? `<button class="btn ghost sm g-allsh g-up" data-gf="@${shOn}">← ${esc(shelf[1])}</button>` : "";
+      if (land) inner = `<h2 class="g-shelf-h">${esc(shelf[1])}</h2>${urg}<div class="g-shelf-grid g-subs">${live.map((k) => { const n = vis.filter((g) => inSub(k, g)).length, d = (gGrp(k)[2] || "").split(/(?<=\.) /)[0]; return `<button class="g-shelf-btn g-sub ${k}" data-gf="${k}"><b>${esc(gGrp(k)[1])}</b><span class="g-shelf-n">${n} ${n === 1 ? "guide" : "guides"}</span>${d ? `<span class="muted sm">${esc(d)}</span>` : ""}</button>`; }).join("")}</div><button class="btn ghost g-az-btn" data-gf="@${shOn}*">Show all ${vis.filter((g) => live.flatMap((k) => GSUB[k] ? GSUB[k].grps : [k]).includes(g.grp)).length} ${esc(shelf[1])} guides in one list</button>`;
+      else inner = `${up}<h2 class="g-shelf-h">${esc(shelf ? shelf[1] : gGrp(gOnly)[1])}</h2>${chips}${sub ? "" : urg}${gOnly === "sos" ? SOS_BANNER : ""}${(sub ? [gOnly] : live.flatMap((k) => GSUB[k] ? GSUB[k].grps : [k])).map((k) => one(k, vis)).join("") || `<p class="muted">No guides here right now.</p>`}`;
     }
-    body = `${gPick ? "" : allBack}${inner}${viewSw}${tools}`;
+    body = `${gPick || inner.includes("g-up") ? "" : allBack}${inner}${viewSw}${tools}`;
   }
   return `<section class="list-h"><div><h1>Field guides</h1><p class="muted">${vis.length} guides with pictures, steps, and sources. Search, or pick a shelf.</p></div></section>
     <label class="fld g-search"><span class="sr">Search guides</span><input id="g-q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Type a word or a name" value="${esc(gq)}"></label>
@@ -2577,8 +2592,10 @@ function bGuides(m) {
   $$("[data-gs-share]", m).forEach((b) => b.onclick = () => { const c = S.cols.find((x) => x.id === b.dataset.gsShare); if (c) shareSet(c); });
   $$("[data-gf]", m).forEach((b) => b.onclick = () => { /* v322: opening a shelf from the front page is a step Back can undo */
     const v = b.dataset.gf, top = NAV[NAV.length - 1];
-    if (!gOnly && v) NAV.push({ v: "guides", o: "" }); else if (!v && top && top.v === "guides" && !top.o) NAV.pop();
-    gOnly = v; render(); window.scrollTo({ top: 0 }); });
+    if (top && top.v === "guides" && (top.o || "") === v) NAV.pop(); /* v327: going back up to the page you came from */
+    else if (!v) { while (NAV.length && NAV[NAV.length - 1].v === "guides") NAV.pop(); }
+    else if (!gOnly || /^@[a-z]+$/.test(gOnly) && gOnly !== "@az") NAV.push({ v: "guides", o: gOnly, y: window.scrollY }); /* front page or a family page: Back returns here */
+    gOnly = v; render(); window.scrollTo({ top: 0 }); const h = $("#main .g-shelf-h") || $("#main .g-shelves h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } /* v327: keyboard and screen reader land on the new heading */ });
   const qx = $("#g-q-x", m); if (qx) qx.onclick = () => { gq = ""; render(); $("#g-q")?.focus(); };
   const rx = $("#g-recent-x", m); if (rx) rx.onclick = () => { S.gRecent = []; save(); render(); toast("Cleared. The guides are still here."); };
   $$("[data-gview]", m).forEach((b) => b.onclick = () => { if ((S.gView === "list") === (b.dataset.gview === "list")) return; S.gView = b.dataset.gview; save(); render(); }); // v194: pictures or list
@@ -2817,7 +2834,7 @@ function after(list) {
   if (!list.length) return "";
   return `<section class="after"><h2>Also on your list, in order</h2><ol class="rank">${list.map((r) => `<li class="${r.fits ? "" : "nofit"}">
     <button class="row" data-act="open" data-id="${r.t.id}"><span class="r-t">${esc(r.t.title)}</span><span class="r-m">${catChip(r.t.cat)}<span>${esc([dueLabel(r.t.due, r.t.at), fmtMins(r.t.mins)].filter(Boolean).join(" · "))}</span>${r.fits ? "" : `<span class="tag">${esc(r.why.find((w) => !w.up && w.k !== "cat")?.txt.split(",")[0] || "Not now")}</span>`}</span></button></li>`).join("")}</ol>
-    <p class="muted sm">Ranked by due date, importance, how long it's waited, and whether it fits your time and energy. <button class="linkish" data-go="more">How the app picks your next task</button></p></section>`;
+    <p class="muted sm">Ranked by due date, importance, how long it's waited, and whether it fits your time and energy. <button class="linkish" data-go="more" data-open="m-pts">How the app picks your next task</button></p></section>`;
 }
 function bindActs(m) {
   const find = (id) => S.tasks.find((t) => t.id === id);
@@ -2838,7 +2855,7 @@ function bindActs(m) {
       });
   $$("[data-sn]", m).forEach((b) => b.onclick = () => snooze(find(b.dataset.id), b.dataset.sn));
   $$("[data-hs]", m).forEach((b) => b.onclick = () => { if (b.dataset.hs === "min") S.hsMin = b.dataset.id; else delete S.hsMin; save(); render(); }); // v259: minimize the head start card (stays minimized for that task)
-  $$("[data-go]", m).forEach((b) => b.onclick = () => go(b.dataset.go));
+  $$("[data-go]", m).forEach((b) => b.onclick = () => { go(b.dataset.go); const o = b.dataset.open && document.getElementById(b.dataset.open); if (o) { o.open = true; M_OPEN.add(o.id); setTimeout(() => o.scrollIntoView({ block: "start" }), 0); } }); /* v327: a link can open its folded section */
 }
 
 /* List */
@@ -2937,19 +2954,35 @@ function bList(m) {
 }
 
 /* More */
+const M_OPEN = new Set(); document.addEventListener("toggle", (e) => { const d = e.target; if (d.matches?.("details.m-fold")) d.open ? M_OPEN.add(d.id) : M_OPEN.delete(d.id); }, true); /* v327: Settings rows stay open across re-renders */
+const mFold = (id, t, n, body) => `<details class="fold m-fold" id="${id}"${M_OPEN.has(id) ? " open" : ""}><summary><b>${t}</b><span class="muted sm">${n}</span></summary><div class="m-fold-b">${body}</div></details>`;
 function vMore() {
   return `<section class="more">
     <h1>Settings and backup</h1>
-    <div class="share-box"><div><h2>Share Spare Brain</h2><p class="muted sm">Sends the link only. Your tasks stay on your phone. For a therapist, doctor, or group, the one-page overview explains it and prints with a QR code.</p></div><div class="cta-row"><button class="btn primary" id="m-share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share the app</button><button class="btn ghost" id="m-share-ov">Share the overview</button><a class="btn ghost" href="about/index.html" target="_blank" rel="noopener">See the overview</a></div></div>
     ${pickBox()}
+    ${lookBox()}
+    ${tsBox()}
+    <h2>Your data</h2>
+    <p class="muted">Your data is saved on this phone. No account. A few optional features use the internet, and only if you use them:</p>${PRIV_LIST}<p class="muted">Back up if you switch phones or clear your browser. The backup file has everything: tasks, trackers, settings, photos, and your Bubble Crawl game. For just the game, use Bag > Game save code inside Bubble Crawl.</p>
+    <p class="keep-line muted sm" id="m-keep">${keepLine()}</p>
+    <p class="bak-line">Last backup file made: <b>${esc(bakAgo())}</b></p>
+    <label class="bak-tog"><input type="checkbox" id="m-bak-on" ${S.bak.on ? "checked" : ""}> Remind me to back up once a month</label>
+    <div class="cta-row">
+      <button class="btn ghost" id="m-export" data-bak="now">Download backup</button>
+      <a class="btn ghost" id="m-bak-cal" target="_blank" rel="noopener">Add a monthly backup reminder to my calendar</a>
+      <label class="btn ghost"><input type="file" accept="application/json,.json" id="m-import" hidden>Restore backup</label>
+      <label class="btn ghost"><input type="file" accept="application/json,.json" id="m-check" hidden>Check a backup file</label>
+      ${S.rsPrev ? `<button class="btn ghost" id="m-unrestore">Put back what was here before the restore (${esc(new Date(S.rsPrev.at).toLocaleDateString())})</button>` : ""}
+      <a class="btn ghost" id="m-allcal" href="#" download="spare-brain-timed-tasks.ics">Add tasks with an exact time to my calendar</a>
+      <button class="btn ghost" id="m-demo">Add example tasks</button>
+      <button class="btn ghost danger" id="m-reset">Erase everything</button>
+    </div>
     ${PET.hbBox()}
-    ${fbBox()}
-    ${supBox()}
-    <p class="muted sm">Visits are counted anonymously: no cookies, and nothing you type or track.</p>
-    <h1>Works offline</h1>
-    <div class="off-box" id="m-off">${offStatus()}</div>
-    <h2>How the app picks your next task</h2>
-    <p class="muted">Your check-in sets your time, energy, and location. Every task gets points from the list below. The task with the most points that fits your time, energy, and location goes first. If you're in rough shape (bad body day, low energy, anxious, overwhelmed), the matching field guide goes first.</p>
+    <h2>More settings and info</h2>
+    <p class="muted sm">Open only the parts you need.</p>
+    ${mFold("m-me", "About me", "Optional facts the app can use", `${meBox()}`)}
+    ${mFold("m-care", "Auto care from check-in", "Care tasks your check-in can add", `${CARE.settings()}`)}
+    ${mFold("m-pts", "How the app picks your next task", "The points behind Top 3", `<p class="muted">Your check-in sets your time, energy, and location. Every task gets points from the list below. The task with the most points that fits your time, energy, and location goes first. If you're in rough shape (bad body day, low energy, anxious, overwhelmed), the matching field guide goes first.</p>
     <table class="pts"><caption class="sr">Scoring</caption><thead><tr><th scope="col">What counts</th><th scope="col">Points</th></tr></thead><tbody>
       <tr><td>Overdue</td><td><b class="plus">+40 to +60</b>, more the longer it's late</td></tr>
       <tr><td>Due today / tomorrow</td><td><b class="plus">+36</b> / <b class="plus">+30</b></td></tr>
@@ -2967,38 +3000,20 @@ function vMore() {
     </tbody></table>
     <p class="muted sm">Every time you tap Done, Not now, or Snooze, it's saved in that task's history. Finished tasks stay under Done with a "Do again" button that keeps their history. "Not now" moves a task to the back of the line until you close and reopen the app. "Edit details" opens the task so you can fix its importance, due date, time, or category. Tap Not now on the same task three times, and the app asks if the task should be made smaller. Repeating tasks come back on schedule when you finish them.</p>
 
-    ${meBox()}
-    ${lookBox()}
-    ${tsBox()}
-    ${CARE.settings()}
-
-    <h2>Photos with arrows</h2>
-    <p class="muted">Open any task, add a photo, then tap <b>Draw on photo</b>. Arrow: drag tail to tip. Circle and Box: drag across. Step #: tap. Label: type, then tap. Good for "which filter," "which bottle," "which breaker."</p>
-
-    <h2>Your data</h2>
-    <p class="muted">Your data is saved on this phone. No account. A few optional features use the internet, and only if you use them:</p>${PRIV_LIST}<p class="muted">Back up if you switch phones or clear your browser. The backup file has everything: tasks, trackers, settings, photos, and your Bubble Crawl game. For just the game, use Bag > Game save code inside Bubble Crawl.</p>
-    <p class="keep-line muted sm" id="m-keep">${keepLine()}</p>
-    <p class="bak-line">Last backup file made: <b>${esc(bakAgo())}</b></p>
-    <label class="bak-tog"><input type="checkbox" id="m-bak-on" ${S.bak.on ? "checked" : ""}> Remind me to back up once a month</label>
-    <div class="cta-row">
-      <button class="btn ghost" id="m-export" data-bak="now">Download backup</button>
-      <a class="btn ghost" id="m-bak-cal" target="_blank" rel="noopener">Add a monthly backup reminder to my calendar</a>
-      <label class="btn ghost"><input type="file" accept="application/json,.json" id="m-import" hidden>Restore backup</label>
-      <label class="btn ghost"><input type="file" accept="application/json,.json" id="m-check" hidden>Check a backup file</label>
-      ${S.rsPrev ? `<button class="btn ghost" id="m-unrestore">Put back what was here before the restore (${esc(new Date(S.rsPrev.at).toLocaleDateString())})</button>` : ""}
-      <a class="btn ghost" id="m-allcal" href="#" download="spare-brain-timed-tasks.ics">Add tasks with an exact time to my calendar</a>
-      <button class="btn ghost" id="m-demo">Add example tasks</button>
-      <button class="btn ghost danger" id="m-reset">Erase everything</button>
-    </div>
-
-    <h2>Terms</h2>
-    <ul class="muted terms">
+`)}
+    ${mFold("m-offf", "Works offline", "Install, and save pictures for no signal", `<div class="off-box" id="m-off">${offStatus()}</div>`)}
+    ${mFold("m-photo", "Photos with arrows", "Mark up a task photo", `<p class="muted">Open any task, add a photo, then tap <b>Draw on photo</b>. Arrow: drag tail to tip. Circle and Box: drag across. Step #: tap. Label: type, then tap. Good for "which filter," "which bottle," "which breaker."</p>`)}
+    ${mFold("m-shr", "Share Spare Brain", "Send the link or the one-page overview", `<div class="share-box"><div><h2>Share Spare Brain</h2><p class="muted sm">Sends the link only. Your tasks stay on your phone. For a therapist, doctor, or group, the one-page overview explains it and prints with a QR code.</p></div><div class="cta-row"><button class="btn primary" id="m-share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share the app</button><button class="btn ghost" id="m-share-ov">Share the overview</button><a class="btn ghost" href="about/index.html" target="_blank" rel="noopener">See the overview</a></div></div>`)}
+    ${mFold("m-fb", "Something confusing or broken?", "Tell the app maker", `${fbBox()}`)}
+    ${mFold("m-sup", "Support Spare Brain", "Optional tips, and visit counts", `${supBox()}
+    <p class="muted sm">Visits are counted anonymously: no cookies, and nothing you type or track.</p>`)}
+    ${mFold("m-terms", "Terms", "Not advice, as is, sharing", `<ul class="muted terms">
       <li><b>Not a substitute for help.</b> Guides are general information, not medical, legal, or financial advice. In danger, call 911. In a mental health crisis, call or text 988.</li>
       <li><b>As is.</b> Spare Brain is free and comes with no guarantees. Use your own judgment.</li>
       <li><b>Your stuff stays yours.</b> Your data is saved only on this phone. Nothing is collected or sold. A few optional features use the internet, only if you use them. Your data, above, lists exactly what each one sends.</li>
       <li><b>Sharing is welcome.</b> Send people the link. Please don't copy, resell, or republish the app or its guides without permission.</li>
       <li><b>Outside links</b> go to other sites with their own rules.</li>
-    </ul>
+    </ul>`)}
     <details class="muted fine"><summary>Sound credits</summary><p>Clicker sounds from Wikimedia Commons: wild turkey by Jonathon Jongsma via xeno-canto (<a href="https://commons.wikimedia.org/wiki/File:Meleagris_gallopavo_-_Wild_Turkey_XC136045.ogg" target="_blank" rel="noopener">CC BY-SA 3.0</a>); crickets by Rickjpelleg (<a href="https://commons.wikimedia.org/wiki/File:Cricket_Gryllus_bimaculatus_Chirps.oga" target="_blank" rel="noopener">CC BY-SA 4.0</a>); heartbeat by EmilyHopeS (<a href="https://commons.wikimedia.org/wiki/File:Laura%27s_heartbeat_after_exercise.wav" target="_blank" rel="noopener">CC BY-SA 4.0</a>); sea waves by Ganesh Mohan T (<a href="https://commons.wikimedia.org/wiki/File:Sea_waves.wav" target="_blank" rel="noopener">CC BY-SA 4.0</a>); bee by Spanac, Free Sounds Library (<a href="https://commons.wikimedia.org/wiki/File:Bee_buzzing_sound_(animal_noises).opus" target="_blank" rel="noopener">CC BY 3.0</a>); barred owl by the National Park Service, fireworks by stephan, party horn by Flo Sorg (public domain); sleigh bells by The Midnite Wolf and wind by Tvabutzku1234 (CC0). Clips were trimmed and leveled. Voice lines are synthesized speech; the other effects are generated in the app.</p></details>
     <p class="muted fine copy">&copy; 2026 Neoprastrism. Spare Brain. All rights reserved.</p>
   </section>`;
@@ -3095,11 +3110,19 @@ function fGuide() {
   const el = $("#f-guide"), g = gOf(E);
   el.hidden = !g; if (!g) return;
   el.innerHTML = `<button type="button" class="btn ghost sm" id="f-gopen">Open the guide: ${esc(g.title)}</button>`;
-  $("#f-gopen").onclick = () => { ed.close(); guideFrom = view === "guide" ? guideFrom : view; guideId = g.id; go("guide"); };
+  $("#f-gopen").onclick = () => { if (edDirty()) edHold = { E: JSON.parse(JSON.stringify(edRead())), E0, v: view, k: taskId }; ed.close(); guideFrom = view === "guide" ? guideFrom : view; guideId = g.id; go("guide"); };
 }
-function openEditor(t, pre) {
-  E = t ? JSON.parse(JSON.stringify(t)) : newTask(pre || {});
-  E._isNew = !t;
+/* v327: unsaved task edits. Leaving for a guide keeps them (they come back when you return). Close asks only when changes would be lost. Nothing here saves or completes a task. */
+let E0 = "", edHold = null;
+function edRead() { if (!E) return null; E.title = $("#f-title").value; E.due = $("#f-due").value || null; E.at = $("#f-at").value || null; E.rep = +$("#f-rep").value || 0; E.notes = $("#f-notes").value; return E; }
+function edSig() { const x = edRead(); if (!x) return ""; const { _isNew, ...r } = x; return JSON.stringify(r); }
+function edDirty() { return !!E && ed.open && edSig() !== E0; }
+async function edAskClose() { if (!edDirty()) { ed.close(); return; } if (await confirmBox(E._isNew ? "Throw away this new task?" : "Throw away your changes to this task?", "Throw away", "Keep editing")) ed.close(); else setTimeout(() => $("#f-title").focus(), 30); }
+function edResume() { const h = edHold; if (!h || view !== h.v || (h.k && taskId !== h.k)) return; edHold = null; const live = h.E.id && S.tasks.find((x) => x.id === h.E.id); openEditor(live || null, null, h); toast("Your unsaved task changes are back."); }
+ed.addEventListener("cancel", (e) => { if (edDirty()) { e.preventDefault(); edAskClose(); } });
+function openEditor(t, pre, hold) {
+  E = hold ? JSON.parse(JSON.stringify(hold.E)) : t ? JSON.parse(JSON.stringify(t)) : newTask(pre || {});
+  E._isNew = hold ? hold.E._isNew : !t;
   $("#ed-title").textContent = t ? "Edit task" : "New task";
   $("#f-title").value = E.title; $("#f-due").value = E.due || ""; $("#f-at").value = E.at || ""; $("#f-rep").value = String(E.rep || 0); $("#f-notes").value = E.notes || "";
   chipRadios($("#f-cat"), Object.entries(CATS).map(([k, v]) => [k, v.label, v.color]), E.cat, (v) => { E.cat = v; titleSugg(); stepSugg(); });
@@ -3115,10 +3138,10 @@ function openEditor(t, pre) {
   $("#f-del").hidden = !t;
   fGuide();
   edPhoto(); titleSugg(); stepSugg(); dueSugg(); atSugg();
-  ed.showModal();
+  ed.showModal(); E0 = hold ? hold.E0 : edSig();
   setTimeout(() => $("#f-title").focus(), 30);
 }
-$$("[data-close]").forEach((b) => b.onclick = () => b.closest("dialog").close());
+$$("[data-close]").forEach((b) => b.onclick = () => { const d = b.closest("dialog"); if (d === ed) edAskClose(); else d.close(); });
 $("#f-file").onchange = $("#f-cam").onchange = async (e) => { // v260: Take photo opens the camera; both save the picture in the task
   const f = e.target.files[0]; if (!f) return;
   try { const { data, ar } = await shrink(f); E.photo = { kind: "data", data }; E.ar = ar; E.anno = []; edPhoto(); }
@@ -3624,13 +3647,16 @@ document.addEventListener("visibilitychange", () => {
   if (view === "brief") planFresh() ? render() : freshStart(); // plan stays for 3 hours
   else if (view === "sitrep" && !draftSR && !sosView && !triKey) freshStart();
 });
-$$(".tabs button").forEach((b) => b.onclick = () => { const v = b.dataset.view; sosView = false; triKey = null;
+$$(".tabs button").forEach((b) => b.onclick = () => { const v = b.dataset.view; if (sosHold && sosHold.v === "sitrep" && sosHold.d && !draftSR) { draftSR = sosHold.d; sq = sosHold.q; } sosHold = null; sosView = false; triKey = null;
   if (v === "brief") { NAV = []; if (planFresh()) return go("brief", { root: 1 }); return freshStart(); }
   if (v === "fit" && view === "fit") { if (NMF.back()) return; }
   if (v === "toys") toysFrom = view; if (v === "fit") fitFrom = view;
   go(v, { root: 1 }); });
 $("#b-back").onclick = () => { navBack(); };
-$("#b-sos").onclick = () => { draftSR = null; triKey = null; sosView = true; go("sitrep"); };
+$("#b-sos").onclick = () => { /* v327: SOS opens at once. A check-in in progress and the screen you were on are kept, and Back returns to them. */
+  if (sosView || triKey) { triKey = null; sosView = true; render(); window.scrollTo({ top: 0 }); return; }
+  sosHold = { v: view, d: draftSR, q: sq, y: Math.round(window.scrollY) || 0 }; draftSR = null; triKey = null; sosView = true;
+  if (view === "sitrep") { render(); window.scrollTo({ top: 0 }); } else go("sitrep"); };
 $("#f-title").addEventListener("input", () => { titleSugg(); stepSugg(); });
 $("#f-notes").addEventListener("input", () => { clearTimeout(window._sgT); window._sgT = setTimeout(stepSugg, 250); });
 $("#mk-text").insertAdjacentHTML("afterend", `<div id="mk-text-s" hidden>${suggRow(LABEL_SUGG, "mk-text", "set", "tight")}</div>`);
@@ -4050,6 +4076,7 @@ function vTools() {
     ["money", "Money", "Bills, budgets, and money guides. Rules of thumb, not financial advice.", '<path d="M12 3v18M16.5 7.5C16 6 14.3 5 12 5 9.2 5 7.5 6.4 7.5 8.3c0 4.4 9 2.6 9 7.2 0 2-1.9 3.5-4.5 3.5-2.4 0-4.2-1-4.8-2.7"/>'],
     ["soc", "Pocket Socrates", "Stuck on a thought that keeps repeating? Answer one question at a time to test whether the thought is true.", '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>'],
     ["decide", "Compare two choices", "Stuck between two options? Say what matters, rate each one, and see which fits your answers.", '<path d="M4 7h7M4 17h7M15 7l3 3 3-3M18 10V4M15 17l3-3 3 3M18 14v6"/>'],
+    ["shop", "Shopping list", "Quick list for the store. Saved on this phone. Optional notes for the people you shop for.", '<path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>'],
     ["more", "Settings and backup", "Backups, turning parts of the app on or off, sharing the app, and how the app picks your next task.", '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>']];
   return `<section class="list-h"><div><h1>Toolbox</h1><p class="muted">Phone tools, guides, lists, and settings.</p></div></section>
     <h2 class="toy-gh">Phone tools</h2>${NMK.tiles()}
@@ -4133,7 +4160,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 17, 2026 (326)";
+const APP_VER = "Dec 18, 2026 (327)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -4153,7 +4180,11 @@ function offStatus() {
 }
 const G_ALL = () => (window.GUIDES || []).length;
 // v286: ask before saving about 64 MB of pictures, so nobody burns phone data by surprise.
-const PIC_MB = 64;
+const PIC_MB = 105; /* v327: real size of every guide picture */
+/* v327: a guide picture that can't load (offline, not saved yet) shows a plain note instead of a broken box. The written steps carry the same instructions. */
+document.addEventListener("error", (e) => { const im = e.target; if (!(im instanceof HTMLImageElement) || !/img\/g-/.test(im.getAttribute("src") || "") || im.dataset.fb) return; im.dataset.fb = "1";
+  if (im.closest(".gtile, [data-guide]") && !im.closest(".g-hero, figure")) { im.hidden = true; im.closest(".gtile, [data-guide]")?.classList.add("noimg"); return; }
+  const n = document.createElement("p"); n.className = "img-fb muted"; n.setAttribute("role", "note"); n.textContent = navigator.onLine ? "This picture didn't load. The steps below have the same instructions." : "This picture isn't saved on this phone yet, so it can't show offline. The steps below have the same instructions."; im.hidden = true; im.after(n); }, true);
 const picSaveNow = () => { S.picSave = "now"; save(); navigator.serviceWorker?.controller?.postMessage("save"); OFF.busy = true; };
 const picCard = () => (!OFF.ok || !OFF.picChecked || S.picSave !== undefined || location.protocol === "file:") ? "" : `<section class="share-box slp-card slp-ask pic-ask"><div><p class="eyebrow">Works with no signal</p><h2>Save the guide pictures on this phone?</h2>
   <p>The guides have about ${PIC_MB} MB of pictures. Saving them now means every guide shows its pictures even with no signal, like in a storm or a dead zone.</p>
@@ -4175,9 +4206,10 @@ if (OFF.ok && location.protocol !== "file:") {
   let reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (!hadSW || reloaded) return;
-    const busy = draftSR || document.querySelector("dialog[open]") || /input|textarea/i.test(document.activeElement?.tagName || "");
-    if (busy) { toast("Update ready. It applies next time you open the app."); return; }
-    reloaded = true; location.reload();
+    /* v327: never reload on its own while someone is looking. Offer it; otherwise it applies the next time the app opens. */
+    const busy = () => draftSR || edDirty() || document.querySelector("dialog[open], #main form.sh-p, #main .sh-ed, #main form:focus-within") || /input|textarea|select/i.test(document.activeElement?.tagName || "");
+    if (document.visibilityState === "hidden" && !busy()) { reloaded = true; location.reload(); return; }
+    toast(busy() ? "Update ready. It applies next time you open the app. Your unsaved changes are kept." : "Update ready. It applies next time you open the app.", busy() ? null : () => { if (busy()) { toast("Finish or save what you're doing first. Nothing was reloaded."); return; } reloaded = true; location.reload(); }, "Update now", 12000);
   });
   navigator.serviceWorker.addEventListener("message", (e) => { if (e.data?.t === "offline") { OFF.n = e.data.n; OFF.of = e.data.of; OFF.busy = false; offRefresh(); } });
 }
@@ -4200,6 +4232,7 @@ pfReady = true; if (pfInit) NMPF.start();
 const NMSF = window.NMSickFind({ $, $$, esc, isoOff, save, toast, S: () => S, offLog: (sy) => NMT.offFrom(sy, "sf"), render: () => render(), back: () => { navBack(); }, toy: (k) => openClk(k), guide: (id) => { guideFrom = "sf"; guideId = id; go("guide"); }, fit: (c) => openFitAt({ cat: c }), open: (fn) => { if (view !== "sf") sfFrom = view; fn(); window.scrollTo(0, 0); go("sf"); } });
 if (sfInit != null) NMSF.start(sfInit);
 if (/[?&]qa\b/.test(location.search)) window.__sf = NMSF.qa;
+if (/[?&]qa\b/.test(location.search)) window.__go = (v) => go(v); /* v327 tests: open a view directly */
 const NMNF = window.NMNerveFind({ $, $$, esc, isoOff, save, toast, S: () => S, render: () => render(), back: () => { navBack(); }, toy: (k) => openClk(k), guide: (id) => { guideFrom = "nf"; guideId = id; go("guide"); }, fit: (c) => openFitAt({ cat: c }) });
 if (/[?&]qa\b/.test(location.search)) window.__nf = NMNF.qa;
 const MEDS = window.NMMeds({ $, $$, esc, isoOff, save, toast, S: () => S, render: () => render() });
@@ -4255,6 +4288,8 @@ function walkIn(t) { // v228: open a health check or exercise task; the bot foll
   if (DC.isHc(t)) openDC(); else if (t.fit) openFitAt(fitOpenOf(t.fit)); }
 const petCan = (t) => !!t && (DC.isHc(t) || !!t.fit || !!gOf(t));
 /* v318: Compare two choices. Leaving pops the back stack directly so the tool's own step-back doesn't run again. */
+var SHOP = window.NMShop({ esc, toast, confirmBox, save, S: () => S, render: () => render(), product: (c) => FOOD.product(c), scan: FOOD.scan }); /* v327 review: shopping list, Toolbox and Food */
+document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-shop-open]"); if (b) { e.preventDefault(); go("shop"); } });
 var DH = window.NMDecide({ esc, toast, render: () => render(), botName: () => PET.rawName(), botOn: () => !!PET.rawName(),
   leave: () => { const e = NAV.pop(); if (e) { if (e.v === "guide") guideId = e.g; if (e.v === "task" && e.k) taskId = e.k; if (e.v === "guides") gOnly = e.o || ""; go(e.v, { back: 1 }); } else go("tools", { back: 1 }); } });
 var PET = window.NMPet({ $, $$, esc, isoOff, save, toast, S: () => S, wind: () => SLP.windLine(), sleep: () => SLP.taps(),
@@ -4274,6 +4309,21 @@ const dockMax = (el) => Math.max(dockMin(), innerHeight - 84 - (el ? el.offsetHe
 const dockMin = () => (document.querySelector(".tabs")?.offsetHeight || 64) + 8;
 const dockClamp = (b, el) => Math.round(Math.min(Math.max(b, dockMin()), dockMax(el)));
 function dockPlace() { const el = document.querySelector(".pt-dock"); if (el && typeof S.dockB === "number") el.style.bottom = dockClamp(S.dockB, el) + "px"; }
+/* v327: the floating bot never sits on top of words, buttons or the focused control. When it would, it slides aside to a small tab at the screen edge. Tap the tab to bring it back for a few seconds. */
+let dockHold = 0, dockT = 0;
+function dockAvoid() {
+  const el = document.querySelector(".pt-dock"); if (!el || el.classList.contains("drag")) return;
+  if (Date.now() < dockHold || el.contains(document.activeElement)) { el.classList.remove("peek"); return; }
+  const r = el.getBoundingClientRect(), top = r.top - 4, bot = r.bottom + 4, left = innerWidth - el.offsetWidth - 4;
+  const hit = (n) => { const b = n.getBoundingClientRect(); return b.width && b.height && b.bottom > top && b.top < bot && b.right > left; };
+  const m = $("#main"), f = document.activeElement;
+  const over = (f && f !== document.body && !el.contains(f) && hit(f)) || (m && [...m.querySelectorAll("button,a[href],input,select,textarea,label,[role=button],.chip,h1,h2,h3,p,li,summary,img,canvas")].some((n) => n.offsetParent && hit(n)));
+  el.classList.toggle("peek", !!over);
+}
+const dockSoon = () => { clearTimeout(dockT); dockT = setTimeout(dockAvoid, 140); };
+addEventListener("scroll", dockSoon, { passive: true }); addEventListener("resize", dockSoon); document.addEventListener("focusin", dockSoon);
+document.addEventListener("click", (e) => { const el = e.target.closest(".pt-dock.peek"); if (!el) return; e.preventDefault(); e.stopPropagation(); if (el.classList.contains("tk")) { el.classList.remove("peek"); dockHold = Date.now() + 4000; setTimeout(dockAvoid, 4100); return; } petFrom = view === "pet" ? petFrom : view; go("pet"); window.scrollTo(0, 0); }, true); /* the edge tab opens the bot in one tap */
+document.addEventListener("focusin", (e) => { const el = e.target.closest?.(".pt-dock"); if (el) { dockHold = Date.now() + 6000; el.classList.remove("peek"); } }); /* keyboard focus always sees the whole dock */
 let dockDrag = null, dockEat = 0;
 document.addEventListener("pointerdown", (e) => { const el = e.target.closest(".pt-dock"); if (!el) return; dockDrag = { el, y: e.clientY, b: innerHeight - el.getBoundingClientRect().bottom, on: false, nb: 0 }; });
 document.addEventListener("pointermove", (e) => { const d = dockDrag; if (!d) return; const dy = e.clientY - d.y; if (!d.on && Math.abs(dy) < 10) return; if (!d.on) { d.on = true; d.el.classList.add("drag"); } e.preventDefault(); d.nb = dockClamp(d.b - dy, d.el); d.el.style.bottom = d.nb + "px"; }, { passive: false });

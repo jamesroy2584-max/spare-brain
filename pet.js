@@ -196,26 +196,28 @@ const LIFE = (() => {
     const D = dones().filter((x) => x.at > Date.now() - 21 * 864e5), out = [], hh = (h) => h === 0 ? "midnight" : h === 12 ? "noon" : h < 12 ? `${h} AM` : `${h - 12} PM`;
     if (D.length >= 12) { const W = [6, 9, 12, 15, 18, 21], c = W.map((a) => D.filter((x) => { const h = new Date(x.at).getHours(); return h >= a && h < a + 3; }).length), mi = c.indexOf(Math.max(...c));
       if (c[mi] / D.length >= .4) out.push(`You get the most done between ${hh(W[mi])} and ${hh((W[mi] + 3) % 24)}. If you have a hard task, that may be the easiest time to try it. (From ${D.length} finished tasks in the last 3 weeks.)`); }
-    const sl = H.sleep?.(); if (sl && sl.n >= 5) out.push(sl.hrs < 7 ? `You've been sleeping about ${Math.round(sl.hrs * 10) / 10} hours a night. Most adults need 7 or more, so a little earlier to bed may help. (From ${sl.n} nights of Bed and Up taps.)` : `You've been sleeping about ${Math.round(sl.hrs * 10) / 10} hours a night. That's in the healthy range for most adults. (From ${sl.n} nights.)`);
+    const sl = H.sleep?.(); if (sl && sl.n >= 5) out.push(`From your Bed and Up taps, you've been in bed about ${Math.round(sl.hrs * 10) / 10} hours a night. That's time in bed, not how long you slept. (From ${sl.n} nights.)`); /* v327: no sleep verdict from Bed/Up taps */
     const R = (S().drn?.R || []).slice(-10); if (R.length >= 3) { const hv = R.filter((r) => r.heavy).length, sh = R.filter((r) => r.short).length;
-      if (hv >= 2) out.push(`${hv} of your last ${R.length} energy dips came on days busier than usual. Spreading tasks out may help.`); else if (sh >= 2) out.push(`${sh} of your last ${R.length} energy dips came after short or poor sleep.`); }
-    const A = dones().filter((x) => x.at > Date.now() - 28 * 864e5); if (A.length >= 20) { const c = [0, 0, 0, 0, 0, 0, 0]; A.forEach((x) => c[new Date(x.at).getDay()]++); const mi = c.indexOf(Math.max(...c)); if (c[mi] / A.length >= .25) out.push(`${WD[mi]}s are your busiest day for tasks. (From the last 4 weeks.)`); }
+      if (hv >= 2) out.push(`${hv} of your last ${R.length} energy dips came on days when you marked more tasks done than usual. That's a pattern, not proof of a cause.`); else if (sh >= 2) out.push(`${sh} of your last ${R.length} energy dips came after a short night (Bed to Up taps) or a low sleep rating. That's a pattern, not proof of a cause.`); }
+    const A = dones().filter((x) => x.at > Date.now() - 28 * 864e5); if (A.length >= 20) { const c = [0, 0, 0, 0, 0, 0, 0]; A.forEach((x) => c[new Date(x.at).getDay()]++); const mi = c.indexOf(Math.max(...c)); if (c[mi] / A.length >= .25) out.push(`${WD[mi]}s are when you mark the most tasks done. (From the last 4 weeks.)`); }
     return out.slice(0, 3);
   }
   // ---- home sections ----
-  function home(st) {
+  function home(st, part) { /* v327: part "good" = away note + Little good things; "rest" = noticed + scrapbook */
     const p = P(), f = F(), T = stampsUp(), got = STAMPS.filter((s) => T[s[0]]), dl = (p.lifeN && Date.now() - p.lifeN.at < 12 * 36e5) ? p.lifeN.t : "";
-    if (st.low) return `${dl ? `<p class="lf-away"><b>While you were away:</b> ${esc(dl)}</p>` : ""}<section class="lf-sec"><h2 class="pt-h2">Your scrapbook and stamps</h2><div class="pt-acts"><button class="btn ghost sm" data-pt-m="book">Scrapbook</button><button class="btn ghost sm" data-pt-m="stamps">Stamps (${got.length})</button></div></section>`;
+    /* v327: a low-energy day no longer hides anything here. Your Little good things choices are kept as you set them. */
     const N = noticed(), on = FUN.filter((z) => f.on[z[0]]), tdF = f.L.filter((e) => e.d === today());
-    return `${dl ? `<p class="lf-away"><b>While you were away:</b> ${esc(dl)}</p>` : ""}
+    const good = `${dl ? `<p class="lf-away"><b>While you were away:</b> ${esc(dl)}</p>` : ""}
     ${on.length ? `<section class="lf-sec"><h2 class="pt-h2">Little good things</h2><p class="muted sm">Tap a button below when one of these happens. This is optional. Each tap is saved in your scrapbook.</p>
       <div class="pt-acts">${on.map((z) => `<button class="btn ghost sm" data-lf-fun="${z[0]}">${z[1]}</button>`).join("")}</div>
       <div class="lf-note" hidden><label>Want to say what? (optional) <input id="lf-note" maxlength="80" autocomplete="off"></label><button class="btn primary sm" data-lf-save>Save</button></div>
-      ${tdF.length ? `<p class="muted sm">Today: ${tdF.length} little good thing${tdF.length > 1 ? "s" : ""}.</p>` : ""}</section>` : ""}
+      ${tdF.length ? `<p class="muted sm">Today: ${tdF.length} little good thing${tdF.length > 1 ? "s" : ""}.</p>` : ""}</section>` : ""}`;
+    const rest = `
     <section class="lf-sec"><h2 class="pt-h2">Things I've noticed</h2>${N.length ? `<ul class="lf-n">${N.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="muted sm">I'm still getting to know you. After a couple of weeks of use, I'll share what I notice here.</p>`}</section>
     <section class="lf-sec"><h2 class="pt-h2">Scrapbook, postcards, and stamps</h2><p class="muted sm">I keep the good stuff from each day, so you don't have to. Make a postcard from any day to send to someone.</p>
       <div class="lf-row">${got.slice(0, 6).map((s) => stampSvg(s, true)).join("")}</div>
       <div class="pt-acts"><button class="btn ghost sm" data-pt-m="book">Scrapbook</button><button class="btn ghost sm" data-pt-m="stamps">Stamps (${got.length} of ${STAMPS.length})</button><button class="btn ghost sm" data-lf-card="${today()}">Make a postcard</button></div></section>`;
+    return part === "good" ? good : part === "rest" ? rest : good + rest;
   }
   function settings() { const p = P(), f = F();
     return `<h2 class="pt-h2">Little good things</h2>${FUN.map((z) => `<label class="pt-chk"><input type="checkbox" data-lf-on="${z[0]}" ${f.on[z[0]] ? "checked" : ""}> ${z[1]}</label>`).join("")}
@@ -405,12 +407,16 @@ function songsV(on) { const p = P(), r = rad(); if (!r || !r.TRACKS) return ""; 
     ${p.rot ? rg("Radio creature between songs", "dj", p.dj === "some" ? "some" : "off", [["off", "Off"], ["some", "Sometimes"]]) : ""}
     ${p.rot && p.dj === "some" ? `<p class="muted fine">Now and then, a second or two of quiet made-up babble between songs. No real words. Softer than the music.</p>` : ""}` : ""}
     <p class="muted fine">Sound may stop when the screen turns off. That depends on your phone.</p>`; }
+let radFold = false; document.addEventListener("toggle", (e) => { if (e.target.matches?.('details[data-fold="pt-rad"]')) radFold = e.target.open; }, true); /* v327: stays open while picking songs */
 function radioV() {
   const p = P(), r = rad(); if (!r) return ""; const on = r.on(), cur = r.st() || p.st || "hop";
-  return `<section class="pt-rad"><h2 class="pt-h2">Radio</h2><p class="muted sm">Soft music ${nm()} makes up as it goes. Once it's on, it plays all through the app and stays on next time, until you press Stop. After you reopen the app, it starts again at your first tap. It pauses while a toy is open.</p>
+  /* v327: Play/Stop and volume stay right here. Stations, songs and the details sit under one Show row. */
+  return `<section class="pt-rad"><h2 class="pt-h2">Radio</h2><p class="muted sm">Soft music ${nm()} makes up as it goes. It keeps playing until you press Stop.</p>
+    <div class="pt-rrow"><button class="btn ${on ? "ghost" : "primary"} sm" data-pt-play>${on ? "Stop" : "Play"}</button><label class="pt-vol">Volume <input type="range" id="pt-vol" min="0" max="100" value="${Math.round((p.vol ?? .5) * 100)}" aria-label="Radio volume"></label></div>
+    <details class="fold" data-fold="pt-rad"${radFold ? " open" : ""}><summary><b>Stations and songs</b><span class="muted sm">Pick what plays. Now: ${esc((STN.find((x) => x[0] === cur) || [0, "Station"])[1])}</span></summary>
+    <p class="muted sm">Once it's on, it plays all through the app and stays on next time, until you press Stop. After you reopen the app, it starts again at your first tap. It pauses while a toy is open.</p>
     <h3 class="pt-h3">Stations</h3><div class="chips pt-dial" role="radiogroup" aria-label="Station">${STN.map(([k, n]) => `<button class="chip${cur === k ? " on" : ""}" role="radio" aria-checked="${cur === k}" data-pt-st="${k}">${n}</button>`).join("")}</div>
-    ${songsV(on)}
-    <div class="pt-rrow"><button class="btn ${on ? "ghost" : "primary"} sm" data-pt-play>${on ? "Stop" : "Play"}</button><label class="pt-vol">Volume <input type="range" id="pt-vol" min="0" max="100" value="${Math.round((p.vol ?? .5) * 100)}" aria-label="Radio volume"></label></div></section>`;
+    ${songsV(on)}</details></section>`;
 }
 function modeV() {
   const p = P(), lk = p.look || "g", w = wear(), top = `<div class="g-toprow"><button class="btn ghost sm" data-pt-mx hidden>← ${nm()}</button></div>`;
@@ -648,10 +654,11 @@ function view() {
     ${!st.low && P().ask !== today() ? `<div class="pt-ask"><p><b>${nm()} could use a hand</b></p><p>“${esc(askNow()[1])}”</p><div class="pt-acts"><button class="btn primary sm" data-pt-ask>Let's do it</button><button class="btn ghost sm" data-pt-askno>Not today</button></div></div>` : ""}
     <h2 class="pt-h2">Other things to do together</h2>
     <div class="pt-grid"><button class="btn ghost" data-pt-br>Breathe with me</button><button class="btn ghost" data-pt-m="hang">Hang out</button><button class="btn ghost" data-pt-m="doodle">Doodle together</button><button class="btn ghost" data-pt-m="tell">Tell me about it</button><button class="btn ghost" data-pt-m="hug">Hug</button><button class="btn ghost" data-pt-dh>Help me decide</button></div>
+    ${LIFE.home(st, "good")}
     ${radioV()}
     <section class="pt-peb"><h2 class="pt-h2">Pebbles <span class="pt-pbn">${p.pb}</span></h2>
       ${p.notes.length ? `<p class="sm">“${esc(p.notes[0].t)}”${nw ? " <b>New.</b>" : ""}</p>` : `<p class="muted sm">${nm()} brings you a pebble when you take care of yourself. Up to 3 a day.</p>`}<button class="btn ghost sm" data-pt-m="shop">Pebble shop</button></section>
-    ${LIFE.home(st)}
+    ${LIFE.home(st, "rest")}
     <details class="fold pt-set2"><summary><b>Settings</b></summary>
       <h2 class="pt-h2">Name</h2><div class="chips">${NAMES.map((n) => `<button class="chip${p.name === n ? " on" : ""}" data-pt-rn="${n}" aria-pressed="${p.name === n}">${n}</button>`).join("")}</div>
       <label class="pt-own">Or your own: <input id="pt-own2" maxlength="16" autocomplete="off" value="${NAMES.includes(p.name) ? "" : esc(p.name)}" aria-label="Your own name"> <button class="btn ghost sm" data-pt-rn2>Save</button></label>

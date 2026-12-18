@@ -350,7 +350,8 @@ function vIntro() {
   return `${topBar(backLbl())}<p class="eyebrow">Health</p><h1>Food</h1>
     <p class="lead">Track what you eat, as much or as little as you want. Pick a way to start. You can change it any time.</p>
     <div class="dc-ans">${MODES.map(([k, t, d], i) => `<button type="button" class="btn ${i ? "ghost" : "primary"} lg fd-mode" data-fdmode="${k}"><b>${esc(t)}</b><span>${esc(d)}</span></button>`).join("")}</div>
-    <p class="muted sm">Scan barcodes, pick from ${FOODS.length} everyday foods, search restaurant and brand foods online, or type numbers from a label. It stays on this phone. No streaks, no red numbers.</p>${NOTMED}`;
+    <p class="muted sm">Scan barcodes, pick from ${FOODS.length} everyday foods, search restaurant and brand foods online, or type numbers from a label. It stays on this phone. No streaks, no red numbers.</p>${NOTMED}
+    <p class="muted sm">Just need a list for the store? <button type="button" class="linkish" data-shop-open>Open the shopping list</button>. It doesn't track food.</p>`;
 }
 
 function vSetup() {
@@ -451,7 +452,7 @@ function vHome() {
       ${L.length ? `<p class="muted fine">Fiber so far: ${r0(T.fi)} g${G ? ` of about ${G.fiber}` : ""}.${T.miss.fi ? " Some foods don't list fiber." : ""}</p>` : ""}
     </section>
     ${sugCard(T, g, md)}
-    <div class="fd-add"><button type="button" class="btn primary" data-fdgo="scan">Scan a barcode</button><button type="button" class="btn ghost" data-fdgo="find">Find a food</button><button type="button" class="btn ghost" data-fdgo="label">From a label</button></div>
+    <div class="fd-add"><button type="button" class="btn primary" data-fdgo="scan">Scan a barcode</button><button type="button" class="btn ghost" data-fdgo="find">Find a food</button><button type="button" class="btn ghost" data-fdgo="label">From a label</button><button type="button" class="btn ghost" data-shop-open>Shopping list</button></div>
     ${U.length ? `<h2 class="fd-h2">Your usual</h2><p class="muted sm">One tap adds one serving.</p><div class="chips fd-us">${U.map((it, i) => `<button type="button" data-fdus="${i}">${esc(it.name)}</button>`).join("")}</div>` : ""}
     <h2 class="fd-h2">${esc(dl)}'s food</h2>
     ${L.length ? `<ul class="fd-log">${L.map((e) => `<li><div><b>${esc(e.name)}</b><span class="muted sm">${e.n !== 1 ? `${e.n} × ` : ""}${esc(e.por || "")} · ${esc(amt(e))}</span></div><button type="button" class="btn ghost sm" data-fddel="${e.at}" aria-label="Remove ${esc(e.name)}">Remove</button></li>`).join("")}</ul>` : `<p class="muted sm">Nothing logged ${dOff === 0 ? "yet today" : "that day"}. Anything counts; a rough guess beats nothing.</p>`}
@@ -675,6 +676,46 @@ async function look(code) {
   } catch (_) { found = { st: "err", code }; H.render(); }
 }
 function setPick(it) { pick = it; mult = 1; H.render(); window.scrollTo(0, 0); }
+/* v327: the same Open Food Facts barcode lookup, for the shopping list. Sends only the barcode number.
+   Returns the raw facts; it never logs food. st: short | off | wait | none | err | ok */
+async function product(code) {
+  code = String(code || "").replace(/\D/g, "");
+  if (code.length < 8) return { st: "short", code };
+  if (navigator.onLine === false) return { st: "off", code };
+  if (Date.now() - lastLook < 4000) return { st: "wait", code };
+  lastLook = Date.now();
+  try {
+    const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,brands,ingredients_text,allergens_tags,traces_tags,nutriments,serving_size`);
+    const j = await r.json();
+    if (!j || j.status !== 1 || !j.product) return { st: "none", code };
+    return { st: "ok", code, p: j.product };
+  } catch (_) { return { st: "err", code }; }
+}
+
+/* v327: the same camera barcode reader, lent to the shopping list. Uses the phone's built-in reader only.
+   Its own stream, so Food's scan screen is untouched. Stops when the video leaves the screen or the app is hidden. */
+let sS = null, sT = 0, sCb = null, sEnd = null, sVid = null;
+const canScan = () => "BarcodeDetector" in window && !!navigator.mediaDevices?.getUserMedia;
+function scanStop() { clearTimeout(sT); sT = 0; if (sS) { sS.getTracks().forEach((t) => t.stop()); sS = null; } sCb = null; }
+function scanAttach(v) { if (v && sS) { v.srcObject = sS; v.play().catch(() => {}); } }
+async function scanStart(getVid, onCode, onEnd) {
+  scanStop(); if (!canScan()) return "nosup";
+  try {
+    det ||= new window.BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e"] });
+    sS = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+    sCb = onCode; sEnd = onEnd; sVid = getVid; scanAttach(getVid()); sLoop(); return "on";
+  } catch (e) { scanStop(); const n = e && e.name; return n === "NotAllowedError" || n === "SecurityError" ? "denied" : /NotFound|Overconstrained|NotReadable/.test(n || "") ? "nocam" : "err"; }
+}
+function sLoop() {
+  clearTimeout(sT);
+  sT = setTimeout(async () => {
+    if (!sS) return; const v = sVid && sVid();
+    if (!v || document.hidden) { const e = sEnd; scanStop(); e && e(); return; }
+    try { if (v.readyState >= 2) { const r = await det.detect(v); if (r && r[0] && r[0].rawValue && sS) { const cb = sCb, code = r[0].rawValue; scanStop(); try { navigator.vibrate?.(40); } catch (_) {} cb && cb(code); return; } } } catch (_) {}
+    sLoop();
+  }, 350);
+}
+const scan = { can: canScan, start: scanStart, stop: scanStop, attach: scanAttach, on: () => !!sS };
 
 /* ---------- bind ---------- */
 function bind(m) {
@@ -769,5 +810,5 @@ function lines(fromD) {
   return L;
 }
 const qa = { calc, goals, FOODS, look, offItem, fromOff, fromFdc, tot, nextPlan, sugList, mode, dayLog, today, amt, add: (n, k) => { const it = FOODS.find((x) => x.name === n); if (it) add(it, k || 1); } };
-return { view, bind, open, back, leave, row, hist, lines, dcLine, wtDue, qa };
+return { view, bind, open, back, leave, row, hist, lines, dcLine, wtDue, qa, product, scan };
 };

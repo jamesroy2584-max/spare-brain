@@ -11,7 +11,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--tx); font: 400 16px/1.5 var(--f-b); -webkit-font-smoothing: antialiased; padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); }
+body { margin: 0; background: var(--bg); color: var(--tx); font: 400 1rem/1.5 var(--f-b); /* v327: rem, so the browser text-size setting works */ -webkit-font-smoothing: antialiased; padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); }
 h1, h2, h3 { font-family: var(--f-d); line-height: 1.12; margin: 0; letter-spacing: -0.01em; }
 h1 { font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.35rem); font-weight: 800; }
 h2 { font-size: 1.25rem; font-weight: 700; }
@@ -546,7 +546,7 @@ dialog::backdrop { background: rgba(0,0,0,.7); backdrop-filter: blur(3px); }
 .dt-top .h-sec { margin: 0; }
 .dt-hero { padding: 22px; border-radius: 18px; background: var(--s1); border: 1px solid var(--line); border-left: 6px solid var(--acc); }
 .dt-hero.rel { border-left-color: #B79BFF; } .dt-hero.mine { border-left-color: #6FD3A8; }
-.dt-hero h1 { margin: 4px 0 2px; font-size: 1.6rem; }
+.dt-hero h1, .dt-hero .dt-hn { margin: 4px 0 2px; font-size: 1.6rem; }
 .dt-big { margin: 2px 0 0; font-size: 3.4rem; font-weight: 800; line-height: 1; color: var(--acc); }
 .dt-big small { font-size: 1.1rem; color: var(--mu); font-weight: 700; margin-left: 6px; }
 .dt-list, .dt-preps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -2526,13 +2526,13 @@ body[data-view="setup"] .tabs, body[data-view="setup"] #b-back { display: none; 
 .pt-got{text-align:center}
 .pt-nd{margin:.6rem 0}.pt-nd .hb-row p{margin:0}
 .pt-acts{display:flex;justify-content:center;margin:1rem 0}
-.pt-go{display:block;margin:1rem auto;min-width:12rem}
+.pt-go{display:block;margin:1rem auto;min-width:min(12rem,100%);max-width:100%}
 .pt-peb{border:1px solid var(--line);border-radius:var(--r);padding:.8rem 1rem;margin:1rem 0;background:var(--s1)}
 .pt-pbn{display:inline-block;min-width:1.8rem;padding:0 .45rem;border-radius:99px;background:var(--acc-d);color:var(--acc);font-size:.95rem;text-align:center;margin-left:.3rem}
 .pt-h2{font-size:1.05rem;margin:1rem 0 .4rem}
 .pt-own{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin:.5rem 0}.pt-own input{width:10rem;font-size:1rem;padding:.5rem .65rem;border-radius:10px;border:1px solid var(--line);background:var(--s1);color:inherit}
-.pt-looks{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}
-.pt-look{display:flex;flex-direction:column;align-items:center;gap:.2rem;padding:.45rem .2rem;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--s1);color:inherit;font:inherit;font-size:.85rem}
+.pt-looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,4.5em),1fr));gap:.4rem}
+.pt-look{display:flex;flex-direction:column;align-items:center;gap:.2rem;padding:.45rem .2rem;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--s1);color:inherit;font:inherit;font-size:.85rem;min-width:0;overflow-wrap:anywhere}
 .pt-look.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 .pt-chk{display:flex;gap:.5rem;align-items:center;margin:.55rem 0}
 .pt-tile,.pt-cbtn{display:flex;gap:.8rem;align-items:center;width:100%;text-align:left;padding:.7rem .9rem;border-radius:var(--r);border:1px solid var(--line);background:var(--s1);color:inherit;font:inherit;margin:.6rem 0 1rem}
@@ -2822,6 +2822,7 @@ body:has(.trk-pop) .pt-dock, body:has(.trk-pop) .pt-float { display: none; }
 .vw-sw { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 14px; border: 2px solid var(--acc); border-radius: 14px; overflow: hidden; }
 .vw-b { min-height: 52px; font: inherit; font-size: 1.1rem; font-weight: 700; background: transparent; color: var(--acc); border: 0; cursor: pointer; }
 .vw-b.on { background: var(--acc); color: #111; }
+:root[data-theme="light"] .vw-b.on { color: #fff; } /* v327: dark text on the light-theme accent was 3:1 */
 .vw-n { margin: 8px 0 0; }
 
 /* v294: edited task that no longer fits */
@@ -3000,3 +3001,51 @@ body.lvl-few .tabs button { min-height: 60px; font-size: 1.05em; }
 .pt-rmb .chip{text-align:left}
 .pt-sgo>.muted{flex-basis:100%;margin-top:4px}
 .pt-sg { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+
+/* v327: bot dock slides aside instead of covering content */
+.pt-dock { transition: transform .2s ease, opacity .2s ease; }
+.pt-dock.peek { transform: translateX(calc(100% - 16px)); opacity: .95; } /* fits in the page margin, so it covers nothing */
+.pt-dock.peek::before { content: ""; position: absolute; inset: 0; }
+@media (prefers-reduced-motion: reduce) { .pt-dock { transition: none; } }
+
+.img-fb { border: 1px dashed var(--line); border-radius: 12px; padding: 14px; margin: 8px 0; }
+/* v327 review: shopping list */
+.sh-add { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; margin: 12px 0; }
+.sh-add .fld { flex: 1 1 200px; margin: 0; }
+.sh-list { list-style: none; padding: 0; margin: 8px 0 16px; display: grid; gap: 8px; }
+.sh-it { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--line, rgba(127,127,127,.3)); border-radius: 12px; }
+.sh-chk { flex: 1 1 180px; display: flex; gap: 12px; align-items: flex-start; min-height: 44px; cursor: pointer; }
+.sh-chk input { width: 24px; height: 24px; flex: none; margin-top: 2px; }
+.sh-chk > span { display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.sh-it.got b { text-decoration: line-through; }
+.sh-watch { flex-basis: 100%; margin: 0; padding: 6px 10px; border-left: 3px solid var(--acc); overflow-wrap: anywhere; }
+.sh-ed form { width: 100%; display: grid; gap: 8px; }
+.sh-who { border: 0; padding: 0; margin: 0; }
+.sh-p { padding: 10px 0; border-top: 1px solid var(--line, rgba(127,127,127,.3)); display: grid; gap: 8px; }
+.sh-dl { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr); gap: 4px 12px; margin: 0; }
+.sh-dl dt { font-weight: 700; } .sh-dl dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 420px) { .sh-dl { grid-template-columns: 1fr; } .sh-dl dd { margin-bottom: 6px; } }
+.sh-na { margin-top: 16px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, currentColor 6%, transparent); }
+/* v327: browser text size at about 140% and up on a phone (the em here follows the browser's own text setting).
+   Header drops the app name, tabs scroll sideways instead of overlapping, Today shortcuts wrap. */
+@media (max-width: 18em) {
+  .top .brand span { display: none; }
+  .tabs { overflow-x: auto; justify-content: flex-start; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { flex: 0 0 auto; min-width: 4.6em; padding: 4px 8px; }
+  .q-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+}
+/* v327: guide families */
+.g-urg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: -4px 0 12px; }
+.g-subs { margin-bottom: 12px; }
+.g-up { margin-right: 6px; }
+/* v327: shopping product facts */
+.sh-prod { flex-basis: 100%; border-top: 1px solid var(--line, rgba(127,127,127,.3)); padding-top: 6px; }
+.sh-prod summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
+.sh-prod > * + * { margin-top: 8px; }
+.sh-h3 { font-size: 1rem; margin: 12px 0 4px; }
+.sh-fs { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; overflow-wrap: anywhere; }
+.sh-f.c b, .sh-f.m b { color: var(--bad); }
+.sh-ls { flex-basis: 100%; margin: 0; }
+/* v327: shopping barcode camera */
+.sh-cam{margin:.5rem 0}.sh-cam video{display:block;width:100%;max-width:420px;max-height:50vh;border-radius:var(--r,12px);background:#000;object-fit:cover}

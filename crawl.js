@@ -595,6 +595,7 @@ window.NMCrawl = function (A) {
     $("#bw-log").hidden = true; if ($("#bw-snd")) $("#bw-snd").hidden = true; $("#bw-gob")?.setAttribute("aria-expanded", "false"); $("#bw-sndb")?.setAttribute("aria-expanded", "false"); hud(); syncBack();
     if (open) center(show); else toBubbles();
   }
+  const CR_OPEN = new Set(); document.addEventListener("toggle", (e) => { const d = e.target; if (d.matches?.("details.cr-fold")) d.open ? CR_OPEN.add(d.dataset.crf) : CR_OPEN.delete(d.dataset.crf); }, true); /* v327: Bag rows stay open while you change settings */
   function paintBag() {
     const r = st(), box = $("#cr-bag");
     const WL = r.cand ? [...WPN, CAND] : WPN;
@@ -611,7 +612,7 @@ window.NMCrawl = function (A) {
       <p class="clk-note">Only while Auto-pop is on. After each floor it buys the cheapest useful thing: next weapon, next armor, or a shop upgrade. It always keeps enough gold for 2 snacks. It never starts a new dungeon.${r.abN ? ` Bought so far: ${fmt(r.abN)}.` : ""}</p>
       <p class="sm cr-wl">Auto-snack (auto health)</p><div class="chips" role="radiogroup" aria-label="Auto-snack">${[[0, "Off"], [30, "At 30%"], [50, "At 50%"]].map(([v, t]) => `<button class="chip" role="radio" aria-checked="${(r.asn | 0) === v}" data-cr="asn${v}">${t}</button>`).join("")}</div>
       <p class="clk-note">Eats a snack for you when a goblin hit drops your health to the level you pick. It uses saved free snacks first, then gold. The limit is still 2 snacks per floor.${r.atk ? "" : " Goblins fight back is off, so it has nothing to do right now."}${r.asnN ? ` Auto-snacks so far: ${fmt(r.asnN)}.` : ""}</p>`;
-    box.innerHTML = `${PK ? PK.bag() : ""}${autos}<h3 class="cr-h">Weapons</h3><ul class="cr-list">${wl}</ul>
+    let H = `${PK ? PK.bag() : ""}<h3 class="cr-h">Weapons</h3><ul class="cr-list">${wl}</ul>
       <h3 class="cr-h">Treasure shelf</h3><p class="cr-tri-say sm muted" id="cr-tri-say">Tap a treasure to read it. Fill a row for a permanent bonus.</p>${shelf}
       <h3 class="cr-h">Relics <span class="muted sm">${relN()}/${REL.length}</span></h3><p class="sm muted">Very rare. You keep them forever, even after a new dungeon. Each one gives +4% damage and +4% gold. Make them stronger with Moon Gems at the forge (in the Shop).</p><div class="cr-shelf cr-rel">${REL.map(([k, nm], j) => r.rel[k] ? `<button type="button" class="cr-tri" data-rel="${j}" aria-label="${esc(nm)}">${SPR2(j)}${r.rel[k] > 1 ? `<i>x${r.rel[k]}</i>` : ""}${PK && st().rup?.[k] ? `<b class="cr-rupl">+${st().rup[k]}</b>` : ""}</button>` : `<span class="cr-tri un" aria-label="Not found yet">?</span>`).join("")}</div>
       <h3 class="cr-h">Armor</h3><ul class="cr-list">${r.arm ? `<li class="on">${SPR2(ARM[r.arm - 1][4])}<span><b>${esc(ARM[r.arm - 1][0])}</b><br><span class="sm">${esc(ARM[r.arm - 1][3])}</span></span><span class="sm cr-tag">Worn</span></li>` : `<li class="cr-un"><span class="cr-spr q">?</span><span><b>No armor yet</b><br><span class="muted sm">Buy some in the Shop.</span></span></li>`}</ul>
@@ -632,6 +633,14 @@ window.NMCrawl = function (A) {
       ${EV ? EV.bag() : ""}
       <h3 class="cr-h">New dungeon</h3><p class="clk-note">${canP() ? "Ready. Start over stronger for good." : `Unlocks at floor 20 (best so far ${r.best}).`} <button class="btn ghost sm" data-cr="pr">How it works</button></p>
       <p class="clk-note">No timers, nothing decays, and it saves after every pop.</p>`;
+    { /* v327: gear first; collection and game settings in Show rows. Same items, same buttons, same saves. */
+      const at = (t) => H.indexOf(`<h3 class="cr-h">${t}</h3>`), iT = at("Trophies"), iC = at("Challenge"), iF = at("Focus"), iB = at("Floor banner"), iN = at("New dungeon");
+      if ([iT, iC, iF, iB, iN].every((x) => x > 0) && iT < iC && iC < iF && iF < iB && iB < iN) {
+        const fold = (k, t, n, b) => `<details class="fold cr-fold" data-crf="${k}"${CR_OPEN.has(k) ? " open" : ""}><summary><b>${t}</b><span class="muted sm">${n}</span></summary>${b}</details>`;
+        H = H.slice(0, iT) + fold("coll", "Trophies and records", "Bosses beaten, best floor, rare finds", H.slice(iT, iC) + H.slice(iF, iB)) + fold("set", "Game settings", "Challenge, fights, auto helpers, banner, warnings, stories", autos + H.slice(iC, iF) + H.slice(iB, iN)) + H.slice(iN);
+      } else H = autos + H;
+      box.innerHTML = H;
+    }
     $$("[data-eq]", box).forEach((b) => b.onclick = () => { r.eq = +b.dataset.eq; A.save(); snd("buy"); paintBag(); hud(); });
     $$("[data-tri]", box).forEach((b) => b.onclick = () => { const t = TRI[+b.dataset.tri]; $("#cr-tri-say").textContent = `${t[1]}: ${t[2]}`; });
     $$("[data-rel]", box).forEach((b) => b.onclick = () => { const t = REL[+b.dataset.rel]; say(`${t[1]}: ${t[2]}`); });
