@@ -254,6 +254,56 @@ function calStep() {
   $("#rtc-skip", b).onclick = () => { CQ.i++; calStep(); };
 }
 
+/* ---- v324: optional comfort check. One line pair added to the notes of ONE routine the person picks.
+   No new task, alarm, trigger, log, or done state. Remove takes out only these lines. ---- */
+const CMF_A = "Check comfort: is your position still tolerable? Would different support for your back or arms help?";
+const CMF_B = "If useful, make one small adjustment, or ask for help. You do not need to hold a perfect posture or stand up.";
+const CMF_TAIL = "\n\n" + CMF_A + "\n" + CMF_B;
+const cmfLines = (n) => String(n || "").split("\n").map((x) => x.trim());
+const cmfHas = (t) => !!t && cmfLines(t.notes).includes(CMF_A);
+function cmfStrip(n) {
+  n = String(n || "");
+  if (n.endsWith(CMF_TAIL)) return n.slice(0, -CMF_TAIL.length);
+  if (n === CMF_A + "\n" + CMF_B) return "";
+  if (!cmfLines(n).includes(CMF_A)) return n;
+  return n.split("\n").filter((x) => x.trim() !== CMF_A && x.trim() !== CMF_B).join("\n").replace(/\n{3,}/g, "\n\n").replace(/\s+$/, "");
+}
+const cmfOK = (t) => !!t && !t.done && !!CAT.find((c) => c.k === t.rt && c.g !== "money");
+const cmfOf = () => tasks().find(cmfHas) || null;
+const cmfAll = () => CAT.filter((c) => c.g !== "money").map((c) => taskOf(c.k)).filter(Boolean);
+function cmfAdd(t) {
+  if (!cmfOK(t) || cmfOf()) return false; /* one routine only, never twice */
+  const base = String(t.notes || "").replace(/\s+$/, "");
+  t.notes = base ? base + CMF_TAIL : CMF_A + "\n" + CMF_B; H.save(); return true;
+}
+function cmfRemove(t) { if (!cmfHas(t)) return null; const was = t.notes; t.notes = cmfStrip(t.notes); H.save(); return was; }
+let cmfPick = null, cmfOpen = false;
+function cmfView() {
+  const on = cmfOf(), L = cmfAll();
+  const pick = on ? `<p class="sm">On: <b>${esc(on.title)}</b>. The two lines show in that routine's steps.</p><div class="cta-row"><button type="button" class="btn ghost" id="cmf-x">Remove it</button></div>`
+    : !L.length ? `<p class="muted sm">Turn on a routine above first. Then you can add this to it.</p>`
+    : `<div class="fld"><span>Add it to which routine?</span><div class="chips" role="radiogroup" aria-label="Routine for the comfort check" id="cmf-pick">${L.map((t) => `<button type="button" role="radio" aria-checked="${cmfPick === t.id}" data-cmf="${esc(t.id)}">${esc(t.title)}</button>`).join("")}</div></div>
+      <div class="cta-row"><button type="button" class="btn primary" id="cmf-add" ${L.some((t) => t.id === cmfPick) ? "" : "disabled"}>Add to this routine</button></div>`;
+  return `<details class="fold rt-cmf"${cmfOpen ? " open" : ""}><summary><b>Optional: a comfort check</b><span class="muted sm">${on ? "On: " + esc(on.title) : "Off. Adds two lines to one routine you pick."}</span></summary>
+    <p class="sm">Adds these lines to the steps of one routine you already have on. No new task, alarm, or reminder.</p>
+    <aside class="box tip rt-cmf-q"><p><b>${esc(CMF_A)}</b></p><p class="sm">${esc(CMF_B)}</p></aside>
+    <p class="sm">Pair it with something you already do, such as settling in after breakfast or returning from the bathroom. Spare Brain can't tell when you do those things. The lines just sit in that routine's steps.</p>
+    ${pick}
+    <p class="muted sm">Works sitting, reclining, in bed, or in a wheelchair. Checking doesn't mean you have to change anything or be pain-free. If your care team gave you a seating, pressure-care, or repositioning plan, follow that. This doesn't replace it.</p>
+    <p class="muted sm">If you already write notes somewhere, like a check-in note, a short line can help you spot patterns later. For example: "Arm support felt easier." Or: "Tried reclining yesterday; more pain today. Unsure if related." Only if it's useful.</p>
+    <p class="muted fine">Comfort and support may ease symptoms. A quick check can't tell how you'll feel tomorrow, and it doesn't prevent flares, pressure injuries, or progression. Background reading from the UK Health and Safety Executive: <a href="https://www.hse.gov.uk/msd/dse/good-posture.htm" target="_blank" rel="noopener">good posture at a screen</a> and <a href="https://www.hse.gov.uk/msd/uld/art/posture.htm" target="_blank" rel="noopener">awkward posture risks</a>. These are workplace principles, not personal instructions for bed or wheelchair positioning. Checked Dec 17, 2026.</p>
+  </details>`;
+}
+function cmfBind(m) {
+  const f = $(".rt-cmf", m); if (!f) return; f.ontoggle = () => { cmfOpen = f.open; };
+  $$("[data-cmf]", m).forEach((b) => b.onclick = () => { cmfPick = b.dataset.cmf; $$("[data-cmf]", m).forEach((x) => x.setAttribute("aria-checked", x === b)); const a = $("#cmf-add", m); if (a) a.disabled = false; });
+  const add = $("#cmf-add", m); if (add) add.onclick = async () => { const t = S().tasks.find((x) => x.id === cmfPick); if (!t) return;
+    if (!(await H.confirmBox(`Add the comfort check to "${t.title}"? It goes at the end of that routine's steps. Everything else stays the same.`, "Add it"))) return;
+    cmfOpen = true; if (cmfAdd(t)) { cmfPick = null; H.render(); H.toast(`Comfort check added to ${t.title}.`); } else H.render(); };
+  const x = $("#cmf-x", m); if (x) x.onclick = () => { const t = cmfOf(); if (!t) return; const was = cmfRemove(t); cmfOpen = true; H.render();
+    H.toast("Comfort check removed. The rest of the routine is unchanged.", () => { if (!cmfOf() && S().tasks.includes(t)) { t.notes = was; H.save(); H.render(); } }); };
+}
+
 /* ---- views ---- */
 let petOpen = false, petKind = "dog";
 const ICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-11"/></svg>';
@@ -288,6 +338,7 @@ function view() {
     ${L.length ? `<section class="pn-wrap rt-tw"><h2>Today <span class="muted sm">${dn} of ${L.length} done</span>${roughBtn()}</h2>${todayList(L)}</section>` : ""}
     ${packs}
     ${GRP.map(([g, h]) => `<section class="rt-g"><h3>${h}</h3><ul class="rt-es">${CAT.filter((x) => x.g === g).map(entry).join("")}</ul></section>`).join("")}
+    ${cmfView()}
     ${H.exView ? H.exView() : ""}
     ${cleanView()}
     <section class="rt-g rt-pets"><h3>Pets</h3><p class="muted sm">Feeding, water, walks, litter, and tanks. Checking one off shows the time, so nobody feeds twice.</p></section>${pets}${petForm}
@@ -318,7 +369,7 @@ function bView(m) {
   $$("[data-rt-all]", m).forEach((b) => b.onclick = () => { const L = CLEAN.filter((x) => x.g === b.dataset.rtAll); cleanOpen = true;
     if (L.every((x) => taskOf(x.k))) { const gone = L.map((x) => taskOf(x.k)); S().tasks = S().tasks.filter((t) => !gone.includes(t)); H.save(); H.render(); H.toast(`${gone.length} routines turned off.`, () => { S().tasks.push(...gone); H.save(); H.render(); }); }
     else { L.forEach((x) => turnOn(x.k, true)); H.save(); H.render(); H.toast(`${L.length} routines turned on. If you miss one, it comes back next time.`); } });
-  H.bindGuideLinks(m); bindRows(m); H.exBind?.(m);
+  H.bindGuideLinks(m); bindRows(m); H.exBind?.(m); cmfBind(m);
   $$("[data-rt-on]", m).forEach((c) => c.onchange = () => { const k = c.dataset.rtOn; if (c.checked) { const t = turnOn(k); H.toast(`Routine turned on. ${t ? "First one: " + (t.due === today() ? "today" : "tomorrow") + " at " + H.fmtAt(t.at) : ""}.`); } else { const t = turnOff(k); if (t) H.toast("Routine turned off.", () => { S().tasks.push(t); H.save(); H.render(); }); } H.render(); });
   $$("[data-rt-pack]", m).forEach((b) => b.onclick = () => { const P = PACKS.find((p) => p[0] === b.dataset.rtPack); P[3].forEach((k) => turnOn(k, true)); H.save(); H.render(); H.toast(`${P[3].length} routines on. Change any time.`); });
   const pa = $("#rt-petadd", m); if (pa) pa.onclick = () => { petOpen = true; H.render(); setTimeout(() => $("#rt-pn")?.focus(), 50); };
@@ -414,5 +465,5 @@ const akOf = (t) => { if (!t?.rt) return undefined; const it = item(t.rt); retur
 const moneyOn = () => MONEY_K.filter((k) => taskOf(k)).length;
 const moneyAll = (on) => { if (on) MONEY_K.forEach((k) => turnOn(k, true)); else S().tasks = S().tasks.filter((t) => !MONEY_K.includes(t.rt)); H.save(); };
 const moneyDue = () => { const t = taskOf("mdate"); return t ? t.due : null; };
-return { moneyOn, moneyAll, moneyDue, akOf, rest, restOn, view, bView, todayCard, bindRows, guideBox, gCard, lines, covers, missed, tidy: tidyHook, remKey, calState, listTag, daysTxt, todays, doneOn, tasks, icsAll, startOf };
+return { cmfHas, cmfStrip, CMF: [CMF_A, CMF_B], moneyOn, moneyAll, moneyDue, akOf, rest, restOn, view, bView, todayCard, bindRows, guideBox, gCard, lines, covers, missed, tidy: tidyHook, remKey, calState, listTag, daysTxt, todays, doneOn, tasks, icsAll, startOf };
 };

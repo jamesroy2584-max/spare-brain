@@ -2752,7 +2752,7 @@ function vTask() {
   const g = gOf(t), steps = (t.notes || "").split("\n").map((x) => x.trim()).filter(Boolean), mini = !!S.tkMin, bn = PET.hb() === "around" && PET.rawName();
   const start = DC.isHc(t) ? "Walk me through it" : t.fit ? "Open the exercise" : t.toy ? "Open a toy" : `Start a ${fmtMins(effMins(t))} timer`;
   let body = "";
-  if (g) { guideId = g.id; guideFrom = "task"; body = `<div class="tk-g ${g.title.trim().toLowerCase() === t.title.trim().toLowerCase() ? "same" : ""}">${vGuide()}</div>`; }
+  if (g) { guideId = g.id; guideFrom = "task"; body = `${RT.cmfHas(t) ? `<aside class="box tip tk-cmf"><p><b>${esc(RT.CMF[0])}</b></p><p class="sm">${esc(RT.CMF[1])}</p></aside>` : ""}<div class="tk-g ${g.title.trim().toLowerCase() === t.title.trim().toLowerCase() ? "same" : ""}">${vGuide()}</div>`; }
   else body = `${t.photo ? `<div class="next-photo">${annoHTML(t, { btn: true })}</div>` : ""}${steps.length ? `<h2>Steps</h2><ol class="steps big">${steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}`;
   if (t.dpic) body = `<div class="dn-row tk-dn"><h2>Done looks like this</h2>${NMPic.thumb(t.dpic, "Done looks like this: " + t.title, t.dar, "xl")}<span class="muted sm">Tap the picture to see it bigger.</span></div>` + body;
   return `<article class="next tk ${mini ? "mini" : ""}" aria-labelledby="tk-t">
@@ -2777,7 +2777,7 @@ function bTask(m) {
 
 /* Task card */
 function card(r, label = "Your next move", note = "", hdr = "") {
-  const t = r.t, G = gOf(t), steps = (t.notes || "").split("\n").map((s) => s.trim()).filter(Boolean).filter(() => !G || (t.notes || "").trim() !== G.steps.join("\n").trim()); // v240: the guide sits in the card, so skip steps it already shows
+  const t = r.t, G = gOf(t), nb = RT.cmfStrip(t.notes), steps = (G && nb.trim() === G.steps.join("\n").trim() ? (RT.cmfHas(t) ? RT.CMF.join("\n") : "") : (t.notes || "")).split("\n").map((s) => s.trim()).filter(Boolean); /* v324: the comfort check still shows when the guide's own steps are skipped */ // v240: the guide sits in the card, so skip steps it already shows
   const nag = (t.skips || 0) >= 3 ? `<div class="nag"><b>You've passed on this ${t.skips} times.</b> Make it smaller, snooze it, or delete it. All fine answers. <button class="linkish" data-act="edit" data-id="${t.id}">Edit it</button></div>` : "";
   return `<article class="next" aria-live="polite" aria-labelledby="nx-t">
     <div class="next-h"><p class="eyebrow">${esc(label)}</p>${catChip(t.cat)}${hdr}</div>
@@ -4133,7 +4133,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 17, 2026 (324)";
+const APP_VER = "Dec 17, 2026 (325)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);

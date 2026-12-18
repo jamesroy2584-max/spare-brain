@@ -2983,3 +2983,7 @@ body.lvl-few .tabs button { min-height: 60px; font-size: 1.05em; }
 .tone-box .tone-row .btn { min-height: 44px; flex: 1 1 auto; }
 .g-vcare ul { margin: .3rem 0 0; padding-left: 1.2rem; }
 .g-vcare li { margin: .25rem 0; }
+/* v324: optional comfort check in Daily routines */
+.rt-cmf > *:not(summary) { margin-top: .6rem; }
+.rt-cmf .chips { flex-wrap: wrap; }
+.rt-cmf-q p, .tk-cmf p { margin: .2rem 0; }
