@@ -2977,3 +2977,9 @@ body.lvl-few .tabs button { min-height: 60px; font-size: 1.05em; }
 .g-results { border: 1px solid var(--line); border-radius: var(--r); background: var(--s1); }
 .g-inside { margin-top: 14px; }
 .g-inside summary { cursor: pointer; padding: 12px 0; font-weight: 600; min-height: 44px; }
+/* v324: reference note on Sing with More Ease */
+.tone-box .tone-n { font-size: 2.2rem; font-weight: 800; line-height: 1.1; margin: .3rem 0 0; }
+.tone-box .tone-row { flex-wrap: wrap; gap: .5rem; }
+.tone-box .tone-row .btn { min-height: 44px; flex: 1 1 auto; }
+.g-vcare ul { margin: .3rem 0 0; padding-left: 1.2rem; }
+.g-vcare li { margin: .25rem 0; }
