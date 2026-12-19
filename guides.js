@@ -192,13 +192,24 @@ window.GUIDES = [
   m: { loc: ["school"], kw: ["study", "exam", "test", "class", "homework"] }
 },
 {
-  id: "trapped", title: "Trapped in a Dungeon Under Someone's Porch", short: "Look, it happens", mins: 5, e: 1,
-  voice: "Okay. Hopefully this is a joke. If it isn't, this is the only guide that matters right now.",
-  callouts: ["Phone. Call 911. Can't talk safely? Text 911 where it's available.", "Find the light. Gaps, doors, vents: that's your way out or your way to be heard.", "Make noise on something metal. Bang in threes.", "Flashlight: light helps rescuers find you."],
-  steps: ["If you're in real danger: call 911 now.", "Can't speak safely? Text 911 if your area supports it. First text: where you are and what help you need.", "Tell them anything about your location: street, landmarks, what's above you.", "Save battery: screen dim, close other apps.", "If it's a joke: climb out, brush off, and go eat something. Then pick a task."],
-  cheese: "Share your location with someone you trust ahead of time. Future you will be grateful.",
-  avoid: ["Don't text anyone else first. Emergency services come first, then friends."],
-  sources: [["King County: How to Call or Text 911", "https://kingcounty.gov/en/dept/kcit/data-information-services/911-program-office/how-to-call-911-using-modern-devices"], ["Loudoun County Sheriff: How to Text 911", "https://sheriff.loudoun.gov/3740/How-to-Text-to-911"]],
+  id: "trapped", title: "Trapped Under a Porch or in a Small Space", short: "Stuck somewhere and can't get out", mins: 5, e: 1, ongoing: 1, read: 2,
+  voice: "If you're stuck somewhere for real, help comes first. Call or text 911, then save your strength while they find you.",
+  callouts: ["Phone: call 911. Can't talk safely? Text 911 where it's available.", "Light or a gap: a way out, or a place where you can be heard.", "A pipe or wall: tap on it in groups of three so rescuers can hear you.", "Flashlight: light helps rescuers find you. Turn it off between signals to save battery."],
+  steps: [
+    "Call 911 now. If talking isn't safe, text 911 where it's available. Say where you are and that you're trapped.",
+    "Tell them anything that helps find you: the address, what's above you, sounds you hear, and anyone who knows where you went.",
+    "If you're hurt or can't move, stay still and wait. Don't force your way past heavy, sharp, or loose things.",
+    "Make yourself findable. Tap on a pipe or wall in threes, or use a whistle. Shout only as a last resort.",
+    "Cover your nose and mouth with cloth if there's dust. Turn your phone screen down and close other apps to save battery."
+  ],
+  avoid: ["Don't dig or pull at anything holding up the space above you.", "Don't spend your battery on calls to friends before 911."],
+  more: [
+    { h: "Someone is keeping you there", p: ["If a person is holding you somewhere against your will, call or text 911 first. If you can't speak, stay on the line or text where it's available.", "When you're out and safe, the National Human Trafficking Hotline takes calls at 1-888-373-7888 and texts at 233733, any time."] },
+    { h: "Stuck in a crawl space, basement, or under a porch", p: ["Move toward light or fresh air only if the way is clear and nothing shifts when you touch it.", "Watch for animals, broken glass, wires, and pipes. If you smell gas, don't use a lighter or switch on anything."] },
+    { h: "Feeling trapped, not physically stuck", p: ["Feeling trapped in a situation, a job, a relationship, or a bad day is real, and it needs different help. Try \"Too Much in Your Head\" or \"When You Can't Make Yourself Do It\". If someone you know is controlling or hurting you, see \"When the Danger Is Someone You Know\".", "If you're thinking about hurting yourself, call or text 988 any time."] }
+  ],
+  rel: [["overwhelmed", "Too Much in Your Head: Write It All Down"], ["carestuck", "When You Can't Make Yourself Do It"], ["safedv", "When the Danger Is Someone You Know"]],
+  sources: [["Ready.gov: Earthquakes (if you are trapped)", "https://www.ready.gov/earthquakes"], ["FCC: Text to 911", "https://www.fcc.gov/consumers/guides/what-you-need-know-about-text-911"], ["Loudoun County Sheriff: How to Text 911", "https://sheriff.loudoun.gov/3740/How-to-Text-to-911"], ["National Human Trafficking Hotline", "https://humantraffickinghotline.org/"], ["988 Suicide & Crisis Lifeline", "https://988lifeline.org/"]],
   m: { loc: ["trapped"] }
 }
 ];

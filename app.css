@@ -288,7 +288,7 @@ dialog::backdrop { background: rgba(0,0,0,.7); backdrop-filter: blur(3px); }
 .read-call b { color: var(--acc); }
 .gcard { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0; background: var(--s1); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; margin: 0 0 18px; }
 .gcard:not(.big) { grid-template-columns: 220px minmax(0, 1fr); }
-.gc-img { background: #efe6d2; }
+.gc-img { background: var(--s2); }
 .gc-img img { width: 100%; height: 100%; object-fit: cover; display: block; aspect-ratio: 4/3; }
 .gc-b { padding: 20px 22px; display: flex; flex-direction: column; gap: 8px; }
 .gc-t { font-size: clamp(1.5rem, 3.4vw, 2.1rem); }
@@ -304,7 +304,7 @@ dialog::backdrop { background: rgba(0,0,0,.7); backdrop-filter: blur(3px); }
 .g-grid.sm { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
 .gtile { display: flex; flex-direction: column; gap: 4px; padding: 0 0 14px; text-align: left; background: var(--s1); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; color: var(--tx); cursor: pointer; font: inherit; }
 .gtile:hover { border-color: var(--acc); }
-.gtile img { width: 100%; aspect-ratio: 4/3; object-fit: cover; background: #efe6d2; margin-bottom: 8px; }
+.gtile img { width: 100%; aspect-ratio: 4/3; object-fit: cover; background: var(--s2); margin-bottom: 8px; }
 .gt-t { font: 700 1.08rem var(--f-d); padding: 0 14px; }
 .gt-s { font-size: .875rem; color: var(--mu); padding: 0 14px; }
 .guide { max-width: 860px; margin: 0 auto; }
@@ -312,7 +312,7 @@ dialog::backdrop { background: rgba(0,0,0,.7); backdrop-filter: blur(3px); }
 .guide h2 { font-size: 1.35rem; margin: 30px 0 12px; }
 .guide > .btn.sm { margin-bottom: 14px; }
 .plate { margin: 18px 0; background: var(--s1); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
-.plate img { display: block; width: 100%; height: auto; background: #efe6d2; }
+.plate img { display: block; width: 100%; height: auto; background: var(--s2); }
 .legend { margin: 0; padding: 16px 20px 18px; list-style: none; counter-reset: c; display: grid; gap: 12px; }
 .legend li { counter-increment: c; display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; }
 .legend li::before { content: counter(c); width: 32px; height: 32px; border-radius: 50%; background: var(--acc); color: #111; font: 800 1rem/32px var(--f-d); text-align: center; border: 2px solid #111; }
@@ -3097,3 +3097,20 @@ body.lvl-few .tabs button { min-height: 60px; font-size: 1.05em; }
 .rl-del { color: var(--bad); }
 .g-keys ul { margin: 6px 0 0; padding-left: 20px; }
 .rl-body h3 { font-size: 1rem; margin: 18px 0 6px; }
+/* v331: Get help now box (start screen and plan) */
+.hp-box { margin: 4px 0 14px; }
+.hp-box h2 { font-size: 1.15rem; margin: 0 0 6px; }
+.hp-box .fld { margin: 8px 0 10px; }
+.hp-box .fld input { width: 100%; box-sizing: border-box; font-size: 1.05rem; min-height: 48px; }
+.hp-box .cta-row { margin: 0 0 8px; }
+.hp-wrap { margin: 14px 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--s1); }
+.hp-wrap .hp-box { margin: 0; }
+.hp-sos { margin: 8px 0 10px; padding: 10px 12px; border-left: 4px solid var(--bad); border-radius: 10px; background: #1a1211; }
+.hp-sos p { margin: 0 0 8px; }
+:root[data-theme="light"] .hp-sos { background: #FCE8E5; border-color: #E2A097; }
+.sr-opt-h { font-size: 1rem; margin: 18px 0 2px; padding-top: 12px; border-top: 1px solid var(--line); }
+
+/* v331: where a guide lives in the library */
+.g-loc { margin: -4px 0 12px; font-size: .85rem; color: var(--mu); line-height: 1.7; }
+.g-loc-b { background: none; border: 0; padding: 4px 2px; min-height: 32px; font: inherit; font-weight: 600; color: var(--acc); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.g-narrow { align-items: center; margin: 4px 0 10px; }

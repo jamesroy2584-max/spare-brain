@@ -625,7 +625,7 @@ G({ id: "voiceradio", grp: "social", title: "Radio Interviews and Strong Present
 
 G({ id: "driveturn", grp: "adult", title: "Waiting to Turn With Limited Visibility", short: "A turn lane doesn't promise a clear view or a safe gap", mins: 10, e: 2,
   voice: "If you can't see, you can't judge the gap. Wait, creep, or choose another way. Being slow is allowed.",
-  callouts: ["Wheels pointed straight ahead while you wait.", "A big truck across the intersection, which can hide cars behind it.", "Oncoming traffic you have to yield to.", "A green arrow: a protected turn, the easier choice."],
+  callouts: ["Your car waits in the turn lane, wheels pointed straight ahead.", "A big truck across the intersection, which can hide cars behind it.", "Oncoming traffic you have to yield to.", "A solid green light: you may turn, but only after oncoming traffic clears."],
   steps: [
     "Signal early and move into the left-turn lane, or the far-left lane in your direction.",
     "While you wait, keep your wheels pointed straight. If you're hit from behind with wheels turned, you could be pushed into oncoming traffic.",
@@ -675,7 +675,7 @@ G({ id: "driveturn", grp: "adult", title: "Waiting to Turn With Limited Visibili
 
 G({ id: "drivebad", grp: "adult", title: "Difficult Driving Conditions", short: "Prepare before you drive. Never use Spare Brain while moving", mins: 10, e: 2,
   voice: "Floods, trucks, bad weather, and drowsiness all call for the same moves: slow down, add space, or don't go.",
-  callouts: ["Flooded road ahead: turn around.", "A large truck: stay out of its blind spots.", "Headlights on and wipers going in rain.", "A safe rest stop for a break when drowsy."],
+  callouts: ["Flooded road ahead: turn around.", "A truck coming the other way: keep to the right side of your lane and hold the wheel firmly. Its wind pushes cars away from it.", "Taillights glowing in rain. Switch your headlights fully on, not just daytime running lights, so cars behind can see you.", "A safe rest stop for a break when drowsy."],
   steps: [
     "Before you leave, check the weather and road conditions. Read this guide before the trip, never while driving.",
     "If it's bad, wait, change the route, or don't go. Canceling is a real option.",
@@ -725,7 +725,7 @@ G({ id: "drivebad", grp: "adult", title: "Difficult Driving Conditions", short: 
     "Don't use your phone or Spare Brain while driving."
   ],
   shortcut: "Check before you go. Drive to conditions with more space. Turn around at water. Give trucks room. Pull over if drowsy.",
-  sources: [NWS_TADD, TXDOT_HWY, FMCSA_TRUCK, NHTSA_DROWSY],
+  sources: [NWS_TADD, TXDOT_HWY, FMCSA_TRUCK, NHTSA_DROWSY, ["Texas DPS Driver Handbook (meeting a truck from the opposite direction)", "https://www.dps.texas.gov/internetforms/Forms/DL-7.pdf"], ["NY DMV Driver's Manual: Special driving conditions (headlights in rain)", "https://dmv.ny.gov/new-york-state-drivers-manual-and-practice-tests/chapter-10-special-driving-conditions"]],
   rel: [["flood", "Flooded Road: Turn Around"], ["trailflood", "Flash Floods & Creek Crossings"], ["driveturn", "Waiting to Turn With Limited Visibility"]],
   m: { head: [], kw: ["driving", "drive", "weather", "rain", "fog", "ice", "flood", "truck", "highway", "car"] } });
 })();

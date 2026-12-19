@@ -17,7 +17,7 @@ const COS = ["CareerOneStop: Unemployment benefits by state", "https://www.caree
 const CC_BREAK = ["Cleveland Clinic: How to get over a breakup", "https://health.clevelandclinic.org/how-to-get-over-a-breakup"];
 const MAYO_FR = ["Mayo Clinic: Friendships and how to make and keep them", "https://www.mayoclinic.org/healthy-lifestyle/adult-health/in-depth/friendships/art-20044860"];
 const APA_DX = ["American Psychological Association: Coping with a diagnosis of chronic illness", "https://www.apa.org/topics/chronic-illness/coping-diagnosis"];
-const NMSS = ["National MS Society: Taming stress and emotions (PDF)", "https://www.nationalmssociety.org/NationalMSSociety/media/MSNationalFiles/Brochures/Brochure-Emotions.pdf"];
+const NMSS = ["National MS Society: Emotional changes", "https://www.nationalmssociety.org/understanding-ms/what-is-ms/ms-symptoms/emotional-changes"];
 const L988 = ["988 Suicide & Crisis Lifeline (U.S.)", "https://988lifeline.org/"];
 const NOTE = "Not medical advice. If grief makes you think about ending your life, call or text 988 (U.S.) or your local emergency number now.";
 const M = (o) => ({ head: ["overwhelmed", "lonely", "tired"], loc: ["home"], who: ["alone"], ...o, kw: [...new Set([...(o.kw || []), "grief", "grieving", "loss", "sad", "sadness", "mourning", "heartbroken"])] });

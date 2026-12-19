@@ -6,8 +6,8 @@ window.GUIDES.push(
   callouts: ["Call 911 and put it on speaker. The dispatcher will coach you.", "Heel of one hand on the center of the chest, other hand on top. Push hard, at least 2 inches.", "Send someone for an AED, the heart shock box in many public buildings. Turn it on and do what it says.", "Keep the beat: 100 to 120 pushes a minute, about two per second."],
   steps: ["Tap them and shout. No response, and not breathing or only gasping? Act.", "Call 911 (or point at someone: \"You, call 911\"). Put the phone on speaker.", "Kneel beside them. Heel of your hand on the center of the chest, other hand on top, arms straight.", "Push hard and fast: at least 2 inches deep, 100 to 120 a minute. Let the chest come all the way back up between pushes.", "Don't stop until help takes over, an AED (heart-shock box) is ready, or they start breathing.", "An AED (the box with a heart symbol that shocks the heart) arrives: turn the AED on and follow its spoken instructions."],
   cheese: "Count out loud, fast: one-and-two-and-three. About two pushes per second. Counting keeps your pace steady when your brain won't.",
-  avoid: ["Don't wait to be sure. If they're not breathing normally, start.", "Hands-only is for teens and adults who suddenly collapse. For babies, kids, drowning, or overdose, breaths matter too. Take a class."],
-  sources: [["American Heart Association: What is CPR", "https://cpr.heart.org/en/resources/what-is-cpr"], ["AHA Hands-Only CPR fact sheet", "https://www.heart.org/-/media/Files/Nation-of-Lifesavers/2025-CPR-Fact-Sheet.pdf"]],
+  avoid: ["Don't wait to be sure. If they're not breathing normally, start.", "Hands-only is for teens and adults who suddenly collapse. For babies, kids, drowning, or overdose, breaths matter too. Not trained to give breaths? Do hands-only anyway and follow the 911 dispatcher."],
+  sources: [["American Heart Association: What is CPR", "https://cpr.heart.org/en/resources/what-is-cpr"], ["AHA Hands-Only CPR fact sheet", "https://www.heart.org/-/media/Files/Nation-of-Lifesavers/2025-CPR-Fact-Sheet.pdf"], ["AHA: Hands-Only CPR questions and answers (PDF)", "https://international.heart.org/-/media/International/Files/Courses/Hands-Only-CPR/HandsOnlyCPRFAQ.pdf"]],
   m: { kw: ["collapsed", "collapse", "not breathing", "cpr", "unconscious", "passed out"] }
 },
 {
@@ -16,8 +16,8 @@ window.GUIDES.push(
   callouts: ["Hands at the throat, can't talk or cough? That's real choking.", "5 firm back blows between the shoulder blades with the heel of your hand.", "5 abdominal thrusts: fist just above the belly button, pull in and up.", "Still stuck? Call 911 and keep alternating."],
   steps: ["Ask: \"Are you choking?\" Coughing hard and talking? Encourage coughing. Don't hit them.", "Can't talk, cough, or breathe? Stand to the side and slightly behind. Lean them forward.", "Give 5 back blows between the shoulder blades with the heel of your hand.", "Give 5 abdominal thrusts: stand behind, fist just above the belly button, other hand over it, pull sharply in and up.", "Keep repeating 5 back blows, then 5 abdominal thrusts, until the stuck object comes out. Have someone call 911.", "If they pass out: lower them to the floor, call 911, start CPR."],
   cheese: "Alone and choking? Fist above your own belly button and thrust, or drive your upper belly hard into the back of a sturdy chair.",
-  avoid: ["Don't do thrusts on someone who's coughing forcefully. Coughing is working.", "Pregnant or larger person? Use chest thrusts instead of abdominal thrusts."],
-  sources: [["Red Cross: Adult & Child Choking", "https://www.redcross.org/take-a-class/resources/learn-first-aid/adult-child-choking"], ["MedlinePlus: Choking, adult or child over 1", "https://medlineplus.gov/ency/article/000049.htm"]],
+  avoid: ["Don't do thrusts on someone who's coughing forcefully. Coughing is working.", "Pregnant or larger person? Use chest thrusts instead of abdominal thrusts.", "Baby under 1? Never abdominal thrusts. Hold them face-down on your forearm, head supported and lower than the body: 5 back blows, then turn them face-up and give 5 chest thrusts with 2 fingers on the center of the chest. Repeat, and have someone call 911."],
+  sources: [["Red Cross: Adult & Child Choking", "https://www.redcross.org/take-a-class/resources/learn-first-aid/adult-child-choking"], ["MedlinePlus: Choking, adult or child over 1", "https://medlineplus.gov/ency/article/000049.htm"], ["Red Cross: Infant choking", "https://www.redcross.org/take-a-class/resources/learn-first-aid/infant-choking"]],
   m: { kw: ["choking", "choke", "can't breathe"] }
 },
 {
@@ -171,12 +171,12 @@ window.GUIDES.push(
   m: { loc: ["home"], kw: ["leak", "pipe", "water", "flooding", "burst"] }
 },
 {
-  id: "carbreak", grp: "prep", title: "Car Died on the Road", short: "Breakdown, flat, stalled", mins: 15, e: 1,
-  voice: "Hazards on, off the road, buckled in. On a highway, the car's the safest room you've got.",
-  callouts: ["Hazards on at the first sign of trouble.", "Coast to the right shoulder, away from curves. Parking brake on.", "Highway: stay inside, belted, doors locked.", "Call roadside assistance or 911. Set out a warning triangle only if it's safe to step out."],
-  steps: ["Ease off the gas. Don't slam the brakes.", "Hazards on. Steer to the right shoulder, as far off as you can, away from curves and hills.", "Parking brake on. Wheels turned away from traffic.", "On a busy road, stay in the car, belted, until help comes.", "Call roadside assistance, your insurer, or 911 if you're in a dangerous spot.", "Only if it's safe: warning triangle or flares well behind the car."],
+  id: "carbreak", grp: "prep", title: "Car Died on the Road", short: "Breakdown, flat, stalled", mins: 15, e: 1, ongoing: 1, read: 2,
+  voice: "Hazards on, then get as far off the road as you can. Where you wait depends on where the car ended up.",
+  callouts: ["Hazards on at the first sign of trouble.", "All the way past the white edge line, onto the shoulder, away from curves.", "Car safely off the road: wait inside, belted, doors locked.", "Warning triangle well behind the car, only if it's safe to step out."],
+  steps: ["Ease off the gas. Don't slam the brakes.", "Hazards on. Steer to the right shoulder, as far off as you can, away from curves and hills. On an interstate, try for an exit.", "Parking brake on. Wheels turned away from traffic.", "If the car is safely off the road, wait inside, belted, doors locked.", "If the car is stuck in a lane, or there's smoke or fire, get out on the side away from traffic. Stand well away from the car and behind a guardrail if there is one.", "Call roadside assistance or your insurer. Call 911 if you're in a dangerous spot, stuck in traffic, or anyone is hurt.", "Only if it's safe: warning triangle or flares well behind the car. At night, turn on the dome light."],
   cheese: "Put your roadside or insurance number in your phone as a favorite. Most insurance apps can send a tow truck with a tap.",
-  avoid: ["Don't stand between your car and traffic.", "Don't try a roadside repair on a highway shoulder."],
+  avoid: ["Don't stand between your car and traffic, or right behind it.", "Don't try a roadside repair on a highway shoulder.", "Don't walk along or across a busy highway."],
   sources: [["NY DOT: If your car breaks down on the highway", "https://www.dot.ny.gov/programs/driver-safety/repository/summer/html/prepared/breakdown.html"], ["State Farm: If your car breaks down", "https://www.statefarm.com/simple-insights/auto-and-vehicles/what-to-do-if-your-car-breaks-down"]],
   m: { loc: ["car"], kw: ["car", "broke down", "flat", "stalled", "tire"] }
 },

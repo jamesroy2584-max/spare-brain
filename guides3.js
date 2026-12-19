@@ -45,10 +45,10 @@ window.GUIDES.push(
   id: "bees", grp: "surv", title: "Bee Swarm Attack", short: "Stung by a lot of bees", mins: 5, e: 3,
   voice: "This is the one time running is correct. Straight line, face covered, find a door.",
   callouts: ["Attacking bees? Go. Don't swat. Swatting makes it worse.", "Pull your shirt over your nose and mouth while you run.", "Get inside a car or building and shut the door.", "Scrape stingers out with a card or fingernail."],
-  steps: ["Run away in a straight line. Don't stop.", "Cover your face and nose with your shirt or jacket.", "Get into a car or building. A few bees may follow you in. Getting inside is still better.", "Scrape stingers out sideways with a card or fingernail.", "Call 911 if there are many stings, trouble breathing, swelling of face or throat, or a known allergy."],
+  steps: ["Run away in a straight line. Don't stop.", "Cover your face and nose with your shirt or jacket.", "Get into a car or building. A few bees may follow you in. Getting inside is still better.", "Scrape stingers out sideways with a card or fingernail.", "Call 911 if there are many stings, trouble breathing, swelling of face or throat, or a known allergy. Have an epinephrine injector for that allergy? Use it right away into the outer thigh, then call."],
   shortcut: "Hear loud buzzing from a wall, tree, or ground hole? Leave quietly. Most attacks start with a disturbed nest.",
   avoid: ["Don't jump into water. They wait for you to come up.", "Don't swat or flail. It draws more bees."],
-  sources: [["University of Arizona via Arizona Highways", "https://www.arizonahighways.com/blog/how-bee-safe-during-swarm-season"], ["City of La Verne: Bees", "https://www.laverneca.gov/180/Bees"]],
+  sources: [["University of Arizona via Arizona Highways", "https://www.arizonahighways.com/blog/how-bee-safe-during-swarm-season"], ["City of La Verne: Bees", "https://www.laverneca.gov/180/Bees"], ["AAAAI: Anaphylaxis", "https://www.aaaai.org/conditions-treatments/allergies/anaphylaxis"]],
   m: { loc: ["out", "home"], kw: ["bee", "bees", "wasp", "hornet", "stung"] }
 },
 {
@@ -128,7 +128,7 @@ window.GUIDES.push(
   steps: ["If you can get out safely, leave and call 911 from outside.", "If not, get into a room that locks, with your phone. Lock and block the door.", "Call 911. Give your address first. If you can't talk, leave the line open.", "Stay quiet. Don't go investigate.", "Stay put until police tell you it's clear.", "Don't touch anything afterward. Police need everything left as it was."],
   shortcut: "Keep your phone and a charger by the bed at night. It's the most important tool in this guide.",
   avoid: ["Don't confront the intruder to protect property.", "Don't walk in if you come home to a door forced open. Back away and call."],
-  sources: [["SafeHome.org: Surviving a home invasion", "https://www.safehome.org/home-safety/survive-home-invasion/"], ["ADT: If someone breaks in", "https://www.adt.com/resources/what-to-do-if-someone-breaks-into-your-house"]],
+  sources: [["SafeHome.org: Surviving a home invasion", "https://www.safehome.org/home-safety/survive-home-invasion/"], ["Hawai\u02bbi Police Department: Home and personal safety", "https://www.hawaiipolice.gov/services/crime-prevention-and-safety-tips/"], ["FCC: Text to 911", "https://www.fcc.gov/consumers/guides/what-you-need-know-about-text-911"]],
   m: { loc: ["home"], kw: ["intruder", "break in", "broke in", "burglar", "someone in the house"] }
 },
 {

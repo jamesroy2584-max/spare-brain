@@ -468,7 +468,8 @@ function navBack() {
   if (petWith && view !== "pet") { const w = petWith; petWith = null; const t = NAV[NAV.length - 1]; if (t && t.v === "pet") NAV.pop(); if (w.ext) PET.setStay(w); else PET.openStay(); go("pet", { back: 1 }); window.scrollTo(0, 0); return true; } // v230: Back after a task with the bot returns to side by side
   if (view === "task" && taskPet) { const w = taskPet, t = NAV[NAV.length - 1]; taskPet = null; if (t && t.v === "pet") NAV.pop(); PET.openStay(); go("pet", { back: 1 }); window.scrollTo(0, 0); return true; } // v237: back to "What are you working on?" // v236: back to side by side
   const e = NAV.pop();
-  if (e) { if (e.v === "guide") guideId = e.g; if (e.v === "task" && e.k) taskId = e.k; if (e.v === "guides") gOnly = e.o || ""; go(e.v, { back: 1 }); if (e.y) requestAnimationFrame(() => window.scrollTo(0, e.y)); /* v327: back to where you were on the page */ edResume(); return true; }
+  if (e) { if (e.v === "guide") guideId = e.g; if (e.v === "task" && e.k) taskId = e.k; if (e.v === "guides") { gOnly = e.o || ""; if (e.q != null) gq = e.q; } go(e.v, { back: 1 }); if (e.y) requestAnimationFrame(() => window.scrollTo(0, e.y)); /* v327: back to where you were on the page */ navFocusBack(e.f); edResume(); return true; }
+  if (view === "guide" && guideFrom === "guides") { gOnly = ""; gq = ""; go("guides", { back: 1 }); return true; } /* v331: a guide opened from a shared link goes back to the library, not Today */
   if (!ROOTV.has(view)) { go(S.sitrep && planFresh() ? "brief" : "sitrep", { back: 1 }); return true; }
   return false;
 }
@@ -484,11 +485,15 @@ function sosLeave() { /* v327: close SOS and return to the exact place it was op
   if (h && t && t.v === h.v) { NAV.pop(); if (t.v === "guide") guideId = t.g; if (t.v === "task" && t.k) taskId = t.k; if (t.v === "guides") gOnly = t.o || ""; go(t.v, { back: 1 }); requestAnimationFrame(() => window.scrollTo(0, h.y || 0)); edResume(); return; }
   render(); window.scrollTo({ top: 0 });
 }
+/* v331: Back puts keyboard and screen-reader focus on the guide or button you used, not the top of the page */
+function navFocusKey() { const a = document.activeElement; if (!a || !a.closest || !a.closest("#main")) return null; const g = a.closest("[data-guide]"); return g ? "g:" + g.dataset.guide : a.id ? "#" + a.id : null; }
+function navFocusBack(k) { if (!k) return; const find = () => k.startsWith("g:") ? document.querySelector(`#main [data-guide="${CSS.escape(k.slice(2))}"]`) : document.getElementById(k.slice(1));
+  setTimeout(() => { const el = find(); if (el) el.focus({ preventScroll: true }); }, 140); }
 function navBtn() { const b = $("#b-back"); if (b) b.hidden = ROOTV.has(view) && !NAV.length && !sosView && !triKey || (view === "sitrep" && !!draftSR); }
 function go(v, o = {}) { if (v === "brief" && !S.sitrep) v = "sitrep"; window.NMTone?.stop(); /* v324: reference note never keeps playing after you move on */ if (view === "fit" && v !== "fit") fitLeave(); if (view === "food" && v !== "food") FOOD.leave(); if (view === "shop" && v !== "shop") SHOP.leave(); if (view === "rel" && v !== "rel") REL.leave(); /* v327: camera off when leaving the list */ if (view === "mv" && v !== "mv") MVT.leave(); if (view === "pet" && v !== "pet") PET.leave();
   if (o.root) { NAV = []; edHold = null; }
-  else if (!o.back && v !== view) { const t = NAV[NAV.length - 1]; if (t && t.v === v && (v !== "guide" || t.g === guideId)) { NAV.pop(); scrMarkBack(); } else { NAV.push({ v: view, g: shownGuide, o: gOnly, k: taskId, y: Math.round(window.scrollY) || 0 }); if (NAV.length > 40) NAV.shift(); } }
-  else if (!o.back && v === "guide" && shownGuide && shownGuide !== guideId) NAV.push({ v: "guide", g: shownGuide });
+  else if (!o.back && v !== view) { const t = NAV[NAV.length - 1]; if (t && t.v === v && (v !== "guide" || t.g === guideId)) { NAV.pop(); scrMarkBack(); } else { NAV.push({ v: view, g: shownGuide, o: gOnly, q: gq, k: taskId, y: Math.round(window.scrollY) || 0, f: navFocusKey() }); if (NAV.length > 40) NAV.shift(); } }
+  else if (!o.back && v === "guide" && shownGuide && shownGuide !== guideId) NAV.push({ v: "guide", g: shownGuide, y: Math.round(window.scrollY) || 0, f: navFocusKey() });
   navArm(); view = v; snoozeOpen = false; render(); $("#main").focus({ preventScroll: true }); window.scrollTo({ top: 0 }); }
 
 /* Sitrep */
@@ -628,6 +633,94 @@ function bAsk(m) {
   $("#ask-add", m).onclick = () => { const t = i.value.trim(); askQ = ""; i.value = ""; out.innerHTML = ""; openEditor(null, t ? { title: t.charAt(0).toUpperCase() + t.slice(1), cat: catGuess(t) } : undefined); };
 }
 
+/* v331: Get help now. Type what's going on, any time of day, before or after a check-in. Answers with matching guides only:
+   no tasks, no chores, no health or Quick log entries. Nothing typed here is saved. "Start fresh" clears only this box and its help. */
+let hpQ = "", hpTyped = "";
+// Real danger words keep the 911 / 988 line. Family, grief and loss words alone do not.
+const HP_CRISIS = /\b(suicid\w*|kill (my ?self|myself)|end (my|it all|my life)|want to die|wanna die|don ?t want to (live|be here)|hurt(ing)? myself|self.?harm\w*|cut(ting)? myself|overdos\w*)\b/;
+const HP_DANGER = /\b(cant breathe|can ?not breathe|not breathing|stopped breathing|chest (pain|pressure|tight\w*)|heart attack|stroke|face (is )?droop\w*|slurr\w*|unconscious|passed out|wont wake|not waking|collaps\w*|seizure\w*|choking|bleeding (bad\w*|a lot|heavily|wont stop)|wont stop bleeding|on fire|house fire|smell gas|gas leak|carbon monoxide|broke in|break.?in|intruder|someone (is )?(following|in my house|hitting|threatening)|hitting me|threaten\w* (me|to)|being followed|poison\w*|swallowed|tornado|drowning|allergic reaction|throat (is )?(closing|swelling)|anaphyla\w*|911)\b/;
+/* Literal "stuck somewhere" words open the trapped guide. "I feel trapped in my job" does not. */
+const HP_TRAP = /\b(trapped|stuck|locked|pinned|caught) (under|in|inside|beneath) (the |a |an |my |someones |some )?(porch|deck|house|basement|crawl ?space|rubble|debris|elevator|lift|car|trunk|closet|room|attic|shed|building|cave|well|ditch)\b/;
+/* v331 follow-up: everyday people/work wording goes to the matching guides first. Fuzzy spelling matches
+   ("trapped" ~ "tripped") and grief guides without loss words are dropped for these, so a talk with Mom is not grief
+   and "trapped in my job" is not a breaker or an emergency. */
+const HP_LOSS = /\b(died|dies|dying|death|dead|passed|passing|lost (my|our|a|him|her)|losing (my|our)|funeral|grie\w*|widow\w*|bereave\w*|laid off|fired|broke up|breakup|break up)\b/;
+const HP_INT = [
+  [/\b(mom|mum|mother|mommy|mummy|ma|dad|father|daddy|parents?|stepmom|stepdad|sister|brother|siblings?|family|aunt|uncle|grandma|grandpa|grandmother|grandfather|in laws?|son|daughter)\b/, /\b(talk\w*|conversations?|convo|discuss\w*|tell|confront\w*|fight\w*|argu\w*|crazy|frustrat\w*|angry|mad|yell\w*|tension|conflict|boundar\w*|difficult|hard|tough|upset|annoy\w*|trapped|stuck)\b/, ["hardfam", "hardperson", "voiceheard", "relfeel"]],
+  [/\b(job|work|boss|manager|supervisor|coworkers?|co workers?|workplace|career)\b/, /\b(trapped|stuck|hate|frustrat\w*|angry|mad|stress\w*|burn\w*|quit\w*|miserable|dread\w*|unfair|talk\w*|conversations?|push back|overwhelm\w*)\b/, ["hardboss", "reswork", "ndburn", "interview"]],
+  [/\b(marriage|married|relationship|partner|husband|wife|spouse|boyfriend|girlfriend)\b/, /\b(trapped|stuck|fight\w*|argu\w*|frustrat\w*|talk\w*|conversations?|tension|unhappy|distant|repair|hurt\w*)\b/, ["relfeel", "relpace", "relpause", "safedv"]],
+];
+/* v331 close-out: "lost" means a death for adults and pets ("I lost my mom") but can mean missing for a child.
+   A missing person gets the 911 line; bereavement shows grief guides only; "I lost my son" alone shows grief plus a 911 note. */
+const HP_KID = "(child|children|kid|kids|son|daughter|baby|toddler|boy|girl|grandson|granddaughter)";
+const HP_ADULT = "(mom|mum|mother|dad|father|parents?|grandma|grandpa|grandmother|grandfather|husband|wife|partner|spouse|brother|sister|friend|aunt|uncle)";
+const HP_PET = "(dog|cat|pet|puppy|kitten|bird|horse)";
+const HP_WHO = `(${HP_KID.slice(1, -1)}|${HP_ADULT.slice(1, -1)})`;
+const HP_MISSING = new RegExp(`\\b${HP_WHO} (is |has |has gone |went |was )?(missing|gone missing|wandered off|wandered away|ran away|ran off|not home|never came home)\\b|\\b(cant|can not|cannot) find (my|our|the) ${HP_WHO}\\b|\\blost (my|our|the) ${HP_WHO} (at|in|on) \\w+|\\bmissing (child|kid|person|son|daughter)\\b`);
+const HP_BEREAVE = new RegExp(`\\b(lost|losing) (my|our) ${HP_ADULT}\\b|\\b(lost|losing) (my|our) ${HP_PET}\\b`);
+const HP_KIDLOST = new RegExp(`\\b(lost|losing) (my|our) ${HP_KID}\\b`);
+function hpIntent(t) { const ids = []; HP_INT.forEach(([a, b, g]) => { if (a.test(t) && b.test(t)) ids.push(...g); }); return [...new Set(ids)]; }
+function hpFind(q) {
+  const t = " " + gqNorm(q) + " ", crisis = HP_CRISIS.test(t), trap = HP_TRAP.test(t); let danger = crisis || trap || HP_DANGER.test(t);
+  const missing = HP_MISSING.test(t), bereave = !missing && (HP_BEREAVE.test(t) || HP_KIDLOST.test(t)), kidAmbig = !missing && HP_KIDLOST.test(t) && !/\b(died|death|passed|funeral|stillborn|miscarri\w*)\b/.test(t);
+  if (missing) danger = true;
+  const intent = hpIntent(t), loss = HP_LOSS.test(t), lossWho = loss && new RegExp(`\\b(${HP_WHO}|${HP_PET})\\b`).test(t), feelStuck = !trap && intent.length && /\b(trapped|stuck)\b/.test(t);
+  const R = gSearch(q), NS = noteScores({ note: q });
+  const ok = (g) => g && (g.id !== "trapped" || trap) && !meHide(g) && (danger || !URGENT(g)); // emergency guides only when the words say danger
+  const ns = [...NS].filter(([, s]) => s >= 45).sort((a, b) => b[1] - a[1]).map(([id]) => GUIDES.find((g) => g.id === id));
+  let list = [...new Set([...(trap ? [GUIDES.find((g) => g.id === "trapped")] : []), ...ns, ...(R.top || []), ...(R.inside || [])])].filter(ok);
+  if (!loss) list = list.filter((g) => g.grp !== "grief");
+  if (bereave) { const gr = list.filter((g) => g.grp === "grief"); list = gr.length ? gr : [GUIDES.find((g) => g.id === "grfdeath")].filter(ok); }
+  if (missing) { const kid = new RegExp(`\\b${HP_KID}\\b`).test(t), M = (kid ? ["safekids", "safeolder"] : ["safeolder", "safekids"]).map((id) => GUIDES.find((g) => g.id === id)).filter(ok); list = [...new Set([...M, ...list.filter((g) => g.grp === "safe" && !URGENT(g))])]; }
+  else if (lossWho && !bereave) { let gr = list.filter((g) => g.grp === "grief"); if (!gr.length) gr = [GUIDES.find((g) => g.id === (new RegExp(`\\b${HP_PET}\\b`).test(t) ? "grfpet" : "grfdeath"))].filter(ok); list = [...gr, ...list.filter((g) => g.grp !== "grief")]; }
+  if (intent.length && !danger && !lossWho) { const IG = intent.map((id) => GUIDES.find((g) => g.id === id)).filter(ok), grps = new Set(IG.map((g) => g.grp)); list = [...new Set([...IG, ...list.filter((g) => grps.has(g.grp))])]; }
+  const more = [...new Set([...(R.top || []), ...(R.inside || [])])].filter((g) => URGENT(g) && !ok(g) && g.id !== "trapped" && !meHide(g));
+  const Q = gqToks(q).filter((w) => !GQ_STOP.has(w));
+  const broad = list.length > 6 && Q.length <= 1;
+  return { crisis, danger, missing, kidAmbig, list, more, broad: broad && !bereave && !missing, feelStuck, close: list.length ? [] : (R.close || []).filter((g) => ok(g) && (loss || g.grp !== "grief")) };
+}
+function hpOut(q) {
+  const F = hpFind(q), top = F.list.slice(0, F.broad ? 5 : 3);
+  const sos = F.crisis ? `<div class="hp-sos" role="alert"><p><b>If you might hurt yourself, call or text 988 now.</b> Danger right now: call 911.</p><div class="cta-row"><a class="btn sos sm" href="tel:988">Call 988</a><a class="btn ghost sm" href="sms:988">Text 988</a><a class="btn sos sm" href="tel:911">Call 911</a></div></div>`
+    : F.missing ? `<div class="hp-sos" role="alert"><p><b>Someone missing right now? Call 911 now.</b> Have a recent photo and what they were wearing ready.</p><div class="cta-row"><a class="btn sos sm" href="tel:911">Call 911</a></div></div>`
+    : F.danger ? `<div class="hp-sos" role="alert"><p><b>If anyone is in danger, call 911 now.</b></p><div class="cta-row"><a class="btn sos sm" href="tel:911">Call 911</a><button class="btn ghost sm" data-hp-sos>Emergency quick steps</button></div></div>` : "";
+  const head = F.broad ? `<p class="sg-h">That could mean a few things. Pick the closest one, or add a few words about who or what.</p>`
+    : top.length ? `<p class="sg-h">${top.length === 1 ? "This guide fits" : "These guides fit, best first"}. Works offline.</p>`
+    : F.close.length ? `<p class="sg-h">Not sure what fits. Did you mean one of these?</p>` : `<p class="muted sm">No guide matches those words. Try other words, or search all the guides.</p>`;
+  const tiles = (top.length ? top : F.close.slice(0, 4)).map(gTileC).join("");
+  const kidNote = F.kidAmbig ? `<p class="muted fine">If your child is missing right now, not a death, call <a href="tel:911">911</a> now.</p>` : "";
+  const stuck = F.feelStuck && !F.danger ? `<p class="muted fine">Feeling stuck, not physically trapped? These fit. If someone is keeping you there or hurting you, see <button class="lnk" data-guide="safedv">When the Danger Is Someone You Know</button>. If it ever feels like too much, you can call or text <a href="tel:988">988</a> any time.</p>` : "";
+  const n = F.list.length;
+  return `${sos}${head}${tiles ? `<div class="g-grid g-list sm">${tiles}</div>` : ""}${stuck}${kidNote}
+    ${F.more.length && !F.danger ? `<p class="muted fine">Emergency guides are left out because nothing you typed sounds like danger. <button class="lnk" data-hp-sos>See emergency steps anyway</button></p>` : ""}
+    <div class="cta-row"><button class="btn ghost" data-hp-all>${n > top.length ? `See all ${n} matching guides` : "Search all guides"}</button>${askBtn(q + ". Short, plain steps. Cite sources.", "Ask Perplexity")}</div>`;
+}
+function hpBox() {
+  const has = !!(hpQ || hpTyped);
+  return `<section class="hp-box" aria-labelledby="hp-h"><h2 id="hp-h">What do you need help with?</h2>
+    <p class="muted sm">Type it in your own words, any time. You'll get matching guides. Nothing here is saved, and it doesn't add tasks or health entries.</p>
+    <label class="fld"><span class="sr">What do you need help with?</span><input id="hp-q" data-keep type="text" enterkeyhint="search" autocomplete="off" placeholder="Like: hard talk with my mom" value="${esc(hpTyped)}"></label>
+    <div class="cta-row"><button class="btn primary" id="hp-go">Get help</button>${has ? `<button class="btn ghost" id="hp-new">Start fresh</button>` : ""}</div>
+    <div id="hp-out" aria-live="polite">${hpQ ? hpOut(hpQ) : ""}</div></section>`;
+}
+function bHelp(m) {
+  const i = $("#hp-q", m); if (!i) return; const out = $("#hp-out", m);
+  const bindOut = () => {
+    $$("[data-guide]", out).forEach((b) => b.onclick = () => { b.focus({ preventScroll: true }); guideFrom = view; guideId = b.dataset.guide; go("guide"); });
+    $$("[data-hp-all]", out).forEach((b) => b.onclick = () => { gq = hpQ; gOnly = ""; gPick = null; go("guides"); });
+    $$("[data-hp-sos]", out).forEach((b) => b.onclick = () => { sosHold = { v: view, y: Math.round(window.scrollY) }; draftSR = null; triKey = null; sosView = true; if (view === "sitrep") render(); else go("sitrep"); window.scrollTo({ top: 0 }); });
+  };
+  const paint = () => { const has = !!(hpQ || hpTyped), nb = $("#hp-new", m); if (has && !nb) { $("#hp-go", m).insertAdjacentHTML("afterend", `<button class="btn ghost" id="hp-new">Start fresh</button>`); bNew(); } else if (!has && nb) nb.remove(); };
+  const go2 = () => { const v = i.value.trim(); if (!v) { i.focus(); return; } hpQ = v; hpTyped = i.value; out.innerHTML = hpOut(hpQ); bindOut(); paint(); };
+  const bNew = () => { const nb = $("#hp-new", m); if (nb) nb.onclick = async () => {
+    if (i.value.trim() && !(await confirmBox("Start fresh? This clears what you typed and the help shown. Nothing else changes.", "Start fresh", "Keep it"))) { i.focus(); return; }
+    hpQ = ""; hpTyped = ""; i.value = ""; out.innerHTML = ""; paint(); i.focus(); toast("Cleared. Type a new concern any time."); }; };
+  $("#hp-go", m).onclick = go2;
+  i.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); go2(); } };
+  i.oninput = () => { hpTyped = i.value; paint(); };
+  bindOut(); bNew();
+}
+
 // v157: weekly coach note on Today. One honest pattern from the last 4 weeks, dismissed until next Monday.
 const wkKey = () => { const d = new Date(today0()); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.toLocaleDateString("en-CA"); };
 function coachNote() {
@@ -649,10 +742,12 @@ function vSitrep() {
     const intro = `<section class="sr-intro card-next">
       <p class="eyebrow">Start here</p>
       <h1>What's going on?</h1>
-      <p class="muted">A few quick questions: how much time you have, your energy, where you are, how your body feels, and how you're feeling. Adding a note is optional. Then the app suggests what to do first.</p>
+      ${hpBox()}
+      <h2 class="sr-opt-h">Optional</h2>
+      <p class="muted sm">Not needed for the help above. Use them if you want a plan for your day.</p>
       <div class="cta-row stack">
-        <div class="hb"><button class="btn primary xl" id="sr-new" aria-describedby="hb-sr-d">Help for right now</button><p class="muted sm hb-d" id="hb-sr-d">Tell the app what's going on so the help fits.</p></div>
-        <div class="hb">${COACH.btn("ghost", "hb-co-d")}<p class="muted sm hb-d" id="hb-co-d">Skip the questions. Get one next step.</p></div>
+        <div class="hb"><button class="btn ghost xl" id="sr-new" aria-describedby="hb-sr-d">Help for right now</button><p class="muted sm hb-d" id="hb-sr-d">Optional check-in: a few taps about your time, energy, where you are and how you feel. It saves a check-in to Health history, then suggests a guide and a task.</p></div>
+        <div class="hb">${COACH.btn("ghost", "hb-co-d")}<p class="muted sm hb-d" id="hb-co-d">Optional. Skip the questions and get one next step from your list. Nothing is saved.</p></div>
         ${qBtns()}
       </div>
       <p class="muted sm">${PRIV_SHORT}</p>
@@ -955,8 +1050,14 @@ function finishSR(sr) {
   sr = { ...sr, at: Date.now() };
   if (sr.tags || sr.typed != null) { sr.note = [...(sr.tags || []), sr.typed || ""].filter(Boolean).map((x, i) => i ? x.charAt(0).toLowerCase() + x.slice(1) : x).join(", "); }
   if (sr.fire !== "emergency") { const open = S.tasks.filter((t) => !t.done && t.due), dd = open.map((t) => dueDays(t.due)); sr.fire = dd.some((d) => d < 0) ? "overdue" : dd.some((d) => d === 0) ? "today" : "none"; }
-  NMHX.log(sr); NMP.adjust(sr); sr.care = CARE.run(sr);
-  { const sy = sr.sym || []; if (sy.includes("sick") || sy.includes("dizzy")) NMT.offFrom(sy.includes("dizzy") ? ["dizzy"] : [], "sr"); } // v179: Felt off logs itself
+  /* v331: a check-in with every question skipped saves nothing to Health history (it would count as a day "with a record").
+     Whatever is saved is named on the plan: Health history, Felt off in Quick log, care tasks on the List. */
+  const any = [sr.time, sr.fuel, sr.loc, sr.body, sr.pain, sr.sleep, sr.note].some((v) => v != null && v !== "") || [sr.head, sr.sym, sr.tt].some((v) => (v || []).length);
+  const sv = [];
+  if (any) { NMHX.log(sr); sv.push("a check-in in Health history"); }
+  NMP.adjust(sr); sr.care = CARE.run(sr); if (sr.care?.add?.length) sv.push(`${sr.care.add.length} care ${sr.care.add.length === 1 ? "task" : "tasks"} on your List`);
+  { const sy = sr.sym || []; if (sy.includes("sick") || sy.includes("dizzy")) { const fo = NMT.offFrom(sy.includes("dizzy") ? ["dizzy"] : [], "sr"); if (fo) sv.push("Felt off in Quick log"); } } // v179: Felt off logs itself
+  sr.saved = sv;
   S.sitrep = sr; S.lastSitrep = sr; S.started = true;
   S.ctx.time = sr.time || S.ctx.time || 30; S.ctx.energy = Math.min(sr.fuel || 2, NMP.energyCap(sr.pain)); S.ctx.loc = sr.loc || null; S.ctx.cat = "any";
   S.ctx.est = [...(sr.time ? [] : ["time"]), ...(sr.fuel || NMP.energyCap(sr.pain) < 3 ? [] : ["energy"])]; /* v317: skipped answers stay unknown; wording calls these a guess */
@@ -964,7 +1065,7 @@ function finishSR(sr) {
 }
 function bSitrep(m) {
   bNight(m);
-  if (!draftSR) { bTriage(m); bindActs(m); bAsk(m); COACH.bindCard(m); const dm = $("#t3-demo", m); if (dm) dm.onclick = () => { loadDemo(); save(); render(); toast("Example tasks added."); }; }
+  if (!draftSR) { bTriage(m); bindActs(m); bAsk(m); bHelp(m); COACH.bindCard(m); const dm = $("#t3-demo", m); if (dm) dm.onclick = () => { loadDemo(); save(); render(); toast("Example tasks added."); }; }
   $$("[data-pic]", m).forEach((b) => b.onclick = () => { if (b.dataset.pic === "now") { picSaveNow(); toast("Saving the pictures. Keep the app open for a minute or two."); } else { S.picSave = "later"; save(); } render(); });
   const so = $("#sos-open", m); if (so) so.onclick = () => { sosView = true; render(); window.scrollTo({ top: 0 }); };
   const sb = $("#sos-back", m); if (sb) sb.onclick = () => { if (triKey) { triKey = null; render(); window.scrollTo({ top: 0 }); return; } sosView = false; sosLeave(); };
@@ -1281,7 +1382,7 @@ function guideCard(g, big) {
       <p class="eyebrow">${big ? "Start with this guide" : "Guide picked from your check-in"}</p>
       <h${big ? 1 : 2} class="gc-t">${esc(g.title)}</h${big ? 1 : 2}>
       <p class="voice">"${esc(g.voice)}"</p>
-      <p class="meta">${fmtMins(g.mins)} · ${EFF[g.e - 1][1]} effort · ${g.steps.length} steps</p>
+      <p class="meta">${g.ongoing ? `About ${g.read || 2} min to read · ${g.steps.length} steps` : `${fmtMins(g.mins)} · ${EFF[g.e - 1][1]} effort · ${g.steps.length} steps`}</p>
       <div class="cta-row"><button class="btn ${big ? "primary lg" : "ghost"}" data-guide="${g.id}">Open the guide</button>${big ? `<button class="btn ghost lg" data-gstart="${g.id}">Start ${fmtMins(g.mins)} timer</button>` : ""}</div>
     </div>
   </article>`;
@@ -1305,6 +1406,8 @@ function needs(sr) {
   return out.slice(0, 4);
 }
 function bNight(m) { $$("[data-night]", m).forEach((b) => b.onclick = () => NMK.open("night")); }
+// v331: what the check-in saved and where. Older plans without this note say nothing rather than guess.
+const savedLine = (sr) => !Array.isArray(sr.saved) ? "" : `<p class="muted sm sv-line" role="status">${sr.saved.length ? `Saved on this phone: ${esc(sr.saved.join(", "))}.` : "Nothing was saved: every question was skipped."} Opening guides or typing in the help box saves nothing.</p>`;
 function vBrief() {
   const sr = S.sitrep;
   const R = todayRanked();
@@ -1361,8 +1464,10 @@ function vBrief() {
   if (simple) return `<section class="read" aria-label="Your plan">
       <p class="eyebrow">Your plan · checked in ${esc(timeAgo(sr.at))}</p><button class="btn resit" id="b-resit">Check in again</button>
       <p class="read-t rc-row">${readHTML(sr)}</p>
+      ${savedLine(sr)}
       ${vw}
     </section>
+    <div class="hp-wrap">${hpBox()}</div>
     <div class="co-row"><div class="hb">${COACH.btn("primary", "hb-co-d2")}<p class="muted sm hb-d" id="hb-co-d2">Skip the questions. Get one next step.</p></div>${qBtns()}</div>
     ${NMPF.followCard()}${NMSF.followCard()}
     ${COACH.card()}
@@ -1378,9 +1483,11 @@ function vBrief() {
   return `<section class="read" aria-label="Your plan">
       <p class="eyebrow">Your plan · checked in ${esc(timeAgo(sr.at))}</p><button class="btn resit" id="b-resit">Check in again</button>
       <p class="read-t rc-row">${readHTML(sr)}</p>
+      ${savedLine(sr)}
       ${urg ? `<p class="read-call read-911">If anyone is in danger, call 911 first.</p>` : ""}${urg ? needsL : ""}${noMatch}
       ${urg ? "" : vw}
     </section>
+    <div class="hp-wrap">${hpBox()}</div>
     <div class="co-row"><div class="hb">${COACH.btn("primary", "hb-co-d2")}<p class="muted sm hb-d" id="hb-co-d2">Skip the questions. Get one next step.</p></div>${qBtns()}</div>
     ${NMPF.followCard()}${NMSF.followCard()}
     ${COACH.card()}
@@ -1396,7 +1503,7 @@ function vBrief() {
 }
 function bBrief(m) {
   bNight(m);
-  bindActs(m); bindGuideLinks(m); bindBak(m); NMT.bindPlan(m, S.sitrep); COACH.bindCard(m); if ($(".nx-g", m)) bGuide(m);
+  bindActs(m); bindGuideLinks(m); bHelp(m); bindBak(m); NMT.bindPlan(m, S.sitrep); COACH.bindCard(m); if ($(".nx-g", m)) bGuide(m);
   const tk = $("[data-tt-ok]", m); if (tk) tk.onclick = () => { S.ttSeen = 1; save(); render(); };
   const ck = $("#ck-help", m); if (ck) ck.ontoggle = () => { S.ckHide = ck.open ? 0 : S.sitrep.at; save(); const l = $(".ck-s", ck); if (l) l.textContent = ck.open ? "Hide for now" : "Show"; };
   $$("[data-vw]", m).forEach((b) => b.onclick = () => { S.ckSimple = b.dataset.vw === "s" ? S.sitrep.at : 0; save(); render(); window.scrollTo({ top: 0 }); });
@@ -1405,7 +1512,7 @@ function bBrief(m) {
   const d = $("#b-demo", m); if (d) d.onclick = () => { loadDemo(); save(); render(); toast("Example tasks added."); };
 }
 function bindGuideLinks(m) {
-  $$("[data-guide]", m).forEach((b) => b.onclick = () => { guideFrom = view; guideId = b.dataset.guide; go("guide"); });
+  $$("[data-guide]", m).forEach((b) => b.onclick = () => { b.focus({ preventScroll: true }); /* v331: so Back can return focus here, even on phones that don't focus on tap */ guideFrom = view; guideId = b.dataset.guide; go("guide"); });
   $$("[data-gstart]", m).forEach((b) => b.onclick = () => { const g = GUIDES.find((x) => x.id === b.dataset.gstart); openFocus({ id: "guide-" + g.id, title: g.title, mins: g.mins, guide: true }); });
 }
 
@@ -2316,8 +2423,14 @@ function clkCard() { // Briefing nudge: only on a high, untagged day
 }
 
 /* Guides */
-const gTile = (g) => `<button class="gtile ${g.grp === "sos" ? "sos" : g.grp === "surv" ? "surv" : ""}${g.noimg ? " noimg" : ""}" data-guide="${g.id}">${g.noimg ? "" : `<img src="img/g-${g.id}.webp" alt="" loading="lazy" decoding="async">`}<span class="gt-t">${esc(g.title)}</span><span class="gt-s">${esc(g.short)} · ${fmtMins(g.mins)}</span></button>`;
-let gq = "", gOnly = "";
+/* v331: pictures already shown once skip lazy loading, so going Back doesn't flash empty boxes. Nothing extra is downloaded. */
+const G_SEEN = new Set();
+document.addEventListener("load", (e) => { const m = e.target && e.target.tagName === "IMG" && (e.target.getAttribute("src") || "").match(/^img\/g-([\w-]+)\.webp/); if (m) G_SEEN.add(m[1]); }, true);
+/* v331: picture sizes that aren't 1200 by 800, so the guide picture keeps its space while it loads */
+const G_DIM = {"paint3":[1061,800],"halcane":[1061,800],"cook3":[1061,800],"bird1":[1061,800],"lnt":[1061,800],"maint":[1200,900],"trailmap":[1061,800],"halpump":[1059,800],"toilet":[1200,1097],"wood1":[1061,800],"faucet":[1061,800],"breaker":[1061,800],"diy":[1061,800],"halcool":[1061,800],"halgo":[1061,800],"call":[1200,900],"hallight":[1061,800],"anxious":[1200,900],"isitscreen":[1200,900],"ndmask":[1200,900],"isitmemory":[1200,900],"isitinfect":[1200,900],"trailbugs":[1061,800],"carbreak":[1200,900],"papssdi":[1200,900],"meds":[1200,900],"study":[1200,900],"stroke":[1200,900],"cook2":[1061,800],"trailwild":[1061,800],"seizure":[1200,900],"bored":[1200,900],"trailflood":[1061,800],"waiting":[1200,900],"lostwallet":[1200,900],"ndexplain":[1200,900],"grfhelp":[1200,900],"isitstart":[1200,900],"paint4":[1061,800],"trailpack":[1061,800],"paint1":[1061,800],"sinkclog":[1061,800],"fish1":[1061,800],"cpr":[1200,900],"gokit":[1200,900],"ndshut":[1200,900],"surge":[1200,900],"sleep":[1200,900],"power":[1200,900],"fodswap":[1200,900],"weekly":[1200,900],"grfheavy":[1200,900],"asthma":[1200,900],"support":[1200,1097],"mow":[1061,800],"overdose":[1200,900],"button":[1061,800],"isitaccess":[1200,900],"haldecor":[1061,800],"runtoilet":[1061,800],"flood":[1200,900],"grfdx":[1200,900],"overwhelmed":[1200,900],"bird2":[1061,800],"stars":[1061,800],"halhaunt":[1061,800],"papdeny":[1200,900],"paint5":[1061,800],"isitclot":[1200,900],"isitdue":[1200,900],"paint6":[1061,800],"carcheck":[1061,800],"deadline":[1200,900],"leak":[1200,900],"isitheart":[1200,900],"lion":[1200,1097],"grfpet":[1200,900],"lonely":[1200,900],"isitmole":[1200,900],"meddry":[1200,900],"cook4":[1061,800],"choking":[1200,900],"tools":[1061,800],"halparty":[1061,800],"hungry":[1200,900],"trailstorm":[1061,800],"isitchange":[1200,900],"acchome":[1200,900],"trail1":[1061,800],"fatigue":[1200,900],"burn":[1200,900],"scam":[1200,900],"isitbelly":[1200,900],"isitstrokems":[1200,900],"camp1":[1061,800],"fallen":[1200,900],"roompaint":[1061,800],"drywall":[1061,800],"halfx":[1061,800],"grffriend":[1200,900],"money":[1200,900],"kitchenfire":[1200,900],"cook1":[1061,800],"trailplants":[1061,800],"heat":[1200,900],"grfstart":[1200,900],"homecare":[1061,800],"lowsugar":[1200,900],"acccane":[1200,900],"inbox":[1200,900],"grfjob":[1200,900],"dog":[1200,1097],"techbak":[1200,900],"bird3":[1061,800],"haltot":[1061,800],"trailheat":[1061,800],"grfdeath":[1200,900],"gas":[1200,900],"mess":[1200,900],"bleeding":[1200,900],"isithead":[1200,900],"trapped":[1200,900],"halblood":[1061,800],"halfood":[1061,800],"cantstart":[1200,900],"halplan":[1061,800],"trailsnake":[1061,800],"papmeds":[1200,900],"pain":[1200,900],"grfafter":[1200,900],"grfbreak":[1200,900],"isitallergy":[1200,900],"halcos":[1061,800],"paint7":[1061,800],"tornado":[1200,900],"paint2":[1061,800],"trailpace":[1061,800],"halcraft":[1061,800]};
+const gDim = (id) => G_DIM[id] || [1200, 800];
+const gTile = (g) => `<button class="gtile ${g.grp === "sos" ? "sos" : g.grp === "surv" ? "surv" : ""}${g.noimg ? " noimg" : ""}" data-guide="${g.id}">${g.noimg ? "" : `<img src="img/g-${g.id}.webp" alt=""${G_SEEN.has(g.id) ? "" : ` loading="lazy"`} decoding="async">`}<span class="gt-t">${esc(g.title)}</span><span class="gt-s">${esc(g.short)}${g.ongoing ? "" : ` · ${fmtMins(g.mins)}`}</span></button>`;
+let gq = "", gOnly = "", gqGrp = "", gqGrpFor = ""; /* v331: gqGrp narrows a broad search to one category */
 const GRPS = [["rel", "Relationships and feelings", "Listening, processing time, overwhelm, pauses, repair, pain and fatigue in hard talks, patterns, and repeated reviewing. Options, not rules."], ["sos", "Emergency", "Act now. Call 911 first if anyone's in danger."], ["isit", "Is it...?", "Heart, stroke, moles, memory, belly, clots, infections, allergies, head bumps, checkups, and changes worth a cancer check. Each one sorts it: 911 now, today, this week, or keep an eye on it. Not medical advice, and not a diagnosis."], ["surv", "Survival", "Animals, wilderness, and staying safe around people. Read them before you need them."], ["safe", "Stay safe", "Awareness, gut feelings, talking it down, and self-defense for everyone. Avoid, escape, and fight only if you must."], ["home", "Home nurse", "Colds, flu, fever, sore throat, cough, stomach bugs, constipation, heartburn, allergies, cuts, burns, bites, rashes, dizziness, nosebleeds, and fatigue. Home care, what to watch, and when to call. Written with MS in mind. Not medical advice."], ["coach", "Nurse & coach", "Daily body check, crash recovery, foggy mornings, evening setup, and letting the app decide. Built for fatigue and slow processing. Not medical advice."], ["beard", "Facial hair", "Shaving, stubble, growing, trimming, beard care, and skin trouble underneath. Low-energy setups included. Skin tips mainly from the American Academy of Dermatology; not medical advice."], ["care", "Daily care", "Teeth, showers, food, water, meds, pets, laundry, dishes, bathroom, periods, and energy. Built for low-energy, neurodivergent, and disabled days. Not medical advice."], ["nd", "Autistic & ADHD", "Burnout, meltdowns, shutdowns, recovery, and masking. Words for when words are hard."], ["fod", "Low-FODMAP kitchen", "Swaps, groceries, easy meals, eating out, and flare days, based on Monash University's method. Not medical advice; a dietitian makes it easier."], ["ms", "Living with MS", "Relapses, heat, fatigue, pain, and the rest, mainly from the National MS Society. Not medical advice; bring it to your neurologist."], ["access", "Mobility & access", "Canes, rollators, the disabled parking placard, bathroom and fall-proofing, and gaming with tired hands."], ["meds", "Meds & side effects", "Nerve pain meds, GLP-1 gut trouble, dry mouth and eyes, and sorting out a new symptom. Not medical advice."], ["paper", "Benefits, insurance & papers", "Denials, prior auths, med costs, Medicare, SSDI, medical bills, complaints, wills, ID papers, small claims, and family plans. Where rules differ by state, each guide says how to find yours. Not legal or financial advice."], ["pet", "Pet health", "Choking, poison, heat, bloat, and the everyday stuff. First aid until you reach the vet."], ["prep", "Prep & problems", "Home, car, money, and scams. Better read on a calm day."], ["money", "Money", "Budgeting, cushions, debt, bills, spending less on food and utilities, benefits, investing, and retirement in plain English. Rules of thumb, not financial advice."], ["adult", "Adulting", "The stuff nobody teaches you: cars, renting, repairs."], ["eq", "People skills", "Feelings, conflict, apologies, boundaries, and showing up for others."], ["aid", "Mutual aid", "Asking, offering, meal trains, family care, neighbors, storm check-ins, swaps, money, and groups. Small asks, small offers, no guilt."], ["social", "Social survival", "Small talk, awkward moments, hard talks, and getting out alive. Lighthearted, but it works."], ["hol", "Holiday edition", "Family, food, gifts, noise, and the drive home. Survive the season, maybe even enjoy it."], ["hal", "Halloween", "Costumes, effects, parties, food, and haunts. Spooky, safe, and low-energy."], ["bump", "Things That Go Bump", "Ghosts, vampires, fae, and everything else that goes bump. Real folklore, handled with a straight face."], ["tech", "Home tech", "Wi-Fi, networks in plain words, router safety, passwords, backups, slow computers, printers, smart plugs, cables, and surge protection."], ["fix", "Fix it", "Plumbing, electrical, walls, car, yard, and the tools to do it."], ["handy", "Home skills", "Pantry cooking, small engines, bikes, light switches, the library, and other skills that save money and calls for help. Where rules differ by place, each guide says how to find yours."], ["grid", "Without the grid", "Power, water, food, and know-how for when the internet or the grid isn't there. Each guide has picture links for when you're online."], ["make", "Make", "Painting from color by numbers to a Mona Lisa copy, cooking, sewing, woodworking, and concrete."], ["out", "Outdoors", "Hiking, birding, camping, fishing, stargazing, and staying safe outside."], ["resist", "Quiet resistance", "Peaceful, legal ways to push back, adapted from a 1944 resistance manual. Nothing that hurts people or breaks things."], ["life", "Everyday", "Stuck, tired, sore, or scattered."], ["grief", "Grief & loss", "Death of someone you love, a pet, a job, a breakup, a friendship, or a diagnosis like MS. What's normal, what to do first, and when to get more help. Not medical advice."]];
 /* v194: shelves. The 30 categories sit on 6 shelves. The emergency shelf keeps its urgent-first order; the rest are A to Z.
    Inside a category, guides go A to Z after its "start here" guide, except where order matters (emergencies, safety lessons). */
@@ -2406,7 +2519,7 @@ function secSrcs(L) {
    (mom = family), and puts the best matches first. Rebuilds itself when guides are added. */
 const GQ_STOP = new Set("a an the my me i im ive to of for and or is it its in on at with how what whats do does did can could should would will i'll ill be am are was were get got just help need want about from when if so our your their his her they them this that there some any wont dont doesnt isnt arent didnt very really still keep make me myself".split(" "));
 GQ_STOP.delete("will"); GQ_STOP.delete("make"); GQ_STOP.delete("ill");
-const GQ_SYN = { mom: "family", mother: "family", dad: "family", father: "family", parent: "family", parents: "family", sister: "family", brother: "family", sibling: "family", grandma: "family", grandpa: "family", grandparent: "family", relative: "family", relatives: "family", spouse: "partner", wife: "partner", husband: "partner", boyfriend: "partner", girlfriend: "partner",
+const GQ_SYN = { mum: "family", mommy: "family", mummy: "family", ma: "family", conversation: "talk", conversations: "talk", discussion: "talk", discuss: "talk", convo: "talk", chat: "talk", difficult: "hard", tough: "hard", icy: "ice", slippery: "ice", sleet: "ice", snowy: "snow", foggy: "fog", rainy: "rain", mom: "family", mother: "family", dad: "family", father: "family", parent: "family", parents: "family", sister: "family", brother: "family", sibling: "family", grandma: "family", grandpa: "family", grandparent: "family", relative: "family", relatives: "family", spouse: "partner", wife: "partner", husband: "partner", boyfriend: "partner", girlfriend: "partner",
   will: "papers", wills: "papers", inheritance: "papers", estate: "papers", poa: "attorney", attorney: "papers", lawyer: "legal", ill: "sick", sick: "flu", puke: "vomit", throw: "vomit", vomiting: "stomach", poop: "bowel", pee: "bladder", insomnia: "sleep", sleepless: "sleep", tired: "fatigue", exhausted: "fatigue", sad: "grief", died: "death", dead: "death", passed: "death",
   anxiety: "anxious", panic: "anxious", worried: "anxious", scared: "anxious", angry: "calm", mad: "calm", cash: "money", broke: "money", bill: "bills", rent: "renting", landlord: "renting", apartment: "renting", job: "work", boss: "work", fired: "job", laid: "job", doctor: "appointment", neuro: "neurologist", meds: "med", medicine: "med", pills: "med", pill: "med",
   wifi: "wi", internet: "wi", router: "wi", car: "vehicle", truck: "car", dog: "pet", cat: "pet", puppy: "dog", kitten: "cat", snake: "snakebite", hurt: "pain", ache: "pain", sore: "pain", hurts: "pain", cry: "grief", lonely: "lonely", friend: "friendship", fight: "conflict", argue: "conflict", argument: "conflict" };
@@ -2420,10 +2533,14 @@ function gqLev(a, b, max) { /* edit distance, stops early past max */
   return p[b.length];
 }
 let gqIdx = null, gqIdxN = -1;
+/* v331: curated alternate words people use for a guide. Searched like keywords; nothing else changes. */
+const G_KW = { drivebad: "driving drive road roads weather rain fog ice snow storm wind night glare truck drowsy slippery highway conditions visibility", driveturn: "driving drive turn turning intersection visibility blind corner road",
+  hardfam: "family mom mum mother dad father parent parents sibling relative talk conversation discussion", hardperson: "talk conversation discussion", hardboss: "talk conversation discussion work", hardtalk: "talk conversation discussion",
+  flood: "driving road water flood", carbreak: "car broke down stalled breakdown roadside hazard", grfdeath: "mom mum mother dad father parent died death loss" };
 function gqIndex() {
   if (gqIdx && gqIdxN === GUIDES.length) return gqIdx;
   const flat = (v) => typeof v === "string" ? v : Array.isArray(v) ? v.map(flat).join(" ") : v && typeof v === "object" ? Object.values(v).map(flat).join(" ") : "";
-  gqIdx = GUIDES.map((g) => ({ g, tn: gqNorm(g.title), T: [...new Set(gqToks(g.title))], K: [...new Set(gqToks(g.short + " " + (g.m?.kw || []).join(" ") + " " + (g.m?.head || "") + " " + gGrp(g.grp)[1]))], B: new Set(gqToks(flat([g.voice, g.steps, g.callouts, g.more, g.cheese, g.shortcut])).filter((w) => w.length > 2)) }));
+  gqIdx = GUIDES.map((g) => ({ g, tn: gqNorm(g.title), T: [...new Set(gqToks(g.title))], K: [...new Set(gqToks(g.short + " " + (g.m?.kw || []).join(" ") + " " + (g.m?.head || "") + " " + gGrp(g.grp)[1] + " " + (G_KW[g.id] || "")))], B: new Set(gqToks(flat([g.voice, g.steps, g.callouts, g.more, g.cheese, g.shortcut])).filter((w) => w.length > 2)) }));
   gqIdxN = GUIDES.length; return gqIdx;
 }
 function gqTok(q, L, fuzzy) { /* how well one search word matches a list of words: 1 exact, less for partial or typo */
@@ -2483,10 +2600,16 @@ function vGuides() {
   let body = "";
   if (q) {
     const H = R.hits;
-    const A = R.top.length ? R.top : R.inside, B = R.top.length ? R.inside : [];
-    body = `<p class="g-count" role="status">${H.length ? `${A.length} ${A.length === 1 ? "guide matches" : "guides match"}, best first.${B.length ? ` ${B.length} more mention it inside.` : ""}` : `No guide matches "${esc(q)}".${R.close.length ? " These are the closest:" : ""}`}</p>
+    if (gqGrpFor !== q) { gqGrp = ""; gqGrpFor = q; }
+    const A0 = R.top.length ? R.top : R.inside, B0 = R.top.length ? R.inside : [];
+    /* v331: a broad search (more than 12 matches) offers its biggest categories to narrow it down */
+    const cats = {}; A0.forEach((g) => { cats[g.grp] = (cats[g.grp] || 0) + 1; });
+    const catL = A0.length > 12 ? Object.entries(cats).sort((a, b) => b[1] - a[1]).slice(0, 6) : [];
+    const A = gqGrp ? A0.filter((g) => g.grp === gqGrp) : A0, B = gqGrp ? B0.filter((g) => g.grp === gqGrp) : B0;
+    const narrow = catL.length > 1 ? `<div class="chips g-narrow" role="group" aria-label="Narrow these results"><span class="muted sm">That's a lot. Narrow it down:</span> <button class="chip" data-gnarrow="" aria-pressed="${!gqGrp}">All ${A0.length}</button>${catL.map(([k, n]) => `<button class="chip" data-gnarrow="${esc(k)}" aria-pressed="${gqGrp === k}">${esc(gGrp(k)[1])} (${n})</button>`).join("")}</div>` : "";
+    body = `<p class="g-count" role="status">${H.length ? `${A.length} ${A.length === 1 ? "guide matches" : "guides match"}${gqGrp ? ` in ${esc(gGrp(gqGrp)[1])}` : ""}, best first.${B.length ? ` ${B.length} more mention it inside.` : ""}` : `No guide matches "${esc(q)}".${R.close.length ? " These are the closest:" : ""}`}</p>
       ${TOY_Q.test(gq) ? TOY_CARD() : ""}${/exercis|work ?out|stretch|yoga|kettle|balance|strength|fitness|gym|squat|push.?up|rep|sets?\b|chair|seated|walk|move/i.test(gq) ? FIT_CARD : ""}${/socrat|claim|logic|argu|stoic|think|philos|belie|true|fallac|reason/i.test(gq) ? SOC_CARD : ""}
-      <div class="g-grid g-list g-results">${(H.length ? A : R.close).map(gTileC).join("")}</div>
+      ${narrow}<div class="g-grid g-list g-results">${(H.length ? A : R.close).map(gTileC).join("")}</div>
       ${B.length ? `<details class="g-inside"><summary>Also mentioned inside ${B.length} more ${B.length === 1 ? "guide" : "guides"}</summary><div class="g-grid g-list g-results">${B.map(gTileC).join("")}</div></details>` : ""}
       ${H.length ? "" : `<p class="muted sm">Try one or two words, like "bills" or "sleep". Or browse the shelves.</p>${askBtn(gq + " — what should I do? Short steps.", "Ask Perplexity instead")}`}
       <button class="btn ghost g-clear" id="g-q-x">Clear search</button>`;
@@ -2615,8 +2738,9 @@ function bGuides(m) {
     const v = b.dataset.gf, top = NAV[NAV.length - 1];
     if (top && top.v === "guides" && (top.o || "") === v) NAV.pop(); /* v327: going back up to the page you came from */
     else if (!v) { while (NAV.length && NAV[NAV.length - 1].v === "guides") NAV.pop(); }
-    else if (!gOnly || /^@[a-z]+$/.test(gOnly) && gOnly !== "@az") NAV.push({ v: "guides", o: gOnly, y: window.scrollY }); /* front page or a family page: Back returns here */
+    else if (!gOnly || /^@[a-z]+$/.test(gOnly) && gOnly !== "@az") NAV.push({ v: "guides", o: gOnly, q: gq, y: window.scrollY, f: navFocusKey() }); /* front page or a family page: Back returns here */
     gOnly = v; render(); window.scrollTo({ top: 0 }); const h = $("#main .g-shelf-h") || $("#main .g-shelves h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } /* v327: keyboard and screen reader land on the new heading */ });
+  $$("[data-gnarrow]", m).forEach((b) => b.onclick = () => { gqGrp = b.dataset.gnarrow; render(); $(`[data-gnarrow="${CSS.escape(gqGrp)}"]`)?.focus(); });
   const qx = $("#g-q-x", m); if (qx) qx.onclick = () => { gq = ""; render(); $("#g-q")?.focus(); };
   const rx = $("#g-recent-x", m); if (rx) rx.onclick = () => { S.gRecent = []; save(); render(); toast("Cleared. The guides are still here."); };
   $$("[data-gview]", m).forEach((b) => b.onclick = () => { if ((S.gView === "list") === (b.dataset.gview === "list")) return; S.gView = b.dataset.gview; save(); render(); }); // v194: pictures or list
@@ -2728,17 +2852,33 @@ function bMole(m) {
   const cl = $("#mole-clear", m); if (cl) cl.onclick = () => { moleDraft = null; moleRedraw(); };
   $$("[data-mdel]", m).forEach((b) => b.onclick = () => { if (!confirm("Delete this skin photo?")) return; S.moles = S.moles.filter((x) => String(x.at) !== b.dataset.mdel); save(); moleRedraw(); });
 }
+/* v331: where this guide lives in the library. These open the shelf; they are not the way you came (that's Back). */
+/* v331: related guides, grouped only where the label is true. A family's starter guide is "Before you begin".
+   Links back from guides that point here are added, so a pair links both ways. No self, missing or repeat links. */
+let G_BACKREL = null;
+function gRelHTML(g) {
+  if (!G_BACKREL) { G_BACKREL = {}; GUIDES.forEach((x) => (x.rel || []).forEach(([id]) => { (G_BACKREL[id] = G_BACKREL[id] || []).push([x.id, x.title]); })); }
+  const seen = new Set([g.id]), out = { before: [], rel: [] };
+  [...(g.rel || []), ...(G_BACKREL[g.id] || [])].forEach(([id, l]) => { const t = GUIDES.find((x) => x.id === id); if (!t || seen.has(id)) return; seen.add(id); (G_PIN.has(id) && /start|pick|what/.test(id) && t.grp === g.grp ? out.before : out.rel).push(`<button class="btn ghost" data-guide="${id}">${esc(l || t.title)}</button>`); });
+  return (out.before.length ? `<h2>Before you begin</h2><div class="cta-row g-rel">${out.before.join("")}</div>` : "") + (out.rel.length ? `<h2>Related guides</h2><div class="cta-row g-rel">${out.rel.join("")}</div>` : "");
+}
+function gLoc(g) {
+  const sh = shelfOf(g.grp), gr = gGrp(g.grp), subs = Object.keys(GSUB).filter((k) => inSub(k, g) && k !== g.grp);
+  if (!sh) return "";
+  const b = (k, t) => `<button class="g-loc-b" data-gloc="${esc(k)}">${esc(t)}</button>`;
+  return `<p class="g-loc"><span class="g-loc-l">In the library:</span> ${b("@" + sh[0], sh[1])}${gr[1] !== sh[1] ? ` <span aria-hidden="true">›</span> ${b(gr[0], gr[1])}` : ""}${subs.map((k) => ` <span class="g-loc-l">· Also in</span> ${b(k, GSUB[k].name)}`).join("")}</p>`;
+}
 function vGuide() {
   const g = GUIDES.find((x) => x.id === guideId) || GUIDES[0], n = GUIDES.indexOf(g) + 1;
   const ctx = S.sitrep ? " My situation: " + readLine(S.sitrep) + (S.sitrep.note ? " " + S.sitrep.note : "") : "";
   return `<article class="guide ${URGENT(g) ? "sos" : ""}">${URGENT(g) && !["trapped", "water", "lost"].includes(g.id) ? SOS_BANNER : ""}
     <div class="g-toprow"><button class="btn ghost sm" id="g-back" hidden>← ${guideFrom === "pet" && petWith ? `${esc(PET.rawName() || "Back")}, to check it off` : guideFrom === "health" ? "Health" : guideFrom === "pf" ? "Pain finder" : guideFrom === "sf" ? "Back to my plan" : guideFrom === "nf" ? "Nerve and skin check" : guideFrom === "brief" ? "Your plan" : guideFrom === "sitrep" ? "Back" : guideFrom === "list" ? "My list" : guideFrom === "dates" ? "Dates" : guideFrom === "money" ? "Money" : guideFrom === "gset" && gSet ? esc((gSet.name || "Collection").slice(0, 28)) : "All guides"}</button><button class="btn ghost sm share" id="g-share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share this guide</button></div>
     <p class="eyebrow">Field guide ${String(n).padStart(2, "0")} · ${esc(g.short)}</p>
-    <h1>${esc(g.title)}</h1>
+    <h1>${esc(g.title)}</h1>${gLoc(g)}
     <p class="voice big">"${esc(g.voice)}"</p>
-    <p class="meta">${fmtMins(g.mins)} · ${EFF[g.e - 1][1]} effort${lastRun(g.id) ? ` · Your last run: ${fmtSecs(lastRun(g.id).total)}` : ""}</p>
+    <p class="meta">${g.ongoing ? `About ${g.read || 2} minutes to read. Waiting for help can take much longer.` /* v331: an emergency doesn't end in a set time */ : `${fmtMins(g.mins)} · ${EFF[g.e - 1][1]} effort`}${lastRun(g.id) ? ` · Your last run: ${fmtSecs(lastRun(g.id).total)}` : ""}</p>
     ${g.noimg ? `<aside class="box tip g-keys"><p class="bx-h">Key points</p><ul>${g.callouts.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></aside>` /* v328: guides without a picture yet show the points as text */ : `<figure class="plate">
-      <img src="img/g-${g.id}.webp" alt="Picture for ${esc(g.title)}. The numbers on the picture match the numbered list under it.">
+      <img src="img/g-${g.id}.webp" width="${gDim(g.id)[0]}" height="${gDim(g.id)[1]}" alt="Picture for ${esc(g.title)}. The numbers on the picture match the numbered list under it.">
       <figcaption><ol class="legend">${g.callouts.map((c) => `<li>${esc(c)}</li>`).join("")}</ol></figcaption>
     </figure>`}
     <div class="cta-row">${g.grp === "rel" ? `<button class="btn ghost" data-go-rel>Open the feelings and relationship journal</button>` : ""}${g.id === "nursecheck" ? `<button class="btn primary lg" data-dc>Walk me through it</button>` : ""}${g.id === "socguide" ? `<button class="btn primary lg" data-soc>Open Pocket Socrates</button>` : ""}${g.id === "stim" ? `<button class="btn primary lg" data-clk>Open the stim clicker</button>` : ""}${TOY_BR.has(g.id) ? `<a class="btn primary lg" href="#breathe" data-clk="breathe">Breathe with me</a>` : ""}${TOY_G.has(g.id) || TOY_BR.has(g.id) ? `</div>${toyRow(g.id === "stim" ? "All three toys" : "Something for your hands")}<div class="cta-row">` : ""}${g.bud ? `<button class="btn primary lg" data-gbud="${esc(g.bud[1])}">${esc(g.bud[0])}</button>` : ""}${GUIDE_FIT[g.id] ? `<button class="btn ghost lg" ${GUIDE_FIT[g.id][1] ? `data-fit="${GUIDE_FIT[g.id][1]}"` : "data-fitplan"}>${esc(GUIDE_FIT[g.id][0])}</button>` : ""}<button class="btn ${g.id === "socguide" || g.id === "stim" || g.id === "nursecheck" || g.bud ? "ghost" : "primary"} lg" id="g-steps">Step by step</button><button class="btn ghost lg" data-gstart="${g.id}">Start ${fmtMins(g.mins)} timer</button><button class="btn ghost lg" id="g-add">Add to my list</button></div>
@@ -2751,7 +2891,7 @@ function vGuide() {
     ${g.more ? `<h2>More detail</h2><p class="muted sm">Optional. Open only the parts you need. The checklists are for reading. Nothing here gets saved or ticked off.</p>${g.more.map((s, i) => `<details class="fold g-more"><summary><b>${i + 1}. ${esc(s.h)}</b></summary>${s.p.map((x) => `<p>${esc(x)}</p>`).join("")}${s.ck?.length ? `<p class="bx-h">${esc(s.ckh || "Checklist")}</p><ul class="trip-ck">${s.ck.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</details>`).join("")}` : ""}
     ${g.vcare ? `<aside class="box warn g-vcare" aria-label="Look after your voice"><p class="bx-h">Look after your voice</p><ul>${g.vcare.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></aside>` : ""}
     <aside class="box tip"><p class="bx-h">Shortcut</p><p>${esc(g.cheese)}</p></aside>
-    ${g.rel ? `<h2>Related guides</h2><div class="cta-row g-rel">${g.rel.filter(([id]) => GUIDES.some((x) => x.id === id)).map(([id, l]) => `<button class="btn ghost" data-guide="${id}">${esc(l)}</button>`).join("")}</div>` : ""}
+    ${gRelHTML(g)}
     <aside class="box warn"><p class="bx-h">Don't</p><ul>${g.avoid.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></aside>
     <h2>Sources</h2>
     ${g.sources.length ? "" : `<p class="muted sm">No outside source. This is Spare Brain's own reflection prompt.</p>`}<ul class="srcs">${g.sources.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul>
@@ -2762,6 +2902,7 @@ function vGuide() {
 }
 function bGuide(m) {
   bindGuideLinks(m);
+  $$("[data-gloc]", m).forEach((b) => b.onclick = () => { b.focus({ preventScroll: true }); gq = ""; gOnly = b.dataset.gloc; go("guides"); }); /* v331: opens that shelf; Back still returns to this guide */
   if ($("#mole-tool", m)) bMole(m);
   if ($("#aid-b", m) || $("#aid-map", m)) bAid(m);
   $("#g-back", m).onclick = () => { if (guideFrom === "pet" && petWith) { const w = petWith; petWith = null; PET.setStay(w); go("pet"); return; } go(["brief", "sitrep", "list", "dates", "money", "health", "pf", "sf", "nf"].includes(guideFrom) || (guideFrom === "gset" && gSet) ? guideFrom : "guides"); };
@@ -4183,7 +4324,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 18, 2026 (330)";
+const APP_VER = "Dec 19, 2026 (331)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
