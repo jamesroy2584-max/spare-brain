@@ -667,8 +667,11 @@ function hpFind(q) {
   const intent = hpIntent(t), loss = HP_LOSS.test(t), lossWho = loss && new RegExp(`\\b(${HP_WHO}|${HP_PET})\\b`).test(t), feelStuck = !trap && intent.length && /\b(trapped|stuck)\b/.test(t);
   const R = gSearch(q), NS = noteScores({ note: q });
   const ok = (g) => g && (g.id !== "trapped" || trap) && !meHide(g) && (danger || !URGENT(g)); // emergency guides only when the words say danger
-  const ns = [...NS].filter(([, s]) => s >= 45).sort((a, b) => b[1] - a[1]).map(([id]) => GUIDES.find((g) => g.id === id));
-  let list = [...new Set([...(trap ? [GUIDES.find((g) => g.id === "trapped")] : []), ...ns, ...(R.top || []), ...(R.inside || [])])].filter(ok);
+  /* Check-in keyword matches that fit only one of the words ("crash" in "car crash", "tired" in "caregiver tired") don't jump ahead of guides that fit the whole request. Danger wording keeps them all. */
+  const hit = new Set((R.hits || []).map((g) => g.id)), nsFirst = ([id]) => danger || !(R.top || []).length || hit.has(id);
+  const NSL = [...NS].filter(([, s]) => s >= 45).sort((a, b) => b[1] - a[1]), byId = ([id]) => GUIDES.find((g) => g.id === id);
+  const ns = NSL.filter(nsFirst).map(byId), nsLater = NSL.filter((x) => !nsFirst(x) && x[1] >= 80).map(byId); /* strong one-word matches stay, after the whole-request matches */
+  let list = [...new Set([...(trap ? [GUIDES.find((g) => g.id === "trapped")] : []), ...ns, ...(R.top || []), ...nsLater, ...(R.inside || [])])].filter(ok);
   if (!loss) list = list.filter((g) => g.grp !== "grief");
   if (bereave) { const gr = list.filter((g) => g.grp === "grief"); list = gr.length ? gr : [GUIDES.find((g) => g.id === "grfdeath")].filter(ok); }
   if (missing) { const kid = new RegExp(`\\b${HP_KID}\\b`).test(t), M = (kid ? ["safekids", "safeolder"] : ["safeolder", "safekids"]).map((id) => GUIDES.find((g) => g.id === id)).filter(ok); list = [...new Set([...M, ...list.filter((g) => g.grp === "safe" && !URGENT(g))])]; }
@@ -2524,7 +2527,7 @@ const GQ_SYN = { mum: "family", mommy: "family", mummy: "family", ma: "family", 
   anxiety: "anxious", panic: "anxious", worried: "anxious", scared: "anxious", angry: "calm", mad: "calm", cash: "money", broke: "money", bill: "bills", rent: "renting", landlord: "renting", apartment: "renting", job: "work", boss: "work", fired: "job", laid: "job", doctor: "appointment", neuro: "neurologist", meds: "med", medicine: "med", pills: "med", pill: "med",
   wifi: "wi", internet: "wi", router: "wi", car: "vehicle", truck: "car", dog: "pet", cat: "pet", puppy: "dog", kitten: "cat", snake: "snakebite", hurt: "pain", ache: "pain", sore: "pain", hurts: "pain", cry: "grief", lonely: "lonely", friend: "friendship", fight: "conflict", argue: "conflict", argument: "conflict" };
 const gqNorm = (t) => String(t || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-const gqStem = (w) => w.length > 5 && w.endsWith("ing") ? w.slice(0, -3) : w.length > 4 && w.endsWith("ies") ? w.slice(0, -3) + "y" : w.length > 4 && w.endsWith("es") && /(sh|ch|x|s)es$/.test(w) ? w.slice(0, -2) : w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w.length > 4 && w.endsWith("ed") ? w.slice(0, -2) : w;
+const gqStem = (w) => w.length > 5 && w.endsWith("ing") ? (/^[^aeiouy][aeiou][^aeiouwxy]$/.test(w.slice(0, -3)) ? w.slice(0, -3) + "e" : w.slice(0, -3)) : /* caring -> care, not car */ w.length > 4 && w.endsWith("ies") ? w.slice(0, -3) + "y" : w.length > 4 && w.endsWith("es") && /(sh|ch|x|s)es$/.test(w) ? w.slice(0, -2) : w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w.length > 4 && w.endsWith("ed") ? w.slice(0, -2) : w;
 const gqToks = (t) => gqNorm(t).split(" ").filter(Boolean).map(gqStem);
 function gqLev(a, b, max) { /* edit distance, stops early past max */
   if (Math.abs(a.length - b.length) > max) return max + 1;
@@ -2534,22 +2537,28 @@ function gqLev(a, b, max) { /* edit distance, stops early past max */
 }
 let gqIdx = null, gqIdxN = -1;
 /* v331: curated alternate words people use for a guide. Searched like keywords; nothing else changes. */
-const G_KW = { drivebad: "driving drive road roads weather rain fog ice snow storm wind night glare truck drowsy slippery highway conditions visibility", driveturn: "driving drive turn turning intersection visibility blind corner road",
+const G_KW = { drivebad: "driving drive road roads weather rain fog ice snow storm wind night glare truck drowsy slippery highway conditions visibility danger dangerous crash semi big rig 18-wheeler tractor-trailer", driveturn: "driving drive turn turning intersection visibility blind corner road",
   hardfam: "family mom mum mother dad father parent parents sibling relative talk conversation discussion", hardperson: "talk conversation discussion", hardboss: "talk conversation discussion work", hardtalk: "talk conversation discussion",
   flood: "driving road water flood", carbreak: "car broke down stalled breakdown roadside hazard", grfdeath: "mom mum mother dad father parent died death loss" };
+let gqVocab = null;
 function gqIndex() {
   if (gqIdx && gqIdxN === GUIDES.length) return gqIdx;
   const flat = (v) => typeof v === "string" ? v : Array.isArray(v) ? v.map(flat).join(" ") : v && typeof v === "object" ? Object.values(v).map(flat).join(" ") : "";
   gqIdx = GUIDES.map((g) => ({ g, tn: gqNorm(g.title), T: [...new Set(gqToks(g.title))], K: [...new Set(gqToks(g.short + " " + (g.m?.kw || []).join(" ") + " " + (g.m?.head || "") + " " + gGrp(g.grp)[1] + " " + (G_KW[g.id] || "")))], B: new Set(gqToks(flat([g.voice, g.steps, g.callouts, g.more, g.cheese, g.shortcut])).filter((w) => w.length > 2)) }));
+  gqVocab = new Set(gqIdx.flatMap((x) => [...x.T, ...x.K, ...x.B]));
   gqIdxN = GUIDES.length; return gqIdx;
 }
+/* Word endings that keep the same word (car -> cars, drive -> driver, rain -> rainy). Used when the typed word is already a whole word in the guides, so "car" no longer matches "care" or "card". */
+const GQ_ENDS = ["s", "es", "ed", "er", "ers", "ing", "ings", "y", "ly", "ous", "ness", "ful"], GQ_ENDS_E = ["s", "d", "r", "rs"];
+const gqSameWord = (a, b) => b.startsWith(a) && (a.endsWith("e") ? GQ_ENDS_E : GQ_ENDS).includes(b.slice(a.length));
 function gqTok(q, L, fuzzy) { /* how well one search word matches a list of words: 1 exact, less for partial or typo */
+  const whole = !!gqVocab && gqVocab.has(q); /* typed word is a complete word somewhere in the guides */
   let best = 0;
   for (const w of L) {
     if (w === q) return 1;
-    if (q.length >= 3 && w.startsWith(q)) best = Math.max(best, .85);
-    else if (q.length >= 4 && w.length >= 4 && q.startsWith(w)) best = Math.max(best, .6);
-    else if (fuzzy && q.length >= 5 && w.length >= 4) { const k = q.length >= 8 ? 2 : 1, d = gqLev(q, w, k); if (d <= k) best = Math.max(best, .7); } /* typos only on longer words, so "bill" doesn't match "will" */
+    if (q.length >= 3 && w.startsWith(q)) { if (!whole || gqSameWord(q, w)) best = Math.max(best, .85); } /* partial typing ("clea") still works */
+    else if (q.length >= 4 && w.length >= 4 && q.startsWith(w)) { if (!whole || gqSameWord(w, q)) best = Math.max(best, .6); }
+    else if (fuzzy && !whole && q.length >= 5 && w.length >= 4 && q[0] === w[0]) { const k = q.length >= 8 ? 2 : 1, d = gqLev(q, w, k); if (d <= k) best = Math.max(best, .7); } /* typos only for words not found in any guide, on longer words, keeping the first letter: "crash" is a real word and never becomes "rash" */
   }
   return best;
 }
@@ -4324,7 +4333,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 19, 2026 (331)";
+const APP_VER = "Dec 19, 2026 (332)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
