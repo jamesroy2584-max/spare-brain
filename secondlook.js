@@ -36,7 +36,8 @@ window.NMSecondLook = function (H) {
 
   /* run state lives only in memory: one-run edits never change saved defaults or setups */
   let cfg = null, preset = "", setupId = "", inp = { topic: "", question: "", oneoff: "", places: "", when: "today", whenTxt: "", trip: false, from: "", to: "", route: "" };
-  let naming = false, zipErr = "", showFull = false;
+  let naming = false, zipErr = "";
+  const open = { loc: false, man: false, adj: false, req: false, sets: false, priv: false }; /* which folding rows are open */
   const fresh = () => { inp = { topic: "", question: "", oneoff: "", places: "", when: "today", whenTxt: "", trip: false, from: "", to: "", route: "" }; };
   const start = () => { const d = D(); if (d.defaults) { cfg = pick(d.defaults); preset = ""; } else { cfg = fromPreset("full"); preset = "full"; } setupId = ""; cfg.zips = cfg.zips.filter((z) => d.zips.includes(z)); };
 
@@ -160,58 +161,82 @@ FORMAT
   /* ---------- view ---------- */
   const grp = (id, label, opts, val, attr) => `<div class="sl-g" role="group" aria-labelledby="slg-${id}"><p class="sl-gh" id="slg-${id}">${label}</p><div class="chips">${opts.map(([k, l]) => `<button type="button" class="chip" ${attr}="${k}" aria-pressed="${val === k}">${l}</button>`).join("")}</div></div>`;
   const tile = ([id, h, d]) => `<button type="button" class="sl-p" data-sl-preset="${id}" aria-pressed="${preset === id}"><b>${h}</b>${d ? `<span class="muted sm">${d}</span>` : ""}</button>`;
+  /* a folding row: label, current value, and its contents. Open state survives re-renders. */
+  const fold = (key, label, value, body, force) => `<details class="sl-line" data-sl-open="${key}" ${open[key] || force ? "open" : ""}><summary><span class="sl-lk">${label}</span>${value ? `<span class="sl-lv"${key === "loc" ? ' data-sl-live="loc"' : ""}>${value}</span>` : ""}</summary><div class="sl-lb">${body}</div></details>`;
+  const cut = (v, n) => v.length > n ? v.slice(0, n - 1).trimEnd() + "\u2026" : v;
+  function summary() {
+    const L = details().filter(([k]) => !["Sent", "ZIP codes (approximate)", "Also covering", "Place", "Other places"].includes(k));
+    return L.map(([k, v]) => k === "Question or claim" ? `your question (${v.length.toLocaleString()} characters)` : k === "Request" || k === "Length" || k === "Voice" ? v : `${k}: ${cut(v, 60)}`).map(esc).join(" \u00b7 ");
+  }
+  function locText() {
+    const z = usesZips() ? zipsOut() : [], extra = cfg.task === "weather" ? inp.places.trim() : areaOn() && cfg.focus !== "other" ? cfg.area.trim() : "";
+    const all = [...z, ...(extra ? [cut(extra, 40)] : [])];
+    return all.length ? esc(all.join(", ")) : "None";
+  }
+  function sendBox(miss, text, u, long) {
+    const sent = details();
+    return `<div class="sl-send" data-sl-live="send">
+      ${miss ? `<p class="sl-err" role="status">${esc(miss)}</p>` : ""}
+      ${long && !miss ? `<p class="sl-note" role="status"><b>This request is too long to send as a link.</b> Tap Copy complete request, then tap Open Perplexity and paste it there.</p>
+        <div class="cta-row stack sl-acts"><button type="button" class="btn primary sl-open" id="sl-copy">Copy complete request</button><a class="btn ghost" href="https://www.perplexity.ai/" target="_blank" rel="noopener">Open Perplexity (paste there)</a></div>`
+      : `<div class="sl-acts">${miss ? `<button type="button" class="btn primary sl-open" disabled aria-disabled="true">Open in Perplexity</button>` : `<a class="btn primary sl-open" id="sl-go" href="${esc(u)}" target="_blank" rel="noopener">Open in Perplexity</a>`}</div>`}
+      <p class="muted fine sl-disc">Perplexity gets only the choices shown above. Nothing else from Spare Brain.</p>
+      <details class="sl-line sl-full" data-sl-open="req" ${open.req ? "open" : ""}><summary><span class="sl-lk">Request details / Copy request</span></summary><div class="sl-lb">
+        <dl class="sl-dl">${sent.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+        ${long && !miss ? "" : `<button type="button" class="btn ghost sm" id="sl-copy" ${miss ? "disabled" : ""}>Copy complete request</button>
+        <p class="muted fine">If Perplexity opens without the full request, come back, tap Copy complete request, and paste it there.</p>`}
+        <p class="muted fine">Full request, ${text.length.toLocaleString()} characters:</p><pre class="sl-pre" tabindex="0">${esc(text)}</pre></div></details></div>`;
+  }
   function view() {
     if (!cfg) start();
     const d = D(), miss = missing(), text = build(), u = url(text), long = u.length > MAXURL, su = d.setups.find((s) => s.id === setupId);
-    const task = cfg.task, briefLike = task === "briefing" || task === "commentary";
-    const zipBox = usesZips() ? `<section class="sl-sec" aria-labelledby="slh-zip"><h2 id="slh-zip">${task === "weather" ? "Places" : "Location"}</h2>
-      <p class="muted sm">${task === "weather" ? "Pick one or more. Several places are covered one by one; they don't mean a trip." : cfg.focus === "local" && !cfg.low ? "Pick a ZIP code or name the place." : "Optional. Without an area, you get world news only."} ZIP codes are approximate and work for US places only; anywhere else, type the place. No street address needed.</p>
-      ${d.zips.length ? `<div class="sl-zips" role="group" aria-label="Saved ZIP codes">${d.zips.map((z) => `<span class="sl-z"><button type="button" class="chip" data-sl-zip="${z}" aria-pressed="${cfg.zips.includes(z)}">Use ${z}</button><button type="button" class="lnk sl-zx" data-sl-zdel="${z}" aria-label="Delete saved ZIP ${z}">Delete</button></span>`).join("")}</div>` : `<p class="muted sm">No saved ZIP codes yet.</p>`}
-      <form class="sl-row" id="sl-zadd" novalidate><label class="fld"><span>Save a ZIP code</span><input name="z" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" autocomplete="off" placeholder="5 numbers"></label><button class="btn ghost sm">Save</button></form>
-      ${zipErr ? `<p class="sl-err" role="alert">${esc(zipErr)}</p>` : ""}
-      <p class="muted fine">Saving a ZIP doesn't send it. Only ZIPs you tap Use on are sent.</p>
-      <label class="fld"><span>Use a ZIP just this once (not saved)</span><input id="sl-oneoff" inputmode="numeric" autocomplete="off" value="${esc(inp.oneoff)}" placeholder="One or more, like 12345, 23456"></label>
-      ${task !== "weather" ? `<label class="fld"><span>${cfg.focus === "local" && !cfg.low ? "Or name the place (any country)" : "Also cover an area (optional)"}</span><input id="sl-area" autocomplete="off" value="${esc(cfg.area)}" placeholder="Any city, state, region, or country"></label>` : ""}
-      ${task === "weather" ? `<label class="fld"><span>Other places, if any (city, landmark, or any country)</span><input id="sl-places" autocomplete="off" value="${esc(inp.places)}"></label>` : ""}</section>` : "";
-    const wx = task === "weather" ? `<section class="sl-sec" aria-labelledby="slh-wx"><h2 id="slh-wx">When</h2>${grp("when", "Time", WHEN, inp.whenTxt.trim() ? "" : inp.when, "data-sl-when")}
+    const task = cfg.task, briefLike = task === "briefing" || task === "commentary", localNeed = briefLike && !cfg.low && cfg.focus === "local";
+    const noPlace = !zipsOut().length && !inp.places.trim() && !(localNeed && cfg.area.trim());
+    const showLoc = usesZips();
+    const locBody = `<p class="muted sm">${task === "weather" ? "Pick one or more places. Several places are covered one by one; they don't mean a trip." : localNeed ? "Pick a ZIP code or name the place." : "Optional. With none, you get world news only."}</p>
+      ${d.zips.length ? `<div class="sl-zips" role="group" aria-label="Saved ZIP codes">${d.zips.map((z) => `<button type="button" class="chip" data-sl-zip="${z}" aria-pressed="${cfg.zips.includes(z)}">${z}</button>`).join("")}</div>` : ""}
+      ${task !== "weather" ? `<label class="fld"><span>${localNeed ? "Or name the place (any country)" : "Also cover an area (optional)"}</span><input id="sl-area" autocomplete="off" value="${esc(cfg.area)}" placeholder="Any city, state, region, or country"></label>` : `<label class="fld"><span>Places by name (city, landmark, any country)</span><input id="sl-places" autocomplete="off" value="${esc(inp.places)}"></label>`}
+      <label class="fld"><span>ZIP code just this once (not saved)</span><input id="sl-oneoff" inputmode="numeric" autocomplete="off" value="${esc(inp.oneoff)}" placeholder="Like 12345, 23456"></label>
+      <p class="muted fine">ZIP codes are approximate and work for US places only; anywhere else, type the place. No street address needed.</p>
+      <details class="sl-line sl-sub" data-sl-open="man" ${open.man || zipErr ? "open" : ""}><summary><span class="sl-lk">Manage saved ZIPs</span></summary><div class="sl-lb">
+        <form class="sl-row" id="sl-zadd" novalidate><label class="fld"><span>Save a ZIP code</span><input name="z" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" autocomplete="off" placeholder="5 numbers"></label><button class="btn ghost sm">Save</button></form>
+        ${zipErr ? `<p class="sl-err" role="alert">${esc(zipErr)}</p>` : ""}
+        <p class="muted fine">Saving a ZIP doesn't send it. Only ZIPs you pick are sent.</p>
+        ${d.zips.length ? `<ul class="sl-setups">${d.zips.map((z) => `<li><span>${z}</span><button type="button" class="lnk sl-zx" data-sl-zdel="${z}" aria-label="Delete saved ZIP ${z}">Delete</button></li>`).join("")}</ul>` : `<p class="muted sm">No saved ZIP codes yet.</p>`}</div></details>`;
+    const wx = task === "weather" ? `${grp("when", "When", WHEN, inp.whenTxt.trim() ? "" : inp.when, "data-sl-when")}
       <label class="fld"><span>Or say when (optional)</span><input id="sl-whentxt" autocomplete="off" value="${esc(inp.whenTxt)}" placeholder="Like Saturday morning"></label>
       <label class="sl-chk"><input type="checkbox" id="sl-trip" ${inp.trip ? "checked" : ""}> This is a trip or commute</label>
-      ${inp.trip ? `<div class="sl-trip"><label class="fld"><span>From (approximate)</span><input id="sl-from" autocomplete="off" value="${esc(inp.from)}"></label><label class="fld"><span>To (approximate)</span><input id="sl-to" autocomplete="off" value="${esc(inp.to)}"></label><label class="fld"><span>Route, if you know it (optional)</span><input id="sl-route" autocomplete="off" value="${esc(inp.route)}" placeholder="Like I-35 north"></label></div>` : ""}</section>` : "";
-    const sent = details();
-    return `<section class="list-h"><div><h1>Second Look</h1><p class="muted">Pick what you want. Spare Brain writes a careful news or research request and opens it in Perplexity. The answer and any follow-up stay there. Come back here when you're done.</p></div></section>
-    <section class="sl-sec" aria-labelledby="slh-start"><h2 id="slh-start">Start with</h2><p class="muted sm">These fill in the choices below. Nothing runs until you tap Open in Perplexity.</p>
-      <div class="sl-ps">${PRESETS.map(tile).join("")}</div>
-      <p class="sl-gh">More starting points</p><div class="sl-ps sl-ps2">${MORE.map(tile).join("")}</div>
-      ${d.setups.length ? `<p class="sl-gh">Your saved setups</p><ul class="sl-setups">${d.setups.map((s) => `<li><button type="button" class="chip" data-sl-load="${s.id}" aria-pressed="${setupId === s.id}">${esc(s.name)}</button><button type="button" class="lnk" data-sl-sdel="${s.id}" aria-label="Delete setup ${esc(s.name)}">Delete</button></li>`).join("")}</ul>` : ""}</section>
-    <section class="sl-sec" aria-labelledby="slh-ch"><h2 id="slh-ch">Your choices</h2>
-      ${grp("task", "What kind", TASKS, task, "data-sl-task")}
-      ${task === "briefing" && cfg.low ? `<p class="sl-note">Low Energy: up to 4 items, 80 to 120 words, mostly world, plus any area you pick. Pick a length below to switch to a regular briefing.</p>` : ""}
+      ${inp.trip ? `<div class="sl-trip"><label class="fld"><span>From (approximate)</span><input id="sl-from" autocomplete="off" value="${esc(inp.from)}"></label><label class="fld"><span>To (approximate)</span><input id="sl-to" autocomplete="off" value="${esc(inp.to)}"></label><label class="fld"><span>Route, if you know it (optional)</span><input id="sl-route" autocomplete="off" value="${esc(inp.route)}" placeholder="Like I-35 north"></label></div>` : ""}` : "";
+    const adjBody = `${grp("task", "What kind", TASKS, task, "data-sl-task")}
+      ${task === "briefing" && cfg.low ? `<p class="sl-note">Low Energy: up to 4 items, 80 to 120 words, mostly world, plus any area you pick. Pick a length to switch to a regular briefing.</p>` : ""}
       ${briefLike && !cfg.low ? grp("focus", "Focus", FOCUS, cfg.focus, "data-sl-focus") : ""}
-      ${briefLike && !cfg.low && cfg.focus === "other" ? `<label class="fld"><span>Which area?</span><input id="sl-area" autocomplete="off" value="${esc(cfg.area)}" placeholder="Any state, region, or country"></label>` : ""}
       ${task === "briefing" && !cfg.low ? grp("mode", "Mode", [["scan", "Regular"], ["breaking", "Breaking news"]], cfg.breaking ? "breaking" : "scan", "data-sl-mode") : ""}
       ${task === "commentary" ? grp("cm", "Commentary", CMODES, cfg.cmode, "data-sl-cm") : ""}
       ${grp("len", "Length", LENS, cfg.low ? "" : cfg.len, "data-sl-len")}
-      <details class="sl-adj" ${cfg.voice !== "plain" || cfg.satire ? "open" : ""}><summary>Adjust options</summary>
-        ${grp("voice", "Voice", VOICES, cfg.voice, "data-sl-voice")}
-        <p class="muted fine">Conversational pundit is an original talk-show style. It never imitates a real host.</p>
-        <label class="sl-chk"><input type="checkbox" id="sl-sat" ${cfg.satire ? "checked" : ""}> Light satire (aimed at power, never at victims)</label></details>
-      ${briefLike ? `<label class="fld"><span>${task === "briefing" && cfg.breaking && !cfg.low ? "Event to follow (optional)" : "Topic (optional)"}</span><input id="sl-topic" autocomplete="off" value="${esc(inp.topic)}"></label>` : ""}
-      ${task === "investigation" ? `<label class="fld"><span>Question, claim, or topic to check (you can paste)</span><textarea id="sl-q" rows="5">${esc(inp.question)}</textarea></label>` : ""}</section>
-    ${zipBox}${wx}
-    <section class="sl-sec sl-send" aria-labelledby="slh-send"><h2 id="slh-send">What will be sent</h2>
-      <p class="muted sm">Opening Perplexity sends the prepared request with exactly these details. Nothing else from Spare Brain: no check-ins, journal, or health records.</p>
-      <dl class="sl-dl">${sent.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-      <details class="sl-full" ${showFull ? "open" : ""}><summary>See the full request (${text.length.toLocaleString()} characters)</summary><pre class="sl-pre" tabindex="0">${esc(text)}</pre></details>
-      ${miss ? `<p class="sl-err" role="status">${esc(miss)}</p>` : ""}
-      ${long && !miss ? `<p class="sl-note" role="status">This request is too long to send as a link. Tap Copy complete request, then open Perplexity and paste it.</p>` : ""}
-      <div class="cta-row">${miss ? `<button type="button" class="btn" disabled aria-disabled="true">Open in Perplexity</button>` : long ? `<a class="btn" href="https://www.perplexity.ai/" target="_blank" rel="noopener">Open Perplexity (paste there)</a>` : `<a class="btn" id="sl-go" href="${esc(u)}" target="_blank" rel="noopener">Open in Perplexity</a>`}
-        <button type="button" class="btn ghost" id="sl-copy" ${miss ? "disabled" : ""}>Copy complete request</button></div>
-      <p class="muted fine">If Perplexity opens without the full request, come back, tap Copy complete request, and paste it there.</p></section>
-    <section class="sl-sec" aria-labelledby="slh-save"><h2 id="slh-save">Keep these choices</h2>
-      <p class="muted sm">Saves the kind, focus, length, voice, and picked ZIP codes. Topics, questions, claims, and trip details are never saved.</p>
-      <div class="cta-row"><button type="button" class="btn ghost sm" id="sl-def">Save as defaults</button>${su ? `<button type="button" class="btn ghost sm" id="sl-upd">Update "${esc(su.name)}"</button>` : ""}<button type="button" class="btn ghost sm" id="sl-new">Save this setup</button>${d.defaults ? `<button type="button" class="lnk" id="sl-undef">Clear defaults</button>` : ""}</div>
+      ${grp("voice", "Voice", VOICES, cfg.voice, "data-sl-voice")}
+      <p class="muted fine">Conversational pundit is an original talk-show style. It never imitates a real host.</p>
+      <label class="sl-chk"><input type="checkbox" id="sl-sat" ${cfg.satire ? "checked" : ""}> Light satire (aimed at power, never at victims)</label>
+      ${briefLike ? `<label class="fld"><span>${task === "briefing" && cfg.breaking && !cfg.low ? "Event to follow (optional)" : "Topic (optional)"}</span><input id="sl-topic" autocomplete="off" value="${esc(inp.topic)}"></label>` : ""}`;
+    return `<section class="list-h"><div><h1>Second Look</h1><p class="muted sm">Pick one, then open it in Perplexity. Answers stay there.</p></div></section>
+    <section class="sl-sec" aria-labelledby="slh-start"><h2 id="slh-start" class="sr" tabindex="-1">Start with</h2>
+      ${d.setups.length ? `<div class="sl-zips" role="group" aria-label="Your saved setups">${d.setups.map((s) => `<button type="button" class="chip" data-sl-load="${s.id}" aria-pressed="${setupId === s.id}">${esc(s.name)}</button>`).join("")}</div>` : ""}
+      <div class="sl-ps">${PRESETS.map(tile).join("")}</div>
+      <div class="sl-ps sl-ps2">${MORE.map(tile).join("")}</div></section>
+    <section class="sl-sec sl-ready" aria-labelledby="slh-ready"><h2 id="slh-ready" class="sr">Ready to open</h2>
+      <p class="sl-sum" data-sl-live="sum">${summary()}</p>
+      ${task === "investigation" ? `<label class="fld"><span>Question, claim, or topic to check (you can paste)</span><textarea id="sl-q" rows="5">${esc(inp.question)}</textarea></label>` : ""}
+      ${briefLike && !cfg.low && cfg.focus === "other" ? `<label class="fld"><span>Which area?</span><input id="sl-area" autocomplete="off" value="${esc(cfg.area)}" placeholder="Any state, region, or country"></label>` : ""}
+      ${wx}
+      ${showLoc ? fold("loc", task === "weather" ? "Places" : "Location", locText(), locBody, noPlace && (task === "weather" || localNeed) || !!zipErr || oneoffBad().length > 0) : ""}
+      ${fold("adj", "Adjust options", "", adjBody)}
+      ${sendBox(miss, text, u, long)}</section>
+    <section class="sl-sec sl-save" aria-labelledby="slh-save"><h2 id="slh-save" class="sl-h2">Save these choices</h2>
+      <div class="cta-row"><button type="button" class="btn ghost sm" id="sl-new">Save this setup</button><button type="button" class="btn ghost sm" id="sl-def">Save as defaults</button>${su ? `<button type="button" class="btn ghost sm" id="sl-upd">Update "${esc(su.name)}"</button>` : ""}</div>
       ${naming ? `<form class="sl-row" id="sl-name"><label class="fld"><span>Name this setup</span><input name="n" maxlength="40" autocomplete="off" required></label><button class="btn sm">Save</button><button type="button" class="btn ghost sm" id="sl-name-x">Cancel</button></form>` : ""}
-      <p class="muted fine">Saved ZIP codes, defaults, and setups stay on this phone in Spare Brain and go into your backup file. They don't sync to other phones or browsers.</p>
+      ${d.setups.length || d.defaults ? fold("sets", "Manage saved setups", "", `${d.setups.length ? `<ul class="sl-setups">${d.setups.map((s) => `<li><span>${esc(s.name)}</span><button type="button" class="lnk" data-sl-sdel="${s.id}" aria-label="Delete setup ${esc(s.name)}">Delete</button></li>`).join("")}</ul>` : ""}${d.defaults ? `<button type="button" class="lnk" id="sl-undef">Clear defaults</button>` : ""}`) : ""}
+      ${fold("priv", "What's saved and what's sent", "", `<p class="muted sm">Opening Perplexity sends only the request built from the choices on this screen. It never includes check-ins, the journal, or health records.</p>
+        <p class="muted sm">Saving keeps the kind, focus, length, voice, area, and picked ZIP codes. Topics, questions, claims, and trip details are never saved.</p>
+        <p class="muted sm">Saved ZIP codes, defaults, and setups stay on this phone in Spare Brain and go into your backup file. They don't sync to other phones or browsers.</p>`)}
       <button type="button" class="lnk" id="sl-fresh">Start fresh</button></section>`;
   }
 
@@ -223,7 +248,7 @@ FORMAT
     if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(t).then(done, () => fallback(t, done));
     fallback(t, done);
   }
-  function fallback(t, done) { const a = document.createElement("textarea"); a.value = t; a.setAttribute("readonly", ""); a.style.position = "fixed"; a.style.opacity = "0"; document.body.appendChild(a); a.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (_) {} a.remove(); if (ok) done(); else { showFull = true; H.render(); H.toast("Couldn't copy. Select the full request and copy it."); } }
+  function fallback(t, done) { const a = document.createElement("textarea"); a.value = t; a.setAttribute("readonly", ""); a.style.position = "fixed"; a.style.opacity = "0"; document.body.appendChild(a); a.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (_) {} a.remove(); if (ok) done(); else { open.req = true; H.render(); H.toast("Couldn't copy. Select the full request and copy it."); } }
   function bind(m) {
     $$("[data-sl-preset]", m).forEach((b) => b.onclick = () => { const id = b.dataset.slPreset, keep = cfg.zips; cfg = fromPreset(id); cfg.zips = keep.filter((z) => D().zips.includes(z)); preset = id; setupId = ""; keepFocus(`[data-sl-preset="${id}"]`); });
     $$("[data-sl-task]", m).forEach((b) => b.onclick = () => adjust(() => { cfg.task = b.dataset.slTask; if (cfg.task !== "briefing") { cfg.low = false; cfg.breaking = false; } }, `[data-sl-task="${b.dataset.slTask}"]`));
@@ -257,15 +282,17 @@ FORMAT
     const nw = $("#sl-new", m); if (nw) nw.onclick = () => { naming = true; keepFocus("#sl-name input"); };
     const nx = $("#sl-name-x", m); if (nx) nx.onclick = () => { naming = false; keepFocus("#sl-new"); };
     const nf = $("#sl-name", m); if (nf) nf.onsubmit = (e) => { e.preventDefault(); const n = String(new FormData(nf).get("n") || "").trim(); if (!n) return; const s = { id: "s" + Date.now().toString(36), name: n, ...pick(cfg) }; D().setups.push(s); setupId = s.id; naming = false; H.save(); H.toast(`Saved "${n}".`); keepFocus(`[data-sl-load="${s.id}"]`); };
-    const cp = $("#sl-copy", m); if (cp) cp.onclick = () => copyText(build());
+    $$("#sl-copy", m).forEach((cp) => cp.onclick = () => copyText(build()));
     const fr = $("#sl-fresh", m); if (fr) fr.onclick = () => { fresh(); start(); naming = false; zipErr = ""; keepFocus("#slh-start"); };
-    const fd = $(".sl-full", m); if (fd) fd.ontoggle = () => { showFull = fd.open; };
+    $$("details[data-sl-open]", m).forEach((x) => x.ontoggle = () => { open[x.dataset.slOpen] = x.open; });
   }
   /* refresh only the send box while typing, so focus and the keyboard stay put */
   function refresh(m) {
     const tmp = document.createElement("div"); tmp.innerHTML = view();
-    const a = $(".sl-send", m), b = $(".sl-send", tmp); if (!a || !b) return;
-    a.replaceWith(b); const cp = $("#sl-copy", b); if (cp) cp.onclick = () => copyText(build()); const fd = $(".sl-full", b); if (fd) fd.ontoggle = () => { showFull = fd.open; };
+    $$("[data-sl-live]", tmp).forEach((b) => { const a = $(`[data-sl-live="${b.dataset.slLive}"]`, m); if (a) a.replaceWith(b); });
+    const s = $(".sl-send", m); if (!s) return;
+    $$("#sl-copy", s).forEach((cp) => cp.onclick = () => copyText(build()));
+    $$("details[data-sl-open]", s).forEach((x) => x.ontoggle = () => { open[x.dataset.slOpen] = x.open; });
   }
-  return { view, bind, build, details, missing, url, leave: () => { naming = false; zipErr = ""; }, reset: () => { cfg = null; fresh(); } };
+  return { view, bind, build, details, missing, url, leave: () => { naming = false; zipErr = ""; }, reset: () => { cfg = null; fresh(); Object.keys(open).forEach((k) => open[k] = false); } };
 };
