@@ -2,6 +2,7 @@
 window.NMHealth = function (H) {
 "use strict";
 const { $, $$, esc, isoOff, save, render, toast } = H;
+const RP = H.RP;
 const today = () => isoOff(0);
 const S = () => H.S();
 const hx = () => (S().hx ||= []);
@@ -66,6 +67,7 @@ function patterns(D, early) {
 }
 
 // ---- doctor summary text ----
+const chk = (c) => !c ? "" : [c.a.legs ? (c.a.legs.cant ? "needs help to stand" : `${c.a.legs.n} chair stands in 30 sec${c.a.legs.hands ? " (used hands)" : ""}`) : "", c.a.squat ? `${c.a.squat.n} squats in 60 sec` : "", c.a.push ? `${c.a.push.n} ${({ chair: "chair", wall: "wall", knee: "knee", full: "full" })[c.a.push.v] || ""} push-ups in 60 sec` : "", c.a.core ? `${c.a.core.n} ${({ lean: "seated lean-backs", bug: "dead bugs", curl: "curl-ups" })[c.a.core.v] || "core reps"} in 60 sec` : "", c.a.bal != null ? ["can't stand unsupported", "balance: feet side by side", "balance: half step", "balance: heel to toe", "balance: one foot", "balance: one foot, eyes closed"][c.a.bal] : "", c.a.end != null ? `seated march ${c.a.end >= 120 ? "2 min" : c.a.end + " sec"}` : "", c.a.step != null ? `step test ${c.a.step >= 180 ? "3 min" : c.a.step + " sec"}` : "", c.body && c.body.wt ? `weight ${c.body.wt} lb` : "", c.hr && c.hr.rest ? `resting pulse ${c.hr.rest}` : "", c.hr && c.hr.post && c.hr.rec ? `pulse ${c.hr.post} after stamina test, ${c.hr.rec} a minute later` : ""].filter(Boolean).join(", ");
 function summary(sinceDays) {
   const from = isoOff(-sinceDays + 1), D = days(from), n = D.length, E = hx().filter((e) => e.d >= from);
   const f = S().fit || {}, F = fitDays(), act = [...F].filter((d) => d >= from).length;
@@ -75,7 +77,6 @@ function summary(sinceDays) {
   const topH = Object.entries(heads).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([h, c]) => `${HEADW[h] || h} (${c})`);
   const notes = E.filter((e) => e.note && SYM.test(e.note)).slice(-12).map((e) => `- ${e.d}: ${e.note}`);
   const C = (f.checks || []).filter((c) => c.d >= from), c0 = (f.checks || []).filter((c) => c.d < from).pop() || C[0], c1 = C[C.length - 1];
-  const chk = (c) => !c ? "" : [c.a.legs ? (c.a.legs.cant ? "needs help to stand" : `${c.a.legs.n} chair stands in 30 sec${c.a.legs.hands ? " (used hands)" : ""}`) : "", c.a.squat ? `${c.a.squat.n} squats in 60 sec` : "", c.a.push ? `${c.a.push.n} ${({ chair: "chair", wall: "wall", knee: "knee", full: "full" })[c.a.push.v] || ""} push-ups in 60 sec` : "", c.a.core ? `${c.a.core.n} ${({ lean: "seated lean-backs", bug: "dead bugs", curl: "curl-ups" })[c.a.core.v] || "core reps"} in 60 sec` : "", c.a.bal != null ? ["can't stand unsupported", "balance: feet side by side", "balance: half step", "balance: heel to toe", "balance: one foot", "balance: one foot, eyes closed"][c.a.bal] : "", c.a.end != null ? `seated march ${c.a.end >= 120 ? "2 min" : c.a.end + " sec"}` : "", c.a.step != null ? `step test ${c.a.step >= 180 ? "3 min" : c.a.step + " sec"}` : "", c.body && c.body.wt ? `weight ${c.body.wt} lb` : "", c.hr && c.hr.rest ? `resting pulse ${c.hr.rest}` : "", c.hr && c.hr.post && c.hr.rec ? `pulse ${c.hr.post} after stamina test, ${c.hr.rec} a minute later` : ""].filter(Boolean).join(", ");
   const L = [
     `Symptom summary, ${fmt(from)} to ${fmt(today())} (${sinceDays} days)`,
     `Self-reported in the Spare Brain app. ${E.length} check-ins on ${n} days.`,
@@ -250,6 +251,146 @@ function grid() {
     cells.push(`<i class="${fut ? "fut" : x?.body ? "b" + x.body : ""}${d === today() ? " now" : ""}" title="${esc(fmt(d))}${x?.body ? ": " + BODYW[x.body] : ""}${x?.pain != null ? ", pain " + x.pain : ""}">${+d.slice(8)}</i>`); }
   return `<div class="fx-calg hx-g" aria-label="Body by day, last 5 weeks"><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><b>S</b>${cells.join("")}</div><p class="muted sm hx-key"><span class="hx-k b1"></span> OK <span class="hx-k b2"></span> some symptoms <span class="hx-k b3"></span> bad day</p>`;
 }
+
+// ---- v329: Health and Exercise reports. Glance, Understand, Evidence, built on the shared report pieces (report.js).
+// Unknown stays unknown: a day with no record is a gap, never zero, never "inactive", never "fine". Comparisons give both
+// counts and what they're out of, and never say why. No scores, no targets. Relationship journal data is never read here.
+let rpTab = "hx", rpR = 30, xMode = "brief", xScope = "range", xInc = { hx: true, fx: true }; const rpPk = new Set();
+const RPN = [[14, "2 weeks"], [30, "30 days"], [90, "3 months"], [180, "6 months"], [365, "1 year"]];
+const dList = (n, endOff = 0) => { const r = []; for (let i = n - 1 + endOff; i >= endOff; i--) r.push(isoOff(-i)); return r; };
+const pl = (n, w, ws) => `${n} ${n === 1 ? w : ws || w + "s"}`;
+const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length, f1 = (v) => (Math.round(v * 10) / 10).toFixed(1);
+const rq = () => { const q = S().rpq; return q && typeof q === "object" ? q : (S().rpq = {}); };
+const qOf = (k) => typeof rq()[k] === "string" ? rq()[k] : "";
+const TTN = { body: "Body tired", brain: "Brain tired", sleepy: "Sleepy", drained: "Drained by people or noise", wired: "Wired but tired", nowhere: "Out of nowhere, rest doesn't fix it" };
+function hDays(Ds) { const set = new Set(Ds), m = {}; days(Ds[0]).forEach((d) => { if (set.has(d.d)) m[d.d] = d; }); return m; }
+function hLine(d) {
+  return [d.body ? `body ${BODYW[d.body].toLowerCase()}` : "", d.pain != null ? `pain ${d.pain} of 10 (worst of the day)` : "", d.fuel ? `energy ${FUELW[d.fuel].toLowerCase()}` : "",
+    d.sleep ? `sleep ${SLEEPW[d.sleep].toLowerCase()}${d.s5 ? ` (${d.s5} of 5)` : ""}` : "", d.tt && d.tt.size ? `tired: ${[...d.tt].map((t) => (TTN[t] || t).toLowerCase()).join(", ")}` : "",
+    d.head && d.head.size ? `feeling: ${[...d.head].map((h) => HEADW[h] || h).join(", ")}` : "", d.crash ? `energy crash logged ${pl(d.crash, "time")}` : "", d.feels != null ? `felt like ${d.feels}°F` : ""].filter(Boolean).join("; ");
+}
+const exN = (id) => (H.exName?.(id) || String(id || "exercise"));
+function fDays(Ds) {
+  const set = new Set(Ds), m = {}, g = (d) => (m[d] ||= { d, sets: [], rt: [], plan: [], tap: 0, chk: [] }), f = S().fit || {};
+  (Array.isArray(f.log) ? f.log : []).forEach((l) => { if (!l || !set.has(l.d)) return; if (typeof l.ex === "string" && l.ex.startsWith("day:")) g(l.d).rt.push({ k: l.ex.slice(4), short: !!l.short }); else g(l.d).sets.push(l); });
+  (Array.isArray(f.prog?.hist) ? f.prog.hist : []).forEach((h) => { if (h && set.has(h.d)) g(h.d).plan.push(h); });
+  (Array.isArray(f.checks) ? f.checks : []).forEach((c) => { if (c && set.has(c.d) && c.a) g(c.d).chk.push(c); });
+  (Array.isArray(S().trk?.log) ? S().trk.log : []).forEach((e) => { if (e && e.k === "move" && !e.auto && set.has(e.d)) g(e.d).tap++; });
+  const mv = S().mv?.d && typeof S().mv.d === "object" ? S().mv.d : {};
+  Ds.forEach((d) => { const r = mv[d]; if (r && (r.n != null || r.w || r.su || r.am)) g(d).mv = r; });
+  return m;
+}
+const nRec = (x) => x.sets.length + x.rt.length + x.plan.length + x.tap;
+const stp = (r) => r ? (r.n != null ? +r.n : (+r.w || 0)) : 0;
+function setTxt(l) { return `${exN(l.ex)}${l.set ? `, set ${l.set}` : ""}: ${l.secs != null ? `${l.secs} sec` : l.reps != null ? pl(+l.reps, "rep") : "done"}${l.wt ? `, ${l.wt} lb` : ""}`; }
+function fLine(x) {
+  const by = {}; x.sets.forEach((l) => { const k = exN(l.ex); (by[k] ||= []).push(l.secs != null ? `${l.secs} sec` : l.reps != null ? `${l.reps}` : "done"); });
+  return [...x.rt.map((r) => `${r.k === "am" ? "morning" : r.k === "pm" ? "night" : r.k} stretch${r.short ? " (short version)" : ""}`), ...x.plan.map((h) => `starter plan session ${h.n}${h.moves != null ? `, ${pl(+h.moves, "move")}` : ""}`),
+    ...Object.entries(by).map(([k, v]) => `${k} ${pl(v.length, "set")} (${v.join(", ")}${x.sets.find((l) => exN(l.ex) === k && l.reps != null) ? " reps" : ""})`), x.tap ? `Move tapped ${pl(x.tap, "time")}` : "",
+    x.mv ? [stp(x.mv) ? `${stp(x.mv).toLocaleString()} steps${x.mv.n != null ? " (typed in)" : " (counted in walk mode)"}` : "", x.mv.su ? `stood up ${pl(+x.mv.su, "time")}` : "", x.mv.am ? `${x.mv.am} active minutes` : ""].filter(Boolean).join(", ") : "",
+    ...x.chk.map((c) => `fitness check: ${chk(c) || "started, no results saved"}`)].filter(Boolean).join("; ");
+}
+function cmpRow(lab, a, b, fmtv) { return `<tr><th scope="row">${esc(lab)}</th><td>${a}</td><td>${b}</td></tr>`; }
+function rangeCtl() { return `<div class="chips rp-rng" role="radiogroup" aria-label="How far back">${RPN.map(([v, l]) => `<button type="button" role="radio" aria-checked="${rpR === v}" data-rpr="${v}">${l}</button>`).join("")}</div>`; }
+function qBox(k, ph) { const v = qOf(k); return `<details class="fold"${v ? "" : ""}><summary>${v ? "Change your question or goal" : "Add your own question or goal (optional)"}</summary><label class="fld"><span>What do you want this report to help with?</span><input id="rp-q" maxlength="140" value="${esc(v)}" placeholder="${esc(ph)}"></label><div class="cta-row"><button type="button" class="btn ghost sm" data-rpq="${k}">Save</button></div><p class="muted sm">Kept on this phone. Shown on this report and in the full records. It doesn't change any numbers.</p></details>`; }
+const jump = `<nav class="rp-jump" aria-label="Report sections"><button type="button" class="btn ghost sm" data-rpj="und">Understand: details</button><button type="button" class="btn ghost sm" data-rpj="evi">Evidence: records</button><button type="button" class="btn ghost sm" data-rpj="exp">Summary or full records</button></nav>`;
+function pickRow(d, body) { return `<li><input type="checkbox" data-rppk="${esc(d)}" aria-label="Pick ${esc(fmt(d))} for full records"${rpPk.has(d) ? " checked" : ""}><div class="rp-dd"><b>${esc(fmt(d))}</b><br>${body}</div></li>`; }
+function evList(Ds, m, line) {
+  const out = [], R = [...Ds].reverse(); let gap = [];
+  const flush = () => { if (gap.length) { out.push(`<li class="rp-none">${esc(gap.length === 1 ? fmt(gap[0]) : `${fmt(gap[gap.length - 1])} to ${fmt(gap[0])}`)}: no record${gap.length > 1 ? ` (${gap.length} days)` : ""}. Unknown, not zero.</li>`); gap = []; } };
+  R.forEach((d) => { if (m[d]) { flush(); out.push(pickRow(d, esc(line(m[d])) + (m[d].notes?.length ? `<br><span class="sm">Notes: ${esc(m[d].notes.join("; "))}</span>` : ""))); } else gap.push(d); }); flush();
+  return `<ul class="rp-days">${out.join("")}</ul>`;
+}
+function hxGlance(Ds, m) {
+  const R = Object.values(m), n = R.length, P = R.filter((d) => d.pain != null), Bd = R.filter((d) => d.body), F = R.filter((d) => d.fuel);
+  const pv = {}; P.forEach((d) => pv[d.d] = d.pain); const bv = {}; Bd.forEach((d) => bv[d.d] = d.body);
+  const chart = !n ? "" : P.length ? RP.series({ days: Ds, val: pv, max: 10, label: "Pain, worst of each day, 0 to 10", agg: "max" }) : Bd.length ? RP.series({ days: Ds, val: bv, max: 3, label: "Body answer by day: 1 OK, 2 some symptoms, 3 bad day", agg: "max", bar: true }) : "";
+  const facts = !n ? [] : [P.length ? `Pain rated on ${P.length} of ${Ds.length} days: average ${f1(avg(P.map((d) => d.pain)))} of 10, highest ${Math.max(...P.map((d) => d.pain))}.` : "Pain wasn't rated in this range.",
+    Bd.length ? `Bad body days: ${Bd.filter((d) => d.body === 3).length} of the ${pl(Bd.length, "day")} with a body answer.` : "No body answers in this range.",
+    F.length ? `Low energy: ${F.filter((d) => d.fuel === 1).length} of the ${pl(F.length, "day")} with an energy answer.` : "No energy answers in this range."];
+  return RP.glance({ head: n ? `Health, last ${RPN.find((r) => r[0] === rpR)[1]}` : "No health records in this range yet", chart, facts, q: qOf("hx"),
+    cov: `Records on ${n} of ${Ds.length} days (${fmt(Ds[0])} to ${fmt(Ds[Ds.length - 1])}). ${Ds.length - n ? `${pl(Ds.length - n, "day")} with no record: unknown, not fine and not zero.` : "Every day has a record."}` });
+}
+function hxUnd(Ds, m) {
+  const R = Object.values(m), n = R.length; if (!n) return `<p class="muted sm">Nothing recorded in this range.</p>`;
+  const Bd = R.filter((d) => d.body), F = R.filter((d) => d.fuel), Sl = R.filter((d) => d.sleep), P = R.filter((d) => d.pain != null);
+  const fv = {}; F.forEach((d) => fv[d.d] = d.fuel); const sv = {}; R.filter((d) => d.s5).forEach((d) => sv[d.d] = d.s5);
+  const heads = {}; R.forEach((d) => d.head.forEach((h) => { if (h !== "fine") heads[h] = (heads[h] || 0) + 1; }));
+  const prev = hDays(dList(rpR, rpR)), PR = Object.values(prev);
+  const cm = (lab, cur, pre, ok) => cmpRow(lab, cur, ok ? pre : `<span class="muted">Too few records to compare</span>`);
+  const bP = PR.filter((d) => d.body), fP = PR.filter((d) => d.fuel), pP = PR.filter((d) => d.pain != null);
+  const pct = (a, b) => b ? ` (${Math.round(a / b * 100)}%)` : "";
+  return `<h3>Body</h3>${RP.bars([["Bad day", Bd.filter((d) => d.body === 3).length], ["Some symptoms", Bd.filter((d) => d.body === 2).length], ["OK", Bd.filter((d) => d.body === 1).length]], Bd.length, "days")}<p class="muted sm">Out of ${pl(Bd.length, "day")} with a body answer.</p><p class="muted sm">No body answer on ${Ds.length - Bd.length} of ${Ds.length} days. Those are left out, not counted as OK.</p>
+    <h3>Pain</h3>${P.length ? `<p class="sm">Rated on ${P.length} of ${Ds.length} days. Average ${f1(avg(P.map((d) => d.pain)))}, lowest ${Math.min(...P.map((d) => d.pain))}, highest ${Math.max(...P.map((d) => d.pain))}, on a 0 to 10 scale (worst of each day).</p>` : `<p class="muted sm">Not rated in this range.</p>`}
+    <h3>Energy</h3>${F.length ? RP.series({ days: Ds, val: fv, max: 3, label: "Energy answer by day: 1 low, 2 some, 3 good", agg: "avg", aggW: "average", bar: true }) + RP.bars([["Low", F.filter((d) => d.fuel === 1).length], ["Some", F.filter((d) => d.fuel === 2).length], ["Good", F.filter((d) => d.fuel === 3).length]], F.length, "days") + `<p class="muted sm">Out of ${pl(F.length, "day")} with an energy answer.</p>` : `<p class="muted sm">No energy answers in this range.</p>`}
+    ${(() => { const T = ttCount(R); return T.length ? `<h4>Kind of tired</h4>${RP.bars(T.map(([k, c]) => [TTN[k] || k, c]), F.filter((d) => d.fuel === 1).length || n, "days")}<p class="muted sm">Out of ${F.filter((d) => d.fuel === 1).length ? pl(F.filter((d) => d.fuel === 1).length, "low-energy day") : pl(n, "day") + " with a record"}.</p><p class="muted sm">One day can have more than one kind.</p>` : ""; })()}
+    <h3>Sleep</h3>${Sl.length ? (Object.keys(sv).length ? RP.series({ days: Ds, val: sv, max: 5, label: "Sleep rating by day, 1 to 5 (quick log)", agg: "avg", aggW: "average" }) : "") + RP.bars([["Bad", Sl.filter((d) => d.sleep === 1).length], ["OK", Sl.filter((d) => d.sleep === 2).length], ["Good", Sl.filter((d) => d.sleep === 3).length]], Sl.length, "nights") + `<p class="muted sm">Out of ${pl(Sl.length, "night")} with a sleep answer. Quick-log 1 to 5 ratings are grouped as 1-2 bad, 3 OK, 4-5 good.</p>` : `<p class="muted sm">No sleep answers in this range.</p>`}
+    ${Object.keys(heads).length ? `<h3>Feelings named in check-ins</h3>${RP.bars(Object.entries(heads).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([h, c]) => [HEADW[h] || h, c]), n, "days")}<p class="muted sm">Out of ${pl(n, "day")} with a record.</p>` : ""}
+    <h3>Compared with the ${RPN.find((r) => r[0] === rpR)[1]} before</h3><table class="rp-cmp"><thead><tr><th scope="col">Measure</th><th scope="col">This range</th><th scope="col">Before</th></tr></thead><tbody>
+      ${cm("Bad body days", `${Bd.filter((d) => d.body === 3).length} of ${Bd.length}${pct(Bd.filter((d) => d.body === 3).length, Bd.length)}`, `${bP.filter((d) => d.body === 3).length} of ${bP.length}${pct(bP.filter((d) => d.body === 3).length, bP.length)}`, Bd.length >= 7 && bP.length >= 7)}
+      ${cm("Low-energy days", `${F.filter((d) => d.fuel === 1).length} of ${F.length}${pct(F.filter((d) => d.fuel === 1).length, F.length)}`, `${fP.filter((d) => d.fuel === 1).length} of ${fP.length}${pct(fP.filter((d) => d.fuel === 1).length, fP.length)}`, F.length >= 7 && fP.length >= 7)}
+      ${cm("Average pain (0-10)", P.length ? `${f1(avg(P.map((d) => d.pain)))} over ${pl(P.length, "day")}` : "not rated", pP.length ? `${f1(avg(pP.map((d) => d.pain)))} over ${pl(pP.length, "day")}` : "", P.length >= 7 && pP.length >= 7)}
+      ${cmpRow("Days with a record", `${n} of ${Ds.length}`, `${PR.length} of ${rpR}`)}</tbody></table>
+    <p class="muted sm">Shown only when both ranges have at least 7 days with that answer. A difference doesn't show why it happened, and fewer records can change these numbers.</p>
+    <h3>Patterns</h3>${(() => { const pa = patterns(days()); return pa.length ? `<ul class="hx-pat">${pa.map((p) => `<li>${esc(p)}</li>`).join("")}</ul><p class="muted fine">From all your check-ins and quick logs. Things that showed up together, not proof that one causes the other.</p>` : (() => { const ea = patterns(days(), true); return ea.length ? `<p class="eyebrow">Early look</p><ul class="hx-pat">${ea.map((p) => `<li>${esc(p)}</li>`).join("")}</ul><p class="muted fine">Based on only a few check-ins, so these could flip. Left out of the summary until there's more data. Showing up together is not proof of a cause.</p>` : `<p class="muted sm">Nothing big enough to show yet. These need about two weeks of check-ins with sleep or heat info.</p>`; })(); })()}
+    <h3>Body by day, last 5 weeks</h3>${grid()}`;
+}
+function fxGlance(Ds, m) {
+  const R = Object.values(m), n = R.length, rv = {}; R.forEach((x) => { const k = nRec(x); if (k) rv[x.d] = k; });
+  const St = R.filter((x) => stp(x.mv) > 0), C = R.flatMap((x) => x.chk);
+  const recD = Object.keys(rv).length;
+  const chart = recD ? RP.series({ days: Ds, val: rv, label: "Exercise records per day: sets, stretch routines, plan sessions and Move taps", agg: "sum", aggW: "total", bar: true })
+    : St.length ? RP.series({ days: Ds, val: Object.fromEntries(St.map((x) => [x.d, stp(x.mv)])), label: "Steps per day", unit: " steps", agg: "avg", aggW: "average", bar: true }) : "";
+  const facts = !n ? [] : [recD ? `Exercise recorded on ${recD} of ${Ds.length} days: ${pl(R.reduce((a, x) => a + x.sets.length, 0), "set")}, ${pl(R.reduce((a, x) => a + x.rt.length, 0), "stretch routine")}, ${pl(R.reduce((a, x) => a + x.plan.length, 0), "plan session")}.` : "No exercise records in this range.",
+    St.length ? `Steps on ${St.length} of ${Ds.length} days: average ${Math.round(avg(St.map((x) => stp(x.mv)))).toLocaleString()} on days with a count.` : "No step counts in this range.",
+    C.length ? `Fitness check on ${fmt(C[C.length - 1].d)}. Results are under Understand.` : "No fitness check in this range."];
+  return RP.glance({ head: n ? `Exercise, last ${RPN.find((r) => r[0] === rpR)[1]}` : "No exercise records in this range yet", chart, facts, q: qOf("fx"),
+    cov: `Something recorded on ${n} of ${Ds.length} days (${fmt(Ds[0])} to ${fmt(Ds[Ds.length - 1])}). ${Ds.length - n ? `${pl(Ds.length - n, "day")} with nothing recorded: unknown, not inactive.` : "Every day has a record."}` });
+}
+function fxUnd(Ds, m) {
+  const R = Object.values(m), n = R.length; if (!n) return `<p class="muted sm">Nothing recorded in this range.</p>`;
+  const kinds = [["Single exercises", R.filter((x) => x.sets.length).length], ["Stretch routines", R.filter((x) => x.rt.length).length], ["Starter plan sessions", R.filter((x) => x.plan.length).length], ["Move taps", R.filter((x) => x.tap).length], ["Steps, stand-ups or active minutes", R.filter((x) => x.mv).length], ["Fitness check", R.filter((x) => x.chk.length).length]].filter((k) => k[1]);
+  const ex = {}; R.forEach((x) => x.sets.forEach((l) => { const k = exN(l.ex), e = (ex[k] ||= { s: 0, r: 0, t: 0, d: new Set(), w: 0 }); e.s++; e.d.add(x.d); if (l.reps != null) e.r += +l.reps || 0; if (l.secs != null) e.t += +l.secs || 0; if (l.wt) e.w = Math.max(e.w, +l.wt); }));
+  const St = R.filter((x) => stp(x.mv) > 0).map((x) => stp(x.mv)), SU = R.filter((x) => x.mv?.su), AM = R.filter((x) => x.mv?.am);
+  const C = R.flatMap((x) => x.chk), prev = fDays(dList(rpR, rpR)), pn = Object.values(prev).filter((x) => nRec(x)).length, cn = R.filter((x) => nRec(x)).length;
+  return `<h3>Kinds of activity</h3>${RP.bars(kinds, n, "days")}<p class="muted sm">Out of ${pl(n, "day")} with a record. One day can have several kinds, so these don't add up to ${n}.</p>
+    ${Object.keys(ex).length ? `<h3>Exercises logged</h3><table class="rp-cmp"><thead><tr><th scope="col">Exercise</th><th scope="col">Sets</th><th scope="col">Totals</th></tr></thead><tbody>${Object.entries(ex).sort((a, b) => b[1].s - a[1].s).map(([k, e]) => `<tr><th scope="row">${esc(k)}</th><td>${e.s} on ${pl(e.d.size, "day")}</td><td>${[e.r ? pl(e.r, "rep") : "", e.t ? `${e.t} sec held` : "", e.w ? `up to ${e.w} lb` : ""].filter(Boolean).join(", ") || "done"}</td></tr>`).join("")}</tbody></table>` : ""}
+    <h3>Steps and moving around</h3>${St.length ? `<p class="sm">Steps on ${St.length} of ${Ds.length} days: average ${Math.round(avg(St)).toLocaleString()}, lowest ${Math.min(...St).toLocaleString()}, highest ${Math.max(...St).toLocaleString()} on days with a count.</p>${RP.series({ days: Ds, val: Object.fromEntries(R.filter((x) => stp(x.mv) > 0).map((x) => [x.d, stp(x.mv)])), label: "Steps per day", unit: " steps", agg: "avg", aggW: "average", bar: true })}` : `<p class="muted sm">No step counts in this range.</p>`}
+    ${SU.length ? `<p class="sm">Stand-ups on ${SU.length} days, ${SU.reduce((a, x) => a + (+x.mv.su || 0), 0)} in all.</p>` : ""}${AM.length ? `<p class="sm">Active minutes on ${AM.length} days, ${AM.reduce((a, x) => a + (+x.mv.am || 0), 0)} in all.</p>` : ""}
+    <p class="muted sm">Steps are typed in from the phone or counted in walk mode. Phones often undercount slow or cane-assisted steps.</p>
+    <h3>Fitness checks</h3>${C.length ? `<ul>${C.map((c) => `<li><b>${esc(fmt(c.d))}:</b> ${esc(chk(c) || "started, no results saved")}</li>`).join("")}</ul>${C.length > 1 ? `<p class="muted sm">Side by side as recorded. Tests skipped on one day are left out, not counted as zero.</p>` : ""}` : `<p class="muted sm">No fitness check in this range.</p>`}
+    <h3>Compared with the ${RPN.find((r) => r[0] === rpR)[1]} before</h3><table class="rp-cmp"><thead><tr><th scope="col">Measure</th><th scope="col">This range</th><th scope="col">Before</th></tr></thead><tbody>${cmpRow("Days with exercise recorded", `${cn} of ${Ds.length}`, `${pn} of ${rpR}`)}</tbody></table>
+    <p class="muted sm">This counts what was recorded, and recording habits change too. There's no target here.</p>`;
+}
+// Full records: every recorded day in the range (or only the days picked under Evidence), health and exercise, with the person's choices.
+function fullTxt() {
+  const from = isoOff(-hxRange + 1), Ds = xScope === "pick" && rpPk.size ? [...rpPk].sort() : dList(hxRange), mh = hDays(Ds), mf = fDays(Ds);
+  const head = [`Full records, ${xCover()}`, ...(xPick() ? [`Medicine, pain, one-tap log and doctor-chart lists below cover the whole range, ${fmt(from)} to ${fmt(today())}, not just the picked days.`] : []), "Self-reported in the Spare Brain app. Days with no record are left out and are unknown, not zero or fine."];
+  const L = [...head, ...(H.medLines?.(from) || [])];
+  if (qOf("hx") && xInc.hx) L.push(`My health question or goal: ${qOf("hx")}`); if (qOf("fx") && xInc.fx) L.push(`My exercise question or goal: ${qOf("fx")}`);
+  if (xInc.hx) { const ks = Ds.filter((d) => mh[d]); L.push("", `HEALTH (${ks.length} of ${Ds.length} days with a record)`, ...ks.map((d) => `${fmt(d)}: ${hLine(mh[d]) || "check-in with no ratings"}${mh[d].notes.length ? `\n   Notes: ${mh[d].notes.join("; ")}` : ""}`), ...(H.painLines?.(from) || []), ...(H.trkLines?.(from) || []), ...(H.dcLines?.(from) || [])); }
+  if (xInc.fx) { const ks = Ds.filter((d) => mf[d]); L.push("", `EXERCISE (${ks.length} of ${Ds.length} days with a record)`, ...ks.map((d) => `${fmt(d)}: ${fLine(mf[d])}`), ...mfSets(Ds, mf)); }
+  if (!xInc.hx && !xInc.fx) L.push("", "Nothing picked to include.");
+  return L.filter((x, i) => x !== "" || (L[i - 1] !== "" && i)).join("\n");
+}
+function mfSets(Ds, mf) { const S2 = Ds.flatMap((d) => (mf[d]?.sets || []).map((l) => `   ${fmt(d)} ${l.t ? new Date(l.t).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) : ""}: ${setTxt(l)}`)); return S2.length ? ["", "Every set, as logged:", ...S2] : []; }
+const xText = () => xMode === "full" ? fullTxt() : summary(hxRange);
+/* v329: the export says which dates it covers, since its range is separate from the report range */
+function xPick() { return xMode === "full" && xScope === "pick" && rpPk.size > 0; }
+function xCover() { const Ds = [...rpPk].sort(); return xPick() ? `${pl(Ds.length, "picked day")} only: ${Ds.map(fmt).join(", ")}. Other days are left out.` : `${fmt(isoOff(-hxRange + 1))} to ${fmt(today())} (${hxRange} days).`; }
+function rpView() {
+  const Ds = dList(rpR), hx_ = rpTab === "hx", m = hx_ ? hDays(Ds) : fDays(Ds);
+  return `<div class="chips" role="radiogroup" aria-label="Which report">${[["hx", "Health"], ["fx", "Exercise"]].map(([k, l]) => `<button type="button" role="radio" aria-checked="${rpTab === k}" data-rpt="${k}">${l}</button>`).join("")}</div>
+    ${rangeCtl()}${hx_ ? hxGlance(Ds, m) : fxGlance(Ds, m)}${qBox(rpTab, hx_ ? "For example: is pain worse after bad sleep?" : "For example: am I keeping up the morning stretch?")}${jump}
+    ${RP.block("rp-und", hx_ ? "Understand: health details" : "Understand: exercise details", hx_ ? hxUnd(Ds, m) : fxUnd(Ds, m), false)}
+    ${RP.block("rp-evi", hx_ ? "Evidence: every health record" : "Evidence: every exercise record", `<p class="muted sm">Newest first. Tick days to put only those in the full records below.</p>${evList(Ds, m, hx_ ? hLine : fLine)}<div class="cta-row"><button type="button" class="btn ghost sm" data-rppkgo><span data-rppkn>Full records for picked days (${rpPk.size})</span></button>${rpPk.size ? `<button type="button" class="btn ghost sm" data-rppkclr>Clear picks</button>` : ""}</div>`, false)}`;
+}
+function expView() {
+  return `<div class="chips" role="radiogroup" aria-label="What to make">${[["brief", "Short summary"], ["full", "Full records"]].map(([k, l]) => `<button type="button" role="radio" aria-checked="${xMode === k}" data-xm="${k}">${l}</button>`).join("")}</div>
+    <p class="muted sm">${xMode === "brief" ? "A one-page summary for a visit: counts, averages, patterns and your questions." : "Every recorded day, line by line, with notes and every exercise set. Nothing is sent. You choose to copy, share or print."}</p>
+    ${xMode === "full" ? `<fieldset class="rl-fs"><legend>Include</legend><label class="rl-ck"><input type="checkbox" id="xi-hx"${xInc.hx ? " checked" : ""}> Health records</label><label class="rl-ck"><input type="checkbox" id="xi-fx"${xInc.fx ? " checked" : ""}> Exercise records</label>
+      <div class="chips" role="radiogroup" aria-label="Which days">${[["range", "All days in the range"], ["pick", `Picked days only (${rpPk.size})`]].map(([k, l]) => `<button type="button" role="radio" aria-checked="${xScope === k}" data-xs="${k}"${k === "pick" && !rpPk.size ? " disabled" : ""}>${l}</button>`).join("")}</div>${!rpPk.size ? `<p class="muted sm">To pick days, tick them under Evidence above.</p>` : ""}</fieldset>` : ""}`;
+}
 function vHx() {
   const D = days(isoOff(-29)), all = days(), pats = patterns(all), early = pats.length ? [] : patterns(all, true), w = wx(), last = all.slice(-7).reverse();
   const P = D.filter((d) => d.pain != null).map((d) => d.pain);
@@ -257,17 +398,15 @@ function vHx() {
     <div class="g-toprow"><button class="btn ghost sm" id="hx-back" hidden>← Back</button></div>
     <p class="eyebrow">You</p><h1>How you've been</h1>
     <p class="muted">Every check-in is saved here, on this phone only. ${all.length ? "" : "Nothing yet. Do a check-in and it starts filling in."}</p>
-    ${all.length ? `<section class="fx-sec"><h2>Last 30 days</h2>${grid()}
-      <ul class="hx-stats"><li><b>${D.filter((d) => d.body === 3).length}</b><span>bad days</span></li><li><b>${D.filter((d) => d.fuel === 1).length}</b><span>low-energy days</span></li><li><b>${P.length ? (P.reduce((s, x) => s + x, 0) / P.length).toFixed(1) : "–"}</b><span>average pain</span></li><li><b>${[...fitDays()].filter((d) => d >= isoOff(-29)).length}</b><span>days you moved</span></li></ul></section>
-    <section class="fx-sec"><h2>Patterns</h2>${!pats.length && early.length ? `<p class="eyebrow">Early look</p><ul class="hx-pat">${early.map((p) => `<li>${esc(p)}</li>`).join("")}</ul><p class="muted fine">Based on only a few check-ins, so these could flip. They turn into real patterns with numbers once there's more data. Left out of the doctor summary until then.</p>` : pats.length ? `<ul class="hx-pat">${pats.map((p) => `<li>${esc(p)}</li>`).join("")}</ul><p class="muted fine">From your own check-ins and quick logs. A hint worth mentioning to your doctor, not proof.</p>` : `<p class="muted sm">Needs about two weeks of check-ins with sleep or heat info before anything shows up. A pattern only shows up when the difference is big enough to matter.</p>`}</section>
-    <section class="fx-sec"><h2>Recent check-ins</h2><ul class="hx-list">${last.map((d) => `<li><b>${esc(fmt(d.d).replace(/, \d{4}$/, ""))}</b><span>${[d.body ? "Body " + BODYW[d.body].toLowerCase() : "", d.pain != null ? "pain " + d.pain : "", d.fuel ? "energy " + FUELW[d.fuel].toLowerCase() : "", d.sleep ? "sleep " + SLEEPW[d.sleep].toLowerCase() + (d.s5 ? ` (${d.s5}/5)` : "") : "", d.feels != null ? `felt like ${d.feels}°F` : ""].filter(Boolean).join(" · ")}</span>${d.notes.length ? `<em>${esc(d.notes.join("; "))}</em>` : ""}</li>`).join("")}</ul></section>` : ""}
+    <section class="fx-sec hx-rep" id="hx-rep">${rpView()}</section>
     ${H.dcHist?.() || ""}
-    <section class="fx-sec hx-doc"><h2>For your doctor</h2><p class="muted sm">A one-page summary of your check-ins, exercise, and fitness checks. Copy it into a patient portal message or print it.</p>
-      <div class="chips" role="radiogroup" aria-label="How far back">${[[30, "30 days"], [90, "3 months"], [180, "6 months"]].map(([v, l]) => `<button role="radio" aria-checked="${hxRange === v}" data-hxr="${v}">${l}</button>`).join("")}</div>
+    <section class="fx-sec hx-doc" id="hx-doc"><h2>Summary or full records</h2><p class="muted sm">For a doctor visit or your own records. Pick what to make, check the preview, then copy, share or print it. Nothing leaves this phone unless you do.</p>
+      ${expView()}
+      <h3 id="hx-rh">How far back</h3><div class="chips" role="radiogroup" aria-labelledby="hx-rh">${[[30, "30 days"], [90, "3 months"], [180, "6 months"]].map(([v, l]) => `<button role="radio" aria-checked="${hxRange === v}" data-hxr="${v}">${l}</button>`).join("")}</div>
       <label class="fld"><span>Questions for the visit <em>(optional)</em></span><textarea id="hx-q" rows="3" placeholder="One per line">${esc(S().hxQ || "")}</textarea></label>
       ${H.pfPick?.(isoOff(-hxRange + 1)) || ""}
       ${viz(hxRange)}
-      <pre class="hx-sum" id="hx-sum">${esc(summary(hxRange))}</pre>
+      <h3>Preview</h3><p class="muted sm" id="hx-cover"><b>This preview covers:</b> ${esc(xCover())} Set by How far back in this section. The report above uses its own range (${rpR} days).</p><pre class="hx-sum" id="hx-sum" tabindex="0" aria-label="Preview of what will be copied, shared or printed">${esc(xText())}</pre>
       ${hxPics(hxRange)}
       <div class="cta-row"><button class="btn primary" id="hx-copy">Copy</button>${navigator.share ? `<button class="btn ghost" id="hx-share">Share</button>` : ""}<button class="btn ghost" id="hx-print">Print</button>${viz(hxRange) ? `<button class="btn ghost" id="hx-pic">${navigator.share ? "Share as picture" : "Save as picture"}</button>` : ""}</div></section>
     <section class="fx-sec"><h2>Heat warnings</h2>
@@ -281,11 +420,12 @@ function vHx() {
 function bHx(m) {
   $("#hx-back", m).onclick = () => H.back();
   $$("[data-hxr]", m).forEach((b) => b.onclick = () => { hxRange = +b.dataset.hxr; render(); $(".hx-doc")?.scrollIntoView({ block: "start" }); });
-  const q = $("#hx-q", m); if (q) q.oninput = () => { S().hxQ = q.value; save(); $("#hx-sum").textContent = summary(hxRange); };
-  H.pfBind?.(m, () => { $("#hx-sum").textContent = summary(hxRange); });
-  const txt = () => summary(hxRange);
+  const q = $("#hx-q", m); if (q) q.oninput = () => { S().hxQ = q.value; save(); $("#hx-sum").textContent = xText(); };
+  H.pfBind?.(m, () => { $("#hx-sum").textContent = xText(); });
+  const txt = () => xText();
+  rpBind(m);
   $("#hx-copy", m).onclick = async () => { try { await navigator.clipboard.writeText(txt()); toast("Copied. Paste it into a portal message or email."); } catch (_) { const r = document.createRange(); r.selectNodeContents($("#hx-sum")); getSelection().removeAllRanges(); getSelection().addRange(r); toast("Summary selected. Tap Copy in the menu that pops up."); } };
-  const sh = $("#hx-share", m); if (sh) sh.onclick = async () => { try { await navigator.share({ title: "Symptom summary", text: txt() }); } catch (_) {} };
+  const sh = $("#hx-share", m); if (sh) sh.onclick = async () => { try { await navigator.share({ title: xMode === "full" ? "Full records" : "Symptom summary", text: txt() }); } catch (_) {} };
   const pc = $("#hx-pic", m); if (pc) pc.onclick = async () => { if (pc.disabled) return; pc.disabled = true; try { await vizPic(); } catch (_) { toast("Couldn't make the picture here. Print works instead."); } pc.disabled = false; };
   $("#hx-print", m).onclick = () => { document.body.classList.add("print-hx"); setTimeout(() => { print(); document.body.classList.remove("print-hx"); }, 50); };
   const f = $("#wx-f", m); if (f) f.onsubmit = async (e) => { e.preventDefault(); const v = $("#wx-q", m).value.trim(); if (!v) return; if (!navigator.onLine) { toast("You're offline. Try again with a connection."); return; }
@@ -294,6 +434,20 @@ function bHx(m) {
   const off = $("#wx-off", m); if (off) off.onclick = () => { const w = wx(); w.on = false; save(); render(); toast("Heat warnings off. Nothing gets sent."); };
   const chg = $("#wx-chg", m); if (chg) chg.onclick = () => { wxRes = []; render(); };
 }
+function rpBind(m) {
+  const keep = (sel) => { const el = $(sel); if (el) el.scrollIntoView({ block: "start" }); };
+  $$("[data-rpt]", m).forEach((b) => b.onclick = () => { rpTab = b.dataset.rpt; render(); keep("#hx-rep"); });
+  $$("[data-rpr]", m).forEach((b) => b.onclick = () => { rpR = +b.dataset.rpr; render(); keep("#hx-rep"); });
+  const qb = $("[data-rpq]", m); if (qb) qb.onclick = () => { const v = $("#rp-q", m).value.trim(); if (v) rq()[qb.dataset.rpq] = v; else delete rq()[qb.dataset.rpq]; save(); render(); keep("#hx-rep"); toast(v ? "Question or goal saved." : "Question or goal cleared."); };
+  $$("[data-rpj]", m).forEach((b) => b.onclick = () => { const id = { und: "rp-und", evi: "rp-evi", exp: "hx-doc" }[b.dataset.rpj], el = $("#" + id); if (!el) return; if (el.tagName === "DETAILS") el.open = true; el.scrollIntoView({ block: "start" }); (el.querySelector("summary") || el.querySelector("h2"))?.focus?.(); });
+  $$("[data-rppk]", m).forEach((c) => c.onchange = () => { c.checked ? rpPk.add(c.dataset.rppk) : rpPk.delete(c.dataset.rppk); $$("[data-rppkn]").forEach((x) => x.textContent = `Full records for picked days (${rpPk.size})`); const ps = $("#hx-sum"), pc2 = $("#hx-cover b"); if (ps) ps.textContent = xText(); if (pc2) pc2.nextSibling.textContent = ` ${xCover()} Set by How far back in this section. The report above uses its own range (${rpR} days).`; });
+  const pg = $("[data-rppkgo]", m); if (pg) pg.onclick = () => { if (!rpPk.size) { toast("Tick one or more days first."); return; } xMode = "full"; xScope = "pick"; xInc[rpTab] = true; render(); keep("#hx-doc"); };
+  const pc = $("[data-rppkclr]", m); if (pc) pc.onclick = () => { rpPk.clear(); if (xScope === "pick") xScope = "range"; render(); keep("#rp-evi"); const e = $("#rp-evi"); if (e) e.open = true; };
+  $$("[data-xm]", m).forEach((b) => b.onclick = () => { xMode = b.dataset.xm; render(); keep("#hx-doc"); });
+  $$("[data-xs]", m).forEach((b) => b.onclick = () => { if (b.disabled) return; xScope = b.dataset.xs; render(); keep("#hx-doc"); });
+  ["hx", "fx"].forEach((k) => { const c = $("#xi-" + k, m); if (c) c.onchange = () => { xInc[k] = c.checked; $("#hx-sum").textContent = xText(); }; });
+}
+function tab(k) { if (k === "hx" || k === "fx") rpTab = k; }
 function prompt() {
   const D = days(isoOff(-13)); if (!D.length) return "";
   const P = D.filter((d) => d.pain != null).map((d) => d.pain);
@@ -313,5 +467,5 @@ function weekNote() {
   const bits = [`${n} day${n === 1 ? "" : "s"} checked in`]; if (mv) bits.push(`${mv} day${mv === 1 ? "" : "s"} you moved`); if (pn.length) bits.push(`pain rated ${pn.length} time${pn.length === 1 ? "" : "s"}`);
   return { tier: "start", text: `So far: ${bits.join(", ")}.`, n };
 }
-return { log, vHx, bHx, heatCard, heatLine, wxFetch, prompt, card, summary, days, weekNote, ttDays };
+return { tab, log, vHx, bHx, heatCard, heatLine, wxFetch, prompt, card, summary, days, weekNote, ttDays };
 };

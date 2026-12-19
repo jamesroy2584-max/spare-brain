@@ -362,7 +362,7 @@ function render() {
   $$("[data-go-dates]", m).forEach((b) => b.onclick = () => go("dates"));
   $$("[data-go-money]", m).forEach((b) => b.onclick = () => go("money"));
   $$("[data-go-guides]", m).forEach((b) => b.onclick = () => { gOnly = ""; gPick = null; go("guides"); });
-  $$("[data-go-hx]", m).forEach((b) => b.onclick = () => openHx());
+  $$("[data-go-hx]", m).forEach((b) => b.onclick = () => { NMHX.tab("hx"); openHx(); });
   $$("[data-go-meds]", m).forEach((b) => b.onclick = () => { MEDS.start(); go("meds"); });
   $$("[data-go-skin]", m).forEach((b) => b.onclick = () => go("skin"));
   $$("[data-go-per]", m).forEach((b) => b.onclick = () => { PER.start(); go("per"); });
@@ -4006,7 +4006,7 @@ function vHealth() {
       ${STIM.row()}
       ${MVT.row()}
       <div class="hb-row"><div><b>Daily routines</b><p class="muted sm">Teeth, meds, meals, water, shower, pets. Checking one off also logs it in your trackers.</p></div><button class="btn ghost" data-go-rt>Open</button></div>
-      <div class="hb-row"><div><b>How you've been</b><p class="muted sm">Check-in history, patterns, and a summary for your doctor.</p></div><button class="btn ghost" data-go-hx>Open</button></div>
+      <div class="hb-row"><div><b>How you've been</b><p class="muted sm">Health and exercise reports, every record, and a summary for your doctor.</p></div><button class="btn ghost" data-go-hx>Open</button></div>
     </section>
     ${NMHX.heatCard()}
     ${HN.length ? `<section class="g-sec home"><div class="g-sec-h"><h2>Home nurse guides</h2></div><p class="muted sm">Sick-day care: what to do, what to watch, when to call.${pick.length ? " Picks for this time of year:" : ""}</p><ul class="hc-list">${pick.map(li).join("")}</ul>${fold("hf-home", "All home nurse guides", `${HN.length} guides, cold to nosebleed`, restN)}</section>` : ""}
@@ -4162,7 +4162,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 18, 2026 (328)";
+const APP_VER = "Dec 18, 2026 (329)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -4246,8 +4246,8 @@ const NIGHT = window.NMNight({ $, $$, esc, isoOff, save, toast, S: () => S, rend
 if (/[?&]qa\b/.test(location.search)) window.__nt = NIGHT.qa;
 if (/[?&]qa\b/.test(location.search)) window.__fin = (sr) => finishSR(sr); // v179 test hook
 const NMK = window.NMKit({ $, $$, esc, save, toast, S: () => S });
-const NMHX = window.NMHealth({ $, $$, esc, isoOff, save, render, toast, S: () => S, dcHist: () => DC.hist() + FOOD.hist() + STIM.hist(), dcLines: (f) => [...DC.lines(f), ...FOOD.lines(f), ...STIM.lines(f), ...MVT.lines(f)], back: () => go(hxFrom), painInter: (f) => NMP.inter(f), painAreas: (f) => NMPF.areas(f), painHeat: (c) => NMPF.heatFig(c), painRL: () => NMPF.RNAME, painLines: (f) => [...NMP.lines(f), ...NMPF.lines(f), ...NMSF.lines(f), ...NMNF.lines(f)], pfPick: (f) => NMPF.docPick(f) + NMSF.docPick(f) + MEDS.docPick() + PER.docPick(), pfBind: (m, c) => { NMPF.bindPick(m, c); NMSF.bindPick(m, c); MEDS.bindPick(m, c); PER.bindPick(m, c); }, perLines: () => PER.lines(), medLines: (f) => MEDS.lines(f), trkLines: (f) => [...NMT.lines(f), ...RT.lines(f)], painDays: (f) => NMP.days(f) });
-const NMF = window.NMFit({ checkin: () => { draftSR = {}; sq = 0; go("sitrep"); }, heat: () => NMHX.heatLine(), pain: () => NMP.fitLine(), $, $$, esc, uid, isoOff, save, render, toast, S: () => S, back: () => go(fitFrom), addLinked, hasLinked: (k) => !!fitTask(k), linkDone, unlink, isoOff, moved: () => NMT.auto("move", "fx") });
+const NMHX = window.NMHealth({ $, $$, esc, isoOff, save, render, toast, S: () => S, RP: window.NMReport({ esc }), exName: (id) => (NMF.EX.find((e) => e.id === id) || {}).name, dcHist: () => DC.hist() + FOOD.hist() + STIM.hist(), dcLines: (f) => [...DC.lines(f), ...FOOD.lines(f), ...STIM.lines(f), ...MVT.lines(f)], back: () => go(hxFrom), painInter: (f) => NMP.inter(f), painAreas: (f) => NMPF.areas(f), painHeat: (c) => NMPF.heatFig(c), painRL: () => NMPF.RNAME, painLines: (f) => [...NMP.lines(f), ...NMPF.lines(f), ...NMSF.lines(f), ...NMNF.lines(f)], pfPick: (f) => NMPF.docPick(f) + NMSF.docPick(f) + MEDS.docPick() + PER.docPick(), pfBind: (m, c) => { NMPF.bindPick(m, c); NMSF.bindPick(m, c); MEDS.bindPick(m, c); PER.bindPick(m, c); }, perLines: () => PER.lines(), medLines: (f) => MEDS.lines(f), trkLines: (f) => [...NMT.lines(f), ...RT.lines(f)], painDays: (f) => NMP.days(f) });
+const NMF = window.NMFit({ report: () => { NMHX.tab("fx"); openHx(); }, checkin: () => { draftSR = {}; sq = 0; go("sitrep"); }, heat: () => NMHX.heatLine(), pain: () => NMP.fitLine(), $, $$, esc, uid, isoOff, save, render, toast, S: () => S, back: () => go(fitFrom), addLinked, hasLinked: (k) => !!fitTask(k), linkDone, unlink, isoOff, moved: () => NMT.auto("move", "fx") });
 // v196: guided daily health check
 const DC = window.NMDaily({ $, $$, esc, isoOff, save, toast, S: () => S, render: () => render(), meOn: (k) => meOn(k), foodLine: () => FOOD.dcLine() + STIM.dcLine(), wtDue: () => FOOD.wtDue(),
   painScale: (sel, a, l) => NMP.scale(sel, a, l), bindPain: (m, a, g, st) => NMP.bindScale(m, a, g, st), painAdd: (p) => NMP.add(p, "dc"), painWord: (n) => NMP.desc(n),

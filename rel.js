@@ -49,26 +49,52 @@ window.NMRel = function (H) {
   const tabs = () => `<nav class="rl-tabs" aria-label="Journal sections">${[["rec", "Record"], ["rev", "Review"], ["gd", "Guides"]].map(([k, l]) => `<button type="button" class="btn ${mode === k || (k === "rev" && (mode === "det" || mode === "exp")) ? "primary" : "ghost"}" data-rl-tab="${k}"${mode === k ? ' aria-current="page"' : ""}>${l}</button>`).join("")}</nav>`;
   const privNote = `<details class="fold rl-priv"><summary>Where this is kept</summary><p>Only on this phone. Nothing here is sent anywhere, and it isn't used in health summaries, the coach, the bot or Ask links.</p><p>Archiving hides an entry from Review. It isn't a lock: anyone who can use this phone while it's unlocked can open the journal. There's no PIN in this version.</p><p>Full backups include the journal as plain unencrypted text. Deleting here doesn't erase copies in backups or exports you already saved.</p></details>`;
 
+  let moreOpen = null; // v329: Add details fold. null = decide from the draft; then follows the person's own toggle
+  const nDet = (d) => [d.kind, d.int, d.cir?.length || d.cc?.length, d.evp && d.evv, d.mood, d.st].filter(Boolean).length;
   function vRec() {
-    const d = D(), mlist = moods().slice(-30).reverse();
-    return `<section class="rl-form" aria-labelledby="rl-rh"><h2 id="rl-rh">New entry</h2><p class="muted sm">Everything is optional. A few words is enough. Recorded time is added for you.</p>
-      <h3 class="rl-q" id="rl-kq">What is it?</h3><div class="chips" role="radiogroup" aria-labelledby="rl-kq">${KD.map(([k, l]) => radio("data-rk", k, l, d.kind === k)).join("")}</div>
-      ${d.kind === "moment" ? `<h3 class="rl-q" id="rl-tq">How did it feel overall?</h3><div class="chips" role="radiogroup" aria-labelledby="rl-tq">${TN.map(([k, l]) => radio("data-rt", k, l, d.tone === k)).join("")}</div>` : ""}
+    const d = D(), mlist = moods().slice(-30).reverse(), nd = nDet(d);
+    const open = moreOpen === null ? !!(d.mood || nd) : moreOpen;
+    const saveRow = (k) => `<div class="cta-row rl-saverow"><button type="button" class="btn primary lg" data-rsave="${k}">Save entry</button>${k === "top" && (has(d) || d.mood || d.kind) ? `<button type="button" class="btn ghost" data-rdisc>Discard draft</button>` : ""}</div>`;
+    return `<section class="rl-form" aria-labelledby="rl-rh"><h2 id="rl-rh">New entry</h2><p class="muted sm">Write a few words, pick a feeling, or both. Then save. Everything else is optional. The time you write it is added for you.</p>
+      <label class="rl-q" for="rl-txt">What's on your mind?</label><textarea id="rl-txt" rows="5">${esc(d.txt || "")}</textarea>
       <h3 class="rl-q">Feelings <span class="muted sm">(pick any, or none)</span></h3><div class="chips">${FE.map(([k, l]) => chip("data-rf", k, l, d.fe.includes(k))).join("")}${d.fc.map((w, i) => `<button type="button" data-rfx="${i}" aria-label="Remove ${esc(w)}">${esc(w)} ✕</button>`).join("")}</div>
       <div class="rl-add"><label for="rl-fc">Your own word</label><input id="rl-fc" maxlength="40" autocomplete="off"><button type="button" class="btn ghost sm" data-radd="fc">Add</button></div>
-      <h3 class="rl-q" id="rl-iq">How strong? <span class="muted sm">(optional)</span></h3><div class="chips rl-int" role="radiogroup" aria-labelledby="rl-iq">${INT.map((l, i) => radio("data-ri", i + 1, `${i + 1}`, d.int === i + 1, l)).join("")}</div><p class="muted sm">${d.int ? `Picked: ${d.int}, ${INT[d.int - 1].toLowerCase()}. Tap it again to clear.` : "Not rated."}</p>
-      <h3 class="rl-q">What was going on? <span class="muted sm">(optional, not a cause)</span></h3><div class="chips">${CI.map(([k, l]) => chip("data-rc", k, l, d.cir.includes(k))).join("")}${d.cc.map((w, i) => `<button type="button" data-rcx="${i}" aria-label="Remove ${esc(w)}">${esc(w)} ✕</button>`).join("")}</div>
+      ${d.mood ? `<p class="muted sm rl-mlink">Linked to a mood check-in: ${esc(moodOf(d.mood) ? `${tm(d.mood)}${ML[moodOf(d.mood).v - 1] ? `, ${ML[moodOf(d.mood).v - 1]}` : ""}` : "a check-in no longer stored")}. Change it under Add details.</p>` : ""}
+      ${saveRow("top")}
+      ${has(d) ? `<p class="muted sm" role="status">Draft kept on this phone until you save or discard it.</p>` : ""}
+      <details class="fold rl-more" id="rl-more"${open ? " open" : ""}><summary><b>Add details</b> <span class="muted sm">(optional${nd ? `, ${nd} added` : ""})</span></summary>
+      <p class="muted sm">Kind of entry, how strong, what was going on, when it happened, a mood link and status. Closing this keeps anything you picked.</p>
+      <h3 class="rl-q" id="rl-kq">What is it?</h3><div class="chips" role="radiogroup" aria-labelledby="rl-kq">${KD.map(([k, l]) => radio("data-rk", k, l, d.kind === k)).join("")}</div>
+      ${d.kind === "moment" ? `<h3 class="rl-q" id="rl-tq">How did it feel overall?</h3><div class="chips" role="radiogroup" aria-labelledby="rl-tq">${TN.map(([k, l]) => radio("data-rt", k, l, d.tone === k)).join("")}</div>` : ""}
+      <h3 class="rl-q" id="rl-iq">How strong?</h3><div class="chips rl-int" role="radiogroup" aria-labelledby="rl-iq">${INT.map((l, i) => `<button type="button" role="radio" data-ri="${i + 1}" aria-checked="${d.int === i + 1}"><b class="rl-n">${i + 1}</b><span>${esc(l)}</span></button>`).join("")}</div><p class="muted sm">${d.int ? `Picked: ${d.int}, ${INT[d.int - 1].toLowerCase()}. Tap it again to clear.` : "Not rated. That's fine."}</p>
+      <h3 class="rl-q">What was going on? <span class="muted sm">(not a cause)</span></h3><div class="chips">${CI.map(([k, l]) => chip("data-rc", k, l, d.cir.includes(k))).join("")}${d.cc.map((w, i) => `<button type="button" data-rcx="${i}" aria-label="Remove ${esc(w)}">${esc(w)} ✕</button>`).join("")}</div>
       <div class="rl-add"><label for="rl-cc">Something else</label><input id="rl-cc" maxlength="60" autocomplete="off"><button type="button" class="btn ghost sm" data-radd="cc">Add</button></div>
-      <label class="rl-q" for="rl-txt">Write anything <span class="muted sm">(optional)</span></label><textarea id="rl-txt" rows="5">${esc(d.txt || "")}</textarea>
-      <h3 class="rl-q">When did it happen? <span class="muted sm">(optional)</span></h3>
-      <div class="rl-when"><label for="rl-evp">How exact</label><select id="rl-evp"><option value="">Not saying</option><option value="day"${d.evp === "day" ? " selected" : ""}>A day</option><option value="month"${d.evp === "month" ? " selected" : ""}>A month</option><option value="year"${d.evp === "year" ? " selected" : ""}>A year</option></select>
+      <h3 class="rl-q">When did it happen?</h3>
+      <p class="muted sm">${d.evp ? "Pick the date, or leave it blank." : "Not given. The entry will only show when you wrote it, not when it happened."}</p>
+      <div class="rl-when"><label for="rl-evp">How exact</label><select id="rl-evp"><option value="">Not given</option><option value="day"${d.evp === "day" ? " selected" : ""}>A day</option><option value="month"${d.evp === "month" ? " selected" : ""}>A month</option><option value="year"${d.evp === "year" ? " selected" : ""}>A year</option></select>
       ${d.evp === "day" ? `<label for="rl-evv">Day</label><input id="rl-evv" type="date" value="${esc(d.evv || "")}"><label for="rl-evt">Time (optional)</label><input id="rl-evt" type="time" value="${esc(d.evt || "")}">` : d.evp === "month" ? `<label for="rl-evv">Month</label><input id="rl-evv" type="month" value="${esc(d.evv || "")}">` : d.evp === "year" ? `<label for="rl-evv">Year</label><input id="rl-evv" type="number" inputmode="numeric" min="1900" max="2100" value="${esc(d.evv || "")}">` : ""}
       ${d.evp ? `<label class="rl-ck"><input type="checkbox" id="rl-evap"${d.evap ? " checked" : ""}> Roughly, not exact</label>` : ""}</div>
-      <label class="rl-q" for="rl-mood">Link to a mood check-in <span class="muted sm">(optional)</span></label><select id="rl-mood"><option value="">No link</option>${mlist.map((m) => `<option value="${+m.at}"${d.mood === +m.at ? " selected" : ""}>${esc(tm(m.at))}${ML[m.v - 1] ? `, ${ML[m.v - 1]}` : ", no rating"}</option>`).join("")}${d.mood && !moodOf(d.mood) ? `<option value="${+d.mood}" selected>A check-in no longer stored</option>` : ""}</select>
+      ${d.evp && !d.evv ? `<p class="muted sm">No ${d.evp} picked yet, so the entry will only show when you wrote it.</p>` : ""}
+      <label class="rl-q" for="rl-mood">Link to a mood check-in</label><select id="rl-mood"><option value="">No link</option>${mlist.map((m) => `<option value="${+m.at}"${d.mood === +m.at ? " selected" : ""}>${esc(tm(m.at))}${ML[m.v - 1] ? `, ${ML[m.v - 1]}` : ", no rating"}</option>`).join("")}${d.mood && !moodOf(d.mood) ? `<option value="${+d.mood}" selected>A check-in no longer stored</option>` : ""}</select>
       <p class="muted sm">Linking keeps the check-in as it is. Its rating isn't copied, and your entry isn't added to mood counts.</p>
-      <label class="rl-q" for="rl-st">Status <span class="muted sm">(optional, only you set it)</span></label><select id="rl-st"><option value="">Not set</option>${ST.map(([k, , l]) => `<option value="${k}"${d.st === k ? " selected" : ""}>${l}</option>`).join("")}</select>
-      <div class="cta-row"><button type="button" class="btn primary lg" data-rsave>Save entry</button>${has(d) || d.mood || d.kind ? `<button type="button" class="btn ghost" data-rdisc>Discard draft</button>` : ""}</div>
-      ${has(d) ? `<p class="muted sm" role="status">Draft kept on this phone until you save or discard it.</p>` : ""}</section>`;
+      <label class="rl-q" for="rl-st">Status <span class="muted sm">(only you set it)</span></label><select id="rl-st"><option value="">Not set</option>${ST.map(([k, , l]) => `<option value="${k}"${d.st === k ? " selected" : ""}>${l}</option>`).join("")}</select>
+      ${saveRow("bot")}</details></section>`;
+  }
+  /* v329: keep a focused journal field clear of the fixed top bar, the tab bar and an open keyboard. Journal only. */
+  function keepVis(el) {
+    if (!el || !el.closest || !el.closest(".rl-body")) return;
+    const hd = document.querySelector("header.top"), nv = document.querySelector("nav.tabs"), vv = window.visualViewport;
+    const top = (hd ? hd.getBoundingClientRect().bottom : 0) + 8;
+    const vb = vv ? vv.offsetTop + vv.height : window.innerHeight, nt = nv && nv.offsetHeight ? nv.getBoundingClientRect().top : vb;
+    const bot = Math.min(vb, nt) - 8, r = el.getBoundingClientRect();
+    if (r.top < top) window.scrollBy(0, r.top - top);
+    else if (r.bottom > bot) window.scrollBy(0, Math.min(r.bottom - bot, r.top - top));
+  }
+  let kvOn = false;
+  function kvInit() {
+    if (kvOn) return; kvOn = true;
+    document.addEventListener("focusin", (ev) => setTimeout(() => keepVis(ev.target), 60));
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", () => setTimeout(() => keepVis(document.activeElement), 60));
   }
   function inRange(e) { return rng === 0 || e.at >= Date.now() - rng * 864e5; }
   function pool() { return R().e.filter((e) => !e.hid && inRange(e)); }
@@ -182,14 +208,16 @@ window.NMRel = function (H) {
     const eva = $("#rl-evap", m); if (eva) eva.onchange = () => { d.evap = eva.checked; saveDraft(); };
     const md = $("#rl-mood", m); if (md) md.onchange = () => { d.mood = +md.value || undefined; saveDraft(); };
     const st = $("#rl-st", m); if (st) st.onchange = () => { d.st = st.value || undefined; saveDraft(); };
-    const sv = $("[data-rsave]", m); if (sv) sv.onclick = () => {
+    kvInit();
+    const mo = $("#rl-more", m); if (mo) mo.ontoggle = () => { moreOpen = mo.open; };
+    $$("[data-rsave]", m).forEach((sv) => sv.onclick = () => {
       if (!has(d)) { H.toast("Add a few words, a feeling, or anything else first. Everything is optional, but an entry needs something in it."); return; }
       const e = { id: uid(), at: Date.now(), fe: [...d.fe], fc: [...d.fc], cir: [...d.cir], cc: [...d.cc], txt: (d.txt || "").trim(), fu: [] };
       ["kind", "tone", "int", "mood", "st"].forEach((k) => { if (d[k]) e[k] = d[k]; });
       if (d.evp && d.evv) e.ev = { p: d.evp, v: String(d.evv), ...(d.evt ? { t: d.evt } : {}), ...(d.evap ? { ap: 1 } : {}) };
-      r.e.push(e); r.draft = blank(); H.save(); cur = e.id; mode = "det"; H.render(); window.scrollTo(0, 0); H.toast("Saved on this phone.");
-    };
-    const dc = $("[data-rdisc]", m); if (dc) dc.onclick = async () => { if (!(await H.confirmBox("Discard this draft? It can't be brought back.", "Discard"))) return; r.draft = blank(); H.save(); H.render(); };
+      r.e.push(e); r.draft = blank(); moreOpen = null; H.save(); cur = e.id; mode = "det"; H.render(); window.scrollTo(0, 0); H.toast("Saved on this phone.");
+    });
+    const dc = $("[data-rdisc]", m); if (dc) dc.onclick = async () => { if (!(await H.confirmBox("Discard this draft? It can't be brought back.", "Discard"))) return; r.draft = blank(); moreOpen = null; H.save(); H.render(); };
     // Review
     const rg = $("#rl-rng", m); if (rg) rg.onchange = () => { rng = +rg.value; H.render(); };
     const fl = $("#rl-flt", m); if (fl) fl.onchange = () => { flt = fl.value; rr(); };

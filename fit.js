@@ -229,6 +229,7 @@ function vHome() {
     ${prog() ? vProg() : ""}
     ${L.length || prog()?.hist?.length ? calH() : ""}
     <section class="fx-sec fx-mv"><div class="hb-row"><div><b>Movement</b><p class="muted sm">Tracks your steps, walks, how many times you stood up, and active minutes.</p></div><button class="btn ghost" data-mv>Open</button></div></section>
+    ${H.report ? `<section class="fx-sec fx-rep"><div class="hb-row"><div><b>Exercise report</b><p class="muted sm">Everything you've recorded, with dates, gaps, details and full records you can copy.</p></div><button type="button" class="btn ghost" data-fx-rep>Open</button></div></section>` : ""}
     ${bodyBox()}
     ${favs.length ? `<section class="fx-sec"><h2>Favorites</h2><ul class="fx-list">${favs.map(row).join("")}</ul></section>` : ""}
     <details class="fx-all fold" id="fx-all"${fAll || fCat || fNoFloor || fSeat ? " open" : ""}><summary><b>Browse all moves</b> <span class="muted sm">${EX.length} moves, filters${prog() ? "" : ", starter plans"}, fitness check</span></summary>
@@ -332,6 +333,7 @@ function vProg() {
   </section>`;
 }
 function bFit(m) {
+  const rp = m.querySelector("[data-fx-rep]"); if (rp) rp.onclick = () => H.report();
   if (fDay) return bDay(m);
   if (fChk) return bCheck(m);
   $$("[data-fxcheck]", m).forEach((b) => b.onclick = () => { fChk = { i: -1, a: {} }; render(); scrollTo(0, 0); });

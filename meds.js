@@ -162,7 +162,7 @@ function row() {
 function docPick() {
   if (!cur().length && !M().allg.length) return "";
   const on = !!M().doc;
-  return `<div class="pf-pick"><p class="sm"><b>My meds</b> <span class="muted">Only added to your doctor summary if you check this box.</span></p><div class="pf-opts"><button type="button" class="pf-step${on ? " on" : ""}" role="checkbox" aria-checked="${on}" data-mm-doc><span class="pf-box" aria-hidden="true"></span><span><b>Add my meds list and allergies</b><span class="sm">${cur().length} med${cur().length === 1 ? "" : "s"}, plus dose changes</span></span></button></div></div>`;
+  return `<div class="pf-pick"><p class="sm"><b>My meds</b> <span class="muted">Only added to your summary or full records if you check this box.</span></p><div class="pf-opts"><button type="button" class="pf-step${on ? " on" : ""}" role="checkbox" aria-checked="${on}" data-mm-doc><span class="pf-box" aria-hidden="true"></span><span><b>Add my meds list and allergies</b><span class="sm">${cur().length} med${cur().length === 1 ? "" : "s"}, plus dose changes</span></span></button></div></div>`;
 }
 function bindPick(m, changed) { const b = $("[data-mm-doc]", m); if (b) b.onclick = () => { M().doc = !M().doc; save(); b.classList.toggle("on", M().doc); b.setAttribute("aria-checked", M().doc); changed(); }; }
 // Which-ones chips in the Meds quick-log pop-up. Optional.
