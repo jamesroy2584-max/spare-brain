@@ -338,6 +338,27 @@ function snooze(t, kind) {
 const TTS = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
 const SAY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
 let sayBtn = null;
+/* v330: live-filter boxes (data-keep) stay the same element while you type. A full redraw used to replace the box
+   on every key, which can drop letters mid-word on phone keyboards, close/reopen the keyboard and lose a selection.
+   Only kept when the box and its simple wrapper (the box itself or a <label>) come back unchanged; otherwise a normal redraw. */
+function paintMain(m, html) {
+  const a = document.activeElement;
+  const keep = a && a.id && a.hasAttribute("data-keep") && m.contains(a) ? a : null;
+  if (keep) {
+    const t = document.createElement("template"); t.innerHTML = html;
+    const nu = t.content.getElementById(keep.id);
+    let A = keep; while (A.parentNode && A.parentNode !== m) A = A.parentNode;
+    let B = nu; while (B && B.parentNode !== t.content) B = B.parentNode;
+    const same = (x, f) => { const c = x.cloneNode(true), cf = c.id === f.id ? c : c.querySelector("#" + CSS.escape(f.id)); cf?.removeAttribute("value"); return c.outerHTML; };
+    if (nu && A.parentNode === m && B && (A === keep || A.tagName === "LABEL") && same(A, keep) === same(B, nu)) {
+      [...m.childNodes].forEach((n) => { if (n !== A) n.remove(); });
+      const kids = [...t.content.childNodes], i = kids.indexOf(B);
+      A.before(...kids.slice(0, i)); A.after(...kids.slice(i + 1));
+      return;
+    }
+  }
+  m.innerHTML = html;
+}
 function render() {
   try { CARE.tidy(); } catch (_) {}
   RT.tidy();
@@ -347,7 +368,7 @@ function render() {
   scrSave(m);
   const V = { setup: [vSetup, bSetup], lvmore: [vLvMore, bLvMore], rt: [RT.view, (m) => { m.querySelector(".wit")?.insertAdjacentHTML("afterend", SLP.rtBox()); RT.bView(m); bWit(m); }], sitrep: [vSitrep, bSitrep], brief: [vBrief, bBrief], list: [vList, bList], task: [vTask, bTask], guides: [vGuides, bGuides], guide: [vGuide, bGuide], gset: [vGset, bGset], dates: [vDates, bDates], spot: [vSpot, bSpot], skin: [vSkin, bSkin], money: [vMoney, bMoney], fit: [vFit, bFit], hx: [NMHX.vHx, NMHX.bHx], more: [vMore, bMore], toys: [vToys, bToys], health: [vHealth, bHealth], tools: [vTools, bTools], sf: [NMSF.view, NMSF.bind], pain: [NMP.vPain, NMP.bPain], dc: [DC.view, DC.bind], food: [FOOD.view, (m) => FOOD.bind(m)], stim: [STIM.view, (m) => STIM.bind(m)], pf: [NMPF.view, NMPF.bind], nf: [NMNF.view, NMNF.bind], meds: [MEDS.view, MEDS.bind], night: [NIGHT.view, (m) => { NIGHT.bind(m); bindGuideLinks(m); }], per: [PER.view, PER.bind], coach: [vCoachG, (m) => { COACH.bind(m); if ($(".co-g", m)) { bGuide(m); $$("[data-co-end]", m).forEach((b) => b.onclick = () => $("#co-done", m)?.click()); } }], trk: [NMT.view, NMT.bView], mv: [MVT.view, MVT.bind], pet: [PET.view, PET.bind], decide: [DH.view, DH.bind], shop: [() => SHOP.view(), (m) => SHOP.bind(m)], rel: [() => REL.view(), (m) => REL.bind(m)] }[view];
   document.body.dataset.view = view;
-  m.innerHTML = V[0]();
+  paintMain(m, V[0]());
   if (/^(sitrep|brief|health)$/.test(view) && !(view === "sitrep" && (sosView || triKey))) { const sc = lvCard("sl", SLP.card), ns = sc || NIGHT.strip(); if (ns) { m.insertAdjacentHTML("afterbegin", ns); NIGHT.bindStrip(m); } } // v185
   if (view === "brief") { const pc = PET.corner(); if (pc) m.insertAdjacentHTML("beforeend", pc); } // v220
   document.querySelector(".pt-float")?.remove(); if (petWith && view !== "pet" && view !== "setup") { const fb = PET.floatBtn(petWith.title); if (fb) document.body.insertAdjacentHTML("beforeend", fb); else petWith = null; } // v225
@@ -2489,7 +2510,7 @@ function vGuides() {
     body = `${gPick || inner.includes("g-up") ? "" : allBack}${inner}${viewSw}${tools}`;
   }
   return `<section class="list-h"><div><h1>Field guides</h1><p class="muted">${vis.length} guides with pictures, steps, and sources. Search, or pick a shelf.</p></div></section>
-    <label class="fld g-search"><span class="sr">Search guides</span><input id="g-q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Type a word or a name" value="${esc(gq)}"></label>
+    <label class="fld g-search"><span class="sr">Search guides</span><input id="g-q" data-keep type="search" enterkeyhint="search" autocomplete="off" placeholder="Type a word or a name" value="${esc(gq)}"></label>
     ${body}
     ${gsPickBar()}`;
 }
@@ -2599,7 +2620,7 @@ function bGuides(m) {
   const qx = $("#g-q-x", m); if (qx) qx.onclick = () => { gq = ""; render(); $("#g-q")?.focus(); };
   const rx = $("#g-recent-x", m); if (rx) rx.onclick = () => { S.gRecent = []; save(); render(); toast("Cleared. The guides are still here."); };
   $$("[data-gview]", m).forEach((b) => b.onclick = () => { if ((S.gView === "list") === (b.dataset.gview === "list")) return; S.gView = b.dataset.gview; save(); render(); }); // v194: pictures or list
-  const i = $("#g-q", m); i.oninput = () => { gq = i.value; const pos = i.selectionStart; render(); const n = $("#g-q"); n.focus(); n.setSelectionRange(pos, pos); };
+  const i = $("#g-q", m); i.oninput = () => { gq = i.value; const a0 = i.selectionStart, b0 = i.selectionEnd, dir = i.selectionDirection; render(); const n = $("#g-q"); if (n && n !== document.activeElement) { n.focus(); try { n.setSelectionRange(a0, b0, dir); } catch (_) {} } };
 }
 /* v78: "When to call 911" note on every Is it...? guide */
 const CALL911 = `<aside class="box c911" aria-label="When to call 911"><p class="bx-h">When to call 911</p><ul>
@@ -4162,7 +4183,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 18, 2026 (329)";
+const APP_VER = "Dec 18, 2026 (330)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);

@@ -538,7 +538,9 @@ function modeBind(m) {
     const cl = $("[data-pt-clr]", m); if (cl) cl.onclick = () => { ctx.clearRect(0, 0, cv.width, cv.height); bx.clearRect(0, 0, cb.width, cb.height); spots.length = 0; nAdd = 0; nS = 0; lastAdd = Date.now(); }; }
   const tl = $("[data-pt-tell]", m); if (tl) tl.onclick = () => { const t = $("#pt-tx", m).value.trim(), tp = $("#pt-tp", m).value.trim(); if (!t) return; p.dump ||= []; p.dump.unshift({ at: Date.now(), tp: tp.slice(0, 40), t: t.slice(0, 4000) }); if (p.dump.length > 50) p.dump.length = 50;
     crisis = CRISIS.test(t + " " + tp); said = crisis ? "I'm really glad you told me. Please reach a person too." : HEARD[Math.floor(Math.random() * HEARD.length)]; mark("tell"); H.render(); window.scrollTo(0, 0); };
-  const tx = $("#pt-tx", m); if (tx) tx.oninput = () => { if (CRISIS.test(tx.value) && !crisis) { crisis = true; said = "I'm here. Please reach a person too."; const v = tx.value, tp = $("#pt-tp", m).value; H.render(); const t2 = $("#pt-tx"); if (t2) { t2.value = v; t2.focus(); } const p2 = $("#pt-tp"); if (p2) p2.value = tp; } };
+  const tx = $("#pt-tx", m); if (tx) tx.oninput = () => { if (CRISIS.test(tx.value) && !crisis) { crisis = true; said = "I'm here. Please reach a person too."; /* v330: show the crisis help in place; the text box is not rebuilt, so typing, the caret and phone keyboards are undisturbed */
+    const t = document.createElement("template"); t.innerHTML = view(); const nd = $(".pt-drow", t.content), od = $(".pt-drow", m), cri = $(".pt-cri", t.content), own = $(".pt-own", m);
+    if (nd && od) od.replaceWith(nd); if (cri && own && !$(".pt-cri", m)) { own.before(cri); const so = $("[data-pt-sos]", m); if (so) so.onclick = () => { stopMode(); mode = null; H.nav("sos"); }; } } };
   $$("[data-pt-del]", m).forEach((b) => b.onclick = () => { if (!confirm("Delete this note?")) return; p.dump.splice(+b.dataset.ptDel, 1); save(); H.render(); });
   const so = $("[data-pt-sos]", m); if (so) so.onclick = () => { stopMode(); mode = null; H.nav("sos"); };
   const hm = $("#pt-hum", m); if (hm) hm.onchange = () => { HG().hum = hm.checked; save(); hm.checked ? humOn() : humOff(); };
