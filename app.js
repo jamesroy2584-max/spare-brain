@@ -49,6 +49,8 @@ const fmtAt = (at) => { if (!at) return ""; const [h, m] = at.split(":").map(Num
 // minutes from now until today's due time (negative = passed), or null
 const atLeft = (t) => { if (!t.at || dueDays(t.due) !== 0) return null; const [h, m] = t.at.split(":").map(Number); const x = new Date(); x.setHours(h, m, 0, 0); return Math.round((x - Date.now()) / 6e4); };
 const inMins = (n) => n < 60 ? `${n} min` : n < 120 && n % 60 ? `1 hr ${n % 60} min` : `${Math.round(n / 60)} hr`;
+// v335: a saved-for-later entry shows its date plainly, never as due or overdue
+const laterDate = (t) => { if (!t.due) return ""; const [y, m, d] = t.due.split("-").map(Number); return "Date set: " + new Date(y, m - 1, d).toLocaleDateString(undefined, { month: "short", day: "numeric" }) + (t.at ? " at " + fmtAt(t.at) : ""); };
 const whenLabel = (iso, at) => { const d = dueDays(iso); if (d == null) return ""; const [y, m, dd] = iso.split("-").map(Number), x = new Date(y, m - 1, dd);
   return (d === 1 ? "tomorrow" : d < 7 ? x.toLocaleDateString(undefined, { weekday: "long" }) : x.toLocaleDateString(undefined, { month: "short", day: "numeric" })) + (at ? " at " + fmtAt(at) : ""); };
 const dueLabel = (iso, at) => {
@@ -124,7 +126,10 @@ const nowH = () => { const d = new Date(); return d.getHours() + d.getMinutes() 
 const inWin = ([a, b]) => { const h = nowH(); return (h >= a && h < b) || (h + 24 >= a && h + 24 < b); };
 const hLbl = (h) => { h = h % 24; return h === 0 ? "midnight" : h === 12 ? "noon" : h < 12 ? h + " AM" : h - 12 + " PM"; };
 const winLabel = (w) => { const k = Object.keys(TODW).find((x) => TODW[x][0] === w[0] && TODW[x][1] === w[1]); return k ? `in the ${TOD.find((x) => x[0] === k)[1].toLowerCase()}`.replace("in the night", "at night") + ` (${hLbl(w[0])} to ${hLbl(w[1])})` : `between ${hLbl(w[0])} and ${hLbl(w[1])}`; };
-const active = () => S.tasks.filter((t) => !t.done && !(t.snooze && t.snooze > Date.now()));
+const active = () => S.tasks.filter((t) => !t.done && !t.later && !(t.snooze && t.snooze > Date.now())); // v335: Save for later stays out of every picker and plan
+let laterOpen = false;
+// v335: Save for later. Same entry, same id and type; only the flag goes. Its date, repeat and reminders count again from now on.
+function makeActive(t) { if (!t || !t.later) return; delete t.later; save(); render(); toast(`"${t.title}" is active on your List now.`, () => { t.later = 1; save(); render(); }); }
 const repResting = (t) => t.rep > 0 && !t.done && (t.lastDone || 0) > 0 && (dueDays(t.due) ?? 0) > 0; // repeat done, next one not due yet
 const todayRanked = (ctx) => ranked(ctx || S.ctx).filter((r) => !repResting(r.t) && !RT.missed(r.t)); // missed routines sit on the routine card, not your Top 3 // Today screen: finished repeats live in the list's "Done for now" group
 // v248: one shared Top 3 order (Today card, the bot, check-in). Today's tasks first, fit or not, then other days.
@@ -237,7 +242,7 @@ const minsNow = () => { const d = new Date(); return d.getHours() * 60 + d.getMi
 const hm = (s) => { const [h, m] = (s || "").split(":").map(Number); return h * 60 + (m || 0); };
 function mealOpen() { // an eating task on today's List, not done yet, within 2 hours of its time (or untimed and due today or earlier)
   const d = isoOff(0), no = S.food?.mlNo || {}, now = minsNow();
-  const L = S.tasks.filter((t) => !t.done && mealKind(t) && no[t.id] !== d && (t.rt ? t.due === d && !RT.doneOn(t, d) : !t.due || t.due <= d))
+  const L = S.tasks.filter((t) => !t.done && !t.later && mealKind(t) && no[t.id] !== d && (t.rt ? t.due === d && !RT.doneOn(t, d) : !t.due || t.due <= d))
     .map((t) => [t, t.at ? Math.abs(hm(t.at) - now) : 90]).filter(([, g]) => g <= 120).sort((a, b) => a[1] - b[1]);
   return L.length ? L[0][0] : null;
 }
@@ -937,7 +942,7 @@ const SLP = (() => {
   const nextDay = () => isoOff(new Date().getHours() < 12 ? 0 : 1);
   function heavy() { // tomorrow's hard or early tasks: the ones a short night costs most
     const nd = nextDay(), wk = mOf(win().wake);
-    return S.tasks.filter((t) => !t.done && !t.rt && t.due && t.due <= nd && !(t.snooze && t.snooze > Date.now() + 864e5) && (t.eff === 3 || (t.due === nd && t.at && mOf(t.at) < wk + 180)))
+    return S.tasks.filter((t) => !t.done && !t.later && !t.rt && t.due && t.due <= nd && !(t.snooze && t.snooze > Date.now() + 864e5) && (t.eff === 3 || (t.due === nd && t.at && mOf(t.at) < wk + 180)))
       .sort((a, b) => (a.at || "99").localeCompare(b.at || "99")).slice(0, 3);
   }
   const hvLi = (t) => `<li><b>${esc(t.title)}</b>${t.at ? " · " + esc(fmtAt(t.at)) : ""}${t.eff === 3 ? " · hard effort" : t.at ? " · early" : ""} <button class="lnk" data-slp-open="${esc(t.id)}">Open</button></li>`;
@@ -998,7 +1003,7 @@ const SLP = (() => {
   function setD() {
     let dl = $("#slp-d"); if (!dl) { dl = document.createElement("dialog"); dl.id = "slp-d"; dl.className = "mini wit-d"; dl.setAttribute("aria-label", "Sleep window"); document.body.appendChild(dl); }
     const w = win(), tp = taps(), rb = rtAt("bedtime"), ru = rtAt("up"), nd = nextDay();
-    const early = S.tasks.filter((t) => !t.done && !t.rt && t.due === nd && t.at).sort((a, b) => a.at.localeCompare(b.at))[0];
+    const early = S.tasks.filter((t) => !t.done && !t.later && !t.rt && t.due === nd && t.at).sort((a, b) => a.at.localeCompare(b.at))[0];
     const S2 = [];
     if (tp) S2.push([tp.bed, tp.wake, `Your Bed and Up taps: ${fmtAt(tp.bed)} to ${fmtAt(tp.wake)}, ${hTxt(tp.hrs)} on average over ${tp.n} night${tp.n > 1 ? "s" : ""}${tp.n < 5 ? " (a few more nights makes this surer)" : ""}.${tp.spread >= 2 ? ` Your bed time varied by about ${hTxt(tp.spread)}.` : ""}`]);
     if (rb && ru) S2.push([atOf(mOf(rb) + 30), ru, `Your routines: bedtime routine at ${fmtAt(rb)}, up at ${fmtAt(ru)}.`]);
@@ -1052,7 +1057,7 @@ const COACH = window.NMCoach({ inlineGuide: true, fit: (t) => !!t.fit, meta: (t)
 function finishSR(sr) {
   sr = { ...sr, at: Date.now() };
   if (sr.tags || sr.typed != null) { sr.note = [...(sr.tags || []), sr.typed || ""].filter(Boolean).map((x, i) => i ? x.charAt(0).toLowerCase() + x.slice(1) : x).join(", "); }
-  if (sr.fire !== "emergency") { const open = S.tasks.filter((t) => !t.done && t.due), dd = open.map((t) => dueDays(t.due)); sr.fire = dd.some((d) => d < 0) ? "overdue" : dd.some((d) => d === 0) ? "today" : "none"; }
+  if (sr.fire !== "emergency") { const open = S.tasks.filter((t) => !t.done && !t.later && t.due), dd = open.map((t) => dueDays(t.due)); sr.fire = dd.some((d) => d < 0) ? "overdue" : dd.some((d) => d === 0) ? "today" : "none"; }
   /* v331: a check-in with every question skipped saves nothing to Health history (it would count as a day "with a record").
      Whatever is saved is named on the plan: Health history, Felt off in Quick log, care tasks on the List. */
   const any = [sr.time, sr.fuel, sr.loc, sr.body, sr.pain, sr.sleep, sr.note].some((v) => v != null && v !== "") || [sr.head, sr.sym, sr.tt].some((v) => (v || []).length);
@@ -1358,7 +1363,7 @@ function readHTML(sr) { const P = readPairs(sr); return P.length ? P.map(([k, v]
 // v263: real task names instead of "Something's due today"
 function dueLine(sr) {
   if (sr.fire === "emergency") return "You picked Emergency.";
-  const open = S.tasks.filter((t) => !t.done && t.due), od = open.filter((t) => dueDays(t.due) < 0).sort((a, b) => a.due.localeCompare(b.due)), td = open.filter((t) => dueDays(t.due) === 0).sort((a, b) => (a.at || "99").localeCompare(b.at || "99"));
+  const open = S.tasks.filter((t) => !t.done && !t.later && t.due), od = open.filter((t) => dueDays(t.due) < 0).sort((a, b) => a.due.localeCompare(b.due)), td = open.filter((t) => dueDays(t.due) === 0).sort((a, b) => (a.at || "99").localeCompare(b.at || "99"));
   const nm = (t, late) => `${t.title} (${late ? (-dueDays(t.due) === 1 ? "1 day late" : -dueDays(t.due) + " days late") : t.at ? fmtClock(t.at) : "any time today"})`;
   const lst = (L, late) => L.slice(0, 2).map((t) => nm(t, late)).join(", ") + (L.length > 2 ? `, and ${L.length - 2} more` : "");
   const out = [];
@@ -1445,7 +1450,7 @@ function vBrief() {
     : gf ? `Nothing on your list fits your time and energy right now. Try the "${g.title}" guide${wy ? `, picked because you checked in with ${wy}` : ""}. ${where1}`
     : "";
   const listPart = sr.loc === "trapped" || emerg ? "" : !R.length
-    ? `<section class="empty"><h2>${active().some(repResting) ? "All caught up. Your repeating tasks are done for now." : S.tasks.some((t) => !t.done) ? "Everything on your list is snoozed." : "Your list is empty."}</h2><p class="muted">Add what's on your plate and I'll rank it next time.</p><div class="cta-row"><button class="btn primary" data-act="add">Add a task</button><button class="btn ghost" id="b-demo">Load example tasks</button></div></section>`
+    ? `<section class="empty"><h2>${active().some(repResting) ? "All caught up. Your repeating tasks are done for now." : S.tasks.some((t) => !t.done && !t.later) ? "Everything on your list is snoozed." : S.tasks.some((t) => !t.done && t.later) ? "Nothing active. Your saved-for-later tasks wait on your List." : "Your list is empty."}</h2><p class="muted">Add what's on your plate and I'll rank it next time.</p><div class="cta-row"><button class="btn primary" data-act="add">Add a task</button><button class="btn ghost" id="b-demo">Load example tasks</button></div></section>`
     : top && top.early && S.hsMin === top.t.id ? nxToday + `<section class="nx-min"><p class="eyebrow">Head start on tomorrow</p><p class="nx-min-t">${esc(top.t.title)}</p><button class="btn ghost" data-hs="show" data-id="${top.t.id}">Show it</button></section>`
     : top ? nxToday + card(top, top.early ? "Head start on tomorrow" : multi ? "After the guides: your task" : gf ? "After the guide: your task" : "Suggested task", nxNote, top.early ? `<button class="btn ghost sm nx-hide" data-hs="min" data-id="${top.t.id}">Minimize</button>` : "")
     : `<section class="empty"><h2>Nothing on your list fits right now.</h2><p class="muted">Closest is <b>${esc(R[0].t.title)}</b> (${R[0].why.filter((w) => !w.up).map((w) => esc(w.txt.toLowerCase())).join("; ") || "can't do it from here"}).</p></section>`;
@@ -1618,10 +1623,10 @@ function dtFromTask(t) {
   const e = dtOfTask(t); if (e) return dtEdit(e);
   dtEdit(null, { name: t.title.slice(0, 80), date: t.due && t.due >= isoOff(0) ? t.due : isoOff(1), kind: "event", yearly: false, prep: [1], tid: t.id });
 }
-const dtTasks = () => S.tasks.filter((x) => !x.done && !x.rt && !x.rep && !dtOfTask(x) && x.due && x.due >= isoOff(0)).map((x) => ({ id: "t:" + x.id, key: "task", task: x, name: x.title, cat: "task", date: x.due, end: x.due, days: 1, note: (x.at ? fmtAt(x.at) + " · " : "") + "On your list" }));
+const dtTasks = () => S.tasks.filter((x) => !x.done && !x.later && !x.rt && !x.rep && !dtOfTask(x) && x.due && x.due >= isoOff(0)).map((x) => ({ id: "t:" + x.id, key: "task", task: x, name: x.title, cat: "task", date: x.due, end: x.due, days: 1, note: (x.at ? fmtAt(x.at) + " · " : "") + "On your list" }));
 function dtAgenda() {
   const td = isoOff(0), L = RT.todays(), dn = L.filter((x) => RT.doneOn(x, td)).length, nx = L.find((x) => !RT.doneOn(x, td) && !RT.missed(x));
-  const T = S.tasks.filter((x) => !x.done && !x.rt && x.due && x.due <= td && !repResting(x) && !(x.snooze && x.snooze > Date.now())).sort((a, b) => (a.due || "").localeCompare(b.due || "") || (a.at || "99").localeCompare(b.at || "99"));
+  const T = S.tasks.filter((x) => !x.done && !x.later && !x.rt && x.due && x.due <= td && !repResting(x) && !(x.snooze && x.snooze > Date.now())).sort((a, b) => (a.due || "").localeCompare(b.due || "") || (a.at || "99").localeCompare(b.at || "99"));
   const row = (lab, b, sub, btn) => `<li class="dt-row task"><span class="dt-n soon">${esc(lab)}</span><span class="dt-b"><b>${esc(b)}</b>${sub ? `<span class="muted sm">${esc(sub)}</span>` : ""}</span>${btn}</li>`;
   const rows = [
     ...(L.length ? [row(nx ? fmtAt(nx.at) : "Routine", "Daily routine: " + dn + " of " + L.length + " done", nx ? "Next: " + nx.title : dn === L.length ? "All done" : "", `<button class="btn ghost sm" data-go-rt>Open</button>`)] : []),
@@ -2947,8 +2952,9 @@ function vTask() {
     <div class="next-h"><p class="eyebrow">Your task</p><button class="linkish tk-sz" id="tk-sz" aria-expanded="${!mini}">${mini ? "Show details" : "Hide details"}</button></div>
     <h1 id="tk-t">${esc(t.title)}</h1>
     ${mini ? "" : `<p class="meta tk-m">${taskMeta(t)}</p>${bn ? `<p class="muted sm">${esc(PET.rawName())} is right here with you.</p>` : ""}`}
+    ${t.later && !t.done ? `<div class="box tip tk-later" role="status"><p><b>Saved for later.</b> It stays out of your Top 3, Just tell me what to do, and daily plans.</p><button class="btn primary sm" data-unlater="${t.id}">Make active</button></div>` : ""}
     <div class="tk-acts"><button class="btn good lg" data-tk-done><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-11"/></svg>Done</button><button class="btn ghost lg" data-act="edit" data-id="${t.id}">Edit details</button><button class="btn ghost lg" data-tk-brk>Take a break</button></div>
-    ${mini ? "" : `<div class="tk-acts2">${g && !DC.isHc(t) && !t.fit && !t.toy ? "" : `<button class="btn primary" data-act="start" data-id="${t.id}">${esc(start)}</button>`}<button class="btn ghost sm" data-act="snooze" data-id="${t.id}" aria-expanded="${snoozeOpen}">Snooze</button>${dtBtn(t, "sm")}</div>
+    ${mini ? "" : `<div class="tk-acts2">${g && !DC.isHc(t) && !t.fit && !t.toy ? "" : `<button class="btn primary" data-act="start" data-id="${t.id}">${esc(start)}</button>`}${t.later ? "" : `<button class="btn ghost sm" data-act="snooze" data-id="${t.id}" aria-expanded="${snoozeOpen}">Snooze</button>${dtBtn(t, "sm")}`}</div>
     <div class="snooze" ${snoozeOpen ? "" : "hidden"}><button class="btn ghost sm" data-sn="rest" data-id="${t.id}">Skip today</button><span class="lbl">Snooze until</span><button class="btn ghost sm" data-sn="hour" data-id="${t.id}">1 hour</button><button class="btn ghost sm" data-sn="tonight" data-id="${t.id}">Tonight</button><button class="btn ghost sm" data-sn="tomorrow" data-id="${t.id}">Tomorrow</button><button class="btn ghost sm" data-sn="week" data-id="${t.id}">Next week</button></div>`}
   </article>
   ${body}
@@ -2956,6 +2962,7 @@ function vTask() {
 }
 function bTask(m) {
   const t = S.tasks.find((x) => x.id === taskId);
+  $$("[data-unlater]", m).forEach((b) => b.onclick = () => makeActive(S.tasks.find((x) => x.id === b.dataset.unlater)));
   if (t && gOf(t)) bGuide(m);
   bindActs(m);
   $$("[data-tk-done]", m).forEach((b) => b.onclick = () => { if (!t) return; complete(t); if (taskPet) { const w = taskPet, n = NAV[NAV.length - 1]; taskPet = null; if (n && n.v === "pet") NAV.pop(); PET.setStay(w); go("pet", { back: 1 }); window.scrollTo(0, 0); return; } navBack(); });
@@ -3051,12 +3058,13 @@ function vList() {
   const counts = {}; RA.forEach((r) => counts[r.t.cat] = (counts[r.t.cat] || 0) + 1);
   const hasCat = {}; R.forEach((r) => hasCat[r.t.cat] = 1);
   const nToday = R.filter((r) => avToday(r.t)).length, nDue = R.filter((r) => dueTodayT(r.t)).length, filt = listAv !== "any" || listCats.size > 0;
-  const snoozed = S.tasks.filter((t) => !t.done && t.snooze && t.snooze > Date.now());
+  const snoozed = S.tasks.filter((t) => !t.done && !t.later && t.snooze && t.snooze > Date.now());
+  const saved = S.tasks.filter((t) => !t.done && t.later).sort((a, b) => (b.created || 0) - (a.created || 0)); // v335
   const done = S.tasks.filter((t) => t.done).sort((a, b) => b.done - a.done);
   const doneToday = done.filter((t) => t.done >= today0()).length + S.tasks.filter((t) => !t.done && t.rep > 0 && (t.lastDone || 0) >= today0()).length;
   const emptyF = listCats.size ? "No tasks match these filters." : listAv === "today" ? "Nothing on your list is available to do today." : listAv === "due" ? "Nothing on your list is due today or overdue." : "No tasks match these filters.";
   return `<section class="list-h">
-      <div><h1>Your list</h1><p class="muted">${R.length} to do${doneToday ? ` · ${doneToday} done today` : ""}. ${S.lastSitrep ? "Ranked for your last check-in." : "No check-in yet, so time and energy are a guess."}</p></div>
+      <div><h1>Your list</h1><p class="muted">${R.length} to do${doneToday ? ` · ${doneToday} done today` : ""}${saved.length ? ` · ${saved.length} saved for later` : ""}. ${S.lastSitrep ? "Ranked for your last check-in." : "No check-in yet, so time and energy are a guess."}</p></div>
       <div class="cta-row"><button class="btn ghost" data-go-rt>Routines</button><button class="btn ghost" data-act="adddate">Add a date</button><button class="lnk wit-l" data-wit-pop="both">What are these?</button><button class="btn primary" data-act="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add task</button></div>
     </section>
     ${mealAsk()}${dtListBox()}
@@ -3075,6 +3083,7 @@ function vList() {
     ${shown.length ? `<ol class="tasks">${shown.map((r, i) => taskRow(r.t, i + 1, r)).join("")}</ol>`
       : filt && R.length ? `<div class="empty sm lf-empty"><p>${emptyF}</p><div class="cta-row">${listAv !== "any" ? `<button class="btn ghost" data-lav="any">Show any day</button>` : ""}<button class="btn ghost" data-lf-clr>Clear filters</button></div></div>`
       : `<div class="empty sm"><p class="muted">Nothing here.</p><div class="cta-row"><button class="btn ghost" data-act="add">Add one</button></div></div>`}
+    ${saved.length ? `<details class="grp" id="saved-later"${laterOpen ? " open" : ""}><summary>Saved for later (${saved.length})</summary><p class="muted sm grp-n">Kept for someday. They stay out of your Top 3, Just tell me what to do, and daily plans until you make them active.</p><ol class="tasks">${saved.map((t) => taskRow(t, null, null, "later")).join("")}</ol></details>` : ""}
     ${rest.length ? `<details class="grp" id="rep-rest"><summary>Done for now (${rest.length})</summary><p class="muted sm grp-n">Repeating tasks you finished. Each one comes back on its next date.</p><ol class="tasks">${rest.map((r) => taskRow(r.t, null, null, "resting")).join("")}</ol></details>` : ""}
     ${snoozed.length ? `<details class="grp"><summary>Snoozed (${snoozed.length})</summary><ol class="tasks">${snoozed.map((t) => taskRow(t, null, null, "snoozed")).join("")}</ol></details>` : ""}
     ${done.length ? `<details class="grp"><summary>Done (${done.length})</summary><ol class="tasks">${done.slice(0, 30).map((t) => taskRow(t, null, null, "done")).join("")}</ol><button class="btn ghost sm" id="clear-done">Clear done tasks</button></details>` : ""}`;
@@ -3082,8 +3091,8 @@ function vList() {
 const gOf = (t) => (t.guide && GUIDES.find((x) => x.id === t.guide)) || null;
 function taskRow(t, rank, r, state = "") {
   const st = stats(t);
-  const meta = [state === "resting" ? ((t.lastDone || 0) >= today0() ? "Done today · back " : "Back ") + whenLabel(t.due, t.at) : dueLabel(t.due, t.at), (st.avg ? "Usually " : "") + fmtMins(effMins(t)), t.where && t.where !== "any" ? WHERE.find((w) => w[0] === t.where)[1] : "", st.done ? `Done ${st.done}×` : "", t.imp === 3 ? "High importance" : "", !state && (dueDays(t.due) ?? 0) > 0 ? (canEarly(t) ? "OK to do early" : "Waits for its date") : "", t.rep === 1 && t.dow?.length ? RT.daysTxt(t.dow) : t.rep ? "Repeats" : "", RT.listTag(t)].filter(Boolean);
-  const overdue = dueDays(t.due) != null && dueDays(t.due) < 0 && !t.done;
+  const meta = [state === "later" ? "Saved for later" : "", state === "resting" ? ((t.lastDone || 0) >= today0() ? "Done today · back " : "Back ") + whenLabel(t.due, t.at) : t.later ? laterDate(t) : dueLabel(t.due, t.at), (st.avg ? "Usually " : "") + fmtMins(effMins(t)), t.where && t.where !== "any" ? WHERE.find((w) => w[0] === t.where)[1] : "", st.done ? `Done ${st.done}×` : "", t.imp === 3 ? "High importance" : "", !state && (dueDays(t.due) ?? 0) > 0 ? (canEarly(t) ? "OK to do early" : "Waits for its date") : "", t.rep === 1 && t.dow?.length ? RT.daysTxt(t.dow) : t.rep ? "Repeats" : "", RT.listTag(t)].filter(Boolean);
+  const overdue = dueDays(t.due) != null && dueDays(t.due) < 0 && !t.done && !t.later;
   return `<li class="task ${state} ${overdue ? "overdue" : ""}">
     ${state === "resting" ? `<button class="chk on" data-repundo="${t.id}" aria-label="Undo: mark ${esc(t.title)} not done"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-11"/></svg></button>`
       : state === "done" ? `<button class="chk on" data-undone="${t.id}" aria-label="Mark ${esc(t.title)} not done"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-11"/></svg></button>`
@@ -3095,6 +3104,7 @@ function taskRow(t, rank, r, state = "") {
     ${gOf(t) ? `<button class="g-link" data-guide="${t.guide}" aria-label="Open guide: ${esc(gOf(t).title)}">${t.photo ? `<span class="thumb">${annoHTML(t, { cls: "sm" })}</span>` : `<span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M9 4v12"/></svg></span>`}<span class="g-lt">Open guide</span></button>`
       : t.photo ? `<div class="thumb" aria-hidden="true">${annoHTML(t, { cls: "sm" })}</div>` : ""}
     ${state === "snoozed" ? `<button class="btn ghost sm" data-unsnooze="${t.id}">Wake up</button>` : ""}
+    ${state === "later" ? `<button class="btn ghost sm" data-unlater="${t.id}" aria-label="Make active: ${esc(t.title)}">Make active</button>` : ""}
     ${state === "done" ? `<button class="btn ghost sm" data-again="${t.id}">Do again</button>` : ""}
   </li>`;
 }
@@ -3111,6 +3121,7 @@ function bList(m) {
     const o = S.tasks.find((x) => x.id === b.dataset.again);
     const t = newTask({ ...JSON.parse(JSON.stringify(o)), id: uid(), created: Date.now(), done: null, snooze: null, skips: 0, due: null });
     if (o.photo?.kind === "idb") t.photo = { ...o.photo };
+    delete t.later; // v335: Do again puts the new copy on the active list
     S.tasks.push(t); o.again = true; save(); render(); toast(`Back on your list. ${stats(t).avg ? `Usually takes you ${fmtMins(stats(t).avg)}.` : ""}`);
   });
   $$("[data-repundo]", m).forEach((b) => b.onclick = () => {
@@ -3120,6 +3131,8 @@ function bList(m) {
     save(); render(); toast("Back on your list for today.");
   });
   $$("[data-unsnooze]", m).forEach((b) => b.onclick = () => { const t = S.tasks.find((x) => x.id === b.dataset.unsnooze); t.snooze = null; save(); render(); });
+  $$("[data-unlater]", m).forEach((b) => b.onclick = () => makeActive(S.tasks.find((x) => x.id === b.dataset.unlater)));
+  const sl = $("#saved-later", m); if (sl) sl.ontoggle = () => { laterOpen = sl.open; };
   const cd = $("#clear-done", m);
   if (cd) cd.onclick = async () => { if (await confirmBox("Clear all done tasks? Repeating tasks aren't affected.", "Clear")) { const gone = S.tasks.filter((t) => t.done); gone.forEach((t) => t.photo?.kind === "idb" && photos.del(t.photo.key)); S.tasks = S.tasks.filter((t) => !t.done); save(); render(); } };
 }
@@ -3298,6 +3311,9 @@ function openEditor(t, pre, hold) {
   $("#ed-title").textContent = t ? "Edit task" : "New task";
   $("#f-title").value = E.title; $("#f-due").value = E.due || ""; $("#f-at").value = E.at || ""; $("#f-rep").value = String(E.rep || 0); $("#f-notes").value = E.notes || "";
   chipRadios($("#f-cat"), Object.entries(CATS).map(([k, v]) => [k, v.label, v.color]), E.cat, (v) => { E.cat = v; titleSugg(); stepSugg(); });
+  // v335: Save for later. Offered when adding, and on entries already saved. Active stays the default.
+  $("#f-later-w").hidden = !(E._isNew || E.later);
+  chipRadios($("#f-later"), [["0", "Yes, it's active"], ["1", "Save for later"]], E.later ? "1" : "0", (v) => { if (v === "1") E.later = 1; else delete E.later; });
   chipRadios($("#f-mins"), MINS.map((m) => [String(m), fmtMins(m)]), String(E.mins), (v) => E.mins = +v);
   chipRadios($("#f-imp"), IMP.map(([v, l]) => [String(v), l]), String(E.imp), (v) => E.imp = +v);
   chipRadios($("#f-eff"), EFF.map(([v, l]) => [String(v), l]), String(E.eff), (v) => E.eff = +v);
@@ -3345,7 +3361,7 @@ $("#ed-form").onsubmit = async (e) => {
   { const was = S.tasks.find((x) => x.id === E.id)?.dpic; if (was && was !== E.dpic) NMPic.del(was); if (!E.dpic) { delete E.dpic; delete E.dar; } }
   const i = S.tasks.findIndex((x) => x.id === E.id);
   if (i >= 0) S.tasks[i] = E; else S.tasks.push(E);
-  S.started = true; store.last = save(); ed.close(); render(); toast(store.last !== "ok" && store.persistent ? "Changed, but this phone didn't save it. Make a backup soon." : isNew ? "Added to your List." : madeMine ? "Task saved. You changed it, so it's yours now. The app won't clear it." : "Task saved.");
+  S.started = true; store.last = save(); ed.close(); render(); toast(store.last !== "ok" && store.persistent ? "Changed, but this phone didn't save it. Make a backup soon." : isNew ? (E.later ? "Saved for later on your List." : "Added to your List.") : madeMine ? "Task saved. You changed it, so it's yours now. The app won't clear it." : "Task saved.");
 };
 // v262: one shared photo piece for meds, Where I put it, Felt off, and "done looks like". Take or choose, saved on this phone.
 const NMPic = window.NMPic = {
@@ -4334,7 +4350,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 19, 2026 (334)";
+const APP_VER = "Dec 21, 2026 (335)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -4450,7 +4466,7 @@ var MVT = window.NMSteps({ $, $$, esc, isoOff, save, toast, S: () => S, render: 
 if (/[?&]qa\b/.test(location.search)) window.__mv = MVT.qa;
 // v220: pocket radio buddy (phase 1)
 let petFrom = "toys";
-const taskMeta = (t) => `${t.cat && CATS[t.cat] ? catChip(t.cat) : ""}<span>${[dueLabel(t.due, t.at), "About " + fmtMins(effMins(t)), EFF[(t.eff || 2) - 1][1] + " effort", t.rep ? "Repeats" : ""].filter(Boolean).map(esc).join(" · ")}</span>`; // v226
+const taskMeta = (t) => `${t.cat && CATS[t.cat] ? catChip(t.cat) : ""}<span>${[t.later ? laterDate(t) : dueLabel(t.due, t.at), "About " + fmtMins(effMins(t)), EFF[(t.eff || 2) - 1][1] + " effort", t.rep ? "Repeats" : ""].filter(Boolean).map(esc).join(" · ")}</span>`; // v226
 let petWith = null; // v225: doing a list task "with" the helper bot on its own screen
 const petStart = (id, title) => { const t = S.tasks.find((x) => x.id === id); if (!petCan(t)) return false; petWith = { id, title: title || t.title };
     if (DC.isHc(t)) { DC.start("pet"); go("dc"); }
@@ -4515,9 +4531,9 @@ function openMv() { const f = /^(coach|brief|sitrep)$/.test(view) ? "brief" : /^
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-mv]"); if (b) { e.preventDefault(); openMv(); } });
 const NMT = window.NMTrack({ go: (v) => go(v), relMood: (at) => REL.fromMood(at), foodBtn: () => !(S.food?.prof?.cond || []).includes("ed") || S.food.ask === true, food: () => { S.mealAsk = null; openFood(""); }, hOn: () => pickOn("health"), $, $$, esc, isoOff, save, toast, render: () => render(), S: () => S, medPick: () => MEDS.pick(), sick: () => openSF("sick"), hxDays: (f) => NMHX.days(f), nightLine: (n) => NIGHT.line(n), nightN: () => NIGHT.lastN(), nightWhy: () => NIGHT.lastWhy(),
   taskFor: (k) => { // the open one due now: today's, closest to this time (morning vs evening meds)
-    const L = S.tasks.filter((t) => !t.done && t.trk === k && !repResting(t) && !(t.due && dueDays(t.due) > 0)), nm = new Date().getHours() * 60 + new Date().getMinutes();
+    const L = S.tasks.filter((t) => !t.done && !t.later && t.trk === k && !repResting(t) && !(t.due && dueDays(t.due) > 0)), nm = new Date().getHours() * 60 + new Date().getMinutes();
     const dist = (t) => { if (!t.at) return 720; const [h, mm] = t.at.split(":").map(Number); return Math.abs(h * 60 + mm - nm); };
-    return L.sort((a, b) => dist(a) - dist(b))[0] || S.tasks.find((t) => !t.done && t.trk === k); },
+    return L.sort((a, b) => dist(a) - dist(b))[0] || S.tasks.find((t) => !t.done && !t.later && t.trk === k); },
   doneTask: (t) => { if (!repResting(t) && !(t.due && dueDays(t.due) > 0)) complete(t, 0, true); },
   addTask: (o) => { const t = newTask({ imp: 2, due: isoOff(0), ...o }); S.tasks.push(t); save(); toast("Added to your list, every day.", () => { S.tasks = S.tasks.filter((x) => x !== t); save(); render(); }); } });
 const RT = window.NMRoutines({ wit: (k) => witBox(k), $, $$, esc, isoOff, save, toast, render: () => render(), go: (v) => go(v), S: () => S, GUIDES, newTask: (o) => newTask(o), complete: (t) => complete(t), fmtAt, confirmBox, trkOn: () => NMT.on(), unauto: (id, at) => NMT.unauto(id, at),
@@ -4566,7 +4582,7 @@ document.addEventListener("click", (e) => {
 });
 (function micTitle() { const i = document.getElementById("f-title"); if (!i || !SRec || i.parentElement.classList.contains("mic-row")) return; const w = document.createElement("span"); w.className = "mic-row"; i.parentNode.insertBefore(w, i); w.appendChild(i); w.insertAdjacentHTML("beforeend", micBtn("f-title")); })();
 function allTimedIcs(aEl) {
-  const T = S.tasks.filter((t) => !t.done && t.due && t.at);
+  const T = S.tasks.filter((t) => !t.done && !t.later && t.due && t.at);
   if (!T.length) { aEl.removeAttribute("href"); return 0; }
   const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Spare Brain//Tasks//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
   for (const t of T) { const [h, mi] = t.at.split(":").map(Number), st = new Date(t.due + "T00:00"); st.setHours(h, mi, 0, 0); const en = new Date(st.getTime() + Math.max(15, t.mins || 15) * 6e4);
