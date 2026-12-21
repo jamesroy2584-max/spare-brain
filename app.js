@@ -3305,15 +3305,25 @@ function edDirty() { return !!E && ed.open && edSig() !== E0; }
 async function edAskClose() { if (!edDirty()) { ed.close(); return; } if (await confirmBox(E._isNew ? "Throw away this new task?" : "Throw away your changes to this task?", "Throw away", "Keep editing")) ed.close(); else setTimeout(() => $("#f-title").focus(), 30); }
 function edResume() { const h = edHold; if (!h || view !== h.v || (h.k && taskId !== h.k)) return; edHold = null; const live = h.E.id && S.tasks.find((x) => x.id === h.E.id); openEditor(live || null, null, h); toast("Your unsaved task changes are back."); }
 ed.addEventListener("cancel", (e) => { if (edDirty()) { e.preventDefault(); edAskClose(); } });
+// Routines, the daily health check and automatic care tasks have their own rules, so they stay active.
+const laterOk = (t) => !t.rt && !t.hc && !(t.care && !t.mine);
+function laterNote() {
+  const n = $("#f-later-n"); if (!n || !E) return; const due = $("#f-due").value, past = due && dueDays(due) < 0;
+  n.textContent = E.later ? "Stays on your List under Saved for later, out of your Top 3, Just tell me what to do, and daily plans. Its date stays as it is."
+    : past && S.tasks.find((x) => x.id === E.id)?.later ? "Its date has passed, so making it active shows it as overdue. Change the date first if you like." : "";
+  n.hidden = !n.textContent;
+}
+$("#f-due").addEventListener("input", () => laterNote());
 function openEditor(t, pre, hold) {
   E = hold ? JSON.parse(JSON.stringify(hold.E)) : t ? JSON.parse(JSON.stringify(t)) : newTask(pre || {});
   E._isNew = hold ? hold.E._isNew : !t;
   $("#ed-title").textContent = t ? "Edit task" : "New task";
   $("#f-title").value = E.title; $("#f-due").value = E.due || ""; $("#f-at").value = E.at || ""; $("#f-rep").value = String(E.rep || 0); $("#f-notes").value = E.notes || "";
   chipRadios($("#f-cat"), Object.entries(CATS).map(([k, v]) => [k, v.label, v.color]), E.cat, (v) => { E.cat = v; titleSugg(); stepSugg(); });
-  // v335: Save for later. Offered when adding, and on entries already saved. Active stays the default.
-  $("#f-later-w").hidden = !(E._isNew || E.later);
-  chipRadios($("#f-later"), [["0", "Yes, it's active"], ["1", "Save for later"]], E.later ? "1" : "0", (v) => { if (v === "1") E.later = 1; else delete E.later; });
+  // v335 repair: Active or Save for later, either way, on ordinary List entries. Active stays the default.
+  $("#f-later-w").hidden = !laterOk(E);
+  chipRadios($("#f-later"), [["0", "Active"], ["1", "Save for later"]], E.later ? "1" : "0", (v) => { if (v === "1") E.later = 1; else delete E.later; laterNote(); });
+  laterNote();
   chipRadios($("#f-mins"), MINS.map((m) => [String(m), fmtMins(m)]), String(E.mins), (v) => E.mins = +v);
   chipRadios($("#f-imp"), IMP.map(([v, l]) => [String(v), l]), String(E.imp), (v) => E.imp = +v);
   chipRadios($("#f-eff"), EFF.map(([v, l]) => [String(v), l]), String(E.eff), (v) => E.eff = +v);
@@ -3359,9 +3369,9 @@ $("#ed-form").onsubmit = async (e) => {
   if (E.care && !E.mine && !isNew) { const o = S.tasks.find((x) => x.id === E.id); const K = ["title", "notes", "cat", "mins", "imp", "eff", "rep", "where", "photo", "anno", "dpic", "guide", "dow"];
     if (o && K.some((k) => JSON.stringify(o[k] ?? null) !== JSON.stringify(E[k] ?? null))) { E.mine = Date.now(); madeMine = true; } }
   { const was = S.tasks.find((x) => x.id === E.id)?.dpic; if (was && was !== E.dpic) NMPic.del(was); if (!E.dpic) { delete E.dpic; delete E.dar; } }
-  const i = S.tasks.findIndex((x) => x.id === E.id);
+  const i = S.tasks.findIndex((x) => x.id === E.id), laterWas = i >= 0 && !!S.tasks[i].later;
   if (i >= 0) S.tasks[i] = E; else S.tasks.push(E);
-  S.started = true; store.last = save(); ed.close(); render(); toast(store.last !== "ok" && store.persistent ? "Changed, but this phone didn't save it. Make a backup soon." : isNew ? (E.later ? "Saved for later on your List." : "Added to your List.") : madeMine ? "Task saved. You changed it, so it's yours now. The app won't clear it." : "Task saved.");
+  S.started = true; store.last = save(); ed.close(); render(); toast(store.last !== "ok" && store.persistent ? "Changed, but this phone didn't save it. Make a backup soon." : isNew ? (E.later ? "Saved for later on your List." : "Added to your List.") : laterWas !== !!E.later ? (E.later ? "Saved for later. It's in Saved for later on your List." : "Active on your List now.") : madeMine ? "Task saved. You changed it, so it's yours now. The app won't clear it." : "Task saved.");
 };
 // v262: one shared photo piece for meds, Where I put it, Felt off, and "done looks like". Take or choose, saved on this phone.
 const NMPic = window.NMPic = {
@@ -4350,7 +4360,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 21, 2026 (335)";
+const APP_VER = "Dec 21, 2026 (336)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
