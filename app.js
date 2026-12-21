@@ -127,7 +127,6 @@ const inWin = ([a, b]) => { const h = nowH(); return (h >= a && h < b) || (h + 2
 const hLbl = (h) => { h = h % 24; return h === 0 ? "midnight" : h === 12 ? "noon" : h < 12 ? h + " AM" : h - 12 + " PM"; };
 const winLabel = (w) => { const k = Object.keys(TODW).find((x) => TODW[x][0] === w[0] && TODW[x][1] === w[1]); return k ? `in the ${TOD.find((x) => x[0] === k)[1].toLowerCase()}`.replace("in the night", "at night") + ` (${hLbl(w[0])} to ${hLbl(w[1])})` : `between ${hLbl(w[0])} and ${hLbl(w[1])}`; };
 const active = () => S.tasks.filter((t) => !t.done && !t.later && !(t.snooze && t.snooze > Date.now())); // v335: Save for later stays out of every picker and plan
-let laterOpen = false;
 // v335: Save for later. Same entry, same id and type; only the flag goes. Its date, repeat and reminders count again from now on.
 function makeActive(t) { if (!t || !t.later) return; delete t.later; save(); render(); toast(`"${t.title}" is active on your List now.`, () => { t.later = 1; save(); render(); }); }
 const repResting = (t) => t.rep > 0 && !t.done && (t.lastDone || 0) > 0 && (dueDays(t.due) ?? 0) > 0; // repeat done, next one not due yet
@@ -3051,20 +3050,21 @@ const avToday = (t) => { const d = dueDays(t.due); return d == null || d <= 0 ||
 const dueTodayT = (t) => { const d = dueDays(t.due); return d != null && d <= 0; };
 const AVF = { today: avToday, due: dueTodayT };
 function vList() {
-  const R0 = ranked({ ...S.ctx, cat: "any" }, false), rest = R0.filter((r) => repResting(r.t)).sort((a, b) => (a.t.due || "").localeCompare(b.t.due || "")), R = R0.filter((r) => !repResting(r.t));
+  // v337: List browsing shows saved-for-later entries as normal rows. Only this view adds them; ranked() and every picker still leave them out.
+  const lx = { ...S.ctx, cat: "any" }, sv = S.tasks.filter((t) => !t.done && t.later && !(t.snooze && t.snooze > Date.now())).map((t) => ({ t, ...score(t, lx) }));
+  const R0 = [...ranked(lx, false), ...sv].sort((a, b) => (b.fits - a.fits) || (b.s - a.s)), rest = R0.filter((r) => repResting(r.t)).sort((a, b) => (a.t.due || "").localeCompare(b.t.due || "")), R = R0.filter((r) => !repResting(r.t));
   [...listCats].forEach((k) => { if (!CATS[k]) listCats.delete(k); });
   const RA = AVF[listAv] ? R.filter((r) => AVF[listAv](r.t)) : R;
   const shown = listOrder(RA.filter((r) => !listCats.size || listCats.has(r.t.cat)));
   const counts = {}; RA.forEach((r) => counts[r.t.cat] = (counts[r.t.cat] || 0) + 1);
   const hasCat = {}; R.forEach((r) => hasCat[r.t.cat] = 1);
-  const nToday = R.filter((r) => avToday(r.t)).length, nDue = R.filter((r) => dueTodayT(r.t)).length, filt = listAv !== "any" || listCats.size > 0;
-  const snoozed = S.tasks.filter((t) => !t.done && !t.later && t.snooze && t.snooze > Date.now());
-  const saved = S.tasks.filter((t) => !t.done && t.later).sort((a, b) => (b.created || 0) - (a.created || 0)); // v335
+  const nAct = R.filter((r) => !r.t.later).length, nToday = R.filter((r) => avToday(r.t)).length, nDue = R.filter((r) => dueTodayT(r.t)).length, filt = listAv !== "any" || listCats.size > 0;
+  const snoozed = S.tasks.filter((t) => !t.done && t.snooze && t.snooze > Date.now());
   const done = S.tasks.filter((t) => t.done).sort((a, b) => b.done - a.done);
   const doneToday = done.filter((t) => t.done >= today0()).length + S.tasks.filter((t) => !t.done && t.rep > 0 && (t.lastDone || 0) >= today0()).length;
   const emptyF = listCats.size ? "No tasks match these filters." : listAv === "today" ? "Nothing on your list is available to do today." : listAv === "due" ? "Nothing on your list is due today or overdue." : "No tasks match these filters.";
   return `<section class="list-h">
-      <div><h1>Your list</h1><p class="muted">${R.length} to do${doneToday ? ` · ${doneToday} done today` : ""}${saved.length ? ` · ${saved.length} saved for later` : ""}. ${S.lastSitrep ? "Ranked for your last check-in." : "No check-in yet, so time and energy are a guess."}</p></div>
+      <div><h1>Your list</h1><p class="muted">${nAct} to do${doneToday ? ` · ${doneToday} done today` : ""}. ${S.lastSitrep ? "Ranked for your last check-in." : "No check-in yet, so time and energy are a guess."}</p></div>
       <div class="cta-row"><button class="btn ghost" data-go-rt>Routines</button><button class="btn ghost" data-act="adddate">Add a date</button><button class="lnk wit-l" data-wit-pop="both">What are these?</button><button class="btn primary" data-act="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add task</button></div>
     </section>
     ${mealAsk()}${dtListBox()}
@@ -3083,7 +3083,6 @@ function vList() {
     ${shown.length ? `<ol class="tasks">${shown.map((r, i) => taskRow(r.t, i + 1, r)).join("")}</ol>`
       : filt && R.length ? `<div class="empty sm lf-empty"><p>${emptyF}</p><div class="cta-row">${listAv !== "any" ? `<button class="btn ghost" data-lav="any">Show any day</button>` : ""}<button class="btn ghost" data-lf-clr>Clear filters</button></div></div>`
       : `<div class="empty sm"><p class="muted">Nothing here.</p><div class="cta-row"><button class="btn ghost" data-act="add">Add one</button></div></div>`}
-    ${saved.length ? `<details class="grp" id="saved-later"${laterOpen ? " open" : ""}><summary>Saved for later (${saved.length})</summary><p class="muted sm grp-n">Kept for someday. They stay out of your Top 3, Just tell me what to do, and daily plans until you make them active.</p><ol class="tasks">${saved.map((t) => taskRow(t, null, null, "later")).join("")}</ol></details>` : ""}
     ${rest.length ? `<details class="grp" id="rep-rest"><summary>Done for now (${rest.length})</summary><p class="muted sm grp-n">Repeating tasks you finished. Each one comes back on its next date.</p><ol class="tasks">${rest.map((r) => taskRow(r.t, null, null, "resting")).join("")}</ol></details>` : ""}
     ${snoozed.length ? `<details class="grp"><summary>Snoozed (${snoozed.length})</summary><ol class="tasks">${snoozed.map((t) => taskRow(t, null, null, "snoozed")).join("")}</ol></details>` : ""}
     ${done.length ? `<details class="grp"><summary>Done (${done.length})</summary><ol class="tasks">${done.slice(0, 30).map((t) => taskRow(t, null, null, "done")).join("")}</ol><button class="btn ghost sm" id="clear-done">Clear done tasks</button></details>` : ""}`;
@@ -3091,7 +3090,7 @@ function vList() {
 const gOf = (t) => (t.guide && GUIDES.find((x) => x.id === t.guide)) || null;
 function taskRow(t, rank, r, state = "") {
   const st = stats(t);
-  const meta = [state === "later" ? "Saved for later" : "", state === "resting" ? ((t.lastDone || 0) >= today0() ? "Done today · back " : "Back ") + whenLabel(t.due, t.at) : t.later ? laterDate(t) : dueLabel(t.due, t.at), (st.avg ? "Usually " : "") + fmtMins(effMins(t)), t.where && t.where !== "any" ? WHERE.find((w) => w[0] === t.where)[1] : "", st.done ? `Done ${st.done}×` : "", t.imp === 3 ? "High importance" : "", !state && (dueDays(t.due) ?? 0) > 0 ? (canEarly(t) ? "OK to do early" : "Waits for its date") : "", t.rep === 1 && t.dow?.length ? RT.daysTxt(t.dow) : t.rep ? "Repeats" : "", RT.listTag(t)].filter(Boolean);
+  const meta = [state === "resting" ? ((t.lastDone || 0) >= today0() ? "Done today · back " : "Back ") + whenLabel(t.due, t.at) : t.later ? laterDate(t) : dueLabel(t.due, t.at), (st.avg ? "Usually " : "") + fmtMins(effMins(t)), t.where && t.where !== "any" ? WHERE.find((w) => w[0] === t.where)[1] : "", st.done ? `Done ${st.done}×` : "", t.imp === 3 ? "High importance" : "", !state && (dueDays(t.due) ?? 0) > 0 ? (canEarly(t) ? "OK to do early" : "Waits for its date") : "", t.rep === 1 && t.dow?.length ? RT.daysTxt(t.dow) : t.rep ? "Repeats" : "", RT.listTag(t)].filter(Boolean);
   const overdue = dueDays(t.due) != null && dueDays(t.due) < 0 && !t.done && !t.later;
   return `<li class="task ${state} ${overdue ? "overdue" : ""}">
     ${state === "resting" ? `<button class="chk on" data-repundo="${t.id}" aria-label="Undo: mark ${esc(t.title)} not done"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-11"/></svg></button>`
@@ -3104,7 +3103,6 @@ function taskRow(t, rank, r, state = "") {
     ${gOf(t) ? `<button class="g-link" data-guide="${t.guide}" aria-label="Open guide: ${esc(gOf(t).title)}">${t.photo ? `<span class="thumb">${annoHTML(t, { cls: "sm" })}</span>` : `<span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M9 4v12"/></svg></span>`}<span class="g-lt">Open guide</span></button>`
       : t.photo ? `<div class="thumb" aria-hidden="true">${annoHTML(t, { cls: "sm" })}</div>` : ""}
     ${state === "snoozed" ? `<button class="btn ghost sm" data-unsnooze="${t.id}">Wake up</button>` : ""}
-    ${state === "later" ? `<button class="btn ghost sm" data-unlater="${t.id}" aria-label="Make active: ${esc(t.title)}">Make active</button>` : ""}
     ${state === "done" ? `<button class="btn ghost sm" data-again="${t.id}">Do again</button>` : ""}
   </li>`;
 }
@@ -3131,8 +3129,6 @@ function bList(m) {
     save(); render(); toast("Back on your list for today.");
   });
   $$("[data-unsnooze]", m).forEach((b) => b.onclick = () => { const t = S.tasks.find((x) => x.id === b.dataset.unsnooze); t.snooze = null; save(); render(); });
-  $$("[data-unlater]", m).forEach((b) => b.onclick = () => makeActive(S.tasks.find((x) => x.id === b.dataset.unlater)));
-  const sl = $("#saved-later", m); if (sl) sl.ontoggle = () => { laterOpen = sl.open; };
   const cd = $("#clear-done", m);
   if (cd) cd.onclick = async () => { if (await confirmBox("Clear all done tasks? Repeating tasks aren't affected.", "Clear")) { const gone = S.tasks.filter((t) => t.done); gone.forEach((t) => t.photo?.kind === "idb" && photos.del(t.photo.key)); S.tasks = S.tasks.filter((t) => !t.done); save(); render(); } };
 }
@@ -3309,7 +3305,7 @@ ed.addEventListener("cancel", (e) => { if (edDirty()) { e.preventDefault(); edAs
 const laterOk = (t) => !t.rt && !t.hc && !(t.care && !t.mine);
 function laterNote() {
   const n = $("#f-later-n"); if (!n || !E) return; const due = $("#f-due").value, past = due && dueDays(due) < 0;
-  n.textContent = E.later ? "Stays on your List under Saved for later, out of your Top 3, Just tell me what to do, and daily plans. Its date stays as it is."
+  n.textContent = E.later ? "Stays on your List, out of your Top 3, Just tell me what to do, and daily plans. Its date stays as it is."
     : past && S.tasks.find((x) => x.id === E.id)?.later ? "Its date has passed, so making it active shows it as overdue. Change the date first if you like." : "";
   n.hidden = !n.textContent;
 }
@@ -3371,7 +3367,7 @@ $("#ed-form").onsubmit = async (e) => {
   { const was = S.tasks.find((x) => x.id === E.id)?.dpic; if (was && was !== E.dpic) NMPic.del(was); if (!E.dpic) { delete E.dpic; delete E.dar; } }
   const i = S.tasks.findIndex((x) => x.id === E.id), laterWas = i >= 0 && !!S.tasks[i].later;
   if (i >= 0) S.tasks[i] = E; else S.tasks.push(E);
-  S.started = true; store.last = save(); ed.close(); render(); toast(store.last !== "ok" && store.persistent ? "Changed, but this phone didn't save it. Make a backup soon." : isNew ? (E.later ? "Saved for later on your List." : "Added to your List.") : laterWas !== !!E.later ? (E.later ? "Saved for later. It's in Saved for later on your List." : "Active on your List now.") : madeMine ? "Task saved. You changed it, so it's yours now. The app won't clear it." : "Task saved.");
+  S.started = true; store.last = save(); ed.close(); render(); toast(store.last !== "ok" && store.persistent ? "Changed, but this phone didn't save it. Make a backup soon." : isNew ? (E.later ? "Saved for later on your List." : "Added to your List.") : laterWas !== !!E.later ? (E.later ? "Saved for later. It stays on your List." : "Active on your List now.") : madeMine ? "Task saved. You changed it, so it's yours now. The app won't clear it." : "Task saved.");
 };
 // v262: one shared photo piece for meds, Where I put it, Felt off, and "done looks like". Take or choose, saved on this phone.
 const NMPic = window.NMPic = {
@@ -4360,7 +4356,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 21, 2026 (336)";
+const APP_VER = "Dec 21, 2026 (337)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
