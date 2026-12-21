@@ -3165,3 +3165,23 @@ body.lvl-few .tabs button { min-height: 60px; font-size: 1.05em; }
 /* v335: Save for later status on the task screen */
 .tk-later { margin: 10px 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .tk-later p { margin: 0; flex: 1 1 220px; }
+/* v338: Quick log pop is a modal dialog that stays until OK, Cancel, Escape or a tap outside */
+dialog.trk-pop { margin: 0; top: auto; right: auto; left: 50%; bottom: calc(var(--nav-h, 0px) + 14px + env(safe-area-inset-bottom)); border: 0; color: var(--tx); max-width: none; }
+dialog.trk-pop::backdrop { background: rgba(0, 0, 0, .35); }
+.trk-pop #trk-pop-h:focus { outline: none; }
+.trk-pop #trk-pop-h:focus-visible { outline: 2px solid var(--ac, currentColor); outline-offset: 2px; }
+/* v338: an Undo message stays until used or closed */
+.toast .t-x { min-width: 44px; min-height: 44px; background: none; border: 0; color: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; }
+/* v338: toy links and typed-help tools */
+.toy-urls a { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 4px; }
+.hp-tools { display: grid; gap: 8px; margin: 6px 0 10px; }
+.hp-tool { min-height: 56px; width: 100%; }
+.hp-tool .tool-t { display: flex; flex-direction: column; gap: 2px; }
+.hp-ctx { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin: 10px 0 6px; }
+.hp-ctx legend { padding: 0 4px; }
+.hp-ctx .ck { display: flex; gap: 8px; align-items: center; min-height: 44px; }
+.hp-ctx .ck input { width: 22px; height: 22px; flex: none; }
+.hp-prev summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.hp-txt { white-space: pre-wrap; word-break: break-word; font: inherit; font-size: .9rem; margin: 4px 0; padding: 8px 10px; background: var(--s2); border-radius: 8px; }
+.toast .t-undo { min-height: 44px; padding: 0 6px; }
+.toast.on.t-keep { pointer-events: none; } .toast.on.t-keep button { pointer-events: auto; }

@@ -8,11 +8,11 @@ const CAM = ["Stanford Encyclopedia of Philosophy: Albert Camus", "https://plato
 const L988 = ["988 Suicide & Crisis Lifeline", "https://988lifeline.org/"];
 window.GUIDES.push(
 {
-  id: "socguide", grp: "life", title: "Test a Thought with Pocket Socrates", short: "A thought keeps repeating, or something you heard sounds wrong", mins: 10, e: 1,
+  id: "socguide", grp: "life", title: "Untangle a Thought, One Question at a Time", short: "A thought keeps repeating, or something you heard sounds wrong", mins: 10, e: 1,
   voice: "Your brain says it like it's a fact. Make it show its work.",
   callouts: ["Write the claim in one sentence.", "Rate how sure you are, before.", "Answer the questions, one at a time.", "Rate it again, then save it."],
   steps: [
-    "Open Pocket Socrates: in the guides, tap the Pocket Socrates card. Or use the button at the top of this guide.",
+    "Open Untangle a thought: in the Toolbox, tap Untangle a thought. Or use the button at the top of this guide.",
     "Write the claim in one sentence, the way your head says it. \"I always mess things up.\" \"This diet works for everyone.\"",
     "Pick what the claim is about. Me is for thoughts about yourself. The world is for news, health claims, ads, and things people told you.",
     "Pick how deep. Quick is 3 questions, for tired days. Full is up to 13, for when you have the energy.",
@@ -24,8 +24,8 @@ window.GUIDES.push(
     "Save to journal. For a claim about the world, tap Ask Perplexity to check the facts. That needs signal.",
     "Look at the journal now and then. If the same claim keeps coming back, that's a pattern worth noticing."
   ],
-  shortcut: "Mind looping at 2 a.m.? In Pocket Socrates, pick Me, then Quick, and give three short answers. About two minutes, and you can go back to bed with a smaller thought.",
-  avoid: ["Don't use Pocket Socrates to win an argument with someone else. It's for testing your own beliefs.", "Don't expect Pocket Socrates to fact-check offline. It asks the questions. Ask Perplexity checks the facts.", "Not for a crisis. If thoughts turn to hurting yourself, call or text 988."],
+  shortcut: "Mind looping at 2 a.m.? In Untangle a thought, pick Me, then Quick, and give three short answers. About two minutes, and you can go back to bed with a smaller thought.",
+  avoid: ["Don't use Untangle a thought to win an argument with someone else. It's for testing your own beliefs.", "Don't expect Untangle a thought to fact-check offline. It asks the questions. Ask Perplexity checks the facts.", "Not for a crisis. If thoughts turn to hurting yourself, call or text 988."],
   sources: [APO, ENC, MED, SEN, CAM, L988],
   m: { head: ["anxious", "overwhelmed", "scattered", "fine"], loc: ["home", "work", "school", "car", "waiting", "out", "bed"], kw: ["socrates", "pocket socrates", "claim", "logic", "argument", "stoic", "stoicism", "philosophy", "think", "thought", "belief", "true", "fact check", "rumination", "looping", "overthinking", "reason"] }
 }

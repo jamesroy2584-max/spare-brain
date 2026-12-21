@@ -104,8 +104,10 @@ function score(t, ctx = S.ctx) {
   if (here && t.where && t.where !== "any" && t.where !== here) { s -= 60; fits = false; why.push({ k: "where", up: false, txt: `Needs you at ${WHERE.find((w) => w[0] === t.where)[1].toLowerCase()}` }); }
   if (t.care) why.unshift({ k: "care", up: true, txt: t.mine ? `Added by your check-in (${t.careWhy || "how you're doing"}). You changed it, so it stays until you finish or delete it` : `Added by your check-in (${t.careWhy || "how you're doing"}). ${["cool", "meds", "wash", "teeth"].includes(t.care) ? "Stays until you mark it done, or clears by tomorrow" : "Clears when you check in better, or by tomorrow"}` });
   if (st.done >= 2) why.push({ k: "hist", up: true, txt: `You've done this ${st.done} times` });
-  if (t.eff > ctx.energy) { s -= 18 * (t.eff - ctx.energy); fits = false; why.push({ k: "eff", up: false, txt: gE ? "May need more energy than you have. You didn't say your energy, so I guessed" : "Needs more energy than you've got right now" }); }
-  else if (ctx.energy === 1 && t.eff === 1) { s += 6; why.push({ k: "eff", up: true, txt: gE ? "Easy effort" : "Easy on a low-energy day" }); }
+  /* v338: ctx.pa = pain that lowered the effort level; ctx.fr = the energy you reported (0 = skipped). Say which one did it. */
+  const byPain = ctx.pa && !(ctx.fr && t.eff > ctx.fr);
+  if (t.eff > ctx.energy) { s -= 18 * (t.eff - ctx.energy); fits = false; why.push({ k: "eff", up: false, txt: byPain ? `Lighter tasks suggested because of your pain (${ctx.pa} of 10)${gE ? ". You didn't say your energy" : ""}` : gE ? "May need more energy than you have. You didn't say your energy, so I guessed" : "Needs more energy than you've got right now" }); }
+  else if (ctx.energy === 1 && t.eff === 1) { s += 6; why.push({ k: "eff", up: true, txt: gE ? "Easy effort" : ctx.pa && ctx.fr !== 1 ? "Easy effort, good with high pain" : "Easy on a low-energy day" }); }
   if (ctx.cat && ctx.cat !== "any" && t.cat !== ctx.cat) { s -= 100; fits = false; }
   if (t.rep > 0 && (t.lastDone || 0) >= today0() && (dueDays(t.due) ?? 1) > 0) { s -= 70; why.unshift({ k: "due", up: false, txt: "Already done today. Next one is " + dueLabel(t.due, t.at).replace(/^Due/, "due") }); }
   // Future-dated tasks and repeats already done today can't be done right now.
@@ -230,7 +232,7 @@ function ctxBar(showCat = true) {
 }
 function bindCtx(root) {
   $$("[data-time]", root).forEach((b) => b.onclick = () => { S.ctx.time = +b.dataset.time; S.ctx.est = (S.ctx.est || []).filter((k) => k !== "time"); save(); render(); });
-  $$("[data-energy]", root).forEach((b) => b.onclick = () => { S.ctx.energy = +b.dataset.energy; S.ctx.est = (S.ctx.est || []).filter((k) => k !== "energy"); save(); render(); });
+  $$("[data-energy]", root).forEach((b) => b.onclick = () => { S.ctx.energy = +b.dataset.energy; S.ctx.est = (S.ctx.est || []).filter((k) => k !== "energy"); S.ctx.pa = 0; S.ctx.fr = +b.dataset.energy; save(); render(); });
   const c = $("#ctx-cat", root); if (c) c.onchange = () => { S.ctx.cat = c.value; save(); render(); };
 }
 // v299: meal links. MEAL_W = how close counts as the same meal.
@@ -268,10 +270,20 @@ document.addEventListener("click", (e) => {
 });
 function toast(msg, undo, lab, ms) { /* v327: lab and ms let one toast offer a different button for longer */
   const el = $("#toast");
-  el.innerHTML = `<span>${esc(msg)}</span>${undo ? `<button class="t-undo">${esc(lab || "Undo")}</button>` : ""}`;
+  el.innerHTML = `<span>${esc(msg)}</span>${undo ? `<button class="t-undo">${esc(lab || "Undo")}</button><button class="t-x" aria-label="Close message">×</button>` : ""}`;
   el.classList.add("on");
-  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("on"), ms || 5000);
-  if (undo) $(".t-undo", el).onclick = () => { undo(); el.classList.remove("on"); };
+  /* v338: a message with Undo has no timer. It stays until you use it, close it, or do something else: a tap anywhere
+     else (which still works as normal) or keyboard focus landing under it puts it away. It never blocks the screen:
+     only its two buttons take taps. Undo for a finished task also stays in the List's Done group. */
+  clearTimeout(toast._t); toast._off?.(); el.classList.toggle("t-keep", !!undo);
+  if (!undo) { toast._t = setTimeout(() => el.classList.remove("on"), ms || 5000); return; }
+  const hide = () => { el.classList.remove("on"); toast._off?.(); };
+  const pd = (e) => { if (!el.contains(e.target) || !e.target.closest("button")) hide(); };
+  const fi = (e) => { if (el.contains(e.target)) return; const a = e.target.getBoundingClientRect(), b = el.getBoundingClientRect(); if (a.bottom > b.top && a.top < b.bottom && a.right > b.left && a.left < b.right) hide(); };
+  document.addEventListener("pointerdown", pd, true); document.addEventListener("focusin", fi, true);
+  toast._off = () => { document.removeEventListener("pointerdown", pd, true); document.removeEventListener("focusin", fi, true); toast._off = null; };
+  $(".t-x", el).onclick = hide;
+  $(".t-undo", el).onclick = () => { hide(); undo(); };
 }
 function confirmBox(msg, yes = "Yes", no = "Cancel") {
   return new Promise((res) => {
@@ -305,20 +317,40 @@ function nextDue(t) {
   return x.toLocaleDateString("en-CA");
 }
 function snapshot(t) { const copy = JSON.parse(JSON.stringify(t)); return () => { Object.assign(t, copy); save(); render(); }; }
+/* v338: each completion gets an id (cid). Quick log and Exercise entries it creates carry the same id (lk), so Undo
+   removes exactly those and nothing logged separately. Undo restores only the fields completing changed. */
+let byLk = null;
 function complete(t, mins = 0, quiet = false) {
-  let undo = snapshot(t);
-  if (t.fit && !quiet) fitTaskDone(t.fit);
-  if (t.trk && !quiet && t.trk !== "trk:eat") NMT.fromTask(t.trk); // v299: meal routines go through auto below, so one meal logs one Ate
-  if (!quiet) { const rk = RT.akOf(t), k = t.trk === "trk:eat" ? "eat" : t.trk ? null : rk !== undefined ? rk : NMT.kindOf(t), e = k && NMT.auto(k, t.id); if (e) { const u0 = undo; undo = () => { NMT.unauto(t.id, e.at); u0(); }; }
-    if (k === "eat") { S.mealAsk = foodOn() && !foodNear() ? { n: t.title, at: Date.now() } : null; if (S.mealAsk) { const u1 = undo; undo = () => { S.mealAsk = null; u1(); }; } } }
-  (t.log ||= []).push({ a: "done", at: Date.now(), mins: Math.round(mins) || 0 });
+  const cid = uid(), at = Date.now(), pv = t.rep > 0 ? { due: t.due, created: t.created, skips: t.skips || 0, snooze: t.snooze || null } : null;
+  const undo = () => { const r = undoDone(t, cid); render(); if (r) toast(r.kept ? `Undone. ${r.kept === 1 ? "One log was" : r.kept + " logs were"} kept because you added details to it.` : "Undone. It's back on your list."); };
+  if (t.fit && !quiet) { byLk = cid; try { fitTaskDone(t.fit, cid); } finally { byLk = null; } } /* v338: tasks the plan checks off in turn carry this completion's id */
+  if (t.trk && !quiet && t.trk !== "trk:eat") NMT.fromTask(t.trk, cid); // v299: meal routines go through auto below, so one meal logs one Ate
+  if (!quiet) { const rk = RT.akOf(t), k = t.trk === "trk:eat" ? "eat" : t.trk ? null : rk !== undefined ? rk : NMT.kindOf(t); if (k) NMT.auto(k, t.id, cid);
+    if (k === "eat") S.mealAsk = foodOn() && !foodNear() ? { n: t.title, at, cid } : null; }
+  const ent = { a: "done", at, mins: Math.round(mins) || 0, cid, ...(byLk && quiet ? { by: byLk } : {}) }; (t.log ||= []).push(ent);
   if (t.rep > 0) {
-    t.due = nextDue(t); t.created = Date.now(); t.skips = 0; t.snooze = null; t.lastDone = Date.now();
+    t.due = nextDue(t); t.created = Date.now(); t.skips = 0; t.snooze = null; t.lastDone = Date.now(); pv.nd = t.due; ent.pv = pv;
     const [y, mo, d] = t.due.split("-").map(Number), dd = dueDays(t.due);
     const when = dd === 1 ? "tomorrow" : new Date(y, mo - 1, d).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
     if (!quiet) toast(`Done. Next one is due ${when}${t.at ? " at " + fmtAt(t.at) : ""}.`, undo);
   } else { t.done = Date.now(); if (!quiet) toast(`Checked off: "${t.title}". Nice.`, undo); }
   sessionSkip.delete(t.id); snoozeOpen = false; save(); if (!quiet) render();
+  return cid;
+}
+/* v338: undo one completion. Linked logs you added details to (answers, ratings, notes, photos) are kept and unlinked.
+   Older completions without an id fall back to the earlier behavior; no historical links are guessed. */
+function undoDone(t, cid) {
+  if (!t) return null;
+  const L = t.log || [], i = cid ? L.findIndex((x) => x.a === "done" && x.cid === cid) : L.map((x) => x.a).lastIndexOf("done");
+  if (i < 0) return null;
+  const d = L[i]; L.splice(i, 1); let kept = 0;
+  if (d.cid) { kept = NMT.unlink(d.cid) + (NMF.unlink?.(d.cid) || 0); if (S.mealAsk?.cid === d.cid) S.mealAsk = null;
+    for (const x of S.tasks) for (const e of [...(x.log || [])]) if (e.a === "done" && e.by === d.cid) undoDone(x, e.cid); }
+  if (t.rep > 0) {
+    const pv = d.pv; if (pv) { if (t.due === pv.nd) { t.due = pv.due; t.created = pv.created; t.skips = pv.skips; t.snooze = pv.snooze; } } else t.due = isoOff(0);
+    t.lastDone = [...L].reverse().find((x) => x.a === "done")?.at || 0;
+  } else t.done = null;
+  save(); return { kept };
 }
 function skip(t) { t.skips = (t.skips || 0) + 1; (t.log ||= []).push({ a: "skip", at: Date.now() }); sessionSkip.add(t.id); snoozeOpen = false; save(); render(); }
 function snooze(t, kind) {
@@ -600,43 +632,6 @@ function bTriage(m) {
   const bk = $("#tri-back", m); if (bk) bk.onclick = () => { triKey = null; render(); };
 }
 
-/* Ask or add: one box on the start screen. Answer = matching guides (offline) + Perplexity; or save it as a task. */
-let askQ = "";
-function askBox() {
-  return `<div class="ask-box" role="group" aria-label="Ask or add">
-    <h2>Or ask a quick question, or add a task</h2>
-    <label class="fld"><span class="sr">Type a question or a task</span><input id="ask-q" type="text" enterkeyhint="search" autocomplete="off" placeholder="Type a question or a task" value="${esc(askQ)}"></label>
-    <div class="cta-row"><button class="btn ghost" id="ask-go">Get an answer</button><button class="btn ghost" id="ask-add">Add as task</button></div>
-    <div id="ask-out" aria-live="polite">${askQ ? askOut(askQ) : ""}</div>
-  </div>`;
-}
-function askHits(q) {
-  const NS = noteScores({ note: q }), ql = q.toLowerCase(), qw = ql.split(/\s+/).filter((w) => w.length > 2);
-  return GUIDES.filter((g) => g.id !== "trapped").map((g) => {
-    let s = NS.get(g.id) || 0;
-    const h = (g.title + " " + g.short).toLowerCase();
-    if (qw.length && qw.every((w) => h.includes(w))) s += 30;
-    return { g, s };
-  }).filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 3).map((x) => x.g);
-}
-function askOut(q) {
-  const G = askHits(q), sr = S.lastSitrep;
-  const ctx = sr && Date.now() - (sr.at || 0) < 864e5 ? ` Context: ${readLine(sr)}.` : "";
-  const urgent = G.some((g) => URGENT(g));
-  return `${urgent ? `<p class="ask-sos"><b>If anyone is in danger, call 911 now.</b> <a class="btn sos sm" href="tel:911">Call 911</a></p>` : ""}
-    ${G.length ? `<p class="sg-h">${G.length === 1 ? "This guide fits" : "These guides fit"}. Works offline.</p><div class="g-grid sm">${G.map(gTile).join("")}</div>` : `<p class="muted sm">No guide for that here. Ask Perplexity for a full answer.</p>`}
-    <div class="cta-row">${askBtn(q + "." + ctx + " Short, plain steps. Cite sources.", "Ask Perplexity")}</div>`;
-}
-function bAsk(m) {
-  const i = $("#ask-q", m); if (!i) return;
-  const out = $("#ask-out", m);
-  const go2 = () => { askQ = i.value.trim(); if (!askQ) { i.focus(); return; } out.innerHTML = askOut(askQ); $$("[data-guide]", out).forEach((b) => b.onclick = () => { guideFrom = "sitrep"; guideId = b.dataset.guide; go("guide"); }); };
-  $("#ask-go", m).onclick = go2;
-  i.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); go2(); } };
-  i.oninput = () => { if (!i.value.trim()) { askQ = ""; out.innerHTML = ""; } };
-  $("#ask-add", m).onclick = () => { const t = i.value.trim(); askQ = ""; i.value = ""; out.innerHTML = ""; openEditor(null, t ? { title: t.charAt(0).toUpperCase() + t.slice(1), cat: catGuess(t) } : undefined); };
-}
-
 /* v331: Get help now. Type what's going on, any time of day, before or after a check-in. Answers with matching guides only:
    no tasks, no chores, no health or Quick log entries. Nothing typed here is saved. "Start fresh" clears only this box and its help. */
 let hpQ = "", hpTyped = "";
@@ -684,28 +679,88 @@ function hpFind(q) {
   const more = [...new Set([...(R.top || []), ...(R.inside || [])])].filter((g) => URGENT(g) && !ok(g) && g.id !== "trapped" && !meHide(g));
   const Q = gqToks(q).filter((w) => !GQ_STOP.has(w));
   const broad = list.length > 6 && Q.length <= 1;
-  return { crisis, danger, missing, kidAmbig, list, more, broad: broad && !bereave && !missing, feelStuck, close: list.length ? [] : (R.close || []).filter((g) => ok(g) && (loss || g.grp !== "grief")) };
+  /* v338: a guide counts as a close fit only when it was picked on purpose (danger, loss, people/work wording) or
+     matches most of the words typed. One shared word ("bread" in "bake sourdough bread") is "might be related". */
+  const sure = new Set([...(trap ? ["trapped"] : []), ...(missing || bereave || lossWho || danger ? list.map((g) => g.id) : []), ...intent, ...NSL.filter(([, s]) => s >= 80).map(([id]) => id)]);
+  const strong = list.filter((g) => sure.has(g.id) || (R.cov?.get(g.id) || 0) >= .6);
+  const ed = /\b(eating disorder|anorexi\w*|bulimi\w*|binge\w*|purg\w*)\b/.test(t); /* no food logging offered for eating-disorder wording */
+  const tools = danger ? [] : HP_TOOLS.filter((x) => x[3].test(t) && (!x[4] || x[4]()) && !(ed && x[0] === "food")).slice(0, 3);
+  return { crisis, danger, missing, kidAmbig, list, more, strong, tools, broad: broad && !bereave && !missing, feelStuck, close: list.length ? [] : (R.close || []).filter((g) => ok(g) && (loss || g.grp !== "grief")) };
+}
+/* v338: one typed-help engine. It offers the app's own tools as well as guides. Each route below is the same one the
+   Toolbox, Start shortcuts or tabs use. Tool words are kept narrow so a tool shows only when it plainly fits. */
+const HP_TOOLS = [
+  ["coach", "Just tell me what to do", "Picks one thing from your List for right now.", /\b(what (should|do) i do( next| now| first)?|where (do i|to) (start|begin)|too much to do|dont know (what to do|where to start)|cant (get started|decide what to do))\b/],
+  ["money", "Money", "Bills, spending and a short money check.", /\b(bills?|budget\w*|money|spending|overspen\w*|debt|rent|paycheck|savings?|broke)\b/, () => pickOn("money")],
+  ["dates", "Dates", "Birthdays and other dates to remember.", /\b(birthday\w*|anniversar\w*|remember (a |the |important )?dates?|forget\w* (birthdays?|dates?))\b/],
+  ["food", "Food", "Log what you ate and get easy food ideas.", /\b(eat\w*|food|meals?|protein|hungry|snacks?|nutrition)\b/, () => foodOn()],
+  ["shop", "Shopping list", "Keep the list of what to buy.", /\b(grocer\w*|shopping( list)?|buy list)\b/],
+  ["rt", "Routines", "Daily steps you can check off, like meds or teeth.", /\b(routines?|habits?|forget\w* (to )?(take )?(my )?(meds|medicine|pills|brush\w*|teeth|shower\w*)|remember to (take|brush|shower))\b/],
+  ["spot", "Where I put it", "Note where you put things so you can find them later.", /\b(where (did )?i (put|left|leave)|lost my (keys?|wallet|phone|glasses|remote|passport|charger)|cant find my (keys?|wallet|phone|glasses|remote|passport|charger)|misplac\w*)\b/],
+  ["decide", "Compare two choices", "Weigh two options side by side.", /\b(decide|decision|choose between|torn between|pros and cons|which (one|option) (should|to))\b|\bshould i( \w+){1,4} or\b/],
+  ["soc", "Untangle a thought", "Questions that help you look at a worrying thought.", /\b(cant stop thinking|keep thinking|overthink\w*|ruminat\w*|spiral\w*|racing thoughts|stuck in my head|worst case)\b/],
+  ["rel", "Feelings and relationship journal", "Write down feelings and talks with someone close.", /\b(journal\w*|write (it|this|my feelings) down|relationship|marriage|couples?|partner|argu\w* with|fight\w* with)\b/],
+  ["sl", "News and fact check", "Builds a fact-check request for Perplexity.", /\b(news|headlines?|fact ?check\w*|is (it|this|that) true|rumou?rs?|misinformation|fake news)\b/],
+  ["pf", "Pain finder", "Tap where it hurts for matching guides.", /\b(pain|hurts?|aches?|aching|sore)\b/, () => pickOn("health")],
+  ["sf", "Feeling sick check", "A few taps to sort out how sick you feel.", /\b(sick|fever|nause\w*|vomit\w*|throw\w* up|flu|dizzy)\b/, () => pickOn("health")],
+  ["breathe", "Breathe", "A calm breathing pace to follow.", /\b(anxious|anxiety|panic\w*|calm down|breath(e|ing) (exercise|help)|nervous|stressed)\b/],
+  ["night", "Can't sleep", "Quiet help for awake-at-night.", /\b(cant sleep|insomnia|awake at night|fall asleep|stay asleep)\b/],
+  ["fit", "Exercise", "Gentle moves, stretches and plans.", /\b(exercis\w*|stretch\w*|work ?out|get moving|move more|yoga|balance)\b/],
+  ["toys", "Fidget toys", "Something for your hands, or for slowing down.", /\b(fidget\w*|bored|restless|stim\w*)\b/],
+];
+const hpToolBtn = ([k, n, d]) => { const at = k === "food" ? "data-food" : k === "soc" ? "data-soc" : k === "breathe" ? `data-clk="breathe"` : `data-hp-tool="${k}"`;
+  return `<button class="tool hp-tool" ${at}><span class="tool-t"><b>${esc(n)}</b><span class="muted sm">${esc(d)}</span></span></button>`; };
+function hpRoute(k) {
+  if (k === "coach") return COACH.open();
+  if (k === "pf") return openPF(); if (k === "sf") return openSF();
+  if (k === "night") { NIGHT.start(true); return go("night"); }
+  if (k === "decide") DH.start("toolbox");
+  go(k);
+}
+/* v338: the request sent to Perplexity is built from the words typed, plus only the check-in answers the person ticks.
+   Nothing else (health history, journal, records) is ever added. The full text is shown before it can be sent. */
+let hpPick = new Set(), hpPickAt = 0, hpPickK = "";
+/* v338: ticks belong to one check-in and one request (typed words or one guide). Anything new starts with nothing ticked. */
+function hpPicks(k = hpQ) { const a = S.lastSitrep?.at || 0; if (a !== hpPickAt || k !== hpPickK) { hpPick = new Set(); hpPickAt = a; hpPickK = k; } return hpPick; }
+function hpCtx() { const sr = S.lastSitrep; return sr && sr.at && !sr.blank && Date.now() - sr.at < 864e5 ? readPairs(sr) : []; }
+function hpPrompt(q, k = hpQ) {
+  const P = hpCtx().filter((_, i) => hpPicks(k).has(i)).map(([n, v]) => `${n}: ${v}`);
+  return `${q.trim().replace(/[.?!]*$/, ".")}\n\nPlease help me with this. I'm a beginner. Give plain, short steps in order, starting with what to do first.${P.length ? `\nThings that may matter: ${P.join("; ")}.` : ""}\nIf something I didn't say would change the answer in an important way, ask me up to 2 short questions, but still give me a safe first step. Cite sources where useful. If anyone could be in danger, tell me to call 911 first.`;
+}
+function hpAsk(q, main, k = hpQ, label = "Ask Perplexity") {
+  const C = hpCtx(), txt = hpPrompt(q, k);
+  const ck = C.length ? `<fieldset class="hp-ctx"><legend class="sm">Add from your check-in? Off unless you tick it.</legend>${C.map(([n, v], i) => `<label class="ck"><input type="checkbox" data-hp-ctx="${i}"${hpPicks(k).has(i) ? " checked" : ""}> ${esc(n)}: ${esc(v)}</label>`).join("")}</fieldset>` : "";
+  return `<div class="hp-ask">${ck}<details class="hp-prev"><summary>See exactly what Perplexity gets</summary><pre class="hp-txt">${esc(txt)}</pre></details>
+    <p class="muted fine">Opens Perplexity in your browser with this text. Nothing is sent until you tap it.</p>
+    ${askBtn(txt, label).replace("btn ghost ask", main ? "btn primary ask" : "btn ghost ask")}</div>`;
 }
 function hpOut(q) {
-  const F = hpFind(q), top = F.list.slice(0, F.broad ? 5 : 3);
+  const F = hpFind(q), weak = !F.strong.length, top = (weak ? F.list.slice(0, 2) : F.strong.concat(F.list.filter((g) => !F.strong.includes(g))).slice(0, F.broad ? 5 : 3));
   const sos = F.crisis ? `<div class="hp-sos" role="alert"><p><b>If you might hurt yourself, call or text 988 now.</b> Danger right now: call 911.</p><div class="cta-row"><a class="btn sos sm" href="tel:988">Call 988</a><a class="btn ghost sm" href="sms:988">Text 988</a><a class="btn sos sm" href="tel:911">Call 911</a></div></div>`
     : F.missing ? `<div class="hp-sos" role="alert"><p><b>Someone missing right now? Call 911 now.</b> Have a recent photo and what they were wearing ready.</p><div class="cta-row"><a class="btn sos sm" href="tel:911">Call 911</a></div></div>`
     : F.danger ? `<div class="hp-sos" role="alert"><p><b>If anyone is in danger, call 911 now.</b></p><div class="cta-row"><a class="btn sos sm" href="tel:911">Call 911</a><button class="btn ghost sm" data-hp-sos>Emergency quick steps</button></div></div>` : "";
   const head = F.broad ? `<p class="sg-h">That could mean a few things. Pick the closest one, or add a few words about who or what.</p>`
+    : top.length && weak ? `<p class="sg-h">No guide fits that closely. ${top.length === 1 ? "This one" : "These"} might be related. For a full answer, ask Perplexity.</p>`
     : top.length ? `<p class="sg-h">${top.length === 1 ? "This guide fits" : "These guides fit, best first"}. Works offline.</p>`
     : F.close.length ? `<p class="sg-h">Not sure what fits. Did you mean one of these?</p>` : `<p class="muted sm">No guide matches those words. Try other words, or search all the guides.</p>`;
   const tiles = (top.length ? top : F.close.slice(0, 4)).map(gTileC).join("");
   const kidNote = F.kidAmbig ? `<p class="muted fine">If your child is missing right now, not a death, call <a href="tel:911">911</a> now.</p>` : "";
   const stuck = F.feelStuck && !F.danger ? `<p class="muted fine">Feeling stuck, not physically trapped? These fit. If someone is keeping you there or hurting you, see <button class="lnk" data-guide="safedv">When the Danger Is Someone You Know</button>. If it ever feels like too much, you can call or text <a href="tel:988">988</a> any time.</p>` : "";
-  const n = F.list.length;
-  return `${sos}${head}${tiles ? `<div class="g-grid g-list sm">${tiles}</div>` : ""}${stuck}${kidNote}
+  const n = F.list.length, noFit = weak && !F.broad && !F.tools.length;
+  const tools = F.tools.length ? `<p class="sg-h">${F.tools.length === 1 ? "This tool in the app fits" : "These tools in the app fit"}</p><div class="hp-tools">${F.tools.map(hpToolBtn).join("")}</div>` : "";
+  return `${sos}${tools}${noFit && !F.danger ? hpAsk(q, true) : ""}${head}${tiles ? `<div class="g-grid g-list sm">${tiles}</div>` : ""}${stuck}${kidNote}
     ${F.more.length && !F.danger ? `<p class="muted fine">Emergency guides are left out because nothing you typed sounds like danger. <button class="lnk" data-hp-sos>See emergency steps anyway</button></p>` : ""}
-    <div class="cta-row"><button class="btn ghost" data-hp-all>${n > top.length ? `See all ${n} matching guides` : "Search all guides"}</button>${askBtn(q + ". Short, plain steps. Cite sources.", "Ask Perplexity")}</div>`;
+    <div class="cta-row"><button class="btn ghost" data-hp-all>${n > top.length ? `See all ${n} matching guides` : "Search all guides"}</button></div>${noFit && !F.danger ? "" : hpAsk(q, false)}`;
 }
+function hpBindCtx(root, q, k) {
+  $$("[data-hp-ctx]", root).forEach((c) => c.onchange = () => { const i = +c.dataset.hpCtx; if (c.checked) hpPicks(k).add(i); else hpPicks(k).delete(i);
+    const a = $(".hp-ask a.ask", root), pre = $(".hp-txt", root), txt = hpPrompt(q, k); if (a) a.href = pplx(txt); if (pre) pre.textContent = txt; });
+}
+const gAskQ = (g) => `${g.title}: ${g.short}. What else should I know? Cite sources`; /* v338: no check-in unless ticked */
 function hpBox() {
   const has = !!(hpQ || hpTyped);
   return `<section class="hp-box" aria-labelledby="hp-h"><h2 id="hp-h">What do you need help with?</h2>
-    <p class="muted sm">Type it in your own words, any time. You'll get matching guides. Nothing here is saved, and it doesn't add tasks or health entries.</p>
+    <p class="muted sm">Type it in your own words, any time. You'll get matching tools and guides. Nothing here is saved, and it doesn't add tasks or health entries.</p>
     <label class="fld"><span class="sr">What do you need help with?</span><input id="hp-q" data-keep type="text" enterkeyhint="search" autocomplete="off" placeholder="Like: hard talk with my mom" value="${esc(hpTyped)}"></label>
     <div class="cta-row"><button class="btn primary" id="hp-go">Get help</button>${has ? `<button class="btn ghost" id="hp-new">Start fresh</button>` : ""}</div>
     <div id="hp-out" aria-live="polite">${hpQ ? hpOut(hpQ) : ""}</div></section>`;
@@ -714,14 +769,16 @@ function bHelp(m) {
   const i = $("#hp-q", m); if (!i) return; const out = $("#hp-out", m);
   const bindOut = () => {
     $$("[data-guide]", out).forEach((b) => b.onclick = () => { b.focus({ preventScroll: true }); guideFrom = view; guideId = b.dataset.guide; go("guide"); });
+    $$("[data-hp-tool]", out).forEach((b) => b.onclick = () => hpRoute(b.dataset.hpTool));
+    hpBindCtx(out, hpQ, hpQ);
     $$("[data-hp-all]", out).forEach((b) => b.onclick = () => { gq = hpQ; gOnly = ""; gPick = null; go("guides"); });
     $$("[data-hp-sos]", out).forEach((b) => b.onclick = () => { sosHold = { v: view, y: Math.round(window.scrollY) }; draftSR = null; triKey = null; sosView = true; if (view === "sitrep") render(); else go("sitrep"); window.scrollTo({ top: 0 }); });
   };
   const paint = () => { const has = !!(hpQ || hpTyped), nb = $("#hp-new", m); if (has && !nb) { $("#hp-go", m).insertAdjacentHTML("afterend", `<button class="btn ghost" id="hp-new">Start fresh</button>`); bNew(); } else if (!has && nb) nb.remove(); };
-  const go2 = () => { const v = i.value.trim(); if (!v) { i.focus(); return; } hpQ = v; hpTyped = i.value; out.innerHTML = hpOut(hpQ); bindOut(); paint(); };
+  const go2 = () => { const v = i.value.trim(); if (!v) { i.focus(); return; } if (v !== hpQ) hpPick = new Set(); hpQ = v; hpTyped = i.value; out.innerHTML = hpOut(hpQ); bindOut(); paint(); };
   const bNew = () => { const nb = $("#hp-new", m); if (nb) nb.onclick = async () => {
     if (i.value.trim() && !(await confirmBox("Start fresh? This clears what you typed and the help shown. Nothing else changes.", "Start fresh", "Keep it"))) { i.focus(); return; }
-    hpQ = ""; hpTyped = ""; i.value = ""; out.innerHTML = ""; paint(); i.focus(); toast("Cleared. Type a new concern any time."); }; };
+    hpQ = ""; hpTyped = ""; hpPick = new Set(); i.value = ""; out.innerHTML = ""; paint(); i.focus(); toast("Cleared. Type a new concern any time."); }; };
   $("#hp-go", m).onclick = go2;
   i.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); go2(); } };
   i.oninput = () => { hpTyped = i.value; paint(); };
@@ -750,11 +807,10 @@ function vSitrep() {
       <p class="eyebrow">Start here</p>
       <h1>What's going on?</h1>
       ${hpBox()}
-      <h2 class="sr-opt-h">Optional</h2>
-      <p class="muted sm">Not needed for the help above. Use them if you want a plan for your day.</p>
+      <h2 class="sr-opt-h">Other ways to start</h2>
       <div class="cta-row stack">
         <div class="hb"><button class="btn ghost xl" id="sr-new" aria-describedby="hb-sr-d">Help for right now</button><p class="muted sm hb-d" id="hb-sr-d">Optional check-in: a few taps about your time, energy, where you are and how you feel. It saves a check-in to Health history, then suggests a guide and a task.</p></div>
-        <div class="hb">${COACH.btn("ghost", "hb-co-d")}<p class="muted sm hb-d" id="hb-co-d">Optional. Skip the questions and get one next step from your list. Nothing is saved.</p></div>
+        <div class="hb">${COACH.btn("primary", "hb-co-d")}<p class="muted sm hb-d" id="hb-co-d">Skip the questions and get one next step from your list. Nothing is saved.</p></div>
         ${qBtns()}
       </div>
       <p class="muted sm">${PRIV_SHORT}</p>
@@ -1049,7 +1105,7 @@ function vCoachG() { // v239: the Coach shows the task's guide right under its b
 }
 const COACH = window.NMCoach({ inlineGuide: true, fit: (t) => !!t.fit, meta: (t) => taskMeta(t), edit: (t) => openEditor(t), hc: (t) => DC.isHc(t), S: () => S, save: () => save(), render: () => render(), go: (v) => go(v), esc: (s) => esc(s), ranked: (c) => todayRanked(c),
   // v304: a check-in under 3 hours old is current. Anything older is not treated as a fact: pick something short and easy, and say so.
-  ctx: () => { const sr = S.sitrep; return sr && sr.at && Date.now() - sr.at < 3 * 36e5 ? { fresh: true, ago: timeAgo(sr.at), ctx: S.ctx } : { fresh: false, ctx: { time: 15, energy: 1, cat: "any", loc: null, est: ["time", "energy"] } }; },
+  ctx: () => { const sr = S.sitrep; return sr && sr.at && !sr.blank && Date.now() - sr.at < 3 * 36e5 ? { fresh: true, ago: timeAgo(sr.at), ctx: S.ctx } : { fresh: false, ctx: { time: 15, energy: 1, cat: "any", loc: null, est: ["time", "energy"] } }; },
   checkin: () => { draftSR = {}; sq = 0; go("sitrep"); }, empty: () => !active().length, guides: () => { gOnly = ""; gPick = null; go("guides"); }, left: (t) => atLeft(t), at: (t) => fmtAt(t.at), inMins: (n) => inMins(n), complete: (t) => complete(t), focus: (t) => t && openFocus(t),
   task: (id) => S.tasks.find((t) => t.id === id), toy: (k) => openClk(k), guide: (id) => GUIDES.find((g) => g.id === id), fmtMins: (n) => fmtMins(n), effMins: (t) => effMins(t),
   bindGuides: (m) => $$("[data-guide]", m).forEach((b) => b.onclick = () => { guideFrom = view === "coach" || view === "sitrep" ? "brief" : view; guideId = b.dataset.guide; go("guide"); }) });
@@ -1065,14 +1121,18 @@ function finishSR(sr) {
   NMP.adjust(sr); sr.care = CARE.run(sr); if (sr.care?.add?.length) sv.push(`${sr.care.add.length} care ${sr.care.add.length === 1 ? "task" : "tasks"} on your List`);
   { const sy = sr.sym || []; if (sy.includes("sick") || sy.includes("dizzy")) { const fo = NMT.offFrom(sy.includes("dizzy") ? ["dizzy"] : [], "sr"); if (fo) sv.push("Felt off in Quick log"); } } // v179: Felt off logs itself
   sr.saved = sv;
+  /* v338: an all-skipped check-in is not a check-in. The plan still opens, but the last real check-in, its context,
+     the bot's day stamp, Today's move and the List's "ranked for your check-in" stay as they were. */
+  if (!any) { sr.blank = 1; S.sitrep = sr; S.started = true; draftSR = null; sq = 0; sessionSkip.clear(); save(); go("brief"); return; }
   S.sitrep = sr; S.lastSitrep = sr; S.started = true;
   S.ctx.time = sr.time || S.ctx.time || 30; S.ctx.energy = Math.min(sr.fuel || 2, NMP.energyCap(sr.pain)); S.ctx.loc = sr.loc || null; S.ctx.cat = "any";
-  S.ctx.est = [...(sr.time ? [] : ["time"]), ...(sr.fuel || NMP.energyCap(sr.pain) < 3 ? [] : ["energy"])]; /* v317: skipped answers stay unknown; wording calls these a guess */
+  S.ctx.fr = sr.fuel || 0; S.ctx.pa = NMP.energyCap(sr.pain) < (sr.fuel || 2) ? sr.pain : 0; /* v338: kept apart so wording can say pain, not energy */
+  S.ctx.est = [...(sr.time ? [] : ["time"]), ...(sr.fuel ? [] : ["energy"])]; /* v317: skipped answers stay unknown; wording calls these a guess. v338: also when pain lowered the guess */
   draftSR = null; sq = 0; sessionSkip.clear(); save(); go("brief");
 }
 function bSitrep(m) {
   bNight(m);
-  if (!draftSR) { bTriage(m); bindActs(m); bAsk(m); bHelp(m); COACH.bindCard(m); const dm = $("#t3-demo", m); if (dm) dm.onclick = () => { loadDemo(); save(); render(); toast("Example tasks added."); }; }
+  if (!draftSR) { bTriage(m); bindActs(m); bHelp(m); COACH.bindCard(m); const dm = $("#t3-demo", m); if (dm) dm.onclick = () => { loadDemo(); save(); render(); toast("Example tasks added."); }; }
   $$("[data-pic]", m).forEach((b) => b.onclick = () => { if (b.dataset.pic === "now") { picSaveNow(); toast("Saving the pictures. Keep the app open for a minute or two."); } else { S.picSave = "later"; save(); } render(); });
   const so = $("#sos-open", m); if (so) so.onclick = () => { sosView = true; render(); window.scrollTo({ top: 0 }); };
   const sb = $("#sos-back", m); if (sb) sb.onclick = () => { if (triKey) { triKey = null; render(); window.scrollTo({ top: 0 }); return; } sosView = false; sosLeave(); };
@@ -1199,7 +1259,7 @@ const LV_PARTS = [["health", "Health tab", "health"], ["fit", "Exercise tab", "f
 const askBtn = (q, label = "Ask Perplexity") => `<a class="btn ghost ask" href="${esc(pplx(q))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>${esc(label)}</a>${navigator.onLine ? "" : `<p class="muted fine off-note">You're offline. Ask Perplexity needs internet. The guides here still work.</p>`}`;
 // Curated "second opinion" prompt: every sitrep answer + top tasks + the guide we picked.
 const SR_NAMES = { loc: "Where", time: "Time", fuel: "Energy", body: "Body", head: "Head", fire: "Urgent", who: "Who's around", note: "Notes" };
-function srMissing(sr) { return SR.filter((q) => !q.auto).filter((q) => { const v = sr[q.k]; return v == null || v === "" || (Array.isArray(v) && !v.length); }).map((q) => SR_NAMES[q.k]).filter(Boolean); }
+function srMissing(sr) { return SR.filter((q) => !q.auto).filter((q) => { const v = sr[q.k]; return (q.k === "body" && sr.bodyInf) || v == null || v === "" || (Array.isArray(v) && !v.length); }).map((q) => SR_NAMES[q.k]).filter(Boolean); }
 function fullPrompt(sr) {
   const L = (k) => LBL(k, sr[k]);
   const line = (k, txt) => txt ? `- ${k}: ${txt}` : "";
@@ -1217,7 +1277,7 @@ function fullPrompt(sr) {
     line("Where", L("loc")),
     line("Time I have", L("time")),
     line("Energy", L("fuel")),
-    line("Body (pain or symptoms)", L("body")),
+    line("Body (pain or symptoms)", sr.bodyInf ? "" : L("body")),
     line("How I feel", (sr.head || []).map((h) => LBL("head", h)).join(", ")),
     line("Anything urgent", L("fire")),
     line("Who's around", L("who")),
@@ -1350,7 +1410,7 @@ function readPairs(sr) {
   if (wl) P.push(["Where", wl]);
   if (sr.time) P.push(["Time free", lab("time") || fmtMins(sr.time)]);
   if (sr.fuel) P.push(["Energy", lab("fuel")]);
-  if (sr.body) P.push(["Body", lab("body")]);
+  if (sr.body && !sr.bodyInf) P.push(["Body", lab("body")]); /* v338: a level guessed from pain is not an answer */
   const hq = SR.find((x) => x.k === "head"), h = (sr.head || []).map((x) => (hq.opts.find((o) => o[0] === x) || [0, ""])[1]).filter(Boolean);
   if (h.length) P.push(["Feeling", h.join(" and ")]);
   const nt = (sr.note || "").trim(); if (nt) P.push(["Your note", `"${nt.length > 90 ? nt.slice(0, 88) + "…" : nt}"`]);
@@ -1374,7 +1434,7 @@ const fmtClock = (hm) => { const [H, M] = hm.split(":").map(Number); return `${H
 // v263: why a guide was picked, in the person's own answer words
 function whyGuide(sr) {
   const hq = SR.find((x) => x.k === "head"), h = (sr.head || []).filter((x) => x !== "fine").map((x) => (hq.opts.find((o) => o[0] === x) || [0, ""])[1]).filter(Boolean);
-  if (sr.body === 3) return "Body: Bad day"; if (sr.fuel === 1) return "Energy: Low"; if (h.length) return "Feeling: " + h[0]; return "";
+  if (sr.body === 3) return sr.bodyInf ? "Pain: " + sr.pain : "Body: Bad day"; if (sr.fuel === 1) return "Energy: Low"; if (h.length) return "Feeling: " + h[0]; return "";
 }
 function guideFirst(sr, top) {
   if (!top) return true;
@@ -1469,7 +1529,7 @@ function vBrief() {
   const vw = `<div class="vw-sw" role="group" aria-label="How much to show on this screen"><button class="vw-b${simple ? " on" : ""}" data-vw="s" aria-pressed="${simple}">Simple</button><button class="vw-b${simple ? "" : " on"}" data-vw="f" aria-pressed="${!simple}">Full</button></div>
       <p class="muted sm vw-n">${simple ? "Simple hides the suggested task and guides. Tap Full to see them again." : "Tap Simple to hide the suggested task and guides until your next check-in."}</p>`;
   if (simple) return `<section class="read" aria-label="Your plan">
-      <p class="eyebrow">Your plan · checked in ${esc(timeAgo(sr.at))}</p><button class="btn resit" id="b-resit">Check in again</button>
+      <p class="eyebrow">Your plan · ${sr.blank ? "no check-in answers" : "checked in " + esc(timeAgo(sr.at))}</p><button class="btn resit" id="b-resit">Check in again</button>
       <p class="read-t rc-row">${readHTML(sr)}</p>
       ${savedLine(sr)}
       ${vw}
@@ -1488,7 +1548,7 @@ function vBrief() {
     </section>
     <section class="also"><h2>Emergency guides</h2><div class="g-grid sm">${G.filter((x) => URGENT(x.g) && x.g.id !== "trapped").slice(0, 12).map((x) => gTile(x.g)).join("")}</div></section>`;
   return `<section class="read" aria-label="Your plan">
-      <p class="eyebrow">Your plan · checked in ${esc(timeAgo(sr.at))}</p><button class="btn resit" id="b-resit">Check in again</button>
+      <p class="eyebrow">Your plan · ${sr.blank ? "no check-in answers" : "checked in " + esc(timeAgo(sr.at))}</p><button class="btn resit" id="b-resit">Check in again</button>
       <p class="read-t rc-row">${readHTML(sr)}</p>
       ${savedLine(sr)}
       ${urg ? `<p class="read-call read-911">If anyone is in danger, call 911 first.</p>` : ""}${urg ? needsL : ""}${noMatch}
@@ -2585,7 +2645,7 @@ function gSearch(raw) {
   const H = scored.filter((x) => x.m >= need).sort(order);
   const hits = H.map((x) => x.g), top = H.filter((x) => x.ms >= need).map((x) => x.g), inside = H.filter((x) => x.ms < need).map((x) => x.g);
   const close = hits.length ? [] : scored.filter((x) => x.loose > 0).sort(order).slice(0, 5).map((x) => x.g);
-  return { hits, top, inside, close };
+  return { hits, top, inside, close, cov: new Map(scored.map((x) => [x.g.id, x.m / Q.length])) };
 }
 window.gSearch = gSearch; window.gShelves = gShelves;
 const gTileC = (g) => gTile(g).replace('<span class="gt-s">', `<span class="gt-c">${esc(gGrp(g.grp)[1])}</span><span class="gt-s">`);
@@ -2848,7 +2908,7 @@ function bAid(m) {
     S.pod.push({ n: nm, h: aidAdd.h.filter((k) => AID_H.some((x) => x[0] === k)), in: !!aidAdd.in }); save(); aidAdd = { n: "", h: [], in: false }; aidRedraw(m); toast(`${nm} added.`); };
   $$("[data-aidrm]", m).forEach((b) => b.onclick = () => { const i = +b.dataset.aidrm, p = S.pod[i]; if (!p) return; S.pod.splice(i, 1); save(); aidRedraw(m); toast(`${p.n} removed.`, () => { S.pod.splice(i, 0, p); save(); aidRedraw(m); }); });
 }
-if (/[?&]qa\b/.test(location.search)) window.__aid = { S: () => S, GRPS: () => GRPS, ver: () => APP_VER, done: (id) => complete(S.tasks.find((t) => t.id === id)) };
+if (/[?&]qa\b/.test(location.search)) window.__aid = { S: () => S, GRPS: () => GRPS, ver: () => APP_VER, done: (id) => complete(S.tasks.find((t) => t.id === id)), why: (id) => score(S.tasks.find((t) => t.id === id)).why.map((w) => w.txt) }; /* v338: test-only read of the ranking reasons (?qa) */
 function bMole(m) {
   const f = $("#mole-file", m);
   if (f) f.onchange = () => { const file = f.files && f.files[0]; if (!file) return;
@@ -2883,7 +2943,6 @@ function gLoc(g) {
 }
 function vGuide() {
   const g = GUIDES.find((x) => x.id === guideId) || GUIDES[0], n = GUIDES.indexOf(g) + 1;
-  const ctx = S.sitrep ? " My situation: " + readLine(S.sitrep) + (S.sitrep.note ? " " + S.sitrep.note : "") : "";
   return `<article class="guide ${URGENT(g) ? "sos" : ""}">${URGENT(g) && !["trapped", "water", "lost"].includes(g.id) ? SOS_BANNER : ""}
     <div class="g-toprow"><button class="btn ghost sm" id="g-back" hidden>← ${guideFrom === "pet" && petWith ? `${esc(PET.rawName() || "Back")}, to check it off` : guideFrom === "health" ? "Health" : guideFrom === "pf" ? "Pain finder" : guideFrom === "sf" ? "Back to my plan" : guideFrom === "nf" ? "Nerve and skin check" : guideFrom === "brief" ? "Your plan" : guideFrom === "sitrep" ? "Back" : guideFrom === "list" ? "My list" : guideFrom === "dates" ? "Dates" : guideFrom === "money" ? "Money" : guideFrom === "gset" && gSet ? esc((gSet.name || "Collection").slice(0, 28)) : "All guides"}</button><button class="btn ghost sm share" id="g-share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share this guide</button></div>
     <p class="eyebrow">Field guide ${String(n).padStart(2, "0")} · ${esc(g.short)}</p>
@@ -2894,7 +2953,7 @@ function vGuide() {
       <img src="img/g-${g.id}.webp" width="${gDim(g.id)[0]}" height="${gDim(g.id)[1]}" alt="Picture for ${esc(g.title)}. The numbers on the picture match the numbered list under it.">
       <figcaption><ol class="legend">${g.callouts.map((c) => `<li>${esc(c)}</li>`).join("")}</ol></figcaption>
     </figure>`}
-    <div class="cta-row">${g.grp === "rel" ? `<button class="btn ghost" data-go-rel>Open the feelings and relationship journal</button>` : ""}${g.id === "nursecheck" ? `<button class="btn primary lg" data-dc>Walk me through it</button>` : ""}${g.id === "socguide" ? `<button class="btn primary lg" data-soc>Open Pocket Socrates</button>` : ""}${g.id === "stim" ? `<button class="btn primary lg" data-clk>Open the stim clicker</button>` : ""}${TOY_BR.has(g.id) ? `<a class="btn primary lg" href="#breathe" data-clk="breathe">Breathe with me</a>` : ""}${TOY_G.has(g.id) || TOY_BR.has(g.id) ? `</div>${toyRow(g.id === "stim" ? "All three toys" : "Something for your hands")}<div class="cta-row">` : ""}${g.bud ? `<button class="btn primary lg" data-gbud="${esc(g.bud[1])}">${esc(g.bud[0])}</button>` : ""}${GUIDE_FIT[g.id] ? `<button class="btn ghost lg" ${GUIDE_FIT[g.id][1] ? `data-fit="${GUIDE_FIT[g.id][1]}"` : "data-fitplan"}>${esc(GUIDE_FIT[g.id][0])}</button>` : ""}<button class="btn ${g.id === "socguide" || g.id === "stim" || g.id === "nursecheck" || g.bud ? "ghost" : "primary"} lg" id="g-steps">Step by step</button><button class="btn ghost lg" data-gstart="${g.id}">Start ${fmtMins(g.mins)} timer</button><button class="btn ghost lg" id="g-add">Add to my list</button></div>
+    <div class="cta-row">${g.grp === "rel" ? `<button class="btn ghost" data-go-rel>Open the feelings and relationship journal</button>` : ""}${g.id === "nursecheck" ? `<button class="btn primary lg" data-dc>Walk me through it</button>` : ""}${g.id === "socguide" ? `<button class="btn primary lg" data-soc>Open Untangle a thought</button>` : ""}${g.id === "stim" ? `<button class="btn primary lg" data-clk>Open the stim clicker</button>` : ""}${TOY_BR.has(g.id) ? `<a class="btn primary lg" href="#breathe" data-clk="breathe">Breathe with me</a>` : ""}${TOY_G.has(g.id) || TOY_BR.has(g.id) ? `</div>${toyRow(g.id === "stim" ? "All three toys" : "Something for your hands")}<div class="cta-row">` : ""}${g.bud ? `<button class="btn primary lg" data-gbud="${esc(g.bud[1])}">${esc(g.bud[0])}</button>` : ""}${GUIDE_FIT[g.id] ? `<button class="btn ghost lg" ${GUIDE_FIT[g.id][1] ? `data-fit="${GUIDE_FIT[g.id][1]}"` : "data-fitplan"}>${esc(GUIDE_FIT[g.id][0])}</button>` : ""}<button class="btn ${g.id === "socguide" || g.id === "stim" || g.id === "nursecheck" || g.bud ? "ghost" : "primary"} lg" id="g-steps">Step by step</button><button class="btn ghost lg" data-gstart="${g.id}">Start ${fmtMins(g.mins)} timer</button><button class="btn ghost lg" id="g-add">Add to my list</button></div>
     ${g.grp === "isit" ? CALL911 : ""}${g.id === "isitmole" ? moleTool() : ""}${g.id === "aidask" || g.id === "aidoffer" ? (aidD.mode = g.id === "aidoffer" ? "offer" : "ask", aidBuilder()) : ""}${g.id === "aidpod" ? aidMap() : ""}
     ${RT.guideBox(g.id)}
     ${g.tone && window.NMTone ? NMTone.html() : ""}
@@ -2909,12 +2968,13 @@ function vGuide() {
     <h2>Sources</h2>
     ${g.sources.length ? "" : `<p class="muted sm">No outside source. This is Spare Brain's own reflection prompt.</p>`}<ul class="srcs">${g.sources.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul>
     ${g.checked ? `<p class="muted fine">${g.checkNote ? esc(g.checkNote) : `Sources checked ${esc(g.checked)}. Rules change, so check the official sites before you book.`}</p>` : ""}
-    <aside class="box dig"><p class="bx-h">Dig deeper</p><p>Opens a Perplexity search with this guide and your check-in already filled in.</p>${askBtn(`${g.title}: ${g.short}.${ctx} What else should I know? Short steps, cite sources.`, "Dig deeper on Perplexity")}</aside>
+    <aside class="box dig g-dig"><p class="bx-h">Dig deeper</p><p>Opens a Perplexity search about this guide's topic. Nothing from your check-in goes unless you tick it.</p>${hpAsk(gAskQ(g), false, "g:" + g.id, "Dig deeper on Perplexity")}</aside>
     ${URGENT(g) || g.id === "support" ? `<p class="muted fine">Field guides are a memory aid, not training or medical advice. A CPR or Stop the Bleed class is the real upgrade.</p>` : ""}
   </article>`;
 }
 function bGuide(m) {
   bindGuideLinks(m);
+  { const g = GUIDES.find((x) => x.id === guideId) || GUIDES[0], d = $(".g-dig", m); if (d) hpBindCtx(d, gAskQ(g), "g:" + g.id); }
   $$("[data-gloc]", m).forEach((b) => b.onclick = () => { b.focus({ preventScroll: true }); gq = ""; gOnly = b.dataset.gloc; go("guides"); }); /* v331: opens that shelf; Back still returns to this guide */
   if ($("#mole-tool", m)) bMole(m);
   if ($("#aid-b", m) || $("#aid-map", m)) bAid(m);
@@ -3114,7 +3174,7 @@ function bList(m) {
   $$("[data-lav]", m).forEach((b) => b.onclick = () => { listAv = b.dataset.lav; lfKeep(`.lf-av [data-lav="${listAv}"]`); });
   $$("[data-lf-clr]", m).forEach((b) => b.onclick = () => { listAv = "any"; listCats.clear(); lfKeep('.lf-av [data-lav="any"]'); });
   $$("[data-done]", m).forEach((b) => b.onclick = () => complete(S.tasks.find((t) => t.id === b.dataset.done)));
-  $$("[data-undone]", m).forEach((b) => b.onclick = () => { const t = S.tasks.find((x) => x.id === b.dataset.undone); t.done = null; save(); render(); });
+  $$("[data-undone]", m).forEach((b) => b.onclick = () => { const t = S.tasks.find((x) => x.id === b.dataset.undone); if (!t) return; const d = [...(t.log || [])].reverse().find((x) => x.a === "done"); if (!undoDone(t, d?.cid)) t.done = null; save(); render(); toast("Back on your list."); });
   $$("[data-again]", m).forEach((b) => b.onclick = () => {
     const o = S.tasks.find((x) => x.id === b.dataset.again);
     const t = newTask({ ...JSON.parse(JSON.stringify(o)), id: uid(), created: Date.now(), done: null, snooze: null, skips: 0, due: null });
@@ -3124,6 +3184,7 @@ function bList(m) {
   });
   $$("[data-repundo]", m).forEach((b) => b.onclick = () => {
     const t = S.tasks.find((x) => x.id === b.dataset.repundo); if (!t) return;
+    const d = [...(t.log || [])].reverse().find((x) => x.a === "done"); if (d?.cid) { undoDone(t, d.cid); render(); toast("Undone. It's back on your list."); return; }
     const L = t.log || [], i = L.map((x) => x.a).lastIndexOf("done"); if (i >= 0) L.splice(i, 1);
     t.due = isoOff(0); t.lastDone = [...L].reverse().find((x) => x.a === "done")?.at || 0;
     save(); render(); toast("Back on your list for today.");
@@ -3554,7 +3615,7 @@ function socSlider(id, v, label) {
 }
 function socSummary(r, saved) {
   const qs = socQs(r).filter((k) => (r.ans[k] || "").trim());
-  return `<div class="st-card"><p class="eyebrow" id="soc-title">${saved ? esc(new Date(r.at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })) : "Pocket Socrates"}</p>
+  return `<div class="st-card"><p class="eyebrow" id="soc-title">${saved ? esc(new Date(r.at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })) : "Untangle a thought"}</p>
     <p class="soc-claim">"${esc(r.claim)}"</p>
     <div class="soc-move"><span class="soc-num sm">${r.before}%</span><span aria-hidden="true">&rarr;</span><span class="soc-num sm">${r.after ?? r.before}%</span></div>
     <p>${esc(socMove(r))}</p>
@@ -3572,12 +3633,12 @@ function socDraw() {
     body.scrollTop = 0; return;
   }
   const r = SC.r, steps = socSteps(r), k = steps[SC.i], nq = socQs(r).length, qi = SC.i - 2;
-  $("#soc-count").textContent = k === "claim" ? "Pocket Socrates" : k === "before" || k === "after" ? "Confidence" : k === "end" ? "Done" : `Question ${qi + 1} of ${nq}`;
+  $("#soc-count").textContent = k === "claim" ? "Untangle a thought" : k === "before" || k === "after" ? "Confidence" : k === "end" ? "Done" : `Question ${qi + 1} of ${nq}`;
   $("#soc-fill").style.width = `${Math.round((SC.i / (steps.length - 1)) * 100)}%`;
   pv.disabled = SC.i === 0; pv.textContent = "Back";
   if (k === "claim") {
     const past = S.soc.slice().reverse().slice(0, 20);
-    body.innerHTML = `<div class="st-card"><p class="eyebrow" id="soc-title">Pocket Socrates</p>
+    body.innerHTML = `<div class="st-card"><p class="eyebrow" id="soc-title">Untangle a thought</p>
       <p class="muted">Type a thought you want to test, like "I always mess things up." Famous philosophers ask questions about the thought, one at a time, and you answer.</p>
       ${S.socDraft && S.socDraft.claim ? `<p class="soc-resume">Picked up where you left off. <button class="linkish" id="soc-fresh">Start a new one</button></p>` : ""}
       <label class="fld big"><span>What thought do you want to test?</span><textarea id="soc-claim" rows="3" placeholder="e.g. &quot;I always mess things up&quot; or &quot;This diet works for everyone&quot;">${esc(r.claim)}</textarea></label>
@@ -3647,7 +3708,7 @@ $("#soc-say").onclick = () => {
   sayAll(parts, b);
 };
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-soc]"); if (b) { e.preventDefault(); openSoc(); } });
-const SOC_CARD = `<button class="soc-card" data-soc><span class="soc-ic" aria-hidden="true">?</span><span><b>Pocket Socrates</b><span class="muted">Test a claim, one question at a time. With Socrates, the Stoics, Diogenes, and friends.</span></span></button>`;
+const SOC_CARD = `<button class="soc-card" data-soc><span class="soc-ic" aria-hidden="true">?</span><span><b>Untangle a thought</b><span class="muted">Test a thought or claim, one question at a time. With Socrates, the Stoics, Diogenes, and friends.</span></span></button>`;
 
 /* ---------- monthly backup reminder ---------- */
 function bakNudge() {
@@ -3864,14 +3925,12 @@ function remindDetails(t) {
   const fmtD = (iso) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }); };
   const steps = (t.notes || "").split("\n").map((x) => x.trim()).filter(Boolean);
   const g = t.guide && GUIDES.find((x) => x.id === t.guide);
-  const sr = S.lastSitrep;
   const L = [
     t.title,
     [t.due ? "Due " + fmtD(t.due) + (t.at ? " at " + fmtAt(t.at) : "") : "", t.rep === 1 && t.dow?.length ? "Repeats " + RT.daysTxt(t.dow).toLowerCase() : REP_NAME[t.rep] ? "Repeats " + REP_NAME[t.rep].toLowerCase() : ""].filter(Boolean).join(" · "),
     [`About ${fmtMins(effMins(t))}`, `${EFF[(t.eff || 2) - 1][1]} effort`, `${IMP[(t.imp || 2) - 1][1]} importance`, t.where && t.where !== "any" ? "Where: " + (WHERE.find((w) => w[0] === t.where)?.[1] || t.where) : "", CATS[t.cat] ? "Category: " + CATS[t.cat].label : ""].filter(Boolean).join(" · "),
     steps.length ? "\nSteps and notes:\n" + steps.map((x, i) => `${i + 1}. ${x}`).join("\n") : "",
     g ? `\nField guide: ${g.title}\n${SHARE_URL}#g=${g.id}` : "",
-    sr ? `\nFrom your last check-in (${new Date(sr.at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}):\n${readLine(sr)}${sr.note ? "\nYour notes: " + sr.note.trim() : ""}` : "",
     `\nOpen Spare Brain: ${SHARE_URL}`,
   ];
   return L.filter(Boolean).join("\n");
@@ -4262,23 +4321,26 @@ function bSkin(m) {
   $$("[data-sk-ask]", m).forEach((b) => b.onclick = () => { const x = SK().find((y) => y.id === b.dataset.skAsk); if (x) NMPic.ask(x.pic); });
   $$("[data-sk-del]", m).forEach((b) => b.onclick = async () => { const x = SK().find((y) => y.id === b.dataset.skDel); if (!x || !(await confirmBox("Delete this photo?", "Delete"))) return; NMPic.del(x.pic); S.skin = SK().filter((y) => y !== x); save(); render(); });
 }
+/* v338: Toolbox tiles in groups by what they help with. Same tiles, routes and "What is this?" boxes as before. */
+const TOOL_GRP = [["Find help", ["guides", "sl"]], ["Feelings and decisions", ["rel", "soc", "decide"]], ["Plan and remember", ["rt", "dates", "shop", "money", "spot"]]];
+const tTile = ([k, h, d, ic]) => { const b = `<button class="tool" ${k === "soc" ? "data-soc" : `data-tool="${k}"`}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span><b>${h}</b><span class="muted sm">${d}</span></span></button>`; return WIT[k] ? `<div class="tool-w">${b}<button class="lnk wit-l" data-wit-pop="${k}">What is this?</button></div>` : b; };
 function vTools() {
   const T = [["guides", "Field guides", `${GUIDES.length} step-by-step guides for everyday problems and emergencies, with sources.`, '<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 5v16M8 7h6"/>'],
     ["rt", "Daily routines", "Repeating tasks like brushing teeth, meds, meals, and pet care. Each one you turn on shows up on your List at its set time.", '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5 2.5-2.5"/>'],
     ["dates", "Dates", "Birthdays and holidays. Adds reminders to your List ahead of time so you can get ready.", '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
     ["spot", "Where I put it", "Take a photo of where you stored something, then search for it later.", '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'],
     ["money", "Money", "Bills, budgets, and money guides. Rules of thumb, not financial advice.", '<path d="M12 3v18M16.5 7.5C16 6 14.3 5 12 5 9.2 5 7.5 6.4 7.5 8.3c0 4.4 9 2.6 9 7.2 0 2-1.9 3.5-4.5 3.5-2.4 0-4.2-1-4.8-2.7"/>'],
-    ["soc", "Pocket Socrates", "Stuck on a thought that keeps repeating? Answer one question at a time to test whether the thought is true.", '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>'],
+    ["soc", "Untangle a thought", "A thought keeps repeating, or a claim sounds off? Answer one question at a time to test whether it's true.", '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>'],
     ["decide", "Compare two choices", "Stuck between two options? Say what matters, rate each one, and see which fits your answers.", '<path d="M4 7h7M4 17h7M15 7l3 3 3-3M18 10V4M15 17l3-3 3 3M18 14v6"/>'],
-    ["sl", "Second Look", "News, commentary, weather, or a claim to check. Pick a few choices and it opens a careful request in Perplexity.", '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8M8 10.5h5M10.5 8v5"/>'],
+    ["sl", "News and fact check", "News, commentary, weather, or a claim to check. Pick a few choices and it opens a careful request in Perplexity.", '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8M8 10.5h5M10.5 8v5"/>'],
     ["shop", "Shopping list", "Quick list for the store. Saved on this phone. Optional notes for the people you shop for.", '<path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>'],
     ["rel", "Feelings and relationship journal", "Write down moments and feelings, add what happens later, and review or share it your way. Kept on this phone.", '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'],
     ["more", "Settings and backup", "Backups, turning parts of the app on or off, sharing the app, and how the app picks your next task.", '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>']];
-  return `<section class="list-h"><div><h1>Toolbox</h1><p class="muted">Phone tools, guides, lists, and settings.</p></div></section>
+  return `<section class="list-h"><div><h1>Toolbox</h1><p class="muted">Help, journals, lists, phone tools, and settings.</p></div></section>
+    ${TOOL_GRP.map(([h, ks]) => `<h2 class="toy-gh">${h}</h2><div class="tool-grid">${ks.map((k) => T.find((x) => x[0] === k)).filter((x) => x && (x[0] !== "money" || pickOn("money"))).map(tTile).join("")}</div>`).join("")}
     <h2 class="toy-gh">Phone tools</h2>${NMK.tiles()}
     <section class="share-box light-box"><div><h2>Flashlight shortcut for your home screen</h2><p class="muted sm">A separate red icon on your phone's home screen. Tapping the icon opens straight to a red light, which is easier on your eyes in the dark. White and Strobe (flashing) buttons are on the same screen. To add the icon: tap Open the flashlight page below. Then ${/iPhone|iPad|iPod/.test(navigator.userAgent) ? "in Safari, tap the Share button (a square with an arrow pointing up) at the bottom, then Add to Home Screen" : "in Chrome, tap the ⋮ menu at the top right, then Add to Home screen"}.</p></div><div class="cta-row"><a class="btn primary" href="light/index.html" target="_blank" rel="noopener">Open the flashlight page</a><button class="btn ghost" id="light-copy">Copy the flashlight link</button></div></section>
-    <h2 class="toy-gh">Guides, lists, and settings</h2>
-    <div class="tool-grid">${T.filter(([k]) => k !== "money" || pickOn("money")).map(([k, h, d, ic]) => { const b = `<button class="tool" ${k === "soc" ? "data-soc" : `data-tool="${k}"`}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span><b>${h}</b><span class="muted sm">${d}</span></span></button>`; return WIT[k] ? `<div class="tool-w">${b}<button class="lnk wit-l" data-wit-pop="${k}">What is this?</button></div>` : b; }).join("")}</div>
+    <h2 class="toy-gh">Settings</h2><div class="tool-grid">${tTile(T.find((x) => x[0] === "more"))}</div>
     ${lvMoreBtn()}
     ${lookBox()}
     ${tsBox()}
@@ -4356,7 +4418,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 21, 2026 (337)";
+const APP_VER = "Dec 21, 2026 (338)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -4421,7 +4483,8 @@ function addLinked(o, quiet) {
 }
 function unlink(key) { const gone = S.tasks.filter((t) => t.fit === key && !t.done); S.tasks = S.tasks.filter((t) => !gone.includes(t)); save(); return gone; }
 const fitOpenOf = (k) => k.startsWith("day:") ? { day: k.slice(4) } : k === "plan" ? { plan: true, cat: "" } : k === "check" ? { check: true } : k === "week" ? { week: true } : k === "move" ? {} : { ex: k.slice(3) };
-function linkDone(key) { const t = fitTask(key); if (!t || repResting(t) || (t.due && dueDays(t.due) > 0)) return false; complete(t, 0, true); return true; }
+function linkDone(key) { const t = fitTask(key); if (!t || repResting(t) || (t.due && dueDays(t.due) > 0)) return false; return complete(t, 0, true); } /* v338: returns the completion id (truthy) so Exercise's Undo can take it back */
+function undoLinked(cid) { const t = cid && S.tasks.find((x) => (x.log || []).some((e) => e.a === "done" && e.cid === cid)); if (t) undoDone(t, cid); }
 const NMP = window.NMPain({ $, $$, esc, isoOff, save, toast, S: () => S, back: () => go(painFrom) });
 const NMPF = window.NMPainFind({ $, $$, esc, isoOff, save, toast, S: () => S, render: () => render(), back: () => { navBack(); }, NMP, toy: (k) => openClk(k), guide: (id) => { guideFrom = "pf"; guideId = id; go("guide"); }, fit: (c) => openFitAt({ cat: c }), sick: () => openSF(""), nf: () => openNF() });
 pfReady = true; if (pfInit) NMPF.start();
@@ -4441,7 +4504,7 @@ if (/[?&]qa\b/.test(location.search)) window.__nt = NIGHT.qa;
 if (/[?&]qa\b/.test(location.search)) window.__fin = (sr) => finishSR(sr); // v179 test hook
 const NMK = window.NMKit({ $, $$, esc, save, toast, S: () => S });
 const NMHX = window.NMHealth({ $, $$, esc, isoOff, save, render, toast, S: () => S, RP: window.NMReport({ esc }), exName: (id) => (NMF.EX.find((e) => e.id === id) || {}).name, dcHist: () => DC.hist() + FOOD.hist() + STIM.hist(), dcLines: (f) => [...DC.lines(f), ...FOOD.lines(f), ...STIM.lines(f), ...MVT.lines(f)], back: () => go(hxFrom), painInter: (f) => NMP.inter(f), painAreas: (f) => NMPF.areas(f), painHeat: (c) => NMPF.heatFig(c), painRL: () => NMPF.RNAME, painLines: (f) => [...NMP.lines(f), ...NMPF.lines(f), ...NMSF.lines(f), ...NMNF.lines(f)], pfPick: (f) => NMPF.docPick(f) + NMSF.docPick(f) + MEDS.docPick() + PER.docPick(), pfBind: (m, c) => { NMPF.bindPick(m, c); NMSF.bindPick(m, c); MEDS.bindPick(m, c); PER.bindPick(m, c); }, perLines: () => PER.lines(), medLines: (f) => MEDS.lines(f), trkLines: (f) => [...NMT.lines(f), ...RT.lines(f)], painDays: (f) => NMP.days(f) });
-const NMF = window.NMFit({ report: () => { NMHX.tab("fx"); openHx(); }, checkin: () => { draftSR = {}; sq = 0; go("sitrep"); }, heat: () => NMHX.heatLine(), pain: () => NMP.fitLine(), $, $$, esc, uid, isoOff, save, render, toast, S: () => S, back: () => go(fitFrom), addLinked, hasLinked: (k) => !!fitTask(k), linkDone, unlink, isoOff, moved: () => NMT.auto("move", "fx") });
+const NMF = window.NMFit({ report: () => { NMHX.tab("fx"); openHx(); }, checkin: () => { draftSR = {}; sq = 0; go("sitrep"); }, heat: () => NMHX.heatLine(), pain: () => NMP.fitLine(), $, $$, esc, uid, isoOff, save, render, toast, S: () => S, back: () => go(fitFrom), addLinked, hasLinked: (k) => !!fitTask(k), linkDone, undoLinked, unlink, isoOff, moved: (lk) => NMT.auto("move", "fx", lk), unlinkTrk: (lk) => NMT.unlink(lk) });
 // v196: guided daily health check
 const DC = window.NMDaily({ $, $$, esc, isoOff, save, toast, S: () => S, render: () => render(), meOn: (k) => meOn(k), foodLine: () => FOOD.dcLine() + STIM.dcLine(), wtDue: () => FOOD.wtDue(),
   painScale: (sel, a, l) => NMP.scale(sel, a, l), bindPain: (m, a, g, st) => NMP.bindScale(m, a, g, st), painAdd: (p) => NMP.add(p, "dc"), painWord: (n) => NMP.desc(n),
@@ -4540,11 +4603,12 @@ const NMT = window.NMTrack({ go: (v) => go(v), relMood: (at) => REL.fromMood(at)
     const L = S.tasks.filter((t) => !t.done && !t.later && t.trk === k && !repResting(t) && !(t.due && dueDays(t.due) > 0)), nm = new Date().getHours() * 60 + new Date().getMinutes();
     const dist = (t) => { if (!t.at) return 720; const [h, mm] = t.at.split(":").map(Number); return Math.abs(h * 60 + mm - nm); };
     return L.sort((a, b) => dist(a) - dist(b))[0] || S.tasks.find((t) => !t.done && !t.later && t.trk === k); },
-  doneTask: (t) => { if (!repResting(t) && !(t.due && dueDays(t.due) > 0)) complete(t, 0, true); },
+  doneTask: (t) => (!repResting(t) && !(t.due && dueDays(t.due) > 0)) ? complete(t, 0, true) : null,
+  undoTask: (id, cid) => { const t = S.tasks.find((x) => x.id === id); return !!(t && cid && undoDone(t, cid)); },
   addTask: (o) => { const t = newTask({ imp: 2, due: isoOff(0), ...o }); S.tasks.push(t); save(); toast("Added to your list, every day.", () => { S.tasks = S.tasks.filter((x) => x !== t); save(); render(); }); } });
-const RT = window.NMRoutines({ wit: (k) => witBox(k), $, $$, esc, isoOff, save, toast, render: () => render(), go: (v) => go(v), S: () => S, GUIDES, newTask: (o) => newTask(o), complete: (t) => complete(t), fmtAt, confirmBox, trkOn: () => NMT.on(), unauto: (id, at) => NMT.unauto(id, at),
+const RT = window.NMRoutines({ wit: (k) => witBox(k), $, $$, esc, isoOff, save, toast, render: () => render(), go: (v) => go(v), S: () => S, GUIDES, newTask: (o) => newTask(o), complete: (t) => complete(t), fmtAt, confirmBox, trkOn: () => NMT.on(), undoDone: (t, cid) => undoDone(t, cid), unauto: (id, at) => NMT.unauto(id, at),
   bindGuideLinks: (m) => bindGuideLinks(m), openGuide: (id) => { guideFrom = view; guideId = id; go("guide"); }, openRemind: (t) => openRemind(t), exView: () => NMF.rtView(), exBind: (m) => NMF.rtBind(m), cal: (t, st) => calPieces(t, st), icsEvent, icsFold, IS_ANDROID });
-const { vFit, bFit, fitCard, leave: fitLeave } = NMF, fitTaskDone = (k) => NMF.taskDone(k);
+const { vFit, bFit, fitCard, leave: fitLeave } = NMF, fitTaskDone = (k, lk) => NMF.taskDone(k, lk);
 function openFitAt(o) { NMF.open(o); openFit(); }
 const { vMoney, bMoney, bdCard, bEdBind, bAct } = window.NMBudget({ $, $$, esc, uid, isoOff, save, render, toast, confirmBox, S: () => S, rt: () => RT, guide: (id) => { guideFrom = "money"; guideId = id; go("guide"); } });
 bEdBind(); dtEdBind(); clkBind(); gsEdBind(); clkApplySkin();

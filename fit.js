@@ -304,13 +304,13 @@ function setPlan(e, k, v) { const f = fit(); f.set[e.id] ||= {}; f.set[e.id][k] 
 
 function pMark(id) { const P = prog(); if (!P || !fSess || fSess.id !== id || P.n >= P_N) return; if (!P.done.includes(id)) { P.done.push(id); save(); } }
 function pFinish(fromTask) {
-  const P = prog(); if (!P || P.n >= P_N) return; const was = JSON.stringify(P); if (!fromTask) H.moved?.();
-  H.linkDone?.("move"); P.hist.push({ n: P.n, d: today(), moves: P.done.length }); P.n++; P.done = []; P.ask = P.n < P_N; save();
+  const P = prog(); if (!P || P.n >= P_N) return; const was = JSON.stringify(P), fl = uid(); if (!fromTask) H.moved?.(fl);
+  const mv = H.linkDone?.("move"); P.hist.push({ n: P.n, d: today(), moves: P.done.length }); P.n++; P.done = []; P.ask = P.n < P_N; save();
   if (fromTask) return; // the list's own "Done" toast takes over
   const linked = H.linkDone("plan");
   render(); $(".fx-plan")?.scrollIntoView({ block: "start" });
   const msg = P.n >= P_N ? "That's all 4 weeks. Seriously, nice work." : pDay(P.n) === 0 ? `Week ${pWeek(P.n - 1) + 1} done. Week ${pWeek(P.n) + 1} adds a little.` : (daily(P.track) ? (P.track === "pt" ? "Session done. These are light enough for daily, unless your PT said otherwise." : "Session done. Stretching daily is fine if it feels good.") : "Session done. Rest a day before the next one.");
-  toast(msg + (linked ? " Checked off your list too." : ""), () => { fit().prog = JSON.parse(was); save(); render(); });
+  toast(msg + (linked ? " Checked off your list too." : ""), () => { fit().prog = JSON.parse(was); H.undoLinked?.(linked); H.undoLinked?.(mv); H.unlinkTrk?.(fl); save(); render(); }); /* v338: Undo also unchecks the list tasks this session checked off; the moves you did stay logged */
 }
 function vProg() {
   const P = prog();
@@ -798,7 +798,19 @@ function rtBind(m) {
     render(); });
 }
 // Called when a linked list task is marked done from the list. Plan tasks advance the plan.
-function taskDone(key) { if (key.startsWith("day:") && !fit().log.some((l) => l.ex === key && l.d === today())) { fit().log.push({ id: uid(), ex: key, d: today(), t: Date.now() }); save(); } if (key === "plan") pFinish(true); if (key === "week") { wks().push({ d: today(), skip: true }); save(); } }
+/* v338: Undo of a list task also takes back the plan session and weekly skip that task's completion made.
+   The plan only steps back if nothing happened since (no "how did it feel" answer, no moves in the next session);
+   otherwise the later progress is kept and the link is dropped (counted as kept). Returns the number kept. */
+function unlink(lk) {
+  if (!lk) return 0; let kept = 0; const L = fit().log; for (let i = L.length - 1; i >= 0; i--) if (L[i].lk === lk) L.splice(i, 1);
+  const P = prog(), i = P ? P.hist.findIndex((h) => h.lk === lk) : -1;
+  if (i >= 0) { const h = P.hist[i]; if (i === P.hist.length - 1 && !h.feel && P.n === h.n + 1 && !P.done.length) { P.hist.pop(); P.n = h.n; P.done = h.pd || []; P.ask = !!h.pa; } else { delete h.lk; delete h.pd; delete h.pa; kept++; } }
+  const W = fit().wk || [], j = W.findIndex((w) => w.lk === lk); if (j >= 0) W.splice(j, 1);
+  save(); return kept;
+}
+function taskDone(key, lk) { if (key.startsWith("day:") && !fit().log.some((l) => l.ex === key && l.d === today())) { fit().log.push({ id: uid(), ex: key, d: today(), t: Date.now(), ...(lk ? { lk } : {}) }); save(); }
+  if (key === "plan") { const P = prog(); if (P && P.n < P_N) { const pd = [...P.done], pa = P.ask; pFinish(true); const h = P.hist[P.hist.length - 1]; if (lk && h) { h.lk = lk; h.pd = pd; h.pa = pa; save(); } } }
+  if (key === "week") { wks().push({ d: today(), skip: true, ...(lk ? { lk } : {}) }); save(); } }
 const QUICK = { car: ["shand", "sankle", "sroll"], waiting: ["shand", "sankle", "stoe", "sroll"], work: ["sroll", "sblade", "neck", "sankle"], school: ["sroll", "sblade", "neck", "sankle"], bed: ["heelslide", "sankle", "shand"] };
 // v157: one pick at the top of Exercise, from today's check-in. Same rules as the plan screen's suggestion.
 function todayMove() {
@@ -819,10 +831,10 @@ function suggest(sr) {
   const box = (h, p, extra = "") => `<section class="also fx-sug"><h2>${h}</h2><p>${p}</p>${extra}</section>`;
   if (sr.loc === "car") return box("Stuck in the car?", "Parked or a passenger only. A few small moves while you sit:", chips(QUICK.car));
   if (QUICK[sr.loc] && sr.loc !== "bed") return box(sr.loc === "waiting" ? "While you wait" : "Desk break", "Small seated moves nobody will notice much:", chips(QUICK[sr.loc]));
-  if (sr.body === 3) return box("Bad body day", "Rest counts as the plan today. If you want one gentle thing:", chips(sr.loc === "bed" ? ["sankle", "shand"] : ["sankle", "neck", "shand"]));
+  if (sr.body === 3) return box(sr.bodyInf ? "High pain today" : "Bad body day", "Rest counts as the plan today. If you want one gentle thing:", chips(sr.loc === "bed" ? ["sankle", "shand"] : ["sankle", "neck", "shand"]));
   if (moved && !asked) { const n = L.filter((l) => l.d === today()).length; return box("Moved today", `${n} set${n === 1 ? "" : "s"} logged. That counts.`, `<div class="cta-row"><button class="btn ghost" data-fit>Open Exercise</button></div>`); }
   if (sr.loc === "bed") return box("Moves from bed", "Lying down is fine. Pick one:", chips(sr.body < 2 && sr.fuel > 1 ? [...QUICK.bed, "bridge"] : QUICK.bed));
-  const short = (+sr.time || 0) < 15, low = sr.fuel === 1;
+  const short = sr.time != null && +sr.time < 15, /* v338: a skipped time question is unknown, not short */ low = sr.fuel === 1;
   if (P && P.n < P_N && !short) {
     const T = PROG[P.track], gentle = T === PROG.seat || T === PROG.yoga;
     return box(asked ? "You mentioned moving" : "Starter plan", `${esc(T.name)}, week ${pWeek(P.n) + 1}, session ${pDay(P.n) + 1} of 3. About 15 minutes.${low && !gentle ? " Low energy: do one or two moves and call it a session." : ""}`, `<div class="cta-row"><button class="btn primary" data-fitplan>Open today's session</button></div>`);
@@ -844,5 +856,5 @@ function fitCard() { // small Today card once there's history
   return `<section class="also fx-card"><h2>Exercise</h2><p>${n ? `${n} set${n === 1 ? "" : "s"} done today. Nice.` : `Active ${weekDays()} of the last 7 days.`}</p><div class="cta-row"><button class="btn ghost" data-fit>Open Exercise</button></div></section>`;
 }
 function back() { const x = document.querySelector(fDay ? "#dy-x" : fChk ? "#fc-x" : fEx ? "#fx-list" : "#none"); if (x) { x.click(); return true; } return false; }
-return { vFit, bFit, fitCard, leave, back, open, suggest, prompt, taskDone, rtView, rtBind, EX, FCAT };
+return { vFit, bFit, fitCard, leave, back, open, suggest, prompt, taskDone, unlink, rtView, rtBind, EX, FCAT };
 };

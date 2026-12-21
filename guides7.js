@@ -115,7 +115,7 @@ window.GUIDES.push(
     "Ask one question: did it hurt anyone? If no, it was just awkward. Awkward is survivable.",
     "If yes, fix it with one sentence: \"Hey, that came out wrong earlier. What I meant was...\" Then stop talking.",
     "If no, let it go. A short note on your phone helps: \"Cringe: the toast. Hurt anyone? No. Done.\"",
-    "Caught replaying it at 2 a.m.? Try Pocket Socrates on \"Everyone thinks I'm an idiot.\" See how sure you are by the end.",
+    "Caught replaying it at 2 a.m.? Try Untangle a thought on \"Everyone thinks I'm an idiot.\" See how sure you are by the end.",
     "Remember the last time someone else was awkward. Do you still think about it? Exactly."
   ],
   shortcut: "Make it a joke the next time you see the people who were there: \"Sorry about my weird toast. I'm a better guest than speaker.\" Everyone laughs, and it's over.",
@@ -310,7 +310,7 @@ window.GUIDES.push(
     "Watch the trend. If the crash lasts weeks, or everyday skills keep slipping, that's beyond a hangover. Talk to your doctor."
   ],
   shortcut: "Prep your recovery before you leave: easy food in the fridge, show queued up, comfy clothes out. Future you walks in and just collapses.",
-  avoid: ["Don't schedule another event for the next day.", "Don't spend recovery time replaying every conversation. If one keeps looping, try the Cringe guide or Pocket Socrates."],
+  avoid: ["Don't schedule another event for the next day.", "Don't spend recovery time replaying every conversation. If one keeps looping, try the Cringe guide or Untangle a thought."],
   sources: [BURN, NASX],
   m: HOL({ head: ["fine", "lonely", "overwhelmed"], loc: ["home", "bed"], who: ["alone", "family"], kw: ["social hangover", "exhausted", "drained", "recover", "recovery", "after party", "burnout", "wiped out", "tired after"] })
 },

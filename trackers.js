@@ -64,13 +64,14 @@ const on = () => !!T().on;
 const used = () => all().filter((p) => T().use[p[0]]);
 
 // ---- logging ----
-let pop = null, popT = 0;
+let pop = null, popT = 0, popK = null;
 // v186: forgiving taps. The count on the button updates right away, a second tap on the same one within a few seconds
 // is treated as a fat-finger (no double count), and the pop has Cancel plus a -/+ to fix today's count.
 const cnt = (k) => T().log.filter((e) => e.k === k && e.d === today()).length;
+const cntH = (n) => `<span class="sr">, today: </span>${n}`;
 function badge(k) {
   const n = cnt(k);
-  $$(`[data-trk="${k}"]`).forEach((b) => { let i = b.querySelector("i"); if (!n) { i?.remove(); return; } if (!i) { i = document.createElement("i"); b.appendChild(i); } i.textContent = n; });
+  $$(`[data-trk="${k}"]`).forEach((b) => { let i = b.querySelector("i"); if (!n) { i?.remove(); return; } if (!i) { i = document.createElement("i"); b.appendChild(i); } i.innerHTML = cntH(n); });
   $$(`[data-tfix-n="${k}"]`).forEach((x) => x.textContent = n); $$(`[data-tfix="${k}"][data-by="-1"]`).forEach((x) => x.disabled = !n);
 }
 function hit(k) { $$(`[data-trk="${k}"]`).forEach((b) => { b.classList.remove("hit"); void b.offsetWidth; b.classList.add("hit"); }); }
@@ -85,7 +86,7 @@ function log(k) {
   const L0 = T().log, last = L0[L0.length - 1];
   if (last && last.k === k && !last.auto && Date.now() - last.at < 3000) { hit(k); showPop(last, true); return; } // double tap: don't count twice
   const e = { k, at: Date.now(), d: today(), a: {} }; const L = T().log; L.push(e); if (L.length > LOG_MAX) L.splice(0, L.length - LOG_MAX);
-  const tk = H.taskFor("trk:" + k); if (tk) H.doneTask(tk);
+  const tk = H.taskFor("trk:" + k), tc = tk && H.doneTask(tk); if (tc) { e.tk = tk.id; e.tc = tc; } /* v338: Cancel can put that task back */
   save(); badge(k); hit(k); showPop(e);
 }
 function showPop(e, dup) {
@@ -93,42 +94,49 @@ function showPop(e, dup) {
   const nN = e.k === "sleep" ? H.nightN?.() || 0 : 0; if (nN) { if (e.a.wake == null) e.a.wake = 1; const Wy = H.nightWhy?.() || []; if (Wy.includes("pain") && e.a.pain == null) e.a.pain = 1; if (Wy.includes("pee") && e.a.bath == null) e.a.bath = 1; save(); } // v185: Can't sleep taps pre-fill this
  hidePop(); document.getElementById("toast")?.classList.remove("on");
   const mi = e.k === "meds" ? H.medPick?.() || [] : []; // v178: tap which meds, from My meds
-  pop = document.createElement("div"); pop.className = "trk-pop"; pop.setAttribute("role", "status");
+  popK = e.k; pop = document.createElement("dialog"); pop.className = "trk-pop"; pop.setAttribute("aria-labelledby", "trk-pop-h");
   const sc = p[5] ? `<div class="trk-sc" role="radiogroup" aria-label="${esc(p[2])}, 1 to 5">${p[5].map((l, i) => `<button type="button" role="radio" aria-checked="false" data-tv="${i + 1}" class="tv${p[0] === "stress" ? " st" : ""}" style="--tv:${i}"><b>${i + 1}</b><span>${esc(l)}</span></button>`).join("")}</div>` : "";
   const isOff = e.k === "off";
   const offH = isOff ? `<div class="trk-mi trk-off"><span class="sm">What's off? <span class="muted">Tap any. Optional.</span></span><div class="chips">${OFF.map(([k, l]) => `<button type="button" aria-pressed="${!!e.s?.includes(k)}" data-toff="${k}">${esc(l)}</button>`).join("")}</div><span class="sm">How bad?</span><div class="chips trk-sev" role="radiogroup" aria-label="How bad">${SEV.map((l, i) => `<button type="button" role="radio" aria-checked="${e.sev === i + 1}" data-tsev="${i + 1}"><b>${l}</b><span>${SEVL[i]}</span></button>`).join("")}</div><div class="trk-offpic"></div><p class="trk-flag sm" aria-live="polite"></p></div>` : "";
-  pop.innerHTML = `<p><b>${esc(p[2])}</b> ${p[5] ? (p[0] === "sleep" ? "last night?" : "right now?") : `logged, ${esc(tm(e.at))}.`}</p>${sc}${p[3].map(([q, l]) => `<div class="trk-q"><span>${esc(l)}</span><span class="yn">${yn("tq-" + q, e.a[q] ?? null)}</span></div>`).join("")}${nN ? `<p class="sm muted">From Can't sleep: up ${nN === 1 ? "once" : nN + " times"} last night.</p>` : ""}${offH}${mi.length ? `<div class="trk-mi"><span class="sm">Which ones? <span class="muted">Optional.</span></span><div class="chips">${mi.map((x) => `<button type="button" aria-pressed="false" data-tmi="${esc(x.id)}">${esc(x.l)}</button>`).join("")}</div></div>` : ""}${dup ? `<p class="sm trk-dup">Already counted a second ago, so that tap didn't add another.</p>` : ""}<div class="trk-cnt"><span class="sm">Today: <b data-tfix-n="${e.k}">${cnt(e.k)}</b></span><button type="button" class="btn ghost" data-tp="minus" aria-label="One fewer today">−</button><button type="button" class="btn ghost" data-tp="plus" aria-label="One more today">+</button></div>${e.k === "eat" && H.foodBtn?.() ? `<div class="trk-q trk-food"><span>Want to log what you ate?</span><button type="button" class="btn ghost sm" data-tfood>Log food</button></div>` : ""}${e.k === "mood" && H.relMood ? `<div class="trk-q trk-rel"><span>Want to add feelings or a note? <span class="muted">Optional. Your mood rating stays as it is.</span></span><button type="button" class="btn ghost sm" data-tp="rel">Add feelings or a note</button></div>` : ""}<div class="cta-row"><button class="btn ghost" data-tp="undo">${dup ? "Cancel the first one too" : "Cancel, tapped by mistake"}</button><button class="btn primary" data-tp="ok">${p[3].length ? "Done" : "OK"}</button></div>`;
+  pop.innerHTML = `<p id="trk-pop-h" tabindex="-1"><b>${esc(p[2])}</b> ${p[5] ? (p[0] === "sleep" ? "last night?" : "right now?") : `logged, ${esc(tm(e.at))}.`}</p>${sc}${p[3].map(([q, l]) => `<div class="trk-q"><span>${esc(l)}</span><span class="yn">${yn("tq-" + q, e.a[q] ?? null)}</span></div>`).join("")}${nN ? `<p class="sm muted">From Can't sleep: up ${nN === 1 ? "once" : nN + " times"} last night.</p>` : ""}${offH}${mi.length ? `<div class="trk-mi"><span class="sm">Which ones? <span class="muted">Optional.</span></span><div class="chips">${mi.map((x) => `<button type="button" aria-pressed="false" data-tmi="${esc(x.id)}">${esc(x.l)}</button>`).join("")}</div></div>` : ""}${dup ? `<p class="sm trk-dup">Already counted a second ago, so that tap didn't add another.</p>` : ""}<div class="trk-cnt"><span class="sm">Today: <b data-tfix-n="${e.k}">${cnt(e.k)}</b></span><button type="button" class="btn ghost" data-tp="minus" aria-label="One fewer today">−</button><button type="button" class="btn ghost" data-tp="plus" aria-label="One more today">+</button></div>${e.k === "eat" && H.foodBtn?.() ? `<div class="trk-q trk-food"><span>Want to log what you ate?</span><button type="button" class="btn ghost sm" data-tfood>Log food</button></div>` : ""}${e.k === "mood" && H.relMood ? `<div class="trk-q trk-rel"><span>Want to add feelings or a note? <span class="muted">Optional. Your mood rating stays as it is.</span></span><button type="button" class="btn ghost sm" data-tp="rel">Add feelings or a note</button></div>` : ""}<div class="cta-row"><button class="btn ghost" data-tp="undo">${dup ? "Cancel the first one too" : "Cancel, tapped by mistake"}</button><button class="btn primary" data-tp="ok">${p[3].length ? "Done" : "OK"}</button></div>`;
   document.body.appendChild(pop);
   pop.onclick = (ev) => {
     clearTimeout(popT); const b = ev.target.closest("button"); if (!b) return;
-    if (b.dataset.tp === "undo") { const L = T().log, i = L.indexOf(e); if (i >= 0) L.splice(i, 1); save(); hidePop(); toast("Canceled. Not counted."); H.render(); return; }
-    if (b.dataset.tp === "minus" || b.dataset.tp === "plus") { bump(e.k, b.dataset.tp === "plus" ? 1 : -1); if (!T().log.includes(e)) { const u = pop.querySelector('[data-tp="undo"]'); if (u) u.disabled = true; } popT = setTimeout(() => { hidePop(); H.render(); }, 10000); return; }
-    if (b.dataset.tp === "ok") { hidePop(); H.render(); return; }
+    if (b.dataset.tp === "undo") { const L = T().log, i = L.indexOf(e); if (i >= 0) L.splice(i, 1); const un = e.tk && H.undoTask ? H.undoTask(e.tk, e.tc) : false; save(); closeKeep(); toast(un ? "Canceled. Not counted, and the linked task is back on your List." : "Canceled. Not counted."); return; }
+    if (b.dataset.tp === "minus" || b.dataset.tp === "plus") { bump(e.k, b.dataset.tp === "plus" ? 1 : -1); if (!T().log.includes(e)) { const u = pop.querySelector('[data-tp="undo"]'); if (u) u.disabled = true; } return; }
+    if (b.dataset.tp === "ok") { closeKeep(); return; }
     if (b.dataset.tp === "rel") { hidePop(); H.relMood(e.at); return; } /* v328: journal entry linked to this check-in; the check-in itself is untouched */
-    if (b.dataset.toff) { const k = b.dataset.toff; e.s ||= []; const j = e.s.indexOf(k); if (j >= 0) e.s.splice(j, 1); else e.s.push(k); save(); b.setAttribute("aria-pressed", j < 0); offNote(e); popT = setTimeout(() => { hidePop(); H.render(); }, 25000); return; }
-    if (b.dataset.tsev) { const v = +b.dataset.tsev; e.sev = e.sev === v ? undefined : v; save(); $$("[data-tsev]", pop).forEach((x) => x.setAttribute("aria-checked", e.sev === +x.dataset.tsev)); offNote(e); popT = setTimeout(() => { hidePop(); H.render(); }, 25000); return; }
+    if (b.dataset.toff) { const k = b.dataset.toff; e.s ||= []; const j = e.s.indexOf(k); if (j >= 0) e.s.splice(j, 1); else e.s.push(k); save(); b.setAttribute("aria-pressed", j < 0); offNote(e); return; }
+    if (b.dataset.tsev) { const v = +b.dataset.tsev; e.sev = e.sev === v ? undefined : v; save(); $$("[data-tsev]", pop).forEach((x) => x.setAttribute("aria-checked", e.sev === +x.dataset.tsev)); offNote(e); return; }
     if (b.dataset.tsick) { hidePop(); H.sick?.(); return; }
     if (b.hasAttribute("data-tfood")) { hidePop(); H.food?.(); return; } // v299: Ate opens the food log
-    if (b.dataset.tmi) { const id = b.dataset.tmi; e.mi ||= []; const j = e.mi.indexOf(id); if (j >= 0) e.mi.splice(j, 1); else e.mi.push(id); save(); b.setAttribute("aria-pressed", j < 0); popT = setTimeout(() => { hidePop(); H.render(); }, 15000); return; }
+    if (b.dataset.tmi) { const id = b.dataset.tmi; e.mi ||= []; const j = e.mi.indexOf(id); if (j >= 0) e.mi.splice(j, 1); else e.mi.push(id); save(); b.setAttribute("aria-pressed", j < 0); return; }
     if (b.dataset.tv) { const v = +b.dataset.tv; e.v = e.v === v ? undefined : v; save(); $$("[data-tv]", pop).forEach((x) => x.setAttribute("aria-checked", e.v === +x.dataset.tv)); return; }
     if (b.dataset.yn) { const q = b.dataset.yn.slice(3), v = +b.dataset.v; e.a[q] = e.a[q] === v ? undefined : v; save(); $$(`[data-yn="${b.dataset.yn}"]`, pop).forEach((x) => x.setAttribute("aria-pressed", e.a[q] === +x.dataset.v)); }
   };
   if (isOff) { offNote(e); offPic(e); }
-  popT = setTimeout(() => { hidePop(); H.render(); }, p[5] || isOff ? 25000 : p[3].length || mi.length ? 15000 : 9000);
+  /* v338: the pop stays until Done, Cancel, Escape or a tap outside it. It is a modal dialog, so a tap can't fall
+     through to the Quick log buttons underneath, and a second Quick log tap can't silently replace it. */
+  pop.addEventListener("cancel", (ev) => { ev.preventDefault(); closeKeep(); });
+  /* v338: close on the finished tap (click) on the dimmed area, not on finger-down, so the same tap can't land on a button underneath */
+  pop.addEventListener("click", (ev) => { if (ev.target !== pop) return; const r = pop.getBoundingClientRect(); if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) { ev.preventDefault(); ev.stopPropagation(); closeKeep(); } });
+  if (pop.showModal) pop.showModal(); else pop.setAttribute("open", ""); pop.querySelector("#trk-pop-h")?.focus(); /* v338: older browsers without <dialog> */
 }
 // v262: a photo with a Felt off log (a rash, swelling, a flare). Shows in Recent and the doctor summary.
 function offPic(e) {
   const el = pop && $(".trk-offpic", pop), P = window.NMPic; if (!el || !P) return;
   el.innerHTML = `<span class="sm">Photo? <span class="muted">Optional. Like a rash or swelling.</span></span>${e.pic ? `<span class="sm"><b>Photo added.</b></span>` : ""}<div class="photo-actions">${P.btns("off", !!e.pic)}${e.pic ? `<button type="button" class="btn ghost sm" data-pic-askb>Ask Perplexity about it</button>` : ""}</div>${e.pic ? `<p class="muted sm trk-askn">Ask Perplexity sends this photo to the Perplexity app, outside Spare Brain, only when you tap it. It can't diagnose from a photo.</p>` : ""}`;
   const ab = $("[data-pic-askb]", el); if (ab) ab.onclick = () => { clearTimeout(popT); P.ask(e.pic, "off"); };
-  P.bind(el, (_, key, ar) => { if (e.pic) P.del(e.pic); if (key) { e.pic = key; e.par = ar; } else { delete e.pic; delete e.par; } save(); offPic(e); clearTimeout(popT); popT = setTimeout(() => { hidePop(); H.render(); }, 25000); }, "off");
+  P.bind(el, (_, key, ar) => { if (e.pic) P.del(e.pic); if (key) { e.pic = key; e.par = ar; } else { delete e.pic; delete e.par; } save(); offPic(e); clearTimeout(popT); }, "off");
 }
 function offNote(e) { // the 911 line when it's bad, plus any gentle flag this log just tipped over
   const el = pop && $(".trk-flag", pop); if (!el) return;
   const F = offFlags(30, e.s);
   el.innerHTML = [e.sev === 3 ? `<b>${esc(SAFE)}</b> <button type="button" class="btn ghost sm" data-tsick>Feeling sick check</button>` : "", ...F.map(esc)].filter(Boolean).join("<br>");
 }
-function hidePop() { clearTimeout(popT); if (pop) pop.remove(); pop = null; }
+function hidePop() { clearTimeout(popT); if (pop) { try { pop.close(); } catch (_) {} pop.remove(); } pop = null; }
+// v338: closing keeps the log (it saved on the tap) and puts focus back on the button that opened it
+function closeKeep() { const k = popK; hidePop(); H.render(); const b = k && document.querySelector(`[data-trk="${k}"]`); if (b) b.focus({ preventScroll: true }); }
 const yn = (id, v) => `<button type="button" data-yn="${id}" data-v="1" aria-pressed="${v === 1}">Yes</button><button type="button" data-yn="${id}" data-v="0" aria-pressed="${v === 0}">No</button>`;
 // Called when a linked list task is checked off
 // Auto-logs from finished list items, routines, and Exercise sets. Only for trackers you use.
@@ -138,13 +146,13 @@ const TIDY_RE = /\b(tidy\w*|tidi\w*|clean\w*|clean-up|declutter\w*|dish(es|washe
 // v299: eating tasks ("Eat lunch", "Dinner") log Ate. Getting food ready (cook, prep, shop, order) doesn't.
 const EAT_RE = /\b(eat|breakfast|brunch|lunch|dinner|supper|snack|meal)\b/i, EAT_NOT = /\b(cook\w*|prep\w*|plan\w*|shop\w*|grocer\w*|buy|order\w*|recipe\w*|make|pack\w*|bake\w*|defrost|thaw)\b/i;
 function kindOf(t) { if (!t || t.trk) return null; if (t.fit) return t.fit === "week" ? null : "move"; /* v306: the weekly fitness check-in is three questions, not movement */ if (NOT.test(t.cat || "")) return null; const s = t.title || ""; return MOVE_RE.test(s) ? "move" : TIDY_RE.test(s) ? "tidy" : EAT_RE.test(s) && !EAT_NOT.test(s) ? "eat" : null; }
-function auto(k, src) {
+function auto(k, src, lk) {
   if (!k || !on() || !T().use[k]) return null; const now = Date.now();
   /* v306: one Move per session, not per set. A session ends after 30 quiet minutes, so a walk and a later
      stretch count as two moves instead of being merged by a fixed 2-hour window. */
   if (src === "fx") { const last = T().fxAt || 0; T().fxAt = now; if (now - last < 30 * 6e4 && T().log.some((e) => e.k === k && e.auto === "fx" && now - e.at < 6 * 36e5)) { save(); return null; } }
   if (k === "eat" && T().log.some((e) => e.k === "eat" && Math.abs(now - e.at) < 36e5)) return null; // v299: one Ate per meal, whether it came from Food, the List, or a tap
-  const e = { k, at: now, d: today(), a: {}, auto: src }; T().log.push(e); save(); return e;
+  const e = { k, at: now, d: today(), a: {}, auto: src }; if (lk) e.lk = lk; T().log.push(e); save(); return e;
 }
 function offFrom(syms, src) { // v179: check-in "Sick"/"Dizzy" and Feeling sick saves. One Felt off per day; later ones add symptoms.
   if (!on() || !T().use.off) return null;
@@ -154,7 +162,11 @@ function offFrom(syms, src) { // v179: check-in "Sick"/"Dizzy" and Feeling sick 
   e = { k: "off", at: Date.now(), d, a: {}, auto: src, s: S2 }; L.push(e); save(); return e;
 }
 function unauto(src, at) { const L = T().log, j = L.findIndex((e) => e.auto === src && Math.abs(e.at - at) < 5000); if (j >= 0) { L.splice(j, 1); save(); } }
-function fromTask(key) { const k = key.replace(/^trk:/, ""); if (def(k)) { const e = { k, at: Date.now(), d: today(), a: {} }; T().log.push(e); save(); } }
+function fromTask(key, lk) { const k = key.replace(/^trk:/, ""); if (def(k)) { const e = { k, at: Date.now(), d: today(), a: {} }; if (lk) e.lk = lk; T().log.push(e); save(); } }
+/* v338: Undo of a task completion removes only the entries that completion made (same lk). An entry you added details to
+   stays, unlinked. Returns how many were kept. */
+const touched = (e) => Object.values(e.a || {}).some((v) => v != null) || e.v != null || (e.mi || []).length || (e.s || []).length || e.sev != null || !!e.pic;
+function unlink(lk) { if (!lk) return 0; const L = T().log; let kept = 0; for (let i = L.length - 1; i >= 0; i--) if (L[i].lk === lk) { if (touched(L[i])) { delete L[i].lk; kept++; } else L.splice(i, 1); } save(); return kept; }
 
 // v241: what each button means, for the Quick log legend
 const MEAN = { bed: "Tap when you go to bed.", up: "Tap when you get up for the day.", sleep: "Rate how you slept.", meds: "Tap when you take your meds.", eat: "Tap when you eat.", bath: "Tap after a bathroom trip.", water: "Tap after a glass of water.", teeth: "Tap after you brush.", wash: "Tap after a shower or wash.", move: "Tap after a walk, stretch, or exercise.", tidy: "Tap after cleaning or chores.", flare: "Tap when pain spikes.", crash: "Tap when your energy suddenly drops.", off: "Tap when you feel sick or off, then pick what's wrong.", mood: "Rate your mood.", stress: "Rate your stress." };
@@ -171,7 +183,7 @@ function witPop() {
 function row(cls) {
   const U = used(); if (!U.length) return "";
   const n = (k) => T().log.filter((e) => e.k === k && e.d === today()).length;
-  return `<div class="trk-row ${cls || ""}">${U.map((p) => `<button class="trk-b" data-trk="${p[0]}" aria-label="Log: ${esc(p[2])}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[p[0]] || I.dot}</svg><span>${esc(p[1])}</span>${n(p[0]) ? `<i>${n(p[0])}</i>` : ""}</button>`).join("")}</div>`;
+  return `<div class="trk-row ${cls || ""}">${U.map((p) => `<button class="trk-b" data-trk="${p[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[p[0]] || I.dot}</svg><span>${esc(p[1])}</span><span class="sr">, log ${esc(p[2])}</span>${n(p[0]) ? `<i>${cntH(n(p[0]))}</i>` : ""}</button>`).join("")}</div>`;
 }
 function todayRow() {
   const t0 = T();
@@ -373,5 +385,5 @@ function quick(k, v, src = "dc") { // v196: daily health check answers. Only for
   const tk = H.taskFor("trk:" + k); if (tk) H.doneTask(tk); save(); return e;
 }
 const uses = (k) => on() && !!T().use[k];
-return { quick, uses, log, fromTask, auto, offFrom, unauto, kindOf, todayRow, bind, planCard, bindPlan, view, bView, card, hrow, lines, on, hidePop };
+return { quick, uses, log, fromTask, auto, offFrom, unauto, unlink, kindOf, todayRow, bind, planCard, bindPlan, view, bView, card, hrow, lines, on, hidePop };
 };

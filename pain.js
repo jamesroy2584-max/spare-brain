@@ -54,9 +54,9 @@ const todayPc = () => pc().filter((e) => e.d === today()).pop();
 // Check-in effects: if the number says more than "body's OK" does, believe the number.
 function adjust(sr) {
   const p = sr.pain; if (p == null) return sr;
-  const said = sr.body || 1;
-  if (p >= 7 && said < 3) { sr.bodySaid = said; sr.body = 3; }
-  else if (p >= 5 && said < 2) { sr.bodySaid = said; sr.body = 2; }
+  const said = sr.body || 1, to = p >= 7 && said < 3 ? 3 : p >= 5 && said < 2 ? 2 : 0;
+  /* v338: a skipped body question stays skipped. The pain-based level still shapes the plan (bodyInf), but it is never shown as an answer. */
+  if (to) { if (sr.body == null) sr.bodyInf = 1; else sr.bodySaid = said; sr.body = to; }
   return sr;
 }
 function energyCap(p) { return p == null ? 3 : p >= 7 ? 1 : p >= 5 ? 2 : 3; }
@@ -65,7 +65,8 @@ function energyCap(p) { return p == null ? 3 : p >= 7 ? 1 : p >= 5 ? 2 : 3; }
 function planNote(sr) {
   const p = sr.pain; if (p == null || p < 5) return "";
   const did = todayPc();
-  const bump = sr.bodySaid ? `You said your body's ${sr.bodySaid === 1 ? "OK" : "so-so"}, but a ${p} means ${p >= 7 ? "a lot of pain" : "pain that gets in the way"}. Today's plan is set for that. ` : "";
+  const hurt = p >= 7 ? "a lot of pain" : "pain that gets in the way";
+  const bump = sr.bodySaid ? `You said your body's ${sr.bodySaid === 1 ? "OK" : "so-so"}, but a ${p} means ${hurt}. Today's plan is set for that. ` : sr.bodyInf ? `You skipped the body question. A ${p} means ${hurt}, so today's plan is set for that. ` : "";
   const msg = p >= 9 ? `${bump}Pain at ${p} is serious. If it's new, sudden, the worst you've had, or comes with chest pain, weakness, numbness, fever, or a head injury, call 911 or get seen now.`
     : p >= 7 ? `${bump}A ${p} is high on the 0 to 10 pain scale. Today's plan puts pain help first and suggests only small, easy tasks. If it's new or keeps climbing, call your doctor.`
     : `${bump}A ${p} is in the middle of the 0 to 10 pain scale. Today's suggested tasks are easy or medium effort only.`;

@@ -221,6 +221,7 @@ function rough() {
 const roughBtn = () => R().rough === today() ? `<span class="muted sm rt-rough-on">Rough day: chores resting</span>` : roughList().length ? `<button class="btn ghost sm" data-rt-rough title="Rests today's chores. Meds, food, and pets stay on.">Rough day</button>` : "";
 function undo(t) {
   const L = t.log || [], i = L.map((a) => a.a === "done" && dOf(a.at) === today()).lastIndexOf(true); if (i < 0) return;
+  if (L[i].cid && H.undoDone) { H.undoDone(t, L[i].cid); H.render(); return; } /* v338: exact linked undo */
   const at = L[i].at; L.splice(i, 1);
   const prev = L.filter((a) => a.a === "done").pop(); t.lastDone = prev ? prev.at : 0; t.due = today();
   H.unauto?.(t.id, at);

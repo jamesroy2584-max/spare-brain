@@ -217,7 +217,7 @@ FORMAT
       <p class="muted fine">Conversational pundit is an original talk-show style. It never imitates a real host.</p>
       <label class="sl-chk"><input type="checkbox" id="sl-sat" ${cfg.satire ? "checked" : ""}> Light satire (aimed at power, never at victims)</label>
       ${briefLike ? `<label class="fld"><span>${task === "briefing" && cfg.breaking && !cfg.low ? "Event to follow (optional)" : "Topic (optional)"}</span><input id="sl-topic" autocomplete="off" value="${esc(inp.topic)}"></label>` : ""}`;
-    return `<section class="list-h"><div><h1>Second Look</h1><p class="muted sm">Pick one, then open it in Perplexity. Answers stay there.</p></div></section>
+    return `<section class="list-h"><div><h1>News and fact check</h1><p class="muted sm">Pick one, then open it in Perplexity. Answers stay there.</p></div></section>
     <section class="sl-sec" aria-labelledby="slh-start"><h2 id="slh-start" class="sr" tabindex="-1">Start with</h2>
       ${d.setups.length ? `<div class="sl-zips" role="group" aria-label="Your saved setups">${d.setups.map((s) => `<button type="button" class="chip" data-sl-load="${s.id}" aria-pressed="${setupId === s.id}">${esc(s.name)}</button>`).join("")}</div>` : ""}
       <div class="sl-ps">${PRESETS.map(tile).join("")}</div>
@@ -276,8 +276,8 @@ FORMAT
     $$("[data-sl-load]", m).forEach((b) => b.onclick = () => { const s = D().setups.find((x) => x.id === b.dataset.slLoad); if (!s) return; cfg = pick(s); cfg.zips = cfg.zips.filter((z) => D().zips.includes(z)); setupId = s.id; preset = ""; keepFocus(`[data-sl-load="${s.id}"]`); });
     $$("[data-sl-sdel]", m).forEach((b) => b.onclick = async () => { const d = D(), s = d.setups.find((x) => x.id === b.dataset.slSdel); if (!s) return; if (!(await H.confirmBox(`Delete the setup "${s.name}"?`, "Delete", "Keep"))) return;
       d.setups = d.setups.filter((x) => x !== s); if (setupId === s.id) setupId = ""; H.save(); H.toast("Setup deleted."); keepFocus("#sl-new"); });
-    const def = $("#sl-def", m); if (def) def.onclick = () => { D().defaults = pick(cfg); H.save(); H.toast("Saved as your defaults. Second Look opens with these."); keepFocus("#sl-def"); };
-    const und = $("#sl-undef", m); if (und) und.onclick = () => { delete D().defaults; H.save(); H.toast("Defaults cleared. Second Look opens with Full Briefing."); keepFocus("#sl-def"); };
+    const def = $("#sl-def", m); if (def) def.onclick = () => { D().defaults = pick(cfg); H.save(); H.toast("Saved as your defaults. News and fact check opens with these."); keepFocus("#sl-def"); };
+    const und = $("#sl-undef", m); if (und) und.onclick = () => { delete D().defaults; H.save(); H.toast("Defaults cleared. News and fact check opens with Full Briefing."); keepFocus("#sl-def"); };
     const upd = $("#sl-upd", m); if (upd) upd.onclick = () => { const s = D().setups.find((x) => x.id === setupId); if (!s) return; Object.assign(s, pick(cfg)); H.save(); H.toast(`Updated "${s.name}".`); keepFocus("#sl-upd"); };
     const nw = $("#sl-new", m); if (nw) nw.onclick = () => { naming = true; keepFocus("#sl-name input"); };
     const nx = $("#sl-name-x", m); if (nx) nx.onclick = () => { naming = false; keepFocus("#sl-new"); };
