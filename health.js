@@ -15,7 +15,14 @@ const SYM = /numb|tingl|vision|blur|double|dizz|vertigo|fall|fell|trip|spasm|sti
 function log(sr) {
   const w = wxToday();
   const e = { d: today(), at: sr.at || Date.now(), time: sr.time, fuel: sr.fuel, loc: sr.loc, body: sr.body, head: sr.head || [], ...(sr.pain != null ? { pain: sr.pain } : {}), ...(sr.sleep ? { sleep: sr.sleep } : {}), ...(sr.sym && sr.sym.length ? { sym: sr.sym.slice(0, 6) } : {}), ...(sr.fuel === 1 && sr.tt && sr.tt.length ? { tt: sr.tt.slice(0, 6) } : {}), ...(sr.note ? { note: String(sr.note).slice(0, 200) } : {}), ...(w ? { feels: w.max } : {}) };
-  const L = hx(); L.push(e); if (L.length > HX_MAX) L.splice(0, L.length - HX_MAX); save();
+  const L = hx(); L.push(e); const cut = L.length > HX_MAX ? L.splice(0, L.length - HX_MAX) : []; save();
+  return JSON.parse(JSON.stringify({ e, cut }));
+}
+/* v339: take back one check-in's entry. False (and nothing removed) if the entry was changed since. Anything the size limit pushed out comes back. */
+function unlog(r) {
+  const L = hx(), i = L.findIndex((x) => x.at === r.e.at && x.d === r.e.d); if (i < 0) return true;
+  if (JSON.stringify(L[i]) !== JSON.stringify(r.e)) return false;
+  L.splice(i, 1); (r.cut || []).slice().reverse().forEach((x) => { if (L.length < HX_MAX) L.unshift(x); }); save(); return true;
 }
 // One row per day: worst body, lowest energy, highest pain, worst sleep
 function days(from) {
@@ -25,7 +32,10 @@ function days(from) {
     if (e.sleep) x.sleep = Math.min(x.sleep || 9, e.sleep); if (e.feels != null) x.feels = Math.max(x.feels ?? -99, e.feels); (e.head || []).forEach((h) => x.head.add(h)); (e.tt || []).forEach((t) => (x.tt ||= new Set()).add(t)); if (e.note) x.notes.push(e.note); }
   for (const e of (H.painDays?.(from) || [])) { const x = (by[e.d] ||= { d: e.d, n: 0, head: new Set(), notes: [] }); x.pain = Math.max(x.pain ?? -1, e.p); }
   // Quick-log sleep ratings (1-5) fold into the same bad/OK/good scale: 1-2 bad, 3 OK, 4-5 good. Worst of the day wins.
-  for (const e of (S().trk?.log || [])) { if (e.k !== "sleep" || e.v == null || (from && e.d < from)) continue; const x = (by[e.d] ||= { d: e.d, n: 0, head: new Set(), notes: [] });
+  const okDur = (x) => Number.isInteger(x) && x >= 0 && x <= 1440;
+  for (const e of (S().trk?.log || [])) { if (e.k !== "sleep" || (e.v == null && !okDur(e.dur)) || (from && e.d < from)) continue; const x = (by[e.d] ||= { d: e.d, n: 0, head: new Set(), notes: [] });
+    /* v339: naps and estimated lengths are kept apart from how the main sleep was rated. No length is ever turned into a rating, or the other way around. */
+    if (okDur(e.dur)) (e.nap ? (x.nl ||= []) : (x.sl ||= [])).push(e.dur); if (e.nap || e.v == null) continue;
     x.sleep = Math.min(x.sleep || 9, e.v <= 2 ? 1 : e.v === 3 ? 2 : 3); x.s5 = Math.min(x.s5 || 9, e.v); }
   // v173: energy crashes from the one-tap tracker, per day
   for (const e of (S().trk?.log || [])) { if (e.k !== "crash" || (from && e.d < from)) continue; const x = (by[e.d] ||= { d: e.d, n: 0, head: new Set(), notes: [] }); x.crash = (x.crash || 0) + 1; }
@@ -266,7 +276,7 @@ const TTN = { body: "Body tired", brain: "Brain tired", sleepy: "Sleepy", draine
 function hDays(Ds) { const set = new Set(Ds), m = {}; days(Ds[0]).forEach((d) => { if (set.has(d.d)) m[d.d] = d; }); return m; }
 function hLine(d) {
   return [d.body ? `body ${BODYW[d.body].toLowerCase()}` : "", d.pain != null ? `pain ${d.pain} of 10 (worst of the day)` : "", d.fuel ? `energy ${FUELW[d.fuel].toLowerCase()}` : "",
-    d.sleep ? `sleep ${SLEEPW[d.sleep].toLowerCase()}${d.s5 ? ` (${d.s5} of 5)` : ""}` : "", d.tt && d.tt.size ? `tired: ${[...d.tt].map((t) => (TTN[t] || t).toLowerCase()).join(", ")}` : "",
+    d.sleep ? `sleep ${SLEEPW[d.sleep].toLowerCase()}${d.s5 ? ` (${d.s5} of 5)` : ""}` : "", d.sl ? `slept ${d.sl.map((x) => H.durTxt(x)).join(" and ").replace(/^no sleep$/, "none")} (my estimate)` : "", d.nl ? `nap ${d.nl.map((x) => H.durTxt(x)).join(" and ")} (my estimate)` : "", d.tt && d.tt.size ? `tired: ${[...d.tt].map((t) => (TTN[t] || t).toLowerCase()).join(", ")}` : "",
     d.head && d.head.size ? `feeling: ${[...d.head].map((h) => HEADW[h] || h).join(", ")}` : "", d.crash ? `energy crash logged ${pl(d.crash, "time")}` : "", d.feels != null ? `felt like ${d.feels}°F` : ""].filter(Boolean).join("; ");
 }
 const exN = (id) => (H.exName?.(id) || String(id || "exercise"));
@@ -324,7 +334,7 @@ function hxUnd(Ds, m) {
     <h3>Pain</h3>${P.length ? `<p class="sm">Rated on ${P.length} of ${Ds.length} days. Average ${f1(avg(P.map((d) => d.pain)))}, lowest ${Math.min(...P.map((d) => d.pain))}, highest ${Math.max(...P.map((d) => d.pain))}, on a 0 to 10 scale (worst of each day).</p>` : `<p class="muted sm">Not rated in this range.</p>`}
     <h3>Energy</h3>${F.length ? RP.series({ days: Ds, val: fv, max: 3, label: "Energy answer by day: 1 low, 2 some, 3 good", agg: "avg", aggW: "average", bar: true }) + RP.bars([["Low", F.filter((d) => d.fuel === 1).length], ["Some", F.filter((d) => d.fuel === 2).length], ["Good", F.filter((d) => d.fuel === 3).length]], F.length, "days") + `<p class="muted sm">Out of ${pl(F.length, "day")} with an energy answer.</p>` : `<p class="muted sm">No energy answers in this range.</p>`}
     ${(() => { const T = ttCount(R); return T.length ? `<h4>Kind of tired</h4>${RP.bars(T.map(([k, c]) => [TTN[k] || k, c]), F.filter((d) => d.fuel === 1).length || n, "days")}<p class="muted sm">Out of ${F.filter((d) => d.fuel === 1).length ? pl(F.filter((d) => d.fuel === 1).length, "low-energy day") : pl(n, "day") + " with a record"}.</p><p class="muted sm">One day can have more than one kind.</p>` : ""; })()}
-    <h3>Sleep</h3>${Sl.length ? (Object.keys(sv).length ? RP.series({ days: Ds, val: sv, max: 5, label: "Sleep rating by day, 1 to 5 (quick log)", agg: "avg", aggW: "average" }) : "") + RP.bars([["Bad", Sl.filter((d) => d.sleep === 1).length], ["OK", Sl.filter((d) => d.sleep === 2).length], ["Good", Sl.filter((d) => d.sleep === 3).length]], Sl.length, "nights") + `<p class="muted sm">Out of ${pl(Sl.length, "night")} with a sleep answer. Quick-log 1 to 5 ratings are grouped as 1-2 bad, 3 OK, 4-5 good.</p>` : `<p class="muted sm">No sleep answers in this range.</p>`}
+    <h3>Sleep</h3>${Sl.length ? (Object.keys(sv).length ? RP.series({ days: Ds, val: sv, max: 5, label: "Sleep rating by day, 1 to 5 (quick log)", agg: "avg", aggW: "average" }) : "") + RP.bars([["Bad", Sl.filter((d) => d.sleep === 1).length], ["OK", Sl.filter((d) => d.sleep === 2).length], ["Good", Sl.filter((d) => d.sleep === 3).length]], Sl.length, "nights") + `<p class="muted sm">Out of ${pl(Sl.length, "night")} with a sleep answer. Quick-log 1 to 5 ratings are grouped as 1-2 bad, 3 OK, 4-5 good.</p>` : `<p class="muted sm">No sleep ratings in this range.</p>`}${(() => { const E = R.filter((d) => d.sl).map((d) => d.sl.reduce((a, x) => a + x, 0)); return E.length ? `<p class="sm">How long, by your own estimate (not measured), on ${E.length} of ${Ds.length} days: ${H.durTxt(Math.round(avg(E)))} on average, from ${H.durTxt(Math.min(...E)).replace("about ", "")} to ${H.durTxt(Math.max(...E)).replace("about ", "")}. Naps aren't counted here.</p>` : ""; })()}
     ${Object.keys(heads).length ? `<h3>Feelings named in check-ins</h3>${RP.bars(Object.entries(heads).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([h, c]) => [HEADW[h] || h, c]), n, "days")}<p class="muted sm">Out of ${pl(n, "day")} with a record.</p>` : ""}
     <h3>Compared with the ${RPN.find((r) => r[0] === rpR)[1]} before</h3><table class="rp-cmp"><thead><tr><th scope="col">Measure</th><th scope="col">This range</th><th scope="col">Before</th></tr></thead><tbody>
       ${cm("Bad body days", `${Bd.filter((d) => d.body === 3).length} of ${Bd.length}${pct(Bd.filter((d) => d.body === 3).length, Bd.length)}`, `${bP.filter((d) => d.body === 3).length} of ${bP.length}${pct(bP.filter((d) => d.body === 3).length, bP.length)}`, Bd.length >= 7 && bP.length >= 7)}
@@ -467,5 +477,5 @@ function weekNote() {
   const bits = [`${n} day${n === 1 ? "" : "s"} checked in`]; if (mv) bits.push(`${mv} day${mv === 1 ? "" : "s"} you moved`); if (pn.length) bits.push(`pain rated ${pn.length} time${pn.length === 1 ? "" : "s"}`);
   return { tier: "start", text: `So far: ${bits.join(", ")}.`, n };
 }
-return { tab, log, vHx, bHx, heatCard, heatLine, wxFetch, prompt, card, summary, days, weekNote, ttDays };
+return { unlog, tab, log, vHx, bHx, heatCard, heatLine, wxFetch, prompt, card, summary, days, weekNote, ttDays };
 };

@@ -62,10 +62,10 @@ window.NMCare = function (C) {
   }
   function run(sr) {
     const S = C.S(), c = st(), out = { add: [], keep: [], gone: [] }; if (!c.on) return out;
-    tidy();
+    tidy(); const U = { add: [], gone: [] }, at0 = S.tasks.slice(); /* v339: what Undo needs, kept out of the check-in itself */
     const open = () => S.tasks.filter((t) => t.care && !t.done);
     for (const t of open()) { const r = R.find((x) => x[0] === t.care); if (!r) continue; const why = r[9](sr);
-      if (why && !r[8](sr) && !t.mine) { S.tasks = S.tasks.filter((x) => x !== t); out.gone.push([r[1], why]); } else out.keep.push(t.mine ? `${t.title} (you changed it, so it stays)` : r[1]); }
+      if (why && !r[8](sr) && !t.mine) { U.gone.push({ t: JSON.parse(JSON.stringify(t)), i: at0.indexOf(t) }); S.tasks = S.tasks.filter((x) => x !== t); out.gone.push([r[1], why]); } else out.keep.push(t.mine ? `${t.title} (you changed it, so it stays)` : r[1]); }
     for (const r of R) {
       if (c.off.includes(r[0]) || open().length >= MAX) continue;
       if (["meds", "eat", "water", "wash", "teeth"].includes(r[0]) && C.covered?.(r[0])) continue; // a daily routine already has it
@@ -73,9 +73,10 @@ window.NMCare = function (C) {
       if (S.tasks.some((t) => t.care === r[0] && t.done && Date.now() - t.done < REDO)) continue; // just did it
       S.tasks.unshift(C.newTask({ title: r[1], mins: r[2], eff: r[3], imp: r[4], cat: r[5], guide: r[6] || null, win: r[7], due: C.today(), care: r[0],
         notes: r[10], careWhy: why }));
+      U.add.push(S.tasks[0]);
       out.add.push([r[1], why]);
     }
-    C.save(); return out;
+    U.add = JSON.parse(JSON.stringify(U.add)); C.save(); out.undo = U; return out;
   }
   const li = (a) => a.map(([t, w]) => `<li><b>${C.esc(t)}</b> <span class="muted sm">(${C.esc(w)})</span></li>`).join("");
   function card(sr) {

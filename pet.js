@@ -196,9 +196,9 @@ const LIFE = (() => {
     const D = dones().filter((x) => x.at > Date.now() - 21 * 864e5), out = [], hh = (h) => h === 0 ? "midnight" : h === 12 ? "noon" : h < 12 ? `${h} AM` : `${h - 12} PM`;
     if (D.length >= 12) { const W = [6, 9, 12, 15, 18, 21], c = W.map((a) => D.filter((x) => { const h = new Date(x.at).getHours(); return h >= a && h < a + 3; }).length), mi = c.indexOf(Math.max(...c));
       if (c[mi] / D.length >= .4) out.push(`You get the most done between ${hh(W[mi])} and ${hh((W[mi] + 3) % 24)}. If you have a hard task, that may be the easiest time to try it. (From ${D.length} finished tasks in the last 3 weeks.)`); }
-    const sl = H.sleep?.(); if (sl && sl.n >= 5) out.push(`From your Bed and Up taps, you've been in bed about ${Math.round(sl.hrs * 10) / 10} hours a night. That's time in bed, not how long you slept. (From ${sl.n} nights.)`); /* v327: no sleep verdict from Bed/Up taps */
-    const R = (S().drn?.R || []).slice(-10); if (R.length >= 3) { const hv = R.filter((r) => r.heavy).length, sh = R.filter((r) => r.short).length;
-      if (hv >= 2) out.push(`${hv} of your last ${R.length} energy dips came on days when you marked more tasks done than usual. That's a pattern, not proof of a cause.`); else if (sh >= 2) out.push(`${sh} of your last ${R.length} energy dips came after a short night (Bed to Up taps) or a low sleep rating. That's a pattern, not proof of a cause.`); }
+    const sl = H.sleep?.(); if (sl && sl.n >= 5) out.push(`There are about ${Math.round(sl.hrs * 10) / 10} hours between your In bed and Out of bed taps on average. That isn't how long you slept. (From ${sl.n} clear pairs.)`); /* v327: no sleep verdict from Bed/Up taps */
+    const R = (S().drn?.R || []).slice(-10); if (R.length >= 3) { const hv = R.filter((r) => r.heavy).length, sh = R.filter((r) => H.lowSleep?.(r.d)).length;
+      if (hv >= 2) out.push(`${hv} of your last ${R.length} energy dips came on days when you marked more tasks done than usual. That's a pattern, not proof of a cause.`); else if (sh >= 2) out.push(`${sh} of your last ${R.length} energy dips came on days ${H.lowSleepTxt?.(R.filter((r) => H.lowSleep?.(r.d)).map((r) => r.d)) || "you slept badly"}. That's a pattern, not proof of a cause.`); }
     const A = dones().filter((x) => x.at > Date.now() - 28 * 864e5); if (A.length >= 20) { const c = [0, 0, 0, 0, 0, 0, 0]; A.forEach((x) => c[new Date(x.at).getDay()]++); const mi = c.indexOf(Math.max(...c)); if (c[mi] / A.length >= .25) out.push(`${WD[mi]}s are when you mark the most tasks done. (From the last 4 weeks.)`); }
     return out.slice(0, 3);
   }
@@ -312,7 +312,7 @@ async function wake() { try { if (navigator.wakeLock && !wl) { wl = await naviga
 function unwake() { try { wl && wl.release(); } catch (e) {} wl = null; }
 
 // ---- modes: hang out, stay with me, doodle, tell, hug, shop ----
-let mode = null, mt = 0, mt2 = 0, mT0 = 0, mLine = "", stayK = "", crisis = false, said = "";
+let mode = null, mt = 0, mt2 = 0, mT0 = 0, mLine = "", stayK = "", crisis = false, quiet988 = false, said = "";
 const HOBBY = ["I'm reading a tiny book. You do your thing.", "Tuning my dial to a quiet station.", "Counting the stripes on a pebble.", "Humming along to nothing in particular.", "Watching dust float in my light.", "Organizing my pebbles by color. Again."];
 const TASKS = [["dishes", "Dishes", "washing my tiny cup"], ["laundry", "Laundry", "folding my little cloth"], ["paper", "Paperwork", "sorting my sticky notes"], ["tidy", "Tidying", "dusting my dial"], ["email", "Email", "clearing static off my screen"], ["ready", "Getting ready", "polishing my antenna"], ["study", "Studying", "reading my manual"], ["other", "Something else", "doing a small chore of my own"]];
 const CHORE = [[/dish|wash|cup|plate|kitchen/i, "washing my tiny cup"], [/laundr|cloth|fold|sheet/i, "folding my little cloth"], [/e-?mail|inbox|message|text|call/i, "clearing static off my screen"], [/paper|bill|form|tax|mail|budget/i, "sorting my sticky notes"], [/tidy|clean|vacuum|sweep|trash|declutter/i, "dusting my dial"], [/shower|bath|teeth|dress|ready|shave/i, "polishing my antenna"], [/study|read|homework|learn|class/i, "reading my manual"], [/cook|meal|food|eat/i, "stirring a pretend pot"]];
@@ -321,14 +321,14 @@ let stayT = null, stayEd = false;
 const CARE_ST = [["checkin", "Check-in"], ["meds", "Take meds"], ["water", "Drink water"], ["eat", "Eat something"], ["move", "Move a little"]];
 const CARE_CH = { meds: "checking my battery", water: "topping off my coolant", eat: "having a tiny snack of static", move: "rolling around my corner" };
 const HEARD = ["Tell me everything. I've got all day.", "I could listen to this forever.", "Static-free reception. I got all of it.", "That's interesting. Thank you for telling me.", "I love when you tell me about stuff."];
-const CRISIS = /suicid|kill(ing)? myself|want(ed)? to die|wanna die|end (my|it) (life|all)|self[- ]?harm|hurt(ing)? myself|cut(ting)? myself|no reason to live|better off dead/i;
+const CRISIS = { test: (t) => H.crisis(t) }; /* v339: same in-context reading as the help box, so "not suicidal" isn't treated as a crisis and "dont want to be alive" is */
 const ASKS = [["water", "My battery's low. Drink some water with me?"], ["stand", "Stand up and stretch with me? Sitting up tall counts too."], ["window", "Look out a window with me for a minute?"], ["tidy", "Help me tidy one tiny thing? Anything at all."], ["breath", "Three slow breaths with me?"]];
 const askNow = () => ASKS[Math.floor(Date.now() / 864e5) % ASKS.length];
 function stopMode() { clearInterval(mt); clearInterval(mt2); mt = mt2 = 0; unwake(); humOff(); buzzOff(); if (hugRad) { hugRad = false; radResume(); } }
 let hugRad = false; // v233: radio paused for the hug
 const HG = () => (P().hg ||= { hum: false, bz: false, keep: false, rad: "keep" });
 function hugStart() { const g = HG(); if (g.hum) humOn(); if (g.bz) buzzOn(); const r = rad(); if (g.rad === "pause" && r && r.on()) { r.stop(); hugRad = true; } }
-function openMode(m) { stopMode(); mode = m; if (m === "book") LIFE.reset(); mT0 = Date.now(); crisis = false; said = ""; stayK = ""; stayT = null; if (m === "hug") { H.render(); hugStart(); window.scrollTo(0, 0); return; } if (m === "hang") { mLine = hobPick(); wake(); mt = setInterval(hangTick, 20000); } H.render(); window.scrollTo(0, 0); }
+function openMode(m) { stopMode(); mode = m; if (m === "book") LIFE.reset(); mT0 = Date.now(); crisis = quiet988 = false; said = ""; stayK = ""; stayT = null; if (m === "hug") { H.render(); hugStart(); window.scrollTo(0, 0); return; } if (m === "hang") { mLine = hobPick(); wake(); mt = setInterval(hangTick, 20000); } H.render(); window.scrollTo(0, 0); }
 // v296: a small, slow animation for each hang-out line, so the bot visibly does what it says.
 const KNOB = { g: [120, 168, 11], y: [124, 168, 12], c: [136, 180, 11], l: [122, 172, 12] }, LIGHT = { g: [100, 26], y: [124, 50], c: [148, 140], l: [122, 172] }, NOTE = { g: [150, 150], y: [156, 140], c: [172, 150], l: [164, 130] }, PROPY = { g: -4, y: -20, c: -44, l: -14 };
 const peb = (x, fill, cls = "") => `<ellipse class="${cls}" cx="${x}" cy="30" rx="11" ry="7.5" fill="${fill}" stroke="#5a5448" stroke-width="1.5"/>`;
@@ -445,7 +445,7 @@ function modeV() {
   if (mode === "tell") { const D = p.dump || [];
     return `<section class="pt">${top}<p class="eyebrow">Tell ${nm()}</p><h1>Tell me about it</h1>
     <div class="pt-drow">${draw(lk, said ? "happy" : "listen", 2, "sm", w)}<p class="pt-say sm" aria-live="polite">“${esc(said || "Your favorite thing, a big idea, a bad day. Go as long as you want.")}”</p></div>
-    ${crisis ? `<div class="pt-cri" role="alert"><p><b>That sounds really heavy. You deserve a real person right now.</b></p><p>If you're in danger right now, call your local emergency number. In the US, you can also call or text 988, the Suicide and Crisis Lifeline, any time, for free.</p>
+    ${quiet988 && !crisis ? `<p class="sm">If thoughts of suicide or self-harm are part of this, for you or someone else, you can call or text <a href="tel:988">988</a> any time.</p>` : ""}${crisis ? `<div class="pt-cri" role="alert"><p><b>That sounds really heavy. You deserve a real person right now.</b></p><p>If you're in danger right now, call your local emergency number. In the US, you can also call or text 988, the Suicide and Crisis Lifeline, any time, for free.</p>
       <div class="pt-acts"><a class="btn primary sm" href="tel:988">Call 988</a><a class="btn ghost sm" href="sms:988">Text 988</a><button class="btn ghost sm" data-pt-sos>Open SOS</button></div></div>` : ""}
     <label class="pt-own">Topic (optional) <input id="pt-tp" maxlength="40" autocomplete="off"></label>
     <textarea id="pt-tx" class="pt-tx" rows="7" maxlength="4000" aria-label="What's on your mind" placeholder="Type away..."></textarea>
@@ -537,7 +537,7 @@ function modeBind(m) {
     $$("[data-pt-dlv]", m).forEach((b) => b.onclick = () => { P().dl = b.dataset.ptDlv; save(); $$("[data-pt-dlv]", m).forEach((c) => { const on = c === b; c.classList.toggle("on", on); c.setAttribute("aria-checked", on); }); const el = document.getElementById("pt-dl"); if (el) el.textContent = b.dataset.ptDlv === "watch" ? "“I'll just watch. This is all yours.”" : b.dataset.ptDlv === "more" ? "“Ooh, okay. I'll join in more.”" : "“I'll add a little bit now and then.”"; });
     const cl = $("[data-pt-clr]", m); if (cl) cl.onclick = () => { ctx.clearRect(0, 0, cv.width, cv.height); bx.clearRect(0, 0, cb.width, cb.height); spots.length = 0; nAdd = 0; nS = 0; lastAdd = Date.now(); }; }
   const tl = $("[data-pt-tell]", m); if (tl) tl.onclick = () => { const t = $("#pt-tx", m).value.trim(), tp = $("#pt-tp", m).value.trim(); if (!t) return; p.dump ||= []; p.dump.unshift({ at: Date.now(), tp: tp.slice(0, 40), t: t.slice(0, 4000) }); if (p.dump.length > 50) p.dump.length = 50;
-    crisis = CRISIS.test(t + " " + tp); said = crisis ? "I'm really glad you told me. Please reach a person too." : HEARD[Math.floor(Math.random() * HEARD.length)]; mark("tell"); H.render(); window.scrollTo(0, 0); };
+    crisis = CRISIS.test(t + ". " + tp); quiet988 = !crisis && H.softCrisis(t + ". " + tp); said = crisis ? "I'm really glad you told me. Please reach a person too." : HEARD[Math.floor(Math.random() * HEARD.length)]; mark("tell"); H.render(); window.scrollTo(0, 0); };
   const tx = $("#pt-tx", m); if (tx) tx.oninput = () => { if (CRISIS.test(tx.value) && !crisis) { crisis = true; said = "I'm here. Please reach a person too."; /* v330: show the crisis help in place; the text box is not rebuilt, so typing, the caret and phone keyboards are undisturbed */
     const t = document.createElement("template"); t.innerHTML = view(); const nd = $(".pt-drow", t.content), od = $(".pt-drow", m), cri = $(".pt-cri", t.content), own = $(".pt-own", m);
     if (nd && od) od.replaceWith(nd); if (cri && own && !$(".pt-cri", m)) { own.before(cri); const so = $("[data-pt-sos]", m); if (so) so.onclick = () => { stopMode(); mode = null; H.nav("sos"); }; } } };
@@ -609,7 +609,7 @@ function strip() {
 }
 function t3btn() { const p = P(); return hb() === "around" && p.name ? `<button class="btn ghost sm pt-t3b" data-pet-stay>Do one with ${nm()}</button>` : ""; }
 let stayExt = false;
-function setStay(x) { stopBr(); stopMode(); mode = "stay"; stayK = ""; stayT = x; stayExt = !!(x && x.ext); crisis = false; said = ""; mT0 = Date.now(); }
+function setStay(x) { stopBr(); stopMode(); mode = "stay"; stayK = ""; stayT = x; stayExt = !!(x && x.ext); crisis = quiet988 = false; said = ""; mT0 = Date.now(); }
 function floatBtn(title) { const p = P(); if (hb() === "off" || !p.name) return "";
   return `<button class="pt-float" data-pt-float aria-label="Back to ${nm()} to check off ${esc(title)}">${draw(p.look || "g", "happy", state().lv, "xs", wear())}<span>With ${nm()}<small>Tap here when you're done</small></span></button>`; }
 function edTag() { const p = P(); if (hb() === "off" || !p.name) return ""; return `<div class="pt-edtag">${draw(p.look || "g", "happy", state().lv, "xxs", wear())}<span>${nm()} is waiting right here. Save and you're back together.</span></div>`; }
@@ -620,7 +620,7 @@ function timerBot() { const p = P(); if (hb() !== "around" || !p.name) return ""
   return `<div class="pt-fobot">${draw(p.look || "g", "happy", state().lv, "xs", wear())}<span>${nm()} is right here with you.</span></div>`; }
 function tuck(v) { P().tk = !!v; save(); }
 function rawName() { return P().name || ""; }
-function openStay() { stopBr(); stopMode(); mode = "stay"; stayK = ""; stayT = null; crisis = false; said = ""; mT0 = Date.now(); }
+function openStay() { stopBr(); stopMode(); mode = "stay"; stayK = ""; stayT = null; crisis = quiet988 = false; said = ""; mT0 = Date.now(); }
 function hbBox() { const v = hb(), O = [["around", "With me", "On every screen, parked at the right edge, and it follows you into tasks. Tap the › arrow next to the bot to tuck it away. Tap the small tab on the right edge of the screen to bring it back."], ["quiet", "Quiet", "Shows only on the Toys tab."], ["off", "Off", "Completely hidden everywhere, including Bubble Crawl."]];
   return `<h2>Helper bot</h2><p class="muted sm">The little pocket radio that keeps you company. Pick how much you want to see it.</p><div class="pk-set" role="radiogroup" aria-label="Helper bot">${O.map(([k, n, d]) => `<label class="pk-row"><input type="radio" name="hb-mode" data-hb="${k}" ${v === k ? "checked" : ""}><span><b>${n}</b><span class="muted sm">${d}</span></span></label>`).join("")}</div>`; }
 function hbBind(m) { $$("[data-hb]", m).forEach((c) => c.onchange = () => { if (!c.checked) return; P().hb = c.dataset.hb; if (c.dataset.hb === "off") { stopMode(); const r = rad(); if (r && r.on()) r.stop(); } save(); toast(c.dataset.hb === "off" ? "Helper bot turned off. To turn it back on, go to Settings and pick With me or Quiet under Helper bot." : "Helper bot setting saved."); H.render(); }); }

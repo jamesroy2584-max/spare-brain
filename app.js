@@ -29,6 +29,7 @@ const bakDue = () => S.bak.on && S.tasks.length > 0 && Date.now() - (S.bak.last 
 const bakAgo = () => { if (!S.bak.last) return "never"; const d = Math.floor((Date.now() - S.bak.last) / 864e5); return d === 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`; };
 const sessionSkip = new Set();
 if (S.sitrep && Date.now() - (S.sitrep.at || 0) > 3 * 3600e3) S.sitrep = null; // a plan lasts 3 hours, then the next open starts fresh
+if (S.ckUndo && S.ckUndo.at !== S.sitrep?.at) delete S.ckUndo; /* Undo for a check-in lasts as long as its plan */
 let taskId = null, taskFrom = "list", taskPet = null; // v236: one task screen
 let view = "sitrep", guideId = null, guideFrom = "guides", sq = 0, draftSR = null, lastUndo = null, stuckCat = null, stuckSeed = 0, snoozeOpen = false;
 if (!store.persistent) $("#preview-note").hidden = false;
@@ -43,7 +44,7 @@ window.addEventListener("nm-save", (e) => {
 
 const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
 const today0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
-const isoOff = (days) => { const d = new Date(today0() + days * DAY); return d.toLocaleDateString("en-CA"); };
+const isoOff = (days) => { const d = new Date(today0()); d.setDate(d.getDate() + days); /* by calendar day, so 23 and 25 hour days are right */ return d.toLocaleDateString("en-CA"); };
 const dueDays = (iso) => { if (!iso) return null; const [y, m, d] = iso.split("-").map(Number); return Math.round((new Date(y, m - 1, d).getTime() - today0()) / DAY); };
 const fmtAt = (at) => { if (!at) return ""; const [h, m] = at.split(":").map(Number); if (h === 12 && !m) return "noon"; const x = new Date(2000, 0, 1, h, m); return x.toLocaleTimeString(undefined, { hour: "numeric", minute: m ? "2-digit" : undefined }); };
 // minutes from now until today's due time (negative = passed), or null
@@ -525,10 +526,16 @@ function sosLeave() { /* v327: close SOS and return to the exact place it was op
 function navFocusKey() { const a = document.activeElement; if (!a || !a.closest || !a.closest("#main")) return null; const g = a.closest("[data-guide]"); return g ? "g:" + g.dataset.guide : a.id ? "#" + a.id : null; }
 function navFocusBack(k) { if (!k) return; const find = () => k.startsWith("g:") ? document.querySelector(`#main [data-guide="${CSS.escape(k.slice(2))}"]`) : document.getElementById(k.slice(1));
   setTimeout(() => { const el = find(); if (el) el.focus({ preventScroll: true }); }, 140); }
-function navBtn() { const b = $("#b-back"); if (b) b.hidden = ROOTV.has(view) && !NAV.length && !sosView && !triKey || (view === "sitrep" && !!draftSR); }
+/* v339: drop the app name from the header when it would overlap Back, the gear or SOS. Icon stays. */
+function fitTop() { const t = $(".top"), br = $(".top .brand"), r = $(".top-r"), k = $("#b-back"); if (!t || !br || !r) return; t.classList.remove("tight", "tighter");
+  const B = br.getBoundingClientRect(), R = r.getBoundingClientRect(), K = k && !k.hidden ? k.getBoundingClientRect() : null;
+  const hit = (B) => B.right > R.left - 6 || (K && K.right > B.left - 6);
+  t.classList.remove("tighter"); if (!hit(B)) return; t.classList.add("tight"); if (hit(br.getBoundingClientRect())) t.classList.add("tighter"); }
+window.addEventListener("resize", () => fitTop()); if (window.ResizeObserver) { const ro = new ResizeObserver(() => fitTop()); [".top-r", "#b-back", ".top .brand img, .top .brand svg"].forEach(q => { const n = document.querySelector(q); if (n) ro.observe(n); }); }
+function navBtn() { requestAnimationFrame(fitTop); const sb = $("#b-set"); if (sb) { if (view === "more") sb.setAttribute("aria-current", "page"); else sb.removeAttribute("aria-current"); } const b = $("#b-back"); if (b) b.hidden = ROOTV.has(view) && !NAV.length && !sosView && !triKey || (view === "sitrep" && !!draftSR); }
 function go(v, o = {}) { if (v === "brief" && !S.sitrep) v = "sitrep"; window.NMTone?.stop(); /* v324: reference note never keeps playing after you move on */ if (view === "fit" && v !== "fit") fitLeave(); if (view === "food" && v !== "food") FOOD.leave(); if (view === "shop" && v !== "shop") SHOP.leave(); if (view === "rel" && v !== "rel") REL.leave(); /* v327: camera off when leaving the list */ if (view === "mv" && v !== "mv") MVT.leave(); if (view === "pet" && v !== "pet") PET.leave();
   if (o.root) { NAV = []; edHold = null; }
-  else if (!o.back && v !== view) { const t = NAV[NAV.length - 1]; if (t && t.v === v && (v !== "guide" || t.g === guideId)) { NAV.pop(); scrMarkBack(); } else { NAV.push({ v: view, g: shownGuide, o: gOnly, q: gq, k: taskId, y: Math.round(window.scrollY) || 0, f: navFocusKey() }); if (NAV.length > 40) NAV.shift(); } }
+  else if (!o.back && v !== view) { const t = NAV[NAV.length - 1]; if (t && t.v === v && (v !== "guide" || t.g === guideId) && !(v === "sitrep" && sosView)) { NAV.pop(); scrMarkBack(); } /* v339: opening SOS is never a Back step, so Back from SOS returns to the screen it was opened from */ else { NAV.push({ v: view, g: shownGuide, o: gOnly, q: gq, k: taskId, y: Math.round(window.scrollY) || 0, f: navFocusKey() }); if (NAV.length > 40) NAV.shift(); } }
   else if (!o.back && v === "guide" && shownGuide && shownGuide !== guideId) NAV.push({ v: "guide", g: shownGuide, y: Math.round(window.scrollY) || 0, f: navFocusKey() });
   navArm(); view = v; snoozeOpen = false; render(); $("#main").focus({ preventScroll: true }); window.scrollTo({ top: 0 }); }
 
@@ -634,10 +641,32 @@ function bTriage(m) {
 
 /* v331: Get help now. Type what's going on, any time of day, before or after a check-in. Answers with matching guides only:
    no tasks, no chores, no health or Quick log entries. Nothing typed here is saved. "Start fresh" clears only this box and its help. */
-let hpQ = "", hpTyped = "";
+let hpQ = "", hpTyped = "", hpLab = ""; /* hpLab: the choice tapped, when the request came from a tap */
+let hpTap = null; /* open tap panel: { g: group or null, none: "none of these" shown } */
+let planReq = null, hpFold = false; /* a request made before a check-in: kept in memory for that plan only, never saved */
+const hpSaid = () => hpLab || hpQ;
+/* v339 guided help: taps for people who would rather not type. Each choice is only a plain sentence handed to the same matcher as
+   typed words. Nothing here is saved, and picking one records no feeling or symptom. */
+const HP_TAPS = [
+  ["Feelings or stress", [["Anxious or stressed", "I'm anxious and stressed"], ["Sad or down", "I feel sad and down"], ["Lonely", "I'm lonely"], ["Angry", "I'm angry"], ["Trouble with someone close", "I'm having trouble with someone close to me"], ["Grieving a loss", "I'm grieving a loss"]]],
+  ["Body or pain", [["In pain", "I'm in pain"], ["Feeling sick", "I feel sick"], ["Dizzy or lightheaded", "I feel dizzy"], ["Too hot", "I'm too hot"], ["Hungry or haven't eaten", "I'm hungry and need something easy to eat"], ["A symptom that worries me", "A symptom is worrying me. Is it serious?"]]],
+  ["Tired or can't sleep", [["Can't sleep", "I can't sleep"], ["Wiped out or low energy", "I'm wiped out and have low energy"], ["Slept badly", "I slept badly"], ["Foggy or can't focus", "I'm foggy and can't focus"]]],
+  ["Stuck or deciding", [["Too much to do", "I have too much to do"], ["Can't get started", "I can't get started"], ["Can't decide between two things", "I can't decide between two choices"], ["A worry that keeps looping", "I keep thinking about the same worry"], ["Bills or money", "I need help with bills or money"], ["Paperwork, forms or calls", "I have paperwork, a phone call or an appointment to deal with"]]],
+  ["Home, power or getting around", [["Power or lights are out", "The power or lights are out"], ["Lost or need a direction", "I'm lost and need to know which direction to go"], ["Something broke at home", "Something broke at home and needs fixing"], ["Internet is down", "My internet is down"], ["Car trouble", "I have car trouble"], ["Lost something", "I can't find something I lost"]]],
+  ["Something to do", [["Bored", "I'm bored"], ["Something for my hands", "I want something to do with my hands"], ["Relax", "I want to relax"], ["Move or stretch", "I want to stretch or get moving"], ["News or fact check", "I want to check the news or a claim"], ["Plan a meal", "I need meal ideas for food at home"]]],
+];
+function hpTapHTML(top) {
+  if (!hpTap) return "";
+  const G = HP_TAPS[hpTap.g], b = (l, a) => `<button type="button" class="tri-b" ${a}>${esc(l)}</button>`;
+  const h = hpTap.none ? "None of those fit? Try one of these" : G ? G[0] : "What kind of help?";
+  const grid = hpTap.none ? b("Browse all guides", "data-tp-guides") + b("Open the Toolbox", "data-tp-tools") + b(top ? "Check in" : "Check in again", "data-tp-ck") + b("Type it instead", "data-tp-type")
+    : G ? G[1].map(([l], i) => b(l, `data-tp-c="${i}"`)).join("") : HP_TAPS.map(([l], i) => b(l, `data-tp-g="${i}"`)).join("");
+  return `<div class="hp-tap" role="group" aria-labelledby="hp-tap-h"><h3 id="hp-tap-h" tabindex="-1">${esc(h)}</h3>${G && !hpTap.none ? `<p class="muted sm">Pick the closest one. It only finds help. It isn't saved.</p>` : ""}<div class="tri-grid">${grid}</div>
+    <div class="cta-row">${hpTap.none ? "" : `<button type="button" class="btn ghost sm" data-tp-none>None of these fit</button>`}<button type="button" class="btn ghost sm" data-tp-back>${G || hpTap.none ? "Back" : "Close"}</button></div></div>`;
+}
 // Real danger words keep the 911 / 988 line. Family, grief and loss words alone do not.
-const HP_CRISIS = /\b(suicid\w*|kill (my ?self|myself)|end (my|it all|my life)|want to die|wanna die|don ?t want to (live|be here)|hurt(ing)? myself|self.?harm\w*|cut(ting)? myself|overdos\w*)\b/;
-const HP_DANGER = /\b(cant breathe|can ?not breathe|not breathing|stopped breathing|chest (pain|pressure|tight\w*)|heart attack|stroke|face (is )?droop\w*|slurr\w*|unconscious|passed out|wont wake|not waking|collaps\w*|seizure\w*|choking|bleeding (bad\w*|a lot|heavily|wont stop)|wont stop bleeding|on fire|house fire|smell gas|gas leak|carbon monoxide|broke in|break.?in|intruder|someone (is )?(following|in my house|hitting|threatening)|hitting me|threaten\w* (me|to)|being followed|poison\w*|swallowed|tornado|drowning|allergic reaction|throat (is )?(closing|swelling)|anaphyla\w*|911)\b/;
+const HP_CRISIS = /\b(suicid\w*|kill(ed|ing)? (my ?self|(him|her|them)sel(f|ves))|end(ing)? (it all|(my|his|her|their)( own)? life)|(take|taking) (my|his|her|their) own life|want(s|ed)? to die|wanna die|(don ?t|do not) (want to|wanna) (live|be here|be alive|exist)|(feel like|thinking (about|of)|want to|wanna) end(ing)? it(?! with)|nothing (left )?to live for|no reason to live(?! in)|ready to die|(goodbye|suicide) (note|letter)|(jump|jumping) off (a|the) (bridge|roof|building)|sleep forever|never wake up|better off (dead|without me)|hurt(ing)? (my|him|her)self|self.?harm\w*|cut(ting)? myself|overdos\w*)\b/;
+const HP_DANGER = /\b(cant breathe|can ?not breathe|(not|isnt|wasnt|arent|stopped) breathing|no pulse|unresponsive|lips are (turning )?blue|chest hurts|(drank|drunk|drinking) (bleach|antifreeze|cleaner|detergent)|strangl\w* me|(said|says|threatened|told me|threatening) (\w+ ){0,3}kill me|(he|she|they) (has|have|had) a gun|locks? me (in|inside)|(took|taken) (my|a|the) whole bottle|(took|taken|swallowed|taking) (too many|all (of )?(my|his|her|their|the)|a (whole )?(bottle|handful|bunch) of) (\w+ )?(pills?|meds|medicine|medication|tablets)|(hits?|beats?|chok(es|ed)|hurts?) me (except|besides|but)|chest (pain|pressure|tight\w*)|(pain|pressure|tightness) in (my|his|her|their) chest|heart attack|stroke|face (is )?droop\w*|slurr\w*|unconscious|passed out|wont wake|not waking|collaps\w*|seizure\w*|choking|bleeding (bad\w*|a lot|heavily|wont stop)|wont stop bleeding|on fire|house fire|smell gas|gas leak|carbon monoxide|broke in|break.?in|intruder|someone (is )?(following|in my house|hitting|threatening)|hitting me|still (hits?|beats?|chok(es|ed)|abuses?|hurts?) me|(he|she|they|partner|husband|wife|boyfriend|girlfriend|dad|mom|father|mother|son|daughter|brother|sister|caregiver) (hits?|beats?|chok(es|ed)|abuses?) me(?! up\b| (at|in) (a |the |our |every )?(chess|checkers|cards|poker|games?|board games?|video games?|races?|\w+ball|tennis|golf|pool|darts)\b)|abusing me|threaten\w* (me|to)|being followed|poison\w*|swallowed|tornado|drowning|allergic reaction|throat (is )?(closing|swelling)|anaphyla\w*|911)\b/;
 /* Literal "stuck somewhere" words open the trapped guide. "I feel trapped in my job" does not. */
 const HP_TRAP = /\b(trapped|stuck|locked|pinned|caught) (under|in|inside|beneath) (the |a |an |my |someones |some )?(porch|deck|house|basement|crawl ?space|rubble|debris|elevator|lift|car|trunk|closet|room|attic|shed|building|cave|well|ditch)\b/;
 /* v331 follow-up: everyday people/work wording goes to the matching guides first. Fuzzy spelling matches
@@ -658,13 +687,94 @@ const HP_WHO = `(${HP_KID.slice(1, -1)}|${HP_ADULT.slice(1, -1)})`;
 const HP_MISSING = new RegExp(`\\b${HP_WHO} (is |has |has gone |went |was )?(missing|gone missing|wandered off|wandered away|ran away|ran off|not home|never came home)\\b|\\b(cant|can not|cannot) find (my|our|the) ${HP_WHO}\\b|\\blost (my|our|the) ${HP_WHO} (at|in|on) \\w+|\\bmissing (child|kid|person|son|daughter)\\b`);
 const HP_BEREAVE = new RegExp(`\\b(lost|losing) (my|our) ${HP_ADULT}\\b|\\b(lost|losing) (my|our) ${HP_PET}\\b`);
 const HP_KIDLOST = new RegExp(`\\b(lost|losing) (my|our) ${HP_KID}\\b`);
+/* v339: danger words are read in context, one mention at a time. A mention is set aside only when the words right around it plainly say
+   it isn't happening now ("no chest pain", "not suicidal"), it's from a story or a question someone asked, or it's long past.
+   Everything else, including anything unclear, keeps the urgent line. "Dont want to be alive" and "cant breathe" are danger in themselves,
+   not negations of it. Set-aside self-harm and abuse mentions still get a quiet support line. */
+const hpRisk = (() => {
+  const S1 = (t) => new Set(t.split(" ")), NEG = S1("no not never without isnt arent aint wasnt werent dont doesnt didnt havent hasnt hadnt wont wouldnt nobody neither nor");
+  const FILL = S1("have having had has any a an the feeling feel feels felt thinking thoughts thought about considering contemplating planning trying intend intending going to gonna want wanting wanna in my really actually experiencing getting got showing signs sign symptoms of real active actively currently now is was be been being with even at all");
+  const STOP = S1("but just only and then though although yet instead because i im ive ill it its is are was am he she they we you what when where how who if while since now still");
+  const LIST = /^(or|nor|fever|cough|chills|headaches?|nausea|vomiting|dizz\w*|numb\w*|weak\w*|rash|swelling|pains?|breath|breathing|short\w*|trouble|sweat\w*|faint\w*|bleeding|injur\w*|trauma|droop\w*|slurr\w*|speech|face|chest|heart|attack|seizures?|stroke|suicid\w*|homicidal|sad|depressed|anxious|hopeless|scared|angry|danger|self|harm\w*|hurting|killing|myself)$/;
+  const OWN = /^(cant|can not|cannot|not|isnt|wasnt|arent|wont|dont|don t|do not|nothing|no|stopped|better off)\b/, SUBJ = /^(someone|he|she|they|partner|husband|wife|boyfriend|girlfriend|dad|mom|father|mother|son|daughter|brother|sister|caregiver)\b/;
+  const MEDIA = "(movies?|films?|shows?|series|episodes?|books?|novels?|stor(?:y|ies)|songs?|lyrics?|podcasts?|documentar(?:y|ies)|articles?|poems?)";
+  const PAST_A = /^(\w+ ){0,3}((many |few |\w+ )?(years?|months|decades?) (ago|back)|last year|in (19|20)\d\d|as a (kid|child|teen\w*)|when i was (a |an )?(kid|child|teen\w*|little|young\w*|\d+))\b|^survivors?\b/;
+  const PAST_B = /\b(history of|recover(ing|y|ed) from)( (a|my|an))?$|\b(ago|last year|in (19|20)\d\d|as a (kid|child|teen\w*)|when i was (a |an )?(kid|child|teen\w*|little|young\w*|\d+)) (i|he|she|my \w+) (had|was)( (a|an|very))?$/;
+  const NOWISH = /\b(again|now|today|tonight|still|lately|this (morning|week)|coming|came back|is back|keeps?|happening|started|began|since|ever|constant\w*)\b/;
+  /* what comes right after can take the "no" back */
+  const BUT = /\b(but|and|except|yet|though) (i |im |it |part of me |sometimes |lately |maybe |yes )*((might|may|could|will|ill|would)( \w+)?( (hurt|kill|do|die|try|end|cut|be)\b|( ;|$))|(cant stop|keep\w*|almost|nearly|still|sometimes|want to|wanna|have (a plan|thoughts|pills|a gun)|did today)\b|(am|do|did)( ;|$))|\b(but|and|except) (now|last night|today|yesterday|tonight) (i|im|it|he|she)\b|\bnow (i|it|he|she) (am|do|is|does)\b|\b(yet|unless)\b|\bi (might|may) (do|try|be)\b|\bsaid yes\b/;
+  /* after "not suicidal": any hint of doubt, a joke, a plan or "I am" keeps it urgent */
+  const TAKE = /\b(lied|lying|lie|planning|plan|plans|planned|probably|maybe|perhaps|guess|think|hopefully|haha\w*|lol|jk|kidding|yes|yeah|yep|actually|honestly|for now|not sure|dont know|tried|trying|soon|later|tomorrow|pills|gun|goodbye|will|might|could do|promise|bought|rope|jump\w*|bridge|forever|wont be here|ready|knife|note|voices|do it|made me|alone tonight)\b|\b(i am|i do|i did|i have|i was|it is|im)( (so|it|them|though|again|now|really))?( ;|$)|\b(i am|i do|im|i have) ;/;
+  const CALM = /^((at all|anymore|any more|today|right now|now|at the moment|this week|or anything|thoughts?|feelings?|ideation) ?)*($|; |(just|only|nor|or|i need|i want help|i just|but (could use|need|want help|just|im just)|and (feeling|have never|im just|just))\b)/;
+  const HAVE = /^(\w+ )?(am i|is it|is this|or is it|or not)\b|\b(just had|had one|not true|wrong)\b|\b(until|till)\b|\bbefore (now|today|this|tonight|yesterday)\b|\b(is|its|it is|came|coming) back\b/, YES = /\b(yes|yeah|i (am|do|did|have|had)|have it|really bad|worse|hurts|its|help|made me|makes me|do it)\b/;
+  const LIKE = /\bmore (like|of)\b|\b(but|just|though|its|it is) (\w+ ){0,3}(pressure|tight\w*|squeez\w*|heav\w*|crushing|numb\w*|jaw|arm|faint\w*|dizzy|cant|sweat\w*)\b/;
+  const RX = [["crisis", HP_CRISIS], ["trap", HP_TRAP], ["missing", HP_MISSING], ["danger", HP_DANGER]].map(([k, r]) => [k, new RegExp(r.source, "g")]);
+  const read = (q) => { /* same words as gqNorm, plus what stood between them: ";" ends a thought, "," a comma, "q" a quote mark */
+    const s = String(q || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/(^|[\s(,:])['\u2018]([^'\u2018\u2019]{3,}?)['\u2019](?=$|[\s.,!?;:)])/g, '$1"$2"').replace(/['\u2019]/g, "");
+    const T = [], B = [""]; for (const m of s.matchAll(/([a-z0-9]+)|([^a-z0-9]+)/g)) { if (m[1]) { T.push(m[1]); B[T.length] = ""; } else B[T.length] = (B[T.length] || "") + (/[.;:!?\n\u2013\u2014]|\s-+\s/.test(m[2]) ? ";" : "") + (m[2].includes(",") ? "," : "") + (/["\u201c\u201d\u00ab\u00bb]/.test(m[2]) ? "q" : ""); }
+    return { T, B }; };
+  const negated = (T, B, a, b, term) => {
+    if (OWN.test(term) || SUBJ.test(term)) return false;
+    let k = a - 1; const ok = (i, w) => { /* the negating word itself: "not sure", "trying not to", "help me not", "no, my..." and a brand-new problem are not a clear no */
+      const pre = T.slice(Math.max(0, i - 7), i).join(" "), mid = T.slice(i + 1, a).join(" "), after = T.slice(b, b + 8).join(" ");
+      if (/\b(why|if|or|only|think|sure|know|certain|say|try|tries|trying|help|me|to|how|should|must|could|would|cant|not|never|dont)$/.test(pre) && !/[;,]/.test(B[i])) return false;
+      if (/\b(lied|lying|lie|pretend\w*|faking|convince\w*|everyone|everybody)\b/.test(pre) || /\bwant(ing)?\b/.test(mid)) return false; /* "I don't want to hurt myself" is often said by someone at risk: unclear, so it counts */
+      if (/\b(is|was|are) (this|it|that|he|she)$/.test(pre)) return false; /* "is this not a stroke" asks */
+      if (w === "no" && /^(the|my|it|is|was|been|an?)\b/.test(mid)) return false;
+      return !(/^(relief|medicine|meds?)\b/.test(after) || (/^(never|havent|hasnt|hadnt|not|didnt)$/.test(w) && /\b(like this|before|this bad|until|till)\b/.test(after)) || (/^(nobody|one)$/.test(w) && /^(except|but|besides|other than)\b/.test(after)) || /\b(except|besides)$/.test(T.slice(a, b).join(" ")) || (/^(wont|wouldnt)$/.test(w) && /\bagain\b/.test(after))); };
+    const is = (i) => NEG.has(T[i]) || (T[i] === "one" && T[i - 1] === "no");
+    for (; k >= 0 && !/[;q,]/.test(B[k + 1]); k--) { if (is(k)) return ok(T[k] === "one" ? k - 1 : k, T[k]); if (!FILL.has(T[k])) break; }
+    if (k < 0 || B[k + 1].includes(";")) return false;
+    /* lists: "no fever or chest pain", "no fever, chest pain, or slurred speech" */
+    const last = /^(or|nor)$/.test(T[k]) && k === a - 1; let mid = false; if (!last && B[a].includes(",")) for (let i = b, n = 0; i < T.length && n < 7 && !B[i].includes(";"); i++, n++) { if (/^(or|nor)$/.test(T[i])) { mid = true; break; } if (STOP.has(T[i])) break; }
+    if (!last && !mid) return false;
+    for (let i = last ? k - 1 : a - 1, n = 0; i >= 0 && n < 9; i--, n++) { if (B[i + 1].includes(";")) return false; if (is(i)) return ok(T[i] === "one" ? i - 1 : i, T[i]); if (!FILL.has(T[i]) && !LIST.test(T[i])) return false; }
+    return false; };
+  const elsewhere = (T, B, a, b) => { /* a story, a song title, or a question someone asked */
+    let L = a, R = b; while (L > 0 && !B[L].includes(";") && !(/^(but|because|so|and)$/.test(T[L - 1]) && /^(i|im|ive|now|he|she|my)$/.test(T[L]))) L--; while (R < T.length && !B[R].includes(";") && !/^(but|because|so|and)$/.test(T[R])) R++;
+    const pre = T.slice(L, a).join(" "), post = T.slice(b, R).join(" "), quoted = B.slice(L, a + 1).join("").split("q").length % 2 === 0 && B.slice(b, R + 1).join("").includes("q");
+    if (/^suicid/.test(T[a]) && /^(prevention|awareness|squad|doors?|statistics|rates?|research)\b/.test(post)) return true;
+    const w = T.slice(a, b).join(" "), me = (x) => /\b(i|im|ive|me|my)\b/.test(x), told = /\b(wrote|writes|writing|written|posted|posts|texted)\b/.test(pre); /* a real person's own words are not a story */
+    if (!told && !/\bmakes?\b/.test(pre)) {
+      if (quoted && new RegExp(`\\b${MEDIA}\\b( \\w+){0,3}$`).test(pre)) return true;
+      const M = new RegExp(`(\\b${MEDIA} (\\w+ )?(about|where|called|titled|named)|\\bcharacters?)( \\w+){0,5}$`).exec(pre); if (M && !me(M[0]) && !me(w)) return true;
+      if (!me(pre) && !me(w) && new RegExp(`^(\\w+ ){0,2}(in|from) (a|an|the|this|that) (\\w+ )?${MEDIA}\\b(?! (theater|theatre|store|shop|club))`).test(post)) return true; }
+    if (/\b(i|im|been|just) (ask|wonder)\w*\b/.test(pre)) return false; const med = !/suicid|kill|hurt|harm|die|life/.test(w);
+    return (!med || /\b(doctor|nurse|therapist|dentist|form|survey|questionnaire)\b/.test(pre)) && /\b(ask(s|ed|ing)?|wonder(ed|s)|question\w*)( (me|us|him|her))?( (if|whether|about|are|do|did|have)\b|$)/.test(pre); };
+  const longAgo = (T, B, a, b) => { let L = a, R = b; while (L > 0 && !/[;,]/.test(B[L]) && !/^(but|and)$/.test(T[L - 1])) L--; while (R < T.length && !B[R].includes(";") && !/^(but|and)$/.test(T[R])) R++;
+    return (PAST_A.test(T.slice(b, R).join(" ")) || PAST_B.test(T.slice(L, a).join(" "))) && !NOWISH.test(T.slice(L, b + 10).join(" ")) && !OWN.test(T.slice(a, b).join(" ")); };
+  const other = (T, B, a) => { const w = T.slice(Math.max(0, a - 7), a).join(" "), m = new RegExp(`\\b(friend|coworker|neighbor|roommate|child|kid|cousin|niece|nephew|student|girl|boy|he|she|they|someone|somebody|${HP_WHO.slice(1, -1)})\\b(?!.*\\b(makes?|made|with)\\b)(.*)$`).exec(w); return !!m && (!/\b(i|im|ive|me)\b/.test(m[m.length - 1]) || /\b(said|says|saying|texted|wrote|posted|told me)\b/.test(m[m.length - 1])); };
+  return (q) => {
+    const { T, B } = read(q), t = ` ${T.join(" ")} `, out = { crisis: false, trap: false, missing: false, danger: false, other: false, soft: "" }; let own = false;
+    RX.forEach(([key, re]) => { for (const m of t.matchAll(re)) {
+      const a = t.slice(0, m.index).split(" ").length - (/^\s/.test(m[0]) ? 0 : 2) , w = m[0].trim(), b = a + w.split(" ").length, rest = T.slice(b, b + 20).map((x, i) => (B[b + i].includes(";") && i ? "; " : "") + x).join(" ");
+      const aside = key !== "missing" && !HAVE.test(rest) && !(key === "crisis" && TAKE.test(rest)) && !BUT.test(rest) && !(key === "danger" && LIKE.test(rest)) && ((negated(T, B, a, b, w) && (key !== "crisis" || CALM.test(rest))) || (key !== "trap" && !NOWISH.test(rest) && !YES.test(rest) && elsewhere(T, B, a, b)) || longAgo(T, B, a, b));
+      if (aside) { if (key === "crisis") out.soft = "crisis"; else if (!out.soft && /\b(me|threaten\w*|following|followed)\b/.test(w)) out.soft = "abuse"; continue; }
+      out[key] = true; if (key === "crisis") { if (other(T, B, a)) out.other = true; else own = true; } } });
+    out.other = out.other && !own; out.danger = out.crisis || out.trap || out.missing || out.danger; return out; };
+})();
 function hpIntent(t) { const ids = []; HP_INT.forEach(([a, b, g]) => { if (a.test(t) && b.test(t)) ids.push(...g); }); return [...new Set(ids)]; }
+/* v339 guided help: a few plain needs whose best guide has a name nobody would type. Used by typed help, taps and the check-in alike. */
+const HP_TOPIC = [
+  [/\b(angry|anger|furious|irritated|mad at|so mad|pissed)\b/, ["calm", "feeling"]], [/\b(overwhelm\w*|too (much|many)( \w+)? to do|too many (tasks|things)|too much going on)\b/, ["overwhelmed"]],
+  [/\b(cant (start|get started|begin)|procrastinat\w*)\b/, ["cantstart", "carestuck"]], [/\b(wiped out|exhaust\w*|worn out|no energy|low energy|so tired|fatigued?)\b/, ["fatigue", "homefatigue"]],
+  [/\b(in pain|pain|hurts|hurting|aching)\b/, ["pain"]], [/\b(hungry|havent eaten|not eaten|starving)\b/, ["hungry", "careeat"]], [/\b(no|dont have|out of)( any)? (food|groceries)\b/, ["pantry", "aidask"]],
+  [/\b(foggy|brain fog|cant (focus|concentrate|think straight))\b/, ["coachmorning", "cantstart"]], [/\b(slept (badly|poorly|bad)|bad (night|sleep)|no sleep)\b/, ["fatigue", "sleep"]],
+  [/\b(overheat\w*|too hot|im hot|burning up)\b/, ["tempcomfort"]], [/\b(symptom\w* (that )?worr\w*|worried about (a |my )?symptom\w*|is it serious)\b/, ["isitstart"]],
+  [/\b(grie(f|v\w*)|mourning)\b/, ["grfstart"]], [/\b(appointment|refills?)\b/, ["meds"]], [/\b(phone calls?|make a call)\b/, ["call"]], [/\b(forms?|paperwork|important papers)\b/, ["papers"]],
+  [/\b(bills?|pay rent|short on money)\b/, ["money", "moncut"]], [/\b(broke|broken|repair|fix (it|something)) .*\b(home|house)\b/, ["homecare", "diy"]], [/\b(car trouble|car (wont|died|broke)\w*)\b/, ["carbreak", "jump"]],
+  [/\b(internet|wifi|wi fi) (is |went |wont |not )*(down|out|work\w*)\b/, ["netdown"]], [/\b(directions?|find my way|which way)\b/, ["navigate"]], [/\b(trouble with someone close|relationship trouble)\b/, ["hardtalk", "relfeel"]],
+];
+const HP_COND = { ms: /\b(ms|multiple sclerosis|lesions?|neurolog\w*|demyelinat\w*|optic neuritis|tysabri|ocrevus)\b/, fod: /\b(ibs|fodmap|irritable bowel)\b/, nd: /\b(autis\w*|adhd|audhd|neurodiverg\w*|masking|meltdowns?|shutdowns?|burn ?out|sensory)\b/ };
+let HP_SOFT_ = null; const hpSoft = () => HP_SOFT_ ||= new Set(gqToks("have has had feel feeling felt want need just really like get got out way which help think through this that some something about very much right now today find check whether true somewhere"));
+const hpCond = (g) => ME_SETS.find(([, , , v]) => (v.grp || []).includes(g.grp) || (v.ids || []).includes(g.id))?.[0];
 function hpFind(q) {
-  const t = " " + gqNorm(q) + " ", crisis = HP_CRISIS.test(t), trap = HP_TRAP.test(t); let danger = crisis || trap || HP_DANGER.test(t);
+  const t0 = " " + gqNorm(q) + " ", K = hpRisk(q), { crisis, trap } = K; let danger = K.danger;
+  const q1 = danger ? q : hpPos(q), t = danger ? t0 : ` ${q1} `; /* safety is judged on every danger word in its own context; help is matched on what is actually asked for */
   const missing = HP_MISSING.test(t), bereave = !missing && (HP_BEREAVE.test(t) || HP_KIDLOST.test(t)), kidAmbig = !missing && HP_KIDLOST.test(t) && !/\b(died|death|passed|funeral|stillborn|miscarri\w*)\b/.test(t);
   if (missing) danger = true;
   const intent = hpIntent(t), loss = HP_LOSS.test(t), lossWho = loss && new RegExp(`\\b(${HP_WHO}|${HP_PET})\\b`).test(t), feelStuck = !trap && intent.length && /\b(trapped|stuck)\b/.test(t);
-  const R = gSearch(q), NS = noteScores({ note: q });
+  const R = gSearch(q1), NS = noteScores({ note: q1 });
   const ok = (g) => g && (g.id !== "trapped" || trap) && !meHide(g) && (danger || !URGENT(g)); // emergency guides only when the words say danger
   /* Check-in keyword matches that fit only one of the words ("crash" in "car crash", "tired" in "caregiver tired") don't jump ahead of guides that fit the whole request. Danger wording keeps them all. */
   const hit = new Set((R.hits || []).map((g) => g.id)), nsFirst = ([id]) => danger || !(R.top || []).length || hit.has(id);
@@ -677,42 +787,121 @@ function hpFind(q) {
   else if (lossWho && !bereave) { let gr = list.filter((g) => g.grp === "grief"); if (!gr.length) gr = [GUIDES.find((g) => g.id === (new RegExp(`\\b${HP_PET}\\b`).test(t) ? "grfpet" : "grfdeath"))].filter(ok); list = [...gr, ...list.filter((g) => g.grp !== "grief")]; }
   if (intent.length && !danger && !lossWho) { const IG = intent.map((id) => GUIDES.find((g) => g.id === id)).filter(ok), grps = new Set(IG.map((g) => g.grp)); list = [...new Set([...IG, ...list.filter((g) => grps.has(g.grp))])]; }
   const more = [...new Set([...(R.top || []), ...(R.inside || [])])].filter((g) => URGENT(g) && !ok(g) && g.id !== "trapped" && !meHide(g));
-  const Q = gqToks(q).filter((w) => !GQ_STOP.has(w));
+  const topic = missing || crisis || bereave ? [] : [...new Set(HP_TOPIC.filter(([re]) => re.test(t)).flatMap(([, g]) => g))].map((id) => GUIDES.find((g) => g.id === id)).filter(ok);
+  if (topic.length && !danger && !lossWho) list = [...new Set([...(intent.length ? list.slice(0, 2) : []), ...topic, ...list])];
+  /* v339: guides for one condition (MS, IBS, autism/ADHD) are kept but go last, and never count as a close fit,
+     unless the words name that condition. Sadness alone is not MS. */
+  const condOK = (g) => !hpCond(g) || HP_COND[hpCond(g)].test(t) || intent.includes(g.id);
+  list = danger ? list.filter(condOK) : [...list.filter(condOK), ...list.filter((g) => !condOK(g))]; /* beside urgent words, a condition guide shows only when the condition was named */
+  const Q = gqToks(q1).filter((w) => !GQ_STOP.has(w));
   const broad = list.length > 6 && Q.length <= 1;
   /* v338: a guide counts as a close fit only when it was picked on purpose (danger, loss, people/work wording) or
      matches most of the words typed. One shared word ("bread" in "bake sourdough bread") is "might be related". */
-  const sure = new Set([...(trap ? ["trapped"] : []), ...(missing || bereave || lossWho || danger ? list.map((g) => g.id) : []), ...intent, ...NSL.filter(([, s]) => s >= 80).map(([id]) => id)]);
-  const strong = list.filter((g) => sure.has(g.id) || (R.cov?.get(g.id) || 0) >= .6);
+  const sure = new Set([...(trap ? ["trapped"] : []), ...(missing || bereave || lossWho || danger ? list.map((g) => g.id) : []), ...intent, ...topic.map((g) => g.id), ...NSL.filter(([, s]) => s >= 80).map(([id]) => id)]);
+  let strong = list.filter((g) => condOK(g) && (sure.has(g.id) || (!topic.length && (R.cov?.get(g.id) || 0) >= .6)));
   const ed = /\b(eating disorder|anorexi\w*|bulimi\w*|binge\w*|purg\w*)\b/.test(t); /* no food logging offered for eating-disorder wording */
-  const tools = danger ? [] : HP_TOOLS.filter((x) => x[3].test(t) && (!x[4] || x[4]()) && !(ed && x[0] === "food")).slice(0, 3);
-  return { crisis, danger, missing, kidAmbig, list, more, strong, tools, broad: broad && !bereave && !missing, feelStuck, close: list.length ? [] : (R.close || []).filter((g) => ok(g) && (loss || g.grp !== "grief")) };
+  const tools = danger ? [] : hpRes(t, !loss && !bereave).filter((x) => !(ed && x[0] === "food")).slice(0, 4);
+  /* v339: when an app tool fits plain wording, a guide counts as a fit only if that tool lists it as related or its title
+     names a word typed. One-word overlaps ("election" in a family-planning guide) are not offered as answers. */
+  const toolMode = tools.length && !danger && !loss && !intent.length && !missing && !bereave;
+  if (toolMode) {
+    const W = gqToks(t.replace(/\b(sick (of|and tired)|hurt my feelings)\b/g, " ")).filter((w) => !GQ_STOP.has(w) && !hpSoft().has(w) && w.length > 2), byT = (g) => { const T = new Set(gqToks(g.title)); return W.some((w) => T.has(w)); };
+    const named = (g) => hpCond(g) && HP_COND[hpCond(g)].test(t);
+    const linked = tools.slice(0, 2).flatMap((x) => x[5] || []).map((id) => GUIDES.find((g) => g.id === id)).filter((g) => ok(g) && condOK(g));
+    strong = [...new Set([...topic, ...linked, ...strong.filter(named), ...(topic.length || linked.length || tools[0][0] === "sl" ? [] : list.filter((g) => condOK(g) && byT(g)))])];
+    list = [...new Set([...strong, ...list])];
+  }
+  return { crisis, danger, soft: danger ? "" : K.soft, other: K.other, missing, loss: loss || bereave, kidAmbig, list, more, strong, tools, toolMode, broad: broad && !bereave && !missing, feelStuck, close: list.length ? [] : (R.close || []).filter((g) => ok(g) && (loss || g.grp !== "grief")) };
 }
 /* v338: one typed-help engine. It offers the app's own tools as well as guides. Each route below is the same one the
    Toolbox, Start shortcuts or tabs use. Tool words are kept narrow so a tool shows only when it plainly fits. */
-const HP_TOOLS = [
-  ["coach", "Just tell me what to do", "Picks one thing from your List for right now.", /\b(what (should|do) i do( next| now| first)?|where (do i|to) (start|begin)|too much to do|dont know (what to do|where to start)|cant (get started|decide what to do))\b/],
-  ["money", "Money", "Bills, spending and a short money check.", /\b(bills?|budget\w*|money|spending|overspen\w*|debt|rent|paycheck|savings?|broke)\b/, () => pickOn("money")],
-  ["dates", "Dates", "Birthdays and other dates to remember.", /\b(birthday\w*|anniversar\w*|remember (a |the |important )?dates?|forget\w* (birthdays?|dates?))\b/],
-  ["food", "Food", "Log what you ate and get easy food ideas.", /\b(eat\w*|food|meals?|protein|hungry|snacks?|nutrition)\b/, () => foodOn()],
-  ["shop", "Shopping list", "Keep the list of what to buy.", /\b(grocer\w*|shopping( list)?|buy list)\b/],
-  ["rt", "Routines", "Daily steps you can check off, like meds or teeth.", /\b(routines?|habits?|forget\w* (to )?(take )?(my )?(meds|medicine|pills|brush\w*|teeth|shower\w*)|remember to (take|brush|shower))\b/],
-  ["spot", "Where I put it", "Note where you put things so you can find them later.", /\b(where (did )?i (put|left|leave)|lost my (keys?|wallet|phone|glasses|remote|passport|charger)|cant find my (keys?|wallet|phone|glasses|remote|passport|charger)|misplac\w*)\b/],
-  ["decide", "Compare two choices", "Weigh two options side by side.", /\b(decide|decision|choose between|torn between|pros and cons|which (one|option) (should|to))\b|\bshould i( \w+){1,4} or\b/],
-  ["soc", "Untangle a thought", "Questions that help you look at a worrying thought.", /\b(cant stop thinking|keep thinking|overthink\w*|ruminat\w*|spiral\w*|racing thoughts|stuck in my head|worst case)\b/],
-  ["rel", "Feelings and relationship journal", "Write down feelings and talks with someone close.", /\b(journal\w*|write (it|this|my feelings) down|relationship|marriage|couples?|partner|argu\w* with|fight\w* with)\b/],
-  ["sl", "News and fact check", "Builds a fact-check request for Perplexity.", /\b(news|headlines?|fact ?check\w*|is (it|this|that) true|rumou?rs?|misinformation|fake news)\b/],
-  ["pf", "Pain finder", "Tap where it hurts for matching guides.", /\b(pain|hurts?|aches?|aching|sore)\b/, () => pickOn("health")],
-  ["sf", "Feeling sick check", "A few taps to sort out how sick you feel.", /\b(sick|fever|nause\w*|vomit\w*|throw\w* up|flu|dizzy)\b/, () => pickOn("health")],
-  ["breathe", "Breathe", "A calm breathing pace to follow.", /\b(anxious|anxiety|panic\w*|calm down|breath(e|ing) (exercise|help)|nervous|stressed)\b/],
-  ["night", "Can't sleep", "Quiet help for awake-at-night.", /\b(cant sleep|insomnia|awake at night|fall asleep|stay asleep)\b/],
-  ["fit", "Exercise", "Gentle moves, stretches and plans.", /\b(exercis\w*|stretch\w*|work ?out|get moving|move more|yoga|balance)\b/],
-  ["toys", "Fidget toys", "Something for your hands, or for slowing down.", /\b(fidget\w*|bored|restless|stim\w*)\b/],
+/* v339: one shared list of the app's own tools, toys, helper bot and phone tools that typed help can offer.
+   Each entry: key, name, what it does, "need" phrases, "ex" phrases that mean something else (dark spot on skin, North Korea,
+   dark thoughts), an optional on/off check, and a weight for ranking. Words after "not", "never", "dont want" and similar are
+   ignored ("not sad, just bored" is bored). Offering a tool never saves anything; it only opens the tool. */
+const HP_RES = [
+  { k: "coach", g: ["coachpick"], n: "Just tell me what to do", d: "Picks one thing from your List for right now.", w: 3, need: /\b(what (should|do) i do( next| now| first)?|where (do i|to) (start|begin)|too (much|many)( \w+)? to do|too many (tasks|things)|dont know (what to do|where to start)|not sure what to do|cant (get started|start|decide what to do))\b/ },
+  { k: "money", n: "Money", d: "Bills, spending and a short money check.", w: 3, need: /\b(bills?|budget\w*|money|spending|overspen\w*|debt|rent|paycheck|savings?|(im |am |were |are |so |dead |flat )broke)\b/, on: () => pickOn("money") },
+  { k: "dates", n: "Dates", d: "Birthdays and other dates to remember.", w: 2, need: /\b(birthday\w*|anniversar\w*|remember (a |the |important )?dates?|forget\w* (birthdays?|dates?))\b/ },
+  { k: "food", n: "Food", d: "Log what you ate and get easy food ideas.", w: 2, need: /\b(eat\w*|food|meals?|protein|hungry|snacks?|nutrition)\b/, on: () => foodOn() },
+  { k: "shop", n: "Shopping list", d: "Keep the list of what to buy.", w: 2, need: /\b(grocer\w*|shopping( list)?|buy list)\b/ },
+  { k: "rt", n: "Routines", d: "Daily steps you can check off, like meds or teeth.", w: 2, need: /\b(routines?|habits?|forget\w* (to )?(take )?(my )?(meds|medicine|pills|brush\w*|teeth|shower\w*)|remember to (take|brush|shower))\b/ },
+  { k: "spot", n: "Where I put it", d: "Note where you put things so you can find them later.", w: 2, need: /\b(where (did )?i (put|left|leave)|lost my (keys?|wallet|phone|glasses|remote|passport|charger)|cant find my (keys?|wallet|phone|glasses|remote|passport|charger)|misplac\w*|(cant find|lost) something)\b/ },
+  { k: "decide", g: ["coachpick"], n: "Compare two choices", d: "Weigh two options side by side.", w: 3, need: /\b(decid\w*|decision\w*|choose|choosing|choice\w*|torn between|pros and cons|which (one|option) (should|to)|make up my mind|weigh\w* (up )?(my |the )?options|think\w* (it|this|that|things) (all )?(through|over)|figure out what to do)\b|\bshould i( \w+){1,4} or\b/ },
+  { k: "soc", g: ["socguide"], n: "Untangle a thought", d: "Questions that help you look at a worrying thought.", w: 2, need: /\b(cant stop thinking|keep thinking|overthink\w*|ruminat\w*|spiral\w*|racing thoughts|mind (is |keeps )?racing|stuck in my head|worst case|what if|worri\w*|untangle|sort (out )?my (thoughts|head)|think\w* (it|this|that|things) (all )?through|dark thoughts)\b/ },
+  { k: "rel", g: ["feeling", "relfeel"], n: "Feelings and relationship journal", d: "Write down feelings and talks with someone close.", w: 3, need: /\b(journal\w*|write (it|this|my feelings) down|relationship|marriage|couples?|partner|argu\w* with|fight\w* with|sad\w*|feel\w* (down|low|blue|empty|awful|terrible|bad)|depress\w*|lonely|crying|cried|cry|tears|upset|heartbr\w*|feelings?|emotion\w*|unhappy|not (\w+ )?happy|miserable|angry|grie(f|v\w*)|trouble with someone close|hurt my feelings)\b/, ex: /\bnot (feeling|feel) (well|good|great|right|ok|okay)\b/ },
+  { k: "sl", n: "News and fact check", d: "Builds a fact-check request for Perplexity.", w: 3, need: /\b(news|check (a|the|this) claim|headlines?|current events?|whats (going on|happening) in the world|world events|elections?|vote|voting|voters?|ballots?|candidates?|politic\w*|presidents?|presidential|congress|senate|campaign|primaries|breaking|fact ?check\w*|is (it|this|that) true|rumou?rs?|misinformation|disinformation|fake news|propaganda)\b/ },
+  { k: "pf", n: "Pain finder", d: "Tap where it hurts for matching guides.", w: 2, need: /\b(pain|hurt(s|ing)?|aches?|aching|sore)\b/, ex: /\bhurt my feelings\b/, on: () => pickOn("health") },
+  { k: "sf", n: "Feeling sick check", d: "A few taps to sort out how sick you feel.", w: 2, need: /\b(sick|fever|nause\w*|vomit\w*|throw\w* up|flu|dizzy|lightheaded|unwell|not (feeling|feel) (well|good|great|right|ok|okay))\b/, ex: /\bsick (of|and tired)\b/, on: () => pickOn("health") },
+  { k: "tired", g: ["fatigue"], n: "Wiped out check", d: "A few taps to sort out what kind of tired, and what helps.", w: 2, need: /\b(wiped out|exhaust\w*|worn out|no energy|low energy|so tired|fatigued?|drained)\b/, on: () => pickOn("health") },
+  { k: "breathe", g: ["anxious"], n: "Breathe", d: "A calm breathing pace to follow.", w: 3, need: /\b(anxious|anxiety|panic\w*|calm (down|myself)|breath(e|ing) (exercise|help)|angry|nervous|stress\w*|relax\w*|unwind|tense|wound up|on edge|overwhelm\w*|decompress|chill out)\b/ },
+  { k: "garden", n: "Rock garden", d: "Rake the sand and move stones. Slow and quiet.", w: 1, need: /\b(relax\w*|unwind|calm\w*|stress\w*|zen|wind down|decompress|chill out|something soothing|quiet my mind)\b/ },
+  { k: "pet", g: ["lonely"], n: "Helper bot", d: "Your bot can keep you company, breathe with you or give a heavy-blanket hug.", w: 1, need: /\b(lonely|alone|company|someone to talk to|need a friend|need a hug|hug|relax\w*|unwind|comfort\w*|(helper|my) bot)\b/ },
+  { k: "night", g: ["sleep"], n: "Can't sleep", d: "Quiet help for awake-at-night.", w: 3, need: /\b(cant (\w+ )?sleep|insomnia|(wide )?awake (at night|all night)|up all night|(cant|to) fall asleep|stay asleep|(not|never|barely|hardly) (\w+ )?sleep(ing)?|no sleep)\b/ },
+  { k: "fit", n: "Exercise", d: "Gentle moves, stretches and plans.", w: 2, need: /\b(exercis\w*|stretch\w*|work ?out|get moving|move more|yoga|balance)\b/ },
+  { k: "toys", g: ["bored", "stim"], n: "Fidget toys", d: "Something for your hands, or for slowing down.", w: 2, need: /\b(fidget\w*|bored|boredom|restless|stim\w*|distract\w*|something to do with my hands)\b/ },
+  { k: "flash", g: ["power"], n: "Flashlight", d: "Turns your screen into a light. Red is easiest on night eyes.", w: 3, need: /\b(flashlight|torch|dark|darkness|pitch black|need (a |some )?light|(no |without (any |the |my )?)(light|lights|power|electricity)|power (is |went )?out|power outage|blackout|lights? (went|are|is) out|cant see (anything|in the dark)?)\b/,
+    ex: /\b(dark (spots?|patch\w*|moles?|marks?|skin|circles?|urine|pee|poop|stools?|blood|thoughts?|mood|place|humor|chocolate|mode|theme|web|souls?|times?|past|side|lines?|bruis\w*|freckles?|areas?|colou?r\w*|nails?|stains?)|(spot|patch|mole|mark|area|freckle|skin|rash|bruise|nail|stool|urine|pee|poop)\w* (\w+ ){0,3}dark\w*|dark\w* (\w+ ){0,3}(skin|mole|rash|bruise))\b/ },
+  { k: "comp", g: ["navigate"], n: "Compass", d: "Shows which way you're facing. Mark a direction and follow it.", w: 3, need: /\b(compass|north|south|east|west|which (way|direction) (is|am i|do i|to)|what direction|which direction|get my bearings|lost (in the woods|outside|on a trail|hiking)|find my way back|sense of direction)\b/,
+    ex: /\b((north|south) (korea\w*|carolina\w*|dakota\w*|pole|america\w*|africa\w*|sudan\w*|sea|star|face|side|end|shore|county|london|texas)|(east|west) (coast|virginia|side|end|indies|bank|germany|africa|texas|london)|middle east|far east|(north|south|east|west)ern|true north|direction (in|for|with) (my )?life|life direction)\b/ },
 ];
-const hpToolBtn = ([k, n, d]) => { const at = k === "food" ? "data-food" : k === "soc" ? "data-soc" : k === "breathe" ? `data-clk="breathe"` : `data-hp-tool="${k}"`;
+/* v339 guided help: what the words actually ask for. Things a person says they do NOT have are dropped before matching, by meaning
+   rather than by phrase: a negation covers its fillers ("in", "really", "any", "back"), the word it lands on, and any "or" list after it.
+   It stops at commas, "but", "just" and similar. Kept: missing good things ("not sleeping", "not sure what to do", "no power",
+   "dont have food"), "not just sad", and "dont want to be alone". Danger and crisis wording is read separately, in hpRisk. */
+const NG = (() => {
+  const S1 = (t) => new Set(t.split(" ")), NOT = S1("not never isnt arent wasnt werent aint no without neither nor cannot_be"), DONT = S1("dont doesnt didnt havent hasnt hadnt");
+  const FILL = S1("mind really feeling feel feels felt very so that too much many at all in on to want wants wanted wanna need needs have having had has been be being get getting got a an any the my your this these of with under quite exactly actually even particularly currently going experiencing suffering from about more longer kind sort type because back neck knee hip leg foot arm hand shoulder head chest stomach belly tooth jaw joint muscle nerve body bad severe serious horrible awful terrible real physical mental emotional");
+  const END = S1("but just only and so then though although yet instead still i im ive it its is are was he she they we you what where when how which if while since , ;"), WANT = S1("want wants wanted wanna"), HAVE = S1("have having had has get getting got");
+  const GOOD = /^(sleep\w*|slept|asleep|eat|eating|eaten|ate|breath\w*|work|works|working|able|sure|enough|ok|okay|well|good|great|happy|safe|calm|fine|cop(e|ing)|relax\w*|know\w*|understand\w*|remember\w*|find\w*|focus\w*|motivated|allowed|showered|bathed|brushed|taken)$/;
+  const LACK = /^(power|lights?|electric\w*|water|heat|heating|ac|air|internet|wifi|wi|signal|service|money|cash|food|groceries|sleep|energy|motivation|focus|one|idea|clue|friends?|gas|fuel|job|time|plan|way|ride|car|help|meds|medicine|insurance|home|place|phone|reason|hope)$/;
+  const ST = "(pain|painful|hurt\\w*|ach(e|es|ing|y)|cramp\\w*|sore\\w*|sick|ill|fever\\w*|naus\\w*|vomit\\w*|dizz\\w*|sad\\w*|depress\\w*|lonely|alone|anxi\\w*|panic\\w*|stress\\w*|worr\\w*|nervous|overwhelm\\w*|angry|mad|upset|scared|afraid|tired|exhaust\\w*|fatigue\\w*|sleepy|bored|boredom|hungry|thirsty|hot|cold|numb\\w*|weak\\w*|tingl\\w*|bleeding|stuck|lost|restless|tense|down|crying|grie\\w*|symptoms?)", STR = new RegExp(`^${ST}$`);
+  const POST = [new RegExp(`\\b${ST} (is |has |have |are |went |did |all )*(gone|away|over with|under control|not (the |a |an |my )?(problem|issue|reason))\\b`, "g"), new RegExp(`\\b${ST} (isnt|arent) (the |a |an |my )?(problem|issue|reason)\\b`, "g"), /\b(pain|symptom) free\b/g, /\bstopped (hurting|aching)\b/g, /\bnothing (hurts|aches)\b/g];
+  return (q) => {
+    const T0 = String(q || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/['\u2019]/g, "").replace(/\bcan not\b|\bcannot\b/g, "cant").replace(/\b(do|does|did|is|are|was|were|have|has|had) not\b/g, "$1nt").replace(/\bcant\b/g, "cant").replace(/[.;:!?\n]+|\s[-\u2013\u2014]+\s|\u2014/g, " ; ").replace(/,/g, " , ").replace(/[^a-z0-9,;]+/g, " ").trim(), T = POST.reduce((x, re) => x.replace(re, " ; "), T0).split(" ").filter(Boolean);
+    const drop = new Set(), at = (i) => T[i] ?? ";";
+    for (let i = 0; i < T.length; i++) {
+      const isDont = DONT.has(T[i]); if (!NOT.has(T[i]) && !isDont) continue;
+      if (/^(why|if|or)$/.test(at(i - 1))) continue;
+      let want = false, have = T[i] === "no" || T[i] === "without", got = false, j = i + 1, cut = -1;
+      const head = () => { /* one thing being negated, from j; returns the index after it, or -1 to leave the words alone */
+        let k = j, fills = 0;
+        while (FILL.has(at(k)) && !END.has(at(k))) { if (WANT.has(at(k))) want = true; if (HAVE.has(at(k))) have = true; k++; fills++; }
+        const w = at(k); if (END.has(w)) return fills && !isDont && !/^(just|only)$/.test(w) ? k : fills && isDont && (want || have) && END.has(w) ? k : -1;
+        const st = STR.test(w); if (isDont && !fills && !st) return -1;
+        if (!want && GOOD.test(w)) return -1; if (have && LACK.test(w)) return -1; if (want && st) return -1;
+        k++; if (!st && have && STR.test(at(k))) k++; return k; };
+      cut = head(); if (cut < 0) continue; got = true;
+      for (let guard = 0; got && guard < 8; guard++) { got = false; let k = cut; if (at(k) === ",") k++;
+        if (/^(or|nor)$/.test(at(k))) { j = k + 1; const e = head(); if (e > j) { cut = e; got = true; } }
+        else if (at(cut) === "," && !END.has(at(k))) { /* "not sad, anxious, or lonely": only when an "or" really follows */
+          let m = k, w = 0; while (m < T.length && w < 9 && !/^(or|nor|;)$/.test(at(m)) && (at(m) === "," || !END.has(at(m)))) { m++; w++; }
+          if (/^(or|nor)$/.test(at(m))) { cut = m; got = true; } } }
+      for (let x = i; x < cut; x++) drop.add(x); i = cut - 1;
+    }
+    const o = T.filter((w, i) => !drop.has(i) && w !== "," && w !== ";").join(" ");
+    return o;
+  };
+})();
+const hpPos = (q) => NG(q);
+/* t is text already passed through hpPos. calm: false leaves out toys and the bot (grief wording). */
+function hpRes(t, calm = true) {
+  const sc = []; t = ` ${t} `;
+  HP_RES.forEach((r, i) => {
+    if (r.on && !r.on() || (!calm && HP_PLAY.has(r.k))) return;
+    const n = ((r.ex ? t.replace(r.ex, " ") : t).match(new RegExp(r.need.source, "g")) || []).length;
+    if (n) sc.push([r, r.w * 10 + Math.min(n, 3) * 4 - i * 0.01]);
+  });
+  /* A plain practical need comes first and alone: no garden or bot beside "stressed about money" unless asked for by name. */
+  const work = sc.some(([r]) => HP_WORK.has(r.k)), named = /\b(garden|zen|bot|hug|lonely|alone|company|bored|boredom|fidget\w*|relax\w*|unwind)\b/.test(t);
+  return sc.filter(([r]) => !work || named || !HP_PLAY.has(r.k)).sort((a, b) => b[1] - a[1]).map(([r]) => [r.k, r.k === "pet" && window.PET && PET.rawName && PET.rawName() ? PET.rawName() : r.n, r.d, r.need, r.on, r.g || []]);
+}
+const HP_PLAY = new Set(["toys", "garden", "pet"]), HP_WORK = new Set(["coach", "money", "dates", "food", "shop", "rt", "spot", "decide", "sl", "pf", "sf", "tired", "flash", "comp"]);
+const hpToolBtn = ([k, n, d]) => { const at = k === "food" ? "data-food" : k === "soc" ? "data-soc" : k === "breathe" || k === "garden" ? `data-clk="${k}"` : k === "flash" || k === "comp" ? `data-hp-kit="${k}"` : `data-hp-tool="${k}"`;
   return `<button class="tool hp-tool" ${at}><span class="tool-t"><b>${esc(n)}</b><span class="muted sm">${esc(d)}</span></span></button>`; };
 function hpRoute(k) {
   if (k === "coach") return COACH.open();
-  if (k === "pf") return openPF(); if (k === "sf") return openSF();
+  if (k === "pf") return openPF(); if (k === "sf") return openSF(); if (k === "tired") return openSF("tired");
   if (k === "night") { NIGHT.start(true); return go("night"); }
   if (k === "decide") DH.start("toolbox");
   go(k);
@@ -735,21 +924,25 @@ function hpAsk(q, main, k = hpQ, label = "Ask Perplexity") {
     ${askBtn(txt, label).replace("btn ghost ask", main ? "btn primary ask" : "btn ghost ask")}</div>`;
 }
 function hpOut(q) {
-  const F = hpFind(q), weak = !F.strong.length, top = (weak ? F.list.slice(0, 2) : F.strong.concat(F.list.filter((g) => !F.strong.includes(g))).slice(0, F.broad ? 5 : 3));
-  const sos = F.crisis ? `<div class="hp-sos" role="alert"><p><b>If you might hurt yourself, call or text 988 now.</b> Danger right now: call 911.</p><div class="cta-row"><a class="btn sos sm" href="tel:988">Call 988</a><a class="btn ghost sm" href="sms:988">Text 988</a><a class="btn sos sm" href="tel:911">Call 911</a></div></div>`
+  /* v339: when an app tool fits and no guide fits closely, loosely related guides are not shown as answers. */
+  const F = hpFind(q), weak = !F.strong.length, hideWeak = weak && F.tools.length && !F.broad && !F.danger, top = hideWeak ? [] : F.toolMode ? F.strong.slice(0, 3) : (weak ? F.list.slice(0, 2) : F.strong.concat(F.list.filter((g) => !F.strong.includes(g))).slice(0, F.broad ? 5 : 3));
+  const sos = F.crisis ? `<div class="hp-sos" role="alert"><p><b>${F.other ? "If someone might hurt themselves, call or text 988 now." : "If you might hurt yourself, call or text 988 now."}</b> Danger right now: call 911.${F.other ? ` <button class="lnk" data-guide="support">Help a friend in crisis</button>` : ""}</p><div class="cta-row"><a class="btn sos sm" href="tel:988">Call 988</a><a class="btn ghost sm" href="sms:988">Text 988</a><a class="btn sos sm" href="tel:911">Call 911</a></div></div>`
     : F.missing ? `<div class="hp-sos" role="alert"><p><b>Someone missing right now? Call 911 now.</b> Have a recent photo and what they were wearing ready.</p><div class="cta-row"><a class="btn sos sm" href="tel:911">Call 911</a></div></div>`
     : F.danger ? `<div class="hp-sos" role="alert"><p><b>If anyone is in danger, call 911 now.</b></p><div class="cta-row"><a class="btn sos sm" href="tel:911">Call 911</a><button class="btn ghost sm" data-hp-sos>Emergency quick steps</button></div></div>` : "";
+  const soft = F.soft === "crisis" ? `<p class="sm hp-soft">If thoughts of suicide or self-harm are part of this, for you or someone else, you can call or text <a href="tel:988">988</a> any time.</p>`
+    : F.soft === "abuse" ? `<p class="sm hp-soft">If someone is hurting or scaring you, see <button class="lnk" data-guide="safedv">When the Danger Is Someone You Know</button>. In danger now: call <a href="tel:911">911</a>.</p>` : ""; /* mentioned, but not as happening now */
   const head = F.broad ? `<p class="sg-h">That could mean a few things. Pick the closest one, or add a few words about who or what.</p>`
     : top.length && weak ? `<p class="sg-h">No guide fits that closely. ${top.length === 1 ? "This one" : "These"} might be related. For a full answer, ask Perplexity.</p>`
     : top.length ? `<p class="sg-h">${top.length === 1 ? "This guide fits" : "These guides fit, best first"}. Works offline.</p>`
-    : F.close.length ? `<p class="sg-h">Not sure what fits. Did you mean one of these?</p>` : `<p class="muted sm">No guide matches those words. Try other words, or search all the guides.</p>`;
-  const tiles = (top.length ? top : F.close.slice(0, 4)).map(gTileC).join("");
+    : hideWeak ? "" : F.close.length ? `<p class="sg-h">Not sure what fits. Did you mean one of these?</p>` : `<p class="muted sm">No guide matches those words. Try other words, or search all the guides.</p>`;
+  const tiles = (top.length ? top : hideWeak ? [] : F.close.slice(0, 4)).map(gTileC).join("");
   const kidNote = F.kidAmbig ? `<p class="muted fine">If your child is missing right now, not a death, call <a href="tel:911">911</a> now.</p>` : "";
   const stuck = F.feelStuck && !F.danger ? `<p class="muted fine">Feeling stuck, not physically trapped? These fit. If someone is keeping you there or hurting you, see <button class="lnk" data-guide="safedv">When the Danger Is Someone You Know</button>. If it ever feels like too much, you can call or text <a href="tel:988">988</a> any time.</p>` : "";
   const n = F.list.length, noFit = weak && !F.broad && !F.tools.length;
   const tools = F.tools.length ? `<p class="sg-h">${F.tools.length === 1 ? "This tool in the app fits" : "These tools in the app fit"}</p><div class="hp-tools">${F.tools.map(hpToolBtn).join("")}</div>` : "";
-  return `${sos}${tools}${noFit && !F.danger ? hpAsk(q, true) : ""}${head}${tiles ? `<div class="g-grid g-list sm">${tiles}</div>` : ""}${stuck}${kidNote}
-    ${F.more.length && !F.danger ? `<p class="muted fine">Emergency guides are left out because nothing you typed sounds like danger. <button class="lnk" data-hp-sos>See emergency steps anyway</button></p>` : ""}
+  const you = hpLab && q === hpQ ? `<p class="hp-you" id="hp-you" tabindex="-1"><span>You picked: <b>${esc(hpLab)}</b></span> <button type="button" class="btn ghost sm" data-tp-re>Pick something else</button></p>` : "";
+  return `${you}${sos}${soft}${tools}${noFit && !F.danger ? hpAsk(q, true) : ""}${head}${tiles ? `<div class="g-grid g-list sm">${tiles}</div>` : ""}${stuck}${kidNote}
+    ${F.more.length && !F.danger ? `<p class="muted fine">Emergency guides are left out because nothing you ${hpLab ? "picked" : "typed"} sounds like danger. <button class="lnk" data-hp-sos>See emergency steps anyway</button></p>` : ""}
     <div class="cta-row"><button class="btn ghost" data-hp-all>${n > top.length ? `See all ${n} matching guides` : "Search all guides"}</button></div>${noFit && !F.danger ? "" : hpAsk(q, false)}`;
 }
 function hpBindCtx(root, q, k) {
@@ -757,32 +950,63 @@ function hpBindCtx(root, q, k) {
     const a = $(".hp-ask a.ask", root), pre = $(".hp-txt", root), txt = hpPrompt(q, k); if (a) a.href = pplx(txt); if (pre) pre.textContent = txt; });
 }
 const gAskQ = (g) => `${g.title}: ${g.short}. What else should I know? Cite sources`; /* v338: no check-in unless ticked */
-function hpBox() {
-  const has = !!(hpQ || hpTyped);
-  return `<section class="hp-box" aria-labelledby="hp-h"><h2 id="hp-h">What do you need help with?</h2>
-    <p class="muted sm">Type it in your own words, any time. You'll get matching tools and guides. Nothing here is saved, and it doesn't add tasks or health entries.</p>
-    <label class="fld"><span class="sr">What do you need help with?</span><input id="hp-q" data-keep type="text" enterkeyhint="search" autocomplete="off" placeholder="Like: hard talk with my mom" value="${esc(hpTyped)}"></label>
-    <div class="cta-row"><button class="btn primary" id="hp-go">Get help</button>${has ? `<button class="btn ghost" id="hp-new">Start fresh</button>` : ""}</div>
-    <div id="hp-out" aria-live="polite">${hpQ ? hpOut(hpQ) : ""}</div></section>`;
+function hpBox(top) {
+  /* v339: on Today the page heading "What's going on?" labels this box, so there is no second heading or long note here. */
+  const has = !!(hpQ || hpTyped), fold = !top && hpFold && hpQ;
+  return `<section class="hp-box${top ? " hp-top" : ""}" aria-labelledby="hp-h">${top ? "" : `<h2 id="hp-h">What do you need help with?</h2>`}
+    <p class="muted sm hp-note">${top ? "Get matching tools and guides. Nothing typed or tapped here is saved." : "Type it in your own words, any time. You'll get matching tools and guides. Nothing here is saved, and it doesn't add tasks or health entries."}</p>
+    <label class="fld"><span class="sr">${top ? "What's going on? Describe a problem or goal" : "What do you need help with?"}</span><input id="hp-q" data-keep type="text" enterkeyhint="search" autocomplete="off" placeholder="Describe a problem or goal…" value="${esc(hpTyped)}"></label>
+    <div class="cta-row"><button class="btn primary" id="hp-go">Get help</button><button class="btn ghost" id="hp-tapb" aria-expanded="${!!hpTap}">Tap instead of typing</button>${has ? `<button class="btn ghost" id="hp-new">Start fresh</button>` : ""}</div>
+    <div id="hp-tap">${hpTapHTML(top)}</div>
+    <div id="hp-out" aria-live="polite"${hpTap && !hpBad(hpQ) ? " hidden" : ""}>${fold ? `<p class="hp-you"><span>You asked about: <b>${esc(hpSaid())}</b></span> <button type="button" class="btn ghost sm" data-hp-unfold>Show that help</button></p>` : hpQ ? hpOut(hpQ) : ""}</div></section>`;
 }
 function bHelp(m) {
   const i = $("#hp-q", m); if (!i) return; const out = $("#hp-out", m);
+  const top = view === "sitrep", tp = $("#hp-tap", m), tb = $("#hp-tapb", m);
+  const setQ = (v, lab) => { if (v !== hpQ) hpPick = new Set(); hpQ = v; hpLab = lab || ""; hpFold = false; out.innerHTML = hpOut(hpQ); bindOut(); paint(); };
+  const tap = (st, foc = true) => { hpTap = st; tp.innerHTML = hpTapHTML(top); tb.setAttribute("aria-expanded", !!st); out.hidden = !!st && !hpBad(hpQ); /* older results wait while choices are open; danger lines never hide */ bindTap(); if (foc) (st ? $("#hp-tap-h", tp) : tb).focus(); };
+  const bindTap = () => {
+    $$("[data-tp-g]", tp).forEach((b) => b.onclick = () => tap({ g: +b.dataset.tpG }));
+    $$("[data-tp-c]", tp).forEach((b) => b.onclick = () => { const g = hpTap.g, [l, q] = HP_TAPS[g][1][+b.dataset.tpC]; tap(null, false); setQ(q, l); hpLabG = g; $("#hp-you", out)?.focus({ preventScroll: true }); $("#hp-you", out)?.scrollIntoView({ block: "start" }); });
+    const on = (a, f) => { const b = $(`[${a}]`, tp); if (b) b.onclick = f; };
+    on("data-tp-none", () => tap({ ...hpTap, none: true })); on("data-tp-back", () => tap(hpTap.none ? { g: hpTap.g } : hpTap.g != null ? { g: null } : null));
+    on("data-tp-guides", () => { gOnly = ""; gPick = null; gq = ""; go("guides"); }); on("data-tp-tools", () => go("tools"));
+    on("data-tp-ck", () => { hpTap = null; draftSR = {}; sq = 0; if (view === "sitrep") render(); else go("sitrep"); }); on("data-tp-type", () => { tap(null, false); i.focus(); });
+  };
   const bindOut = () => {
+    const re = $("[data-tp-re]", out); if (re) re.onclick = () => tap({ g: hpLabG });
+    const uf = $("[data-hp-unfold]", out); if (uf) uf.onclick = () => { hpFold = false; out.innerHTML = hpOut(hpQ); bindOut(); const f = $("button, a", out); if (f) f.focus({ preventScroll: true }); };
     $$("[data-guide]", out).forEach((b) => b.onclick = () => { b.focus({ preventScroll: true }); guideFrom = view; guideId = b.dataset.guide; go("guide"); });
     $$("[data-hp-tool]", out).forEach((b) => b.onclick = () => hpRoute(b.dataset.hpTool));
+    $$("[data-hp-kit]", out).forEach((b) => b.onclick = () => NMK.open(b.dataset.hpKit));
     hpBindCtx(out, hpQ, hpQ);
     $$("[data-hp-all]", out).forEach((b) => b.onclick = () => { gq = hpQ; gOnly = ""; gPick = null; go("guides"); });
     $$("[data-hp-sos]", out).forEach((b) => b.onclick = () => { sosHold = { v: view, y: Math.round(window.scrollY) }; draftSR = null; triKey = null; sosView = true; if (view === "sitrep") render(); else go("sitrep"); window.scrollTo({ top: 0 }); });
   };
-  const paint = () => { const has = !!(hpQ || hpTyped), nb = $("#hp-new", m); if (has && !nb) { $("#hp-go", m).insertAdjacentHTML("afterend", `<button class="btn ghost" id="hp-new">Start fresh</button>`); bNew(); } else if (!has && nb) nb.remove(); };
-  const go2 = () => { const v = i.value.trim(); if (!v) { i.focus(); return; } if (v !== hpQ) hpPick = new Set(); hpQ = v; hpTyped = i.value; out.innerHTML = hpOut(hpQ); bindOut(); paint(); };
-  const bNew = () => { const nb = $("#hp-new", m); if (nb) nb.onclick = async () => {
-    if (i.value.trim() && !(await confirmBox("Start fresh? This clears what you typed and the help shown. Nothing else changes.", "Start fresh", "Keep it"))) { i.focus(); return; }
-    hpQ = ""; hpTyped = ""; hpPick = new Set(); i.value = ""; out.innerHTML = ""; paint(); i.focus(); toast("Cleared. Type a new concern any time."); }; };
+  const paint = () => { const has = !!(hpQ || hpTyped), nb = $("#hp-new", m); if (has && !nb) { $("#hp-tapb", m).insertAdjacentHTML("afterend", `<button class="btn ghost" id="hp-new">Start fresh</button>`); bNew(); } else if (!has && nb) nb.remove(); };
+  const go2 = () => { const v = i.value.trim(); if (!v) { i.focus(); return; } hpTyped = i.value; if (hpTap) tap(null, false); setQ(v, ""); };
+  const bNew = () => { const nb = $("#hp-new", m); if (nb) nb.onclick = () => {
+    /* v339: clears at once, no question or pop-up. Only this box, its help and its ticked check-in answers. */
+    const had = !!planReq; hpClear(); if (had && view === "brief") { render(); $("#hp-q")?.focus(); return; } if (tp.innerHTML) tap(null, false); i.value = ""; out.innerHTML = `<p class="sr">Cleared.</p>`; paint(); i.focus(); }; };
   $("#hp-go", m).onclick = go2;
   i.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); go2(); } };
   i.oninput = () => { hpTyped = i.value; paint(); };
-  bindOut(); bNew();
+  tb.onclick = () => tap(hpTap ? null : { g: null });
+  bindTap(); bindOut(); bNew();
+}
+let hpLabG = null;
+function hpClear() { hpQ = ""; hpTyped = ""; hpLab = ""; hpTap = null; hpFold = false; planReq = null; hpPick = new Set(); hpPickK = ""; }
+/* The app's own tools for a plan: the request first, then the check-in's own words. Things said not to be a problem are dropped by hpPos.
+   Left out: tools this plan already shows, and everything when the words sound like danger. */
+const hpBad = (q) => hpRisk(q).danger;
+const hpLoss = (q) => { const t = ` ${hpPos(q)} `; return HP_LOSS.test(t) || HP_BEREAVE.test(t) || HP_KIDLOST.test(t); };
+const reqOf = (sr) => planReq && planReq.at === sr.at ? planReq : null;
+function planTools(sr, shown) {
+  const q = reqOf(sr)?.q || "", note = sr.note || "", lab = (k) => [].concat(sr[k] || []).filter((x) => x !== "fine" && x !== "flare" && x !== "skin").map((x) => SR.find((y) => y.k === k).opts.find((o) => o[0] === x)?.[1] || "").join(", ");
+  if (hpBad(q) || hpBad(note)) return [];
+  const calm = !hpLoss(q) && !hpLoss(note), mine = [lab("head"), lab("sym"), (sr.pain || 0) >= 4 ? "in pain" : ""].filter(Boolean).join(", ").toLowerCase().replace(/'/g, "");
+  const L = [...(q ? hpRes(hpPos(q), calm) : []), ...hpRes(`${hpPos(note)} , ${mine}`, calm)];
+  return L.filter((x, i) => !shown.has(x[0]) && L.findIndex((y) => y[0] === x[0]) === i).slice(0, 4);
 }
 
 // v157: weekly coach note on Today. One honest pattern from the last 4 weeks, dismissed until next Monday.
@@ -804,20 +1028,19 @@ function vSitrep() {
   if (!draftSR) {
     if (sosView || triKey) return `<div class="sos-top" hidden><button class="btn ghost sm" id="sos-back">← Back</button></div>` + vTriage();
     const intro = `<section class="sr-intro card-next">
-      <p class="eyebrow">Start here</p>
-      <h1>What's going on?</h1>
-      ${hpBox()}
-      <h2 class="sr-opt-h">Other ways to start</h2>
-      <div class="cta-row stack">
-        <div class="hb"><button class="btn ghost xl" id="sr-new" aria-describedby="hb-sr-d">Help for right now</button><p class="muted sm hb-d" id="hb-sr-d">Optional check-in: a few taps about your time, energy, where you are and how you feel. It saves a check-in to Health history, then suggests a guide and a task.</p></div>
-        <div class="hb">${COACH.btn("primary", "hb-co-d")}<p class="muted sm hb-d" id="hb-co-d">Skip the questions and get one next step from your list. Nothing is saved.</p></div>
+      <h1 id="hp-h">What's going on?</h1>
+      ${hpBox(true)}
+      <div class="cta-row stack sr-ways">
+        <div class="hb"><button class="btn ghost xl" id="sr-new" aria-describedby="hb-sr-d">Check in</button><p class="muted sm hb-d" id="hb-sr-d">A few taps about time, energy and mood. Saves your answers to Health history.${S.care?.on === false ? "" : " May add care tasks."}</p></div>
+        <div class="hb">${COACH.btn("primary", "hb-co-d")}<p class="muted sm hb-d" id="hb-co-d">One next step from your list. Nothing is saved.</p></div>
         ${qBtns()}
       </div>
-      <p class="muted sm">${PRIV_SHORT}</p>
+      <p class="muted fine sr-priv">${PRIV_SHORT}</p>
     </section>`;
     const sosLine = SOS_LINE;
     return picCard() + NMPF.followCard() + NMSF.followCard() + COACH.card() + (S.first === "list" ? vTop3(false) : "") + intro + PET.strip() + lvCard("ql", NMT.todayRow) + lvCard("rt", RT.todayCard) + NMHX.heatCard() + lvCard("dt", dtCard) + lvCard("cn", coachNote) + lvMoreBtn() + sosLine;
   }
+  const req = hpQ ? `<p class="hp-you hp-req"><span>You asked about: <b>${esc(hpSaid())}</b>. Not saved.</span> <button type="button" class="btn ghost sm" id="hp-req-x" aria-label="Clear what you asked about">Clear</button></p>` : "";
   const top = (n) => `<div class="sr-top"><button class="btn ghost sm" id="sr-back">${sq ? "Back" : "Cancel"}</button><span class="muted sm">Step ${sq + 1} of ${SR_N}${sq >= SRQ.length ? " · optional" : ""}</span><button class="btn ghost sm" id="sr-skip">${sq < SRQ.length ? "Skip" : "Done"}</button></div>
     <div class="bar" aria-hidden="true"><i style="width:${Math.round((sq / SR_N) * 100)}%"></i></div>`;
   const chips = (Q, v, many) => `<div class="sr-opts ${many ? "many" : ""}" role="${Q.multi ? "group" : "radiogroup"}" aria-label="${esc(Q.q)}">${Q.opts.filter(([o]) => Q.k !== "sym" || o !== "flare" || meOn("ms")).map(([o, l]) => {
@@ -828,12 +1051,13 @@ function vSitrep() {
     const T = draftSR.tags || [];
     const painQ = `<h2 class="sr-h2">Pain right now, 0 to 10</h2><p class="muted sm pn-tip">Rate it by what it stops you doing, not by how tough you are.</p>${NMP.scale(draftSR.pain, "srp", "Pain right now, 0 to 10")}`;
     return `<section class="sr-q sr-last" aria-live="polite">${top()}
-      <h1 class="sr-h">Anything on your mind?</h1><p class="muted">All optional. Tap what fits, or go straight to your plan.</p>
+      ${req}<h1 class="sr-h" tabindex="-1">Anything on your mind?</h1><p class="muted">All optional. Tap what fits, or go straight to your plan.</p>
+      <p class="muted sm" id="sr-eff">Show my plan saves your answers on this phone${S.care?.on === false ? "" : " and may add or clear care tasks"}. You can undo it from the plan.</p>
       <div class="cta-row"><button class="btn primary lg" id="sr-finish">Show my plan</button></div>
       ${draftSR.body >= 2 ? `<h2 class="sr-h2">What kind of symptoms?</h2><p class="muted sm">Optional. Your plan will point you to the right nurse check.</p>${chips(SR.find((x) => x.k === "sym"), draftSR.sym, 1)}` + painQ : ""}
       <h2 class="sr-h2">${esc(H.q)}</h2>${chips(H, draftSR.head, 1)}
       ${draftSR.body >= 2 ? "" : painQ}
-      <h2 class="sr-h2">Sleep last night</h2>${chips(SR.find((x) => x.k === "sleep"), draftSR.sleep, 0)}
+      <h2 class="sr-h2">Sleep last night</h2>${chips(SR.find((x) => x.k === "sleep"), draftSR.sleep, 0)}${NMT.sleepCk(draftSR.slp)}
       ${draftSR.fuel === 1 ? `<h2 class="sr-h2">What kind of tired? Tap any.</h2>${chips(SR.find((x) => x.k === "tt"), draftSR.tt, 1)}` : ""}
       <h2 class="sr-h2">What's going on? Tap any.</h2>
       <div class="sr-opts many" role="group" aria-label="What's going on">${sitList(draftSR).map((x) => `<button type="button" class="sr-o sr-t" aria-pressed="${T.includes(x)}" data-t="${esc(x)}">${esc(x)}</button>`).join("")}</div>
@@ -843,7 +1067,7 @@ function vSitrep() {
   }
   const Q = SRQ[sq];
   return `<section class="sr-q" aria-live="polite">${top()}
-    <h1 class="sr-h">${esc(Q.q)}</h1>
+    ${req}<h1 class="sr-h" tabindex="-1">${esc(Q.q)}</h1>
     ${chips(Q, draftSR[Q.k], Q.opts.length > 5)}
   </section>`;
 }
@@ -886,12 +1110,11 @@ const DRN = (() => {
     const base = B.length >= 3 ? Math.round(B.reduce((a, b) => a + b, 0) / B.length) : null;
     return { ...td, base, heavy: td.m >= 45 && (base == null ? td.m >= 90 : td.m >= Math.max(45, base * 1.5)) };
   }
-  function sleep() { // last night's Bed and Up taps, and any low sleep rating today
-    const L = (S.trk?.log || []).filter((e) => (e.k === "bed" || e.k === "up") && e.at > today0() - 864e5).sort((a, b) => a.at - b.at);
-    let hrs = null; for (let i = L.length - 1; i > 0; i--) if (L[i].k === "up" && L[i].at >= today0() && L[i - 1].k === "bed") { hrs = (L[i].at - L[i - 1].at) / 36e5; break; }
-    const avg = SLP.taps()?.hrs || null, rate = (S.trk?.log || []).some((e) => e.k === "sleep" && e.d === isoOff(0) && e.v != null && e.v <= 2) || (S.hx || []).some((e) => e.d === isoOff(0) && e.sleep === 1);
-    const up = L.filter((e) => e.k === "up" && e.at >= today0()).pop()?.at || null;
-    return { hrs, avg, rate, up, short: (hrs != null && (hrs < 6.5 || (avg && hrs < avg - 1))) || rate };
+  function sleep() { // v339: only what you reported about last night. In bed and Out of bed taps don't say how long you slept.
+    const L = (S.trk?.log || []).filter((e) => e.k === "up" && e.at >= today0()).sort((a, b) => a.at - b.at);
+    const mins = NMT.sleepMins(isoOff(0)), rate = (S.trk?.log || []).some((e) => e.k === "sleep" && !e.nap && e.d === isoOff(0) && e.v != null && e.v <= 2) || (S.hx || []).some((e) => e.d === isoOff(0) && e.sleep === 1);
+    const up = L.pop()?.at || null;
+    return { mins, rate, up, short: (mins != null && mins < 390) || rate };
   }
   function trig() { // latest low check-in in the last 6 hours, or a Crash tap
     const td = (S.hx || []).filter((e) => e.d === isoOff(0)), last = td[td.length - 1];
@@ -904,8 +1127,8 @@ const DRN = (() => {
     const e = effort(), sl = sleep(), R = [], F = [], uses = (k) => NMT.uses(k), tl = (S.trk?.log || []).filter((x) => x.d === isoOff(0));
     if (e.heavy) { R.push(`More tasks marked done than usual so far: ${e.n} task${e.n > 1 ? "s" : ""}, about ${fmtMins(e.m)}${e.hv ? ` (${e.hv} medium or hard)` : ""}.${e.base != null ? ` By this time you usually mark about ${fmtMins(e.base)} done.` : ""} The app only sees tasks you mark done.`); F.push("Rest 20 to 30 minutes: lie down or recline, eyes closed, somewhere quiet. Phone down, it doesn't count as rest."); }
     else if (e.n) R.push(`${e.n} task${e.n > 1 ? "s" : ""} marked done today, about ${fmtMins(e.m)}. The app only sees tasks you mark done, not everything you did.`);
-    if (sl.short) { R.push(sl.hrs != null ? `Short night: about ${Math.round(sl.hrs * 10) / 10} hours from your Bed tap to your Up tap${sl.avg ? ` (your usual is about ${Math.round(sl.avg * 10) / 10})` : ""}. That's time in bed, not measured sleep.` : "You rated last night's sleep low."); F.push(e.heavy ? "Aim for your usual bed time tonight, so tomorrow starts fuller." : "A 20-minute rest, before 3 PM if you can. Aim for your usual bed time tonight."); }
-    if (sl.up && (Date.now() - sl.up) / 36e5 >= 9) R.push(`You've been up about ${Math.round((Date.now() - sl.up) / 36e5)} hours.`);
+    if (sl.short) { R.push(sl.mins != null && sl.mins < 390 ? (sl.mins ? `Short sleep last night: ${NMT.durTxt(sl.mins)}, by your own estimate.` : "You said you didn't sleep last night.") : "You rated last night's sleep low."); F.push(e.heavy ? "Aim for your usual bed time tonight, so tomorrow starts fuller." : "A 20-minute rest, before 3 PM if you can. Aim for your usual bed time tonight."); }
+    if (sl.up && (Date.now() - sl.up) / 36e5 >= 9) R.push(`It's been about ${Math.round((Date.now() - sl.up) / 36e5)} hours since you tapped Out of bed.`);
     const sinceUp = sl.up || today0() + 7 * 36e5;
     if (uses("eat") && !tl.some((x) => x.k === "eat" && x.at >= sinceUp) && Date.now() - sinceUp > 3 * 36e5) { R.push("No food logged since you got up."); F.push("Eat something with some protein."); }
     if (uses("water") && !tl.some((x) => x.k === "water" && x.at >= sinceUp) && Date.now() - sinceUp > 3 * 36e5) { R.push("No water logged since you got up."); F.push("Drink a glass of water."); }
@@ -922,7 +1145,7 @@ const DRN = (() => {
   function pattern() {
     const R = D().R; if (R.length < 3) return "";
     const L = R.slice(-10), c = (f) => L.filter(f).length, parts = [];
-    const hv = c((r) => r.heavy), sh = c((r) => r.short); if (hv >= 2) parts.push(`${hv} came on days with more tasks marked done than usual`); if (sh >= 2) parts.push(`${sh} came after a short night (Bed to Up taps) or a low sleep rating`);
+    const hv = c((r) => r.heavy), low = (r) => NMT.lowSleep(r.d) || (S.hx || []).some((e) => e.d === r.d && e.sleep === 1), sh = c(low), shD = L.filter(low).map((r) => r.d); if (hv >= 2) parts.push(`${hv} came on days with more tasks marked done than usual`); if (sh >= 2) parts.push(`${sh} came on days ${NMT.lowSleepTxt(shD)}`);
     TAGS.forEach(([k, l]) => { const n = c((r) => (r.tags || []).includes(k)); if (n >= 2) parts.push(`${n} with ${l.toLowerCase()}`); });
     return parts.length ? `<p class="drn-pat"><b>Your pattern so far:</b> of your last ${L.length} dips, ${parts.join(", ")}. This shows what happened together, not what caused it. From ${L.length} times.</p>` : "";
   }
@@ -973,11 +1196,10 @@ const SLP = (() => {
   const hrsOf = (bed, wake) => ((mOf(wake) - mOf(bed) + 1440) % 1440) / 60;
   const hTxt = (h) => (Math.round(h * 2) / 2).toString().replace(/\.5$/, "½") + " hours";
   const av = (a) => a.reduce((s, x) => s + x, 0) / a.length;
-  function taps(nDays = 14) { // Quick log Bed then Up pairs
-    const from = Date.now() - nDays * 864e5, L = (S.trk?.log || []).filter((e) => (e.k === "bed" || e.k === "up") && e.at >= from).sort((a, b) => a.at - b.at), B = [], U = [], H = [];
-    for (let i = 0; i < L.length - 1; i++) if (L[i].k === "bed" && L[i + 1].k === "up") {
-      const h = (L[i + 1].at - L[i].at) / 36e5; if (h <= 1 || h >= 16) continue;
-      const b = new Date(L[i].at), u = new Date(L[i + 1].at); let bm = b.getHours() * 60 + b.getMinutes(); if (bm < 720) bm += 1440;
+  function taps(nDays = 14) { // Quick log In bed then Out of bed pairs (clear ones only)
+    const from = Date.now() - nDays * 864e5, B = [], U = [], H = [];
+    for (const x of NMT.bedPairs(from)) {
+      const h = x.h, b = new Date(x.bed), u = new Date(x.up); let bm = b.getHours() * 60 + b.getMinutes(); if (bm < 720) bm += 1440;
       B.push(bm); U.push(u.getHours() * 60 + u.getMinutes()); H.push(h);
     }
     if (!B.length) return null;
@@ -990,7 +1212,7 @@ const SLP = (() => {
     const rb = rtAt("bedtime"), ru = rtAt("up"); if (rb && ru) return { bed: atOf(mOf(rb) + 30), wake: ru, src: "routines" };
     return { ...START, src: "starter" };
   }
-  const SRCT = { yours: "Your times", taps: "From your Bed and Up taps", routines: "From your bedtime and wake-up routines", starter: "These are starter times. Tap Change to set your own" };
+  const SRCT = { yours: "Your times", taps: "From your In bed and Out of bed taps", routines: "From your bedtime and wake-up routines", starter: "These are starter times. Tap Change to set your own" };
   const nowM = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
   function past() { const w = win(), b = mOf(w.bed), len = (mOf(w.wake) - b + 1440) % 1440, d = (nowM() - b + 1440) % 1440; return d >= 30 && d < len - 60; }
   const nightKey = () => isoOff(new Date().getHours() < 12 ? -1 : 0);
@@ -1019,11 +1241,14 @@ const SLP = (() => {
   function wind() { const d = D(); if (d.off || !S.started || win().src === "starter" || d.hide === nightKey() || (d.up && d.up.n === nightKey())) return false; const dd = ddBed(); return dd >= 1380 || dd < 30; }
   const minsTo = () => { const dd = ddBed(); return dd >= 1380 ? Math.max(5, Math.round((1440 - dd) / 5) * 5) : 0; };
   const bedT = () => S.tasks.find((t) => t.rt === "bedtime" && !t.done && !repResting(t));
-  function windLine() { if (!wind()) return ""; const m = minsTo(); return m ? `Bed's in about ${m} minutes. Want to start winding down?` : "It's about bed time. Want to start winding down?"; }
+  /* v339: a bed time worked out from taps or routines says so. It is when you tend to go to bed, never when you fell asleep. */
+  const SRCS = { yours: "", taps: "Bed time here is the average of your In bed taps, not when you fell asleep. Change my times sets your own.", routines: "Bed time here comes from your bedtime routine. Change my times sets your own.", starter: "These are starter times (8 hours). Change my times sets yours." };
+  const srcP = (w) => SRCS[w.src] ? `<p class="muted fine slp-src">${SRCS[w.src]}</p>` : "";
+  function windLine() { if (!wind()) return ""; const m = minsTo(), s = win().src; if (s === "taps" || s === "routines") return `Your usual bed time, from your ${s === "taps" ? "In bed taps" : "bedtime routine"}, is ${m ? `in about ${m} minutes` : "about now"}. Want to start winding down?`; return m ? `Bed's in about ${m} minutes. Want to start winding down?` : "It's about bed time. Want to start winding down?"; }
   function windCard() {
     const w = win(), m = minsTo(), bt = bedT(), hv = heavy();
     return `<section class="share-box slp-card slp-wd" aria-label="Wind down"><div><p class="eyebrow">Wind down</p><h2>Bed at ${esc(fmtAt(w.bed))}${m ? ` (in about ${m} min)` : " (about now)"}</h2>
-      <p class="muted sm">Lighter stuff only from here. Lights low, screens down if you can.${hv.length ? ` Tomorrow has ${hv.length} hard or early task${hv.length > 1 ? "s" : ""}, so tonight's sleep counts.` : ""}</p></div>
+      <p class="muted sm">Lighter stuff only from here. Lights low, screens down if you can.${hv.length ? ` Tomorrow has ${hv.length} hard or early task${hv.length > 1 ? "s" : ""}, so tonight's sleep counts.` : ""}</p>${srcP(w)}</div>
       <div class="cta-row">${bt ? `<button class="btn primary" data-slp-open="${esc(bt.id)}">Start bedtime routine</button>` : ""}<button class="btn ghost" data-slp="up">Staying up on purpose</button></div>
       <div class="chips slp-why" hidden>${WHY.map(([k, l]) => `<button class="chip" data-slp-why="${k}">${l}</button>`).join("")}</div>
       <div class="cta-row slp-l"><button class="lnk" data-slp="set">Change my times</button><button class="lnk" data-slp="hide">Not tonight</button></div></section>`;
@@ -1043,7 +1268,7 @@ const SLP = (() => {
     return `<section class="share-box slp-card" aria-label="Sleep"><div><p class="eyebrow">Sleep</p><h2>Past your bed time (${esc(fmtAt(w.bed))})</h2>
       <p class="muted sm">${hv.length ? "A short night costs most on hard or early tasks. Tomorrow has:" : "Tomorrow looks light, but every hour up tonight usually comes out of tomorrow's energy."}</p>
       ${hv.length ? `<ul class="slp-hv">${hv.map(hvLi).join("")}</ul>` : ""}
-      ${w.src === "starter" ? `<p class="muted fine">These are starter times (8 hours). Change my times sets yours.</p>` : ""}</div>
+      ${srcP(w)}</div>
       <div class="cta-row"><button class="btn primary" data-slp="bed">Heading to bed</button><button class="btn ghost" data-slp="up">Staying up on purpose</button></div>
       <div class="chips slp-why" hidden>${WHY.map(([k, l]) => `<button class="chip" data-slp-why="${k}">${l}</button>`).join("")}</div>
       <div class="cta-row slp-l"><button class="lnk" data-slp="set">Change my times</button><button class="lnk" data-slp="hide">Not tonight</button></div></section>`;
@@ -1051,16 +1276,16 @@ const SLP = (() => {
   const gap = (x, y) => { const g = Math.abs(mOf(x) - mOf(y)) % 1440; return Math.min(g, 1440 - g); };
   function drift() { const d = D(), tp = taps(); if (!d.bed || !tp || tp.n < 5 || (gap(d.bed, tp.bed) < 60 && gap(d.wake, tp.wake) < 60)) return null; return d.driftNo === tp.bed + tp.wake ? null : tp; }
   const driftKey = () => { const tp = taps(); return tp ? tp.bed + tp.wake : null; };
-  const driftHtml = () => { const tp = drift(); return tp ? `<p class="sm slp-dr">Your Bed and Up taps over ${tp.n} nights average ${esc(fmtAt(tp.bed))} to ${esc(fmtAt(tp.wake))}, an hour or more off from your set times. <button class="lnk" data-slp="dyes">Use these</button> <button class="lnk" data-slp="dno">Keep mine</button></p>` : ""; };
+  const driftHtml = () => { const tp = drift(); return tp ? `<p class="sm slp-dr">Your In bed and Out of bed taps average ${esc(fmtAt(tp.bed))} to ${esc(fmtAt(tp.wake))}, an hour or more off from your set times. <button class="lnk" data-slp="dyes">Use these</button> <button class="lnk" data-slp="dno">Keep mine</button></p>` : ""; };
   function hrow() { const w = win(); return `<div class="hb-row"><div><b>Sleep window</b><p class="muted sm">${esc(fmtAt(w.bed))} to ${esc(fmtAt(w.wake))} (${hTxt(hrsOf(w.bed, w.wake))}). ${SRCT[w.src]}.</p>${driftHtml()}</div><button class="btn ghost" data-slp="set">Change</button></div>`; }
   function rtBox() { const w = win(); return `<section class="share-box slp-rt"><div><h2>Sleep window: ${esc(fmtAt(w.bed))} to ${esc(fmtAt(w.wake))}</h2><p class="muted sm">${SRCT[w.src]}. ${tip()}</p>${driftHtml()}</div><div class="cta-row"><button class="btn ghost sm" data-slp="set">Change</button><button class="btn ghost sm" data-guide="sleep">Sleep guide</button></div></section>`; }
-  function sleepyLine() { const tp = taps(); return tp && tp.n >= 3 && tp.hrs < 7 ? `Your Bed and Up taps average ${hTxt(tp.hrs)} in bed a night over ${tp.n} nights. That's time in bed, and sleep fits inside it. Most adults need 7 or more hours of sleep (${CDC}).` : tip(); }
+  function sleepyLine() { const a = NMT.sleepAvg(14); return a && a.n >= 3 && a.mins < 420 ? `Your own estimates average ${NMT.durTxt(Math.round(a.mins))} of sleep over ${a.n} logs. Most adults need 7 or more hours of sleep (${CDC}).` : tip(); }
   function setD() {
     let dl = $("#slp-d"); if (!dl) { dl = document.createElement("dialog"); dl.id = "slp-d"; dl.className = "mini wit-d"; dl.setAttribute("aria-label", "Sleep window"); document.body.appendChild(dl); }
     const w = win(), tp = taps(), rb = rtAt("bedtime"), ru = rtAt("up"), nd = nextDay();
     const early = S.tasks.filter((t) => !t.done && !t.later && !t.rt && t.due === nd && t.at).sort((a, b) => a.at.localeCompare(b.at))[0];
     const S2 = [];
-    if (tp) S2.push([tp.bed, tp.wake, `Your Bed and Up taps: ${fmtAt(tp.bed)} to ${fmtAt(tp.wake)}, ${hTxt(tp.hrs)} on average over ${tp.n} night${tp.n > 1 ? "s" : ""}${tp.n < 5 ? " (a few more nights makes this surer)" : ""}.${tp.spread >= 2 ? ` Your bed time varied by about ${hTxt(tp.spread)}.` : ""}`]);
+    if (tp) S2.push([tp.bed, tp.wake, `Your In bed and Out of bed taps: ${fmtAt(tp.bed)} to ${fmtAt(tp.wake)} on average, ${hTxt(tp.hrs)} apart, from ${tp.n} clear pair${tp.n > 1 ? "s" : ""}${tp.n < 5 ? " (a few more makes this surer)" : ""}. Not how long you slept.${tp.spread >= 2 ? ` Your In bed time varied by about ${hTxt(tp.spread)}.` : ""}`]);
     if (rb && ru) S2.push([atOf(mOf(rb) + 30), ru, `Your routines: bedtime routine at ${fmtAt(rb)}, up at ${fmtAt(ru)}.`]);
     if (early) S2.push([atOf(mOf(early.at) - 60 - 480), atOf(mOf(early.at) - 60), `Earliest timed task ${nd === isoOff(0) ? "today" : "tomorrow"}: ${early.title} at ${fmtAt(early.at)}. For 8 hours plus an hour to get going: bed by ${fmtAt(atOf(mOf(early.at) - 540))}.`]);
     S2.push([START.bed, START.wake, `Starter times: 10:30 PM to 6:30 AM. Adults need 7 or more hours (CDC).`]);
@@ -1088,7 +1313,7 @@ const SLP = (() => {
       if (a === "dyes") { const tp = taps(); if (tp) { d.bed = tp.bed; d.wake = tp.wake; } d.driftNo = null; save(); render(); toast(`Sleep window: ${fmtAt(d.bed)} to ${fmtAt(d.wake)}.`); return; }
       if (a === "dno") { d.driftNo = driftKey(); save(); render(); return; }
       if (a === "up") { $(".slp-why", m).hidden = false; b.setAttribute("aria-expanded", "true"); return; }
-      if (a === "bed") { d.hide = nightKey(); let lg = false; if (NMT.uses("bed")) { NMT.log("bed"); lg = true; } save(); render(); toast(`Good night.${lg ? " Bed logged." : ""} Wake time ${fmtAt(win().wake)}.`); }
+      if (a === "bed") { d.hide = nightKey(); let lg = false; if (NMT.uses("bed")) { NMT.log("bed"); lg = true; } save(); render(); toast(`Good night.${lg ? " In bed logged." : ""} Wake time ${fmtAt(win().wake)}.`); }
     });
     $$("[data-slp-why]", m).forEach((b) => b.onclick = () => { const k = b.dataset.slpWhy; if (k === "cant") { NIGHT.start(true); go("night"); return; } D().up = { n: nightKey(), why: k }; save(); render(); setTimeout(() => { const c = $(".slp-up"); if (c) c.open = true; }, 0); });
     $$("[data-slp-open]", m).forEach((b) => b.onclick = () => openTask(S.tasks.find((t) => t.id === b.dataset.slpOpen)));
@@ -1110,17 +1335,20 @@ const COACH = window.NMCoach({ inlineGuide: true, fit: (t) => !!t.fit, meta: (t)
   task: (id) => S.tasks.find((t) => t.id === id), toy: (k) => openClk(k), guide: (id) => GUIDES.find((g) => g.id === id), fmtMins: (n) => fmtMins(n), effMins: (t) => effMins(t),
   bindGuides: (m) => $$("[data-guide]", m).forEach((b) => b.onclick = () => { guideFrom = view === "coach" || view === "sitrep" ? "brief" : view; guideId = b.dataset.guide; go("guide"); }) });
 function finishSR(sr) {
-  sr = { ...sr, at: Date.now() };
+  const slp = sr.slp; sr = { ...sr, at: Date.now() }; delete sr.slp; /* v339: sleep length goes to the sleep log only, never into the check-in or its Ask Perplexity text */
   if (sr.tags || sr.typed != null) { sr.note = [...(sr.tags || []), sr.typed || ""].filter(Boolean).map((x, i) => i ? x.charAt(0).toLowerCase() + x.slice(1) : x).join(", "); }
   if (sr.fire !== "emergency") { const open = S.tasks.filter((t) => !t.done && !t.later && t.due), dd = open.map((t) => dueDays(t.due)); sr.fire = dd.some((d) => d < 0) ? "overdue" : dd.some((d) => d === 0) ? "today" : "none"; }
   /* v331: a check-in with every question skipped saves nothing to Health history (it would count as a day "with a record").
      Whatever is saved is named on the plan: Health history, Felt off in Quick log, care tasks on the List. */
   const any = [sr.time, sr.fuel, sr.loc, sr.body, sr.pain, sr.sleep, sr.note].some((v) => v != null && v !== "") || [sr.head, sr.sym, sr.tt].some((v) => (v || []).length);
-  const sv = [];
-  if (any) { NMHX.log(sr); sv.push("a check-in in Health history"); }
-  NMP.adjust(sr); sr.care = CARE.run(sr); if (sr.care?.add?.length) sv.push(`${sr.care.add.length} care ${sr.care.add.length === 1 ? "task" : "tasks"} on your List`);
-  { const sy = sr.sym || []; if (sy.includes("sick") || sy.includes("dizzy")) { const fo = NMT.offFrom(sy.includes("dizzy") ? ["dizzy"] : [], "sr"); if (fo) sv.push("Felt off in Quick log"); } } // v179: Felt off logs itself
-  sr.saved = sv;
+  const sv = [], cp = (x) => x === undefined ? undefined : JSON.parse(JSON.stringify(x));
+  const U = { at: sr.at, pre: { sitrep: cp(S.sitrep || null), lastSitrep: cp(S.lastSitrep || null), started: !!S.started, ctx: cp(S.ctx) } }; /* what Undo needs: values before, and exactly what this check-in changed */
+  if (any) { U.hx = NMHX.log(sr); sv.push("a check-in in Health history"); }
+  NMP.adjust(sr); { const c = CARE.run(sr); if (c.undo) { U.add = c.undo.add; U.gone = c.undo.gone; delete c.undo; } sr.care = c; } if (sr.care?.gone?.length) sv.push(`${sr.care.gone.length} care ${sr.care.gone.length === 1 ? "task" : "tasks"} cleared from your List`); if (sr.care?.add?.length) sv.push(`${sr.care.add.length} care ${sr.care.add.length === 1 ? "task" : "tasks"} on your List`);
+  { const sy = sr.sym || []; if (sy.includes("sick") || sy.includes("dizzy")) { const fo = NMT.offAdd(sy.includes("dizzy") ? ["dizzy"] : [], "sr"); if (fo && (fo.isNew || fo.added.length)) { U.off = { at: fo.at, isNew: fo.isNew, added: fo.added, snap: fo.snap }; sv.push(fo.isNew ? "Felt off in Quick log" : "dizzy added to today's Felt off"); } } } // v179: Felt off logs itself
+  { const x = slp?.p && NMT.sleepSave(slp.p, "ci"); if (x) { U.slp = x.rec; sv.push("how long you slept in Quick log"); } else if (slp?.p && NMT.sleepClash(slp.p)) sr.slpNo = 1; }
+  sr.saved = sv; if (sv.length) S.ckUndo = U; else delete S.ckUndo;
+  planReq = hpQ ? { at: sr.at, q: hpQ } : null; hpFold = !!hpQ && !hpBad(hpQ); hpTap = null;
   /* v338: an all-skipped check-in is not a check-in. The plan still opens, but the last real check-in, its context,
      the bot's day stamp, Today's move and the List's "ranked for your check-in" stay as they were. */
   if (!any) { sr.blank = 1; S.sitrep = sr; S.started = true; draftSR = null; sq = 0; sessionSkip.clear(); save(); go("brief"); return; }
@@ -1128,7 +1356,29 @@ function finishSR(sr) {
   S.ctx.time = sr.time || S.ctx.time || 30; S.ctx.energy = Math.min(sr.fuel || 2, NMP.energyCap(sr.pain)); S.ctx.loc = sr.loc || null; S.ctx.cat = "any";
   S.ctx.fr = sr.fuel || 0; S.ctx.pa = NMP.energyCap(sr.pain) < (sr.fuel || 2) ? sr.pain : 0; /* v338: kept apart so wording can say pain, not energy */
   S.ctx.est = [...(sr.time ? [] : ["time"]), ...(sr.fuel ? [] : ["energy"])]; /* v317: skipped answers stay unknown; wording calls these a guess. v338: also when pain lowered the guess */
-  draftSR = null; sq = 0; sessionSkip.clear(); save(); go("brief");
+  U.ctx = cp(S.ctx); draftSR = null; sq = 0; sessionSkip.clear(); save(); go("brief");
+}
+/* v339: undo one check-in, the latest, while its plan is up. Every step compares with what the check-in wrote: anything changed since
+   then stays and is named. Entries, tasks and sleep logs it didn't make are never touched. */
+function ckUndo() {
+  const U = S.ckUndo; if (!U || U.at !== S.sitrep?.at) return; const kept = [], same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+  if (!U.pre || typeof U.pre !== "object") U.pre = {}; if (!U.hx?.e) delete U.hx; if (!Array.isArray(U.off?.added)) delete U.off; if (!U.slp?.set) delete U.slp;
+  if (U.hx && !NMHX.unlog(U.hx)) kept.push("the Health history entry");
+  const arr = (x) => (Array.isArray(x) ? x : []).filter((v) => v && typeof v === "object"); /* damaged saves can't break Undo */
+  arr(U.add).forEach((a) => { const t = S.tasks.find((x) => x.id === a.id); if (!t) return; if (same(t, a)) S.tasks = S.tasks.filter((x) => x !== t); else kept.push(`"${t.title}"${t.done ? " (done)" : ""}`); });
+  arr(U.gone).filter((g) => g.t?.id).sort((a, b) => a.i - b.i).forEach(({ t, i }) => { if (!S.tasks.some((x) => x.id === t.id || (x.care === t.care && !x.done))) S.tasks.splice(Math.min(i, S.tasks.length), 0, t); });
+  { const R = S.drn?.R, r = Array.isArray(R) && R.find((x) => x.at === U.hx?.e?.at); if (r) { if (r.tags?.length) kept.push("the energy dip reasons you picked"); else S.drn.R = R.filter((x) => x !== r); } } /* the dip card this check-in brought up */
+  if (U.off && NMT.offUndo(U.off)) kept.push("Felt off");
+  if (U.slp) { const r = NMT.sleepUndo(U.slp); if (r.kept) kept.push("the sleep log"); }
+  if (U.ctx) { const C = S.ctx, P = U.pre.ctx || {}, was = (k) => (P.est || []).includes(k), now = (k) => (C.est || []).includes(k), back = new Set();
+    ["time", "energy", "loc", "cat", "fr", "pa"].forEach((k) => { if (!same(C[k], U.ctx[k])) return; if (P[k] === undefined) delete C[k]; else C[k] = P[k]; back.add(k); });
+    const est = ["time", "energy"].filter((k) => back.has(k) ? was(k) : now(k)); if (est.length || P.est || C.est) C.est = est; estFix();
+    if (S.lastSitrep?.at === U.at) S.lastSitrep = U.pre.lastSitrep; }
+  if (!U.pre.started && !S.tasks.length) S.started = false;
+  S.sitrep = U.pre.sitrep; if (!planFresh()) S.sitrep = null; delete S.ckUndo; planReq = null; hpFold = false; save(); NAV = [];
+  const to = S.sitrep ? "brief" : "sitrep"; if (view === to) render(); else go(to, { root: 1 }); window.scrollTo({ top: 0 });
+  const h = $("main h1, main .eyebrow") || $("main"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  toast(kept.length ? `Check-in undone, except what changed since. Kept: ${kept.join(", ")}.` : "Check-in undone. Everything it saved was taken back.", null, null, kept.length ? 12000 : 6000);
 }
 function bSitrep(m) {
   bNight(m);
@@ -1141,6 +1391,7 @@ function bSitrep(m) {
   const last = sq >= SRQ.length;
   const keepNote = () => { const t = $("#sr-note", m); if (t) draftSR.typed = t.value.trim(); };
   $$(".sr-t", m).forEach((b) => b.onclick = () => { const v = b.dataset.t, T = draftSR.tags || []; draftSR.tags = T.includes(v) ? T.filter((x) => x !== v) : [...T, v]; b.setAttribute("aria-pressed", draftSR.tags.includes(v)); });
+  const rx = $("#hp-req-x", m); if (rx) rx.onclick = () => { keepNote(); hpClear(); render(); $(".sr-h")?.focus({ preventScroll: true }); };
   const sn = $("#sr-note", m); if (sn) sn.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); adv(); } };
   const adv = () => { if (sq < SRQ.length) { sq++; render(); window.scrollTo({ top: 0 }); } else { keepNote(); finishSR(draftSR); } };
   $("#sr-back", m).onclick = () => { keepNote(); if (sq) { sq--; render(); } else { draftSR = null; planFresh() ? go("brief") : render(); } };
@@ -1155,6 +1406,9 @@ function bSitrep(m) {
       draftSR[Q.k] = draftSR[Q.k] === o ? undefined : o; $$(`.sr-o[data-k="${Q.k}"]`, m).forEach((x) => x.setAttribute("aria-checked", draftSR[Q.k] != null && String(draftSR[Q.k]) === x.dataset.o));
     } else { draftSR[Q.k] = o; b.setAttribute("aria-checked", "true"); setTimeout(adv, 140); }
   });
+  const sl = $("#sr-slp", m), slBack = () => $("#sr-slp")?.focus({ preventScroll: true }); if (sl) sl.onclick = () => { keepNote(); NMT.sleepForm({ st: draftSR.slp?.st, ci: (x) => { if (x) draftSR.slp = x; else delete draftSR.slp; }, back: slBack }); };
+  const slk = (k) => { const b = $(k, m); if (b) b.onclick = () => { keepNote(); const x = draftSR.slp, e = NMT.sleepClash(x.p); if (e) { if (k === "#sr-slps") { x.p.at = e.at; x.st.sel = "upd"; x.txt += " (changes the one already logged)"; } else { x.p.sep = 1; x.st.sel = "new"; x.txt += " (a separate sleep)"; } } render(); slBack(); }; }; slk("#sr-slps"); slk("#sr-slpn");
+  const slx = $("#sr-slpx", m); if (slx) slx.onclick = () => { keepNote(); delete draftSR.slp; render(); slBack(); };
   $$("#sr-finish, #sr-finish2", m).forEach((b) => b.onclick = adv);
   NMP.bindScale(m, "srp", () => draftSR.pain, (v) => { draftSR.pain = v; });
 }
@@ -1346,7 +1600,10 @@ const CORE_KW = {
   mess: ["kitchen a mess", "place is a mess", "house is a mess", "dirty"],
 };
 const kwOf = (g) => [...(g.m?.kw || []), ...(CORE_KW[g.id] || [])];
-function noteText(sr) { const t = " " + String(sr.note || "").toLowerCase() + " "; return t + NOTE_SYN.filter(([re, , ok]) => re.test(t) && (!ok || ok(t))).map(([, add]) => add).join(" ") + " "; }
+/* v339: the check-in note is read the same way as typed help. Tapped lines are exact, so only the typed words are checked for "not". Danger wording keeps every word. */
+function notePos(sr) { const n = String(sr.note || ""); if (!n.trim() || hpBad(n)) return n;
+  return (sr.tags || []).length || sr.typed != null ? [...(sr.tags || []), hpPos(sr.typed || "")].filter(Boolean).join(", ") : hpPos(n); }
+function noteText(sr) { const t = " " + notePos(sr).toLowerCase() + " "; return t + NOTE_SYN.filter(([re, , ok]) => re.test(t) && (!ok || ok(t))).map(([, add]) => add).join(" ") + " "; }
 // points per guide from the note alone
 function noteScores(sr) {
   const out = new Map(); if (!(sr.note || "").trim()) return out;
@@ -1361,7 +1618,7 @@ function noteScores(sr) {
   }
   // Numbness or weakness on its own is everyday MS. It only points to the stroke check with a real warning sign, or in an arm or hand
   // (sudden, one side, face, arm, speech, vision, worst headache). Otherwise it points to the relapse check.
-  const raw = " " + String(sr.note || "").toLowerCase().replace(/[’']/g, "") + " ";
+  const raw = " " + notePos(sr).toLowerCase().replace(/[’']/g, "") + " ";
   if (/numb|weak|tingl|pins and needles|cant feel/.test(raw)) {
     const red = /sudden|out of nowhere|all at once|just started|came on fast|one side|whole side|left side|right side|face|droop|arm and leg|slur|speech|cant (speak|talk)|find (the )?words|vision|cant see|blind|double|worst headache|confus/.test(raw);
     // Arm, or hand numbness or weakness: be cautious, stroke check first, relapse check right after.
@@ -1474,7 +1731,7 @@ function needs(sr) {
 }
 function bNight(m) { $$("[data-night]", m).forEach((b) => b.onclick = () => NMK.open("night")); }
 // v331: what the check-in saved and where. Older plans without this note say nothing rather than guess.
-const savedLine = (sr) => !Array.isArray(sr.saved) ? "" : `<p class="muted sm sv-line" role="status">${sr.saved.length ? `Saved on this phone: ${esc(sr.saved.join(", "))}.` : "Nothing was saved: every question was skipped."} Opening guides or typing in the help box saves nothing.</p>`;
+const savedLine = (sr) => !Array.isArray(sr.saved) ? "" : `<p class="muted sm sv-line" role="status">${sr.saved.length ? `Saved on this phone: ${esc(sr.saved.join(", "))}.` : sr.slpNo ? "Nothing was saved." : "Nothing was saved: every question was skipped."}${sr.slpNo ? " How long you slept wasn't saved: Quick log already has a sleep for that day, and you hadn't said if it's the same one. You can change it in Quick log." : ""} Opening guides or using the help box saves nothing.</p>${S.ckUndo?.at === sr.at ? `<div class="ck-un"><button class="btn ghost sm" id="ck-undo" aria-describedby="ck-un-d">Undo this check-in</button><p class="muted sm" id="ck-un-d">Takes back only what this check-in saved. Anything you added or changed since stays. Only your latest check-in can be undone, for up to 3 hours. After that it stays in Health history. You can still change tasks on List and delete recent logs in Trackers.</p></div>` : ""}`;
 function vBrief() {
   const sr = S.sitrep;
   const R = todayRanked();
@@ -1493,6 +1750,8 @@ function vBrief() {
   const G = rankGuides(sr), NL = needs(sr), g = NL.length >= 2 ? NL[0] : G[0].g;
   const NS = noteScores(sr), noteHit = NS.has(g.id), hasNote = !!(sr.note || "").trim();
   let g2 = G.map((x) => x.g).filter((x) => x.id !== g.id && !NL.includes(x)).slice(0, 2);
+  const rq = reqOf(sr); /* guides that fit what was asked for come ahead of the check-in's looser ones */
+  if (rq && !hpBad(rq.q)) g2 = [...new Set([...hpFind(rq.q).strong.filter((x) => !URGENT(x) && x.id !== g.id && !NL.includes(x)).slice(0, 2), ...g2])].slice(0, 3);
   const both = spookyNote(sr) && invadeNote(sr); // "invaded by ghosts": folklore first, but keep the real-intruder guide close
   if (both && g.id !== "intruder") g2 = [GUIDES.find((x) => x.id === "intruder"), ...g2.filter((x) => x.id !== "intruder")].slice(0, 3);
   const multi = NL.length >= 2;
@@ -1519,9 +1778,11 @@ function vBrief() {
   // v249: the check-in help (guides, nurse check, tired tips, trackers) sits in one box under your buttons and next task.
   // "Hide for now" lasts until the next check-in. Anything urgent stays up top and can't be hidden.
   const needsL = multi ? `<ol class="needs">${NL.map((x) => `<li><button class="nd" data-guide="${x.id}"><span class="nd-t">${esc(x.title)}</span><span class="nd-s">${esc(x.short)} · ${fmtMins(x.mins)}</span></button></li>`).join("")}</ol>` : "";
-  const HP = [urg ? "" : needsL, NMP.planNote(sr), nurseCard(sr), tiredCard(sr), DRN.card(), NMT.planCard(sr), urg ? "" : guidePart,
-    loop ? `<section class="also soc-loop"><h2>Stuck on the same worry?</h2>${SOC_CARD}${toyRow("Or give your hands something to do")}</section>` : "",
-    sr.loc === "trapped" || !g2.length ? "" : `<section class="also"><h2>More guides that match your check-in</h2><div class="g-grid sm">${g2.map(gTile).join("")}</div></section>`].filter((x) => x && x.trim());
+  const nc = nurseCard(sr), shown = new Set(["coach", ...(nc.includes("data-go-pf") ? ["pf"] : []), ...(nc.includes("data-go-sf") ? ["sf", "tired"] : []), ...(loop ? ["soc", "toys"] : [])]);
+  const PT = urg || emerg || sr.loc === "trapped" ? [] : planTools(sr, shown), quiet = hpLoss(sr.note || "") || (rq && hpLoss(rq.q));
+  const HP = [urg ? "" : needsL, NMP.planNote(sr), nc, PT.length ? `<section class="also pl-tools"><h2>Tools that fit</h2><div class="hp-tools">${PT.map(hpToolBtn).join("")}</div></section>` : "", tiredCard(sr), DRN.card(), NMT.planCard(sr), urg ? "" : guidePart,
+    loop ? `<section class="also soc-loop"><h2>Stuck on the same worry?</h2>${SOC_CARD}${quiet ? "" : toyRow("Or give your hands something to do")}</section>` : "",
+    sr.loc === "trapped" || !g2.length ? "" : `<section class="also"><h2>${rq ? "More guides that fit" : "More guides that match your check-in"}</h2><div class="g-grid sm">${g2.map(gTile).join("")}</div></section>`].filter((x) => x && x.trim());
   const hid = !urg && S.ckHide === sr.at;
   const helpBox = !HP.length ? "" : urg ? HP.join("") : `<details class="ck-help" id="ck-help"${hid ? "" : " open"}><summary><span class="ck-h">Help based on your check-in <b>(${HP.length} ${HP.length === 1 ? "item" : "items"})</b></span><span class="ck-s">${hid ? "Show" : "Hide for now"}</span></summary><div class="ck-b">${HP.join("")}</div></details>`;
   // v293: Simple view hides the suggestions until the next check-in. Full opens after every check-in. Urgent help always shows.
@@ -1571,6 +1832,8 @@ function vBrief() {
 function bBrief(m) {
   bNight(m);
   bindActs(m); bindGuideLinks(m); bHelp(m); bindBak(m); NMT.bindPlan(m, S.sitrep); COACH.bindCard(m); if ($(".nx-g", m)) bGuide(m);
+  $$(".pl-tools [data-hp-tool]", m).forEach((b) => b.onclick = () => hpRoute(b.dataset.hpTool)); $$(".pl-tools [data-hp-kit]", m).forEach((b) => b.onclick = () => NMK.open(b.dataset.hpKit));
+  const un = $("#ck-undo", m); if (un) un.onclick = ckUndo;
   const tk = $("[data-tt-ok]", m); if (tk) tk.onclick = () => { S.ttSeen = 1; save(); render(); };
   const ck = $("#ck-help", m); if (ck) ck.ontoggle = () => { S.ckHide = ck.open ? 0 : S.sitrep.at; save(); const l = $(".ck-s", ck); if (l) l.textContent = ck.open ? "Hide for now" : "Show"; };
   $$("[data-vw]", m).forEach((b) => b.onclick = () => { S.ckSimple = b.dataset.vw === "s" ? S.sitrep.at : 0; save(); render(); window.scrollTo({ top: 0 }); });
@@ -2908,7 +3171,7 @@ function bAid(m) {
     S.pod.push({ n: nm, h: aidAdd.h.filter((k) => AID_H.some((x) => x[0] === k)), in: !!aidAdd.in }); save(); aidAdd = { n: "", h: [], in: false }; aidRedraw(m); toast(`${nm} added.`); };
   $$("[data-aidrm]", m).forEach((b) => b.onclick = () => { const i = +b.dataset.aidrm, p = S.pod[i]; if (!p) return; S.pod.splice(i, 1); save(); aidRedraw(m); toast(`${p.n} removed.`, () => { S.pod.splice(i, 0, p); save(); aidRedraw(m); }); });
 }
-if (/[?&]qa\b/.test(location.search)) window.__aid = { S: () => S, GRPS: () => GRPS, ver: () => APP_VER, done: (id) => complete(S.tasks.find((t) => t.id === id)), why: (id) => score(S.tasks.find((t) => t.id === id)).why.map((w) => w.txt) }; /* v338: test-only read of the ranking reasons (?qa) */
+if (/[?&]qa\b/.test(location.search)) window.__aid = { S: () => S, GRPS: () => GRPS, ver: () => APP_VER, done: (id) => complete(S.tasks.find((t) => t.id === id)), why: (id) => score(S.tasks.find((t) => t.id === id)).why.map((w) => w.txt), hp: (q) => { const F = hpFind(q); return { soft: F.soft, tools: F.tools.map((x) => x[0]), list: F.list.map((g) => g.id), strong: F.strong.map((g) => g.id), cov: F.strong.slice(0, 4).map((g) => g.id + ":" + g.title.slice(0, 40)), danger: F.danger, crisis: F.crisis, pos: hpPos(q) }; } }; /* v338: test-only read of the ranking reasons (?qa) */
 function bMole(m) {
   const f = $("#mole-file", m);
   if (f) f.onchange = () => { const file = f.files && f.files[0]; if (!file) return;
@@ -3199,7 +3462,8 @@ const M_OPEN = new Set(); document.addEventListener("toggle", (e) => { const d =
 const mFold = (id, t, n, body) => `<details class="fold m-fold" id="${id}"${M_OPEN.has(id) ? " open" : ""}><summary><b>${t}</b><span class="muted sm">${n}</span></summary><div class="m-fold-b">${body}</div></details>`;
 function vMore() {
   return `<section class="more">
-    <h1>Settings and backup</h1>
+    <h1 tabindex="-1">Settings and backup</h1>
+    ${aboutBox()}
     ${pickBox()}
     ${lookBox()}
     ${tsBox()}
@@ -3247,8 +3511,7 @@ function vMore() {
     ${mFold("m-photo", "Photos with arrows", "Mark up a task photo", `<p class="muted">Open any task, add a photo, then tap <b>Draw on photo</b>. Arrow: drag tail to tip. Circle and Box: drag across. Step #: tap. Label: type, then tap. Good for "which filter," "which bottle," "which breaker."</p>`)}
     ${mFold("m-shr", "Share Spare Brain", "Send the link or the one-page overview", `<div class="share-box"><div><h2>Share Spare Brain</h2><p class="muted sm">Sends the link only. Your tasks stay on your phone. For a therapist, doctor, or group, the one-page overview explains it and prints with a QR code.</p></div><div class="cta-row"><button class="btn primary" id="m-share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share the app</button><button class="btn ghost" id="m-share-ov">Share the overview</button><a class="btn ghost" href="about/index.html" target="_blank" rel="noopener">See the overview</a></div></div>`)}
     ${mFold("m-fb", "Something confusing or broken?", "Tell the app maker", `${fbBox()}`)}
-    ${mFold("m-sup", "Support Spare Brain", "Optional tips, and visit counts", `${supBox()}
-    <p class="muted sm">Visits are counted anonymously: no cookies, and nothing you type or track.</p>`)}
+    ${mFold("m-sup", "Visit counts", "Counted anonymously", `<p class="muted sm">Visits are counted anonymously: no cookies, and nothing you type or track.</p>`)}
     ${mFold("m-terms", "Terms", "Not advice, as is, sharing", `<ul class="muted terms">
       <li><b>Not a substitute for help.</b> Guides are general information, not medical, legal, or financial advice. In danger, call 911. In a mental health crisis, call or text 988.</li>
       <li><b>As is.</b> Spare Brain is free and comes with no guarantees. Use your own judgment.</li>
@@ -3719,7 +3982,7 @@ function bakNudge() {
   </section>`;
 }
 async function doBackup() {
-  const data = { app: "spare-brain", v: 1, saved: new Date().toISOString(), state: { ...S, rsPrev: undefined }, photos: await photos.all() };
+  const data = { app: "spare-brain", v: 1, saved: new Date().toISOString(), state: { ...S, rsPrev: undefined, ckUndo: undefined }, photos: await photos.all() };
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
   a.download = `spare-brain-backup-${isoOff(0)}.json`;
@@ -3741,7 +4004,7 @@ async function readBackup(f) {
   try { S = cand; S.ctx ||= { time: 30, energy: 2, cat: "any", est: ["time", "energy"] }; S.tasks.forEach((t) => { t.log ||= []; t.where ||= "any"; }); dtFix(); clkFix(); estFix(); S.cols ||= []; S.bak ||= { last: 0, base: Date.now(), snooze: 0, on: true }; }
   catch (_) { return { ok: false, why: "That backup couldn't be opened by this version of the app. Nothing was changed." }; }
   finally { S = keep; }
-  delete cand.rsPrev;
+  delete cand.rsPrev; delete cand.ckUndo;
   return { ok: true, d, cand, np: Object.keys(d.photos || {}).length };
 }
 async function doRestore(c) {
@@ -3908,6 +4171,7 @@ $$(".tabs button").forEach((b) => b.onclick = () => { const v = b.dataset.view; 
   if (v === "toys") toysFrom = view; if (v === "fit") fitFrom = view;
   go(v, { root: 1 }); });
 $("#b-back").onclick = () => { navBack(); };
+$("#b-set").onclick = () => { /* v339: opens Settings itself, not the Toolbox. Back returns to the screen you were on. */ if (view === "more") { $("main h1")?.focus?.(); return; } go("more"); };
 $("#b-sos").onclick = () => { /* v327: SOS opens at once. A check-in in progress and the screen you were on are kept, and Back returns to them. */
   if (sosView || triKey) { triKey = null; sosView = true; render(); window.scrollTo({ top: 0 }); return; }
   sosHold = { v: view, d: draftSR, q: sq, y: Math.round(window.scrollY) || 0 }; draftSR = null; triKey = null; sosView = true;
@@ -4339,7 +4603,6 @@ function vTools() {
   return `<section class="list-h"><div><h1>Toolbox</h1><p class="muted">Help, journals, lists, phone tools, and settings.</p></div></section>
     ${TOOL_GRP.map(([h, ks]) => `<h2 class="toy-gh">${h}</h2><div class="tool-grid">${ks.map((k) => T.find((x) => x[0] === k)).filter((x) => x && (x[0] !== "money" || pickOn("money"))).map(tTile).join("")}</div>`).join("")}
     <h2 class="toy-gh">Phone tools</h2>${NMK.tiles()}
-    <section class="share-box light-box"><div><h2>Flashlight shortcut for your home screen</h2><p class="muted sm">A separate red icon on your phone's home screen. Tapping the icon opens straight to a red light, which is easier on your eyes in the dark. White and Strobe (flashing) buttons are on the same screen. To add the icon: tap Open the flashlight page below. Then ${/iPhone|iPad|iPod/.test(navigator.userAgent) ? "in Safari, tap the Share button (a square with an arrow pointing up) at the bottom, then Add to Home Screen" : "in Chrome, tap the ⋮ menu at the top right, then Add to Home screen"}.</p></div><div class="cta-row"><a class="btn primary" href="light/index.html" target="_blank" rel="noopener">Open the flashlight page</a><button class="btn ghost" id="light-copy">Copy the flashlight link</button></div></section>
     <h2 class="toy-gh">Settings</h2><div class="tool-grid">${tTile(T.find((x) => x[0] === "more"))}</div>
     ${lvMoreBtn()}
     ${lookBox()}
@@ -4351,7 +4614,6 @@ function bTools(m) {
   $$("[data-tool]", m).forEach((b) => b.onclick = () => { const k = b.dataset.tool; if (k === "guides") { gOnly = ""; gPick = null; } if (k === "decide") DH.start("toolbox"); go(k); });
   $$("[data-ts]", m).forEach((b) => b.onclick = () => { S.ts = +b.dataset.ts; save(); applyTs(); render(); });
   NMK.bindTiles(m);
-  const lc = $("#light-copy", m); if (lc) lc.onclick = async () => { const u = SHARE_URL + "light/index.html"; try { await navigator.clipboard.writeText(u); toast("Link copied. Paste it in Safari or Chrome."); } catch (e) { window.prompt("Copy this link:", u); } };
 }
 function vToys() {
   const n = clkToday(), best = S.clk.best || 0, on = toyListed();
@@ -4418,7 +4680,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 21, 2026 (338)";
+const APP_VER = "Dec 21, 2026 (339)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -4501,9 +4763,10 @@ if (/[?&]qa\b/.test(location.search)) window.__per = PER.qa;
 const NIGHT = window.NMNight({ $, $$, esc, isoOff, save, toast, S: () => S, render: () => render(), stimNote: () => STIM.nightNote(), home: () => go("brief", { root: 1 }),
   park: (t) => { S.tasks.push(newTask({ title: t, due: isoOff(new Date().getHours() < 12 ? 0 : 1), notes: "Parked at night." })); save(); toast("Parked on your list for the morning."); } });
 if (/[?&]qa\b/.test(location.search)) window.__nt = NIGHT.qa;
+if (/[?&]qa\b/.test(location.search)) window.__sl = { iso: (k) => isoOff(k), nmt: () => NMT, hx: () => NMHX, openHx: () => openHx(), go: (v) => { draftSR = null; go(v); }, ci: (d) => { draftSR = d; sq = SRQ.length; go("sitrep"); } }; // v339 test hook
 if (/[?&]qa\b/.test(location.search)) window.__fin = (sr) => finishSR(sr); // v179 test hook
 const NMK = window.NMKit({ $, $$, esc, save, toast, S: () => S });
-const NMHX = window.NMHealth({ $, $$, esc, isoOff, save, render, toast, S: () => S, RP: window.NMReport({ esc }), exName: (id) => (NMF.EX.find((e) => e.id === id) || {}).name, dcHist: () => DC.hist() + FOOD.hist() + STIM.hist(), dcLines: (f) => [...DC.lines(f), ...FOOD.lines(f), ...STIM.lines(f), ...MVT.lines(f)], back: () => go(hxFrom), painInter: (f) => NMP.inter(f), painAreas: (f) => NMPF.areas(f), painHeat: (c) => NMPF.heatFig(c), painRL: () => NMPF.RNAME, painLines: (f) => [...NMP.lines(f), ...NMPF.lines(f), ...NMSF.lines(f), ...NMNF.lines(f)], pfPick: (f) => NMPF.docPick(f) + NMSF.docPick(f) + MEDS.docPick() + PER.docPick(), pfBind: (m, c) => { NMPF.bindPick(m, c); NMSF.bindPick(m, c); MEDS.bindPick(m, c); PER.bindPick(m, c); }, perLines: () => PER.lines(), medLines: (f) => MEDS.lines(f), trkLines: (f) => [...NMT.lines(f), ...RT.lines(f)], painDays: (f) => NMP.days(f) });
+const NMHX = window.NMHealth({ durTxt: (m) => NMT.durTxt(m), $, $$, esc, isoOff, save, render, toast, S: () => S, RP: window.NMReport({ esc }), exName: (id) => (NMF.EX.find((e) => e.id === id) || {}).name, dcHist: () => DC.hist() + FOOD.hist() + STIM.hist(), dcLines: (f) => [...DC.lines(f), ...FOOD.lines(f), ...STIM.lines(f), ...MVT.lines(f)], back: () => go(hxFrom), painInter: (f) => NMP.inter(f), painAreas: (f) => NMPF.areas(f), painHeat: (c) => NMPF.heatFig(c), painRL: () => NMPF.RNAME, painLines: (f) => [...NMP.lines(f), ...NMPF.lines(f), ...NMSF.lines(f), ...NMNF.lines(f)], pfPick: (f) => NMPF.docPick(f) + NMSF.docPick(f) + MEDS.docPick() + PER.docPick(), pfBind: (m, c) => { NMPF.bindPick(m, c); NMSF.bindPick(m, c); MEDS.bindPick(m, c); PER.bindPick(m, c); }, perLines: () => PER.lines(), medLines: (f) => MEDS.lines(f), trkLines: (f) => [...NMT.lines(f), ...RT.lines(f)], painDays: (f) => NMP.days(f) });
 const NMF = window.NMFit({ report: () => { NMHX.tab("fx"); openHx(); }, checkin: () => { draftSR = {}; sq = 0; go("sitrep"); }, heat: () => NMHX.heatLine(), pain: () => NMP.fitLine(), $, $$, esc, uid, isoOff, save, render, toast, S: () => S, back: () => go(fitFrom), addLinked, hasLinked: (k) => !!fitTask(k), linkDone, undoLinked, unlink, isoOff, moved: (lk) => NMT.auto("move", "fx", lk), unlinkTrk: (lk) => NMT.unlink(lk) });
 // v196: guided daily health check
 const DC = window.NMDaily({ $, $$, esc, isoOff, save, toast, S: () => S, render: () => render(), meOn: (k) => meOn(k), foodLine: () => FOOD.dcLine() + STIM.dcLine(), wtDue: () => FOOD.wtDue(),
@@ -4554,7 +4817,7 @@ var SHOP = window.NMShop({ esc, toast, confirmBox, save, S: () => S, render: () 
 document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-shop-open]"); if (b) { e.preventDefault(); go("shop"); } });
 var DH = window.NMDecide({ esc, toast, render: () => render(), botName: () => PET.rawName(), botOn: () => !!PET.rawName(),
   leave: () => { const e = NAV.pop(); if (e) { if (e.v === "guide") guideId = e.g; if (e.v === "task" && e.k) taskId = e.k; if (e.v === "guides") gOnly = e.o || ""; go(e.v, { back: 1 }); } else go("tools", { back: 1 }); } });
-var PET = window.NMPet({ $, $$, esc, isoOff, save, toast, S: () => S, wind: () => SLP.windLine(), sleep: () => SLP.taps(),
+var PET = window.NMPet({ crisis: (t) => hpRisk(t).crisis, softCrisis: (t) => hpRisk(t).soft === "crisis", $, $$, esc, isoOff, save, toast, S: () => S, wind: () => SLP.windLine(), sleep: () => SLP.taps(), lowSleepTxt: (ds) => NMT.lowSleepTxt(ds), lowSleep: (d) => NMT.lowSleep(d) || (S.hx || []).some((e) => e.d === d && e.sleep === 1),
   decide: () => { petWith = null; DH.start("bot"); go("decide"); }, // v318
   toys: () => { petWith = null; go("toys"); window.scrollTo(0, 0); },
   meta: (id) => { const t = S.tasks.find((x) => x.id === id); return t ? taskMeta(t) : ""; },
@@ -4582,6 +4845,14 @@ function dockAvoid() {
   const over = (f && f !== document.body && !el.contains(f) && hit(f)) || (m && [...m.querySelectorAll("button,a[href],input,select,textarea,label,[role=button],.chip,h1,h2,h3,p,li,summary,img,canvas")].some((n) => n.offsetParent && hit(n)));
   el.classList.toggle("peek", !!over);
 }
+/* v339: with large text the tabs are wider than the screen. An arrow at the edge shows there are more; tapping it moves along. Hidden from screen readers and Tab, since every tab is already reachable there. */
+{ const nav = document.querySelector(".top .tabs"), mk = (d) => { const b = document.createElement("span"); b.className = "tab-more " + d; b.setAttribute("aria-hidden", "true"); b.textContent = d === "l" ? "\u2039" : "\u203a"; b.onclick = () => nav.scrollBy({ left: (d === "l" ? -1 : 1) * nav.clientWidth * .6 }); nav.after(b); return b; };
+  if (nav) { const L = mk("l"), R = mk("r"); let cur = null;
+    const upd = () => { const x = nav.scrollWidth - nav.clientWidth, on = x > 4; L.classList.toggle("on", on && nav.scrollLeft > 4); R.classList.toggle("on", on && nav.scrollLeft < x - 4); };
+    const show = (b) => { if (!b || nav.scrollWidth - nav.clientWidth <= 4) return; const n = nav.getBoundingClientRect(), c = b.getBoundingClientRect(), g = 44; if (c.left < n.left + g) nav.scrollLeft -= n.left + g - c.left; else if (c.right > n.right - g) nav.scrollLeft += c.right - n.right + g; };
+    const sync = () => { const b = nav.querySelector("[aria-current]"); if (b !== cur) { cur = b; show(b); } upd(); };
+    nav.addEventListener("scroll", upd, { passive: true }); nav.addEventListener("focusin", (e) => { show(e.target.closest("button")); upd(); });
+    new MutationObserver(sync).observe(nav, { subtree: true, attributes: true, attributeFilter: ["aria-current"] }); addEventListener("resize", () => { show(cur); upd(); }); if (window.ResizeObserver) new ResizeObserver(upd).observe(nav); sync(); } }
 const dockSoon = () => { clearTimeout(dockT); dockT = setTimeout(dockAvoid, 140); };
 addEventListener("scroll", dockSoon, { passive: true }); addEventListener("resize", dockSoon); document.addEventListener("focusin", dockSoon);
 document.addEventListener("click", (e) => { const el = e.target.closest(".pt-dock.peek"); if (!el) return; e.preventDefault(); e.stopPropagation(); if (el.classList.contains("tk")) { el.classList.remove("peek"); dockHold = Date.now() + 4000; setTimeout(dockAvoid, 4100); return; } petFrom = view === "pet" ? petFrom : view; go("pet"); window.scrollTo(0, 0); }, true); /* the edge tab opens the bot in one tap */
@@ -4598,7 +4869,7 @@ document.addEventListener("click", (e) => { const s = e.target.closest("[data-pe
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-pet]"); if (b) { e.preventDefault(); petFrom = view === "pet" ? petFrom : view; go("pet"); window.scrollTo(0, 0); } });
 function openMv() { const f = /^(coach|brief|sitrep)$/.test(view) ? "brief" : /^(hx|fit)$/.test(view) ? view : "health"; MVT.open(f); go("mv"); window.scrollTo(0, 0); }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-mv]"); if (b) { e.preventDefault(); openMv(); } });
-const NMT = window.NMTrack({ go: (v) => go(v), relMood: (at) => REL.fromMood(at), foodBtn: () => !(S.food?.prof?.cond || []).includes("ed") || S.food.ask === true, food: () => { S.mealAsk = null; openFood(""); }, hOn: () => pickOn("health"), $, $$, esc, isoOff, save, toast, render: () => render(), S: () => S, medPick: () => MEDS.pick(), sick: () => openSF("sick"), hxDays: (f) => NMHX.days(f), nightLine: (n) => NIGHT.line(n), nightN: () => NIGHT.lastN(), nightWhy: () => NIGHT.lastWhy(),
+const NMT = window.NMTrack({ go: (v) => go(v), relMood: (at) => REL.fromMood(at), foodBtn: () => !(S.food?.prof?.cond || []).includes("ed") || S.food.ask === true, food: () => { S.mealAsk = null; openFood(""); }, hOn: () => pickOn("health"), $, $$, esc, isoOff, save, toast, render: () => render(), S: () => S, medPick: () => MEDS.pick(), sick: () => openSF("sick"), hxDays: (f) => NMHX.days(f), nightLine: (n) => NIGHT.line(n), 
   taskFor: (k) => { // the open one due now: today's, closest to this time (morning vs evening meds)
     const L = S.tasks.filter((t) => !t.done && !t.later && t.trk === k && !repResting(t) && !(t.due && dueDays(t.due) > 0)), nm = new Date().getHours() * 60 + new Date().getMinutes();
     const dist = (t) => { if (!t.at) return 720; const [h, mm] = t.at.split(":").map(Number); return Math.abs(h * 60 + mm - nm); };
@@ -4714,7 +4985,7 @@ function vSetup() {
     <h1>How much do you want on screen?</h1>
     <p class="muted">Pick what feels comfortable. You can change it any time, and nothing gets deleted.</p>
     <fieldset class="pk-set"><legend class="sr">How much is on screen</legend>${lvRows(pkLvl, "pk-lv")}</fieldset>
-    <p class="muted sm">Always shown: Help for right now, Just tell me what to do, your List, and the red SOS button at the top right.</p>
+    <p class="muted sm">Always shown: Check in, Just tell me what to do, your List, and the red SOS button at the top right.</p>
     <div class="cta-row pk-go"><button class="btn primary" id="pk-next">Next</button></div>`;
   else if (kind === "parts") body = `<h1>What do you want help with?</h1>
     <p class="muted">Check the parts you want to see. If you leave them all unchecked, everything stays on.</p>
@@ -4778,6 +5049,10 @@ function fbBox() {
   return `<section class="share-box fb-box"><div><h2>Something confusing or broken?</h2><p class="muted sm">Tell the person who makes Spare Brain. Tap Send feedback to open your email app with a new email that has 3 short questions. Only what you type and the app's version number get sent. The person who reads it will see your email address and may reply to it. If no email opens, write to ${FEEDBACK_TO} yourself.</p></div><a class="btn ghost" href="${fbHref()}">Send feedback</a></section>`;
 }
 const SUPPORT_URL = "https://ko-fi.com/sparebrainapp";
+/* v339: who made this, and the optional Ko-fi link, at the top of Settings. Never needed to use anything. */
+function aboutBox() {
+  return `<section class="share-box set-about" aria-label="About Spare Brain"><div><p>Spare Brain is designed by a disabled person, shaped by lived experience of needing support that is easier to find, understand and use.</p>${SUPPORT_URL ? `<p class="muted sm">It's free and stays free. If you want to, you can chip in. Totally optional.</p>` : ""}</div>${SUPPORT_URL ? `<a class="btn ghost" href="${SUPPORT_URL}" target="_blank" rel="noopener">Support on Ko-fi</a>` : ""}</section>`;
+}
 function supBox() {
   if (!SUPPORT_URL) return "";
   return `<section class="share-box sup-box"><div><h2>Support Spare Brain</h2><p class="muted sm">Spare Brain is free and stays free. If it helps and you want to, you can chip in on Ko-fi. Totally optional.</p></div><a class="btn ghost" href="${SUPPORT_URL}" target="_blank" rel="noopener">Support</a></section>`;

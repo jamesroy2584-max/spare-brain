@@ -28,7 +28,7 @@ window.NMCoach = function (C) {
     const basis = `<p class="co-meta co-basis">${X.fresh ? `Based on your check-in ${esc(X.ago)}.${(X.ctx?.est || []).length ? ` You skipped ${X.ctx.est.length > 1 ? "time and energy" : esc(X.ctx.est[0])}, so I guessed ${X.ctx.est.length > 1 ? "those" : "that"}.` : ""}` : "No recent check-in, so I looked for something short and easy."} <button class="linkish" id="co-upd">Update</button></p>`;
     if (!r && C.empty?.()) return `<section class="coach">${head}<p class="eyebrow">Your List is empty</p><h1 class="co-t">Nothing to do on your List</h1>
       <p class="co-why">That's allowed. If you want something, rest counts, and so does a slow breath.</p>
-      <div class="co-acts"><button class="btn primary xl" id="co-breathe">Breathe with me</button><button class="btn ghost lg" id="co-guides">Browse guides</button><button class="btn ghost lg" id="co-upd2">Help for right now</button><button class="btn ghost lg" id="co-stop">Done for now</button></div></section>`;
+      <div class="co-acts"><button class="btn primary xl" id="co-breathe">Breathe with me</button><button class="btn ghost lg" id="co-guides">Browse guides</button><button class="btn ghost lg" id="co-upd2">Check in</button><button class="btn ghost lg" id="co-stop">Done for now</button></div></section>`;
     if (!r) return `<section class="coach">${head}<p class="eyebrow">All set</p><h1 class="co-t">Nothing else fits right now</h1>
       ${nx ? `<p class="co-meta">Next up at ${esc(C.at(nx))}: ${esc(nx.title)}, in ${esc(C.inMins(C.left(nx)))}. I'll hand it to you when it's time.</p>` : ""}
       <p class="co-why">${nDone ? `You did ${nDone}. That's the day handled. ` : ""}Rest counts as doing something. Nothing was skipped or marked late.</p>${basis}

@@ -36,8 +36,8 @@ const I = {
 };
 // key, button label, log name, follow-up yes/no questions, daily list task
 const PRE = [
-  ["bed", "Bed", "Went to bed", [], "Get ready for bed"],
-  ["up", "Up", "Woke up", [["rest", "Feel rested?"]], ""],
+  ["bed", "In bed", "Got in bed", [], "Get ready for bed"],
+  ["up", "Out of bed", "Got out of bed", [["rest", "Feel rested?"]], ""],
   ["sleep", "Sleep", "Sleep", [["wake", "Woke up a lot?"], ["pain", "Pain kept you up?"], ["bath", "Up to pee?"]], "", ["Awful", "Poor", "OK", "Good", "Great"]],
   ["meds", "Meds", "Took meds", [], "Take meds"],
   ["eat", "Ate", "Ate", [["trig", "Possible trigger food?"]], ""],
@@ -67,7 +67,7 @@ const used = () => all().filter((p) => T().use[p[0]]);
 let pop = null, popT = 0, popK = null;
 // v186: forgiving taps. The count on the button updates right away, a second tap on the same one within a few seconds
 // is treated as a fat-finger (no double count), and the pop has Cancel plus a -/+ to fix today's count.
-const cnt = (k) => T().log.filter((e) => e.k === k && e.d === today()).length;
+const cnt = (k) => T().log.filter((e) => e.k === k && enteredOn(e) === today()).length; /* v339: a late sleep entry counts on the day you logged it */
 const cntH = (n) => `<span class="sr">, today: </span>${n}`;
 function badge(k) {
   const n = cnt(k);
@@ -78,49 +78,204 @@ function hit(k) { $$(`[data-trk="${k}"]`).forEach((b) => { b.classList.remove("h
 function bump(k, by) { // fix today's count: + adds one now, - removes today's latest
   const L = T().log;
   if (by > 0) { L.push({ k, at: Date.now(), d: today(), a: {}, fix: 1 }); }
-  else { for (let i = L.length - 1; i >= 0; i--) if (L[i].k === k && L[i].d === today()) { L.splice(i, 1); break; } }
+  else { for (let i = L.length - 1; i >= 0; i--) if (L[i].k === k && enteredOn(L[i]) === today()) { L.splice(i, 1); break; } }
   save(); badge(k);
 }
 function log(k) {
   const p = def(k); if (!p) return;
+  if (k === "sleep") { sleepForm(); return; } /* v339: composed first, saved once with Save */
   const L0 = T().log, last = L0[L0.length - 1];
   if (last && last.k === k && !last.auto && Date.now() - last.at < 3000) { hit(k); showPop(last, true); return; } // double tap: don't count twice
-  const e = { k, at: Date.now(), d: today(), a: {} }; const L = T().log; L.push(e); if (L.length > LOG_MAX) L.splice(0, L.length - LOG_MAX);
-  const tk = H.taskFor("trk:" + k), tc = tk && H.doneTask(tk); if (tc) { e.tk = tk.id; e.tc = tc; } /* v338: Cancel can put that task back */
-  save(); badge(k); hit(k); showPop(e);
+  const e = { k, at: Date.now(), d: today(), a: {} };
+  /* v339: Mood and Stress need a rating (Sleep has its own form). Opening one saves nothing, changes no count and checks off no task.
+     The rating tap saves it once (commit below). Cancel, Escape or a tap outside before that leaves no record. */
+  if (p[5]) { showPop(e, false, true); return; }
+  commit(e); hit(k); showPop(e);
 }
-function showPop(e, dup) {
+function commit(e) {
+  const L = T().log; e.at = Date.now(); e.d = today(); L.push(e); if (L.length > LOG_MAX) L.splice(0, L.length - LOG_MAX);
+  const tk = H.taskFor("trk:" + e.k), tc = tk && H.doneTask(tk); if (tc) { e.tk = tk.id; e.tc = tc; } /* v338: Cancel can put that task back */
+  save(); badge(e.k);
+}
+function showPop(e, dup, pend) {
   const p = def(e.k);
-  const nN = e.k === "sleep" ? H.nightN?.() || 0 : 0; if (nN) { if (e.a.wake == null) e.a.wake = 1; const Wy = H.nightWhy?.() || []; if (Wy.includes("pain") && e.a.pain == null) e.a.pain = 1; if (Wy.includes("pee") && e.a.bath == null) e.a.bath = 1; save(); } // v185: Can't sleep taps pre-fill this
  hidePop(); document.getElementById("toast")?.classList.remove("on");
   const mi = e.k === "meds" ? H.medPick?.() || [] : []; // v178: tap which meds, from My meds
   popK = e.k; pop = document.createElement("dialog"); pop.className = "trk-pop"; pop.setAttribute("aria-labelledby", "trk-pop-h");
   const sc = p[5] ? `<div class="trk-sc" role="radiogroup" aria-label="${esc(p[2])}, 1 to 5">${p[5].map((l, i) => `<button type="button" role="radio" aria-checked="false" data-tv="${i + 1}" class="tv${p[0] === "stress" ? " st" : ""}" style="--tv:${i}"><b>${i + 1}</b><span>${esc(l)}</span></button>`).join("")}</div>` : "";
   const isOff = e.k === "off";
   const offH = isOff ? `<div class="trk-mi trk-off"><span class="sm">What's off? <span class="muted">Tap any. Optional.</span></span><div class="chips">${OFF.map(([k, l]) => `<button type="button" aria-pressed="${!!e.s?.includes(k)}" data-toff="${k}">${esc(l)}</button>`).join("")}</div><span class="sm">How bad?</span><div class="chips trk-sev" role="radiogroup" aria-label="How bad">${SEV.map((l, i) => `<button type="button" role="radio" aria-checked="${e.sev === i + 1}" data-tsev="${i + 1}"><b>${l}</b><span>${SEVL[i]}</span></button>`).join("")}</div><div class="trk-offpic"></div><p class="trk-flag sm" aria-live="polite"></p></div>` : "";
-  pop.innerHTML = `<p id="trk-pop-h" tabindex="-1"><b>${esc(p[2])}</b> ${p[5] ? (p[0] === "sleep" ? "last night?" : "right now?") : `logged, ${esc(tm(e.at))}.`}</p>${sc}${p[3].map(([q, l]) => `<div class="trk-q"><span>${esc(l)}</span><span class="yn">${yn("tq-" + q, e.a[q] ?? null)}</span></div>`).join("")}${nN ? `<p class="sm muted">From Can't sleep: up ${nN === 1 ? "once" : nN + " times"} last night.</p>` : ""}${offH}${mi.length ? `<div class="trk-mi"><span class="sm">Which ones? <span class="muted">Optional.</span></span><div class="chips">${mi.map((x) => `<button type="button" aria-pressed="false" data-tmi="${esc(x.id)}">${esc(x.l)}</button>`).join("")}</div></div>` : ""}${dup ? `<p class="sm trk-dup">Already counted a second ago, so that tap didn't add another.</p>` : ""}<div class="trk-cnt"><span class="sm">Today: <b data-tfix-n="${e.k}">${cnt(e.k)}</b></span><button type="button" class="btn ghost" data-tp="minus" aria-label="One fewer today">−</button><button type="button" class="btn ghost" data-tp="plus" aria-label="One more today">+</button></div>${e.k === "eat" && H.foodBtn?.() ? `<div class="trk-q trk-food"><span>Want to log what you ate?</span><button type="button" class="btn ghost sm" data-tfood>Log food</button></div>` : ""}${e.k === "mood" && H.relMood ? `<div class="trk-q trk-rel"><span>Want to add feelings or a note? <span class="muted">Optional. Your mood rating stays as it is.</span></span><button type="button" class="btn ghost sm" data-tp="rel">Add feelings or a note</button></div>` : ""}<div class="cta-row"><button class="btn ghost" data-tp="undo">${dup ? "Cancel the first one too" : "Cancel, tapped by mistake"}</button><button class="btn primary" data-tp="ok">${p[3].length ? "Done" : "OK"}</button></div>`;
+  pop.innerHTML = `<p id="trk-pop-h" tabindex="-1"><b>${esc(p[2])}</b> ${p[5] ? "right now?" : `logged, ${esc(tm(e.at))}.`}${p[5] ? ` <span class="sm muted" data-tst>${pend ? "Pick one to save it. Nothing is saved until you do." : `Saved, ${esc(tm(e.at))}.`}</span>` : ""}</p>${sc}${p[3].map(([q, l]) => `<div class="trk-q"><span>${esc(l)}</span><span class="yn">${yn("tq-" + q, e.a[q] ?? null)}</span></div>`).join("")}${offH}${mi.length ? `<div class="trk-mi"><span class="sm">Which ones? <span class="muted">Optional.</span></span><div class="chips">${mi.map((x) => `<button type="button" aria-pressed="false" data-tmi="${esc(x.id)}">${esc(x.l)}</button>`).join("")}</div></div>` : ""}${dup ? `<p class="sm trk-dup">Already counted a second ago, so that tap didn't add another.</p>` : ""}<div class="trk-cnt"${pend ? " hidden" : ""}><span class="sm">Today: <b data-tfix-n="${e.k}">${cnt(e.k)}</b></span><button type="button" class="btn ghost" data-tp="minus" aria-label="One fewer today">−</button>${p[5] ? "" : `<button type="button" class="btn ghost" data-tp="plus" aria-label="One more today">+</button>`}</div>${e.k === "eat" && H.foodBtn?.() ? `<div class="trk-q trk-food"><span>Want to log what you ate?</span><button type="button" class="btn ghost sm" data-tfood>Log food</button></div>` : ""}${e.k === "mood" && H.relMood ? `<div class="trk-q trk-rel"${pend ? " hidden" : ""}><span>Want to add feelings or a note? <span class="muted">Optional. Your mood rating stays as it is.</span></span><button type="button" class="btn ghost sm" data-tp="rel">Add feelings or a note</button></div>` : ""}<div class="cta-row"><button class="btn ghost" data-tp="undo">${pend ? "Cancel" : dup ? "Cancel the first one too" : "Cancel, tapped by mistake"}</button><button class="btn primary" data-tp="ok"${pend ? " hidden" : ""}>${p[3].length ? "Done" : "OK"}</button></div><p class="sr" aria-live="polite" data-tlive></p>`;
   document.body.appendChild(pop);
+  const drop = () => { closeKeep(); toast("Not saved."); }; /* v339: closing before the rating leaves nothing behind */
+  const close = () => pend ? drop() : closeKeep();
   pop.onclick = (ev) => {
     clearTimeout(popT); const b = ev.target.closest("button"); if (!b) return;
+    if (b.dataset.tp === "undo" && pend) { drop(); return; }
     if (b.dataset.tp === "undo") { const L = T().log, i = L.indexOf(e); if (i >= 0) L.splice(i, 1); const un = e.tk && H.undoTask ? H.undoTask(e.tk, e.tc) : false; save(); closeKeep(); toast(un ? "Canceled. Not counted, and the linked task is back on your List." : "Canceled. Not counted."); return; }
     if (b.dataset.tp === "minus" || b.dataset.tp === "plus") { bump(e.k, b.dataset.tp === "plus" ? 1 : -1); if (!T().log.includes(e)) { const u = pop.querySelector('[data-tp="undo"]'); if (u) u.disabled = true; } return; }
-    if (b.dataset.tp === "ok") { closeKeep(); return; }
-    if (b.dataset.tp === "rel") { hidePop(); H.relMood(e.at); return; } /* v328: journal entry linked to this check-in; the check-in itself is untouched */
+    if (b.dataset.tp === "ok") { close(); return; }
+    if (b.dataset.tp === "rel") { if (pend) return; hidePop(); H.relMood(e.at); return; } /* v328: journal entry linked to this check-in; the check-in itself is untouched */
     if (b.dataset.toff) { const k = b.dataset.toff; e.s ||= []; const j = e.s.indexOf(k); if (j >= 0) e.s.splice(j, 1); else e.s.push(k); save(); b.setAttribute("aria-pressed", j < 0); offNote(e); return; }
     if (b.dataset.tsev) { const v = +b.dataset.tsev; e.sev = e.sev === v ? undefined : v; save(); $$("[data-tsev]", pop).forEach((x) => x.setAttribute("aria-checked", e.sev === +x.dataset.tsev)); offNote(e); return; }
     if (b.dataset.tsick) { hidePop(); H.sick?.(); return; }
     if (b.hasAttribute("data-tfood")) { hidePop(); H.food?.(); return; } // v299: Ate opens the food log
     if (b.dataset.tmi) { const id = b.dataset.tmi; e.mi ||= []; const j = e.mi.indexOf(id); if (j >= 0) e.mi.splice(j, 1); else e.mi.push(id); save(); b.setAttribute("aria-pressed", j < 0); return; }
-    if (b.dataset.tv) { const v = +b.dataset.tv; e.v = e.v === v ? undefined : v; save(); $$("[data-tv]", pop).forEach((x) => x.setAttribute("aria-checked", e.v === +x.dataset.tv)); return; }
+    if (b.dataset.tv) { const v = +b.dataset.tv; e.v = v; /* v339: a rating is set, never cleared to unrated */
+      if (pend) { pend = false; commit(e); hit(e.k); const u = pop.querySelector('[data-tp="undo"]'); if (u) u.textContent = "Cancel, tapped by mistake"; pop.querySelectorAll('[data-tp="ok"], .trk-cnt, .trk-rel').forEach((x) => x.hidden = false); $$(`[data-tfix-n="${e.k}"]`, pop).forEach((x) => x.textContent = cnt(e.k)); }
+      else save();
+      const st = pop.querySelector("[data-tst]"); if (st) st.textContent = `Saved, ${tm(e.at)}.`; const lv = pop.querySelector("[data-tlive]"); if (lv) lv.textContent = `${p[2]} saved: ${p[5][v - 1]}.`;
+      $$("[data-tv]", pop).forEach((x) => x.setAttribute("aria-checked", e.v === +x.dataset.tv)); return; }
     if (b.dataset.yn) { const q = b.dataset.yn.slice(3), v = +b.dataset.v; e.a[q] = e.a[q] === v ? undefined : v; save(); $$(`[data-yn="${b.dataset.yn}"]`, pop).forEach((x) => x.setAttribute("aria-pressed", e.a[q] === +x.dataset.v)); }
   };
   if (isOff) { offNote(e); offPic(e); }
   /* v338: the pop stays until Done, Cancel, Escape or a tap outside it. It is a modal dialog, so a tap can't fall
      through to the Quick log buttons underneath, and a second Quick log tap can't silently replace it. */
-  pop.addEventListener("cancel", (ev) => { ev.preventDefault(); closeKeep(); });
+  pop.addEventListener("cancel", (ev) => { ev.preventDefault(); close(); });
   /* v338: close on the finished tap (click) on the dimmed area, not on finger-down, so the same tap can't land on a button underneath */
-  pop.addEventListener("click", (ev) => { if (ev.target !== pop) return; const r = pop.getBoundingClientRect(); if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) { ev.preventDefault(); ev.stopPropagation(); closeKeep(); } });
+  pop.addEventListener("click", (ev) => { if (ev.target !== pop) return; const r = pop.getBoundingClientRect(); if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) { ev.preventDefault(); ev.stopPropagation(); close(); } });
   if (pop.showModal) pop.showModal(); else pop.setAttribute("open", ""); pop.querySelector("#trk-pop-h")?.focus(); /* v338: older browsers without <dialog> */
+}
+/* ---- v339 sleep reports. In bed and Out of bed are events only. How long and how well someone slept comes from them,
+   never from those taps. A report is a normal "sleep" log entry with optional fields, so older entries still work:
+   v = 1 to 5 rating, dur = their own estimate in minutes (0 = said they didn't sleep, missing = not sure), nap = 1,
+   d = the day that sleep ended, at = when it was entered, f = when and where v and dur were last set (ql, or ci = check-in). */
+const dayAdd = (d, n) => { const x = new Date(d + "T12:00"); x.setDate(x.getDate() + n); return x.toLocaleDateString("en-CA"); };
+const okAt = (x) => typeof x === "number" && !isNaN(new Date(x)); /* a damaged time from a backup: show it as unknown, allow delete, not edit */
+const okDur = (x) => Number.isInteger(x) && x >= 0 && x <= 1440; /* a damaged backup value counts as unknown */
+const enteredOn = (e) => e.k === "sleep" ? dOf(e.at) : e.d;
+const durTxt = (m) => m === 0 ? "no sleep" : m < 60 ? `about ${m} min` : `about ${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}`;
+const sleepAns = (e) => e.v != null || e.dur != null || Object.values(e.a || {}).some((x) => x != null);
+const SLW = () => PRE.find((p) => p[0] === "sleep")[5];
+const sleepTxt = (e) => [e.nap ? "Nap" : "Main sleep", okDur(e.dur) ? durTxt(e.dur) + (e.dur ? " (your estimate)" : " (you said)") : "", SLW()[e.v - 1] ? "rated " + SLW()[e.v - 1] : ""].filter(Boolean).join(", ");
+const sleepOn = (d, nap) => [...T().log].reverse().find((e) => e.k === "sleep" && okAt(e.at) && e.d === d && !e.nap === !nap && sleepAns(e)) || null;
+const mainDurs = (from, to) => T().log.filter((e) => e.k === "sleep" && !e.nap && okDur(e.dur) && e.d >= from && e.d <= (to || today()));
+const sleepMins = (d) => { const L = mainDurs(d, d); return L.length ? L.reduce((s, e) => s + e.dur, 0) : null; };
+const sleepAvg = (nDays) => { const L = mainDurs(isoOff(-nDays + 1)); return L.length ? { mins: L.reduce((s, e) => s + e.dur, 0) / L.length, n: L.length } : null; };
+/* v339: says only what was reported. Hours are mentioned only when an estimate of hours was low; a rating alone is called a rating. */
+const lowSleepTxt = (ds) => { const m = (d) => { const x = sleepMins(d); return x != null && x < 390; }, q = (d) => T().log.some((e) => e.k === "sleep" && !e.nap && e.d === d && e.v != null && e.v <= 2) || (S().hx || []).some((e) => e.d === d && e.sleep === 1);
+  const D = ds.some(m), Q = ds.some((d) => q(d)); return D && Q ? "you rated your sleep low or put it under 6 and a half hours" : D ? "you put your sleep under 6 and a half hours" : "you rated your sleep low"; };
+const lowSleep = (d) => { const m = sleepMins(d); return (m != null && m < 390) || T().log.some((e) => e.k === "sleep" && !e.nap && e.d === d && e.v != null && e.v <= 2); };
+function parseDur(h, m) { // text in, minutes out. Blank is unknown (null), typed 0 is zero, anything unclear is an error, never a guess
+  h = String(h || "").trim().replace(",", "."); m = String(m || "").trim(); if (!h && !m) return { mins: null };
+  if (h && !/^(\d{1,2}(\.\d{1,2})?|\.\d{1,2})$/.test(h)) return { err: "Hours should be a number from 0 to 24, like 6 or 6.5.", at: "h" };
+  if (m && !/^\d{1,3}$/.test(m)) return { err: "Minutes should be a whole number, like 30.", at: "m" };
+  if (h.includes(".") && +m) return { err: "Use minutes or a decimal like 6.5, not both.", at: "m" };
+  if (h && +m > 59) return { err: "Minutes should be 0 to 59 when you also put hours.", at: "m" };
+  const t = Math.round(+(h || 0) * 60) + +(m || 0); return t > 1440 ? { err: "That's more than 24 hours. Check the numbers.", at: h ? "h" : "m" } : { mins: t };
+}
+const okDay = (d) => /^\d{4}-\d\d-\d\d$/.test(d || "") && !isNaN(new Date(d + "T12:00")) && d <= today() && d >= "2000-01-01";
+/* A length waiting in a check-in when Quick log already has a sleep for that day, and you haven't said if it's the same one. Never guessed:
+   the check-in asks, and until it's answered neither one is changed. Naps always ask, since there can be more than one. */
+const ciRef = (p) => !!p.at && T().log.some((x) => x.k === "sleep" && x.at === p.at);
+function sleepClash(p) { if (!p || ciRef(p) || p.sep) return null; const m = sleepOn(p.d || today(), p.nap); return m && (p.nap || (m.dur != null && m.dur !== p.dur)) ? m : null; }
+/* The one place a sleep report is written, for Quick log and the check-in. p holds only what changed; p.at names the entry
+   to update. Returns null (and writes nothing) unless the result is valid and has at least one answer. */
+const SF = ["d", "nap", "v", "dur", "a.wake", "a.pain", "a.bath"], sfG = (e, k) => (k.startsWith("a.") ? e.a?.[k.slice(2)] : e[k]) ?? null;
+const sfS = (e, k, x) => { const o = k.startsWith("a.") ? (e.a ||= {}) : e, q = k.replace("a.", ""); if (x == null || (k === "nap" && !x)) delete o[q]; else o[q] = x; };
+function sleepSave(p, src = "ql") {
+  if (src === "ci" && !ciRef(p) && !p.sep) { if (sleepClash(p)) return null; const m = !p.nap && sleepOn(p.d || today(), 0); if (m) p = { ...p, at: m.at }; } /* rated in Quick log while the check-in was open: the length is added to that main sleep, nothing is replaced */
+  const L = T().log, now = Date.now(), old = p.at ? L.find((x) => x.k === "sleep" && x.at === p.at) : null, was = old ? JSON.parse(JSON.stringify(old)) : null;
+  const n = was ? JSON.parse(JSON.stringify(was)) : { k: "sleep", at: now, d: today(), a: {} };
+  SF.forEach((k) => { if (!(k in p) || p[k] === sfG(n, k)) return; sfS(n, k, p[k]); if (k === "v" || k === "dur") { n.f ||= {}; if (p[k] == null) delete n.f[k]; else n.f[k] = { at: now, s: src }; } });
+  const int = (x, a, b) => x == null || (Number.isInteger(x) && x >= a && x <= b);
+  if (!okDay(n.d) || !int(n.v, 1, 5) || !int(n.dur, 0, 1440) || !sleepAns(n)) return null;
+  const e = old || n; if (old) { Object.keys(old).forEach((k) => delete old[k]); Object.assign(old, n); } else { while (L.some((x) => x.at === n.at)) n.at++; L.push(n); if (L.length > LOG_MAX) L.splice(0, L.length - LOG_MAX); }
+  if (!old && !e.nap && e.d === today()) { const tk = H.taskFor("trk:sleep"), tc = tk && H.doneTask(tk); if (tc) { e.tk = tk.id; e.tc = tc; } }
+  save(); badge("sleep"); const set = JSON.parse(JSON.stringify(e));
+  const rec = { at: e.at, set, was, tk: e.tk || null, tc: e.tc || null };
+  return { e, isNew: !old, rec, undo: () => sleepUndo(rec).msg };
+}
+/* Undo one sleep save, for the form and for a check-in. Only what that save did: anything changed since then stays. */
+function sleepUndo({ at, set, was, tk, tc }) {
+  const L = T().log, i = L.findIndex((x) => x.k === "sleep" && x.at === at), e = L[i]; if (!e) return { msg: "That sleep log is already gone." };
+  const same = (k) => sfG(e, k) === sfG(set, k); let msg = "Undone.", kept = false;
+  if (!was) { if (!SF.every(same)) return { msg: "Kept, because you changed it after saving.", kept: true }; L.splice(i, 1); if (tk && H.undoTask?.(tk, tc)) msg = "Undone. The linked task is back on your List."; }
+  else SF.forEach((k) => { if (sfG(was, k) === sfG(set, k)) return; if (!same(k)) { msg = "Undone, except what you changed after saving."; kept = true; return; } sfS(e, k, sfG(was, k)); if (k === "v" || k === "dur") { e.f ||= {}; if (was.f?.[k]) e.f[k] = was.f[k]; else delete e.f[k]; if (!Object.keys(e.f).length) delete e.f; } });
+  save(); badge("sleep"); return { msg, kept };
+}
+/* A tap that closes the form can be the first of a fast double tap. Swallow the second for a moment so it can't land on what's underneath. */
+function shield() { const f = (ev) => { ev.preventDefault(); ev.stopImmediatePropagation(); }; document.addEventListener("click", f, true); setTimeout(() => document.removeEventListener("click", f, true), 350); }
+const dayName = (d) => new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", ...(d.slice(0, 4) === today().slice(0, 4) ? {} : { year: "numeric" }) });
+/* Log sleep. o.edit = an entry to change (from Recent). o.ci = opened inside a check-in: it hands the answers back and saves nothing. */
+function sleepForm(o = {}) {
+  const ci = !!o.ci, ed = o.edit || null, st = o.st ? JSON.parse(JSON.stringify(o.st)) : { d: ed ? ed.d : today(), nap: ed?.nap ? 1 : 0, h: "", m: "", none: false, v: null, a: {}, t: {}, sel: null, oth: false };
+  const D = ["wake", "pain", "bath"], p = def("sleep"); let base = null, err = null;
+  const load = (e) => { // fill the answers you haven't touched
+    const x = e || {}; if (!st.t.dur) { st.none = x.dur === 0; st.h = x.dur ? String(Math.floor(x.dur / 60)) : ""; st.m = x.dur % 60 ? String(x.dur % 60) : ""; } if (!st.t.v) st.v = x.v ?? null; D.forEach((q) => { if (!st.t[q]) st.a[q] = x.a?.[q] ?? null; });
+  };
+  const hit1 = () => ed ? null : sleepOn(st.d, st.nap);
+  const pick = (sel) => { st.sel = sel; const m = hit1(); base = ed || (sel === "upd" ? m : null); load(base); };
+  const rematch = () => { const m = hit1(); pick(!m ? null : Object.keys(st.t).length ? null : st.nap ? "new" : "upd"); };
+  if (ed) pick(null); else if (o.st) pick(st.sel); else rematch();
+  hidePop(); document.getElementById("toast")?.classList.remove("on");
+  popK = "sleep"; const me = pop = document.createElement("dialog"); pop.className = "trk-pop slf"; pop.setAttribute("aria-labelledby", "trk-pop-h");
+  const yd = dayAdd(today(), -1), ck = !ci && (S().hx || []).filter((e) => e.d === st.d && e.sleep).pop();
+  function paint() {
+    const m = hit1(), fid = document.activeElement && me.contains(document.activeElement) ? document.activeElement.id : "", oth = st.oth || (st.d !== today() && st.d !== yd), r = (on, at, l) => `<button type="button" role="radio" id="slf-${at.replace(/\W/g, "")}" aria-checked="${on}" data-sf="${at}">${l}</button>`;
+    const by = (k) => base?.f?.[k] ? ` ${base.f[k].s === "ci" ? "Added in a check-in" : "Set in Quick log"}, ${dOf(base.f[k].at) === today() ? tm(base.f[k].at) : dayName(dOf(base.f[k].at))}.` : "";
+    me.innerHTML = `<h2 id="trk-pop-h" tabindex="-1">${ed ? "Change this sleep" : ci ? "About how long did you sleep?" : "Log sleep"}</h2>
+      <p class="sm muted">${ci ? "Optional. This saves when you finish the check-in." : "Add what you know, now or later. A best guess is fine. Nothing saves until you tap Save."}</p>
+      <div class="slf-g"><span class="slf-l" id="slf-dl">${st.nap ? "Nap ended" : "This sleep ended"}: <b>${okDay(st.d) ? esc(dayName(st.d)) : "pick a day"}</b></span><div class="chips" role="radiogroup" aria-labelledby="slf-dl">${r(!oth && st.d === today(), "d:0", "Today")}${r(!oth && st.d === yd, "d:1", "Yesterday")}${r(oth, "d:x", "Other day")}</div>${oth ? `<label class="fld slf-date"><span class="sm">Day it ended</span><input type="date" id="slf-date" max="${today()}" value="${esc(st.d)}"></label>` : ""}</div>
+      <div class="chips" role="radiogroup" aria-label="Kind of sleep">${r(!st.nap, "k:0", "Main sleep")}${r(!!st.nap, "k:1", "Nap")}</div>
+      ${m ? `<div class="slf-dup" role="group" aria-label="Already logged"><p class="sm"><b>Already logged for ${esc(st.d === today() ? "today" : dayName(st.d))}:</b> ${esc(sleepTxt(m))}.</p><div class="chips" role="radiogroup" aria-label="Change that one or add another">${r(st.sel === "upd", "s:upd", "Change that one")}${r(st.sel === "new", "s:new", "Add a separate one")}</div></div>` : ""}
+      <fieldset class="slf-g"><legend class="slf-l">${ci ? "Your best guess" : "About how long did you sleep?"}</legend><div class="slf-hm"><label><input type="text" inputmode="decimal" autocomplete="off" maxlength="5" id="slf-h" value="${esc(st.h)}" aria-describedby="slf-hint slf-err"><span>hours</span></label><label><input type="text" inputmode="numeric" autocomplete="off" maxlength="3" id="slf-m" value="${esc(st.m)}" aria-describedby="slf-hint slf-err"><span>minutes</span></label><button type="button" class="slf-no" id="slf-none" aria-pressed="${st.none}" data-sf="none">No sleep</button></div><p class="sm muted" id="slf-hint">Your own estimate, not measured. Not sure? Leave it blank.${esc(by("dur"))}</p></fieldset>
+      ${ci ? "" : `<div class="slf-g"><span class="slf-l" id="slf-ql">How well did you sleep?</span><div class="trk-sc" role="radiogroup" aria-labelledby="slf-ql">${p[5].map((l, i) => `<button type="button" role="radio" id="slf-v${i + 1}" aria-checked="${st.v === i + 1}" data-tv="${i + 1}" class="tv" style="--tv:${i}"><b>${i + 1}</b><span>${esc(l)}</span></button>`).join("")}</div>${by("v") || ck ? `<p class="sm muted">${esc(by("v").trim())}${ck && !st.nap ? ` Your check-in that day said ${["bad", "OK", "good"][ck.sleep - 1]}.` : ""}</p>` : ""}</div>
+      ${p[3].map(([q, l]) => `<div class="trk-q"><span id="slf-q-${q}">${esc(l)}</span><span class="yn" role="group" aria-labelledby="slf-q-${q}">${[[1, "Yes"], [0, "No"]].map(([x, t]) => `<button type="button" id="slf-${q}${x}" data-yn="tq-${q}" data-v="${x}" aria-pressed="${st.a[q] === x}">${t}</button>`).join("")}</span></div>`).join("")}`}
+      <p class="slf-err" id="slf-err" role="alert">${err ? esc(err.err) : ""}</p>
+      <div class="cta-row"><button type="button" class="btn ghost" data-tp="undo">Cancel</button><button type="button" class="btn primary" data-tp="ok">${ci ? "Use this" : base ? "Save changes" : "Save"}</button></div>`;
+    if (err) { const i = err.at && $("#slf-" + err.at, me), g = i ? i.closest(".slf-g") : $(".slf-dup", me); i?.setAttribute("aria-invalid", "true"); g?.append($("#slf-err", me)); } /* next to what needs fixing */
+    ["h", "m"].forEach((k) => { const i = $("#slf-" + k, me); i.oninput = () => { st[k] = i.value; st.t.dur = 1; if (st.none) { st.none = false; $("#slf-none", me).setAttribute("aria-pressed", "false"); } clr(); }; i.onkeydown = (ev) => { if (ev.key === "Enter") { ev.preventDefault(); go(); } }; });
+    const dt = $("#slf-date", me); if (dt) dt.onchange = () => { st.d = dt.value; clr(); if (okDay(st.d)) rematch(); else if (!ed) { st.sel = null; base = null; } paint(); };
+    if (fid) document.getElementById(fid)?.focus({ preventScroll: true });
+  }
+  const clr = () => { err = null; const x = $("#slf-err", me); if (x) x.textContent = ""; $$("[aria-invalid]", me).forEach((i) => i.removeAttribute("aria-invalid")); };
+  const fail = (msg, at, foc) => { err = { err: msg, at }; paint(); $(foc || "#slf-" + at, me)?.focus(); };
+  const done = () => { if (ci || ed) { hidePop(); H.render(); o.back?.(); } else closeKeep(); };
+  const drop = () => { done(); if (!ci) toast("Not saved."); };
+  function go() {
+    if (!okDay(st.d)) { st.oth = true; return fail("Pick a day that isn't in the future.", "date"); }
+    const u = st.none ? { mins: 0 } : parseDur(st.h, st.m); if (u.err) return fail(u.err, u.at);
+    if (hit1() && !st.sel) return fail("There's already one for that day. Pick: change that one, or add a separate one.", null, '[data-sf="s:upd"]');
+    if (ci ? u.mins == null && !base : !base && u.mins == null && st.v == null && !D.some((q) => st.t[q] && st.a[q] != null)) return fail(ci ? "Add about how long, or tap Cancel." : "Add how long or how well you slept, or answer one question. Or tap Cancel.", "h");
+    const now = { d: st.d, nap: st.nap || null, dur: u.mins, ...(ci ? {} : { v: st.v, "a.wake": st.a.wake ?? null, "a.pain": st.a.pain ?? null, "a.bath": st.a.bath ?? null }) }, ch = base ? { at: base.at } : {};
+    Object.keys(now).forEach((k) => { if (!base ? now[k] != null : now[k] !== sfG(base, k)) ch[k] = now[k]; });
+    if (base && Object.keys(ch).length === 1) { shield(); if (ci) o.ci(null); done(); if (!ci) toast("Nothing changed."); return; }
+    if (base && !["v", "dur", "a.wake", "a.pain", "a.bath"].some((k) => (k in ch ? ch[k] : sfG(base, k)) != null)) return fail("Keep at least one answer. To remove this sleep, use Recent in Trackers.", "h");
+    if (base) { ch.d = st.d; ch.nap = st.nap || null; } /* so it still lands on the right day if that entry was deleted meanwhile */
+    if (ci && st.sel === "new") ch.sep = 1; if (ci) { shield(); o.ci({ p: ch, st, txt: `${st.nap ? "Nap, " : ""}${u.mins == null ? "length removed" : durTxt(u.mins)}${st.d === today() ? "" : ", ended " + dayName(st.d)}${base ? " (changes the one already logged)" : ""}` }); done(); return; }
+    const R = sleepSave(ch); if (!R) return fail("That didn't save. Check the numbers.", "h");
+    shield(); done(); toast(`${R.isNew ? "Saved" : "Changed"}: ${sleepTxt(R.e)}${R.e.d === today() ? "" : ", ended " + dayName(R.e.d)}.`, () => { const t = R.undo(); H.render(); toast(t); });
+  }
+  me.onclick = (ev) => {
+    if (ev.target === me) { const r = me.getBoundingClientRect(); if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) { ev.preventDefault(); ev.stopPropagation(); shield(); drop(); } return; }
+    const b = ev.target.closest("button"); if (!b) return;
+    if (b.dataset.tp === "undo") { shield(); drop(); return; } if (b.dataset.tp === "ok") { go(); return; }
+    clr(); const f = b.dataset.sf;
+    if (b.dataset.tv) { const v = +b.dataset.tv; st.v = st.v === v ? null : v; st.t.v = 1; }
+    else if (b.dataset.yn) { const q = b.dataset.yn.slice(3), v = +b.dataset.v; st.a[q] = st.a[q] === v ? null : v; st.t[q] = 1; }
+    else if (f === "none") { st.none = !st.none; st.h = st.m = ""; st.t.dur = 1; }
+    else if (f === "d:x") st.oth = true;
+    else if (f?.startsWith("d:")) { st.oth = false; st.d = f === "d:0" ? today() : yd; rematch(); }
+    else if (f?.startsWith("k:")) { st.nap = +f.slice(2); rematch(); }
+    else if (f?.startsWith("s:")) pick(f.slice(2));
+    paint(); if (f === "d:x") $("#slf-date", me)?.focus();
+  };
+  me.addEventListener("cancel", (ev) => { ev.preventDefault(); drop(); });
+  paint(); document.body.appendChild(me); if (me.showModal) me.showModal(); else me.setAttribute("open", ""); $("#trk-pop-h", me).focus();
+}
+/* The check-in's sleep length. pend is held by the check-in and written by sleepSave only when it finishes. */
+function sleepCk(pend) {
+  if (!uses("sleep")) return ""; const e = sleepOn(today(), 0), cl = pend && sleepClash(pend.p);
+  return `<div class="slf-ck">${e ? `<p class="sm">Already in Quick log for today: ${esc(sleepTxt(e))}.</p>` : ""}${pend ? `<p class="sm" role="status">Added here: <b>${esc(pend.txt)}</b>. ${cl ? `But Quick log has ${esc(sleepTxt(cl))} for that day. Is it the same sleep?` : "Saves when you finish."}</p>${cl ? `<button type="button" class="btn ghost sm" id="sr-slps">Same sleep, use this length</button><button type="button" class="btn ghost sm" id="sr-slpn">A separate sleep</button>` : ""}` : ""}<button type="button" class="btn ghost sm" id="sr-slp">${pend ? "Change how long" : e?.dur != null ? "Change how long I slept" : "Add about how long"}</button>${pend ? `<button type="button" class="btn ghost sm" id="sr-slpx">Take it off</button>` : ""}</div>`;
+}
+/* In bed to Out of bed intervals. Only a clean pair counts: no second In bed or Out of bed nearby that hints at a missing
+   tap, no counts added by hand, 1 to 16 hours. It is the time between two taps, not sleep. */
+function bedPairs(from) {
+  const L = T().log.filter((e) => (e.k === "bed" || e.k === "up") && !e.fix && e.at >= from - 864e5).sort((a, b) => a.at - b.at), out = [];
+  const again = (x, y, h) => x && y && x.k === y.k && y.at - x.at > 6e5 && y.at - x.at < h * 36e5;
+  for (let i = 0; i < L.length - 1; i++) { const b = L[i], u = L[i + 1]; if (b.at < from || b.k !== "bed" || u.k !== "up" || again(L[i - 1], b, 16) || again(u, L[i + 2], 6)) continue; const h = (u.at - b.at) / 36e5; if (h > 1 && h < 16) out.push({ bed: b.at, up: u.at, h }); }
+  return out;
 }
 // v262: a photo with a Felt off log (a rash, swelling, a flare). Shows in Recent and the doctor summary.
 function offPic(e) {
@@ -154,24 +309,32 @@ function auto(k, src, lk) {
   if (k === "eat" && T().log.some((e) => e.k === "eat" && Math.abs(now - e.at) < 36e5)) return null; // v299: one Ate per meal, whether it came from Food, the List, or a tap
   const e = { k, at: now, d: today(), a: {}, auto: src }; if (lk) e.lk = lk; T().log.push(e); save(); return e;
 }
-function offFrom(syms, src) { // v179: check-in "Sick"/"Dizzy" and Feeling sick saves. One Felt off per day; later ones add symptoms.
+const offFrom = (syms, src) => { const r = offAdd(syms, src); return r && r.isNew ? r.e : null; };
+/* v339: undo for a check-in's Felt off. True when something was kept because it changed since. */
+function offUndo({ at, isNew, added, snap }) {
+  const L = T().log, i = L.findIndex((x) => x.k === "off" && x.at === at), e = L[i]; if (!e) return false; let kept = false;
+  if (isNew && JSON.stringify(e) === snap) L.splice(i, 1);
+  else { if (isNew) kept = true; e.s = (e.s || []).filter((k) => !added.includes(k)); }
+  save(); badge("off"); return kept;
+}
+function offAdd(syms, src) { // v179: check-in "Sick"/"Dizzy" and Feeling sick saves. One Felt off per day; later ones add symptoms.
   if (!on() || !T().use.off) return null;
   const AL = { spin: "dizzy", sneeze: "nose", sinus: "nose", itcheye: "nose", phlegm: "cough", fog: "wiped" }, S2 = [...new Set((syms || []).map((k) => AL[k] || k).filter((k) => OL[k]))], d = today(), L = T().log;
   let e = [...L].reverse().find((x) => x.k === "off" && x.d === d);
-  if (e) { e.s ||= []; S2.forEach((k) => { if (!e.s.includes(k)) e.s.push(k); }); save(); return null; }
-  e = { k: "off", at: Date.now(), d, a: {}, auto: src, s: S2 }; L.push(e); save(); return e;
+  if (e) { e.s ||= []; const added = S2.filter((k) => !e.s.includes(k)); e.s.push(...added); save(); return { e, at: e.at, isNew: false, added }; }
+  e = { k: "off", at: Date.now(), d, a: {}, auto: src, s: S2 }; L.push(e); save(); return { e, at: e.at, isNew: true, added: S2.slice(), snap: JSON.stringify(e) };
 }
 function unauto(src, at) { const L = T().log, j = L.findIndex((e) => e.auto === src && Math.abs(e.at - at) < 5000); if (j >= 0) { L.splice(j, 1); save(); } }
 function fromTask(key, lk) { const k = key.replace(/^trk:/, ""); if (def(k)) { const e = { k, at: Date.now(), d: today(), a: {} }; if (lk) e.lk = lk; T().log.push(e); save(); } }
 /* v338: Undo of a task completion removes only the entries that completion made (same lk). An entry you added details to
    stays, unlinked. Returns how many were kept. */
-const touched = (e) => Object.values(e.a || {}).some((v) => v != null) || e.v != null || (e.mi || []).length || (e.s || []).length || e.sev != null || !!e.pic;
+const touched = (e) => Object.values(e.a || {}).some((v) => v != null) || e.v != null || e.dur != null || (e.mi || []).length || (e.s || []).length || e.sev != null || !!e.pic;
 function unlink(lk) { if (!lk) return 0; const L = T().log; let kept = 0; for (let i = L.length - 1; i >= 0; i--) if (L[i].lk === lk) { if (touched(L[i])) { delete L[i].lk; kept++; } else L.splice(i, 1); } save(); return kept; }
 
 // v241: what each button means, for the Quick log legend
-const MEAN = { bed: "Tap when you go to bed.", up: "Tap when you get up for the day.", sleep: "Rate how you slept.", meds: "Tap when you take your meds.", eat: "Tap when you eat.", bath: "Tap after a bathroom trip.", water: "Tap after a glass of water.", teeth: "Tap after you brush.", wash: "Tap after a shower or wash.", move: "Tap after a walk, stretch, or exercise.", tidy: "Tap after cleaning or chores.", flare: "Tap when pain spikes.", crash: "Tap when your energy suddenly drops.", off: "Tap when you feel sick or off, then pick what's wrong.", mood: "Rate your mood.", stress: "Rate your stress." };
+const MEAN = { bed: "Tap when you get in bed, even if you're not sleeping yet.", up: "Tap when you get out of bed. That may not be when you woke up.", sleep: "Add about how long and how well you slept, now or later.", meds: "Tap when you take your meds.", eat: "Tap when you eat.", bath: "Tap after a bathroom trip.", water: "Tap after a glass of water.", teeth: "Tap after you brush.", wash: "Tap after a shower or wash.", move: "Tap after a walk, stretch, or exercise.", tidy: "Tap after cleaning or chores.", flare: "Tap when pain spikes.", crash: "Tap when your energy suddenly drops.", off: "Tap when you feel sick or off, then pick what's wrong.", mood: "Rate your mood.", stress: "Rate your stress." };
 const legend = (L) => `<ul class="trk-leg">${L.map((p) => `<li><span class="trk-li"><svg viewBox="0 0 24 24" aria-hidden="true">${I[p[0]] || I.dot}</svg></span><span><b>${esc(p[1])}</b> <span class="muted">${esc(MEAN[p[0]] || "Tap when it happens.")}</span></span></li>`).join("")}</ul>`;
-const witTop = `<p>Tap a button when something happens. It saves the time. That's all.</p><ul><li>Some buttons ask a quick yes-or-no question or two after. You can skip them.</li><li>A small number on a button is how many times you logged it today.</li><li>Patterns shows what lines up over days, like sleep and pain. A clue, not proof.</li></ul>`;
+const witTop = `<p>Tap a button when something happens. It saves the time. That's all.</p><ul><li>In bed and Out of bed save those times only. They don't say when you fell asleep, so the app never turns them into hours slept.</li><li>Some buttons ask a quick yes-or-no question or two after. You can skip them.</li><li>A small number on a button is how many times you logged it today.</li><li>Patterns shows what lines up over days, like sleep and pain. A clue, not proof.</li></ul>`;
 function witPop() {
   let d = document.getElementById("trk-wit"); if (!d) { d = document.createElement("dialog"); d.id = "trk-wit"; d.className = "mini wit-d"; d.setAttribute("aria-label", "What is Quick log?"); document.body.appendChild(d); }
   d.innerHTML = `<h2 tabindex="-1">What is Quick log?</h2><div class="wit-b">${witTop}<h3 class="trk-lh">What the buttons mean</h3>${legend(used())}</div><div class="cta-row"><button class="btn ghost" data-tw-go>See patterns</button><button class="btn ghost" data-tw-x>Close</button></div>`;
@@ -182,7 +345,7 @@ function witPop() {
 // ---- buttons ----
 function row(cls) {
   const U = used(); if (!U.length) return "";
-  const n = (k) => T().log.filter((e) => e.k === k && e.d === today()).length;
+  const n = cnt;
   return `<div class="trk-row ${cls || ""}">${U.map((p) => `<button class="trk-b" data-trk="${p[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[p[0]] || I.dot}</svg><span>${esc(p[1])}</span><span class="sr">, log ${esc(p[2])}</span>${n(p[0]) ? `<i>${cntH(n(p[0]))}</i>` : ""}</button>`).join("")}</div>`;
 }
 function todayRow() {
@@ -243,8 +406,8 @@ const mins = (at) => { const d = new Date(at); return d.getHours() * 60 + d.getM
 const med = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; };
 const hm = (m) => { m = ((Math.round(m) % 1440) + 1440) % 1440; const d = new Date(2000, 0, 1, Math.floor(m / 60), m % 60); return d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }); };
 function stats(k, nDays) {
-  const from = isoOff(-nDays + 1), L = T().log.filter((e) => e.k === k && e.d >= from); if (!L.length) return null;
-  const first = L[0].d, span = Math.max(1, Math.round((new Date(today() + "T00:00") - new Date(first + "T00:00")) / 864e5) + 1);
+  const from = isoOff(-nDays + 1), L = T().log.filter((e) => e.k === k && e.d >= from && !e.nap); if (!L.length) return null;
+  const first = L.reduce((m, e) => e.d < m ? e.d : m, L[0].d), span = Math.max(1, Math.round((new Date(today() + "T00:00") - new Date(first + "T00:00")) / 864e5) + 1);
   const byD = {}; L.forEach((e) => byD[e.d] = (byD[e.d] || 0) + 1);
   const out = { n: L.length, perDay: L.length / span, days: Object.keys(byD).length, span, byD };
   if (["bed", "up", "meds"].includes(k)) { const t = L.map((e) => { const m = mins(e.at); return k === "bed" && m < 720 ? m + 1440 : m; }); out.usual = hm(med(t)); }
@@ -254,10 +417,12 @@ function stats(k, nDays) {
   return out;
 }
 function sleepHours(nDays) {
-  const from = Date.now() - nDays * 864e5, L = T().log.filter((e) => (e.k === "bed" || e.k === "up") && e.at >= from).sort((a, b) => a.at - b.at), hrs = [];
-  for (let i = 0; i < L.length - 1; i++) if (L[i].k === "bed" && L[i + 1].k === "up") { const h = (L[i + 1].at - L[i].at) / 36e5; if (h > 1 && h < 16) hrs.push(h); }
+  const hrs = bedPairs(Date.now() - nDays * 864e5).map((x) => x.h);
   return hrs.length ? { avg: hrs.reduce((s, x) => s + x, 0) / hrs.length, n: hrs.length } : null;
 }
+const bedLine = (sh) => `Between In bed and Out of bed taps: about ${sh.avg.toFixed(1)} hours on average, from ${sh.n} clear pair${sh.n === 1 ? "" : "s"}. That can include phone time or lying awake. It isn't how long you slept`;
+function napLine(from) { const N = T().log.filter((e) => e.k === "sleep" && e.nap && e.d >= from), D = N.filter((e) => okDur(e.dur)); return N.length ? `naps logged: ${N.length}${D.length ? `, ${durTxt(Math.round(D.reduce((s, e) => s + e.dur, 0) / D.length))} on average (my estimate, ${D.length} with a length)` : ""}` : ""; }
+function durLine(from) { const L = mainDurs(from).map((e) => e.dur); if (!L.length) return ""; const z = L.filter((x) => !x).length; return `how long, my own estimate, not measured: ${L.length > 1 ? `${durTxt(Math.round(L.reduce((s, x) => s + x, 0) / L.length))} on average over ${L.length} (${durTxt(Math.min(...L)).replace("about ", "")} to ${durTxt(Math.max(...L)).replace("about ", "")})` : `${durTxt(L[0])}, logged once`}${z && L.length > 1 ? `, no sleep ${z === 1 ? "once" : z + " times"}` : ""}`; }
 // Rated trackers vs pain: average rating on higher-pain days (5+) vs lower, only with 4+ days each way and a real gap
 function valPain(k, L) {
   const D = H.hxDays?.() || [], P = {}; D.forEach((d) => { if (d.pain != null) P[d.d] = d.pain; });
@@ -310,13 +475,15 @@ function offFlags(nDays, only) {
 }
 function lineFor(p, nDays) {
   if (p[0] === "off") return offLine(nDays);
-  const s = stats(p[0], nDays); if (!s) return "";
+  const sf = isoOff(-nDays + 1), nap = p[0] === "sleep" ? napLine(sf) : "", s = stats(p[0], nDays); if (!s) return nap ? `Sleep: ${nap}.` : "";
   const dl = (d) => new Date(d + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }); const base = `${s.span} calendar day${s.span === 1 ? "" : "s"}, ${dl(isoOff(-s.span + 1))} to ${dl(today())}, counted from the first log`; /* v328: say what the rate is out of */
   const bits = [`${s.perDay >= 1 ? `about ${s.perDay.toFixed(1)} a day (${s.n} log${s.n === 1 ? "" : "s"} over ${base})` : `logged on ${s.days} of ${base}`}`];
-  if (s.avg != null) { bits.push(`average ${s.avg.toFixed(1)} of 5 (1 ${p[5][0].toLowerCase()}, 5 ${p[5][4].toLowerCase()})`); if (s.hi) bits.push(`${p[0] === "stress" ? "a lot or more" : (p[5][1] + " or " + p[5][0]).toLowerCase()} ${s.hi} of ${s.rated} times`); if (s.vpain) bits.push(s.vpain); }
+  if (p[0] === "sleep") { const d = durLine(sf); if (d) bits.push(d); }
+  if (s.avg != null) { bits.push(`${p[0] === "sleep" ? "how well: " : ""}average ${s.avg.toFixed(1)} of 5 (1 ${p[5][0].toLowerCase()}, 5 ${p[5][4].toLowerCase()})`); if (s.hi) bits.push(`${p[0] === "stress" ? "a lot or more" : (p[5][1] + " or " + p[5][0]).toLowerCase()} ${s.hi} of ${s.rated} times`); if (s.vpain) bits.push(s.vpain); }
   if (s.usual) bits.push(`usually around ${s.usual}`);
   if (s.missed) bits.push(`${s.missed} day${s.missed === 1 ? "" : "s"} with none logged`);
   if (s.q?.length) bits.push(...s.q);
+  if (nap) bits.push(nap);
   const pl = p[5] ? "" : painLink(p[0], nDays); if (pl) bits.push(pl);
   return `${p[2]}: ${bits.join("; ")}.`;
 }
@@ -333,18 +500,18 @@ function lines(from) { // doctor summary
   const L = all().map((p) => lineFor(p, nDays)).filter(Boolean), sh = sleepHours(nDays), A = ansLines(nDays);
   if (!L.length && !A.length && !H.nightLine?.(nDays)) return [];
   const OF = T().use.off || T().log.some((e) => e.k === "off") ? offFlags(nDays) : [];
-  return ["", "Tracked with one-tap logs (self-reported):", ...L.map((x) => "- " + x), ...OF.map((x) => "- Noted: " + x.split(". ")[0] + "."), ...(sh ? [`- Time in bed, from Bed and Up taps (not measured sleep): about ${sh.avg.toFixed(1)} hours a night (${sh.n} nights).`] : []), ...(H.nightLine?.(nDays) ? ["- " + H.nightLine(nDays)] : []), ...A.map((x) => "- " + x)];
+  return ["", "Tracked with one-tap logs (self-reported):", ...L.map((x) => "- " + x), ...OF.map((x) => "- Noted: " + x.split(". ")[0] + "."), ...(sh ? [`- ${bedLine(sh)}.`] : []), ...(H.nightLine?.(nDays) ? ["- " + H.nightLine(nDays)] : []), ...A.map((x) => "- " + x)];
 }
 
 // ---- Trackers screen ----
-let addOpen = false, fixOpen = false;
+let recL = [], addOpen = false, fixOpen = false;
 function view() {
   const t = T(), sh = sleepHours(14);
   const chip = (id, v, l) => `<button role="radio" aria-checked="${v}" data-tset="${id}">${l}</button>`;
-  const head = `<section class="list-h"><div><p class="eyebrow">Health</p><h1>Trackers</h1><p class="muted">One tap when you go to bed, eat, take meds, or hit the bathroom. Add yes/no questions when pain or energy is off. Over a couple of weeks, patterns show up. Everything stays on this phone.</p></div></section>
+  const head = `<section class="list-h"><div><p class="eyebrow">Health</p><h1>Trackers</h1><p class="muted">One tap when you get in bed, eat, take meds, or hit the bathroom. Add yes/no questions when pain or energy is off. Over a couple of weeks, patterns show up. Everything stays on this phone.</p></div></section>
     <div class="fld"><span>Trackers</span><div class="chips" role="radiogroup" aria-label="Trackers">${chip("on", !!t.on, "On")}${chip("off", !t.on, "Off")}</div></div>`;
   if (!t.on) return head + `<p class="muted sm">Off. Nothing is tracked and nothing shows up anywhere else.${t.log.length ? ` Your ${t.log.length} earlier logs are kept until you delete them.` : ""}</p>${t.log.length ? `<button class="btn ghost sm" id="trk-del">Delete tracker data</button>` : ""}`;
-  const U = used(), recent = t.log.slice(-8).reverse();
+  const U = used(), recent = recL = [...t.log.slice(-8).reverse(), ...t.log.slice(0, -8).filter((e) => e.k === "sleep" && !okAt(e.at)).slice(-12)]; /* damaged sleep times stay in reach however many logs come after */
   return head + `
     ${U.length ? `<details class="wit trk-wit"><summary>What the buttons mean</summary><div class="wit-b">${witTop}${legend(U)}</div></details>` : ""}
     <section class="pn-wrap"><h2>What to track</h2><p class="muted sm">Pick only what helps. Fewer is better. Felt off is for sick days, headaches, nausea, and other small stuff; a check-in that says sick or dizzy logs it for you. Move and Tidy also log themselves when you check off a walk, exercise, or chore on your list, a routine like the 10-minute reset, or a set on the Exercise screen.</p>
@@ -352,12 +519,12 @@ function view() {
       ${addOpen ? `<form class="mic-row trk-addf" id="trk-addf"><input id="trk-name" maxlength="20" placeholder="Like: Headache, Spasm, Pregabalin" autocomplete="off"><button class="btn primary">Add</button></form>` : ""}
     </section>
     ${U.length ? `<section class="pn-wrap"><h2>Log it</h2>${row()}</section>
-    <details class="fold trk-fixf"${fixOpen ? " open" : ""}><summary><b>Fix today's counts</b><span class="muted sm">Counted something by accident? Take it off here.</span></summary><ul class="trk-fix">${U.map((p) => `<li><span>${esc(p[1])}</span><b data-tfix-n="${p[0]}">${cnt(p[0])}</b><button type="button" class="btn ghost" data-tfix="${p[0]}" data-by="-1"${cnt(p[0]) ? "" : " disabled"} aria-label="One fewer ${esc(p[1])} today">−</button><button type="button" class="btn ghost" data-tfix="${p[0]}" data-by="1" aria-label="One more ${esc(p[1])} today">+</button></li>`).join("")}</ul></details>` : ""}
+    <details class="fold trk-fixf"${fixOpen ? " open" : ""}><summary><b>Fix today's counts</b><span class="muted sm">Counted something by accident? Take it off here.</span></summary><ul class="trk-fix">${U.map((p) => `<li><span>${esc(p[1])}</span><b data-tfix-n="${p[0]}">${cnt(p[0])}</b><button type="button" class="btn ghost" data-tfix="${p[0]}" data-by="-1"${cnt(p[0]) ? "" : " disabled"} aria-label="One fewer ${esc(p[1])} today">−</button>${p[5] ? "" : `<button type="button" class="btn ghost" data-tfix="${p[0]}" data-by="1" aria-label="One more ${esc(p[1])} today">+</button>`}</li>`).join("")}</ul></details>` : ""}
     <div class="fld"><span>Show Quick log on Today</span><div class="chips" role="radiogroup" aria-label="Show on Today">${chip("today1", !!t.today, "Yes")}${chip("today0", !t.today, "No")}</div></div>
     <div class="fld"><span>Yes/no questions after a rough check-in</span><div class="chips" role="radiogroup" aria-label="Yes/no questions">${chip("ask1", !!t.ask, "Yes")}${chip("ask0", !t.ask, "No")}</div></div>
     ${U.some((p) => p[4]) ? `<section class="pn-wrap"><h2>Link to your list</h2><p class="muted sm">Adds a daily task. Checking it off logs the tracker, and logging the tracker checks it off.</p><div class="cta-row">${U.filter((p) => p[4]).map((p) => H.taskFor("trk:" + p[0]) ? `<span class="muted sm">${esc(p[4])}: on your list</span>` : `<button class="btn ghost sm" data-tlink="${p[0]}">Add "${esc(p[4])}"</button>`).join("")}</div></section>` : ""}
-    <section class="fx-sec"><h2>Patterns, last 14 days</h2>${(() => { const L = [...all().map((p) => lineFor(p, 14)), H.nightLine?.(14) || ""].filter(Boolean), A = ansLines(14); return L.length || A.length || sh ? `<ul class="hx-pat">${L.map((x) => `<li>${esc(x)}</li>`).join("")}${sh ? `<li>Time in bed, from Bed and Up taps (not measured sleep): about ${sh.avg.toFixed(1)} hours a night, from ${sh.n} pairs.</li>` : ""}${A.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${(() => { const F = offFlags(30); return F.length ? `<div class="trk-worth"><h3>Worth mentioning</h3><ul class="hx-pat">${F.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""; })()}<p class="muted fine">From your own taps. A hint worth mentioning to your doctor, not proof. These also go in the doctor summary.</p>` : `<p class="muted sm">Nothing yet. Tap a few logs and check back in a few days.</p>`; })()}</section>
-    ${recent.length ? `<section class="fx-sec"><h2>Recent</h2><ul class="trk-recent">${recent.map((e) => { const p = def(e.k); return `<li>${e.pic && window.NMPic ? window.NMPic.thumb(e.pic, "Felt off " + (e.d === today() ? "today" : e.d), e.par, "", "skin") : ""}<span><b>${esc(p ? p[2] : e.k)}</b> <span class="muted sm">${esc(e.d === today() ? "Today" : e.d)} ${esc(tm(e.at))}${e.auto ? " · auto" : ""}${e.k === "off" && e.s?.length ? ` · ${esc(e.s.map((k) => OL[k]?.toLowerCase() || k).join(", "))}` : ""}${e.k === "off" && e.sev ? ` · ${SEV[e.sev - 1].toLowerCase()}` : ""}${e.v != null && p?.[5] ? ` · ${+e.v} ${esc(p[5][e.v - 1].toLowerCase())}` : ""}${Object.entries(e.a || {}).filter(([, v]) => v != null).map(([q, v]) => ` · ${esc((p?.[3].find((x) => x[0] === q)?.[1] || q).replace(/\?$/, "").toLowerCase())}: ${v ? "yes" : "no"}`).join("")}</span></span><button class="icon-btn" data-tdel="${e.at}" aria-label="Delete this log">&times;</button></li>`; }).join("")}</ul></section>` : ""}
+    <section class="fx-sec"><h2>Patterns, last 14 days</h2>${(() => { const L = [...all().map((p) => lineFor(p, 14)), H.nightLine?.(14) || ""].filter(Boolean), A = ansLines(14); return L.length || A.length || sh ? `<ul class="hx-pat">${L.map((x) => `<li>${esc(x)}</li>`).join("")}${sh ? `<li>${esc(bedLine(sh))}.</li>` : ""}${A.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${(() => { const F = offFlags(30); return F.length ? `<div class="trk-worth"><h3>Worth mentioning</h3><ul class="hx-pat">${F.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""; })()}<p class="muted fine">From your own taps. A hint worth mentioning to your doctor, not proof. These also go in the doctor summary.</p>` : `<p class="muted sm">Nothing yet. Tap a few logs and check back in a few days.</p>`; })()}</section>
+    ${recent.length ? `<section class="fx-sec"><h2>Recent</h2><ul class="trk-recent">${recent.map((e, ri) => { const p = def(e.k), at = okAt(e.at); return `<li>${e.pic && window.NMPic ? window.NMPic.thumb(e.pic, "Felt off " + (e.d === today() ? "today" : e.d), e.par, "", "skin") : ""}<span><b>${esc(p ? p[2] : e.k)}</b> <span class="muted sm">${!at ? `${esc(okDay(e.d) ? e.d : "day unknown")} · time damaged, so it can only be deleted` : e.k === "sleep" && e.d !== dOf(e.at) ? `ended ${esc(e.d)} · logged ${esc(dOf(e.at) === today() ? "today" : dOf(e.at))}` : esc(e.d === today() ? "Today" : e.d)} ${at ? esc(tm(e.at)) : ""}${e.nap ? " · nap" : ""}${okDur(e.dur) ? ` · ${durTxt(e.dur)}${e.dur ? " (your estimate)" : ""}` : ""}${e.auto ? " · auto" : ""}${e.k === "off" && e.s?.length ? ` · ${esc(e.s.map((k) => OL[k]?.toLowerCase() || k).join(", "))}` : ""}${e.k === "off" && e.sev ? ` · ${SEV[e.sev - 1].toLowerCase()}` : ""}${p?.[5]?.[e.v - 1] ? ` · ${+e.v} ${esc(p[5][e.v - 1].toLowerCase())}` : ""}${Object.entries(e.a || {}).filter(([, v]) => v != null).map(([q, v]) => ` · ${esc((p?.[3].find((x) => x[0] === q)?.[1] || q).replace(/\?$/, "").toLowerCase())}: ${v ? "yes" : "no"}`).join("")}</span></span>${e.k === "sleep" && at ? `<button type="button" class="btn ghost sm" data-tsl="${+e.at}" aria-label="Change this sleep log">Change</button>` : ""}<button class="icon-btn" data-tdel="${ri}" aria-label="Delete this log">&times;</button></li>`; }).join("")}</ul></section>` : ""}
     <button class="btn ghost sm" id="trk-del">Delete tracker data</button>`;
 }
 function bView(m) {
@@ -367,15 +534,17 @@ function bView(m) {
   const a = $("#trk-add", m); if (a) a.onclick = () => { addOpen = !addOpen; H.render(); if (addOpen) $("#trk-name")?.focus(); };
   const f = $("#trk-addf", m); if (f) f.onsubmit = (e) => { e.preventDefault(); const n = $("#trk-name", m).value.trim(); if (!n) return; const k = "c" + Date.now().toString(36); t.custom.push({ k, name: n.slice(0, 20) }); t.use[k] = true; addOpen = false; save(); H.render(); toast(`Tracking ${n}.`); };
   $$("[data-tlink]", m).forEach((b) => b.onclick = () => { const p = def(b.dataset.tlink); H.addTask({ title: p[4], trk: "trk:" + p[0], rep: 1, cat: "selfcare", mins: 5, eff: 1 }); H.render(); });
-  $$("[data-tdel]", m).forEach((b) => b.onclick = () => { const at = +b.dataset.tdel; t.log = t.log.filter((e) => { if (e.at === at && e.pic) window.NMPic?.del(e.pic); return e.at !== at; }); save(); H.render(); });
+  $$("[data-tsl]", m).forEach((b) => b.onclick = () => { const at = +b.dataset.tsl, e = t.log.find((x) => x.k === "sleep" && x.at === at); if (e) sleepForm({ edit: e, back: () => document.querySelector(`[data-tsl="${at}"]`)?.focus({ preventScroll: true }) }); });
+  /* by the record itself, not its time: a damaged or shared time can't block the delete or take another log with it */
+  $$("[data-tdel]", m).forEach((b) => b.onclick = () => { const i = +b.dataset.tdel, x = recL[i]; if (!x || !t.log.includes(x)) { H.render(); return; } t.log = t.log.filter((e) => e !== x); if (x.pic && !t.log.some((e) => e.pic === x.pic)) window.NMPic?.del(x.pic); save(); H.render(); ($(`[data-tdel="${Math.min(i, recL.length - 1)}"]`) || $("#trk-del"))?.focus({ preventScroll: true }); });
   const d = $("#trk-del", m); if (d) d.onclick = () => { if (!confirm("Delete all tracker logs and yes/no answers? Your settings stay.")) return; t.log = []; t.ans = []; save(); H.render(); toast("Tracker data deleted."); };
 }
 function card() {
-  const t = T(), n = t.log.filter((e) => e.d === today()).length;
+  const t = T(), n = t.log.filter((e) => enteredOn(e) === today()).length;
   return `<section class="share-box"><div><h2>Trackers</h2><p class="muted sm">${t.on ? `On. ${used().length} tracked${n ? `, ${n} logged today` : ""}.` : "Off. One-tap logs for sleep, meals, meds, and bathroom trips, plus yes/no questions to find what's behind pain or fatigue."}</p></div><button class="btn primary" data-go-trk>${t.on ? "Open" : "Set up"}</button></section>`;
 }
 function hrow() { // v157: one row inside the Health tab's "Your record" card
-  const t = T(), n = t.log.filter((e) => e.d === today()).length;
+  const t = T(), n = t.log.filter((e) => enteredOn(e) === today()).length;
   return `<div class="hb-row"><div><b>Trackers</b><p class="muted sm">${t.on ? `On. ${used().length} tracked${n ? `, ${n} logged today` : ""}.` : "Off right now. Turn on for one-tap logs of sleep, meals, meds, and bathroom trips."}</p></div><button class="btn ghost" data-go-trk>${t.on ? "Open" : "Set up"}</button></div>`;
 }
 function quick(k, v, src = "dc") { // v196: daily health check answers. Only for trackers you use; one per check, not doubled.
@@ -385,5 +554,5 @@ function quick(k, v, src = "dc") { // v196: daily health check answers. Only for
   const tk = H.taskFor("trk:" + k); if (tk) H.doneTask(tk); save(); return e;
 }
 const uses = (k) => on() && !!T().use[k];
-return { quick, uses, log, fromTask, auto, offFrom, unauto, unlink, kindOf, todayRow, bind, planCard, bindPlan, view, bView, card, hrow, lines, on, hidePop };
+return { sleepForm, sleepClash, sleepCk, sleepSave, sleepMins, sleepAvg, lowSleep, lowSleepTxt, bedPairs, parseDur, durTxt, quick, uses, log, fromTask, auto, offFrom, offAdd, offUndo, sleepUndo, unauto, unlink, kindOf, todayRow, bind, planCard, bindPlan, view, bView, card, hrow, lines, on, hidePop };
 };

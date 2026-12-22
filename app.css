@@ -3185,3 +3185,64 @@ dialog.trk-pop::backdrop { background: rgba(0, 0, 0, .35); }
 .hp-txt { white-space: pre-wrap; word-break: break-word; font: inherit; font-size: .9rem; margin: 4px 0; padding: 8px 10px; background: var(--s2); border-radius: 8px; }
 .toast .t-undo { min-height: 44px; padding: 0 6px; }
 .toast.on.t-keep { pointer-events: none; } .toast.on.t-keep button { pointer-events: auto; }
+/* v339: calmer Today. One heading labels the typed-help box; less space between the ways to start. Controls keep their size. */
+.sr-intro.card-next { padding: 16px 16px; }
+.sr-intro.card-next h1 { margin: 0 0 4px; }
+.hp-box.hp-top { margin: 0 0 10px; }
+.hp-box.hp-top .hp-note { margin: 0; }
+.hp-box.hp-top .fld { margin: 6px 0 8px; }
+.cta-row.stack.sr-ways { gap: 8px; margin: 12px 0 8px; }
+.sr-ways .hb-d { margin: 4px 2px 2px; }
+.sr-intro .sr-priv { margin: 10px 0 0; }
+/* v339: Settings gear next to SOS, on every screen. Same 44px target as SOS; SOS keeps its own color and place at the edge. */
+.top-r { display: flex; align-items: center; gap: 8px; }
+.set-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0; border: 1px solid var(--line); border-radius: 999px; background: var(--s2); color: var(--tx); cursor: pointer; }
+.set-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.set-btn:hover { background: var(--s1); }
+.set-btn:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+.set-btn[aria-current] { border-color: var(--acc); color: var(--acc); }
+@media (max-width: 720px) { .top-r { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); } .top-r .sos-btn { position: static; transform: none; } }
+/* v339: with the gear beside SOS, the app name hides whenever it would touch the buttons (any width or text size). */
+.top.tight .brand span { display: none; }
+.top.tighter .brand { display: none; }
+/* v339: Log sleep form */
+dialog.slf { max-height: calc(100dvh - 24px); bottom: calc(12px + env(safe-area-inset-bottom)); }
+.slf h2 { margin: 0 0 4px; font-size: 1.25rem; } .slf h2:focus { outline: none; } .slf h2:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.slf .slf-g { margin: 12px 0; padding: 0; border: 0; min-width: 0; } .slf .slf-l { display: block; margin: 0 0 6px; padding: 0; font-weight: 600; }
+.slf .chips { flex-wrap: wrap; margin: 0; } .slf .chips button { min-height: 44px; }
+.slf-date { margin-top: 8px; } .slf-hm { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.slf-hm label { display: inline-flex; align-items: center; gap: 6px; } .slf-hm input { width: 4.2em; min-height: 48px; padding: 0 10px; font-size: 1.1rem; text-align: center; }
+.slf-no { min-height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--s2); color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.slf-no[aria-pressed="true"] { border: 2px solid var(--acc); font-weight: 700; } .slf-no[aria-pressed="true"]::before { content: "\2713\00a0"; }
+.slf-hm input[aria-invalid="true"], .slf-date input[aria-invalid="true"] { border: 2px solid #d9534f; }
+.slf #slf-hint { margin: 6px 0 0; } .slf .slf-dup { margin: 12px 0; padding: 10px 12px; border-left: 3px solid var(--acc); background: var(--s2); border-radius: 0 8px 8px 0; }
+.slf .slf-err { margin: 8px 0 0; font-weight: 600; } .slf .slf-err:empty { margin: 0; }
+.slf .trk-sc { grid-template-columns: repeat(auto-fit, minmax(max(44px, 2.7em), 1fr)); } .slf .trk-sc span { font-size: .8rem; }
+.slf-ck { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; } .slf-ck p { flex: 1 1 100%; margin: 0; } .slf-ck .btn { min-height: 44px; }
+
+/* v339 guided help: taps, the request line and check-in Undo */
+.hp-tap { margin: 4px 0 12px; padding: 12px; border: 1px solid var(--s3); border-radius: 14px; }
+.hp-tap h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.hp-tap h3:focus, .hp-you:focus, .sr-h:focus { outline: none; }
+.hp-tap .tri-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.4rem), 1fr)); }
+.hp-tap .cta-row { margin: 10px 0 0; }
+.hp-you { scroll-margin-top: 76px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 6px 0 10px; }
+.hp-you span { min-width: 0; overflow-wrap: anywhere; }
+.ck-un { margin: 6px 0 10px; }
+.ck-un .muted { margin: 4px 0 0; }
+.pl-tools .hp-tools { margin-bottom: 0; }
+/* v339: small phones with text at about 200%. Rows on the help and check-in screens wrap instead of running off the side. */
+.hp-tap .btn.sm, .hp-you .btn.sm, .hp-req .btn.sm, #ck-undo { min-height: 44px; }
+@media (max-width: 14em) {
+  .sr-top, .t3-h, .trk-q, .yn, .ck-help > summary { flex-wrap: wrap; }
+  .sr-opts, .next .acts { grid-template-columns: minmax(0, 1fr); }
+  .next .acts > * { grid-column: 1 / -1; min-width: 0; }
+  .sr-q, .sr-o { min-width: 0; overflow-wrap: anywhere; }
+  .q-btns .btn { flex: 1 1 auto; min-width: max-content; }
+  .share-box { flex-wrap: wrap; } .share-box > * { min-width: 0; flex-basis: 100%; overflow-wrap: anywhere; }
+}
+.tab-more { display: none; }
+@media (max-width: 18em) {
+  .tab-more.on { display: flex; align-items: center; justify-content: center; position: fixed; z-index: 41; bottom: calc(6px + env(safe-area-inset-bottom)); width: 40px; height: 54px; font-size: 1.6rem; font-weight: 700; color: var(--acc); background: var(--s2); border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+  .tab-more.l { left: 0; } .tab-more.r { right: 0; }
+}

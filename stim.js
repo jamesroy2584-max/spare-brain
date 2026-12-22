@@ -1,5 +1,5 @@
 /* v199: Caffeine and stimulants. Log coffee, tea, energy drinks, and stimulant meds (modafinil and friends) with a time,
-   then compare against the sleep the app already knows about: check-in sleep, the Sleep tracker rating, bed/up taps,
+   then compare against the sleep the app already knows about: check-in sleep, the Sleep tracker rating and your own estimate of hours,
    and Can't sleep wake-ups. Links only show with enough nights each way and a real gap. Saved on this phone only.
    Standards: FDA (400 mg a day for most adults), Drake et al. 2013 (caffeine 6 hours before bed), drug labels. Not medical advice. */
 window.NMStim = function (H) {
@@ -55,17 +55,16 @@ function bedMin() {
   const from30 = Date.now() - 30 * 864e5, B = (S().trk?.log || []).filter((e) => e.k === "bed" && e.at >= from30).map((e) => { const d = new Date(e.at), m = d.getHours() * 60 + d.getMinutes(); return d.getHours() < 12 ? m + 1440 : m; }).sort((a, b) => a - b);
   return B.length >= 3 ? B[B.length >> 1] : 23 * 60;
 }
-const bedSrc = () => ST().bed ? "you set" : (S().trk?.log || []).filter((e) => e.k === "bed" && e.at >= Date.now() - 30 * 864e5).length >= 3 ? "from your Sleep tracker" : "a default until you set one";
+const bedSrc = () => ST().bed ? "you set" : (S().trk?.log || []).filter((e) => e.k === "bed" && e.at >= Date.now() - 30 * 864e5).length >= 3 ? "from your In bed taps" : "a default until you set one";
 const cutoff = () => bedMin() - 360;
 
-// What the app knows about the night after day d. Rough = bad or poor rating, under 6 hours, or Can't sleep used.
+// What the app knows about the night after day d. Rough = bad or poor rating, under 6 hours by your own estimate (never from In bed and Out of bed taps), or Can't sleep used.
 function night(d) {
   const nx = nextIso(d), why = []; let rough = null;
   const mark = (r, w) => { if (r) { rough = true; why.push(w); } else if (rough == null) rough = false; };
   const hx = (S().hx || []).filter((e) => e.d === nx && e.sleep); if (hx.length) { const s = hx[hx.length - 1].sleep; mark(s === 1, "check-in sleep: bad"); }
-  const tr = (S().trk?.log || []).filter((e) => e.k === "sleep" && e.d === nx && e.v != null); if (tr.length) { const v = tr[tr.length - 1].v; mark(v <= 2, "sleep rated poor"); }
-  const t0 = new Date(d + "T18:00").getTime(), t1 = t0 + 12 * 36e5, BU = (S().trk?.log || []).filter((e) => (e.k === "bed" || e.k === "up") && e.at >= t0 && e.at <= t1 + 16 * 36e5).sort((a, b) => a.at - b.at);
-  for (let i = 0; i < BU.length - 1; i++) if (BU[i].k === "bed" && BU[i].at <= t1 && BU[i + 1].k === "up") { const h = (BU[i + 1].at - BU[i].at) / 36e5; if (h > 1 && h < 16) { mark(h < 6, "under 6 hours"); break; } }
+  const tr = (S().trk?.log || []).filter((e) => e.k === "sleep" && e.d === nx && !e.nap && e.v != null); if (tr.length) { const v = tr[tr.length - 1].v; mark(v <= 2, "sleep rated poor"); }
+  const sm = (S().trk?.log || []).filter((e) => e.k === "sleep" && e.d === nx && !e.nap && Number.isInteger(e.dur)); if (sm.length) mark(sm.reduce((s, e) => s + e.dur, 0) < 360, "under 6 hours by your estimate");
   const nt = (S().nt?.L || []).filter((e) => e.n === d).length; if (nt) mark(true, "used Can't sleep"); 
   return { rough, why };
 }
@@ -140,8 +139,8 @@ function view() {
     <section class="fd-card st-links"><h2>Sleep links</h2>
       ${F.length ? F.map((o) => `<p class="st-f"><b>${esc(o.lbl)}.</b> ${esc(fLine(o))}</p>`).join("") : ""}
       ${none.length ? none.map((o) => `<p class="muted sm">${esc(o.lbl)}: no clear difference so far.${o.early ? " Early look." : ""}</p>`).join("") : ""}
-      ${!F.length && !none.length ? `<p class="muted sm">Not enough yet. It needs a few days of logs plus how you slept the next morning, from the daily health check, the Sleep tracker, bed and up taps, or Can't sleep. To show a real link, it needs about 4 nights with late caffeine and 4 nights without.</p>` : ""}
-      <p class="muted fine">${lk.days} logged day${lk.days === 1 ? "" : "s"} in the last 60, ${lk.nights} with sleep info the next morning. A rough night means sleep rated bad or poor, under 6 hours, or you used Can't sleep.</p>
+      ${!F.length && !none.length ? `<p class="muted sm">Not enough yet. It needs a few days of logs plus how you slept the next morning, from the daily health check, the Sleep tracker, or Can't sleep. To show a real link, it needs about 4 nights with late caffeine and 4 nights without.</p>` : ""}
+      <p class="muted fine">${lk.days} logged day${lk.days === 1 ? "" : "s"} in the last 60, ${lk.nights} with sleep info the next morning. A rough night means sleep rated bad or poor, under 6 hours by your own estimate, or you used Can't sleep.</p>
       ${F.length ? `<p class="muted sm">Worth bringing to your doctor or prescriber, especially for med timing. It shows on your doctor summary.</p>` : ""}
     </section>
     <section class="fd-card st-bed"><h2>Your usual bedtime</h2><p class="muted sm">About <b>${esc(fmtT(bm))}</b> (${esc(bedSrc())}). Caffeine after ${esc(fmtT(co))} counts as within 6 hours.</p>

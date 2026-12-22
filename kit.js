@@ -27,12 +27,17 @@ function shell() {
   dlg.addEventListener("close", () => { stopAll(); rearOff(); unwake(); cur = null; dlg.classList.remove("bare"); document.body.classList.remove("kit-on"); });
   return dlg;
 }
+/* v339: the home-screen flashlight shortcut help moved here from the Toolbox overview. Same page and steps as before. */
+function lightHome() {
+  return `<h3>Flashlight icon on your home screen</h3><p class="muted sm">A separate red icon that opens straight to a red light, easier on your eyes in the dark. White and Strobe buttons are on the same screen. To add it: tap Open the flashlight page. Then ${IOS ? "in Safari, tap the Share button (a square with an arrow pointing up), then Add to Home Screen" : "in Chrome, tap the ⋮ menu at the top right, then Add to Home screen"}.</p><div class="cta-row"><a class="btn ghost sm" href="light/index.html" target="_blank" rel="noopener">Open the flashlight page</a><button type="button" class="btn ghost sm" id="light-copy">Copy the flashlight link</button></div>`;
+}
 function open(k) {
   if (k === "night") { fl().pre = true; save(); k = "flash"; }
   const T = TOOLS[k]; if (!T) return;
   const d = shell(); stopAll(); if (k !== "flash") rearOff(); cur = k;
   $("#kit-t", d).textContent = T.n;
-  const how = $("#kit-how", d); how.hidden = true; how.innerHTML = `<ol>${T.how.map((s) => `<li>${s}</li>`).join("")}</ol>${T.src ? `<p class="muted sm">${T.src}</p>` : ""}`;
+  const how = $("#kit-how", d); how.hidden = true; how.innerHTML = `<ol>${T.how.map((s) => `<li>${s}</li>`).join("")}</ol>${T.src ? `<p class="muted sm">${T.src}</p>` : ""}${k === "flash" ? lightHome() : ""}`;
+  const lc = $("#light-copy", how); if (lc) lc.onclick = async () => { const u = new URL("light/index.html", location.href).href; try { await navigator.clipboard.writeText(u); toast("Link copied. Paste it in Safari or Chrome."); } catch (e) { window.prompt("Copy this link:", u); } };
   $("#kit-hb", d).textContent = "How to"; $("#kit-hb", d).setAttribute("aria-expanded", "false");
   d.dataset.tool = k; d.classList.remove("bare");
   if (k === "flash" && fl().pre) fl().nw = "red";

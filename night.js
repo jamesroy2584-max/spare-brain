@@ -1,7 +1,7 @@
 /* Can't sleep mode (v185). One tap at night logs that you're up, then a dim, one-thing-at-a-time screen helps you back
    to sleep. No clock anywhere on purpose: clock-watching is the thing to avoid. Guidance follows CBT-I stimulus control
    (VA, Stanford): if you've been stuck a while, get up, go somewhere dim, do something dull, come back when sleepy.
-   Wake-ups feed the Sleep tracker (pre-fills "Woke up a lot?") and its patterns. Saved on this phone only. Not medical advice. */
+   Taps show in Sleep patterns. They never fill in an answer about how you slept. Saved on this phone only. Not medical advice. */
 window.NMNight = function (H) {
 "use strict";
 const { $$, esc, save, toast } = H;
@@ -52,7 +52,6 @@ function line(nDays) {
   return `Up in the night: ${K.length} of the last ${nDays} nights${n > K.length ? `, ${n} times` : ""}; usually around ${hh} ${ap}${tw.length ? `; most often ${tw.join(" and ")}` : ""}${got ? `; got up and reset ${got} time${got === 1 ? "" : "s"}` : ""}.`;
 }
 const lastN = () => ofNight(lastNight()).length;
-const lastWhy = () => [...new Set(ofNight(lastNight()).flatMap((e) => e.why || []))];
 
 // ---- screen ----
 function view() {
@@ -113,5 +112,5 @@ function row() {
   return `<div class="hb-row"><div><b>Can't sleep</b><p class="muted sm">${n ? `Up in the night ${n} of the last 14 nights.` : "Up at night? One tap logs it and walks you through calming down."}</p></div><button class="btn ghost" data-go-night-rec>Open</button></div>`;
 }
 const qa = { N, nightOf, line, lastN, isNight };
-return { view, bind, start, back, strip, bindStrip, row, line, lastN, lastWhy, isNight, qa };
+return { view, bind, start, back, strip, bindStrip, row, line, lastN, isNight, qa };
 };
