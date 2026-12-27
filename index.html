@@ -158,31 +158,9 @@
   </form>
 </dialog>
 
-<!-- Photo markup -->
-<dialog id="marker" class="full" aria-label="Draw on photo">
-  <div class="mk-bar">
-    <div class="mk-tools" role="radiogroup" aria-label="Markup tool">
-      <button data-tool="arrow" aria-pressed="true" title="Arrow: drag from tail to tip"><svg viewBox="0 0 24 24"><path d="M5 19 19 5m0 0h-8m8 0v8"/></svg><span>Arrow</span></button>
-      <button data-tool="circle" title="Circle: drag across the thing"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8" ry="7"/></svg><span>Circle</span></button>
-      <button data-tool="box" title="Box: drag corner to corner"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1"/></svg><span>Box</span></button>
-      <button data-tool="num" title="Step number: tap to place"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M11 9l2-1v8"/></svg><span>Step #</span></button>
-      <button data-tool="text" title="Label: type, then tap to place"><svg viewBox="0 0 24 24"><path d="M5 6h14M12 6v13"/></svg><span>Label</span></button>
-    </div>
-    <div class="mk-colors" role="radiogroup" aria-label="Color">
-      <button data-color="#FFB547" aria-pressed="true" aria-label="Amber" style="--c:#FFB547"></button>
-      <button data-color="#FF4D4D" aria-label="Red" style="--c:#FF4D4D"></button>
-      <button data-color="#FFFFFF" aria-label="White" style="--c:#FFFFFF"></button>
-      <button data-color="#4DD8FF" aria-label="Blue" style="--c:#4DD8FF"></button>
-    </div>
-    <input id="mk-text" class="mk-text" maxlength="40" placeholder="Label text, then tap photo" hidden>
-    <span class="grow"></span>
-    <button class="btn ghost sm" id="mk-undo">Undo</button>
-    <button class="btn ghost sm" id="mk-clear">Clear</button>
-    <button class="btn primary sm" id="mk-done">Done</button>
-  </div>
-  <p class="mk-hint" id="mk-hint">Drag from where the arrow starts to what it points at.</p>
-  <div class="mk-stage"><div class="anno" id="mk-anno"></div></div>
-</dialog>
+<!-- Photo markup: filled in by photo.js -->
+<dialog id="marker" class="full"></dialog>
+<dialog id="ph-send" class="full ph-send" aria-labelledby="ph-sh"></dialog>
 
 <!-- Focus timer -->
 <dialog id="focus" class="full focus" aria-labelledby="fo-title">
@@ -220,11 +198,14 @@
   <div class="st-body" id="soc-body"></div>
   <div class="st-nav"><button class="btn ghost lg" id="soc-prev">Back</button><button class="btn primary lg" id="soc-next">Next</button></div>
 </dialog>
-<dialog id="viewer" class="full viewer" aria-label="Reference photo">
-  <button class="icon-btn vw-x" data-close aria-label="Close">&times;</button>
+<dialog id="viewer" class="full viewer" aria-labelledby="vw-t">
+  <div class="vw-top"><h2 id="vw-t">Photo</h2><button type="button" class="btn ghost" data-close>Close</button></div>
   <div class="vw-stage" id="vw-stage"></div>
-  <div class="vw-acts"><button class="btn primary" id="vw-save">Save picture</button><button class="btn ghost" id="vw-share">Share</button><button class="btn ghost" id="vw-ask" hidden>Ask Perplexity</button>
-    <p class="vw-askn sm" id="vw-askn" hidden>Ask Perplexity sends this photo to the Perplexity app, outside Spare Brain. It can't diagnose from a photo. A mole that's changing, bleeding, or looks different from your others, or a rash with fever or that spreads fast: see a doctor.</p></div>
+  <div class="vw-pick" id="vw-pick" role="radiogroup" aria-label="Which picture" hidden></div>
+  <p class="sm vw-note" id="vw-note" role="status"></p>
+  <div class="vw-acts"><button type="button" class="btn ghost" id="vw-mark">Mark up photo</button><button type="button" class="btn primary" id="vw-save">Save picture</button><button type="button" class="btn ghost" id="vw-share">Share</button><button type="button" class="btn ghost" id="vw-ask" hidden>Ask Perplexity</button></div>
+  <p class="vw-askn sm" id="vw-askn" hidden></p>
+  <div class="sm" id="vw-marks"></div>
 </dialog>
 
 <!-- Confirm -->
@@ -469,6 +450,7 @@
 <script src="secondlook.js"></script>
 <script src="report.js"></script>
 <script src="rel.js"></script>
+<script src="photo.js"></script>
 <script src="app.js"></script>
 <script src="gc.js"></script>
 </body>

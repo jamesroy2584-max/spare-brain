@@ -118,9 +118,9 @@ const fmt = (d) => new Date(d + "T12:00").toLocaleDateString(undefined, { month:
 function hxPics(n) {
   const P = window.NMPic, from = isoOff(-n + 1), d0 = new Date(from + "T00:00").getTime(); if (!P) return "";
   const A = [...(S().trk?.log || []).filter((e) => e.k === "off" && e.pic && e.d >= from).map((e) => ({ at: e.at, pic: e.pic, ar: e.par, l: "Felt off" })),
-    ...(S().skin || []).filter((x) => x.at >= d0).map((x) => ({ at: x.at, pic: x.pic, ar: x.ar, l: "Skin photo" + (x.n ? ": " + x.n : "") }))].sort((a, b) => a.at - b.at);
+    ...(S().skin || []).filter((x) => !x.nd && x.at >= d0) /* v340: a photo with no known date is left out, never given one */ .map((x) => ({ at: x.at, pic: x.pic, ar: x.ar, sk: "skin", l: "Skin photo" + (x.n ? ": " + x.n : "") }))].sort((a, b) => a.at - b.at);
   if (!A.length) return "";
-  return `<div class="hx-pics"><h3>Photos</h3><p class="muted sm">From your Felt off logs and Skin photos. Tap one to see it big. They print after the summary.</p><ul>${A.map((x) => { const dl = new Date(x.at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); return `<li>${P.thumb(x.pic, x.l + ", " + dl, x.ar, "xl")}<span class="sm"><b>${esc(dl)}</b> ${esc(x.l)}</span></li>`; }).join("")}</ul></div>`;
+  return `<div class="hx-pics"><h3>Photos</h3><p class="muted sm">From your Felt off logs and Skin photos. Tap one to see it big. They print after the summary.</p><ul>${A.map((x) => { const dl = new Date(x.at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); return `<li>${P.thumb(x.pic, x.l + ", " + dl, x.ar, "xl", x.sk || "off")}<span class="sm"><b>${esc(dl)}</b> ${esc(x.l)}</span></li>`; }).join("")}</ul></div>`;
 }
 function viz(sinceDays) {
   const from = isoOff(-sinceDays + 1), D = days(from), P = D.filter((d) => d.pain != null), I = H.painInter?.(from) || [];

@@ -186,6 +186,9 @@ function shapeSVG(a, ar) {
   if (a.t === "circle") { const e = `cx="${X(a.x)}" cy="${Y(a.y)}" rx="${X(a.rx)}" ry="${Y(a.ry)}"`; return `<g><ellipse ${e} ${out}/><ellipse ${e} ${ink}/></g>`; }
   if (a.t === "box") { const r = `x="${X(a.x)}" y="${Y(a.y)}" width="${X(a.w)}" height="${Y(a.h)}" rx="6"`; return `<g><rect ${r} ${out}/><rect ${r} ${ink}/></g>`; }
   if (a.t === "num") return `<g><circle cx="${X(a.x)}" cy="${Y(a.y)}" r="30" fill="${c}" stroke="rgba(0,0,0,.75)" stroke-width="6"/><text x="${X(a.x)}" y="${Y(a.y) + 12}" text-anchor="middle" font-size="34" font-weight="800" fill="#111">${esc(String(a.n ?? ""))}</text></g>`;
+  if (a.t === "dot") { /* v340: small open ring on the target, numbered dot beside it so a tiny thing is never covered. Dashed ring and "?" = suggested, not checked. */
+    const x = X(a.x), y = Y(a.y), q = a.sg ? "?" : "", dx = x > 880 ? -64 : 64, dy = y < 110 ? 60 : -60, e = `cx="${x}" cy="${y}" r="22"`, ds = a.sg ? ' stroke-dasharray="9 7"' : "";
+    return `<g><circle ${e} fill="none" stroke="rgba(0,0,0,.75)" stroke-width="11"/><circle ${e} fill="none" stroke="${c}" stroke-width="5"${ds}/><path d="M${x + Math.sign(dx) * 16},${y + Math.sign(dy) * 16} L${x + dx},${y + dy}" stroke="rgba(0,0,0,.75)" stroke-width="10"/><path d="M${x + Math.sign(dx) * 16},${y + Math.sign(dy) * 16} L${x + dx},${y + dy}" stroke="${c}" stroke-width="4"/><circle cx="${x + dx}" cy="${y + dy}" r="28" fill="${c}" stroke="rgba(0,0,0,.8)" stroke-width="6"/><text x="${x + dx}" y="${y + dy + 11}" text-anchor="middle" font-size="${q || a.n > 9 ? 28 : 32}" font-weight="800" fill="#111">${esc(String(a.n ?? ""))}${q}</text></g>`; }
   if (a.t === "text") { const w = textW(a.s); let x = X(a.x); x = Math.max(4, Math.min(x, 996 - w)); const y = Y(a.y); return `<g><rect x="${x}" y="${y - 28}" width="${w}" height="56" rx="12" fill="rgba(10,10,12,.82)" stroke="${c}" stroke-width="3"/><text x="${x + 15}" y="${y + 11}" font-size="32" font-weight="700" fill="${c}">${esc(a.s)}</text></g>`; }
   return "";
 }
@@ -197,7 +200,7 @@ function annoHTML(t, opts = {}) {
   return `<div class="anno ${opts.cls || ""}" style="aspect-ratio:${1 / ar}"${opts.btn ? ` role="button" tabindex="0" data-view-photo="${t.id}" aria-label="Enlarge reference photo"` : ""}><img ${src} alt="${esc(opts.alt || "Reference photo for " + t.title)}" loading="lazy" decoding="async"><svg viewBox="0 0 1000 ${1000 * ar}" preserveAspectRatio="none" aria-hidden="true">${shapes}</svg>${opts.btn ? '<span class="zoom">Tap to enlarge</span>' : ""}</div>`;
 }
 async function hydrate(root = document) {
-  for (const img of $$("img[data-pkey]", root)) { const v = await photos.get(img.dataset.pkey); if (v) img.src = v; img.removeAttribute("data-pkey"); }
+  for (const img of $$("img[data-pkey]", root)) { const v = await photos.get(img.dataset.pkey); if (v) img.src = await PH.thumb(img, v); img.removeAttribute("data-pkey"); }
   await flatten(root);
 }
 // v260: bake the markup into the photo, so a long press "Save image" keeps the arrows and circles
@@ -403,7 +406,7 @@ function render() {
   $$(".tabs button").forEach((b) => b.dataset.view === tabOf(view) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   const m = $("#main");
   scrSave(m);
-  const V = { setup: [vSetup, bSetup], lvmore: [vLvMore, bLvMore], rt: [RT.view, (m) => { m.querySelector(".wit")?.insertAdjacentHTML("afterend", SLP.rtBox()); RT.bView(m); bWit(m); }], sitrep: [vSitrep, bSitrep], brief: [vBrief, bBrief], list: [vList, bList], task: [vTask, bTask], guides: [vGuides, bGuides], guide: [vGuide, bGuide], gset: [vGset, bGset], dates: [vDates, bDates], spot: [vSpot, bSpot], skin: [vSkin, bSkin], money: [vMoney, bMoney], fit: [vFit, bFit], hx: [NMHX.vHx, NMHX.bHx], more: [vMore, bMore], toys: [vToys, bToys], health: [vHealth, bHealth], tools: [vTools, bTools], sf: [NMSF.view, NMSF.bind], pain: [NMP.vPain, NMP.bPain], dc: [DC.view, DC.bind], food: [FOOD.view, (m) => FOOD.bind(m)], stim: [STIM.view, (m) => STIM.bind(m)], pf: [NMPF.view, NMPF.bind], nf: [NMNF.view, NMNF.bind], meds: [MEDS.view, MEDS.bind], night: [NIGHT.view, (m) => { NIGHT.bind(m); bindGuideLinks(m); }], per: [PER.view, PER.bind], coach: [vCoachG, (m) => { COACH.bind(m); if ($(".co-g", m)) { bGuide(m); $$("[data-co-end]", m).forEach((b) => b.onclick = () => $("#co-done", m)?.click()); } }], trk: [NMT.view, NMT.bView], mv: [MVT.view, MVT.bind], pet: [PET.view, PET.bind], decide: [DH.view, DH.bind], shop: [() => SHOP.view(), (m) => SHOP.bind(m)], sl: [() => SL.view(), (m) => SL.bind(m)], rel: [() => REL.view(), (m) => REL.bind(m)] }[view];
+  const V = { setup: [vSetup, bSetup], lvmore: [vLvMore, bLvMore], rt: [RT.view, (m) => { m.querySelector(".wit")?.insertAdjacentHTML("afterend", SLP.rtBox()); RT.bView(m); bWit(m); }], sitrep: [vSitrep, bSitrep], brief: [vBrief, bBrief], list: [vList, bList], task: [vTask, bTask], guides: [vGuides, bGuides], guide: [vGuide, bGuide], gset: [vGset, bGset], dates: [vDates, bDates], spot: [vSpot, bSpot], skin: PH.skin, prog: PH.prog, ph: PH.home, phw: PH.flow, qs: [vQs, bQs], money: [vMoney, bMoney], fit: [vFit, bFit], hx: [NMHX.vHx, NMHX.bHx], more: [vMore, bMore], toys: [vToys, bToys], health: [vHealth, bHealth], tools: [vTools, bTools], sf: [NMSF.view, NMSF.bind], pain: [NMP.vPain, NMP.bPain], dc: [DC.view, DC.bind], food: [FOOD.view, (m) => FOOD.bind(m)], stim: [STIM.view, (m) => STIM.bind(m)], pf: [NMPF.view, NMPF.bind], nf: [NMNF.view, NMNF.bind], meds: [MEDS.view, MEDS.bind], night: [NIGHT.view, (m) => { NIGHT.bind(m); bindGuideLinks(m); }], per: [PER.view, PER.bind], coach: [vCoachG, (m) => { COACH.bind(m); if ($(".co-g", m)) { bGuide(m); $$("[data-co-end]", m).forEach((b) => b.onclick = () => $("#co-done", m)?.click()); } }], trk: [NMT.view, NMT.bView], mv: [MVT.view, MVT.bind], pet: [PET.view, PET.bind], decide: [DH.view, DH.bind], shop: [() => SHOP.view(), (m) => SHOP.bind(m)], sl: [() => SL.view(), (m) => SL.bind(m)], rel: [() => REL.view(), (m) => REL.bind(m)] }[view];
   document.body.dataset.view = view;
   paintMain(m, V[0]());
   if (/^(sitrep|brief|health)$/.test(view) && !(view === "sitrep" && (sosView || triKey))) { const sc = lvCard("sl", SLP.card), ns = sc || NIGHT.strip(); if (ns) { m.insertAdjacentHTML("afterbegin", ns); NIGHT.bindStrip(m); } } // v185
@@ -479,13 +482,15 @@ function openHx() { if (view !== "hx") hxFrom = view === "sitrep" ? "brief" : vi
 function openFit() { if (view !== "fit") fitFrom = view === "guide" ? "guides" : view; go("fit"); }
 /* Navigation: an in-app back stack, one browser-history guard so a swipe-back steps back instead of closing the app, and a header Back button. */
 const ROOTV = new Set(["sitrep", "brief"]);
-const TAB_OF = { rel: "tools", sitrep: "brief", brief: "brief", coach: "brief", list: "list", toys: "toys", fit: "fit", health: "health", hx: "health", pain: "health", dc: "health", food: "health", stim: "health", pf: "health", sf: "health", nf: "health", meds: "health", per: "health", night: "health", trk: "health", mv: "health", pet: "toys", rt: "list", tools: "tools", shop: "tools", sl: "tools", guides: "tools", gset: "tools", dates: "tools", money: "tools", more: "tools" };
+const TAB_OF = { rel: "tools", sitrep: "brief", brief: "brief", coach: "brief", list: "list", toys: "toys", fit: "fit", health: "health", hx: "health", pain: "health", dc: "health", food: "health", stim: "health", pf: "health", sf: "health", nf: "health", meds: "health", per: "health", night: "health", trk: "health", mv: "health", pet: "toys", rt: "list", tools: "tools", shop: "tools", sl: "tools", guides: "tools", gset: "tools", dates: "tools", money: "tools", more: "tools", ph: "tools", phw: "tools", prog: "tools", qs: "brief", spot: "tools", skin: "health" };
 function tabOf(v) { if (v === "decide") return DH.from() === "bot" ? tabOf("pet") : "tools"; if (v === "task") return taskFrom === "task" ? "list" : tabOf(taskFrom); if (v === "guide") return { health: "health", pf: "health", sf: "health", nf: "health", brief: "brief", sitrep: "brief", list: "list" }[guideFrom] || "tools"; return TAB_OF[v] || v; }
 let NAV = [], shownGuide = null, navArmed = false, navExitT = 0;
 function navArm() { if (navArmed) return; try { history.pushState({ nm: 1 }, ""); navArmed = true; } catch {} }
 function navBack() {
+  const mk = $("#marker"); if (mk?.open) { $("#mk-cancel").click(); return true; } /* v340: asks first if marks are unsaved */
   const d = document.querySelector("dialog[open]");
   if (d) { if (d.id === "editor") { edAskClose(); return true; } /* v327: unsaved task edits are never dropped silently */ if (d.requestClose) d.requestClose(); else d.close(); if (d.open) d.close(); return true; }
+  if (PH.back(view)) return true;
   scrMarkBack();
   if (view === "sitrep" && draftSR) { $("#sr-back")?.click(); return true; }
   if (view === "sitrep" && (sosView || triKey)) { ($("#tri-back") || $("#sos-back"))?.click(); return true; }
@@ -534,6 +539,7 @@ function fitTop() { const t = $(".top"), br = $(".top .brand"), r = $(".top-r"),
 window.addEventListener("resize", () => fitTop()); if (window.ResizeObserver) { const ro = new ResizeObserver(() => fitTop()); [".top-r", "#b-back", ".top .brand img, .top .brand svg"].forEach(q => { const n = document.querySelector(q); if (n) ro.observe(n); }); }
 function navBtn() { requestAnimationFrame(fitTop); const sb = $("#b-set"); if (sb) { if (view === "more") sb.setAttribute("aria-current", "page"); else sb.removeAttribute("aria-current"); } const b = $("#b-back"); if (b) b.hidden = ROOTV.has(view) && !NAV.length && !sosView && !triKey || (view === "sitrep" && !!draftSR); }
 function go(v, o = {}) { if (v === "brief" && !S.sitrep) v = "sitrep"; window.NMTone?.stop(); /* v324: reference note never keeps playing after you move on */ if (view === "fit" && v !== "fit") fitLeave(); if (view === "food" && v !== "food") FOOD.leave(); if (view === "shop" && v !== "shop") SHOP.leave(); if (view === "rel" && v !== "rel") REL.leave(); /* v327: camera off when leaving the list */ if (view === "mv" && v !== "mv") MVT.leave(); if (view === "pet" && v !== "pet") PET.leave();
+  if (v !== view && !o.back) { PH.ser0(); spNow = null; qsSay = ""; }
   if (o.root) { NAV = []; edHold = null; }
   else if (!o.back && v !== view) { const t = NAV[NAV.length - 1]; if (t && t.v === v && (v !== "guide" || t.g === guideId) && !(v === "sitrep" && sosView)) { NAV.pop(); scrMarkBack(); } /* v339: opening SOS is never a Back step, so Back from SOS returns to the screen it was opened from */ else { NAV.push({ v: view, g: shownGuide, o: gOnly, q: gq, k: taskId, y: Math.round(window.scrollY) || 0, f: navFocusKey() }); if (NAV.length > 40) NAV.shift(); } }
   else if (!o.back && v === "guide" && shownGuide && shownGuide !== guideId) NAV.push({ v: "guide", g: shownGuide, y: Math.round(window.scrollY) || 0, f: navFocusKey() });
@@ -827,6 +833,15 @@ const HP_RES = [
   { k: "shop", n: "Shopping list", d: "Keep the list of what to buy.", w: 2, need: /\b(grocer\w*|shopping( list)?|buy list)\b/ },
   { k: "rt", n: "Routines", d: "Daily steps you can check off, like meds or teeth.", w: 2, need: /\b(routines?|habits?|forget\w* (to )?(take )?(my )?(meds|medicine|pills|brush\w*|teeth|shower\w*)|remember to (take|brush|shower))\b/ },
   { k: "spot", n: "Where I put it", d: "Note where you put things so you can find them later.", w: 2, need: /\b(where (did )?i (put|left|leave)|lost my (keys?|wallet|phone|glasses|remote|passport|charger)|cant find my (keys?|wallet|phone|glasses|remote|passport|charger)|misplac\w*|(cant find|lost) something)\b/ },
+  ...[["", "Photo help", "Use a picture to find, understand or sort out something.", 2, /\b(photo help|(use|using|with|from|take) (a |my |this )?(photo|picture)s?( of (it|this|that|something))? to|(help|look) (me )?with (a|this|my) (photo|picture))\b/],
+    ["find", "Needle in a Haystack", "Find a small item in a busy picture.", 3, /\b(needle in a haystack|(find|spot|see|locate) (it|this|that|something|\w+) in (a|this|my|the) (photo|picture|mess|pile|clutter))\b/],
+    ["controls", "Explain these controls", "Understand a panel, remote or buttons from a picture.", 3, /\b((explain|understand|figure out|work|use|read) (these|this|the|my) (\w+ )?(controls|control panel|remote|buttons|dials?|knobs?)|what (does|do) (this|these) (buttons?|knobs?|dials?|symbols?) (do|mean))\b/],
+    ["read", "Read and explain", "Make a letter or notice easier to understand.", 3, /\b((understand|explain|read) (this|a|my|the) (letter|notice|bill|form|instructions|paperwork)|what (does|do) (this|these) (letter|notice|form|instructions) (say|mean))\b/],
+    ["problem", "Describe the problem", "Write up a problem for support or repair, from a picture.", 3, /\b((describe|explain) (the|this|a|my) problem to|(call|contact|email) (customer |tech )?(support|repair)|what (do i|to) tell (the )?(repair\w*|plumber|mechanic|landlord|support))\b/],
+    ["pack", "Help me pack", "Check laid-out things against a trip or list.", 3, /\b(help me pack|(what|did) (do i |should i |to |i )pack|packing (list|for|a bag)|check my packing)\b/],
+    ["belong", "Where does this belong?", "Find where a loose part goes.", 3, /\b(where (does|do) (this|these) (go|belong|come from)|what (is|does) this (part|piece|screw) (from|for|go to)|(mystery|loose|leftover|extra) (part|screw|piece))\b/],
+    ["skin", "Skin, hair & nails", "Keep and compare dated photos of one concern.", 1, /\b((photo|picture|track|compare)\w* (\w+ ){0,3}(mole|rash|spot|nail|hairline|vitiligo|skin)|(mole|rash|nail|vitiligo) (photo|picture)s?)\b/]
+  ].map(([k, n, d, w, need]) => ({ k: k ? "ph_" + k : "ph", n, d, w, need })),
   { k: "decide", g: ["coachpick"], n: "Compare two choices", d: "Weigh two options side by side.", w: 3, need: /\b(decid\w*|decision\w*|choose|choosing|choice\w*|torn between|pros and cons|which (one|option) (should|to)|make up my mind|weigh\w* (up )?(my |the )?options|think\w* (it|this|that|things) (all )?(through|over)|figure out what to do)\b|\bshould i( \w+){1,4} or\b/ },
   { k: "soc", g: ["socguide"], n: "Untangle a thought", d: "Questions that help you look at a worrying thought.", w: 2, need: /\b(cant stop thinking|keep thinking|overthink\w*|ruminat\w*|spiral\w*|racing thoughts|mind (is |keeps )?racing|stuck in my head|worst case|what if|worri\w*|untangle|sort (out )?my (thoughts|head)|think\w* (it|this|that|things) (all )?through|dark thoughts)\b/ },
   { k: "rel", g: ["feeling", "relfeel"], n: "Feelings and relationship journal", d: "Write down feelings and talks with someone close.", w: 3, need: /\b(journal\w*|write (it|this|my feelings) down|relationship|marriage|couples?|partner|argu\w* with|fight\w* with|sad\w*|feel\w* (down|low|blue|empty|awful|terrible|bad)|depress\w*|lonely|crying|cried|cry|tears|upset|heartbr\w*|feelings?|emotion\w*|unhappy|not (\w+ )?happy|miserable|angry|grie(f|v\w*)|trouble with someone close|hurt my feelings)\b/, ex: /\bnot (feeling|feel) (well|good|great|right|ok|okay)\b/ },
@@ -904,6 +919,7 @@ function hpRoute(k) {
   if (k === "pf") return openPF(); if (k === "sf") return openSF(); if (k === "tired") return openSF("tired");
   if (k === "night") { NIGHT.start(true); return go("night"); }
   if (k === "decide") DH.start("toolbox");
+  if (k.startsWith("ph_")) return PH.open(k.slice(3));
   go(k);
 }
 /* v338: the request sent to Perplexity is built from the words typed, plus only the check-in answers the person ticks.
@@ -1023,10 +1039,35 @@ function coachNote() {
 }
 // v241: quick links on Check in and the plan. Pain and sick checks come up from the check-in itself and live on Health.
 const SOS_LINE = `<section class="sos-line" aria-label="Emergency"><p><b>Emergency?</b> Call 911, or get quick steps.</p><div class="cta-row"><a class="btn sos sm" href="tel:911">Call 911</a><button class="btn ghost sm" id="sos-open">Quick steps</button></div></section>`;
-const qBtns = () => !cardOn("qb") ? "" : `<span class="q-btns"><button class="btn ghost" data-go-guides>Guides</button><button class="btn ghost" data-food>Food</button><button class="btn ghost" data-go-dates>Dates</button>${pickOn("money") ? `<button class="btn ghost" data-go-money>Budget</button>` : ""}</span>`;
-function vSitrep() {
-  if (!draftSR) {
-    if (sosView || triKey) return `<div class="sos-top" hidden><button class="btn ghost sm" id="sos-back">← Back</button></div>` + vTriage();
+/* v340: shortcuts on Today. S.qs = the person's own list of feature IDs, in order. Missing = the usual four. An ID that is turned off
+   or not in this version is skipped on screen but kept in the list, so nothing breaks and it comes back if turned on. */
+const QS0 = ["guides", "food", "dates", "money"];
+const QS_CAT = () => { const L = [{ k: "guides", n: "Guides", d: "Step-by-step guides." }], seen = new Set(["guides"]); for (const r of HP_RES) if (!seen.has(r.k)) { seen.add(r.k); L.push({ k: r.k, n: r.k === "money" ? "Budget" : r.n, d: r.d, on: r.k === "food" ? null : r.on }); /* Food was always on Today: when it is off, it opens the turn-on screen */ }
+  for (const [k, v] of Object.entries(PH.WFN)) if (k !== "spot" && k !== "task" && !seen.has("ph_" + k)) L.push({ k: "ph_" + k, n: v.n, d: v.d }); return L; };
+const qsList = () => Array.isArray(S.qs) ? [...new Set(S.qs.filter((k) => typeof k === "string"))] : [...QS0];
+const qsOn = (x) => !!x && (!x.on || x.on());
+const qBtns = () => { if (!cardOn("qb")) return ""; const C = QS_CAT(), L = qsList().map((k) => C.find((x) => x.k === k)).filter(qsOn); return L.length ? `<span class="q-btns${L.length > 4 ? " many" : ""}">${L.map((x) => `<button class="btn ghost" ${{ guides: "data-go-guides", food: "data-food", dates: "data-go-dates", money: "data-go-money" }[x.k] || `data-qs="${esc(x.k)}"`}>${esc(x.n)}</button>`).join("")}</span>` : ""; };
+const qsLink = () => cardOn("qb") ? `<div class="cta-row qs-l"><button class="btn ghost" data-qs-edit>Customize shortcuts</button></div>` : "";
+function qsGo(k) { if (k === "soc") return openSoc(); if (k === "breathe" || k === "garden") return openClk(k); if (k === "flash" || k === "comp") return NMK.open(k); if (k === "guides") { gOnly = ""; gPick = null; } hpRoute(k); }
+document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-qs],[data-qs-edit]"); if (!b) return; e.preventDefault(); if (b.dataset.qs) qsGo(b.dataset.qs); else go("qs"); });
+let qsSay = "";
+function vQs() {
+  const C = QS_CAT(), L = qsList(), rest = C.filter((x) => !L.includes(x.k) && qsOn(x));
+  return `<section class="list-h"><div><h1>Customize shortcuts</h1><p class="muted">Pick the buttons you want on Today, and their order. Changes save right away.</p></div></section>
+    <section class="fx-sec"><h2>On Today now</h2>${L.length ? `<ol class="qs-list">${L.map((k, i) => { const x = C.find((y) => y.k === k), n = x ? x.n : "A tool this version doesn't have", off = !qsOn(x); return `<li><span><b>${esc(n)}</b>${off ? `<span class="muted sm">${x ? "Turned off in Settings, so it isn't showing on Today." : "Not showing on Today."}</span>` : ""}</span><span class="qs-b"><button type="button" class="btn ghost sm" data-qm="u" data-k="${esc(k)}" aria-label="Move up, ${esc(n)}"${i ? "" : " disabled"}>Move up</button><button type="button" class="btn ghost sm" data-qm="d" data-k="${esc(k)}" aria-label="Move down, ${esc(n)}"${i < L.length - 1 ? "" : " disabled"}>Move down</button><button type="button" class="btn ghost sm" data-qm="x" data-k="${esc(k)}" aria-label="Remove ${esc(n)}">Remove</button></span></li>`; }).join("")}</ol>` : `<p>No shortcuts. Everything is still in the tabs and Toolbox.</p>`}
+      <p class="sm" role="status" id="qs-say">${esc(qsSay)}</p>${Array.isArray(S.qs) ? `<button type="button" class="btn ghost" id="qs-reset">Put back Guides, Food, Dates and Budget</button>` : ""}</section>
+    <section class="fx-sec"><h2>Add a shortcut</h2><ul class="qs-list">${rest.map((x) => `<li><span><b>${esc(x.n)}</b><span class="muted sm">${esc(x.d)}</span></span><button type="button" class="btn ghost sm" data-qa="${esc(x.k)}" aria-label="Add ${esc(x.n)}">Add</button></li>`).join("")}</ul></section>`;
+}
+function bQs(m) {
+  const nm = (k) => QS_CAT().find((x) => x.k === k)?.n || "That one", set = (L, say, f) => { if (L) S.qs = L; else delete S.qs; qsSay = say; save(); const y = window.scrollY; render(); window.scrollTo(0, y); const b = f && [...$$("#main button")].find(f); (b && !b.disabled ? b : $("#main h1"))?.focus?.({ preventScroll: true }); };
+  $$("[data-qm]", m).forEach((b) => b.onclick = () => { const k = b.dataset.k, a = b.dataset.qm, L = qsList(), i = L.indexOf(k); if (i < 0) return;
+    if (a === "x") { L.splice(i, 1); return set(L, `${nm(k)} removed.`, (x) => x.dataset.qa === k); }
+    const j = i + (a === "u" ? -1 : 1); if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; set(L, `${nm(k)} is now ${j + 1} of ${L.length}.`, (x) => x.dataset.k === k && (j === 0 ? x.dataset.qm === "d" : j === L.length - 1 ? x.dataset.qm === "u" : x.dataset.qm === a)); });
+  $$("[data-qa]", m).forEach((b) => b.onclick = () => { const k = b.dataset.qa; set([...qsList(), k], `${nm(k)} added.`, (x) => x.dataset.k === k && x.dataset.qm === "x"); });
+  const r = $("#qs-reset", m); if (r) r.onclick = () => set(null, "The usual four are back.");
+}
+/* v340: Today before a check-in. Simple view after a check-in shows this same screen, with one line about what is saved. */
+function vHomeT(strip = "") {
     const intro = `<section class="sr-intro card-next">
       <h1 id="hp-h">What's going on?</h1>
       ${hpBox(true)}
@@ -1037,8 +1078,12 @@ function vSitrep() {
       </div>
       <p class="muted fine sr-priv">${PRIV_SHORT}</p>
     </section>`;
-    const sosLine = SOS_LINE;
-    return picCard() + NMPF.followCard() + NMSF.followCard() + COACH.card() + (S.first === "list" ? vTop3(false) : "") + intro + PET.strip() + lvCard("ql", NMT.todayRow) + lvCard("rt", RT.todayCard) + NMHX.heatCard() + lvCard("dt", dtCard) + lvCard("cn", coachNote) + lvMoreBtn() + sosLine;
+    return strip + picCard() + NMPF.followCard() + NMSF.followCard() + COACH.card() + (S.first === "list" ? vTop3(false) : "") + intro + PET.strip() + lvCard("ql", NMT.todayRow) + lvCard("rt", RT.todayCard) + NMHX.heatCard() + lvCard("dt", dtCard) + lvCard("cn", coachNote) + lvMoreBtn() + qsLink() + SOS_LINE;
+}
+function vSitrep() {
+  if (!draftSR) {
+    if (sosView || triKey) return `<div class="sos-top" hidden><button class="btn ghost sm" id="sos-back">← Back</button></div>` + vTriage();
+    return vHomeT();
   }
   const req = hpQ ? `<p class="hp-you hp-req"><span>You asked about: <b>${esc(hpSaid())}</b>. Not saved.</span> <button type="button" class="btn ghost sm" id="hp-req-x" aria-label="Clear what you asked about">Clear</button></p>` : "";
   const top = (n) => `<div class="sr-top"><button class="btn ghost sm" id="sr-back">${sq ? "Back" : "Cancel"}</button><span class="muted sm">Step ${sq + 1} of ${SR_N}${sq >= SRQ.length ? " · optional" : ""}</span><button class="btn ghost sm" id="sr-skip">${sq < SRQ.length ? "Skip" : "Done"}</button></div>
@@ -1380,10 +1425,13 @@ function ckUndo() {
   const h = $("main h1, main .eyebrow") || $("main"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
   toast(kept.length ? `Check-in undone, except what changed since. Kept: ${kept.join(", ")}.` : "Check-in undone. Everything it saved was taken back.", null, null, kept.length ? 12000 : 6000);
 }
+function bPic(m) {
+  $$("[data-pic]", m).forEach((b) => b.onclick = () => { if (b.dataset.pic === "now") { picSaveNow(); toast("Saving the pictures. Keep the app open for a minute or two."); } else { S.picSave = "later"; save(); } render(); });
+}
 function bSitrep(m) {
   bNight(m);
   if (!draftSR) { bTriage(m); bindActs(m); bHelp(m); COACH.bindCard(m); const dm = $("#t3-demo", m); if (dm) dm.onclick = () => { loadDemo(); save(); render(); toast("Example tasks added."); }; }
-  $$("[data-pic]", m).forEach((b) => b.onclick = () => { if (b.dataset.pic === "now") { picSaveNow(); toast("Saving the pictures. Keep the app open for a minute or two."); } else { S.picSave = "later"; save(); } render(); });
+  bPic(m);
   const so = $("#sos-open", m); if (so) so.onclick = () => { sosView = true; render(); window.scrollTo({ top: 0 }); };
   const sb = $("#sos-back", m); if (sb) sb.onclick = () => { if (triKey) { triKey = null; render(); window.scrollTo({ top: 0 }); return; } sosView = false; sosLeave(); };
   const n = $("#sr-new", m); if (n) n.onclick = () => { draftSR = {}; sq = 0; render(); };
@@ -1786,23 +1834,10 @@ function vBrief() {
   const hid = !urg && S.ckHide === sr.at;
   const helpBox = !HP.length ? "" : urg ? HP.join("") : `<details class="ck-help" id="ck-help"${hid ? "" : " open"}><summary><span class="ck-h">Help based on your check-in <b>(${HP.length} ${HP.length === 1 ? "item" : "items"})</b></span><span class="ck-s">${hid ? "Show" : "Hide for now"}</span></summary><div class="ck-b">${HP.join("")}</div></details>`;
   // v293: Simple view hides the suggestions until the next check-in. Full opens after every check-in. Urgent help always shows.
-  const simple = !urg && S.ckSimple === sr.at;
-  const vw = `<div class="vw-sw" role="group" aria-label="How much to show on this screen"><button class="vw-b${simple ? " on" : ""}" data-vw="s" aria-pressed="${simple}">Simple</button><button class="vw-b${simple ? "" : " on"}" data-vw="f" aria-pressed="${!simple}">Full</button></div>
-      <p class="muted sm vw-n">${simple ? "Simple hides the suggested task and guides. Tap Full to see them again." : "Tap Simple to hide the suggested task and guides until your next check-in."}</p>`;
-  if (simple) return `<section class="read" aria-label="Your plan">
-      <p class="eyebrow">Your plan · ${sr.blank ? "no check-in answers" : "checked in " + esc(timeAgo(sr.at))}</p><button class="btn resit" id="b-resit">Check in again</button>
-      <p class="read-t rc-row">${readHTML(sr)}</p>
-      ${savedLine(sr)}
-      ${vw}
-    </section>
-    <div class="hp-wrap">${hpBox()}</div>
-    <div class="co-row"><div class="hb">${COACH.btn("primary", "hb-co-d2")}<p class="muted sm hb-d" id="hb-co-d2">Skip the questions. Get one next step.</p></div>${qBtns()}</div>
-    ${NMPF.followCard()}${NMSF.followCard()}
-    ${COACH.card()}
-    ${sr.loc === "trapped" ? "" : mealAsk() + lvCard("ql", NMT.todayRow) + lvCard("rt", RT.todayCard)}
-    ${bakDue() ? bakNudge() : ""}
-    ${sr.loc === "trapped" ? "" : NMHX.heatCard() + lvCard("dt", dtCard) + lvCard("cn", coachNote)}
-    ${SOS_LINE}`;
+  const simple = !urg && !emerg && sr.loc !== "trapped" && S.ckSimple === sr.at;
+  const vw = `<div class="vw-sw" role="group" aria-label="How much to show on this screen"><button class="vw-b" data-vw="s" aria-pressed="false">Simple</button><button class="vw-b on" data-vw="f" aria-pressed="true">Full</button></div>
+      <p class="muted sm vw-n">Simple shows the usual Today screen. Your answers, plan and tasks stay saved.</p>`;
+  if (simple) return vHomeT(`<section class="ck-strip" aria-label="Your last check-in"><p class="sm">${sr.blank ? "Your last check-in was" : "Checked in"} ${esc(timeAgo(sr.at))}. Your answers and plan are saved.</p><button class="btn ghost" data-vw="f">View check-in</button></section>${bakDue() ? bakNudge() : ""}`);
   if (emerg) return `${SOS_BANNER}<section class="read" aria-label="Your plan">
       <p class="eyebrow">Emergency mode</p><button class="btn resit" id="b-resit">Check in again</button>
       <p class="read-call">${esc(call)}</p>
@@ -1827,6 +1862,7 @@ function vBrief() {
     ${bakDue() ? bakNudge() : ""}
     ${sr.loc === "trapped" ? "" : NMHX.heatCard() + lvCard("dt", dtCard) + lvCard("cn", coachNote)}
     ${secondOpinion(sr)}
+    ${urg || sr.loc === "trapped" ? "" : qsLink()}
     <button class="btn resit" id="b-resit2">Check in again</button>`;
 }
 function bBrief(m) {
@@ -1836,8 +1872,9 @@ function bBrief(m) {
   const un = $("#ck-undo", m); if (un) un.onclick = ckUndo;
   const tk = $("[data-tt-ok]", m); if (tk) tk.onclick = () => { S.ttSeen = 1; save(); render(); };
   const ck = $("#ck-help", m); if (ck) ck.ontoggle = () => { S.ckHide = ck.open ? 0 : S.sitrep.at; save(); const l = $(".ck-s", ck); if (l) l.textContent = ck.open ? "Hide for now" : "Show"; };
-  $$("[data-vw]", m).forEach((b) => b.onclick = () => { S.ckSimple = b.dataset.vw === "s" ? S.sitrep.at : 0; save(); render(); window.scrollTo({ top: 0 }); });
-  const so = $("#sos-open", m); if (so) so.onclick = () => { draftSR = null; triKey = null; sosView = true; go("sitrep"); window.scrollTo({ top: 0 }); };
+  $$("[data-vw]", m).forEach((b) => b.onclick = () => { S.ckSimple = b.dataset.vw === "s" ? S.sitrep.at : 0; save(); render(); window.scrollTo({ top: 0 }); $(b.dataset.vw === "s" ? ".ck-strip [data-vw]" : ".vw-sw [data-vw=f]")?.focus({ preventScroll: true }); });
+  bPic(m); $$("#sr-new", m).forEach((b) => b.onclick = () => { draftSR = {}; sq = 0; go("sitrep"); }); $$("#t3-demo", m).forEach((b) => b.onclick = () => { loadDemo(); save(); render(); toast("Example tasks added."); });
+  const so = $("#sos-open", m); if (so) so.onclick = () => { sosHold = { v: view, y: Math.round(window.scrollY) || 0 }; draftSR = null; triKey = null; sosView = true; go("sitrep"); window.scrollTo({ top: 0 }); };
   $$("#b-resit, #b-resit2", m).forEach((b) => b.onclick = () => { draftSR = {}; sq = 0; go("sitrep"); });
   const d = $("#b-demo", m); if (d) d.onclick = () => { loadDemo(); save(); render(); toast("Example tasks added."); };
 }
@@ -2048,7 +2085,7 @@ function dtEdBind() {
     const name = $("#dt-name").value.trim(), date = $("#dt-date").value;
     if (!name || !/^\d{4}-\d\d-\d\d$/.test(date)) { toast(!name ? "Give it a name." : "Pick a date."); return; }
     const rec = { id: DTE.id || uid(), name, date, kind: DTE.kind, yearly: $("#dt-yearly").checked, note: $("#dt-note").value.trim(), prep: DTE.prep, ...(DTE.tid ? { tid: DTE.tid } : {}) };
-    if (DTE.pnew) { const key = "d_" + rec.id; photos.set(key, DTE.pnew.data); rec.pic = key; rec.ar = DTE.pnew.ar; }
+    if (DTE.pnew) { const key = "d_" + rec.id; photos.set(key, DTE.pnew.data); PH.forget(key); /* the key is reused, so marks for the old picture go */ rec.pic = key; rec.ar = DTE.pnew.ar; }
     else if (DTE.pic0 && !DTE.prm) { rec.pic = DTE.pic0; if (DTE.ar) rec.ar = DTE.ar; }
     else if (DTE.pic0) photos.del(DTE.pic0);
     const i = S.dt.mine.findIndex((x) => x.id === rec.id); if (i >= 0) S.dt.mine[i] = rec; else S.dt.mine.push(rec);
@@ -3117,10 +3154,11 @@ function moleTool() {
       <div class="cta-row">${v ? `<button class="btn primary" id="mole-save">Save to compare later</button>` : ""}<button class="btn ghost" id="mole-clear">Start over</button></div>
       <aside class="box dig"><p class="bx-h">Want a second look?</p><p class="sm">This opens Perplexity with the checklist filled in. Attach your photo there. It can describe the photo against ABCDE, but it can't clear a mole.</p>${askBtn(`I'm attaching a photo of a mole${d.where ? " on my " + d.where : ""}. Describe it against the ABCDE melanoma checklist (asymmetry, border, color, diameter, evolving) and say which points look concerning. My own answers: ${MOLE_Q.map(([k, l]) => l.split(":")[0].replace(/^It /, "") + "=" + ({ y: "yes", n: "no", u: "unsure" }[d.ans[k]] || "?")).join(", ")}. Don't diagnose. Tell me how soon to see a dermatologist.`, "Describe my photo on Perplexity")}</aside>`
     : `<label class="btn primary lg mole-pick"><input id="mole-file" type="file" accept="image/*" class="sr">Take or pick a photo</label>`}
-    ${past.length ? `<h3>Saved checks</h3><p class="muted sm">Side by side makes changes easier to spot. That's the E.</p><ul class="mole-past">${past.map((x) => `<li><img src="${x.img}" alt="Mole photo from ${esc(new Date(x.at).toLocaleDateString())}"><div><b>${esc(x.where || "Mole")}</b><span class="muted sm">${esc(new Date(x.at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }))}</span><span class="sm">${esc(moleVerdict(x.ans)[1])}</span><button class="linkish sm" data-mdel="${x.at}">Delete</button></div></li>`).join("")}</ul>` : ""}
+    ${past.length ? `<h3>Saved checks</h3><p class="muted sm">Side by side makes changes easier to spot. That's the E.</p><ul class="mole-past">${past.map((x) => `<li><img ${x.pic ? `data-pkey="${esc(x.pic)}"` : `src="${esc(x.img)}"`} alt="Mole photo from ${esc(new Date(x.at).toLocaleDateString())}"><div><b>${esc(x.where || "Mole")}</b><span class="muted sm">${esc(new Date(x.at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }))}</span><span class="sm">${esc(moleVerdict(x.ans)[1])}</span><button class="linkish sm" data-mdel="${esc(x.at)}">Delete</button></div></li>`).join("")}</ul>` : ""}
+    <p class="sm">To keep dated photos of one mole, rash, nail mark or other concern and see them side by side, use Skin, hair & nails.</p><button type="button" class="btn ghost" data-go-skin>Open Skin, hair & nails</button>
   </section>`;
 }
-function moleRedraw() { const el = $("#mole-tool"); if (!el) return; el.outerHTML = moleTool(); bMole($("#main")); }
+function moleRedraw() { const el = $("#mole-tool"); if (!el) return; el.outerHTML = moleTool(); bMole($("#main")); hydrate($("#mole-tool")); }
 // Mutual aid tools (v132): a help-message builder and a people map. Everything stays on this phone.
 const AID_H = [["ride", "Rides", "a ride to an appointment", "a ride"], ["meal", "Meals", "a meal or some groceries", "dropping off a meal or groceries"], ["errand", "Errands", "a quick pickup or drop-off", "an errand while I'm out"], ["talk", "Talking", "a phone call or a short visit", "a call or a visit"], ["chore", "Chores", "a chore at my place", "a chore at your place"], ["pet", "Pets", "help with my pet", "pet care"], ["paper", "Money and paperwork", "sorting out a bill or form", "a bill or form"], ["tech", "Tech", "a tech problem", "a tech problem"], ["sos", "Emergencies", "being on call for me", "being on call for you"]];
 const AID_W = [["today", "Today", "today"], ["week", "This week", "this week"], ["soon", "Whenever", "sometime soon"]];
@@ -3173,6 +3211,7 @@ function bAid(m) {
 }
 if (/[?&]qa\b/.test(location.search)) window.__aid = { S: () => S, GRPS: () => GRPS, ver: () => APP_VER, done: (id) => complete(S.tasks.find((t) => t.id === id)), why: (id) => score(S.tasks.find((t) => t.id === id)).why.map((w) => w.txt), hp: (q) => { const F = hpFind(q); return { soft: F.soft, tools: F.tools.map((x) => x[0]), list: F.list.map((g) => g.id), strong: F.strong.map((g) => g.id), cov: F.strong.slice(0, 4).map((g) => g.id + ":" + g.title.slice(0, 40)), danger: F.danger, crisis: F.crisis, pos: hpPos(q) }; } }; /* v338: test-only read of the ranking reasons (?qa) */
 function bMole(m) {
+  $$("#mole-tool [data-go-skin]", m).forEach((b) => b.onclick = () => go("skin"));
   const f = $("#mole-file", m);
   if (f) f.onchange = () => { const file = f.files && f.files[0]; if (!file) return;
     const img = new Image(), url = URL.createObjectURL(file);
@@ -3183,10 +3222,12 @@ function bMole(m) {
     img.src = url; };
   const w = $("#mole-where", m); if (w) w.oninput = () => { moleDraft.where = w.value.trim(); };
   $$("[data-mq]", m).forEach((b) => b.onclick = () => { moleDraft.ans[b.dataset.mq] = b.dataset.a; const y = window.scrollY; moleRedraw(); window.scrollTo({ top: y }); });
-  const sv = $("#mole-save", m); if (sv) sv.onclick = () => { S.moles.push({ at: Date.now(), img: moleDraft.img, ans: { ...moleDraft.ans }, where: moleDraft.where || "" }); S.moles = S.moles.slice(-8); moleDraft = null;
-    save(); toast("Skin photo saved. Take another photo of this spot in about a month."); moleRedraw(); };
+  const sv = $("#mole-save", m); if (sv) sv.onclick = () => { (async () => { const D = moleDraft, key = NMPic.key("mole"), v = moleVerdict(D.ans)[0]; sv.disabled = true;
+    if (!(await photos.set(key, D.img))) { sv.disabled = false; return toast("This phone couldn't save that photo. It may be full."); }
+    S.moles.push({ at: Date.now(), pic: key, ans: { ...D.ans }, where: D.where || "" }); moleDraft = null; /* v340: photos live with the other photos, so old checks are no longer dropped after 8 */
+    save(); toast(v === "watch" ? "Saved. This doesn't clear it. If it changes, itches or bleeds, get it looked at." : "Saved. Don't wait to take more photos. Book the check."); moleRedraw(); })(); };
   const cl = $("#mole-clear", m); if (cl) cl.onclick = () => { moleDraft = null; moleRedraw(); };
-  $$("[data-mdel]", m).forEach((b) => b.onclick = () => { if (!confirm("Delete this skin photo?")) return; S.moles = S.moles.filter((x) => String(x.at) !== b.dataset.mdel); save(); moleRedraw(); });
+  $$("[data-mdel]", m).forEach((b) => b.onclick = () => { if (!confirm("Delete this skin photo?")) return; NMPic.del(S.moles.find((x) => String(x.at) === b.dataset.mdel)?.pic); S.moles = S.moles.filter((x) => String(x.at) !== b.dataset.mdel); save(); moleRedraw(); });
 }
 /* v331: where this guide lives in the library. These open the shelf; they are not the way you came (that's Back). */
 /* v331: related guides, grouped only where the label is true. A family's starter guide is "Before you begin".
@@ -3553,9 +3594,11 @@ function bMore(m) {
     if (!(await confirmBox("Erase every task and photo on this device? This can't be undone.", "Erase"))) return;
     for (const t of S.tasks) if (t.photo?.kind === "idb") await photos.del(t.photo.key);
     for (const e of S.dt?.mine || []) if (e.pic) await photos.del(e.pic);
-    for (const e of [...(S.skin || []), ...(S.spots || [])]) if (e.pic) await photos.del(e.pic);
+    for (const e of [...(S.skin || []), ...(S.spots || []), ...(S.prog || []), ...(S.moles || [])]) if (e.pic) await photos.del(e.pic);
+    for (const d of Object.values(S.ph || {})) for (const p of d.p || []) if (p) await photos.del(p.key);
+    for (const k of Object.keys(await photos.all())) await photos.del(k); /* v340: Felt off and any left-over photos too */
     await photos.del("_prev"); store.del("nextmove_prev");
-    S = fresh(); save(); draftSR = null; go("sitrep");
+    S = fresh(); save(); draftSR = null; location.reload(); /* v340: start clean, with nothing typed still in memory */
   };
 }
 
@@ -3697,30 +3740,19 @@ $("#ed-form").onsubmit = async (e) => {
 const NMPic = window.NMPic = {
   key: (p) => (p || "x") + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
   async store(file, pre) { const { data, ar } = await shrink(file); const key = NMPic.key(pre); await photos.set(key, data); return { key, ar }; },
-  btns: (name, has) => `<label class="btn ghost sm"><input type="file" accept="image/*" capture="environment" data-pic-in="${name}" hidden>${has ? "Take a new photo" : "Take photo"}</label><label class="btn ghost sm"><input type="file" accept="image/*" data-pic-in="${name}" hidden>${has ? "Choose a different photo" : "Choose a photo"}</label>${has ? `<button type="button" class="btn ghost sm danger" data-pic-rm="${name}">Remove photo</button>` : ""}`,
+  btns: (name, has) => `<label class="btn ghost sm"><input type="file" accept="image/*" capture="environment" data-pic-in="${name}" class="sr">${has ? "Take a new photo" : "Take photo"}</label><label class="btn ghost sm"><input type="file" accept="image/*" data-pic-in="${name}" class="sr">${has ? "Choose a different photo" : "Choose a photo"}</label>${has ? `<button type="button" class="btn ghost sm danger" data-pic-rm="${name}">Remove photo</button>` : ""}`,
   field: (name, key, label) => `<div class="fld pic-f"><span>${label}</span>${key ? `<img class="pic-prev" data-pkey="${esc(key)}" alt="">` : ""}<div class="photo-actions">${NMPic.btns(name, !!key)}</div></div>`,
   thumb: (key, title, ar, cls = "", ask = "") => key ? `<button type="button" class="pic-th ${cls}"${ask ? ` data-pic-ask="${esc(ask)}"` : ""} data-pic-v="${esc(key)}" data-pic-t="${esc(title || "photo")}" data-pic-ar="${+ar || 1}" aria-label="See the photo: ${esc(title || "photo")}"><img data-pkey="${esc(key)}" alt=""></button>` : "",
   bind(root, onSet, pre) {
-    $$("[data-pic-in]", root).forEach((inp) => inp.onchange = async () => { const f = inp.files[0]; if (!f) return; try { const r = await NMPic.store(f, pre); onSet(inp.dataset.picIn, r.key, r.ar); } catch (_) { toast("Couldn't read that photo. Try a JPG or PNG."); } inp.value = ""; });
+    $$("[data-pic-in]", root).forEach((inp) => inp.onchange = async () => { const f = inp.files[0]; if (!f) return; try { const r = await NMPic.store(f, pre); onSet(inp.dataset.picIn, r.key, r.ar, inp.hasAttribute("capture")); } catch (_) { toast("Couldn't read that photo. Try a JPG or PNG."); } inp.value = ""; });
     $$("[data-pic-rm]", root).forEach((b) => b.onclick = () => onSet(b.dataset.picRm, null, null));
   },
   del: (key) => { if (key) photos.del(key); },
-  // v262: send a skin photo to Perplexity through the phone's share menu. The app never sends it by itself.
-  ASKQ: "I took this photo of a new or changing spot, mole, or rash on my skin. What could it be, what should I watch for, and how soon should a doctor look at it? I know you can't diagnose it from a photo.",
-  /* v317: Felt off photos can be swelling or a flare, not only skin, so they get their own question */
-  ASKQ_OFF: "I took this photo of something on my body that felt off, like a rash, swelling, or a flare. What could it be, what should I watch for, and how soon should a doctor look at it? I know you can't diagnose it from a photo.",
-  async ask(key, kind = "skin") {
-    const d = key && await photos.get(key); if (!d) return toast("Couldn't find that photo.");
-    const q = kind === "off" ? NMPic.ASKQ_OFF : NMPic.ASKQ, fn = kind === "off" ? "photo.jpg" : "skin-photo.jpg";
-    try { const f = new File([await (await fetch(d)).blob()], fn, { type: "image/jpeg" });
-      if (navigator.canShare?.({ files: [f] })) { toast("Pick Perplexity in the share menu."); await navigator.share({ files: [f], text: q }); return; } } catch (e) { if (e?.name === "AbortError") return; }
-    const a = document.createElement("a"); a.href = d; a.download = fn; document.body.appendChild(a); a.click(); a.remove();
-    window.open("https://www.perplexity.ai/search?q=" + encodeURIComponent(q), "_blank", "noopener");
-    toast("Photo saved to Downloads. Attach it in Perplexity with the + button.");
-  },
+  /* v340: Felt off photos go through the same "Check what will be sent" screen as every other photo */
+  ask: (key) => PH.askOff(key),
   hydrate: (root) => hydrate(root),
 };
-document.addEventListener("click", (ev) => { const b = ev.target.closest?.("[data-pic-v]"); if (!b) return; ev.preventDefault(); ev.stopPropagation(); openViewer({ id: "", title: b.dataset.picT, photo: { kind: "idb", key: b.dataset.picV }, ar: +b.dataset.picAr || 1 }, b.dataset.picAsk ? b.dataset.picV : ""); }, true);
+document.addEventListener("click", (ev) => { const b = ev.target.closest?.("[data-pic-v]"); if (!b) return; ev.preventDefault(); ev.stopPropagation(); openViewer({ id: "", title: b.dataset.picT, photo: { kind: "idb", key: b.dataset.picV }, ar: +b.dataset.picAr || 1 }, b.dataset.picAsk); }, true);
 function shrink(file) {
   return new Promise((res, rej) => {
     const url = URL.createObjectURL(file), img = new Image();
@@ -3736,65 +3768,18 @@ function shrink(file) {
   });
 }
 
-/* ---------- markup ---------- */
-const mk = $("#marker");
-let tool = "arrow", color = "#FFB547", draft = null, work = [];
-const HINTS = { arrow: "Drag from where the arrow starts to what it points at.", circle: "Drag across the thing you want circled.", box: "Drag from one corner to the other.", num: "Tap to drop the next step number.", text: "Type the label above, then tap where it goes." };
-function openMarker() {
-  work = JSON.parse(JSON.stringify(E.anno || []));
-  drawMarker(); mk.showModal();
+/* ---------- markup and viewer: see photo.js (v340). One editor and one viewer for every photo. ---------- */
+const PH = window.NMPhoto({ $, $$, esc, toast, confirmBox, save, uid, shapeSVG, askUrl: pplx, labels: () => suggRow(LABEL_SUGG, "mk-text", "set", "tight"), S: () => S, go: (v) => go(v), render: () => { if (ed.open) { if (E) edPhoto(); } else render(); },
+  photoTask: () => { openEditor(null); setTimeout(() => $("#f-photo").scrollIntoView({ block: "center" }), 60); },
+  guideLinks: (m) => $$("[data-guide]", m).forEach((b) => b.onclick = () => { guideFrom = view; guideId = b.dataset.guide; go("guide"); }) });
+{ const del = photos.del; photos.del = (k) => { PH.forget(k); return del(k); }; } // marks go when their picture goes
+const openMarker = () => PH.mark({ src: E.photo.kind === "data" ? E.photo.data : E.photo.kind === "url" ? E.photo.src : "", key: E.photo.key, ar: E.ar || 0.75, marks: E.anno, onSave: (L) => { E.anno = L; edPhoto(); } });
+const VW_SKIN = "Ask Perplexity shows you what would be sent first. It goes outside Spare Brain and can't diagnose from a photo. A spot that's changing, itching or bleeding, a new dark band on a nail, or a rash with fever or that spreads fast: see a doctor.";
+function openViewer(t, kind = "") {
+  if (!t) return; const live = t.id && S.tasks.find((x) => x.id === t.id);
+  const o = { ...t, orig: kind === "skin" || kind === "prog", ...(live ? { onMarks: (L) => { live.anno = L; save(); } } : {}) };
+  PH.view(o, kind === "off" ? () => NMPic.ask(t.photo.key) : kind ? () => PH.askSkin(t.photo.key) : null, kind === "skin" ? VW_SKIN : kind === "off" ? "Ask Perplexity sends this photo to the Perplexity app, outside Spare Brain. It can't diagnose from a photo. A mole that's changing or bleeding, or a rash with fever or that spreads fast: see a doctor." : "");
 }
-function drawMarker() {
-  const host = $("#mk-anno"), ar = E.ar || 0.75;
-  host.style.aspectRatio = 1 / ar;
-  const src = E.photo.kind === "data" ? E.photo.data : E.photo.kind === "url" ? E.photo.src : null;
-  if (!host.dataset.ready || host.dataset.src !== (src || E.photo.key)) {
-    host.innerHTML = `<img alt="Photo being marked up"><svg viewBox="0 0 1000 ${1000 * ar}" preserveAspectRatio="none"></svg>`;
-    host.dataset.ready = 1; host.dataset.src = src || E.photo.key;
-    if (src) $("img", host).src = src; else photos.get(E.photo.key).then((v) => v && ($("img", host).src = v));
-    bindDraw($("svg", host));
-  }
-  $("svg", host).setAttribute("viewBox", `0 0 1000 ${1000 * ar}`);
-  $("svg", host).innerHTML = [...work, ...(draft ? [draft] : [])].map((a) => shapeSVG(a, ar)).join("");
-  $("#mk-undo").disabled = !work.length; $("#mk-clear").disabled = !work.length;
-}
-function bindDraw(svg) {
-  const pt = (e) => { const r = svg.getBoundingClientRect(); return [Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), Math.max(0, Math.min(1, (e.clientY - r.top) / r.height))]; };
-  let start = null;
-  svg.onpointerdown = (e) => {
-    e.preventDefault(); const [x, y] = pt(e);
-    if (tool === "num") { work.push({ t: "num", x, y, n: work.filter((a) => a.t === "num").length + 1, c: color }); drawMarker(); return; }
-    if (tool === "text") { const s = $("#mk-text").value.trim(); if (!s) { toast("Type the label first."); $("#mk-text").focus(); return; } work.push({ t: "text", x, y, s, c: color }); $("#mk-text").value = ""; drawMarker(); return; }
-    start = [x, y]; svg.setPointerCapture(e.pointerId);
-  };
-  svg.onpointermove = (e) => {
-    if (!start) return; const [x, y] = pt(e), [sx, sy] = start;
-    if (tool === "arrow") draft = { t: "arrow", x1: sx, y1: sy, x2: x, y2: y, c: color };
-    else if (tool === "circle") draft = { t: "circle", x: (sx + x) / 2, y: (sy + y) / 2, rx: Math.abs(x - sx) / 2, ry: Math.abs(y - sy) / 2, c: color };
-    else draft = { t: "box", x: Math.min(sx, x), y: Math.min(sy, y), w: Math.abs(x - sx), h: Math.abs(y - sy), c: color };
-    drawMarker();
-  };
-  svg.onpointerup = svg.onpointercancel = () => {
-    if (draft) { const big = draft.t === "arrow" ? Math.hypot(draft.x2 - draft.x1, draft.y2 - draft.y1) > 0.03 : (draft.rx ?? draft.w) > 0.01; if (big) work.push(draft); }
-    draft = null; start = null; drawMarker();
-  };
-}
-$$("[data-tool]").forEach((b) => b.onclick = () => { tool = b.dataset.tool; $$("[data-tool]").forEach((x) => x.setAttribute("aria-pressed", x === b)); $("#mk-text").hidden = tool !== "text"; $("#mk-hint").textContent = HINTS[tool]; if (tool === "text") $("#mk-text").focus(); });
-$$("[data-color]").forEach((b) => b.onclick = () => { color = b.dataset.color; $$("[data-color]").forEach((x) => x.setAttribute("aria-pressed", x === b)); });
-$("#mk-undo").onclick = () => { work.pop(); drawMarker(); };
-$("#mk-clear").onclick = () => { work = []; drawMarker(); };
-$("#mk-done").onclick = () => { E.anno = work; mk.close(); edPhoto(); };
-
-/* ---------- viewer ---------- */
-let vwAsk = "";
-function openViewer(t, ask = "") { if (!t) return; vwAsk = ask; $("#vw-ask").hidden = $("#vw-askn").hidden = !ask; $("#vw-stage").innerHTML = annoHTML(t, { cls: "big" }); hydrate($("#vw-stage")); vwName = (t.title || "photo").replace(/[^\w ]+/g, "").trim().replace(/ +/g, "-").toLowerCase().slice(0, 40) || "photo"; $("#vw-share").hidden = !navigator.canShare; $("#viewer").showModal(); }
-let vwName = "photo";
-// v260: Save and Share include the markup
-const vwPic = async () => { const b = $("#vw-stage .anno"); if (!b) return null; await flatten($("#vw-stage")); return b.dataset.flat ? $("img", b).src : await flatPic(b); };
-$("#vw-save").onclick = async () => { const u = await vwPic(); if (!u) return toast("Couldn't save that picture."); const a = document.createElement("a"); a.href = u; a.download = vwName + ".jpg"; document.body.appendChild(a); a.click(); a.remove(); toast("Saved to your Downloads, with the markup."); };
-$("#vw-ask").onclick = () => NMPic.ask(vwAsk);
-$("#vw-share").onclick = async () => { const u = await vwPic(); if (!u) return; try { const f = new File([await (await fetch(u)).blob()], vwName + ".jpg", { type: "image/jpeg" }); if (navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f] }); else toast("Sharing isn't available here. Try Save picture."); } catch (_) {} };
-$("#viewer").onclick = (e) => { if (e.target.id === "viewer" || e.target.id === "vw-stage") $("#viewer").close(); };
 
 /* ---------- focus timer ---------- */
 const fo = $("#focus"); let foT = null, foTask = null, foLeft = 0, foTotal = 0, foPaused = false;
@@ -4178,8 +4163,6 @@ $("#b-sos").onclick = () => { /* v327: SOS opens at once. A check-in in progress
   if (view === "sitrep") { render(); window.scrollTo({ top: 0 }); } else go("sitrep"); };
 $("#f-title").addEventListener("input", () => { titleSugg(); stepSugg(); });
 $("#f-notes").addEventListener("input", () => { clearTimeout(window._sgT); window._sgT = setTimeout(stepSugg, 250); });
-$("#mk-text").insertAdjacentHTML("afterend", `<div id="mk-text-s" hidden>${suggRow(LABEL_SUGG, "mk-text", "set", "tight")}</div>`);
-new MutationObserver(() => { $("#mk-text-s").hidden = $("#mk-text").hidden; }).observe($("#mk-text"), { attributes: true, attributeFilter: ["hidden"] });
 // ---- calendar reminders ----
 const REP_NAME = { 1: "Daily", 7: "Weekly", 14: "Every 2 weeks", 30: "Monthly", 90: "Every 3 months", 180: "Every 6 months", 365: "Yearly" };
 const RRULE = { 1: "FREQ=DAILY", 7: "FREQ=WEEKLY", 14: "FREQ=WEEKLY;INTERVAL=2", 30: "FREQ=MONTHLY", 90: "FREQ=MONTHLY;INTERVAL=3", 180: "FREQ=MONTHLY;INTERVAL=6", 365: "FREQ=YEARLY" };
@@ -4516,7 +4499,7 @@ function vHealth() {
       ${NMT.hrow()}
       ${SLP.hrow()}
       ${MEDS.row()}
-      <div class="hb-row"><div><b>Skin photos</b><p class="muted sm">${(S.skin || []).length ? `${S.skin.length} photo${S.skin.length === 1 ? "" : "s"}. ` : ""}Dated photos of a mole or rash, to compare over time or ask Perplexity. Saved on this phone only.</p></div><button class="btn ghost" data-go-skin>Open</button></div>
+      <div class="hb-row"><div><b>Skin, hair & nails</b><p class="muted sm">${(S.skin || []).length ? `${S.skin.length} photo${S.skin.length === 1 ? "" : "s"}. ` : ""}Dated photos of one concern, like a mole, rash or nail mark, to compare or ask Perplexity about. Saved on this phone only.</p></div><button class="btn ghost" data-go-skin>Open</button></div>
       ${PER.row()}
       ${NIGHT.row()}
       ${STIM.row()}
@@ -4530,72 +4513,62 @@ function vHealth() {
     <section class="sos-line" aria-label="Emergency"><p><b>Emergency?</b> Call 911 first.</p><div class="cta-row"><a class="btn sos sm" href="tel:911">Call 911</a></div></section>`;
 }
 function bHealth(m) { bindGuideLinks(m); $$(".hc-fold", m).forEach((d) => d.ontoggle = () => { hFold[d.id] = d.open; }); }
-// v262: Where I put it. A photo of where you stored something, a label, and search. Phone only.
-let spEd = null;
+// v262: Where I put it. Phone only. v340: two uses, where it's stored and how it should look (kd "look"). A saved photo needs no reminder and no AI.
+let spEd = null, spNow = null; // spNow = a photo of now, only for looking side by side. Never saved.
 const SP = () => (S.spots ||= []);
 function vSpot() {
-  const L = [...SP()].sort((a, b) => (a.n || "").localeCompare(b.n || "")), d = spEd;
-  const form = d ? `<form class="fx-sec sp-form" id="sp-f" autocomplete="off"><h2>${d.old ? "Edit" : "Add something"}</h2>
-      <label class="fld"><span>What is it?</span><input id="sp-n" maxlength="60" value="${esc(d.n || "")}" placeholder="Like: spare car key"></label>
-      <label class="fld"><span>Where is it? <em>(optional)</em></span><input id="sp-w" maxlength="120" value="${esc(d.w || "")}" placeholder="Like: blue tin, top shelf of the hall closet"></label>
-      ${NMPic.field("sp", d.pic, "Photo of the spot <em>(optional)</em>")}
+  const L = [...SP()].sort((a, b) => (a.n || "").localeCompare(b.n || "")), d = spEd, lk = d?.kd === "look";
+  const form = d ? `<form class="fx-sec sp-form" id="sp-f" autocomplete="off"><h2>${d.old ? "Edit" : lk ? "How it should look" : "Where I stored it"}</h2>
+      <label class="fld"><span>What is it?</span><input id="sp-n" maxlength="60" value="${esc(d.n || "")}" placeholder="${lk ? "Like: kitchen cupboard, tidy" : "Like: spare car key"}"></label>
+      <label class="fld"><span>Where is it? <em>(optional)</em></span><input id="sp-w" maxlength="120" value="${esc(d.w || "")}" placeholder="${lk ? "Like: left of the stove" : "Like: blue tin, top shelf of the hall closet"}"></label>
+      <div class="fld pic-f"><span>${lk ? "Photo of how it should look" : "Photo of the spot"} <em>(optional)</em></span>${d.pic ? NMPic.thumb(d.pic, d.n || "your photo", d.ar, "xl") + `<p class="muted sm">Tap the photo to add arrows, circles or labels.</p>` : ""}<div class="photo-actions">${NMPic.btns("sp", !!d.pic)}</div></div>
+      <label class="fld"><span>Note <em>(optional)</em></span><textarea id="sp-t" maxlength="400" rows="2" placeholder="${lk ? "Like: cans in front, big pots at the bottom" : "Like: the tin sticks, twist the lid"}">${esc(d.nt || "")}</textarea></label>
       <div class="pf-nav"><button class="btn ghost" type="button" data-sp="cancel">Cancel</button><button class="btn primary lg" type="submit">Save</button></div>
       ${d.old ? `<div class="cta-row"><button class="btn ghost sm danger" type="button" data-sp="del">Delete</button></div>` : ""}</form>`
-    : `<div class="cta-row"><button class="btn primary lg" data-sp="add">Add something</button></div>`;
-  return `<section class="list-h"><div><h1>Where I put it</h1><p class="muted">Take a photo of where you stored something, give the item a name, and search for the name later. Saved on this phone only.</p></div></section>
+    : `<div class="cta-row"><button class="btn primary" data-sp="add">Add where I stored it</button><button class="btn ghost" data-sp="look">Add how it should look</button></div>`;
+  const it = (x) => `<li class="sp-it sp-wr" data-sp-s="${esc(((x.n || "") + " " + (x.w || "") + " " + (x.nt || "")).toLowerCase())}">${x.pic ? NMPic.thumb(x.pic, x.n, x.ar, "lg") : `<span class="pic-th lg none" aria-hidden="true"></span>`}<div><b>${esc(x.n)}</b>${x.w ? `<span class="sm">${esc(x.w)}</span>` : ""}${x.nt ? `<span class="sm">${esc(x.nt)}</span>` : ""}<span class="muted sm">Saved ${esc(new Date(x.at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }))}</span></div><div class="cta-row sp-acts"><button class="btn ghost sm" data-sp-ed="${esc(x.id)}" aria-label="Edit ${esc(x.n)}">Edit</button>${x.kd === "look" && x.pic ? `<label class="btn ghost sm"><input type="file" accept="image/*" capture="environment" class="sr" data-sp-now="${esc(x.id)}" aria-label="Compare ${esc(x.n)} with a photo of now">Compare with now</label>` : ""}</div>${spNow?.id === x.id ? `<div class="sp-cmp" id="sp-cmp" tabindex="-1"><div class="ph-side"><figure>${NMPic.thumb(x.pic, x.n + ", how it should look", x.ar, "ph-big")}<figcaption class="sm">How it should look</figcaption></figure><figure><img class="ph-now" src="${spNow.data}" alt="${esc(x.n)}, how it is now"><figcaption class="sm">Now. This photo isn't saved.</figcaption></figure></div><button type="button" class="btn ghost sm" data-sp="done">Close comparison</button></div>` : ""}</li>`;
+  const A = L.filter((x) => x.kd !== "look"), B = L.filter((x) => x.kd === "look"), ul = (h, X) => X.length ? `<section class="sp-sec"><h2>${h}</h2><ul class="sp-list">${X.map(it).join("")}</ul></section>` : "";
+  return `<section class="list-h"><div><h1>Where I put it</h1><p class="muted">Keep a photo of where something is stored, or of how something should look. Give it a name so you can search for it later. Saved on this phone only.</p></div></section>
     ${form}
-    ${L.length && !d ? `<label class="fld sp-q"><span>Search</span><input id="sp-q" type="search" placeholder="Like: key, passport, Christmas lights" autocomplete="off"></label>
-    <ul class="sp-list">${L.map((x) => `<li class="sp-it" data-sp-s="${esc(((x.n || "") + " " + (x.w || "")).toLowerCase())}">${x.pic ? NMPic.thumb(x.pic, x.n, x.ar, "lg") : `<span class="pic-th lg none" aria-hidden="true"></span>`}<div><b>${esc(x.n)}</b>${x.w ? `<span class="sm">${esc(x.w)}</span>` : ""}<span class="muted sm">Saved ${esc(new Date(x.at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }))}</span></div><button class="btn ghost sm" data-sp-ed="${esc(x.id)}" aria-label="Edit ${esc(x.n)}">Edit</button></li>`).join("")}</ul>
-    <p class="muted sm sp-none" hidden>Nothing matches. Try another word.</p>` : !d ? `<p class="muted sm">Nothing yet. Good first ones: spare keys, passport, warranty papers, holiday decorations, the good scissors.</p>` : ""}`;
+    ${L.length && !d ? `<label class="fld sp-q"><span>Search</span><input id="sp-q" type="search" placeholder="Like: key, passport, cupboard" autocomplete="off"></label>
+    ${ul("Where I stored it", A)}${ul("How it should look", B)}
+    <p class="muted sm sp-none" role="status"></p>` : !d ? `<p class="muted sm">Nothing yet. Good first ones: spare keys, passport, the good scissors, or a shelf the way you like it.</p>` : ""}`;
 }
 function bSpot(m) {
   const re = () => { render(); };
-  const rd = () => { if (!spEd || !$("#sp-n", m)) return; spEd.n = $("#sp-n", m).value; spEd.w = $("#sp-w", m).value; };
+  const rd = () => { if (!spEd || !$("#sp-n", m)) return; spEd.n = $("#sp-n", m).value; spEd.w = $("#sp-w", m).value; spEd.nt = $("#sp-t", m).value; };
   $$("[data-sp]", m).forEach((b) => b.onclick = async () => {
     const a = b.dataset.sp;
-    if (a === "add") { spEd = { id: uid(), n: "", w: "" }; re(); setTimeout(() => $("#sp-n")?.focus(), 50); }
-    else if (a === "cancel") { if (spEd && !spEd.old && spEd.pic) NMPic.del(spEd.pic); spEd = null; re(); }
+    if (a === "add" || a === "look") { spNow = null; spEd = { id: uid(), n: "", w: "", ...(a === "look" ? { kd: "look" } : {}) }; re(); setTimeout(() => $("#sp-n")?.focus(), 50); }
+    else if (a === "cancel") { if (spEd?.pic && spEd.pic !== spEd.old?.pic) NMPic.del(spEd.pic); spEd = null; re(); }
+    else if (a === "done") { const id = spNow?.id; spNow = null; re(); setTimeout(() => $(`[data-sp-now="${id}"]`)?.focus(), 0); }
     else if (a === "del") { if (!(await confirmBox(`Delete ${spEd.n || "this"}?`, "Delete"))) return; NMPic.del(spEd.old?.pic); if (spEd.pic !== spEd.old?.pic) NMPic.del(spEd.pic); S.spots = SP().filter((x) => x.id !== spEd.id); spEd = null; save(); re(); toast("Deleted from Where I put it."); }
   });
-  $$("[data-sp-ed]", m).forEach((b) => b.onclick = () => { const x = SP().find((y) => y.id === b.dataset.spEd); if (!x) return; spEd = { ...x, old: x }; re(); window.scrollTo(0, 0); });
+  $$("[data-sp-now]", m).forEach((i) => i.onchange = async () => { const f = i.files[0]; if (!f) return; try { spNow = { id: i.dataset.spNow, data: (await shrink(f)).data }; re(); setTimeout(() => { const c = $("#sp-cmp"); c?.focus({ preventScroll: true }); c?.scrollIntoView({ block: "nearest" }); }, 60); } catch (_) { toast("Couldn't read that photo. Try a JPG or PNG."); } });
+  $$("[data-sp-ed]", m).forEach((b) => b.onclick = () => { const x = SP().find((y) => y.id === b.dataset.spEd); if (!x) return; spNow = null; spEd = { ...x, old: x }; re(); window.scrollTo(0, 0); });
   const f = $("#sp-f", m);
   if (f) {
-    $$("input", f).forEach((i) => i.oninput = rd);
+    $$("#sp-n, #sp-w, #sp-t", f).forEach((i) => i.oninput = rd);
     NMPic.bind(f, (_, key, ar) => { rd(); if (spEd.pic && spEd.pic !== spEd.old?.pic) NMPic.del(spEd.pic); spEd.pic = key || undefined; spEd.ar = ar || undefined; re(); }, "spot");
     f.onsubmit = (e) => { e.preventDefault(); rd(); const n = (spEd.n || "").trim(); if (!n) { toast("Give it a name first, like spare car key."); $("#sp-n", m).focus(); return; }
-      const rec = { id: spEd.id, n, w: (spEd.w || "").trim(), at: spEd.old?.at || Date.now(), ...(spEd.pic ? { pic: spEd.pic, ar: spEd.ar } : {}) };
-      if (spEd.old?.pic && spEd.old.pic !== rec.pic) NMPic.del(spEd.old.pic);
-      const i = SP().findIndex((x) => x.id === rec.id); if (i >= 0) SP()[i] = rec; else SP().push(rec); const was = !!spEd.old; spEd = null; save(); re(); toast(was ? "Changes saved." : `${n} saved.`); };
+      const { old, ...x } = spEd, rec = { ...old, ...x, n, w: (spEd.w || "").trim(), at: old?.at || Date.now() }, nt = (spEd.nt || "").trim(); if (nt) rec.nt = nt; else delete rec.nt; if (!spEd.pic) { delete rec.pic; delete rec.ar; }
+      if (old?.pic && old.pic !== rec.pic) NMPic.del(old.pic);
+      const i = SP().findIndex((y) => y.id === rec.id); if (i >= 0) SP()[i] = rec; else SP().push(rec); const was = !!old; spEd = null; save(); re(); toast(was ? "Changes saved." : `${n} saved.`); };
   }
-  const q = $("#sp-q", m); if (q) q.oninput = () => { const v = q.value.trim().toLowerCase(); let n = 0; $$(".sp-it", m).forEach((li) => { const hit = !v || li.dataset.spS.includes(v); li.hidden = !hit; n += hit; }); $(".sp-none", m).hidden = n > 0; };
-}
-// v262: Skin photos. Dated photos of a spot or rash, newest first, so you can see if it changes. Ask Perplexity goes through the share menu.
-const SK = () => (S.skin ||= []);
-function vSkin() {
-  const L = [...SK()].sort((a, b) => b.at - a.at), fd = (t) => new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
-  return `<section class="list-h"><div><p class="eyebrow">Health</p><h1>Skin photos</h1><p class="muted">Take a dated photo of a mole, spot, or rash. Later photos of the same spot show you if it's changing. Saved on this phone only.</p></div></section>
-    <section class="fx-sec"><div class="photo-actions sk-add">${NMPic.btns("skin", false)}</div>
-      <p class="muted sm">Tips: good light, phone about a hand-width away, and a coin or ruler next to it for size. Same spot again in about a month.</p></section>
-    ${L.length ? `<ul class="sp-list sk-list">${L.map((x) => `<li class="sp-it">${NMPic.thumb(x.pic, "Skin photo " + fd(x.at), x.ar, "lg", "skin")}<div><b>${esc(fd(x.at))}</b><label class="sr" for="sk-${esc(x.id)}">Where on your body</label><input id="sk-${esc(x.id)}" class="sk-note" data-sk-n="${esc(x.id)}" maxlength="80" value="${esc(x.n || "")}" placeholder="Where? Like: left shoulder" autocomplete="off"><div class="cta-row"><button class="btn ghost sm" data-sk-ask="${esc(x.id)}">Ask Perplexity</button><button class="btn ghost sm danger" data-sk-del="${esc(x.id)}">Delete</button></div></div></li>`).join("")}</ul>` : `<p class="muted sm">No photos yet.</p>`}
-    <section class="share-box sk-limits"><div><h2>What this can and can't do</h2><p class="sm">It keeps dated photos so you and your doctor can see changes. It doesn't check anything by itself. <b>Ask Perplexity</b> sends the photo to the Perplexity app, outside Spare Brain, only when you tap it. Perplexity can't diagnose from a photo.</p><p class="sm"><b>See a doctor</b> for a mole that's changing, bleeding, itchy, or looks different from your others, or a rash with fever, blisters, or that spreads fast. Not medical advice.</p></div></section>`;
-}
-function bSkin(m) {
-  NMPic.bind(m, (_, key, ar) => { if (!key) return; SK().push({ id: uid(), at: Date.now(), pic: key, ar }); save(); render(); toast("Photo saved with today's date. Add where it is, if you like."); }, "skin");
-  $$("[data-sk-n]", m).forEach((i) => i.onchange = () => { const x = SK().find((y) => y.id === i.dataset.skN); if (x) { x.n = i.value.trim(); save(); } });
-  $$("[data-sk-ask]", m).forEach((b) => b.onclick = () => { const x = SK().find((y) => y.id === b.dataset.skAsk); if (x) NMPic.ask(x.pic); });
-  $$("[data-sk-del]", m).forEach((b) => b.onclick = async () => { const x = SK().find((y) => y.id === b.dataset.skDel); if (!x || !(await confirmBox("Delete this photo?", "Delete"))) return; NMPic.del(x.pic); S.skin = SK().filter((y) => y !== x); save(); render(); });
+  const q = $("#sp-q", m); if (q) q.oninput = () => { const v = q.value.trim().toLowerCase(); let n = 0; $$(".sp-it", m).forEach((li) => { const hit = !v || li.dataset.spS.includes(v); li.hidden = !hit; n += hit; }); $$(".sp-sec", m).forEach((x) => { x.hidden = !$(".sp-it:not([hidden])", x); }); $(".sp-none", m).textContent = n ? "" : "Nothing matches. Try another word."; };
 }
 /* v338: Toolbox tiles in groups by what they help with. Same tiles, routes and "What is this?" boxes as before. */
-const TOOL_GRP = [["Find help", ["guides", "sl"]], ["Feelings and decisions", ["rel", "soc", "decide"]], ["Plan and remember", ["rt", "dates", "shop", "money", "spot"]]];
+const TOOL_GRP = [["Find help", ["guides", "ph", "sl"]], ["Feelings and decisions", ["rel", "soc", "decide"]], ["Plan and remember", ["rt", "dates", "shop", "money", "spot"]]];
 const tTile = ([k, h, d, ic]) => { const b = `<button class="tool" ${k === "soc" ? "data-soc" : `data-tool="${k}"`}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span><b>${h}</b><span class="muted sm">${d}</span></span></button>`; return WIT[k] ? `<div class="tool-w">${b}<button class="lnk wit-l" data-wit-pop="${k}">What is this?</button></div>` : b; };
 function vTools() {
   const T = [["guides", "Field guides", `${GUIDES.length} step-by-step guides for everyday problems and emergencies, with sources.`, '<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 5v16M8 7h6"/>'],
     ["rt", "Daily routines", "Repeating tasks like brushing teeth, meds, meals, and pet care. Each one you turn on shows up on your List at its set time.", '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5 2.5-2.5"/>'],
     ["dates", "Dates", "Birthdays and holidays. Adds reminders to your List ahead of time so you can get ready.", '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
-    ["spot", "Where I put it", "Take a photo of where you stored something, then search for it later.", '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'],
+    ["spot", "Where I put it", "Keep a photo of where you stored something, or how it should look.", '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'],
     ["money", "Money", "Bills, budgets, and money guides. Rules of thumb, not financial advice.", '<path d="M12 3v18M16.5 7.5C16 6 14.3 5 12 5 9.2 5 7.5 6.4 7.5 8.3c0 4.4 9 2.6 9 7.2 0 2-1.9 3.5-4.5 3.5-2.4 0-4.2-1-4.8-2.7"/>'],
     ["soc", "Untangle a thought", "A thought keeps repeating, or a claim sounds off? Answer one question at a time to test whether it's true.", '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>'],
     ["decide", "Compare two choices", "Stuck between two options? Say what matters, rate each one, and see which fits your answers.", '<path d="M4 7h7M4 17h7M15 7l3 3 3-3M18 10V4M15 17l3-3 3 3M18 14v6"/>'],
+    ["ph", "Photo help", "Use a picture to find something, understand it or work out what to do next.", '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M8 6l1.5-2h5L16 6"/><circle cx="12" cy="13" r="3.5"/>'],
     ["sl", "News and fact check", "News, commentary, weather, or a claim to check. Pick a few choices and it opens a careful request in Perplexity.", '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8M8 10.5h5M10.5 8v5"/>'],
     ["shop", "Shopping list", "Quick list for the store. Saved on this phone. Optional notes for the people you shop for.", '<path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>'],
     ["rel", "Feelings and relationship journal", "Write down moments and feelings, add what happens later, and review or share it your way. Kept on this phone.", '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'],
@@ -4655,6 +4628,7 @@ function openFromHash() {
   if (/^(nerve|nerves|tingle|numb|rls)$/.test(th)) { view = "nf"; nfFrom = "health"; history.replaceState(null, "", location.pathname + location.search); return true; }
   if (location.hash === "#hx") { view = "hx"; history.replaceState(null, "", location.pathname + location.search); return true; }
   if (/^(routines?|daily)$/.test(th)) { view = "rt"; history.replaceState(null, "", location.pathname + location.search); return true; }
+  if (/^photo-?help$/.test(th)) { view = "ph"; history.replaceState(null, "", location.pathname + location.search); return true; }
   if (location.hash === "#dates") { view = "dates"; history.replaceState(null, "", location.pathname + location.search); return true; }
   if (/^#(c|s)=/.test(location.hash)) { const ok = gsFromHash(); history.replaceState(null, "", location.pathname + location.search); return ok; }
   if (/^#add=/.test(location.hash)) { const ok = addFromHash(); history.replaceState(null, "", location.pathname + location.search); return ok; }
@@ -4680,7 +4654,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 21, 2026 (339)";
+const APP_VER = "Dec 27, 2026 (340)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);

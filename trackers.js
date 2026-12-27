@@ -145,9 +145,12 @@ const okAt = (x) => typeof x === "number" && !isNaN(new Date(x)); /* a damaged t
 const okDur = (x) => Number.isInteger(x) && x >= 0 && x <= 1440; /* a damaged backup value counts as unknown */
 const enteredOn = (e) => e.k === "sleep" ? dOf(e.at) : e.d;
 const durTxt = (m) => m === 0 ? "no sleep" : m < 60 ? `about ${m} min` : `about ${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}`;
-const sleepAns = (e) => e.v != null || e.dur != null || Object.values(e.a || {}).some((x) => x != null);
+/* v340: w = "HH:MM", about when they woke up, if they say so. Separate from getting out of bed and never used to work out hours slept. */
+const okW = (x) => typeof x === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(x);
+const wTxt = (w) => new Date("2000-01-01T" + w).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+const sleepAns = (e) => e.v != null || e.dur != null || okW(e.w) || Object.values(e.a || {}).some((x) => x != null);
 const SLW = () => PRE.find((p) => p[0] === "sleep")[5];
-const sleepTxt = (e) => [e.nap ? "Nap" : "Main sleep", okDur(e.dur) ? durTxt(e.dur) + (e.dur ? " (your estimate)" : " (you said)") : "", SLW()[e.v - 1] ? "rated " + SLW()[e.v - 1] : ""].filter(Boolean).join(", ");
+const sleepTxt = (e) => [e.nap ? "Nap" : "Main sleep", okDur(e.dur) ? durTxt(e.dur) + (e.dur ? " (your estimate)" : " (you said)") : "", SLW()[e.v - 1] ? "rated " + SLW()[e.v - 1] : "", okW(e.w) ? "woke up around " + wTxt(e.w) : ""].filter(Boolean).join(", ");
 const sleepOn = (d, nap) => [...T().log].reverse().find((e) => e.k === "sleep" && okAt(e.at) && e.d === d && !e.nap === !nap && sleepAns(e)) || null;
 const mainDurs = (from, to) => T().log.filter((e) => e.k === "sleep" && !e.nap && okDur(e.dur) && e.d >= from && e.d <= (to || today()));
 const sleepMins = (d) => { const L = mainDurs(d, d); return L.length ? L.reduce((s, e) => s + e.dur, 0) : null; };
@@ -171,7 +174,7 @@ const ciRef = (p) => !!p.at && T().log.some((x) => x.k === "sleep" && x.at === p
 function sleepClash(p) { if (!p || ciRef(p) || p.sep) return null; const m = sleepOn(p.d || today(), p.nap); return m && (p.nap || (m.dur != null && m.dur !== p.dur)) ? m : null; }
 /* The one place a sleep report is written, for Quick log and the check-in. p holds only what changed; p.at names the entry
    to update. Returns null (and writes nothing) unless the result is valid and has at least one answer. */
-const SF = ["d", "nap", "v", "dur", "a.wake", "a.pain", "a.bath"], sfG = (e, k) => (k.startsWith("a.") ? e.a?.[k.slice(2)] : e[k]) ?? null;
+const SF = ["d", "nap", "v", "dur", "a.wake", "a.pain", "a.bath", "w"], sfG = (e, k) => (k.startsWith("a.") ? e.a?.[k.slice(2)] : e[k]) ?? null;
 const sfS = (e, k, x) => { const o = k.startsWith("a.") ? (e.a ||= {}) : e, q = k.replace("a.", ""); if (x == null || (k === "nap" && !x)) delete o[q]; else o[q] = x; };
 function sleepSave(p, src = "ql") {
   if (src === "ci" && !ciRef(p) && !p.sep) { if (sleepClash(p)) return null; const m = !p.nap && sleepOn(p.d || today(), 0); if (m) p = { ...p, at: m.at }; } /* rated in Quick log while the check-in was open: the length is added to that main sleep, nothing is replaced */
@@ -179,7 +182,7 @@ function sleepSave(p, src = "ql") {
   const n = was ? JSON.parse(JSON.stringify(was)) : { k: "sleep", at: now, d: today(), a: {} };
   SF.forEach((k) => { if (!(k in p) || p[k] === sfG(n, k)) return; sfS(n, k, p[k]); if (k === "v" || k === "dur") { n.f ||= {}; if (p[k] == null) delete n.f[k]; else n.f[k] = { at: now, s: src }; } });
   const int = (x, a, b) => x == null || (Number.isInteger(x) && x >= a && x <= b);
-  if (!okDay(n.d) || !int(n.v, 1, 5) || !int(n.dur, 0, 1440) || !sleepAns(n)) return null;
+  if (!okDay(n.d) || !int(n.v, 1, 5) || !int(n.dur, 0, 1440) || (n.w != null && !okW(n.w)) || !sleepAns(n)) return null;
   const e = old || n; if (old) { Object.keys(old).forEach((k) => delete old[k]); Object.assign(old, n); } else { while (L.some((x) => x.at === n.at)) n.at++; L.push(n); if (L.length > LOG_MAX) L.splice(0, L.length - LOG_MAX); }
   if (!old && !e.nap && e.d === today()) { const tk = H.taskFor("trk:sleep"), tc = tk && H.doneTask(tk); if (tc) { e.tk = tk.id; e.tc = tc; } }
   save(); badge("sleep"); const set = JSON.parse(JSON.stringify(e));
@@ -199,10 +202,10 @@ function shield() { const f = (ev) => { ev.preventDefault(); ev.stopImmediatePro
 const dayName = (d) => new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", ...(d.slice(0, 4) === today().slice(0, 4) ? {} : { year: "numeric" }) });
 /* Log sleep. o.edit = an entry to change (from Recent). o.ci = opened inside a check-in: it hands the answers back and saves nothing. */
 function sleepForm(o = {}) {
-  const ci = !!o.ci, ed = o.edit || null, st = o.st ? JSON.parse(JSON.stringify(o.st)) : { d: ed ? ed.d : today(), nap: ed?.nap ? 1 : 0, h: "", m: "", none: false, v: null, a: {}, t: {}, sel: null, oth: false };
+  const ci = !!o.ci, ed = o.edit || null, st = o.st ? JSON.parse(JSON.stringify(o.st)) : { d: ed ? ed.d : today(), nap: ed?.nap ? 1 : 0, h: "", m: "", w: "", none: false, v: null, a: {}, t: {}, sel: null, oth: false };
   const D = ["wake", "pain", "bath"], p = def("sleep"); let base = null, err = null;
   const load = (e) => { // fill the answers you haven't touched
-    const x = e || {}; if (!st.t.dur) { st.none = x.dur === 0; st.h = x.dur ? String(Math.floor(x.dur / 60)) : ""; st.m = x.dur % 60 ? String(x.dur % 60) : ""; } if (!st.t.v) st.v = x.v ?? null; D.forEach((q) => { if (!st.t[q]) st.a[q] = x.a?.[q] ?? null; });
+    const x = e || {}; if (!st.t.dur) { st.none = x.dur === 0; st.h = x.dur ? String(Math.floor(x.dur / 60)) : ""; st.m = x.dur % 60 ? String(x.dur % 60) : ""; } if (!st.t.v) st.v = x.v ?? null; if (!st.t.w) st.w = okW(x.w) ? x.w : ""; D.forEach((q) => { if (!st.t[q]) st.a[q] = x.a?.[q] ?? null; });
   };
   const hit1 = () => ed ? null : sleepOn(st.d, st.nap);
   const pick = (sel) => { st.sel = sel; const m = hit1(); base = ed || (sel === "upd" ? m : null); load(base); };
@@ -211,8 +214,10 @@ function sleepForm(o = {}) {
   hidePop(); document.getElementById("toast")?.classList.remove("on");
   popK = "sleep"; const me = pop = document.createElement("dialog"); pop.className = "trk-pop slf"; pop.setAttribute("aria-labelledby", "trk-pop-h");
   const yd = dayAdd(today(), -1), ck = !ci && (S().hx || []).filter((e) => e.d === st.d && e.sleep).pop();
+  /* v340: a half-typed time never replaces the time already there. Only a finished time or a fully cleared box counts. */
+  const syncW = () => { const i = $("#slf-w", me); if (i && st.t.w && !i.validity.badInput) st.w = i.value; };
   function paint() {
-    const m = hit1(), fid = document.activeElement && me.contains(document.activeElement) ? document.activeElement.id : "", oth = st.oth || (st.d !== today() && st.d !== yd), r = (on, at, l) => `<button type="button" role="radio" id="slf-${at.replace(/\W/g, "")}" aria-checked="${on}" data-sf="${at}">${l}</button>`;
+    syncW(); const m = hit1(), fid = document.activeElement && me.contains(document.activeElement) ? document.activeElement.id : "", oth = st.oth || (st.d !== today() && st.d !== yd), r = (on, at, l) => `<button type="button" role="radio" id="slf-${at.replace(/\W/g, "")}" aria-checked="${on}" data-sf="${at}">${l}</button>`;
     const by = (k) => base?.f?.[k] ? ` ${base.f[k].s === "ci" ? "Added in a check-in" : "Set in Quick log"}, ${dOf(base.f[k].at) === today() ? tm(base.f[k].at) : dayName(dOf(base.f[k].at))}.` : "";
     me.innerHTML = `<h2 id="trk-pop-h" tabindex="-1">${ed ? "Change this sleep" : ci ? "About how long did you sleep?" : "Log sleep"}</h2>
       <p class="sm muted">${ci ? "Optional. This saves when you finish the check-in." : "Add what you know, now or later. A best guess is fine. Nothing saves until you tap Save."}</p>
@@ -220,12 +225,14 @@ function sleepForm(o = {}) {
       <div class="chips" role="radiogroup" aria-label="Kind of sleep">${r(!st.nap, "k:0", "Main sleep")}${r(!!st.nap, "k:1", "Nap")}</div>
       ${m ? `<div class="slf-dup" role="group" aria-label="Already logged"><p class="sm"><b>Already logged for ${esc(st.d === today() ? "today" : dayName(st.d))}:</b> ${esc(sleepTxt(m))}.</p><div class="chips" role="radiogroup" aria-label="Change that one or add another">${r(st.sel === "upd", "s:upd", "Change that one")}${r(st.sel === "new", "s:new", "Add a separate one")}</div></div>` : ""}
       <fieldset class="slf-g"><legend class="slf-l">${ci ? "Your best guess" : "About how long did you sleep?"}</legend><div class="slf-hm"><label><input type="text" inputmode="decimal" autocomplete="off" maxlength="5" id="slf-h" value="${esc(st.h)}" aria-describedby="slf-hint slf-err"><span>hours</span></label><label><input type="text" inputmode="numeric" autocomplete="off" maxlength="3" id="slf-m" value="${esc(st.m)}" aria-describedby="slf-hint slf-err"><span>minutes</span></label><button type="button" class="slf-no" id="slf-none" aria-pressed="${st.none}" data-sf="none">No sleep</button></div><p class="sm muted" id="slf-hint">Your own estimate, not measured. Not sure? Leave it blank.${esc(by("dur"))}</p></fieldset>
+      ${ci ? "" : `<div class="slf-g"><label class="slf-w"><span class="slf-l">Woke up around <span class="muted">(optional)</span></span><input type="time" id="slf-w" value="${esc(st.w)}" aria-describedby="slf-wd slf-err"></label><p class="sm muted" id="slf-wd">When you woke up, not when you got out of bed. A rough time is fine.</p>${bedRef(st.d)}</div>`}
       ${ci ? "" : `<div class="slf-g"><span class="slf-l" id="slf-ql">How well did you sleep?</span><div class="trk-sc" role="radiogroup" aria-labelledby="slf-ql">${p[5].map((l, i) => `<button type="button" role="radio" id="slf-v${i + 1}" aria-checked="${st.v === i + 1}" data-tv="${i + 1}" class="tv" style="--tv:${i}"><b>${i + 1}</b><span>${esc(l)}</span></button>`).join("")}</div>${by("v") || ck ? `<p class="sm muted">${esc(by("v").trim())}${ck && !st.nap ? ` Your check-in that day said ${["bad", "OK", "good"][ck.sleep - 1]}.` : ""}</p>` : ""}</div>
       ${p[3].map(([q, l]) => `<div class="trk-q"><span id="slf-q-${q}">${esc(l)}</span><span class="yn" role="group" aria-labelledby="slf-q-${q}">${[[1, "Yes"], [0, "No"]].map(([x, t]) => `<button type="button" id="slf-${q}${x}" data-yn="tq-${q}" data-v="${x}" aria-pressed="${st.a[q] === x}">${t}</button>`).join("")}</span></div>`).join("")}`}
       <p class="slf-err" id="slf-err" role="alert">${err ? esc(err.err) : ""}</p>
       <div class="cta-row"><button type="button" class="btn ghost" data-tp="undo">Cancel</button><button type="button" class="btn primary" data-tp="ok">${ci ? "Use this" : base ? "Save changes" : "Save"}</button></div>`;
     if (err) { const i = err.at && $("#slf-" + err.at, me), g = i ? i.closest(".slf-g") : $(".slf-dup", me); i?.setAttribute("aria-invalid", "true"); g?.append($("#slf-err", me)); } /* next to what needs fixing */
     ["h", "m"].forEach((k) => { const i = $("#slf-" + k, me); i.oninput = () => { st[k] = i.value; st.t.dur = 1; if (st.none) { st.none = false; $("#slf-none", me).setAttribute("aria-pressed", "false"); } clr(); }; i.onkeydown = (ev) => { if (ev.key === "Enter") { ev.preventDefault(); go(); } }; });
+    const wi = $("#slf-w", me); if (wi) wi.oninput = () => { st.t.w = 1; syncW(); clr(); };
     const dt = $("#slf-date", me); if (dt) dt.onchange = () => { st.d = dt.value; clr(); if (okDay(st.d)) rematch(); else if (!ed) { st.sel = null; base = null; } paint(); };
     if (fid) document.getElementById(fid)?.focus({ preventScroll: true });
   }
@@ -236,12 +243,14 @@ function sleepForm(o = {}) {
   function go() {
     if (!okDay(st.d)) { st.oth = true; return fail("Pick a day that isn't in the future.", "date"); }
     const u = st.none ? { mins: 0 } : parseDur(st.h, st.m); if (u.err) return fail(u.err, u.at);
+    if ($("#slf-w", me)?.validity?.badInput) return fail(`Finish the wake-up time, or clear it.${st.w ? " The time from before was put back for now." : ""}`, "w"); syncW();
     if (hit1() && !st.sel) return fail("There's already one for that day. Pick: change that one, or add a separate one.", null, '[data-sf="s:upd"]');
-    if (ci ? u.mins == null && !base : !base && u.mins == null && st.v == null && !D.some((q) => st.t[q] && st.a[q] != null)) return fail(ci ? "Add about how long, or tap Cancel." : "Add how long or how well you slept, or answer one question. Or tap Cancel.", "h");
-    const now = { d: st.d, nap: st.nap || null, dur: u.mins, ...(ci ? {} : { v: st.v, "a.wake": st.a.wake ?? null, "a.pain": st.a.pain ?? null, "a.bath": st.a.bath ?? null }) }, ch = base ? { at: base.at } : {};
+    if (ci ? u.mins == null && !base : !base && u.mins == null && st.v == null && !st.w && !D.some((q) => st.t[q] && st.a[q] != null)) return fail(ci ? "Add about how long, or tap Cancel." : "Add how long or how well you slept, when you woke up, or answer one question. Or tap Cancel.", "h");
+    if (!ci && st.w && st.d === today() && new Date(st.d + "T" + st.w).getTime() > Date.now() + 6e4) return fail("That wake-up time hasn't happened yet today. Check the time or the day.", "w");
+    const now = { d: st.d, nap: st.nap || null, dur: u.mins, ...(ci ? {} : { v: st.v, "a.wake": st.a.wake ?? null, "a.pain": st.a.pain ?? null, "a.bath": st.a.bath ?? null, w: st.w || null }) }, ch = base ? { at: base.at } : {};
     Object.keys(now).forEach((k) => { if (!base ? now[k] != null : now[k] !== sfG(base, k)) ch[k] = now[k]; });
     if (base && Object.keys(ch).length === 1) { shield(); if (ci) o.ci(null); done(); if (!ci) toast("Nothing changed."); return; }
-    if (base && !["v", "dur", "a.wake", "a.pain", "a.bath"].some((k) => (k in ch ? ch[k] : sfG(base, k)) != null)) return fail("Keep at least one answer. To remove this sleep, use Recent in Trackers.", "h");
+    if (base && !["v", "dur", "a.wake", "a.pain", "a.bath", "w"].some((k) => (k in ch ? ch[k] : sfG(base, k)) != null)) return fail("Keep at least one answer. To remove this sleep, use Recent in Trackers.", "h");
     if (base) { ch.d = st.d; ch.nap = st.nap || null; } /* so it still lands on the right day if that entry was deleted meanwhile */
     if (ci && st.sel === "new") ch.sep = 1; if (ci) { shield(); o.ci({ p: ch, st, txt: `${st.nap ? "Nap, " : ""}${u.mins == null ? "length removed" : durTxt(u.mins)}${st.d === today() ? "" : ", ended " + dayName(st.d)}${base ? " (changes the one already logged)" : ""}` }); done(); return; }
     const R = sleepSave(ch); if (!R) return fail("That didn't save. Check the numbers.", "h");
@@ -271,6 +280,11 @@ function sleepCk(pend) {
 }
 /* In bed to Out of bed intervals. Only a clean pair counts: no second In bed or Out of bed nearby that hints at a missing
    tap, no counts added by hand, 1 to 16 hours. It is the time between two taps, not sleep. */
+/* Clean pairs whose Out of bed was on that day, as plain reference times in Log sleep. No clean pair, no line. Nothing is filled in from them. */
+function bedRef(d) {
+  if (!okDay(d)) return ""; const P = bedPairs(new Date(d + "T00:00").getTime() - 864e5).filter((x) => dOf(x.up) === d), t = (at) => tm(at) + (dOf(at) === d ? "" : ", " + dayName(dOf(at)));
+  return P.length ? `<p class="sm slf-ref">Your taps: ${P.map((x) => `In bed ${esc(t(x.bed))}. Out of bed ${esc(t(x.up))}.`).join(" ")} <span class="muted">These are taps, not time asleep.</span></p>` : "";
+}
 function bedPairs(from) {
   const L = T().log.filter((e) => (e.k === "bed" || e.k === "up") && !e.fix && e.at >= from - 864e5).sort((a, b) => a.at - b.at), out = [];
   const again = (x, y, h) => x && y && x.k === y.k && y.at - x.at > 6e5 && y.at - x.at < h * 36e5;
@@ -281,7 +295,7 @@ function bedPairs(from) {
 function offPic(e) {
   const el = pop && $(".trk-offpic", pop), P = window.NMPic; if (!el || !P) return;
   el.innerHTML = `<span class="sm">Photo? <span class="muted">Optional. Like a rash or swelling.</span></span>${e.pic ? `<span class="sm"><b>Photo added.</b></span>` : ""}<div class="photo-actions">${P.btns("off", !!e.pic)}${e.pic ? `<button type="button" class="btn ghost sm" data-pic-askb>Ask Perplexity about it</button>` : ""}</div>${e.pic ? `<p class="muted sm trk-askn">Ask Perplexity sends this photo to the Perplexity app, outside Spare Brain, only when you tap it. It can't diagnose from a photo.</p>` : ""}`;
-  const ab = $("[data-pic-askb]", el); if (ab) ab.onclick = () => { clearTimeout(popT); P.ask(e.pic, "off"); };
+  const ab = $("[data-pic-askb]", el); if (ab) ab.onclick = () => { clearTimeout(popT); P.ask(e.pic); };
   P.bind(el, (_, key, ar) => { if (e.pic) P.del(e.pic); if (key) { e.pic = key; e.par = ar; } else { delete e.pic; delete e.par; } save(); offPic(e); clearTimeout(popT); }, "off");
 }
 function offNote(e) { // the 911 line when it's bad, plus any gentle flag this log just tipped over
@@ -524,7 +538,7 @@ function view() {
     <div class="fld"><span>Yes/no questions after a rough check-in</span><div class="chips" role="radiogroup" aria-label="Yes/no questions">${chip("ask1", !!t.ask, "Yes")}${chip("ask0", !t.ask, "No")}</div></div>
     ${U.some((p) => p[4]) ? `<section class="pn-wrap"><h2>Link to your list</h2><p class="muted sm">Adds a daily task. Checking it off logs the tracker, and logging the tracker checks it off.</p><div class="cta-row">${U.filter((p) => p[4]).map((p) => H.taskFor("trk:" + p[0]) ? `<span class="muted sm">${esc(p[4])}: on your list</span>` : `<button class="btn ghost sm" data-tlink="${p[0]}">Add "${esc(p[4])}"</button>`).join("")}</div></section>` : ""}
     <section class="fx-sec"><h2>Patterns, last 14 days</h2>${(() => { const L = [...all().map((p) => lineFor(p, 14)), H.nightLine?.(14) || ""].filter(Boolean), A = ansLines(14); return L.length || A.length || sh ? `<ul class="hx-pat">${L.map((x) => `<li>${esc(x)}</li>`).join("")}${sh ? `<li>${esc(bedLine(sh))}.</li>` : ""}${A.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${(() => { const F = offFlags(30); return F.length ? `<div class="trk-worth"><h3>Worth mentioning</h3><ul class="hx-pat">${F.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""; })()}<p class="muted fine">From your own taps. A hint worth mentioning to your doctor, not proof. These also go in the doctor summary.</p>` : `<p class="muted sm">Nothing yet. Tap a few logs and check back in a few days.</p>`; })()}</section>
-    ${recent.length ? `<section class="fx-sec"><h2>Recent</h2><ul class="trk-recent">${recent.map((e, ri) => { const p = def(e.k), at = okAt(e.at); return `<li>${e.pic && window.NMPic ? window.NMPic.thumb(e.pic, "Felt off " + (e.d === today() ? "today" : e.d), e.par, "", "skin") : ""}<span><b>${esc(p ? p[2] : e.k)}</b> <span class="muted sm">${!at ? `${esc(okDay(e.d) ? e.d : "day unknown")} · time damaged, so it can only be deleted` : e.k === "sleep" && e.d !== dOf(e.at) ? `ended ${esc(e.d)} · logged ${esc(dOf(e.at) === today() ? "today" : dOf(e.at))}` : esc(e.d === today() ? "Today" : e.d)} ${at ? esc(tm(e.at)) : ""}${e.nap ? " · nap" : ""}${okDur(e.dur) ? ` · ${durTxt(e.dur)}${e.dur ? " (your estimate)" : ""}` : ""}${e.auto ? " · auto" : ""}${e.k === "off" && e.s?.length ? ` · ${esc(e.s.map((k) => OL[k]?.toLowerCase() || k).join(", "))}` : ""}${e.k === "off" && e.sev ? ` · ${SEV[e.sev - 1].toLowerCase()}` : ""}${p?.[5]?.[e.v - 1] ? ` · ${+e.v} ${esc(p[5][e.v - 1].toLowerCase())}` : ""}${Object.entries(e.a || {}).filter(([, v]) => v != null).map(([q, v]) => ` · ${esc((p?.[3].find((x) => x[0] === q)?.[1] || q).replace(/\?$/, "").toLowerCase())}: ${v ? "yes" : "no"}`).join("")}</span></span>${e.k === "sleep" && at ? `<button type="button" class="btn ghost sm" data-tsl="${+e.at}" aria-label="Change this sleep log">Change</button>` : ""}<button class="icon-btn" data-tdel="${ri}" aria-label="Delete this log">&times;</button></li>`; }).join("")}</ul></section>` : ""}
+    ${recent.length ? `<section class="fx-sec"><h2>Recent</h2><ul class="trk-recent">${recent.map((e, ri) => { const p = def(e.k), at = okAt(e.at); return `<li>${e.pic && window.NMPic ? window.NMPic.thumb(e.pic, "Felt off " + (e.d === today() ? "today" : e.d), e.par, "", "off") : ""}<span><b>${esc(p ? p[2] : e.k)}</b> <span class="muted sm">${!at ? `${esc(okDay(e.d) ? e.d : "day unknown")} · time damaged, so it can only be deleted` : e.k === "sleep" && e.d !== dOf(e.at) ? `ended ${esc(e.d)} · logged ${esc(dOf(e.at) === today() ? "today" : dOf(e.at))}` : esc(e.d === today() ? "Today" : e.d)} ${at ? esc(tm(e.at)) : ""}${e.nap ? " · nap" : ""}${okDur(e.dur) ? ` · ${durTxt(e.dur)}${e.dur ? " (your estimate)" : ""}` : ""}${e.k === "sleep" && okW(e.w) ? ` · woke up around ${esc(wTxt(e.w))}` : ""}${e.auto ? " · auto" : ""}${e.k === "off" && e.s?.length ? ` · ${esc(e.s.map((k) => OL[k]?.toLowerCase() || k).join(", "))}` : ""}${e.k === "off" && e.sev ? ` · ${SEV[e.sev - 1].toLowerCase()}` : ""}${p?.[5]?.[e.v - 1] ? ` · ${+e.v} ${esc(p[5][e.v - 1].toLowerCase())}` : ""}${Object.entries(e.a || {}).filter(([, v]) => v != null).map(([q, v]) => ` · ${esc((p?.[3].find((x) => x[0] === q)?.[1] || q).replace(/\?$/, "").toLowerCase())}: ${v ? "yes" : "no"}`).join("")}</span></span>${e.k === "sleep" && at ? `<button type="button" class="btn ghost sm" data-tsl="${+e.at}" aria-label="Change this sleep log">Change</button>` : ""}<button class="icon-btn" data-tdel="${ri}" aria-label="Delete this log">&times;</button></li>`; }).join("")}</ul></section>` : ""}
     <button class="btn ghost sm" id="trk-del">Delete tracker data</button>`;
 }
 function bView(m) {

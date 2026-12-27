@@ -232,14 +232,16 @@ function unTa(e) { // v299: the Quick log Ate made by this entry goes too, unles
   if (!e.ta || !H.unate) return; const o = F().log.find((x) => x !== e && !x.ta && x.d === e.d && Math.abs(x.at - e.ta) < 36e5);
   if (o) { o.ta = e.ta; delete e.ta; return; } H.unate(e.ta); delete e.ta;
 }
-function add(it, n) {
+function add(it, n, quiet) {
   n = +n || 1; const f = F();
   const e = { d: dayIso(), at: Date.now(), name: it.name, por: it.por, n, k: it.k == null ? null : kN(it.k * n), p: it.p == null ? null : gN(it.p * n), c: it.c == null ? null : gN(it.c * n), f: it.f == null ? null : gN(it.f * n), fi: it.fi == null ? null : gN(it.fi * n), src: it.src || "me" };
+  if (quiet) ["k", "p", "c", "f", "fi"].forEach((x) => { e[x] = quiet[x] ?? null; }); /* a past meal: the exact totals logged then */
   f.log.push(e); if (f.log.length > MAXLOG) f.log.splice(0, f.log.length - MAXLOG);
-  const u = f.use[it.name] ||= { n: 0 }; u.n++; u.it = { name: it.name, por: it.por, k: it.k, p: it.p, c: it.c, f: it.f, fi: it.fi, src: it.src }; u.last = Date.now();
+  const was = f.use[it.name] ? { ...f.use[it.name] } : null, u = f.use[it.name] ||= { n: 0 }; u.n++; if (!quiet || !u.it) u.it = { name: it.name, por: it.por, k: it.k, p: it.p, c: it.c, f: it.f, fi: it.fi, src: it.src }; u.last = Date.now();
   if (dOff === 0 && H.ate) { const ta = H.ate(); if (ta) e.ta = ta; }
   save();
-  toast(`Added ${it.name}${n !== 1 ? ` ×${n}` : ""}. ${e.p == null ? "Protein unknown" : `${r0(e.p)} g protein`}.${e.ta ? " Ate logged in Quick log." : ""}`, () => { const L = F().log, j = L.indexOf(e); if (j >= 0) L.splice(j, 1); if (u.n > 0) u.n--; unTa(e); save(); H.render(); });
+  const undo = () => { const L = F().log, j = L.indexOf(e); if (j >= 0) L.splice(j, 1); if (u.n > 0) u.n--; if (quiet) { if (was) Object.assign(u, { last: was.last, it: was.it }); else delete f.use[it.name]; } unTa(e); save(); }; if (quiet) return undo;
+  toast(`Added ${it.name}${n !== 1 ? ` ×${n}` : ""}. ${e.p == null ? "Protein unknown" : `${r0(e.p)} g protein`}.${e.ta ? " Ate logged in Quick log." : ""}`, () => { undo(); H.render(); });
 }
 const sugOn = () => { const f = F(); return f.sug === undefined ? !(f.prof?.cond || []).includes("ed") : !!f.sug; };
 let sgL = [];
@@ -274,7 +276,16 @@ function nextPlan(T, g, md) {
     P.say.push("If you are hungry, it is OK to eat. The plan is a guide, not a rule.");
     return fin();
   }
-  if (pL > 0.5) { P.focus = "p"; P.head = `Next: protein. You need about ${r0(pL)} g more.`; P.say.push(cal ? `Pick foods that add protein without going past your ${num(Math.round(kL))} calories left.` : "Pick foods that add the most protein."); if (gapP) P.say.push(gapP); return fin(); }
+  /* v340: close to protein with a real amount of calories left, or calories not tracked: a normal meal comes first and small top-ups stay below.
+     The 400 is only a starting point for what to show first. It is not medical guidance. */
+  if (pL > 0.5 && pL <= nearP(g) && (!cal || kL >= 400)) {
+    P.focus = "p"; P.near = true; P.head = `You're close on protein: about ${r0(pL)} g to go.`;
+    P.say.push(`${cal ? `Today's estimate has about ${num(Math.round(kL))} calories left. ` : ""}If you want a meal, a normal one is a fine choice. You don't have to chase the last few grams.`);
+    if (cal && goal === "lose" && !ed && !(floor && T.k < floor)) P.say.push("When losing weight, the calorie goal is a limit, not something you have to reach.");
+    if (cal && goal === "lose" && !ed && floor && T.k < floor) P.say.push(`You are at ${num(Math.round(T.k))} calories so far. Eating under ${num(floor)} a day is not advised without a doctor watching${glp ? ". A GLP-1 can hide hunger, so this is easy to miss" : ""}.`);
+    if (gapP) P.say.push(gapP); return fin();
+  }
+  if (pL > 0.5) { P.focus = "p"; P.head = `Next: protein. You need about ${r0(pL)} g more.`; P.say.push(cal ? `Pick foods that add protein. Today's estimate has about ${num(Math.round(kL))} calories left.` : "Pick foods that add the most protein."); if (gapP) P.say.push(gapP); return fin(); }
   if (!cal) { P.head = "You reached your protein goal for today."; P.say.push("In protein-only mode, that is the main goal."); if (fiL > 2) { P.focus = "fi"; P.say.push(`If you are hungry, fiber is the most useful thing to add. You are about ${r0(fiL)} g short.`); } return fin(); }
   if (goal === "lose" && !ed) {
     if (floor && T.k < floor) { P.focus = "fill"; P.need = floor - T.k; P.head = "You reached protein, but you have not eaten enough yet today."; P.say.push(`You are at ${num(Math.round(T.k))} calories. Eating under ${num(floor)} a day is not advised without a doctor watching${glp ? ". A GLP-1 can hide hunger, so this is easy to miss" : ""}.`); P.say.push(late ? `Before bed, try to eat about ${num(Math.round(P.need))} more calories.` : `Keep eating your normal meals today. You need about ${num(Math.round(P.need))} more calories to reach the minimum.`); return fin(); }
@@ -294,6 +305,7 @@ function sugList(P, T, g, md) {
   if (!P.focus) return [];
   const cal = md !== "protein" && !!g.kcal, room = cal ? (P.room ?? (g.kcal - T.k)) : Infinity, pL = (g.p || 0) - T.p, G = calc(), fiL = (G?.fiber || 0) - T.fi;
   const cL = md === "macro" && g.c ? g.c - T.c : null, fL = md === "macro" && g.f ? g.f - T.f : null, hid = F().sgHide || [];
+  const tol = cal && P.focus === "p" && P.room == null ? room * 0.1 + 20 : 0; /* v340: a little over the estimate is labelled, not hidden */
   const out = [];
   Object.values(F().use).filter((u) => u.n > 0 && u.it && !hid.includes(u.it.name)).forEach((u) => {
     const it = u.it; let best = null;
@@ -301,21 +313,56 @@ function sugList(P, T, g, md) {
     const need = P.focus === "fill" ? ["k", ...(cL !== null ? ["c", "f"] : [])] : [P.focus === "p" ? "p" : "fi", ...(cal ? ["k"] : [])];
     if (need.some((k) => it[k] == null)) return;
     STEPS.forEach((x) => {
+      if (P.near && (x > 1 || (it.k || 0) * x > 250)) return; /* top-ups stay small */
       const k = (it.k || 0) * x, pp = (it.p || 0) * x, fi = (it.fi || 0) * x, c = (it.c || 0) * x, f = (it.f || 0) * x; let sc;
       if (P.focus === "fill") { const need = P.need; if (k > need * 1.1 + 20) return; sc = 1 - Math.abs(need - k) / need; if (cL !== null) sc -= Math.max(0, c - Math.max(0, cL)) / (g.c || 1) + Math.max(0, f - Math.max(0, fL)) / (g.f || 1); }
-      else { if (k > room) return; if (P.focus === "p") { if (it.k != null && pp * 4 < k * 0.2) return; sc = Math.min(pp, pL) / pL - 0.5 * k / Math.max(room === Infinity ? 600 : room, 100); } else { if (fi < 1) return; sc = Math.min(fi, fiL) / Math.max(fiL, 1) - 0.3 * k / Math.max(room === Infinity ? 600 : room, 100); } }
+      else { if (k > room + tol) return; if (P.focus === "p") { if (it.k != null && pp * 4 < k * 0.2) return; sc = Math.min(pp, pL) / pL - 0.5 * k / Math.max(room === Infinity ? 600 : room, 300); } else { if (fi < 1) return; sc = Math.min(fi, fiL) / Math.max(fiL, 1) - 0.3 * k / Math.max(room === Infinity ? 600 : room, 100); } }
       if (!best || sc > best.sc + 1e-9) best = { it, x, sc };
     });
     if (best && best.sc > 0.05) out.push(best);
   });
   return out.sort((a, b) => b.sc - a.sc).slice(0, 3);
 }
+const nearP = (g) => Math.max(10, (g.p || 0) * 0.1);
+/* v340: meals the person has already logged: two or more different foods entered within an hour of the first, on the day they were eaten,
+   250 calories or more together. Amounts are the ones they logged. Entries added later for another day say nothing about what was one meal, so they are left out. */
+function pastMeals() {
+  const L = F().log.filter((e) => e.at && new Date(e.at).toLocaleDateString("en-CA") === e.d).sort((a, b) => a.at - b.at), hid = F().sgHide || [], G = [], by = {};
+  for (const e of L) { const c = G[G.length - 1]; if (c && c.d === e.d && e.at - c.at < 36e5) c.L.push(e); else G.push({ d: e.d, at: e.at, L: [e] }); }
+  for (const c of G) {
+    const names = [...new Set(c.L.map((e) => e.name))].sort(); if (names.length < 2 || c.L.length > 8) continue;
+    const key = "meal:" + JSON.stringify(names), s = tot(c.L), m = (k) => s.miss[k] ? null : s[k]; if (s.miss.k || s.k < 250 || hid.includes(key) || names.some((n) => hid.includes(n))) continue;
+    const o = by[key] ||= { key, n: 0 }; o.n++; Object.assign(o, { L: c.L, k: s.k, p: m("p"), c: m("c"), f: m("f"), at: c.at });
+  }
+  return Object.values(by);
+}
+/* What to show first when a meal is wanted: past meals, or if there are none, single foods at one serving, named as parts of a meal. */
+function mealList(T, g, md) {
+  const cal = md !== "protein" && !!g.kcal, room = cal ? g.kcal - T.k : 0, pL = Math.max((g.p || 0) - T.p, 1), want = cal ? Math.min(room, 500) : 500, hid = F().sgHide || [];
+  const sc = (k, p, n) => Math.min(k, want) / want - (cal ? Math.max(0, k - room) / room : 0) + 0.3 * Math.min(p || 0, pL) / pL + 0.1 * Math.min(n, 3);
+  const fits = (k) => !cal || k <= room + Math.max(250, room / 2); /* modestly over is shown and labelled; far over is left out */
+  const M = pastMeals().filter((o) => fits(o.k)).map((o) => ({ ...o, sc: sc(o.k, o.p, o.n) })).sort((a, b) => b.sc - a.sc || b.at - a.at).slice(0, 2); if (M.length) return { M, B: [] };
+  const B = Object.values(F().use).filter((u) => u.n > 0 && u.it && u.it.k != null && u.it.p != null && u.it.k >= 80 && fits(u.it.k) && !hid.includes(u.it.name)).map((u) => ({ it: u.it, x: 1, sc: sc(u.it.k, u.it.p, u.n) })).sort((a, b) => b.sc - a.sc).slice(0, 3); return { M, B };
+}
+function addMeal(o) {
+  const U = o.L.map((e) => { const n = e.n || 1, u = F().use[e.name]?.it, per = (v, f) => v == null ? null : f(v / n), same = u && u.por === e.por && u.k != null && Math.abs(u.k * n - e.k) <= 1;
+    return add(same ? u : { name: e.name, por: e.por, k: per(e.k, kN), p: per(e.p, gN), c: per(e.c, gN), f: per(e.f, gN), fi: per(e.fi, gN), src: e.src }, n, e); });
+  toast(`Added ${U.length} foods as you logged them before.`, () => { U.reverse().forEach((f) => f()); H.render(); });
+}
+let sgM = [], sgB = [];
+function mealBox(T, g, md, line) {
+  const { M, B } = mealList(T, g, md); sgM = M; sgB = B; const cal = md !== "protein" && !!g.kcal, room = g.kcal - T.k, over = (k) => cal && k > room + 0.5 ? ` About ${num(Math.round(k - room))} calories over today's estimate.` : "";
+  const nT = (e) => { const n = e.n || 1, d = amtD(e, n); return `${n === 1 ? e.por : `${+n.toFixed(2)} × ${e.por}`}${n !== 1 && d ? `, ${d}` : ""}`; };
+  return `<h3 class="fd-h3">If you want a meal</h3>${M.length ? `<p class="muted sm"><b>Possible past combinations.</b> You logged these foods within an hour of each other, so they may have been one meal. That is a guess, not a meal you saved. Amounts are the ones you logged. The app does not know what you have today.</p>${M.map((o, i) => `<div class="fd-sgr"><div><b>${esc([...new Set(o.L.map((e) => e.name))].join(" + "))}</b><ul class="fd-ml sm">${o.L.map((e) => `<li>${esc(e.name)}: ${esc(nT(e))}</li>`).join("")}</ul><p class="muted sm">Together: ${line(o, 1)}.${over(o.k)}</p></div><div class="fd-sgb"><button type="button" class="btn ghost sm" data-fdml="${i}">Add these foods</button><button type="button" class="btn ghost sm" data-fdmlh="${i}">Never suggest this combination</button></div></div>`).join("")}`
+    : B.length ? `<p class="muted sm"><b>Meal-building options.</b> Each one is part of a meal, not a whole meal. Put together what sounds good. The app does not know what you have today.</p>${B.map((o, i) => `<div class="fd-sgr"><div><b>${esc(o.it.name)}</b><p class="sm">${esc(amtW(o.x))}: ${esc(o.it.por)}</p><p class="muted sm">That amount: ${line(o.it, o.x)}.${over(o.it.k * o.x)}</p></div><div class="fd-sgb"><button type="button" class="btn ghost sm" data-fdbl="${i}">Add this amount</button><button type="button" class="btn ghost sm" data-fdblh="${i}">Never suggest this</button></div></div>`).join("")}`
+    : `<p class="muted sm">After you log foods that go together, they may show up here as possible past combinations.</p>`}`;
+}
 function sugCard(T, g, md) {
   if (dOff !== 0 || !sugOn()) { sgL = []; return ""; }
   const P = nextPlan(T, g, md); sgL = sugList(P, T, g, md);
   if (!P.head) return "";
   const gx = (v, x, u) => v == null ? `${u} unknown` : `${r0(v * x)} g ${u}`, line = (it, x) => [gx(it.p, x, "protein"), md !== "protein" ? (it.k == null ? "calories unknown" : `${num(Math.round(it.k * x))} cal`) : "", md === "macro" ? gx(it.c, x, "carbs") : "", md === "macro" ? gx(it.f, x, "fat") : "", P.focus === "fi" ? gx(it.fi, x, "fiber") : ""].filter(Boolean).join(", ");
-  return `<section class="fd-card fd-sg"><h2 class="fd-h2">What to do next</h2><p><b>${esc(P.head)}</b></p>${P.say.map((t) => `<p class="sm">${esc(t)}</p>`).join("")}${P.focus ? `<p class="sm"><b>General ideas:</b> ${esc(GEN[P.focus])}</p><p class="muted sm">These are general food types with no amounts. Pick only ones you can eat, and check the label for serving size.</p>` : ""}${sgL.length ? `<h3 class="fd-h3">From foods you have logged before</h3><p class="muted sm">The amount is worked out for you. The app does not know what is in your kitchen or what you can eat today. Skip any that do not fit. Each one is a separate choice, not one meal.</p>${sgL.map((o, i) => { const d = amtD(o.it, o.x); return `<div class="fd-sgr"><div><b>${esc(o.it.name)}</b><p class="sm">Eat: <b>${esc(amtW(o.x))}</b>${d ? ` (${esc(d)})` : ""}</p><p class="muted sm">That amount: ${line(o.it, o.x)}.</p></div><div class="fd-sgb"><button type="button" class="btn ghost sm" data-fdsg="${i}">Add this amount</button><button type="button" class="btn ghost sm" data-fdsgh="${i}">Never suggest this</button></div></div>`; }).join("")}` : P.focus ? `<p class="muted sm">${Object.keys(F().use).length ? "None of the foods you have logged before fit this well yet." : "After you log a few foods, ideas from your own foods, with amounts worked out for you, will show up here."}</p>` : ""}<p class="muted fine">To hide this card, <button type="button" class="linkish" data-fdsgoff>turn it off</button>. To turn it back on later, tap Change what I track at the bottom of this screen.</p>${NOTMED}</section>`;
+  return `<section class="fd-card fd-sg"><h2 class="fd-h2">What to do next</h2><p><b>${esc(P.head)}</b></p>${P.say.map((t) => `<p class="sm">${esc(t)}</p>`).join("")}${P.focus ? `<p class="sm"><b>General ideas:</b> ${esc(GEN[P.near ? "fill" : P.focus])}</p><p class="muted sm">These are general food types with no amounts. Pick only ones you can eat, and check the label for serving size.</p>` : ""}${P.near ? mealBox(T, g, md, line) : ""}${sgL.length ? `<h3 class="fd-h3">${P.near ? "Just a top-up" : "From foods you have logged before"}</h3><p class="muted sm">The amount is worked out for you. The app does not know what is in your kitchen or what you can eat today. Skip any that do not fit. Each one is a separate choice, not one meal.</p>${sgL.map((o, i) => { const d = amtD(o.it, o.x); return `<div class="fd-sgr"><div><b>${esc(o.it.name)}</b><p class="sm">Eat: <b>${esc(amtW(o.x))}</b>${d ? ` (${esc(d)})` : ""}</p><p class="muted sm">That amount: ${line(o.it, o.x)}.${md !== "protein" && g.kcal && o.it.k != null && o.it.k * o.x > g.kcal - T.k + 0.5 ? ` About ${num(Math.round(o.it.k * o.x - (g.kcal - T.k)))} calories over today's estimate.` : ""}</p></div><div class="fd-sgb"><button type="button" class="btn ghost sm" data-fdsg="${i}">Add this amount</button><button type="button" class="btn ghost sm" data-fdsgh="${i}">Never suggest this</button></div></div>`; }).join("")}` : P.focus && !P.near ? `<p class="muted sm">${Object.keys(F().use).length ? "None of the foods you have logged before fit this well yet." : "After you log a few foods, ideas from your own foods, with amounts worked out for you, will show up here."}</p>` : ""}<p class="muted fine">To hide this card, <button type="button" class="linkish" data-fdsgoff>turn it off</button>. To turn it back on later, tap Change what I track at the bottom of this screen.</p>${NOTMED}</section>`;
 }
 function usual() { return Object.values(F().use).filter((u) => u.n > 0 && u.it).sort((x, y) => y.n - x.n || y.last - x.last).slice(0, 6).map((u) => u.it); }
 function saveMy(it) { const my = F().my, j = my.findIndex((x) => (it.bc && x.bc === it.bc) || x.name === it.name); if (j >= 0) my.splice(j, 1); my.unshift(it); if (my.length > 200) my.length = 200; save(); }
@@ -741,6 +788,11 @@ function bind(m) {
   // home
   $$("[data-fdday]", m).forEach((b) => b.onclick = () => { dOff = Math.max(-6, Math.min(0, dOff + +b.dataset.fdday)); H.render(); });
   $$("[data-fdus]", m).forEach((b) => b.onclick = () => { const it = usual()[+b.dataset.fdus]; if (it) { add(it, 1); H.render(); } });
+  const never = (k, nm) => { const f = F(); (f.sgHide = f.sgHide || []).push(k); save(); H.render(); toast(`${nm} will not be suggested again.`, () => { f.sgHide = f.sgHide.filter((n) => n !== k); save(); H.render(); }); };
+  $$("[data-fdml]", m).forEach((b) => b.onclick = () => { const o = sgM[+b.dataset.fdml]; if (o) { addMeal(o); H.render(); } });
+  $$("[data-fdmlh]", m).forEach((b) => b.onclick = () => { const o = sgM[+b.dataset.fdmlh]; if (o) never(o.key, "That combination"); });
+  $$("[data-fdbl]", m).forEach((b) => b.onclick = () => { const o = sgB[+b.dataset.fdbl]; if (o) { add(o.it, o.x); H.render(); } });
+  $$("[data-fdblh]", m).forEach((b) => b.onclick = () => { const o = sgB[+b.dataset.fdblh]; if (o) never(o.it.name, o.it.name); });
   $$("[data-fdsg]", m).forEach((b) => b.onclick = () => { const o = sgL[+b.dataset.fdsg]; if (o) { add(o.it, o.x); H.render(); } });
   $$("[data-fdsgh]", m).forEach((b) => b.onclick = () => { const it = sgL[+b.dataset.fdsgh]?.it; if (!it) return; const f = F(); (f.sgHide = f.sgHide || []).push(it.name); save(); H.render(); toast(`${it.name} will not be suggested again.`, () => { f.sgHide = f.sgHide.filter((n) => n !== it.name); save(); H.render(); }); });
   $$("[data-fdsgoff]", m).forEach((b) => b.onclick = () => { const f = F(); f.sug = false; save(); H.render(); toast("What to do next card turned off.", () => { f.sug = true; save(); H.render(); }); });
@@ -809,6 +861,6 @@ function lines(fromD) {
   if (!noCal() && s.W.length) { const a0 = s.W[0], a1 = s.W[s.W.length - 1], dl = +(a1.lb - a0.lb).toFixed(1); L.push(`Weight: ${a1.lb} lb on ${a1.d}${s.W.length > 1 ? ` (${dl > 0 ? "+" : ""}${dl} lb since ${a0.d}, ${s.W.length} weigh-ins)` : ""}.${a1.waist ? ` Waist ${a1.waist} in.` : ""}`); }
   return L;
 }
-const qa = { calc, goals, FOODS, look, offItem, fromOff, fromFdc, tot, nextPlan, sugList, mode, dayLog, today, amt, add: (n, k) => { const it = FOODS.find((x) => x.name === n); if (it) add(it, k || 1); } };
+const qa = { calc, goals, FOODS, look, offItem, fromOff, fromFdc, tot, nextPlan, sugList, mealList, mode, dayLog, today, amt, add: (n, k) => { const it = FOODS.find((x) => x.name === n); if (it) add(it, k || 1); } };
 return { view, bind, open, back, leave, row, hist, lines, dcLine, wtDue, qa, product, scan };
 };
