@@ -313,7 +313,7 @@ window.NMToys2 = function (D) {
   function gNew() {
     return { th: "auto", thv: 130, st: [{ x: 0.3, y: 0.42, r: 0.075, k: 1 }, { x: 0.68, y: 0.78, r: 0.058, k: 2 }, { x: 0.74, y: 0.3, r: 0.042, k: 3 }], rk: [], lf: [], sg: [], last: Date.now(), tend: {}, eye: 0 };
   }
-  let cv, cx, bg, bx, W = 0, H = 0, PX = 1, gRaf = 0, gDirty = true, gDrag = null, gStroke = null, gGust = 0, gPh = 0, rake = null, gNeed0 = 0, gLastP = null;
+  let cv, cx, bg, bx, W = 0, H = 0, PX = 1, gRaf = 0, gDirty = true, gDrag = null, gStroke = null, gGust = 0, gPh = 0, rake = null, gNeed0 = 0, gLastP = null, gErrT = 0;
   let tool = "rake", vis = [], parts = [], flo = [], auto = null, autoT = 0, visT = 0, sitMs = 0, brT0 = 0, brRounds = 0, brPh = -1, lastT = 0, gMenu = false, gPanel = "", gTouch = 0;
   const g = () => { const G = st().g; G.cm ??= 0; G.dc ||= []; G.own ||= {}; G.met ||= {}; G.sky ||= "clear"; G.int ??= true; if (G.thv !== 130) { G.th = "auto"; G.thv = 130; } return G; };
   const needs = (G = g()) => G.lf.length + G.st.filter((s) => s.m).length + G.sg.length;
@@ -511,7 +511,8 @@ window.NMToys2 = function (D) {
     toolPaint(); hudPaint(); autoPaint();
     gSize(); gNeed0 = needs(); gMsg(away); D.save(); gDirty = true; lastT = performance.now(); brT0 = performance.now(); brRounds = 0;
     visT = away ? rnd(4, 10) : rnd(15, 35);
-    cancelAnimationFrame(gRaf); const loop = (n) => { gFrame(n); gRaf = requestAnimationFrame(loop); }; gRaf = requestAnimationFrame(loop);
+    cancelAnimationFrame(gRaf); gErrT = 0; const loop = (n) => { gRaf = requestAnimationFrame(loop); if (n < gErrT) return;
+      try { gFrame(n); } catch (e) { cx = cv.getContext("2d"); gDirty = true; gErrT = n + 1000; console.error(e); } }; /* v344: one failed drawing no longer stops the garden for good */ gRaf = requestAnimationFrame(loop);
     clearTimeout(gGust); gGustLater();
     clearInterval(gPh); let ph0 = thNow(); gPh = setInterval(() => { if (mode !== "garden") return; const p = thNow(); if (p === ph0) return; ph0 = p; // v130: real-time light shifts while you sit
       $("#g-stage").classList.toggle("night", isNight()); $("#g-stage").dataset.th = p; gSize(); gDirty = true; if (gMenu) tilesPaint();
@@ -527,9 +528,13 @@ window.NMToys2 = function (D) {
     const w = Math.max(200, Math.floor(Math.min(cw - 12, (ch - 12) / A, 640))), h = Math.round(w * A);
     const night = isNight(); PX = Math.min(2.5, devicePixelRatio || 1); // v127: always full resolution, night included (pixel mode read as blurry)
     W = w; H = h; cv.style.width = w + "px"; cv.style.height = h + "px"; cv.width = Math.round(w * PX); cv.height = Math.round(h * PX);
-    bg ||= document.createElement("canvas"); bg.width = cv.width; bg.height = cv.height;
+    if (!bg) { bg = document.createElement("canvas"); bg.addEventListener("contextrestored", gHeal); }
+    bg.width = cv.width; bg.height = cv.height;
     cv.classList.remove("px"); cx = cv.getContext("2d"); bx = bg.getContext("2d"); cx.imageSmoothingEnabled = bx.imageSmoothingEnabled = true; gDirty = true;
   }
+  /* v344: a phone can wipe drawings when its graphics restart or the app sits in the background. The sand is a drawing made once and reused, so it stayed blank.
+     This only draws it again from the saved garden. Stones, patterns and settings are not touched. */
+  function gHeal() { if (mode === "garden" && cv && !document.hidden) gSize(); }
   function gMsg(extra) {
     const G = g(), n = needs(), lf = G.lf.length, mv = G.st.filter((s) => s.m).length, sg = G.sg.length;
     const list = [lf && `${lf === 1 ? "1 leaf" : lf + " leaves"}`, mv && `${mv} stone${mv > 1 ? "s" : ""} out of place (tap to settle)`, sg && `${sg} mark${sg > 1 ? "s" : ""} in the sand`].filter(Boolean);
@@ -756,6 +761,7 @@ window.NMToys2 = function (D) {
       if (gStroke) { if (gStroke.p.length > 4) { sess++; dd().g++; calm(1); intDo("rake"); } gStroke = null; rakeSnd(0); settledCheck(); D.save(); }
     };
     c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
+    c.addEventListener("contextrestored", gHeal); document.addEventListener("visibilitychange", gHeal); addEventListener("pageshow", gHeal);
     const st0 = $("#g-stage");
     $("#g-add").onclick = () => { const G = g(); if (G.st.length >= 7) { D.toast("The rock garden holds up to 7 stones. Drag one off the edge to add another."); return; } const r = +rnd(0.038, 0.07).toFixed(3); G.st.push({ x: +rnd(0.2, 0.8).toFixed(3), y: +rnd(0.25, A - 0.25).toFixed(3), r, k: Math.floor(rnd(1, 99)) }); thud(); hap(25, 0); gDirty = true; D.save(); gMenu = false; sheetSync(); gMsg("A new stone. Drag it wherever it wants to be."); };
     $("#g-smooth").onclick = () => { const G = g(); G.rk = []; G.sg = []; noise(1.4, 1800, 0.6, 0.22, "bandpass", 600); gDirty = true; settledCheck(); D.save(); gMenu = false; sheetSync(); };
@@ -809,6 +815,7 @@ window.NMToys2 = function (D) {
       vis.forEach((v) => visStep(v, dt)); vis = vis.filter((v) => v.t < v.life);
       autoStep(dt);
     }
+    if (cx.isContextLost?.() || bx.isContextLost?.()) { gDirty = true; return; } // nothing can be drawn yet, so keep the redraw waiting
     if (gDirty) { gDirty = false; drawStill(); }
     cx.drawImage(bg, 0, 0);
     drawLive(now, dt);

@@ -7,7 +7,7 @@ const DAY = 864e5;
 const KEY = "nextmove";
 const GUIDES = window.GUIDES;
 GUIDES.forEach((g) => { if (!g.cheese && g.shortcut) g.cheese = g.shortcut; });
-const CATS = window.CATS, IDEAS = window.IDEAS, KEYWORDS = window.KEYWORDS;
+const CATS = Object.assign(Object.create(null), window.CATS), IDEAS = window.IDEAS, KEYWORDS = window.KEYWORDS;
 const TIMES = [[15, "15 min"], [30, "30 min"], [60, "1 hr"], [120, "2 hr"], [999, "All day"]];
 const ENERGY = [[1, "Low"], [2, "OK"], [3, "High"]];
 const MINS = [5, 15, 30, 60, 120];
@@ -22,6 +22,17 @@ let S = store.get(KEY, null) || store.get("wdidn", null) || fresh();
 if (!NM_OLD) S.newU = 1;
 S.ctx ||= { time: 30, energy: 2, cat: "any", est: ["time", "energy"] }; /* v317: est = values nobody reported, so wording says they are a guess */
 S.tasks.forEach((t) => { if (!Array.isArray(t.log)) t.log = []; t.where ||= "any"; });
+/* v344: Your own List categories live in S.cats as { id, n: name, c: color number }. CATS is the lookup: the 8 built-in ones, then these. A damaged entry is skipped, never deleted. */
+const CAT_COL = ["#E58FD0", "#7FA6FF", "#F2A65A", "#6FD0C0", "#C7B3FF", "#D7C95A", "#FF9A9A", "#9CCB6B"];
+const catMine = (id) => typeof id === "string" && !(id in window.CATS) && id in CATS;
+const catList = () => (Array.isArray(S.cats) ? S.cats : []).filter((c) => c && typeof c === "object" && /^c_[a-z0-9]{1,40}$/.test(c.id) && typeof c.n === "string" && c.n.trim());
+function catSync() {
+  Object.keys(CATS).forEach((k) => { if (!Object.hasOwn(window.CATS, k)) delete CATS[k]; });
+  catList().forEach((c) => { CATS[c.id] = { label: c.n.trim().slice(0, 40), color: CAT_COL[c.c] || CAT_COL[0] }; });
+  if (S.ctx.cat && S.ctx.cat !== "any" && !CATS[S.ctx.cat]) S.ctx.cat = "any";
+}
+catSync();
+const txt = (v) => typeof v === "string" ? v.trim() : "";
 const save = () => store.set(KEY, S); // v302: returns "ok", "temp" (kept only until the app closes), or "fail"
 S.bak ||= { last: 0, base: Date.now(), snooze: 0, on: true };
 const BAK_DAYS = 30;
@@ -222,12 +233,12 @@ async function flatten(root = document) {
 }
 
 /* ---------- shared UI bits ---------- */
-const catChip = (c) => `<span class="cat" style="--cc:${CATS[c]?.color || "#999"}">${esc(CATS[c]?.label || c)}</span>`;
+const catChip = (c) => `<span class="cat" style="--cc:${CATS[c]?.color || "#999"}">${esc(CATS[c]?.label || (/^c_/.test(c) || !c ? "No category" : c))}</span>`;
 function seg(name, opts, val, extra = "") {
   return `<div class="seg ${extra}" role="radiogroup" aria-label="${name}">${opts.map(([v, l]) => `<button type="button" role="radio" aria-checked="${v === val}" data-${name.toLowerCase().replace(/\W/g, "")}="${v}">${l}</button>`).join("")}</div>`;
 }
 function ctxBar(showCat = true) {
-  const cats = [["any", "Anything"], ...Object.entries(CATS).map(([k, v]) => [k, v.label])];
+  const cats = [["any", "Anything"], ...Object.entries(CATS).map(([k, v]) => [k, esc(v.label)])];
   return `<section class="ctx" aria-label="Right now">
     <div class="ctx-i"><span class="lbl">Time I have</span>${seg("Time", TIMES, S.ctx.time)}</div>
     <div class="ctx-i"><span class="lbl">Energy</span>${seg("Energy", ENERGY, S.ctx.energy, "energy")}</div>
@@ -524,7 +535,7 @@ let NAV = [], shownGuide = null, navArmed = false, navExitT = 0;
 function navArm() { if (navArmed) return; try { history.pushState({ nm: 1 }, ""); navArmed = true; } catch {} }
 function navBack() {
   const mk = $("#marker"); if (mk?.open) { $("#mk-cancel").click(); return true; } /* v340: asks first if marks are unsaved */
-  const d = document.querySelector("dialog[open]");
+  const d = $("#cats[open]") || document.querySelector("dialog[open]"); /* v344: categories open on top of the editor, so they close first */
   if (d) { if (d.id === "editor") { edAskClose(); return true; } /* v327: unsaved task edits are never dropped silently */ if (d.requestClose) d.requestClose(); else d.close(); if (d.open) d.close(); return true; }
   if (PH.back(view)) return true;
   scrMarkBack();
@@ -564,8 +575,8 @@ function sosLeave() { /* v327: close SOS and return to the exact place it was op
   render(); window.scrollTo({ top: 0 });
 }
 /* v331: Back puts keyboard and screen-reader focus on the guide or button you used, not the top of the page */
-function navFocusKey() { const a = document.activeElement; if (!a || !a.closest || !a.closest("#main")) return null; const g = a.closest("[data-guide]"); return g ? "g:" + g.dataset.guide : a.id ? "#" + a.id : null; }
-function navFocusBack(k) { if (!k) return; const find = () => k.startsWith("g:") ? document.querySelector(`#main [data-guide="${CSS.escape(k.slice(2))}"]`) : document.getElementById(k.slice(1));
+function navFocusKey() { const a = document.activeElement; if (!a || !a.closest || !a.closest("#main")) return null; const g = a.closest("[data-guide]"), q = a.closest("[data-qs]"); if (q) return "q:" + q.dataset.qs; return g ? "g:" + g.dataset.guide : a.id ? "#" + a.id : null; }
+function navFocusBack(k) { if (!k) return; const find = () => k.startsWith("q:") ? document.querySelector(`#main [data-qs="${CSS.escape(k.slice(2))}"]`) : k.startsWith("g:") ? document.querySelector(`#main [data-guide="${CSS.escape(k.slice(2))}"]`) : document.getElementById(k.slice(1));
   setTimeout(() => { const el = find(); if (el) el.focus({ preventScroll: true }); }, 140); }
 /* v339: drop the app name from the header when it would overlap Back, the gear or SOS. Icon stays. */
 function fitTop() { const t = $(".top"), br = $(".top .brand"), r = $(".top-r"), k = $("#b-back"); if (!t || !br || !r) return; t.classList.remove("tight", "tighter");
@@ -1084,12 +1095,13 @@ const QS_MORE = [
   { k: "meds", n: "My meds", d: "What you take and how much, for when someone asks.", on: () => pickOn("health"), go: () => { MEDS.start(); go("meds"); } },
   { k: "dc", n: "Health check", d: "A short daily check, one question at a time.", on: () => pickOn("health"), go: () => openDC() },
   { k: "hx", n: "How you've been", d: "Reports, every record and a summary for your doctor.", on: () => pickOn("health"), go: () => { NMHX.tab("hx"); openHx(); } },
+  { k: "wt", n: "Weight log", d: "The same weight history as in Food.", hush: () => !FOOD.wtShow(), /* never named while weight is hidden */ on: () => pickOn("health") && FOOD.wtShow(), go: () => openFood("wt") },
   { k: "mv", n: "Movement", d: "Steps, walks and active minutes.", on: () => pickOn("health"), go: () => openMv() },
   ...[["click", "Clicker", "One big button to press."], ["wrap", "Bubble wrap", "A sheet of bubbles that never runs out."], ["spin", "Spinner", "Flick it and watch it turn."], ["game", "Tap game", "Tap a dot as it moves around."], ["focus", "Focus", "Follow a slow light with your eyes."]].map(([k, n, d]) => ({ k: "toy_" + k, n, d, on: () => pickOn("toys"), go: () => openClk(k) })),
   ...[["level", "Level", "See if something is level."], ["plumb", "Plumb bob", "See if a post or frame stands straight."], ["ruler", "Ruler", "Measure small things against the screen."], ["mag", "Magnifier", "Use the camera to make small print bigger."], ["snd", "Sound meter", "Estimate how loud it is."], ["shop", "Shop math", "Feet, inches, fractions and concrete bags."]].map(([k, n, d]) => ({ k: "kit_" + k, n, d, go: () => NMK.open(k) }))];
-const QS_GRP = [["Everyday", null], ["Photo help", /^ph(_|$)/], ["Health and exercise", /^(trk|meds|dc|hx|mv|pf|sf|tired|night|fit)$/], ["Calm and play", /^(breathe|garden|pet|toys|toy_.*)$/], ["Phone tools", /^(flash|comp|kit_.*)$/]];
+const QS_GRP = [["Everyday", null], ["Photo help", /^ph(_|$)/], ["Health and exercise", /^(trk|meds|dc|hx|wt|mv|pf|sf|tired|night|fit)$/], ["Calm and play", /^(breathe|garden|pet|toys|toy_.*)$/], ["Phone tools", /^(flash|comp|kit_.*)$/]];
 const QS_CAT = () => { const L = [{ k: "guides", n: "Guides", d: "Step-by-step guides." }], seen = new Set(["guides"]); for (const r of HP_RES) if (!seen.has(r.k)) { seen.add(r.k); L.push({ k: r.k, n: r.k === "money" ? "Budget" : r.n, d: r.d, on: r.k === "food" ? null : r.on }); /* Food was always on Today: when it is off, it opens the turn-on screen */ }
-  for (const [k, v] of Object.entries(PH.WFN)) if (k !== "spot" && k !== "task" && !seen.has("ph_" + k)) L.push({ k: "ph_" + k, n: v.n, d: v.d });
+  for (const [k, v] of Object.entries(PH.WFN)) if (k !== "spot" && !seen.has("ph_" + k)) L.push({ k: "ph_" + k, n: v.n, d: v.d });
   return L.concat(QS_MORE); };
 const qsList = () => Array.isArray(S.qs) ? [...new Set(S.qs.filter((k) => typeof k === "string"))] : [...QS0];
 /* v341: up to eight picks without turning anything on. S.qsMore = "Allow more than 8 shortcuts". A list that is already longer is kept whole and counts as on.
@@ -1100,22 +1112,22 @@ const qsOn = (x) => !!x && (!x.on || x.on());
 const qBtns = (edit = true) => { if (!cardOn("qb")) return ""; const C = QS_CAT(), L = qsList().map((k) => C.find((x) => x.k === k)).filter(qsOn); if (!L.length && !edit) return "";
   return `<div class="qs-g" role="group" aria-labelledby="qs-gl"><div class="qs-gh"><span id="qs-gl">Shortcuts</span>${edit ? `<button class="btn ghost sm" data-qs-edit>Edit shortcuts</button>` : ""}</div>${L.length ? `<div class="q-btns">${L.map((x) => `<button class="btn ghost" ${{ guides: "data-go-guides", food: "data-food", dates: "data-go-dates", money: "data-go-money" }[x.k] || `data-qs="${esc(x.k)}"`}>${esc(x.n)}</button>`).join("")}</div>` : ""}</div>`; };
 function qsGo(k) { const M = QS_MORE.find((x) => x.k === k); if (M) return M.go(); if (k === "soc") return openSoc(); if (k === "breathe" || k === "garden") return openClk(k); if (k === "flash" || k === "comp") return NMK.open(k); if (k === "guides") { gOnly = ""; gPick = null; } hpRoute(k); }
-document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-qs],[data-qs-edit]"); if (!b) return; e.preventDefault(); if (b.dataset.qs) qsGo(b.dataset.qs); else go("qs"); });
+document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-qs],[data-qs-edit]"); if (!b) return; e.preventDefault(); if (b.dataset.qs) { clkEl = b; qsGo(b.dataset.qs); clkEl = null; } else go("qs"); });
 let qsSay = "", qsOrd = false;
 function vQs() {
   const C = QS_CAT(), L = qsList(), at = (x) => { const i = QS_GRP.findIndex(([, r]) => r && r.test(x.k)); return i < 0 ? 0 : i; }, full = !qsMore() && L.length >= QS_MAX;
-  const row = (x) => `<label class="pk-row"><input type="checkbox" data-qc="${esc(x.k)}"${L.includes(x.k) ? " checked" : full ? ' aria-disabled="true" aria-describedby="qs-cnt"' : ""}><span><b>${esc(x.n)}</b><span class="muted sm">${esc(x.d)}${qsOn(x) ? "" : " Turned off in Settings, so it isn't showing on Today."}</span></span></label>`;
+  const row = (x) => `<label class="pk-row"><input type="checkbox" data-qc="${esc(x.k)}"${L.includes(x.k) ? " checked" : full ? ' aria-disabled="true" aria-describedby="qs-cnt"' : ""}><span><b>${esc(x.n)}</b><span class="muted sm">${esc(x.d)}${qsOn(x) ? "" : " " + "Turned off in Settings, so it isn't showing on Today."}</span></span></label>`;
   return `<section class="list-h"><div><h1>Edit shortcuts</h1><p class="muted">Check the buttons you want on Today. Uncheck one to take it off. The tool and everything saved in it stay. Each change saves by itself.</p></div></section>
     <p class="sm" role="status" id="qs-say">${esc(qsSay || "Nothing changed yet.")}</p>
     <p class="sm" id="qs-cnt">${qsMore() ? `${L.length} picked.` : `${L.length} of ${QS_MAX} picked.${L.length === QS_MAX ? ` To add another, take one off or turn on "Allow more than ${QS_MAX} shortcuts".` : ""}`}</p>
     <label class="pk-row"><input type="checkbox" id="qs-more"${qsMore() ? " checked" : ""}><span><b>Allow more than ${QS_MAX} shortcuts</b><span class="muted sm">Pick as many as you like. The group on Today gets longer as you add more.</span></span></label>
     <div class="cta-row"><button type="button" class="btn primary" data-qs-done>Done</button>${Array.isArray(S.qs) ? `<button type="button" class="btn ghost" id="qs-reset">Put back Guides, Food, Dates and Budget</button>` : ""}</div>
-    ${L.length ? `<details class="grp" id="qs-ord"${qsOrd ? " open" : ""}><summary>Change the order (${L.length})</summary><ol class="qs-list">${L.map((k, i) => { const x = C.find((y) => y.k === k), n = x ? x.n : "A tool this version doesn't have", off = !qsOn(x); return `<li><span><b>${esc(n)}</b>${off ? `<span class="muted sm">${x ? "Turned off in Settings, so it isn't showing on Today." : "Not showing on Today."}</span>` : ""}</span><span class="qs-b"><button type="button" class="btn ghost sm" data-qm="u" data-k="${esc(k)}" aria-label="Move up, ${esc(n)}"${i ? "" : " disabled"}>Move up</button><button type="button" class="btn ghost sm" data-qm="d" data-k="${esc(k)}" aria-label="Move down, ${esc(n)}"${i < L.length - 1 ? "" : " disabled"}>Move down</button><button type="button" class="btn ghost sm" data-qm="x" data-k="${esc(k)}" aria-label="Remove ${esc(n)}">Remove</button></span></li>`; }).join("")}</ol></details>` : `<p>No shortcuts picked. Everything is still in the tabs and Toolbox.</p>`}
-    ${QS_GRP.map(([h], g) => { const R = C.filter((x) => at(x) === g && (qsOn(x) || L.includes(x.k))); return R.length ? `<fieldset class="qs-f"><legend>${h}</legend>${R.map(row).join("")}</fieldset>` : ""; }).join("")}
+    ${L.length ? `<details class="grp" id="qs-ord"${qsOrd ? " open" : ""}><summary>Change the order (${L.length})</summary><ol class="qs-list">${L.map((k, i) => { const x = C.find((y) => y.k === k), n = x?.hush?.() ? "A hidden shortcut" : x ? x.n : "A tool this version doesn't have", off = !qsOn(x); return `<li><span><b>${esc(n)}</b>${off ? `<span class="muted sm">${x && !x.hush?.() ? ("Turned off in Settings, so it isn't showing on Today.") : "Not showing on Today."}</span>` : ""}</span><span class="qs-b"><button type="button" class="btn ghost sm" data-qm="u" data-k="${esc(k)}" aria-label="Move up, ${esc(n)}"${i ? "" : " disabled"}>Move up</button><button type="button" class="btn ghost sm" data-qm="d" data-k="${esc(k)}" aria-label="Move down, ${esc(n)}"${i < L.length - 1 ? "" : " disabled"}>Move down</button><button type="button" class="btn ghost sm" data-qm="x" data-k="${esc(k)}" aria-label="Remove ${esc(n)}">Remove</button></span></li>`; }).join("")}</ol></details>` : `<p>No shortcuts picked. Everything is still in the tabs and Toolbox.</p>`}
+    ${QS_GRP.map(([h], g) => { const R = C.filter((x) => at(x) === g && (qsOn(x) || (L.includes(x.k) && !x.hush?.()))); return R.length ? `<fieldset class="qs-f"><legend>${h}</legend>${R.map(row).join("")}</fieldset>` : ""; }).join("")}
     <div class="cta-row"><button type="button" class="btn primary" data-qs-done>Done</button></div>`;
 }
 function bQs(m) {
-  const nm = (k) => QS_CAT().find((x) => x.k === k)?.n || "That one";
+  const nm = (k) => { const x = QS_CAT().find((x) => x.k === k); return x && !x.hush?.() ? x.n : "That one"; };
   /* The row just tapped stays where it was on the screen, even when the list above it grows or shrinks. */
   const set = (L, say, f) => { const y0 = document.activeElement?.getBoundingClientRect().top; if (qsList().length > QS_MAX) S.qsMore = 1; /* a longer list keeps the option on while it is trimmed */ if (L) S.qs = L; else delete S.qs; qsSay = say; save(); const y = window.scrollY; render(); const b = f && [...$$("#main button, #main input")].find(f), e = b && !b.disabled ? b : $("#main h1"); e?.focus?.({ preventScroll: true }); window.scrollTo(0, b === e && y0 != null ? window.scrollY + e.getBoundingClientRect().top - y0 : y); };
   const od = $("#qs-ord", m); if (od) od.ontoggle = () => { qsOrd = od.open; };
@@ -1569,6 +1581,7 @@ function titleSugg() {
     pool = ideas.filter((x) => x.c === E.cat).slice(0, 6).map((x) => [x.t, x.t, JSON.stringify({ c: x.c, m: x.m, e: x.e, tiny: x.tiny })]);
   }
   $("#f-title-s").innerHTML = (q.length >= 2 ? (pool.length ? `<p class="sg-h">Similar ideas. Tap one to use it as the task name.</p>` : "") : `<p class="sg-h">Ideas for ${esc(CATS[E.cat]?.label || "this")}. Tap one, or type your own.</p>`) + suggRow(pool.slice(0, 6), "f-title", "set");
+  if (q.length < 2 && !pool.length) $("#f-title-s").innerHTML = ""; /* your own categories have no idea bank */
 }
 // v151: emergency and safety guides never offer their steps for an everyday task ("Feed dog lunch" was getting the loose-dog steps).
 const NO_STEP_GRP = new Set(["sos", "surv", "safe", "isit", "bump", "resist"]);
@@ -1583,7 +1596,7 @@ function stepSugg() {
 }
 function sgMeta(m) {
   if (m.g) { const g = GUIDES.find((x) => x.id === m.g); m = { m: g.mins, e: g.e, steps: g.steps, gid: g.id }; }
-  if (m.c && CATS[m.c]) { E.cat = m.c; $$("#f-cat button").forEach((x) => x.setAttribute("aria-checked", x.dataset.v === m.c)); }
+  if (m.c && CATS[m.c] && !catMine(E.cat)) { E.cat = m.c; $$("#f-cat button").forEach((x) => x.setAttribute("aria-checked", x.dataset.v === m.c)); }
   if (m.m) { const v = MINS.find((x) => x >= m.m) || 120; E.mins = v; $$("#f-mins button").forEach((x) => x.setAttribute("aria-checked", x.dataset.v === String(v))); }
   if (m.e) { E.eff = m.e; $$("#f-eff button").forEach((x) => x.setAttribute("aria-checked", x.dataset.v === String(m.e))); }
   const n = $("#f-notes");
@@ -2391,7 +2404,14 @@ function boxOffer() {
     if (k === "yes") { S.clk.boxPrev = S.clk.snd; S.clk.snd = "box.season"; BOX.pos.list = ""; toast("Music box on. Change it any time under Sound."); }
     save(); el.remove(); clkPaint(); $("#clk-btn").focus(); });
 }
-function openClk(mode) { clkAudio(); clkApplySkin(); clkPaint(); T2.begin(); clkMode(CLK_MODES.includes(mode) ? mode : CLK_MODES.includes(S.clk.mode) ? S.clk.mode : "click"); $("#clk").showModal(); setTimeout(() => (S.clk.mode === "wrap" ? $("#bwg-ttl") : S.clk.mode === "garden" ? $("#g-ttl") : S.clk.mode === "click" ? $("#clk-btn") : $("#ts-ttl"))?.focus(), 30); }
+/* v344: a toy opened from Today, a guide or another screen goes back there: same place on the page, same button. Toys opened from Toys, or from a link, go back to Toys as before. */
+let clkEl = null, clkFrom = null;
+function clkOrigin(link) { const a = clkEl || document.activeElement; clkEl = null; if (link || view === "toys") return null;
+  const el = a?.closest?.("#main") ? a.closest("[data-qs],[data-clk],[id],button,a") : null, at = el?.dataset.qs ? `[data-qs="${CSS.escape(el.dataset.qs)}"]` : el?.dataset.clk ? `[data-clk="${CSS.escape(el.dataset.clk)}"]` : el?.id && el.id !== "main" ? "#" + CSS.escape(el.id) : "";
+  return { v: view, y: window.scrollY, el, at, i: at ? [...$$("#main " + at)].indexOf(el) : -1 }; }
+function clkTops() { const n = !clkFrom ? "Toys" : clkFrom.v === "brief" || clkFrom.v === "sitrep" ? "Today" : "Back"; $$("#clk .bwg-top [data-go-toys]").forEach((b) => { b.innerHTML = `<span aria-hidden="true">&larr;</span> ${n}`; b.setAttribute("aria-label", n === "Toys" ? "Back to all fidget toys" : n === "Today" ? "Back to Today" : "Back to the last screen"); }); }
+function clkReturn() { const o = clkFrom; clkFrom = null; if (!o || o.v !== view) return; const L = o.at ? [...$$("#main " + o.at)] : [], el = o.el?.isConnected ? o.el : L[o.i] || L[0] || $("#main"); el?.focus({ preventScroll: true }); window.scrollTo(0, o.y); requestAnimationFrame(() => { if (o.v === view && !document.querySelector("dialog[open]")) window.scrollTo(0, o.y); }); }
+function openClk(mode, link) { if (!$("#clk").open) clkFrom = clkOrigin(link); clkEl = null; clkAudio(); clkApplySkin(); clkPaint(); T2.begin(); clkMode(CLK_MODES.includes(mode) ? mode : CLK_MODES.includes(S.clk.mode) ? S.clk.mode : "click"); clkTops(); if (!$("#clk").open) $("#clk").showModal(); setTimeout(() => (S.clk.mode === "wrap" ? $("#bwg-ttl") : S.clk.mode === "garden" ? $("#g-ttl") : S.clk.mode === "click" ? $("#clk-btn") : $("#ts-ttl"))?.focus(), 30); }
 function clkBind() {
   const b = $("#clk-btn"), dl = $("#clk"); let held = 0;
   const down = (e) => { e.preventDefault(); held++; b.classList.add("down"); clkSound(true); clkBuzz(true); clkCount(); $("#clk-n").textContent = clkToday().toLocaleString(); };
@@ -2403,14 +2423,14 @@ function clkBind() {
   b.addEventListener("contextmenu", (e) => e.preventDefault());
   b.addEventListener("click", (e) => e.preventDefault());
   $("#clk-close").onclick = () => dl.close(); clkModesBind();
-  dl.addEventListener("close", () => { T2.stop(); bwAutoStop(); clkSave(); const tt = toyDone(); if (["brief", "more", "guide", "toys", "list"].includes(view) || (view === "sitrep" && (tt || $(".gn-card")))) render(); });
+  dl.addEventListener("close", () => { T2.stop(); bwAutoStop(); clkSave(); const tt = toyDone(); if (["brief", "more", "guide", "toys", "list"].includes(view) || (view === "sitrep" && (tt || $(".gn-card")))) render(); clkReturn(); });
   $("#clk-buzz").onchange = (e) => { S.clk.buzz = e.target.checked; save(); if (e.target.checked) clkBuzz(true); };
   $("#clk-vol").oninput = (e) => { S.clk.vol = +e.target.value / 100; };
   $("#clk-vol").onchange = () => { save(); clkSound(true); setTimeout(() => clkSound(false), 120); };
   $("#clk-sb").onclick = () => clkBoardOpen($("#clk-board").hidden);
   $("#clk-look").onclick = () => { $("#clk-board").hidden = true; $("#clk-sb").setAttribute("aria-expanded", "false"); const s = $("#clk-skins"); s.hidden = !s.hidden; $("#clk-look").setAttribute("aria-expanded", String(!s.hidden)); if (!s.hidden) { clkSkinPaint(); s.scrollIntoView({ block: "nearest", behavior: "smooth" }); } };
   $("#clk-more").onclick = () => { const s = $("#clk-panel"); s.hidden = !s.hidden; $("#clk-more").setAttribute("aria-expanded", String(!s.hidden)); };
-  document.addEventListener("click", (e) => { const t = e.target.closest("[data-clk]"); if (t) { e.preventDefault(); openClk(t.dataset.clk); return; } const sk = e.target.closest("[data-gn-skip]"); if (sk) { (S.t2 ||= {}).gn = isoOff(0); save(); const c = sk.closest(".gn-card"); if (c) c.remove(); return; } const g = e.target.closest("[data-go-toys]"); if (g) { e.preventDefault(); if ($("#clk").open) $("#clk").close(); toysFrom = view === "toys" ? toysFrom : view; go("toys"); } });
+  document.addEventListener("click", (e) => { const t = e.target.closest("[data-clk]"); if (t) { e.preventDefault(); clkEl = t; openClk(t.dataset.clk); return; } const sk = e.target.closest("[data-gn-skip]"); if (sk) { (S.t2 ||= {}).gn = isoOff(0); save(); const c = sk.closest(".gn-card"); if (c) c.remove(); return; } const g = e.target.closest("[data-go-toys]"); if (g) { e.preventDefault(); if ($("#clk").open && clkFrom && g.closest(".bwg-top")) { $("#clk").close(); return; } clkFrom = null; if ($("#clk").open) $("#clk").close(); toysFrom = view === "toys" ? toysFrom : view; go("toys"); } });
   $("#clk-link").onclick = () => toyCopy(S.clk.mode || "click");
   addEventListener("pagehide", clkSave);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") clkSave(); });
@@ -3374,10 +3394,11 @@ function vTask() {
   if (g) { guideId = g.id; guideFrom = "task"; body = `${RT.cmfHas(t) ? `<aside class="box tip tk-cmf"><p><b>${esc(RT.CMF[0])}</b></p><p class="sm">${esc(RT.CMF[1])}</p></aside>` : ""}<div class="tk-g ${g.title.trim().toLowerCase() === t.title.trim().toLowerCase() ? "same" : ""}">${vGuide()}</div>`; }
   else body = `${t.photo ? `<div class="next-photo">${annoHTML(t, { btn: true })}</div>` : ""}${steps.length ? `<h2>Steps</h2><ol class="steps big">${steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}`;
   if (t.dpic) body = `<div class="dn-row tk-dn"><h2>Done looks like this</h2>${NMPic.thumb(t.dpic, "Done looks like this: " + t.title, t.dar, "xl")}<span class="muted sm">Tap the picture to see it bigger.</span></div>` + body;
+  const pd = [["For", txt(t.who)], ["How far along", txt(t.prog)]].filter((x) => x[1]);
   return `<article class="next tk ${mini ? "mini" : ""}" aria-labelledby="tk-t">
     <div class="next-h"><p class="eyebrow">Your task</p><button class="linkish tk-sz" id="tk-sz" aria-expanded="${!mini}">${mini ? "Show details" : "Hide details"}</button></div>
     <h1 id="tk-t">${esc(t.title)}</h1>
-    ${mini ? "" : `<p class="meta tk-m">${taskMeta(t)}</p>${bn ? `<p class="muted sm">${esc(PET.rawName())} is right here with you.</p>` : ""}`}
+    ${mini ? "" : `<p class="meta tk-m">${taskMeta(t)}</p>${pd.length ? `<dl class="tk-pd">${pd.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>` : ""}${bn ? `<p class="muted sm">${esc(PET.rawName())} is right here with you.</p>` : ""}`}
     ${t.later && !t.done ? `<div class="box tip tk-later" role="status"><p><b>Saved for later.</b> It stays out of your Top 3, Just tell me what to do, and daily plans.</p><button class="btn primary sm" data-unlater="${esc(t.id)}">Make active</button></div>` : ""}
     <div class="tk-acts"><button class="btn good lg" data-tk-done><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-11"/></svg>Done</button><button class="btn ghost lg" data-act="edit" data-id="${esc(t.id)}">Edit details</button><button class="btn ghost lg" data-tk-brk>Take a break</button></div>
     ${mini ? "" : `<div class="tk-acts2">${g && !DC.isHc(t) && !t.fit && !t.toy ? "" : `<button class="btn primary" data-act="start" data-id="${esc(t.id)}">${esc(start)}</button>`}${t.later ? "" : `<button class="btn ghost sm" data-act="snooze" data-id="${esc(t.id)}" aria-expanded="${snoozeOpen}">Snooze</button>${dtBtn(t, "sm")}`}</div>
@@ -3504,8 +3525,9 @@ function vList() {
     </div></div>
     <div class="chips filt" role="group" aria-label="Categories. Pick one or more.">
       <button aria-pressed="${!listCats.size}" data-lc="all">All <b>${RA.length}</b></button>
-      ${Object.entries(CATS).filter(([k]) => hasCat[k] || listCats.has(k)).map(([k, v]) => `<button aria-pressed="${listCats.has(k)}" data-lc="${k}" style="--cc:${v.color}"><i></i>${v.label} <b>${counts[k] || 0}</b></button>`).join("")}
+      ${Object.entries(CATS).filter(([k]) => hasCat[k] || listCats.has(k) || catMine(k)).map(([k, v]) => `<button aria-pressed="${listCats.has(k)}" data-lc="${k}" style="--cc:${v.color}"><i></i>${esc(v.label)} <b>${counts[k] || 0}</b></button>`).join("")}
     </div>
+    <button type="button" class="lnk lf-cats" data-cats>Add or change categories</button>
     ${filt ? `<div class="lf-r"><p class="muted sm lf-n" aria-live="polite">Showing ${shown.length} of ${R.length}.</p><button class="lnk lf-clr" data-lf-clr>Clear filters</button></div>` : ""}</div>` : ""}
     ${shown.length ? `<ol class="tasks">${shown.map((r, i) => taskRow(r.t, i + 1, r)).join("")}</ol>`
       : filt && R.length ? `<div class="empty sm lf-empty"><p>${emptyF}</p><div class="cta-row">${listAv !== "any" ? `<button class="btn ghost" data-lav="any">Show any day</button>` : ""}<button class="btn ghost" data-lf-clr>Clear filters</button></div></div>`
@@ -3517,7 +3539,7 @@ function vList() {
 const gOf = (t) => (t.guide && GUIDES.find((x) => x.id === t.guide)) || null;
 function taskRow(t, rank, r, state = "") {
   const st = stats(t);
-  const meta = [state === "resting" ? ((t.lastDone || 0) >= today0() ? "Done today · back " : "Back ") + whenLabel(t.due, t.at) : t.later ? laterDate(t) : dueLabel(t.due, t.at), (st.avg ? "Usually " : "") + fmtMins(effMins(t)), t.where && t.where !== "any" ? WHERE.find((w) => w[0] === t.where)[1] : "", st.done ? `Done ${st.done}×` : "", t.imp === 3 ? "High importance" : "", !state && (dueDays(t.due) ?? 0) > 0 ? (canEarly(t) ? "OK to do early" : "Waits for its date") : "", t.rep === 1 && t.dow?.length ? RT.daysTxt(t.dow) : t.rep ? "Repeats" : "", RT.listTag(t)].filter(Boolean);
+  const meta = [state === "resting" ? ((t.lastDone || 0) >= today0() ? "Done today · back " : "Back ") + whenLabel(t.due, t.at) : t.later ? laterDate(t) : dueLabel(t.due, t.at), (st.avg ? "Usually " : "") + fmtMins(effMins(t)), t.where && t.where !== "any" ? WHERE.find((w) => w[0] === t.where)[1] : "", st.done ? `Done ${st.done}×` : "", t.imp === 3 ? "High importance" : "", !state && (dueDays(t.due) ?? 0) > 0 ? (canEarly(t) ? "OK to do early" : "Waits for its date") : "", t.rep === 1 && t.dow?.length ? RT.daysTxt(t.dow) : t.rep ? "Repeats" : "", RT.listTag(t), txt(t.who) && "For " + txt(t.who), txt(t.prog)].filter(Boolean);
   const overdue = dueDays(t.due) != null && dueDays(t.due) < 0 && !t.done && !t.later;
   return `<li class="task ${state} ${overdue ? "overdue" : ""}">
     ${state === "resting" ? `<button class="chk on" data-repundo="${esc(t.id)}" aria-label="Undo: mark ${esc(t.title)} not done"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-11"/></svg></button>`
@@ -3536,6 +3558,7 @@ function taskRow(t, rank, r, state = "") {
 function bList(m) {
   const dm3 = $("#t3-demo", m); if (dm3) dm3.onclick = () => { loadDemo(); save(); render(); toast("Example tasks added."); };
   bindActs(m); bindGuideLinks(m); bDtRows(m); bWit(m);
+  $$("[data-cats]", m).forEach((b) => b.onclick = () => catOpen());
   const lfKeep = (sel) => { render(); requestAnimationFrame(() => document.querySelector(sel)?.focus({ preventScroll: true })); };
   $$("[data-lc]", m).forEach((b) => b.onclick = () => { const k = b.dataset.lc; if (k === "all") listCats.clear(); else if (listCats.has(k)) listCats.delete(k); else listCats.add(k); lfKeep(`[data-lc="${k}"]`); });
   $$("[data-lav]", m).forEach((b) => b.onclick = () => { listAv = b.dataset.lav; lfKeep(`.lf-av [data-lav="${listAv}"]`); });
@@ -3545,6 +3568,7 @@ function bList(m) {
   $$("[data-again]", m).forEach((b) => b.onclick = () => {
     const o = S.tasks.find((x) => x.id === b.dataset.again);
     const t = newTask({ ...JSON.parse(JSON.stringify(o)), id: uid(), created: Date.now(), done: null, snooze: null, skips: 0, due: null });
+    delete t.prog; /* v344: a new copy starts its own progress */
     if (o.photo?.kind === "idb") t.photo = { ...o.photo };
     delete t.later; // v335: Do again puts the new copy on the active list
     S.tasks.push(t); o.again = true; save(); render(); toast(`Back on your list. ${stats(t).avg ? `Usually takes you ${fmtMins(stats(t).avg)}.` : ""}`);
@@ -3727,7 +3751,7 @@ function fGuide() {
 }
 /* v327: unsaved task edits. Leaving for a guide keeps them (they come back when you return). Close asks only when changes would be lost. Nothing here saves or completes a task. */
 let E0 = "", edHold = null;
-function edRead() { if (!E) return null; E.title = $("#f-title").value; E.due = $("#f-due").value || null; E.at = $("#f-at").value || null; E.rep = +$("#f-rep").value || 0; E.notes = $("#f-notes").value; return E; }
+function edRead() { if (!E) return null; E.title = $("#f-title").value; E.due = $("#f-due").value || null; E.at = $("#f-at").value || null; E.rep = +$("#f-rep").value || 0; E.notes = $("#f-notes").value; edPd(); return E; }
 function edSig() { const x = edRead(); if (!x) return ""; const { _isNew, ...r } = x; return JSON.stringify(r); }
 function edDirty() { return !!E && ed.open && edSig() !== E0; }
 async function edAskClose() { if (!edDirty()) { ed.close(); return; } if (await confirmBox(E._isNew ? "Throw away this new task?" : "Throw away your changes to this task?", "Throw away", "Keep editing")) ed.close(); else setTimeout(() => $("#f-title").focus(), 30); }
@@ -3742,12 +3766,52 @@ function laterNote() {
   n.hidden = !n.textContent;
 }
 $("#f-due").addEventListener("input", () => laterNote());
+/* v344: optional project details. Offered with your own categories, and kept in view on any entry that already has them. */
+function edPd() { for (const [k, id] of [["who", "#f-who"], ["prog", "#f-prog"]]) { const v = $(id).value.trim(); if (v) E[k] = v; else delete E[k]; } }
+function edMore() { const d = $("#f-more"); d.hidden = !(catMine(E.cat) || $("#f-who").value.trim() || $("#f-prog").value.trim()); }
+function edCats() { chipRadios($("#f-cat"), Object.entries(CATS).map(([k, v]) => [k, esc(v.label), v.color]), E.cat, (v) => { E.cat = v; titleSugg(); stepSugg(); edMore(); }); edMore(); }
+$("#f-catm").onclick = () => catOpen(true);
+/* v344: add, rename and delete your own categories. Deleting always moves the entries first; no entry is ever deleted. */
+let catEd = false, catMode = null;
+const catN = (id) => S.tasks.filter((t) => t.cat === id).length, nEnt = (n) => `${n} ${n === 1 ? "entry" : "entries"}`;
+function catOpen(fromEd) { catEd = !!fromEd; catMode = null; catDraw(); $("#cats").showModal(); $("#cats-h").focus(); }
+function catSay(t) { const e = $("#cats-err"); if (e) { e.textContent = t; const i = $("#cats-b [aria-describedby]"); if (i) { i.setAttribute("aria-invalid", "true"); i.focus(); } } }
+function catBad(n, id) { if (!n) return "Type a name first."; const x = n.toLowerCase(); return Object.entries(CATS).some(([k, v]) => k !== id && v.label.toLowerCase() === x) ? "You already have a category with that name." : ""; }
+function catDraw(foc) {
+  const L = catList(), b = $("#cats-b"), m = catMode, c = m && L.find((x) => x.id === m.id);
+  if (m && c && m.k === "ren") b.innerHTML = `<label class="fld"><span>New name for ${esc(c.n)}</span><input id="cats-n" maxlength="30" autocomplete="off" aria-describedby="cats-err" value="${esc(c.n)}"></label><p class="cats-err" id="cats-err" role="alert"></p><div class="cta-row"><button class="btn primary" type="submit">Save name</button><button class="btn ghost" type="button" data-cc="no">Cancel</button></div>`;
+  else if (m && c && m.k === "del") { const n = catN(c.id); b.innerHTML = `<p><b>Delete the category ${esc(c.n)}?</b></p>${n ? `<p>${nEnt(n)} in it, counting finished ones. ${n === 1 ? "It moves" : "They move"} to the category you pick and ${n === 1 ? "keeps its" : "keep their"} notes, photos and details.</p><label class="fld"><span>Move ${n === 1 ? "it" : "them"} to</span><select id="cats-to" aria-describedby="cats-err"><option value="">Pick a category</option>${Object.entries(CATS).filter(([k]) => k !== c.id).map(([k, v]) => `<option value="${esc(k)}">${esc(v.label)}</option>`).join("")}</select></label>` : `<p>Nothing is in it.</p>`}<p class="cats-err" id="cats-err" role="alert"></p><div class="cta-row"><button class="btn primary" type="submit">${n ? "Move and delete" : "Delete category"}</button><button class="btn ghost" type="button" data-cc="no">Cancel</button></div>`; }
+  else { catMode = null; b.innerHTML = `<p class="muted">Make your own, like Paintings. Each entry in it can hold notes, a photo, who it's for and how far along it is.</p><label class="fld"><span>New category name</span><input id="cats-n" maxlength="30" autocomplete="off" aria-describedby="cats-err"></label><p class="cats-err" id="cats-err" role="alert"></p><button class="btn primary" type="submit">Add category</button>${L.length ? `<ul class="cats-l">${L.map((x) => `<li><span>${catChip(x.id)}<span class="muted sm">${nEnt(catN(x.id))}</span></span><span class="cats-a"><button type="button" class="btn ghost sm" data-cc="ren" data-id="${x.id}" aria-label="Rename ${esc(x.n)}">Rename</button><button type="button" class="btn ghost sm" data-cc="del" data-id="${x.id}" aria-label="Delete ${esc(x.n)}">Delete</button></span></li>`).join("")}</ul>` : ""}<p class="muted sm">The 8 built-in categories stay as they are.</p>`; }
+  $$("[data-cc]", b).forEach((x) => x.onclick = () => { const k = x.dataset.cc; if (k === "no") { const w = catMode; catMode = null; catDraw(`[data-cc="${w.k}"][data-id="${w.id}"]`); } else { catMode = { k, id: x.dataset.id }; catDraw(k === "ren" ? "#cats-n" : "#cats-to, [data-cc=no]"); } });
+  if (foc) ($(foc, b) || $("#cats-h")).focus();
+}
+$("#cats-form").onsubmit = (e) => {
+  e.preventDefault(); const m = catMode, was = JSON.stringify(S.cats ?? null), n = ($("#cats-n")?.value || "").replace(/\s+/g, " ").trim(); let msg = "", foc = "#cats-h", newId = "";
+  const L = Array.isArray(S.cats) ? S.cats : [];
+  if (!m) { const bad = catBad(n) || (catList().length >= 30 ? "That's 30 categories, which is the most this holds." : ""); if (bad) return catSay(bad);
+    const used = catList().map((c) => c.c), c = CAT_COL.map((_, i) => [used.filter((u) => u === i).length, i]).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0][1];
+    newId = "c_" + uid(); S.cats = [...L, { id: newId, n, c }]; msg = `${n} added.`; }
+  else if (m.k === "ren") { const bad = catBad(n, m.id); if (bad) return catSay(bad); S.cats = L.map((c) => c?.id === m.id ? { ...c, n } : c); msg = `Renamed to ${n}.`; foc = `[data-cc="ren"][data-id="${m.id}"]`; }
+  else { const k = catN(m.id), to = $("#cats-to")?.value || "", old = CATS[m.id]?.label; if (k && !(to && to !== m.id && CATS[to])) return catSay("Pick where the entries go first.");
+    const inEd = E && ed.open && E.cat === m.id, dest = to || "home";
+    S.tasks.forEach((t) => { if (t.cat === m.id) t.cat = dest; });
+    const mv = (x) => { const o = JSON.parse(x); if (o.cat === m.id) o.cat = dest; return JSON.stringify(o); };
+    if (inEd) E.cat = dest; if (ed.open && E0) E0 = mv(E0); if (edHold) { if (edHold.E.cat === m.id) edHold.E.cat = dest; edHold.E0 = mv(edHold.E0); }
+    S.cats = L.filter((c) => c?.id !== m.id); listCats.delete(m.id); msg = `${old} deleted.${k ? ` ${nEnt(k)} moved to ${CATS[dest].label}.` : ""}`; }
+  const r = save(); catSync(); catMode = null;
+  if (r === "fail") msg += " This phone didn't save it. Make a backup soon.";
+  if (catEd && E && ed.open) { if (newId) E.cat = newId; edCats(); titleSugg(); stepSugg(); }
+  else render();
+  if (newId && catEd) { $("#cats").close(); toast(`${msg} It's picked for this entry.`); $("#f-cat [aria-checked=true]")?.focus(); return; }
+  catDraw(foc); $("#cats-say").textContent = msg; toast(msg);
+};
+$("#cats").addEventListener("close", () => { if (catEd) { if (!$("#ed-form").contains(document.activeElement)) $("#f-catm").focus(); } else { render(); $("[data-cats]")?.focus({ preventScroll: true }); } });
 function openEditor(t, pre, hold) {
   E = hold ? JSON.parse(JSON.stringify(hold.E)) : t ? JSON.parse(JSON.stringify(t)) : newTask(pre || {});
   E._isNew = hold ? hold.E._isNew : !t;
   $("#ed-title").textContent = t ? "Edit task" : "New task";
   $("#f-title").value = E.title; $("#f-due").value = E.due || ""; $("#f-at").value = E.at || ""; $("#f-rep").value = String(E.rep || 0); $("#f-notes").value = E.notes || "";
-  chipRadios($("#f-cat"), Object.entries(CATS).map(([k, v]) => [k, v.label, v.color]), E.cat, (v) => { E.cat = v; titleSugg(); stepSugg(); });
+  $("#f-who").value = txt(E.who); $("#f-prog").value = txt(E.prog); $("#f-more").open = !!(txt(E.who) || txt(E.prog)); $("#f-prog-s").innerHTML = suggRow(["Not started", "In progress", "Almost done", "Ready to give"], "f-prog", "set"); edCats();
   // v335 repair: Active or Save for later, either way, on ordinary List entries. Active stays the default.
   $("#f-later-w").hidden = !laterOk(E);
   chipRadios($("#f-later"), [["0", "Active"], ["1", "Save for later"]], E.later ? "1" : "0", (v) => { if (v === "1") E.later = 1; else delete E.later; laterNote(); });
@@ -3789,12 +3853,12 @@ $("#ed-form").onsubmit = async (e) => {
   if (($("#f-due").value || null) !== E.due) delete E.dom;
   E.title = title; E.due = $("#f-due").value || null; E.at = $("#f-at").value || null;
   if (E.at && !E.due) E.due = nextAtDate(E.at); // a time with no date means the next time that clock comes around
-  E.rep = +$("#f-rep").value; if (E.rep !== 1) delete E.dow; E.notes = $("#f-notes").value.trim();
+  E.rep = +$("#f-rep").value; if (E.rep !== 1) delete E.dow; E.notes = $("#f-notes").value.trim(); edPd();
   if (E.photo?.kind === "data") { const key = "p_" + E.id; await photos.set(key, E.photo.data); E.photo = { kind: "idb", key }; }
   const isNew = E._isNew; delete E._isNew;
   // v303: changing an automatic care task in any way except its due date or time makes it yours, so the app stops clearing it.
   let madeMine = false;
-  if (E.care && !E.mine && !isNew) { const o = S.tasks.find((x) => x.id === E.id); const K = ["title", "notes", "cat", "mins", "imp", "eff", "rep", "where", "photo", "anno", "dpic", "guide", "dow"];
+  if (E.care && !E.mine && !isNew) { const o = S.tasks.find((x) => x.id === E.id); const K = ["title", "notes", "cat", "mins", "imp", "eff", "rep", "where", "photo", "anno", "dpic", "guide", "dow", "who", "prog"];
     if (o && K.some((k) => JSON.stringify(o[k] ?? null) !== JSON.stringify(E[k] ?? null))) { E.mine = Date.now(); madeMine = true; } }
   { const was = S.tasks.find((x) => x.id === E.id)?.dpic; if (was && was !== E.dpic) NMPic.del(was); if (!E.dpic) { delete E.dpic; delete E.dar; } }
   const i = S.tasks.findIndex((x) => x.id === E.id), laterWas = i >= 0 && !!S.tasks[i].later;
@@ -3835,7 +3899,6 @@ function shrink(file) {
 
 /* ---------- markup and viewer: see photo.js (v340). One editor and one viewer for every photo. ---------- */
 const PH = window.NMPhoto({ $, $$, esc, toast, confirmBox, save, uid, shapeSVG, askUrl: pplx, labels: () => suggRow(LABEL_SUGG, "mk-text", "set", "tight"), S: () => S, go: (v) => go(v), render: () => { if (ed.open) { if (E) edPhoto(); } else render(); },
-  photoTask: () => { openEditor(null); setTimeout(() => $("#f-photo").scrollIntoView({ block: "center" }), 60); },
   guideLinks: (m) => $$("[data-guide]", m).forEach((b) => b.onclick = () => { guideFrom = view; guideId = b.dataset.guide; go("guide"); }) });
 { const del = photos.del; photos.del = (k) => { PH.forget(k); return del(k); }; } // marks go when their picture goes
 const openMarker = () => PH.mark({ src: E.photo.kind === "data" ? E.photo.data : E.photo.kind === "url" ? E.photo.src : "", key: E.photo.key, ar: E.ar || 0.75, marks: E.anno, onSave: (L) => { E.anno = L; edPhoto(); } });
@@ -4059,7 +4122,7 @@ async function readBackup(f) {
 }
 async function doRestore(c) {
   const { d, cand } = c, ph = Object.entries(d.photos || {});
-  if (!store.persistent) { S = cand; for (const [k, v] of ph) await photos.set(k, v); toast("Backup restored for now. This browser doesn't save, so it resets when you leave."); applyTheme(); go("brief"); return; }
+  if (!store.persistent) { S = cand; for (const [k, v] of ph) await photos.set(k, v); catSync(); toast("Backup restored for now. This browser doesn't save, so it resets when you leave."); applyTheme(); go("brief"); return; }
   // 1. Keep what's here now.
   const prev = JSON.stringify({ ...S, rsPrev: undefined });
   let kept = await photos.set("_prev", prev);
@@ -4560,6 +4623,7 @@ function vHealth() {
     ${hub}
     <section class="share-box hb-rec"><div><p class="eyebrow">Your record</p><h2>Logs and history</h2></div>
       ${DC.row()}
+      ${FOOD.wtRow()}
       ${FOOD.row()}
       ${NMT.hrow()}
       ${SLP.hrow()}
@@ -4681,7 +4745,7 @@ const KIT_H = { nightlight: "night", redlight: "night", flashlight: "flash", tor
 function openFromHash() {
   if (/^#join=/.test(location.hash)) { history.replaceState(null, "", location.pathname + location.search); return false; } // old shared-list invite links (feature removed in v314) just open the app
   const th = location.hash.toLowerCase().replace(/^#\/?/, "");
-  if (TOY_H[th]) { history.replaceState(null, "", location.pathname + location.search); setTimeout(() => openClk(TOY_H[th]), 0); return false; }
+  if (TOY_H[th]) { history.replaceState(null, "", location.pathname + location.search); setTimeout(() => openClk(TOY_H[th], true), 0); return false; }
   if (window.NMKit && /^[a-z]+$/.test(th) && KIT_H[th]) { history.replaceState(null, "", location.pathname + location.search); setTimeout(() => NMK.open(KIT_H[th]), 0); return false; }
   if (th === "toys" || th === "fidget" || th === "fidgets") { view = "toys"; history.replaceState(null, "", location.pathname + location.search); return true; }
   if (location.hash === "#move") { view = "fit"; history.replaceState(null, "", location.pathname + location.search); return true; }
@@ -4719,7 +4783,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 28, 2026 (343)";
+const APP_VER = "Dec 28, 2026 (344)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -4817,13 +4881,13 @@ const DC = window.NMDaily({ $, $$, esc, isoOff, save, toast, S: () => S, render:
   petName: () => PET.rawName(), exit: (f) => { if (f === "pet") { const w = petWith; petWith = null; if (w) PET.setStay(w); } go(f === "brief" ? "brief" : f || "health"); } });
 function openDC() { DC.start(/^(coach|brief|sitrep)$/.test(view) ? "brief" : view === "hx" ? "hx" : "health"); go("dc"); window.scrollTo(0, 0); }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-dc]"); if (b) { e.preventDefault(); const t = b.dataset.id && S.tasks.find((x) => x.id === b.dataset.id); if (t) walkIn(t); else openDC(); } });
-// v198: food tracker and weekly weigh-in
+// v198: food tracker and weight log
 // v299: meals tie together. Food entries log Ate (one per meal). Checking off a meal can offer Food; logging food can offer to check off the meal.
 var FOOD = window.NMFood({ $, $$, esc, isoOff, save, toast, S: () => S,
   ate: () => { S.mealAsk = null; const e = NMT.auto("eat", "food"); return e ? e.at : 0; },
   mealCard: () => mealOffer(), 
   unate: (at) => at ? NMT.unauto("food", at) : null,
-  render: () => render(), exit: (f) => go(f === "brief" ? "brief" : f === "hx" ? "hx" : f === "dc" ? "dc" : "health") });
+  render: () => render(), navBack: () => navBack(), exit: (f) => go(f === "brief" ? "brief" : f === "hx" ? "hx" : f === "dc" ? "dc" : "health") });
 if (/[?&]qa\b/.test(location.search)) window.__fd = FOOD.qa;
 function openFood(sub) { const f = view === "dc" ? "dc" : /^(coach|brief|sitrep)$/.test(view) ? "brief" : view === "hx" ? "hx" : "health"; FOOD.open(f, sub); go("food"); window.scrollTo(0, 0); }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-food],[data-food-wt]"); if (b) { e.preventDefault(); openFood(b.hasAttribute("data-food-wt") ? "wt" : ""); } });

@@ -3347,3 +3347,17 @@ label.btn:has(input.sr) { position: relative; } label.btn:has(input.sr:focus-vis
 .th-s span { padding: 5px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--s1); }
 .th-s .b { background: var(--acc-bg); border-color: var(--acc-bg); color: var(--on-acc); }
 .th-s .p { border-radius: 999px; border: 2px solid var(--acc); background: color-mix(in srgb, var(--acc) 20%, var(--s1)); }
+/* v344: Photo help as grouped cards, and clear send steps */
+.ph-g { margin: 22px 0 0; } .ph-g > h2 { font-size: 1.15rem; margin: 0 0 10px; }
+.ph-g .ph-list { margin: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.ph-g .ph-it { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; background: var(--s1); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 4px; }
+.ph-it h3 { font-size: 1.08rem; margin: 0; } .ph-g .ph-it > .btn { color: var(--acc); border-color: var(--acc); } .ph-g .ph-it details { width: 100%; } .ph-g .ph-it details[open] { padding-bottom: 10px; }
+.ph-step { background: var(--s1); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-top: 14px; } .ph-step h2 { margin-top: 0; }
+.ph-how { background: var(--s1); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; display: grid; gap: 8px; } .ph-how > * { margin: 0; min-width: 0; } .ph-how h3 { font-size: 1.05rem; } .ph-how ul { padding-left: 20px; display: grid; gap: 6px; }
+.ph-say:empty { display: none; } .ph-say { border-left: 4px solid var(--acc); padding: 6px 12px; }
+/* v344: your own categories and optional project details */
+.f-catm, .lf-cats { align-self: flex-start; justify-self: start; min-height: 44px; }
+.f-more { border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; } .f-more summary { min-height: 44px; display: list-item; padding: 11px 0; cursor: pointer; font-weight: 600; } .f-more[open] { padding-bottom: 12px; } .f-more[open] > * + * { margin-top: 10px; }
+.cats-l { list-style: none; margin: 8px 0 0; padding: 0; } .cats-l li { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--line); } .cats-l li > span:first-child { display: flex; flex-wrap: wrap; gap: 4px 12px; min-width: 0; } .cats-l .cat, .task-m .cat, .chips.filt button, #f-cat button { max-width: 100%; overflow-wrap: anywhere; } .cats-a { display: flex; gap: 8px; } .cats-a .btn { min-height: 44px; }
+.cats-err { margin: 0; font-weight: 600; } .cats-err:empty { display: none; } .cats-err::before { content: "Not yet. "; }
+.tk-pd { margin: 8px 0 0; display: grid; gap: 4px; } .tk-pd div { display: flex; flex-wrap: wrap; gap: 2px 8px; } .tk-pd dt { color: var(--mu); } .tk-pd dt::after { content: ":"; } .tk-pd dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }

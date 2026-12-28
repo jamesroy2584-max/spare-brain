@@ -63,7 +63,13 @@
     <div class="sheet-b">
       <label class="fld"><span>What is it?</span><input id="f-title" required maxlength="120" placeholder="Tap an idea below, or type" autocomplete="off"></label>
       <div id="f-title-s"></div>
-      <div class="fld"><span>Category</span><div class="chips" id="f-cat" role="radiogroup" aria-label="Category"></div></div>
+      <div class="fld"><span>Category</span><div class="chips" id="f-cat" role="radiogroup" aria-label="Category"></div><button type="button" class="lnk f-catm" id="f-catm">Add or change categories</button></div>
+      <details class="f-more" id="f-more" hidden><summary>Project details (optional)</summary>
+        <label class="fld"><span>Who it's for</span><input id="f-who" maxlength="80" autocomplete="off"></label>
+        <label class="fld"><span>How far along it is</span><input id="f-prog" maxlength="80" autocomplete="off"></label>
+        <div id="f-prog-s"></div>
+        <p class="muted sm">Notes and a reference photo are further down.</p>
+      </details>
       <div class="fld" id="f-later-w" hidden><span>Status</span><div class="seg" id="f-later" role="radiogroup" aria-label="Status" aria-describedby="f-later-n"></div><p class="muted sm" id="f-later-n" aria-live="polite"></p></div>
       <div class="row2">
         <div><label class="fld"><span>Due <em>(optional)</em></span><input id="f-due" type="date"></label>
@@ -111,6 +117,15 @@
 </dialog>
 
 <!-- Calendar reminder -->
+<!-- Your own List categories (v344) -->
+<dialog id="cats" class="sheet" aria-labelledby="cats-h">
+  <form id="cats-form" novalidate>
+    <header class="sheet-h"><h2 id="cats-h" tabindex="-1">Your categories</h2><button type="button" class="icon-btn" data-close aria-label="Close categories">&times;</button></header>
+    <div class="sheet-b" id="cats-b"></div>
+    <p class="sr" id="cats-say" role="status"></p>
+  </form>
+</dialog>
+
 <dialog id="remind" class="sheet" aria-labelledby="rm-h">
   <form method="dialog" id="rm-form">
     <header class="sheet-h"><h2 id="rm-h">Add a reminder</h2><button type="button" class="icon-btn" data-close aria-label="Close">&times;</button></header>

@@ -213,13 +213,13 @@ function goals() { const G = calc(), o = F().goals || {}; const s = G ? G.sug : 
 
 /* ---------- state ---------- */
 let onl = null, lastOnl = 0;
-let sub = "home", from = "health", dOff = 0, q = "", pick = null, mult = 1, found = null, lastLook = 0, scanSt = "", stream = null, det = null, scanT = 0, sd = null, lb = null;
-function open(f, s) { from = f || "health"; sub = s || (F().prof ? "home" : "intro"); dOff = 0; pick = null; found = null; q = ""; sd = null; lb = null; }
+let wtFrom = "", sub = "home", from = "health", dOff = 0, q = "", pick = null, mult = 1, found = null, lastLook = 0, scanSt = "", stream = null, det = null, scanT = 0, sd = null, lb = null;
+function open(f, s) { from = f || "health"; sub = !F().prof ? "intro" : s === "wt" && noCal() ? "home" : s || "home"; wtFrom = sub === "wt" ? from : ""; dOff = 0; pick = null; found = null; q = ""; sd = null; lb = null; }
 function leave() { camStop(); }
-function go(s) { if (sub === "scan" && s !== "scan") camStop(); sub = s; pick = null; H.render(); window.scrollTo(0, 0); }
+function go(s) { wtFrom = ""; if (sub === "scan" && s !== "scan") camStop(); sub = s; pick = null; H.render(); window.scrollTo(0, 0); }
 function back() {
   if (pick) { pick = null; H.render(); return true; }
-  if (sub === "wt" && from === "dc") return false;
+  if (sub === "wt" && wtFrom) return false; /* v344: opened straight from Today, Health or the health check, so Back goes there */
   if (sub !== "home" && sub !== "intro" && F().prof) { go("home"); return true; }
   if (sub === "setup" && !F().prof) { go("intro"); return true; }
   return false;
@@ -424,7 +424,7 @@ function vSetup() {
     ${ed ? "" : `<h2 class="fd-h2">Goal</h2>${rad("goal", GOALS.filter(([k]) => !(k === "lose" && noLose)), noLose && p.goal === "lose" ? "keep" : p.goal || "keep")}${noLose ? `<p class="muted sm">Weight loss is left out ${p.cond.includes("preg") ? "during pregnancy or breastfeeding; ask your OB or midwife about your needs" : ""}.</p>` : ""}`}
     <h2 class="fd-h2">Anything that changes the advice?</h2><p class="muted sm">Tap any that fit.</p>
     <div class="chips">${CONDS.map(([k, l]) => `<button type="button" aria-pressed="${p.cond.includes(k)}" data-fdc="${k}">${esc(l)}</button>`).join("")}</div>
-    ${ed ? "" : `<label class="fd-chk"><input type="checkbox" id="fd-wton"${p.wtOn ? " checked" : ""}> Offer a weekly weigh-in in the daily health check</label>`}
+    ${ed ? "" : `<label class="fd-chk"><input type="checkbox" id="fd-wton"${p.wtOn ? " checked" : ""}> Once a week, offer the Weight log in the daily health check</label>`}
     <label class="fd-chk"><input type="checkbox" id="fd-ask"${p.ask ? " checked" : ""}> After I check off a meal on my List, ask if I want to log the food</label>
     <label class="fd-chk"><input type="checkbox" id="fd-sug"${(p.sug ?? sugOn()) ? " checked" : ""}> On the Food screen, show a What to do next card, with foods I have logged before and how much of each to eat</label>
     <div class="dc-nav"><button type="button" class="btn primary lg" data-fdsave>See my numbers</button></div>${NOTMED}`;
@@ -510,7 +510,7 @@ function vHome() {
 
 function wtCard() {
   const W = F().wt, last = W[W.length - 1], tr = trend();
-  return `<section class="fd-card fd-wtc"><div class="hb-row fd-wtr"><div><b>Weekly weigh-in</b><p class="muted sm">${last ? `Last: ${esc(last.lb)} lb, ${esc(rel(last.d))}.${tr ? " " + esc(tr.txt) : ""}` : "Once a week is plenty. Same scale, same time of day."}</p></div><button type="button" class="btn ghost" data-fdgo="wt">${last ? "Open" : "Weigh in"}</button></div></section>`;
+  return `<section class="fd-card fd-wtc"><div class="hb-row fd-wtr"><div><b>Weight log</b><p class="muted sm">${last ? `Last: ${esc(last.lb)} lb, ${esc(rel(last.d))}.${tr ? " " + esc(tr.txt) : ""}` : "Log it as often as you like. Same scale, same time of day works best."}</p></div><button type="button" class="btn ghost" data-fdgo="wt" aria-label="Open Weight log">Open</button></div></section>`;
 }
 const rel = (d) => { const n = Math.round((new Date(today() + "T12:00") - new Date(d + "T12:00")) / 864e5); return n === 0 ? "today" : n === 1 ? "yesterday" : `${n} days ago`; };
 function trend() { // lb per week over the last 5 weeks, by least squares
@@ -539,7 +539,7 @@ function chart() {
 
 function vWt() {
   const W = F().wt, last = W[W.length - 1], tr = trend(), G = calc(), mine = W.find((w) => w.d === today());
-  return `${topBar(from === "dc" ? "Health check" : "Food")}<p class="eyebrow">Food</p><h1>Weekly weigh-in</h1>
+  return `${topBar({ dc: "Health check", brief: "Today", health: "Health", hx: "How you've been" }[wtFrom] || "Food")}<p class="eyebrow">Food</p><h1>Weight log</h1>
     <p class="muted">Weight bounces 2 to 4 lb day to day from water and salt. The trend over weeks is what counts.</p>
     <div class="fd-grid"><label class="fld"><span>Weight today, lb</span><input id="fd-lb" type="number" inputmode="decimal" min="60" max="800" step="0.1" value="${mine ? esc(mine.lb) : ""}" placeholder="${last ? esc(last.lb) : ""}"></label>
       <label class="fld"><span>Waist, in <em>(optional)</em></span><input id="fd-wa" type="number" inputmode="decimal" min="20" max="80" step="0.5" value="${esc(mine?.waist || "")}"></label></div>
@@ -766,7 +766,7 @@ const scan = { can: canScan, start: scanStart, stop: scanStop, attach: scanAttac
 
 /* ---------- bind ---------- */
 function bind(m) {
-  $$("[data-fdback]", m).forEach((b) => b.onclick = () => { if (!back()) { camStop(); H.exit(from); } });
+  $$("[data-fdback]", m).forEach((b) => b.onclick = () => { if (!back()) { camStop(); if (wtFrom && H.navBack) H.navBack(); else H.exit(from); } });
   $$("[data-fdgo]", m).forEach((b) => b.onclick = () => { const s = b.dataset.fdgo; if (s === "setup") sd = null; if (s === "label" && !found?.code) lb = null; if (s === "find") q = ""; if (s === "scan") found = null; go(s); });
   $$("[data-fdmode]", m).forEach((b) => b.onclick = () => { sd = null; vSetup(); sd.mode = b.dataset.fdmode; go("setup"); });
   // setup
@@ -835,7 +835,10 @@ function bindPicks(m) { $$("[data-fdpick]", m).forEach((b) => b.onclick = () => 
 
 /* ---------- hooks for Health, the daily check, and history ---------- */
 const on = () => !!F().prof;
-const row = () => `<div class="hb-row"><div><b>Food</b><p class="muted sm">${on() ? (() => { const T = tot(dayLog(today())); return `Today: ${r0(T.p)} of ${esc(goals().p)} g protein${mode() !== "protein" ? `, ${num(T.k)} cal` : ""}.`; })() : "Track protein, or calories, protein, carbs, and fat. Scan barcodes. Optional weekly weigh-in."}</p></div><button class="btn ghost" data-food>${on() ? "Open" : "Set up"}</button></div>`;
+const row = () => `<div class="hb-row"><div><b>Food</b><p class="muted sm">${on() ? (() => { const T = tot(dayLog(today())); return `Today: ${r0(T.p)} of ${esc(goals().p)} g protein${mode() !== "protein" ? `, ${num(T.k)} cal` : ""}.`; })() : "Track protein, or calories, protein, carbs, and fat. Scan barcodes. Optional weight log."}</p></div><button class="btn ghost" data-food>${on() ? "Open" : "Set up"}</button></div>`;
+/* v344: same history as Food, opened directly. Hidden with the other weight numbers. */
+const wtShow = () => !noCal();
+const wtRow = () => { if (!wtShow()) return ""; const W = F().wt, l = W[W.length - 1]; return `<div class="hb-row"><div><b>Weight log</b><p class="muted sm">${!on() ? "Kept with Food. Food asks a few setup questions first, including whether to hide weight." : l ? `Last: ${esc(l.lb)} lb, ${esc(rel(l.d))}.` : "Nothing logged yet. Log it as often as you like."}</p></div><button class="btn ghost" id="hb-wt" data-food-wt aria-label="${on() ? "Open" : "Set up"} Weight log">${on() ? "Open" : "Set up"}</button></div>`; };
 function dcLine() { if (!on()) return ""; const T = tot(dayLog(today())); return `<p class="muted sm fd-dcl">Protein logged so far today: <b>${r0(T.p)} of ${esc(goals().p)} g</b>. <button type="button" class="linkish" data-food>Log food</button></p>`; }
 function wtDue() { const f = F(); if (!on() || !f.wtOn || noCal()) return false; const l = f.wt[f.wt.length - 1]; return !l || l.d <= isoOff(-7); }
 const fmtD = (iso) => new Date(iso + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
@@ -862,5 +865,5 @@ function lines(fromD) {
   return L;
 }
 const qa = { calc, goals, FOODS, look, offItem, fromOff, fromFdc, tot, nextPlan, sugList, mealList, mode, dayLog, today, amt, add: (n, k) => { const it = FOODS.find((x) => x.name === n); if (it) add(it, k || 1); } };
-return { view, bind, open, back, leave, row, hist, lines, dcLine, wtDue, qa, product, scan };
+return { view, bind, open, back, leave, row, wtRow, wtShow, hist, lines, dcLine, wtDue, qa, product, scan };
 };
