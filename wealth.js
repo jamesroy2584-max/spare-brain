@@ -64,7 +64,7 @@ function card(c, r) {
   const got = MILES.filter(([, , f]) => f(s, r)), nx = MILES.find(([, , f]) => !f(s, r));
   return `<section class="also wk-card" aria-label="Money workout"><p class="eyebrow">Money workout · net worth</p>
     <p class="bd-big wk-nw ${s.nw < 0 ? "neg" : ""}">${money0(s.nw)}</p>
-    <p class="muted sm">${ch === null ? `First snapshot, ${esc(mon(s.d))}. The next money date shows the change.` : `${ch >= 0 ? "Up" : "Down"} ${W.money(Math.abs(ch), 0)} since ${esc(mon(prev.d))}.`}${s.rate !== null ? ` Saving ${s.rate}% of income.` : ""}</p>
+    <p class="muted sm">${ch === null ? `First snapshot, ${esc(mon(s.d))}. The next money date shows the change.` : `${ch >= 0 ? "Up" : "Down"} ${W.money(Math.abs(ch), 0)} since ${esc(mon(prev.d))}.`}${s.rate !== null ? ` Saving ${esc(s.rate)}% of income.` : ""}</p>
     ${S.length > 1 ? chart(S.slice(-12)) : ""}
     <ul class="wk-mi" aria-label="Milestones">${got.map(([k, n]) => `<li class="on">${esc(n)}</li>`).join("")}${nx ? `<li class="nx"><span class="sr">Next: </span>${esc(nx[1])}</li>` : ""}</ul>
     ${s.step ? `<p class="wk-one"><b>This month:</b> ${esc(s.step)}</p>` : ""}
@@ -74,8 +74,8 @@ function card(c, r) {
 }
 
 /* ---------- money date dialog ---------- */
-const ownRow = (x = {}) => `<div class="wk-row" data-row><input type="text" data-f="name" aria-label="What" placeholder="Like a 401(k)" value="${esc(x.name || "")}"><input type="number" inputmode="decimal" step="0.01" data-f="val" aria-label="Worth" placeholder="Worth" value="${x.val ?? ""}"><button type="button" class="icon-btn" data-wk-x aria-label="Remove">&times;</button></div>`;
-const oweRow = (x = {}) => `<div class="wk-row owe" data-row><input type="text" data-f="name" aria-label="Debt" placeholder="Card, car, loan" value="${esc(x.name || "")}"><input type="number" inputmode="decimal" step="0.01" data-f="bal" aria-label="Balance" placeholder="Balance" value="${x.bal ?? ""}"><input type="number" inputmode="decimal" step="0.1" data-f="rate" aria-label="Interest rate percent" placeholder="Rate" value="${x.rate ?? ""}"><button type="button" class="icon-btn" data-wk-x aria-label="Remove">&times;</button></div>`;
+const ownRow = (x = {}) => `<div class="wk-row" data-row><input type="text" data-f="name" aria-label="What" placeholder="Like a 401(k)" value="${esc(x.name || "")}"><input type="number" inputmode="decimal" step="0.01" data-f="val" aria-label="Worth" placeholder="Worth" value="${esc(x.val ?? "")}"><button type="button" class="icon-btn" data-wk-x aria-label="Remove">&times;</button></div>`;
+const oweRow = (x = {}) => `<div class="wk-row owe" data-row><input type="text" data-f="name" aria-label="Debt" placeholder="Card, car, loan" value="${esc(x.name || "")}"><input type="number" inputmode="decimal" step="0.01" data-f="bal" aria-label="Balance" placeholder="Balance" value="${esc(x.bal ?? "")}"><input type="number" inputmode="decimal" step="0.1" data-f="rate" aria-label="Interest rate percent" placeholder="Rate" value="${esc(x.rate ?? "")}"><button type="button" class="icon-btn" data-wk-x aria-label="Remove">&times;</button></div>`;
 function dateOpen() {
   const w = wk(), c = bCalc(), b = bud(), s = last();
   const owe = w.owe.length ? w.owe : b.bills.filter((x) => x.cat === "debt").map((x) => ({ name: x.name }));

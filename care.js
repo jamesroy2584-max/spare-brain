@@ -92,7 +92,7 @@ window.NMCare = function (C) {
     return `<h2>Auto care from check-in</h2>
       <p class="muted">Your check-in answers add small care tasks, like water when you're hurting or a wind-down when sleep was bad. A later check-in that shows you're better clears them. Skipped questions never count as better. Things you tapped, like meds or a shower, stay until you mark them done. Anything left clears itself by tomorrow, unless you changed it. Not medical advice.</p>
       <label class="bak-tog"><input type="checkbox" id="care-on" ${c.on ? "checked" : ""}> Add care tasks for me</label>
-      ${c.on ? `<div class="care-set">${R.map((r) => `<label class="bak-tog"><input type="checkbox" data-care="${r[0]}" ${c.off.includes(r[0]) ? "" : "checked"}> ${C.esc(r[1])}</label>`).join("")}</div>` : ""}`;
+      ${c.on ? `<div class="care-set">${R.map((r) => `<label class="bak-tog"><input type="checkbox" data-care="${C.esc(r[0])}" ${c.off.includes(r[0]) ? "" : "checked"}> ${C.esc(r[1])}</label>`).join("")}</div>` : ""}`;
   }
   function bind(m) {
     const on = m.querySelector("#care-on"); if (on) on.onchange = () => { st().on = on.checked; C.save(); C.rerender(); };

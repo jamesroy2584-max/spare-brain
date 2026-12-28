@@ -12,7 +12,7 @@ const log = () => (S().sf ||= []);
 const dlog = () => (S().sfd ||= []);
 const SF_MAX = 300;
 const andL = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
-const lc = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+const lc = (s) => (s = String(s ?? "")).charAt(0).toLowerCase() + s.slice(1);
 const NURSE = "Not sure? Call your doctor's after-hours line, or the 24-hour nurse line on the back of your insurance card. Describing it to a nurse is free and fast.";
 
 // ---------- Safety checks. Levels: 911, er (ER now), doc (today), week (this week), neuro, 988 ----------
@@ -559,15 +559,15 @@ function tracker(compact) {
   const e = todayLog(false) || { gl: 0, pee: 0, t: [], med: [] }, lt = e.t[e.t.length - 1], lm = e.med[e.med.length - 1];
   const tl = (v) => (TEMPS.find((x) => x[0] === v) || [])[1] || v;
   return `<section class="pf-wrap sf-trk"><h2>Sick-day log</h2>${compact ? "" : `<p class="muted sm">Tap as you go. It's dated, so you can tell the doctor exactly what happened.</p>`}
-    <div class="sf-trk-row"><button class="btn ghost" data-sfl="gl">+ Glass of fluid</button><span class="sf-n"><b>${e.gl}</b> today</span></div>
-    <div class="sf-trk-row"><button class="btn ghost" data-sfl="pee">+ Peed</button><span class="sf-n"><b>${e.pee}</b> today</span></div>
+    <div class="sf-trk-row"><button class="btn ghost" data-sfl="gl">+ Glass of fluid</button><span class="sf-n"><b>${esc(e.gl)}</b> today</span></div>
+    <div class="sf-trk-row"><button class="btn ghost" data-sfl="pee">+ Peed</button><span class="sf-n"><b>${esc(e.pee)}</b> today</span></div>
     <div class="sf-trk-row"><button class="btn ghost" data-sfl="med">Took a fever or pain reducer</button><span class="sf-n">${lm ? `Last: <b>${esc(hm(lm))}</b>` : "None logged"}</span></div>
     ${compact ? "" : `<p class="sm"><b>Temperature</b> ${lt ? `<span class="muted">Last: ${esc(tl(lt[1]))}°F at ${esc(hm(lt[0]))}</span>` : ""}</p><div class="chips sf-chips">${TEMPS.map(([v, l]) => `<button class="chip" data-sftemp="${v}">${esc(l)}</button>`).join("")}</div>`}
     ${e.gl < 4 && new Date().getHours() >= 14 ? `<p class="muted sm">Aim for a glass every hour or two while you're sick. Pale yellow pee means you're keeping up.</p>` : ""}
     ${lm ? `<p class="muted sm">Check the label before the next dose. Many cold medicines also contain acetaminophen, so count those too.</p>` : ""}</section>`;
 }
 function bindTracker(m) {
-  $$("[data-sfl]", m).forEach((b) => b.onclick = () => { const e = todayLog(true), k = b.dataset.sfl; if (k === "med") e.med.push(Date.now()); else e[k]++; save(); toast(k === "gl" ? `Glass ${e.gl}. Nice.` : k === "pee" ? "Logged." : `Logged at ${hm(Date.now())}.`, () => { if (k === "med") e.med.pop(); else e[k] = Math.max(0, e[k] - 1); save(); H.render(); }); H.render(); });
+  $$("[data-sfl]", m).forEach((b) => b.onclick = () => { const e = todayLog(true), k = b.dataset.sfl; if (k === "med") e.med.push(Date.now()); else e[k]++; save(); toast(k === "gl" ? `Glass ${esc(e.gl)}. Nice.` : k === "pee" ? "Logged." : `Logged at ${hm(Date.now())}.`, () => { if (k === "med") e.med.pop(); else e[k] = Math.max(0, e[k] - 1); save(); H.render(); }); H.render(); });
   $$("[data-sftemp]", m).forEach((b) => b.onclick = () => { const e = todayLog(true), v = b.dataset.sftemp; e.t.push([Date.now(), v]); save();
     toast(v === "103" ? "Logged. 103°F or higher: call your doctor today." : v === "102" ? "Logged. Fever medicine can help comfort; keep drinking." : "Logged.", () => { e.t.pop(); save(); H.render(); }); H.render(); });
 }
@@ -581,7 +581,7 @@ function vPlan() {
   const NN = { cold: "a cold", flu: "flu or COVID", allergy: "allergies", throat: "a sore throat", cough: "a cough", sinus: "sinus congestion", stomach: "a stomach bug", reflux: "reflux", uti: "a bladder infection", dizzy: "dizziness", itch: "a rash" };
   const nn = (x) => NN[Object.keys(KK).find((q) => KK[q] === x)] || lc(x.n.replace(/ \(.*\)/, ""));
   const close = !tired && !d.alt && R.close && KK[R.close] ? KK[R.close] : null;
-  const closeBox = close ? `<section class="pf-wrap sf-close"><p><b>Too close to call yet.</b> It could be ${esc(nn(K))} or ${esc(nn(close))}. This plan covers ${esc(nn(K))}, since that's the one to keep an eye on. If new symptoms show up, run this again.</p><div class="cta-row"><button class="btn ghost sm" data-sfk="${R.close}">See the ${esc(nn(close))} plan</button></div></section>` : "";
+  const closeBox = close ? `<section class="pf-wrap sf-close"><p><b>Too close to call yet.</b> It could be ${esc(nn(K))} or ${esc(nn(close))}. This plan covers ${esc(nn(K))}, since that's the one to keep an eye on. If new symptoms show up, run this again.</p><div class="cta-row"><button class="btn ghost sm" data-sfk="${esc(R.close)}">See the ${esc(nn(close))} plan</button></div></section>` : "";
   const sset = new Set(d.sym), bugK = ["cold", "flu", "throat", "cough", "sinus", "general"].includes(k), bugS = RESP.some((q) => sset.has(q)) || ["fever", "aches"].some((q) => sset.has(q)) || ["f1", "f2", "f3"].includes(d.more.fev);
   const hot = ["wiped", "fog", "aches", "fever"].some((q) => sset.has(q)) || ["f1", "f2", "f3"].includes(d.more.fev);
   const testTip = !tired && bugK && bugS ? `<details class="sf-tip"${hot ? " open" : ""}><summary><b>When to test for COVID or flu</b></summary><ul>
@@ -604,8 +604,8 @@ function vPlan() {
     ${!tired && K.trk ? tracker() : ""}
     ${!tired && K.inf ? MS_INF : ""}
     ${K.watch ? `<section class="pf-wrap"><h2>Watch for</h2><ul class="sf-watch">${K.watch.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></section>` : ""}
-    ${others.length ? `<section class="pf-wrap"><h2>${tired ? "Doesn't sound right?" : "Also going on, or doesn't sound right?"}</h2><p class="muted sm">${tired ? "It could also be:" : "Tap one to see its plan:"}</p><div class="cta-row">${others.map((o) => `<button class="btn ghost sm" data-sfk="${o.k}">${esc(KK[o.k].n)}</button>`).join("")}${d.alt ? `<button class="btn ghost sm" data-sfk="">Back to my first guess</button>` : ""}</div></section>` : d.alt ? `<div class="cta-row"><button class="btn ghost sm" data-sfk="">Back to my first guess</button></div>` : ""}
-    ${K.g ? `<div class="cta-row"><button class="btn ghost" data-sfg="${K.g}">Read the full guide</button></div>` : ""}
+    ${others.length ? `<section class="pf-wrap"><h2>${tired ? "Doesn't sound right?" : "Also going on, or doesn't sound right?"}</h2><p class="muted sm">${tired ? "It could also be:" : "Tap one to see its plan:"}</p><div class="cta-row">${others.map((o) => `<button class="btn ghost sm" data-sfk="${esc(o.k)}">${esc(KK[o.k].n)}</button>`).join("")}${d.alt ? `<button class="btn ghost sm" data-sfk="">Back to my first guess</button>` : ""}</div></section>` : d.alt ? `<div class="cta-row"><button class="btn ghost sm" data-sfk="">Back to my first guess</button></div>` : ""}
+    ${K.g ? `<div class="cta-row"><button class="btn ghost" data-sfg="${esc(K.g)}">Read the full guide</button></div>` : ""}
     ${docBox()}
     <section class="pf-wrap pf-call"><h2>When to call</h2><p>${esc(K.call)}</p><p class="muted sm">${esc(NURSE)}</p>${K.tel ? `<div class="cta-row"><a class="btn sos sm" href="tel:911">Call 911</a></div>` : ""}</section>
     <div class="pf-nav">${d.saved ? `<button class="btn primary lg" data-sf="done">Done</button>` : `<button class="btn ghost" data-sf="back">Back</button><button class="btn primary lg" data-sf="save">Save. Check on me later</button>`}</div>
@@ -613,7 +613,7 @@ function vPlan() {
 }
 function docBox() {
   return `<section class="pf-wrap pf-doc"><h2>For your doctor</h2>
-    <button type="button" class="pf-step pf-docchk${d.doc ? " on" : ""}" role="checkbox" aria-checked="${d.doc}" data-sfdoc><span class="pf-box" aria-hidden="true"></span><span><b>Add this to my doctor summary</b><span class="sm">Shows up dated, with what was going on and what you tried. Find it under Health, How you've been.</span></span></button>
+    <button type="button" class="pf-step pf-docchk${d.doc ? " on" : ""}" role="checkbox" aria-checked="${esc(d.doc)}" data-sfdoc><span class="pf-box" aria-hidden="true"></span><span><b>Add this to my doctor summary</b><span class="sm">Shows up dated, with what was going on and what you tried. Find it under Health, How you've been.</span></span></button>
     ${d.doc ? `<label class="fld"><span>Anything else for the doctor? <em>(optional)</em></span><textarea id="sf-note" rows="2" maxlength="200" placeholder="Like: fever came back on day 3, or started after the new med">${esc(d.note)}</textarea></label>` : ""}</section>`;
 }
 function fmtAgo(t) { const h = (Date.now() - t) / 36e5; return h < 1 ? "Earlier today" : h < 24 ? `${Math.round(h)} hours ago` : h < 48 ? "Yesterday" : `${Math.round(h / 24)} days ago`; }
@@ -685,15 +685,15 @@ function followCard() {
     const x = log().find((y) => y.id === fu.id), KK = x?.m === "tired" ? TKIND : KIND, K = KK[x?.k] || KK.general;
     if (fu.ans === "better") return `<section class="share-box pf-fu"><div><h2>Good. Noted that you feel better</h2><p class="muted sm">${x?.tried?.length ? `Next time, I'll show what you ticked: ${esc(x.tried.map((i) => K.steps[i]?.[0]).filter(Boolean).join("; "))}.` : "Next time, tap the steps you do so I can show them to you."} ${x?.m === "tired" ? "Feeling better is when crashes get set up. Go easy." : "Keep drinking and resting for another day; relapses of a bug are common when people jump back in."}</p></div><button class="btn ghost" data-sfu="ok">Got it</button></section>`;
     if (fu.ans === "same") { const left = K.steps.map((s, i) => [s, i]).filter(([, i]) => !(x?.tried || []).includes(i));
-      return `<section class="share-box pf-fu"><div><h2>About the same. Next thing to try</h2>${left.length ? `<p><b>${esc(left[0][0][0])}.</b> ${esc(left[0][0][1] || "")}</p>` : `<p>You've done the whole list. Run the finder again, or call the nurse line if it's dragging on.</p>`}</div><div class="cta-row"><button class="btn primary" data-sfre="${x?.id || ""}">Run it again</button><button class="btn ghost" data-sfu="ok">OK</button></div></section>`; }
-    return `<section class="share-box pf-fu worse"><div><h2>Getting worse</h2><p><b>Anything new?</b> Run it again with your earlier answers filled in, and add what's changed. A new symptom can change the plan.</p><p>${esc(K.call)}</p><p class="muted sm">Worse and can't explain why? Call your doctor's office or the nurse line today. Trouble breathing, chest pain, confusion, or one-sided weakness: call 911.</p></div><div class="cta-row"><a class="btn sos sm" href="tel:911">Call 911</a><button class="btn primary" data-sfre="${x?.id || ""}">Run it again</button><button class="btn ghost" data-sfu="ok">OK</button></div></section>`;
+      return `<section class="share-box pf-fu"><div><h2>About the same. Next thing to try</h2>${left.length ? `<p><b>${esc(left[0][0][0])}.</b> ${esc(left[0][0][1] || "")}</p>` : `<p>You've done the whole list. Run the finder again, or call the nurse line if it's dragging on.</p>`}</div><div class="cta-row"><button class="btn primary" data-sfre="${esc(x?.id || "")}">Run it again</button><button class="btn ghost" data-sfu="ok">OK</button></div></section>`; }
+    return `<section class="share-box pf-fu worse"><div><h2>Getting worse</h2><p><b>Anything new?</b> Run it again with your earlier answers filled in, and add what's changed. A new symptom can change the plan.</p><p>${esc(K.call)}</p><p class="muted sm">Worse and can't explain why? Call your doctor's office or the nurse line today. Trouble breathing, chest pain, confusion, or one-sided weakness: call 911.</p></div><div class="cta-row"><a class="btn sos sm" href="tel:911">Call 911</a><button class="btn primary" data-sfre="${esc(x?.id || "")}">Run it again</button><button class="btn ghost" data-sfu="ok">OK</button></div></section>`;
   }
   const e = pending();
   if (e) { const KK = e.m === "tired" ? TKIND : KIND, K = KK[e.k] || KK.general;
     return `<section class="share-box pf-fu"><div><p class="eyebrow">Checking on you</p><h2>${e.m === "tired" ? "That tiredness" : esc(K.n)} from ${esc(fmtAgo(e.at).toLowerCase())}</h2><p class="muted sm">How are you doing now?</p></div>
       <div class="cta-row"><button class="btn ghost" data-sfu="better">Better</button><button class="btn ghost" data-sfu="same">Same</button><button class="btn ghost" data-sfu="worse">Worse</button><button class="btn ghost sm" data-sfu="skip">Skip</button></div></section>`; }
   const s = sickNow();
-  if (s) { const K = KIND[s.k]; return `<section class="share-box sf-today"><div><p class="eyebrow">Sick day</p><h2>${esc(K.n)}: rest and fluids</h2><p class="muted sm">${esc(K.steps[0][0])}. Log as you go.</p></div>${tracker(true)}<div class="cta-row"><button class="btn ghost sm" data-sfopen="${s.id}">Open my plan</button><button class="btn ghost sm" data-sfu="well">I'm better now</button></div></section>`; }
+  if (s) { const K = KIND[s.k]; return `<section class="share-box sf-today"><div><p class="eyebrow">Sick day</p><h2>${esc(K.n)}: rest and fluids</h2><p class="muted sm">${esc(K.steps[0][0])}. Log as you go.</p></div>${tracker(true)}<div class="cta-row"><button class="btn ghost sm" data-sfopen="${esc(s.id)}">Open my plan</button><button class="btn ghost sm" data-sfu="well">I'm better now</button></div></section>`; }
   return "";
 }
 function bindFollow(m) {
@@ -732,7 +732,7 @@ function lines(from) {
   if (Si.length) out.push(`Sick-day check-ins: ${Si.length}. Best guess: ${cnt(Si, KIND)}.`);
   if (Ti.length) { const bs = Ti.filter((e) => e.b != null); out.push(`Fatigue check-ins: ${Ti.length}. Best guess: ${cnt(Ti, TKIND)}.${bs.length ? ` Energy was low or empty ${bs.filter((e) => e.b <= 1).length} of ${bs.length} times.` : ""}`); }
   const D = dlog().filter((x) => x.d >= from && (x.gl || x.pee || x.t.length || x.med.length));
-  if (D.length) out.push("Sick-day log:", ...D.slice(-10).map((x) => { const hi = x.t.reduce((a, b) => Math.max(a, +b[1]), 0); return `- ${dayS(x.d)}: ${[x.gl ? `${x.gl} glasses of fluid` : "", x.pee ? `peed ${x.pee} times` : "", hi ? `highest temp ${(TEMPS.find((t) => +t[0] === hi) || [])[1]}°F` : "", x.med.length ? `fever or pain reducer ${x.med.length} time${x.med.length === 1 ? "" : "s"} (${x.med.map(hm).join(", ")})` : ""].filter(Boolean).join(", ")}.`; }));
+  if (D.length) out.push("Sick-day log:", ...D.slice(-10).map((x) => { const hi = x.t.reduce((a, b) => Math.max(a, +b[1]), 0); return `- ${dayS(x.d)}: ${[x.gl ? `${esc(x.gl)} glasses of fluid` : "", x.pee ? `peed ${esc(x.pee)} times` : "", hi ? `highest temp ${(TEMPS.find((t) => +t[0] === hi) || [])[1]}°F` : "", x.med.length ? `fever or pain reducer ${x.med.length} time${x.med.length === 1 ? "" : "s"} (${x.med.map(hm).join(", ")})` : ""].filter(Boolean).join(", ")}.`; }));
   const Dc = E.filter((e) => e.doc).slice(-15);
   if (Dc.length) out.push("Sick and fatigue entries I picked for this visit:", ...Dc.map(entryLine));
   const F = log().filter((e) => e.flag && e.d >= from);

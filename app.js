@@ -21,7 +21,7 @@ const NM_OLD = !!(store.get(KEY, null) || store.get("wdidn", null));
 let S = store.get(KEY, null) || store.get("wdidn", null) || fresh();
 if (!NM_OLD) S.newU = 1;
 S.ctx ||= { time: 30, energy: 2, cat: "any", est: ["time", "energy"] }; /* v317: est = values nobody reported, so wording says they are a guess */
-S.tasks.forEach((t) => { t.log ||= []; t.where ||= "any"; });
+S.tasks.forEach((t) => { if (!Array.isArray(t.log)) t.log = []; t.where ||= "any"; });
 const save = () => store.set(KEY, S); // v302: returns "ok", "temp" (kept only until the app closes), or "fail"
 S.bak ||= { last: 0, base: Date.now(), snooze: 0, on: true };
 const BAK_DAYS = 30;
@@ -70,10 +70,10 @@ const ageDays = (t) => Math.floor((Date.now() - t.created) / DAY);
 const LOCMAP = { home: "home", bed: "home", work: "work", school: "school", car: "out", waiting: "out", out: "out", trapped: "none" };
 const WHERE = [["any", "Anywhere"], ["home", "Home"], ["work", "Work"], ["school", "School"], ["out", "Out"]];
 function stats(t) {
-  const L = t.log || [], m = L.filter((x) => x.a === "done" && x.mins > 0).map((x) => x.mins);
-  return { done: L.filter((x) => x.a === "done").length, skips: L.filter((x) => x.a === "skip").length, avg: m.length ? Math.max(1, Math.round(m.reduce((a, b) => a + b, 0) / m.length)) : null };
+  const L = t.log || [], m = L.filter((x) => x?.a === "done" && x.mins > 0).map((x) => x.mins);
+  return { done: L.filter((x) => x?.a === "done").length, skips: L.filter((x) => x?.a === "skip").length, avg: m.length ? Math.max(1, Math.round(m.reduce((a, b) => a + b, 0) / m.length)) : null };
 }
-const effMins = (t) => stats(t).avg || t.mins;
+const effMins = (t) => +stats(t).avg || +t.mins || (t.mins == null || +t.mins === 0 ? t.mins : 15); /* v341: a damaged number counts as 15 */
 function score(t, ctx = S.ctx) {
   const why = []; let s = 0, fits = true;
   const st = stats(t), mins = st.avg || t.mins;
@@ -197,7 +197,7 @@ function annoHTML(t, opts = {}) {
   const ar = t.ar || 0.75;
   const src = t.photo.kind === "url" ? `src="${esc(t.photo.src)}"` : `data-pkey="${esc(t.photo.key)}"`;
   const shapes = (t.anno || []).map((a) => shapeSVG(a, ar)).join("");
-  return `<div class="anno ${opts.cls || ""}" style="aspect-ratio:${1 / ar}"${opts.btn ? ` role="button" tabindex="0" data-view-photo="${t.id}" aria-label="Enlarge reference photo"` : ""}><img ${src} alt="${esc(opts.alt || "Reference photo for " + t.title)}" loading="lazy" decoding="async"><svg viewBox="0 0 1000 ${1000 * ar}" preserveAspectRatio="none" aria-hidden="true">${shapes}</svg>${opts.btn ? '<span class="zoom">Tap to enlarge</span>' : ""}</div>`;
+  return `<div class="anno ${opts.cls || ""}" style="aspect-ratio:${1 / ar}"${opts.btn ? ` role="button" tabindex="0" data-view-photo="${esc(t.id)}" aria-label="Enlarge reference photo"` : ""}><img ${src} alt="${esc(opts.alt || "Reference photo for " + t.title)}" loading="lazy" decoding="async"><svg viewBox="0 0 1000 ${1000 * ar}" preserveAspectRatio="none" aria-hidden="true">${shapes}</svg>${opts.btn ? '<span class="zoom">Tap to enlarge</span>' : ""}</div>`;
 }
 async function hydrate(root = document) {
   for (const img of $$("img[data-pkey]", root)) { const v = await photos.get(img.dataset.pkey); if (v) img.src = await PH.thumb(img, v); img.removeAttribute("data-pkey"); }
@@ -610,9 +610,9 @@ function vTop3(onList) {
   return `<section class="top3" aria-label="Top 3 tasks">
     <div class="t3-h"><h2>Top 3 right now</h2>${FL}</div>${PET.t3btn()}
     <ol class="t3">${top.map((r) => { const t = r.t, dt = dueTag(t);
-      return `<li><button class="t3-main" data-act="open" data-id="${t.id}"><span class="t3-t">${esc(t.title)}</span><span class="t3-m">${fmtMins(effMins(t))} · ${EFF[(t.eff || 2) - 1][1]}${dt ? " · " + dt : ""}${r.early ? (dt ? "" : " · " + esc(dueLabel(t.due, t.at))) + " · OK early" : ""}</span>${r.fits ? "" : `<span class="t3-why">${esc(t3Why(r))}</span>`}</button>
-        <button class="btn ghost sm t3-b" data-act="start" data-id="${t.id}" aria-label="Start timer for ${esc(t.title)}">Start</button>
-        <button class="btn ghost sm t3-b" data-act="done" data-id="${t.id}" aria-label="Mark ${esc(t.title)} done">Done</button></li>`; }).join("")}</ol>${soonL}${resting && !onList ? `<p class="muted sm t3-rest">${resting} repeating task${resting === 1 ? "" : "s"} done for now. <button class="linkish" data-go="list">See them</button></p>` : ""}
+      return `<li><button class="t3-main" data-act="open" data-id="${esc(t.id)}"><span class="t3-t">${esc(t.title)}</span><span class="t3-m">${esc(fmtMins(effMins(t)))} · ${EFF[(t.eff || 2) - 1][1]}${dt ? " · " + dt : ""}${r.early ? (dt ? "" : " · " + esc(dueLabel(t.due, t.at))) + " · OK early" : ""}</span>${r.fits ? "" : `<span class="t3-why">${esc(t3Why(r))}</span>`}</button>
+        <button class="btn ghost sm t3-b" data-act="start" data-id="${esc(t.id)}" aria-label="Start timer for ${esc(t.title)}">Start</button>
+        <button class="btn ghost sm t3-b" data-act="done" data-id="${esc(t.id)}" aria-label="Mark ${esc(t.title)} done">Done</button></li>`; }).join("")}</ol>${soonL}${resting && !onList ? `<p class="muted sm t3-rest">${resting} repeating task${resting === 1 ? "" : "s"} done for now. <button class="linkish" data-go="list">See them</button></p>` : ""}
   </section>`;
 }
 
@@ -1035,36 +1035,63 @@ function coachNote() {
     early: ["Coach note · early look", `Based on just ${t.n} ${k} of check-ins, so it could flip. It gets sharper over the next few weeks, then you'll get real numbers.`, "See early looks"],
     start: ["Coach note · getting to know you", "I'm watching how sleep, heat, and moving line up with pain and energy. An early look usually shows up after about a week of check-ins. No rush. Checking in whenever you feel like it is plenty.", "See history"],
   }[t.tier];
-  return `<section class="also cn-card cn-${t.tier}"><p class="eyebrow">${C[0]}</p><p>${esc(t.text)}</p><p class="muted sm">${C[1]}</p><div class="cta-row"><button class="btn ghost" data-cnote-ok="${t.tier}">Got it</button><button class="btn ghost" data-go-hx>${C[2]}</button></div></section>`;
+  return `<section class="also cn-card cn-${t.tier}"><p class="eyebrow">${C[0]}</p><p>${esc(t.text)}</p><p class="muted sm">${C[1]}</p><div class="cta-row"><button class="btn ghost" data-cnote-ok="${esc(t.tier)}">Got it</button><button class="btn ghost" data-go-hx>${C[2]}</button></div></section>`;
 }
 // v241: quick links on Check in and the plan. Pain and sick checks come up from the check-in itself and live on Health.
 const SOS_LINE = `<section class="sos-line" aria-label="Emergency"><p><b>Emergency?</b> Call 911, or get quick steps.</p><div class="cta-row"><a class="btn sos sm" href="tel:911">Call 911</a><button class="btn ghost sm" id="sos-open">Quick steps</button></div></section>`;
 /* v340: shortcuts on Today. S.qs = the person's own list of feature IDs, in order. Missing = the usual four. An ID that is turned off
    or not in this version is skipped on screen but kept in the list, so nothing breaks and it comes back if turned on. */
 const QS0 = ["guides", "food", "dates", "money"];
+/* v341: more tools that already have their own screen. The rest of the choices come from the help box's tool list and Photo help. */
+const QS_MORE = [
+  { k: "trk", n: "Trackers", d: "Log sleep, mood, pain, meds and more.", on: () => pickOn("health"), go: () => go("trk") },
+  { k: "meds", n: "My meds", d: "What you take and how much, for when someone asks.", on: () => pickOn("health"), go: () => { MEDS.start(); go("meds"); } },
+  { k: "dc", n: "Health check", d: "A short daily check, one question at a time.", on: () => pickOn("health"), go: () => openDC() },
+  { k: "hx", n: "How you've been", d: "Reports, every record and a summary for your doctor.", on: () => pickOn("health"), go: () => { NMHX.tab("hx"); openHx(); } },
+  { k: "mv", n: "Movement", d: "Steps, walks and active minutes.", on: () => pickOn("health"), go: () => openMv() },
+  ...[["click", "Clicker", "One big button to press."], ["wrap", "Bubble wrap", "A sheet of bubbles that never runs out."], ["spin", "Spinner", "Flick it and watch it turn."], ["game", "Tap game", "Tap a dot as it moves around."], ["focus", "Focus", "Follow a slow light with your eyes."]].map(([k, n, d]) => ({ k: "toy_" + k, n, d, on: () => pickOn("toys"), go: () => openClk(k) })),
+  ...[["level", "Level", "See if something is level."], ["plumb", "Plumb bob", "See if a post or frame stands straight."], ["ruler", "Ruler", "Measure small things against the screen."], ["mag", "Magnifier", "Use the camera to make small print bigger."], ["snd", "Sound meter", "Estimate how loud it is."], ["shop", "Shop math", "Feet, inches, fractions and concrete bags."]].map(([k, n, d]) => ({ k: "kit_" + k, n, d, go: () => NMK.open(k) }))];
+const QS_GRP = [["Everyday", null], ["Photo help", /^ph(_|$)/], ["Health and exercise", /^(trk|meds|dc|hx|mv|pf|sf|tired|night|fit)$/], ["Calm and play", /^(breathe|garden|pet|toys|toy_.*)$/], ["Phone tools", /^(flash|comp|kit_.*)$/]];
 const QS_CAT = () => { const L = [{ k: "guides", n: "Guides", d: "Step-by-step guides." }], seen = new Set(["guides"]); for (const r of HP_RES) if (!seen.has(r.k)) { seen.add(r.k); L.push({ k: r.k, n: r.k === "money" ? "Budget" : r.n, d: r.d, on: r.k === "food" ? null : r.on }); /* Food was always on Today: when it is off, it opens the turn-on screen */ }
-  for (const [k, v] of Object.entries(PH.WFN)) if (k !== "spot" && k !== "task" && !seen.has("ph_" + k)) L.push({ k: "ph_" + k, n: v.n, d: v.d }); return L; };
+  for (const [k, v] of Object.entries(PH.WFN)) if (k !== "spot" && k !== "task" && !seen.has("ph_" + k)) L.push({ k: "ph_" + k, n: v.n, d: v.d });
+  return L.concat(QS_MORE); };
 const qsList = () => Array.isArray(S.qs) ? [...new Set(S.qs.filter((k) => typeof k === "string"))] : [...QS0];
+/* v341: up to eight picks without turning anything on. S.qsMore = "Allow more than 8 shortcuts". A list that is already longer is kept whole and counts as on.
+   Kept picks that are not showing (turned off in Settings, or not in this version) count too, so nothing pops back over the limit later. */
+const QS_MAX = 8, qsMore = () => S.qsMore === 1 || qsList().length > QS_MAX;
 const qsOn = (x) => !!x && (!x.on || x.on());
-const qBtns = () => { if (!cardOn("qb")) return ""; const C = QS_CAT(), L = qsList().map((k) => C.find((x) => x.k === k)).filter(qsOn); return L.length ? `<span class="q-btns${L.length > 4 ? " many" : ""}">${L.map((x) => `<button class="btn ghost" ${{ guides: "data-go-guides", food: "data-food", dates: "data-go-dates", money: "data-go-money" }[x.k] || `data-qs="${esc(x.k)}"`}>${esc(x.n)}</button>`).join("")}</span>` : ""; };
-const qsLink = () => cardOn("qb") ? `<div class="cta-row qs-l"><button class="btn ghost" data-qs-edit>Customize shortcuts</button></div>` : "";
-function qsGo(k) { if (k === "soc") return openSoc(); if (k === "breathe" || k === "garden") return openClk(k); if (k === "flash" || k === "comp") return NMK.open(k); if (k === "guides") { gOnly = ""; gPick = null; } hpRoute(k); }
+/* v341: the shortcuts and their Edit button are one group, so the control is always next to what it changes. */
+const qBtns = (edit = true) => { if (!cardOn("qb")) return ""; const C = QS_CAT(), L = qsList().map((k) => C.find((x) => x.k === k)).filter(qsOn); if (!L.length && !edit) return "";
+  return `<div class="qs-g" role="group" aria-labelledby="qs-gl"><div class="qs-gh"><span id="qs-gl">Shortcuts</span>${edit ? `<button class="btn ghost sm" data-qs-edit>Edit shortcuts</button>` : ""}</div>${L.length ? `<div class="q-btns">${L.map((x) => `<button class="btn ghost" ${{ guides: "data-go-guides", food: "data-food", dates: "data-go-dates", money: "data-go-money" }[x.k] || `data-qs="${esc(x.k)}"`}>${esc(x.n)}</button>`).join("")}</div>` : ""}</div>`; };
+function qsGo(k) { const M = QS_MORE.find((x) => x.k === k); if (M) return M.go(); if (k === "soc") return openSoc(); if (k === "breathe" || k === "garden") return openClk(k); if (k === "flash" || k === "comp") return NMK.open(k); if (k === "guides") { gOnly = ""; gPick = null; } hpRoute(k); }
 document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-qs],[data-qs-edit]"); if (!b) return; e.preventDefault(); if (b.dataset.qs) qsGo(b.dataset.qs); else go("qs"); });
-let qsSay = "";
+let qsSay = "", qsOrd = false;
 function vQs() {
-  const C = QS_CAT(), L = qsList(), rest = C.filter((x) => !L.includes(x.k) && qsOn(x));
-  return `<section class="list-h"><div><h1>Customize shortcuts</h1><p class="muted">Pick the buttons you want on Today, and their order. Changes save right away.</p></div></section>
-    <section class="fx-sec"><h2>On Today now</h2>${L.length ? `<ol class="qs-list">${L.map((k, i) => { const x = C.find((y) => y.k === k), n = x ? x.n : "A tool this version doesn't have", off = !qsOn(x); return `<li><span><b>${esc(n)}</b>${off ? `<span class="muted sm">${x ? "Turned off in Settings, so it isn't showing on Today." : "Not showing on Today."}</span>` : ""}</span><span class="qs-b"><button type="button" class="btn ghost sm" data-qm="u" data-k="${esc(k)}" aria-label="Move up, ${esc(n)}"${i ? "" : " disabled"}>Move up</button><button type="button" class="btn ghost sm" data-qm="d" data-k="${esc(k)}" aria-label="Move down, ${esc(n)}"${i < L.length - 1 ? "" : " disabled"}>Move down</button><button type="button" class="btn ghost sm" data-qm="x" data-k="${esc(k)}" aria-label="Remove ${esc(n)}">Remove</button></span></li>`; }).join("")}</ol>` : `<p>No shortcuts. Everything is still in the tabs and Toolbox.</p>`}
-      <p class="sm" role="status" id="qs-say">${esc(qsSay)}</p>${Array.isArray(S.qs) ? `<button type="button" class="btn ghost" id="qs-reset">Put back Guides, Food, Dates and Budget</button>` : ""}</section>
-    <section class="fx-sec"><h2>Add a shortcut</h2><ul class="qs-list">${rest.map((x) => `<li><span><b>${esc(x.n)}</b><span class="muted sm">${esc(x.d)}</span></span><button type="button" class="btn ghost sm" data-qa="${esc(x.k)}" aria-label="Add ${esc(x.n)}">Add</button></li>`).join("")}</ul></section>`;
+  const C = QS_CAT(), L = qsList(), at = (x) => { const i = QS_GRP.findIndex(([, r]) => r && r.test(x.k)); return i < 0 ? 0 : i; }, full = !qsMore() && L.length >= QS_MAX;
+  const row = (x) => `<label class="pk-row"><input type="checkbox" data-qc="${esc(x.k)}"${L.includes(x.k) ? " checked" : full ? ' aria-disabled="true" aria-describedby="qs-cnt"' : ""}><span><b>${esc(x.n)}</b><span class="muted sm">${esc(x.d)}${qsOn(x) ? "" : " Turned off in Settings, so it isn't showing on Today."}</span></span></label>`;
+  return `<section class="list-h"><div><h1>Edit shortcuts</h1><p class="muted">Check the buttons you want on Today. Uncheck one to take it off. The tool and everything saved in it stay. Each change saves by itself.</p></div></section>
+    <p class="sm" role="status" id="qs-say">${esc(qsSay || "Nothing changed yet.")}</p>
+    <p class="sm" id="qs-cnt">${qsMore() ? `${L.length} picked.` : `${L.length} of ${QS_MAX} picked.${L.length === QS_MAX ? ` To add another, take one off or turn on "Allow more than ${QS_MAX} shortcuts".` : ""}`}</p>
+    <label class="pk-row"><input type="checkbox" id="qs-more"${qsMore() ? " checked" : ""}><span><b>Allow more than ${QS_MAX} shortcuts</b><span class="muted sm">Pick as many as you like. The group on Today gets longer as you add more.</span></span></label>
+    <div class="cta-row"><button type="button" class="btn primary" data-qs-done>Done</button>${Array.isArray(S.qs) ? `<button type="button" class="btn ghost" id="qs-reset">Put back Guides, Food, Dates and Budget</button>` : ""}</div>
+    ${L.length ? `<details class="grp" id="qs-ord"${qsOrd ? " open" : ""}><summary>Change the order (${L.length})</summary><ol class="qs-list">${L.map((k, i) => { const x = C.find((y) => y.k === k), n = x ? x.n : "A tool this version doesn't have", off = !qsOn(x); return `<li><span><b>${esc(n)}</b>${off ? `<span class="muted sm">${x ? "Turned off in Settings, so it isn't showing on Today." : "Not showing on Today."}</span>` : ""}</span><span class="qs-b"><button type="button" class="btn ghost sm" data-qm="u" data-k="${esc(k)}" aria-label="Move up, ${esc(n)}"${i ? "" : " disabled"}>Move up</button><button type="button" class="btn ghost sm" data-qm="d" data-k="${esc(k)}" aria-label="Move down, ${esc(n)}"${i < L.length - 1 ? "" : " disabled"}>Move down</button><button type="button" class="btn ghost sm" data-qm="x" data-k="${esc(k)}" aria-label="Remove ${esc(n)}">Remove</button></span></li>`; }).join("")}</ol></details>` : `<p>No shortcuts picked. Everything is still in the tabs and Toolbox.</p>`}
+    ${QS_GRP.map(([h], g) => { const R = C.filter((x) => at(x) === g && (qsOn(x) || L.includes(x.k))); return R.length ? `<fieldset class="qs-f"><legend>${h}</legend>${R.map(row).join("")}</fieldset>` : ""; }).join("")}
+    <div class="cta-row"><button type="button" class="btn primary" data-qs-done>Done</button></div>`;
 }
 function bQs(m) {
-  const nm = (k) => QS_CAT().find((x) => x.k === k)?.n || "That one", set = (L, say, f) => { if (L) S.qs = L; else delete S.qs; qsSay = say; save(); const y = window.scrollY; render(); window.scrollTo(0, y); const b = f && [...$$("#main button")].find(f); (b && !b.disabled ? b : $("#main h1"))?.focus?.({ preventScroll: true }); };
+  const nm = (k) => QS_CAT().find((x) => x.k === k)?.n || "That one";
+  /* The row just tapped stays where it was on the screen, even when the list above it grows or shrinks. */
+  const set = (L, say, f) => { const y0 = document.activeElement?.getBoundingClientRect().top; if (qsList().length > QS_MAX) S.qsMore = 1; /* a longer list keeps the option on while it is trimmed */ if (L) S.qs = L; else delete S.qs; qsSay = say; save(); const y = window.scrollY; render(); const b = f && [...$$("#main button, #main input")].find(f), e = b && !b.disabled ? b : $("#main h1"); e?.focus?.({ preventScroll: true }); window.scrollTo(0, b === e && y0 != null ? window.scrollY + e.getBoundingClientRect().top - y0 : y); };
+  const od = $("#qs-ord", m); if (od) od.ontoggle = () => { qsOrd = od.open; };
+  $$("[data-qs-done]", m).forEach((b) => b.onclick = () => navBack());
   $$("[data-qm]", m).forEach((b) => b.onclick = () => { const k = b.dataset.k, a = b.dataset.qm, L = qsList(), i = L.indexOf(k); if (i < 0) return;
-    if (a === "x") { L.splice(i, 1); return set(L, `${nm(k)} removed.`, (x) => x.dataset.qa === k); }
-    const j = i + (a === "u" ? -1 : 1); if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; set(L, `${nm(k)} is now ${j + 1} of ${L.length}.`, (x) => x.dataset.k === k && (j === 0 ? x.dataset.qm === "d" : j === L.length - 1 ? x.dataset.qm === "u" : x.dataset.qm === a)); });
-  $$("[data-qa]", m).forEach((b) => b.onclick = () => { const k = b.dataset.qa; set([...qsList(), k], `${nm(k)} added.`, (x) => x.dataset.k === k && x.dataset.qm === "x"); });
-  const r = $("#qs-reset", m); if (r) r.onclick = () => set(null, "The usual four are back.");
+    if (a === "x") { L.splice(i, 1); return set(L, `${nm(k)} is off Today. Saved.`, (x) => x.dataset.qc === k); }
+    const j = i + (a === "u" ? -1 : 1); if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; set(L, `${nm(k)} is now ${j + 1} of ${L.length}. Saved.`, (x) => x.dataset.k === k && (j === 0 ? x.dataset.qm === "d" : j === L.length - 1 ? x.dataset.qm === "u" : x.dataset.qm === a)); });
+  $$("[data-qc]", m).forEach((c) => c.onchange = () => { const k = c.dataset.qc, L = qsList().filter((x) => x !== k); if (c.checked && !qsMore() && L.length >= QS_MAX) { c.checked = false; const s = `You have ${QS_MAX} shortcuts. Take one off, or turn on "Allow more than ${QS_MAX} shortcuts" near the top.`; $("#qs-say").textContent = s; return toast(s); }
+    if (c.checked) L.push(k); set(L, `${nm(k)} is ${c.checked ? "on" : "off"} Today. Saved.`, (x) => x.dataset.qc === k); });
+  const mo = $("#qs-more", m); if (mo) mo.onchange = () => { const n = qsList().length, over = n - QS_MAX; if (!mo.checked && over > 0) { mo.checked = true; const s = `You have ${n} shortcuts. Take off ${over} first, then turn this off. Nothing was removed.`; $("#qs-say").textContent = s; return toast(s); }
+    const y = window.scrollY; if (mo.checked) S.qsMore = 1; else delete S.qsMore; save(); qsSay = mo.checked ? `You can pick more than ${QS_MAX}. Saved.` : `The limit is ${QS_MAX}. Saved.`; render(); $("#qs-more")?.focus({ preventScroll: true }); window.scrollTo(0, y); };
+  const r = $("#qs-reset", m); if (r) r.onclick = () => set(null, "The usual four are back. Saved.");
 }
 /* v340: Today before a check-in. Simple view after a check-in shows this same screen, with one line about what is saved. */
 function vHomeT(strip = "") {
@@ -1078,7 +1105,7 @@ function vHomeT(strip = "") {
       </div>
       <p class="muted fine sr-priv">${PRIV_SHORT}</p>
     </section>`;
-    return strip + picCard() + NMPF.followCard() + NMSF.followCard() + COACH.card() + (S.first === "list" ? vTop3(false) : "") + intro + PET.strip() + lvCard("ql", NMT.todayRow) + lvCard("rt", RT.todayCard) + NMHX.heatCard() + lvCard("dt", dtCard) + lvCard("cn", coachNote) + lvMoreBtn() + qsLink() + SOS_LINE;
+    return strip + picCard() + NMPF.followCard() + NMSF.followCard() + COACH.card() + (S.first === "list" ? vTop3(false) : "") + intro + PET.strip() + lvCard("ql", NMT.todayRow) + lvCard("rt", RT.todayCard) + NMHX.heatCard() + lvCard("dt", dtCard) + lvCard("cn", coachNote) + lvMoreBtn() + SOS_LINE;
 }
 function vSitrep() {
   if (!draftSR) {
@@ -1090,7 +1117,7 @@ function vSitrep() {
     <div class="bar" aria-hidden="true"><i style="width:${Math.round((sq / SR_N) * 100)}%"></i></div>`;
   const chips = (Q, v, many) => `<div class="sr-opts ${many ? "many" : ""}" role="${Q.multi ? "group" : "radiogroup"}" aria-label="${esc(Q.q)}">${Q.opts.filter(([o]) => Q.k !== "sym" || o !== "flare" || meOn("ms")).map(([o, l]) => {
       const on = Q.multi ? (v || []).includes(o) : v === o;
-      return `<button type="button" class="sr-o" data-k="${Q.k}" ${Q.multi ? `aria-pressed="${on}"` : `role="radio" aria-checked="${on}"`} data-o="${esc(o)}">${esc(l)}</button>`; }).join("")}</div>`;
+      return `<button type="button" class="sr-o" data-k="${esc(Q.k)}" ${Q.multi ? `aria-pressed="${on}"` : `role="radio" aria-checked="${on}"`} data-o="${esc(o)}">${esc(l)}</button>`; }).join("")}</div>`;
   if (sq >= SRQ.length) {
     const H = SR.find((x) => x.k === "head");
     const T = draftSR.tags || [];
@@ -1127,7 +1154,7 @@ function nurseCard(sr) {
   if (sym.includes("sick")) add(`<button class="btn primary" data-go-sf="sick">Feeling sick check</button>`, "feeling sick");
   if (sym.includes("dizzy")) add(`<button class="btn ${B.length ? "ghost" : "primary"}" data-go-sf="sick" data-sf-sym="dizzy">Dizzy check</button>`, "dizzy");
   if (sym.includes("skin")) add(`<button class="btn ${B.length ? "ghost" : "primary"}" data-go-sf="sick">Skin and first aid</button>`, "a cut, burn, bite, or rash");
-  if (pain) add(`<button class="btn ${B.length ? "ghost" : "primary"}" data-go-pf>Pain finder</button>`, sr.pain != null ? `pain at ${sr.pain}` : "pain");
+  if (pain) add(`<button class="btn ${B.length ? "ghost" : "primary"}" data-go-pf>Pain finder</button>`, sr.pain != null ? `pain at ${esc(sr.pain)}` : "pain");
   const tired = sym.includes("tired") || tags.includes("Wiped out") || (sr.fuel === 1 && (sr.sleep === 1 || (sr.body || 1) >= 2));
   if (tired) add(`<button class="btn ${B.length ? "ghost" : "primary"}" data-go-sf="tired">Wiped out check</button>`, sym.includes("tired") || tags.includes("Wiped out") ? "wiped out" : sr.sleep === 1 ? "low energy after a bad night" : "low energy");
   if (!B.length) return "";
@@ -1170,8 +1197,8 @@ const DRN = (() => {
   }
   function reasons(rec) {
     const e = effort(), sl = sleep(), R = [], F = [], uses = (k) => NMT.uses(k), tl = (S.trk?.log || []).filter((x) => x.d === isoOff(0));
-    if (e.heavy) { R.push(`More tasks marked done than usual so far: ${e.n} task${e.n > 1 ? "s" : ""}, about ${fmtMins(e.m)}${e.hv ? ` (${e.hv} medium or hard)` : ""}.${e.base != null ? ` By this time you usually mark about ${fmtMins(e.base)} done.` : ""} The app only sees tasks you mark done.`); F.push("Rest 20 to 30 minutes: lie down or recline, eyes closed, somewhere quiet. Phone down, it doesn't count as rest."); }
-    else if (e.n) R.push(`${e.n} task${e.n > 1 ? "s" : ""} marked done today, about ${fmtMins(e.m)}. The app only sees tasks you mark done, not everything you did.`);
+    if (e.heavy) { R.push(`More tasks marked done than usual so far: ${e.n} task${e.n > 1 ? "s" : ""}, about ${esc(fmtMins(e.m))}${e.hv ? ` (${e.hv} medium or hard)` : ""}.${e.base != null ? ` By this time you usually mark about ${esc(fmtMins(e.base))} done.` : ""} The app only sees tasks you mark done.`); F.push("Rest 20 to 30 minutes: lie down or recline, eyes closed, somewhere quiet. Phone down, it doesn't count as rest."); }
+    else if (e.n) R.push(`${e.n} task${e.n > 1 ? "s" : ""} marked done today, about ${esc(fmtMins(e.m))}. The app only sees tasks you mark done, not everything you did.`);
     if (sl.short) { R.push(sl.mins != null && sl.mins < 390 ? (sl.mins ? `Short sleep last night: ${NMT.durTxt(sl.mins)}, by your own estimate.` : "You said you didn't sleep last night.") : "You rated last night's sleep low."); F.push(e.heavy ? "Aim for your usual bed time tonight, so tomorrow starts fuller." : "A 20-minute rest, before 3 PM if you can. Aim for your usual bed time tonight."); }
     if (sl.up && (Date.now() - sl.up) / 36e5 >= 9) R.push(`It's been about ${Math.round((Date.now() - sl.up) / 36e5)} hours since you tapped Out of bed.`);
     const sinceUp = sl.up || today0() + 7 * 36e5;
@@ -1205,7 +1232,7 @@ const DRN = (() => {
       <div class="chips">${TAGS.map(([k, l]) => `<button class="chip${rec.tags.includes(k) ? " on" : ""}" data-drn-tag="${k}" aria-pressed="${rec.tags.includes(k)}">${l}</button>`).join("")}</div>
       <h3>What helps</h3><ul class="drn-f">${F.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${pattern()}
       <p class="muted sm">These are guesses from what's logged in this app, not a diagnosis. It can't see what you didn't log. New symptoms that last, like vision changes, numbness, or weakness: call your doctor. More on pacing: <a href="https://www.vch.ca/en/fatigue-and-ms" target="_blank" rel="noopener">Vancouver Coastal Health</a>, <a href="https://portugues.cdc.gov/me-cfs/hcp/clinical-care/treating-the-most-disruptive-symptoms-first-and-preventing-worsening-of-symptoms.html" target="_blank" rel="noopener">CDC</a>.</p></div>
-      <div class="cta-row"><button class="btn ghost" data-drn-ok="${t.at}">Got it</button></div></section>`;
+      <div class="cta-row"><button class="btn ghost" data-drn-ok="${esc(t.at)}">Got it</button></div></section>`;
   }
   function bind(m) {
     $$("[data-drn-tag]", m).forEach((b) => b.onclick = () => { const t = trig(); const r = t && D().R.find((x) => x.at === t.at); if (!r) return; const k = b.dataset.drnTag; r.tags = r.tags.includes(k) ? r.tags.filter((x) => x !== k) : [...r.tags, k]; save(); render(); });
@@ -1554,7 +1581,7 @@ const PRIV_SHORT = "Your data is saved on this phone. No account. A few optional
 const PRIV_LIST = `<ul class="muted sm priv-l"><li><b>Heat warnings:</b> the town you type, then its map location, go to a weather service for the forecast.</li><li><b>Online food search and barcodes:</b> the words or barcode number you look up go to two public food databases.</li><li><b>Ask Perplexity buttons:</b> when you tap one, your question goes to Perplexity. Some buttons also add your latest check-in, your top tasks, a short summary of your last 2 weeks of health and exercise, or the answers from that screen, to get better help.</li><li><b>Feedback:</b> only the email you choose to send.</li><li><b>Visit counter:</b> counts that the app was opened. No cookies, and nothing you type or track.</li></ul><p class="muted sm">Like any website, these services can see your internet address.</p>`;
 /* v312: level lists live up here so the first render can use them */
 const LVLS = [["few", "Just the basics", "Today, List and Toolbox, with big buttons. Everything else is one tap away under More things."], ["mine", "My picks", "The basics plus the parts you choose."], ["all", "Everything", "The full app, with every part and card showing."]];
-const LV_CARDS = [["qb", "Quick buttons", "Guides, Food, Dates and Budget buttons on Today."], ["ql", "Quick log", "The one-tap tracker row on Today."], ["rt", "Daily routines card", "Today's routines, on Today."], ["dt", "Dates card", "Coming birthdays and holidays, on Today."], ["sl", "Sleep card", "Bed and wake times, on Today."], ["cn", "Weekly coach note", "A short note about your week, on Today."]];
+const LV_CARDS = [["qb", "Quick buttons", "Your shortcut buttons on Today. Pick them with Edit shortcuts."], ["ql", "Quick log", "The one-tap tracker row on Today."], ["rt", "Daily routines card", "Today's routines, on Today."], ["dt", "Dates card", "Coming birthdays and holidays, on Today."], ["sl", "Sleep card", "Bed and wake times, on Today."], ["cn", "Weekly coach note", "A short note about your week, on Today."]];
 const FIRSTS = [["step", "One next step for me", "The two help buttons come first on Today."], ["list", "My list", "Your Top 3 tasks come first, with the help buttons right under them."]];
 const LV_HIDE = { few: ["qb", "ql", "rt", "dt", "sl", "cn"], mine: ["cn"] };
 const LV_PARTS = [["health", "Health tab", "health"], ["fit", "Exercise tab", "fit"], ["toys", "Toys tab", "toys"], ["money", "Money", "money"]];
@@ -1755,7 +1782,7 @@ function guideCard(g, big) {
       <h${big ? 1 : 2} class="gc-t">${esc(g.title)}</h${big ? 1 : 2}>
       <p class="voice">"${esc(g.voice)}"</p>
       <p class="meta">${g.ongoing ? `About ${g.read || 2} min to read · ${g.steps.length} steps` : `${fmtMins(g.mins)} · ${EFF[g.e - 1][1]} effort · ${g.steps.length} steps`}</p>
-      <div class="cta-row"><button class="btn ${big ? "primary lg" : "ghost"}" data-guide="${g.id}">Open the guide</button>${big ? `<button class="btn ghost lg" data-gstart="${g.id}">Start ${fmtMins(g.mins)} timer</button>` : ""}</div>
+      <div class="cta-row"><button class="btn ${big ? "primary lg" : "ghost"}" data-guide="${esc(g.id)}">Open the guide</button>${big ? `<button class="btn ghost lg" data-gstart="${esc(g.id)}">Start ${fmtMins(g.mins)} timer</button>` : ""}</div>
     </div>
   </article>`;
 }
@@ -1793,7 +1820,7 @@ function vBrief() {
     nxNote = wt ? "" : `<p class="nx-note">Nothing else due today fits your time and energy right now.</p>`;
     if (wt) nxToday = `<section class="nx-today" aria-labelledby="nxt-t"><div class="next-h"><p class="eyebrow">Next for today</p>${catChip(wt.t.cat)}</div>
       <h2 id="nxt-t">${esc(wt.t.title)}</h2><p class="meta">${esc([t3Why(wt), /^Takes /.test(t3Why(wt)) ? "" : fmtMins(effMins(wt.t))].filter(Boolean).join(" · "))}</p>
-      <div class="acts"><button class="btn good lg" data-act="done" data-id="${wt.t.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-11"/></svg>Done</button><button class="btn ghost lg" data-act="open" data-id="${wt.t.id}">Open it</button></div></section>`;
+      <div class="acts"><button class="btn good lg" data-act="done" data-id="${esc(wt.t.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-11"/></svg>Done</button><button class="btn ghost lg" data-act="open" data-id="${esc(wt.t.id)}">Open it</button></div></section>`;
   }
   const G = rankGuides(sr), NL = needs(sr), g = NL.length >= 2 ? NL[0] : G[0].g;
   const NS = noteScores(sr), noteHit = NS.has(g.id), hasNote = !!(sr.note || "").trim();
@@ -1817,15 +1844,15 @@ function vBrief() {
     : "";
   const listPart = sr.loc === "trapped" || emerg ? "" : !R.length
     ? `<section class="empty"><h2>${active().some(repResting) ? "All caught up. Your repeating tasks are done for now." : S.tasks.some((t) => !t.done && !t.later) ? "Everything on your list is snoozed." : S.tasks.some((t) => !t.done && t.later) ? "Nothing active. Your saved-for-later tasks wait on your List." : "Your list is empty."}</h2><p class="muted">Add what's on your plate and I'll rank it next time.</p><div class="cta-row"><button class="btn primary" data-act="add">Add a task</button><button class="btn ghost" id="b-demo">Load example tasks</button></div></section>`
-    : top && top.early && S.hsMin === top.t.id ? nxToday + `<section class="nx-min"><p class="eyebrow">Head start on tomorrow</p><p class="nx-min-t">${esc(top.t.title)}</p><button class="btn ghost" data-hs="show" data-id="${top.t.id}">Show it</button></section>`
-    : top ? nxToday + card(top, top.early ? "Head start on tomorrow" : multi ? "After the guides: your task" : gf ? "After the guide: your task" : "Suggested task", nxNote, top.early ? `<button class="btn ghost sm nx-hide" data-hs="min" data-id="${top.t.id}">Minimize</button>` : "")
+    : top && top.early && S.hsMin === top.t.id ? nxToday + `<section class="nx-min"><p class="eyebrow">Head start on tomorrow</p><p class="nx-min-t">${esc(top.t.title)}</p><button class="btn ghost" data-hs="show" data-id="${esc(top.t.id)}">Show it</button></section>`
+    : top ? nxToday + card(top, top.early ? "Head start on tomorrow" : multi ? "After the guides: your task" : gf ? "After the guide: your task" : "Suggested task", nxNote, top.early ? `<button class="btn ghost sm nx-hide" data-hs="min" data-id="${esc(top.t.id)}">Minimize</button>` : "")
     : `<section class="empty"><h2>Nothing on your list fits right now.</h2><p class="muted">Closest is <b>${esc(R[0].t.title)}</b> (${R[0].why.filter((w) => !w.up).map((w) => esc(w.txt.toLowerCase())).join("; ") || "can't do it from here"}).</p></section>`;
   const guidePart = guideCard(g, gf);
   const noMatch = hasNote && !noteHit && !NS.size ? `<p class="muted sm">Nothing in the guides matches your note exactly. Ask Perplexity below; your note is included.</p>` : "";
   const loop = sr.loc !== "trapped" && (sr.head || []).some((h) => ["anxious", "overwhelmed", "scattered"].includes(h));
   // v249: the check-in help (guides, nurse check, tired tips, trackers) sits in one box under your buttons and next task.
   // "Hide for now" lasts until the next check-in. Anything urgent stays up top and can't be hidden.
-  const needsL = multi ? `<ol class="needs">${NL.map((x) => `<li><button class="nd" data-guide="${x.id}"><span class="nd-t">${esc(x.title)}</span><span class="nd-s">${esc(x.short)} · ${fmtMins(x.mins)}</span></button></li>`).join("")}</ol>` : "";
+  const needsL = multi ? `<ol class="needs">${NL.map((x) => `<li><button class="nd" data-guide="${esc(x.id)}"><span class="nd-t">${esc(x.title)}</span><span class="nd-s">${esc(x.short)} · ${fmtMins(x.mins)}</span></button></li>`).join("")}</ol>` : "";
   const nc = nurseCard(sr), shown = new Set(["coach", ...(nc.includes("data-go-pf") ? ["pf"] : []), ...(nc.includes("data-go-sf") ? ["sf", "tired"] : []), ...(loop ? ["soc", "toys"] : [])]);
   const PT = urg || emerg || sr.loc === "trapped" ? [] : planTools(sr, shown), quiet = hpLoss(sr.note || "") || (rq && hpLoss(rq.q));
   const HP = [urg ? "" : needsL, NMP.planNote(sr), nc, PT.length ? `<section class="also pl-tools"><h2>Tools that fit</h2><div class="hp-tools">${PT.map(hpToolBtn).join("")}</div></section>` : "", tiredCard(sr), DRN.card(), NMT.planCard(sr), urg ? "" : guidePart,
@@ -1851,7 +1878,7 @@ function vBrief() {
       ${urg ? "" : vw}
     </section>
     <div class="hp-wrap">${hpBox()}</div>
-    <div class="co-row"><div class="hb">${COACH.btn("primary", "hb-co-d2")}<p class="muted sm hb-d" id="hb-co-d2">Skip the questions. Get one next step.</p></div>${qBtns()}</div>
+    <div class="co-row"><div class="hb">${COACH.btn("primary", "hb-co-d2")}<p class="muted sm hb-d" id="hb-co-d2">Skip the questions. Get one next step.</p></div>${qBtns(!urg && sr.loc !== "trapped")}</div>
     ${NMPF.followCard()}${NMSF.followCard()}
     ${COACH.card()}
     ${CARE.card(sr)}
@@ -1862,7 +1889,6 @@ function vBrief() {
     ${bakDue() ? bakNudge() : ""}
     ${sr.loc === "trapped" ? "" : NMHX.heatCard() + lvCard("dt", dtCard) + lvCard("cn", coachNote)}
     ${secondOpinion(sr)}
-    ${urg || sr.loc === "trapped" ? "" : qsLink()}
     <button class="btn resit" id="b-resit2">Check in again</button>`;
 }
 function bBrief(m) {
@@ -1926,14 +1952,14 @@ function dtSoon() { // for the Briefing
 }
 function dtRow(ev) {
   const n = dtTo(ev.date), on = n <= 0 && ev.end >= isoOff(0);
-  const lab = on && ev.days > 1 ? `Day ${1 - n} of ${ev.days}` : dtIn(n);
+  const lab = on && ev.days > 1 ? `Day ${1 - n} of ${esc(ev.days)}` : dtIn(n);
   const pic = ev.mine?.pic ? `<button class="dt-ph" data-dt-pic="${esc(ev.mine.id)}" aria-label="See the photo for ${esc(ev.name)}"><img data-pkey="${esc(ev.mine.pic)}" alt=""></button>` : "";
-  return `<li class="dt-row ${ev.cat}${pic ? " has-ph" : ""}"><span class="dt-n${n <= 7 ? " soon" : ""}">${esc(lab)}</span>${pic}<span class="dt-b"><b>${esc(ev.name)}</b><span class="muted sm">${esc(dtFmt(ev.date))}${ev.note ? " · " + esc(ev.note) : ""}</span></span>${ev.mine ? `<button class="btn ghost sm" data-dt-ed="${ev.mine.id}">Edit</button>` : ev.task ? `<button class="btn ghost sm" data-dt-open="${esc(ev.task.id)}">Open</button>` : ""}</li>`;
+  return `<li class="dt-row ${esc(ev.cat)}${pic ? " has-ph" : ""}"><span class="dt-n${n <= 7 ? " soon" : ""}">${esc(lab)}</span>${pic}<span class="dt-b"><b>${esc(ev.name)}</b><span class="muted sm">${esc(dtFmt(ev.date))}${ev.note ? " · " + esc(ev.note) : ""}</span></span>${ev.mine ? `<button class="btn ghost sm" data-dt-ed="${esc(ev.mine.id)}">Edit</button>` : ev.task ? `<button class="btn ghost sm" data-dt-open="${esc(ev.task.id)}">Open</button>` : ""}</li>`;
 }
 function dtPrepRow(r) {
   const g = r.p.g && GUIDES.find((x) => x.id === r.p.g), n = dtTo(r.ev.date);
   return `<li class="dt-prep${r.done ? " done" : ""}"><p><b>${esc(r.p.t)}</b><span class="muted sm">${esc(r.ev.name)} ${n > 0 ? "in " + dtIn(n).toLowerCase() : n === 0 ? "is today" : "started " + dtIn(n).toLowerCase()}</span></p>
-    <div class="cta-row">${g ? `<button class="btn ghost sm" data-guide="${g.id}">Open guide</button>` : ""}<button class="btn ghost sm" data-dt-add="${esc(r.k)}">Add to list</button><button class="btn ghost sm" data-dt-done="${esc(r.k)}">${r.done ? "Undo" : "Done"}</button></div></li>`;
+    <div class="cta-row">${g ? `<button class="btn ghost sm" data-guide="${esc(g.id)}">Open guide</button>` : ""}<button class="btn ghost sm" data-dt-add="${esc(r.k)}">Add to list</button><button class="btn ghost sm" data-dt-done="${esc(r.k)}">${r.done ? "Undo" : "Done"}</button></div></li>`;
 }
 function bDtRows(m) {
   const P = () => dtPreps(dtEvents()), find = (k) => P().find((r) => r.k === k);
@@ -1977,7 +2003,7 @@ function witBoth() {
 // Tasks with a due date, as Dates entries (one-time tasks only; repeats live in Daily routines and the list)
 // v257: "Add to Dates" replaces "Remind me" (no phone calendar). Only one-off tasks get it; repeating ones already come back on the List.
 const dtOfTask = (t) => S.dt.mine.find((e) => e.tid === t.id);
-const dtBtn = (t, sz) => t.rep || t.rt || t.done ? "" : `<button class="btn ghost ${sz}" data-act="todates" data-id="${t.id}">${dtOfTask(t) ? "Edit in Dates" : "Add to Dates"}</button>`;
+const dtBtn = (t, sz) => t.rep || t.rt || t.done ? "" : `<button class="btn ghost ${sz}" data-act="todates" data-id="${esc(t.id)}">${dtOfTask(t) ? "Edit in Dates" : "Add to Dates"}</button>`;
 function dtFromTask(t) {
   const e = dtOfTask(t); if (e) return dtEdit(e);
   dtEdit(null, { name: t.title.slice(0, 80), date: t.due && t.due >= isoOff(0) ? t.due : isoOff(1), kind: "event", yearly: false, prep: [1], tid: t.id });
@@ -1989,7 +2015,7 @@ function dtAgenda() {
   const row = (lab, b, sub, btn) => `<li class="dt-row task"><span class="dt-n soon">${esc(lab)}</span><span class="dt-b"><b>${esc(b)}</b>${sub ? `<span class="muted sm">${esc(sub)}</span>` : ""}</span>${btn}</li>`;
   const rows = [
     ...(L.length ? [row(nx ? fmtAt(nx.at) : "Routine", "Daily routine: " + dn + " of " + L.length + " done", nx ? "Next: " + nx.title : dn === L.length ? "All done" : "", `<button class="btn ghost sm" data-go-rt>Open</button>`)] : []),
-    ...T.slice(0, 8).map((x) => row(x.due < td ? "Overdue" : x.at ? fmtAt(x.at) : "Today", x.title, x.due < td ? dueLabel(x.due, x.at) : x.rep ? "Repeats" : "", `<button class="btn ghost sm" data-dt-tdone="${x.id}">Done</button>`)),
+    ...T.slice(0, 8).map((x) => row(x.due < td ? "Overdue" : x.at ? fmtAt(x.at) : "Today", x.title, x.due < td ? dueLabel(x.due, x.at) : x.rep ? "Repeats" : "", `<button class="btn ghost sm" data-dt-tdone="${esc(x.id)}">Done</button>`)),
   ];
   return `<section class="also dt-today"><h2>Today</h2>${rows.length ? `<ul class="dt-list">${rows.join("")}</ul>` : `<p class="muted sm">Nothing due today. Tasks with a due date show up here and in the months below.</p>`}${!L.length ? `<p class="muted sm">Want teeth, meds, meals, and pets here every day? <button class="lnk" data-go-rt>Daily routines</button></p>` : ""}</section>`;
 }
@@ -1998,8 +2024,8 @@ function vDates() {
   const P = dtPreps(E), now = P.filter((r) => r.live && !r.done), soon = P.filter((r) => !r.live && r.on > t && dtTo(r.on) <= 14 && !r.done);
   const hero = up[0];
   const hn = hero ? dtTo(hero.date) : 0;
-  const heroH = hero ? `<section class="dt-hero ${hero.cat}" aria-label="Next up"><p class="eyebrow">Next up</p>
-      <p class="dt-big">${hn <= 0 ? (hero.days > 1 ? `Day ${1 - hn}<small> of ${hero.days}</small>` : "Today") : hn === 1 ? "Tomorrow" : `${hn}<small> days</small>`}</p>
+  const heroH = hero ? `<section class="dt-hero ${esc(hero.cat)}" aria-label="Next up"><p class="eyebrow">Next up</p>
+      <p class="dt-big">${hn <= 0 ? (hero.days > 1 ? `Day ${1 - hn}<small> of ${esc(hero.days)}</small>` : "Today") : hn === 1 ? "Tomorrow" : `${hn}<small> days</small>`}</p>
       <h2 class="dt-hn">${esc(hero.name)}</h2><p class="muted">${esc(dtFmt(hero.date, true))}${hero.note ? " · " + esc(hero.note) : ""}</p></section>`
     : `<section class="empty"><h2>Nothing coming up.</h2><p class="muted">Add a date or turn some holidays on.</p></section>`;
   const F = { all: () => true, us: (e) => e.cat === "us", rel: (e) => e.cat === "rel", mine: (e) => e.cat === "mine", task: (e) => e.cat === "task" };
@@ -2044,7 +2070,7 @@ function bDates(m) {
 function dtIcs() {
   const E = dtEvents(), t = isoOff(0), d8 = (s) => s.replace(/-/g, ""), stamp = icsDate(new Date());
   const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Spare Brain//Dates//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
-  const ev = (uid, day, title, desc) => L.push("BEGIN:VEVENT", "UID:" + uid + "@nextmove", "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + d8(day), "DTEND;VALUE=DATE:" + d8(NMD.addD(day, 1)),
+  const ev = (uid, day, title, desc) => L.push("BEGIN:VEVENT", "UID:" + icsEsc(uid) + "@nextmove", "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + d8(day), "DTEND;VALUE=DATE:" + d8(NMD.addD(day, 1)),
     icsFold("SUMMARY:" + icsEsc(title)), icsFold("DESCRIPTION:" + icsEsc(desc)), "TRANSP:TRANSPARENT", "BEGIN:VALARM", "ACTION:DISPLAY", icsFold("DESCRIPTION:" + icsEsc(title)), "TRIGGER:PT9H", "END:VALARM", "END:VEVENT");
   for (const r of dtPreps(E)) if (r.on >= t && !r.done) { const g = r.p.g && GUIDES.find((x) => x.id === r.p.g); ev("p-" + r.k.replace(/[^\w-]/g, "-"), r.on, "Prep: " + r.p.t, `For ${r.ev.name}, ${dtFmt(r.ev.date)}.${g ? `\nGuide: ${g.title}\n${SHARE_URL}#g=${g.id}` : ""}\nOpen Spare Brain: ${SHARE_URL}`); }
   for (const e of E) if (e.cat === "mine" && e.date >= t) ev("m-" + e.id.replace(/[^\w-]/g, "-"), e.date, e.name, (e.note ? e.note + "\n" : "") + "From Spare Brain");
@@ -2095,7 +2121,7 @@ function dtEdBind() {
 }
 function dtPick() {
   const grp = (c, n) => `<fieldset class="dt-fs"><legend><label class="dt-ck"><input type="checkbox" data-cat="${c}" ${S.dt.cats[c] !== false ? "checked" : ""}> <b>${n}</b></label></legend>
-    ${NMD.HOLIDAYS.filter((h) => h.cat === c).filter((h, i, a) => a.findIndex((x) => x.key === h.key) === i).map((h) => `<label class="dt-ck"><input type="checkbox" data-key="${h.key}" ${!S.dt.hide[h.key] ? "checked" : ""} ${S.dt.cats[c] === false ? "disabled" : ""}> ${esc(h.name)}</label>`).join("")}</fieldset>`;
+    ${NMD.HOLIDAYS.filter((h) => h.cat === c).filter((h, i, a) => a.findIndex((x) => x.key === h.key) === i).map((h) => `<label class="dt-ck"><input type="checkbox" data-key="${esc(h.key)}" ${!S.dt.hide[h.key] ? "checked" : ""} ${S.dt.cats[c] === false ? "disabled" : ""}> ${esc(h.name)}</label>`).join("")}</fieldset>`;
   $("#dtp-b").innerHTML = grp("us", "US holidays") + grp("rel", "Religious & cultural days");
   $$("#dtp-b [data-cat]").forEach((c) => c.onchange = () => { S.dt.cats[c.dataset.cat] = c.checked; save(); dtPick(); render(); });
   $$("#dtp-b [data-key]").forEach((c) => c.onchange = () => { if (c.checked) delete S.dt.hide[c.dataset.key]; else S.dt.hide[c.dataset.key] = 1; save(); render(); });
@@ -2298,7 +2324,7 @@ function clkStats() {
   const read = base == null ? "After you use the clicker on a few different days, this shows how today compares to your usual." : hi ? `High-click day: about ${Math.round(n / Math.max(base, 1))}× your usual of ${base}.` : `Your usual is about ${base} a day.`;
   return `<p class="clk-read${hi ? " hi" : ""}">${esc(read)}${pk >= 0 ? ` Busiest hour: ${esc(hrName(pk))}.` : ""}</p>
     ${hi || tag ? `<div class="fld"><span>${tag ? "Tagged. Change it?" : "Stress or excitement? Tag it so the pattern means something later."}</span><div class="chips" role="radiogroup" aria-label="What kind of day">${CLK_TAG.map(([t, l]) => `<button role="radio" aria-checked="${tag === t}" data-clk-tag="${t}">${l}</button>`).join("")}</div></div>` : ""}
-    <div class="clk-bars" role="img" aria-label="Clicks per day, last 14 days">${days.map(([d, c, t]) => `<span class="${clkHigh(c, base) ? "hi" : ""}${d === k ? " now" : ""}" title="${esc(dtFmt(d))}: ${c}${t ? ", " + t : ""}"><i style="height:${Math.round((c / max) * 100)}%"></i><b>${new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "narrow" })}</b></span>`).join("")}</div>
+    <div class="clk-bars" role="img" aria-label="Clicks per day, last 14 days">${days.map(([d, c, t]) => `<span class="${clkHigh(c, base) ? "hi" : ""}${d === k ? " now" : ""}" title="${esc(dtFmt(d))}: ${esc(c)}${t ? ", " + esc(t) : ""}"><i style="height:${Math.round((c / max) * 100)}%"></i><b>${new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "narrow" })}</b></span>`).join("")}</div>
     ${tagLine ? `<p class="muted sm">${esc(tagLine)}</p>` : ""}
     <p class="muted fine">A count is a clue, not a diagnosis. High days can mean stress, excitement, boredom, or a long phone call. Counts stay on this device.</p>`;
 }
@@ -2452,7 +2478,7 @@ function gobLog() {
   box.innerHTML = `<div class="fld"><span>Goblins</span><div class="chips" role="radiogroup" aria-label="Goblin odds">${ch("rare", "Now and then")}${ch("lots", "Infested")}${ch("off", "Off")}</div></div>
     <p class="clk-note">Some bubbles have a goblin inside. Pop one and it screams and splats goo. It's harmless, they respawn. Turn them off if a surprise scream is too much today.</p>
     ${gobHol(G)}
-    <ul class="gob-log">${GOB.TYPES.map(([k, nm, , goo, blurb]) => { const c = G.n[k] || 0; return c ? `<li style="--goo:${goo}"><span class="gob-mini">${GOB.face(k)}</span><span><b>${esc(nm)}</b> <span class="muted sm">x${c}</span><br><span class="sm">${esc(blurb)}</span></span></li>` : `<li class="gob-un"><span class="gob-mini">?</span><span><b>???</b><br><span class="muted sm">Not found yet. Keep popping.</span></span></li>`; }).join("")}</ul>`;
+    <ul class="gob-log">${GOB.TYPES.map(([k, nm, , goo, blurb]) => { const c = G.n[k] || 0; return c ? `<li style="--goo:${goo}"><span class="gob-mini">${GOB.face(k)}</span><span><b>${esc(nm)}</b> <span class="muted sm">x${esc(c)}</span><br><span class="sm">${esc(blurb)}</span></span></li>` : `<li class="gob-un"><span class="gob-mini">?</span><span><b>???</b><br><span class="muted sm">Not found yet. Keep popping.</span></span></li>`; }).join("")}</ul>`;
   $$("[data-godds]", box).forEach((b) => b.onclick = () => { G.odds = b.dataset.godds; save(); gobLog(); bwSheet(); });
   $$("[data-ghol]", box).forEach((b) => b.onclick = () => { G.hol = b.dataset.ghol === "on"; save(); gobLog(); bwSheet(); });
 }
@@ -2460,7 +2486,7 @@ function gobLog() {
 function gobHol(G) {
   if (!GOB.VIS) return "";
   const s = GOB.season(), on = G.hol !== false, ch = (v, l) => `<button type="button" role="radio" aria-checked="${on === (v === "on")}" data-ghol="${v}">${l}</button>`;
-  const row = (v) => { const c = G.n[v[0]] || 0; return c ? `<li style="--goo:${v[3]}"><span class="gob-mini">${GOB.face(v[0])}</span><span><b>${esc(v[1])}</b> <span class="muted sm">x${c} · ${esc(GOB.SEASON_NAMES[v[6]])}</span><br><span class="sm">${esc(v[4])}</span></span></li>` : `<li class="gob-un"><span class="gob-mini">?</span><span><b>???</b><br><span class="muted sm">Visiting for ${esc(GOB.SEASON_NAMES[v[6]])}. Keep popping.</span></span></li>`; };
+  const row = (v) => { const c = G.n[v[0]] || 0; return c ? `<li style="--goo:${v[3]}"><span class="gob-mini">${GOB.face(v[0])}</span><span><b>${esc(v[1])}</b> <span class="muted sm">x${esc(c)} · ${esc(GOB.SEASON_NAMES[v[6]])}</span><br><span class="sm">${esc(v[4])}</span></span></li>` : `<li class="gob-un"><span class="gob-mini">?</span><span><b>???</b><br><span class="muted sm">Visiting for ${esc(GOB.SEASON_NAMES[v[6]])}. Keep popping.</span></span></li>`; };
   const L = GOB.VIS.filter((v) => v[5] > 0 && (G.n[v[0]] || (s && v[6] === s.k)));
   const rest = GOB.VIS.filter((v) => v[5] > 0).length - L.length;
   return `<div class="fld"><span>Holiday visitors</span><div class="chips" role="radiogroup" aria-label="Holiday visitors">${ch("on", "On")}${ch("off", "Off")}</div></div>
@@ -2676,7 +2702,7 @@ function bwCal() {
   const vis = (k) => GOB.VIS.filter((v) => v[6] === k && v[5] > 0);
   const card = (e) => {
     const V = vis(e.k), met = V.filter((v) => G.n[v[0]]).length;
-    const boss = (b) => { const c = tro["h_" + b[0]]; return `<span class="cal-row"><span class="gob-mini">${GOB.face(b[2])}</span><span><b>${esc(b[1])}</b><br><span class="muted sm">${c ? `Holiday boss · beaten ${c}x` : "Holiday boss · floors ending in 0"}</span></span></span>`; };
+    const boss = (b) => { const c = tro["h_" + b[0]]; return `<span class="cal-row"><span class="gob-mini">${GOB.face(b[2])}</span><span><b>${esc(b[1])}</b><br><span class="muted sm">${c ? `Holiday boss · beaten ${esc(c)}x` : "Holiday boss · floors ending in 0"}</span></span></span>`; };
     return `<li class="cal-ev${e.now ? " now" : ""}"><div class="cal-d" aria-hidden="true"><span>${esc(e.a.toLocaleDateString(undefined, { month: "short" }))}</span><b>${e.a.getDate()}</b></div><div class="cal-b">
       <h4>${esc(e.name)}</h4><p class="cal-w"><b>${esc(evWhen(e))}</b><span class="muted">${esc(evRange(e.a, e.b))}</span></p>
       ${boss(e.boss)}${e.alt ? boss(e.alt) : ""}
@@ -2786,7 +2812,7 @@ function gnCard() { // Rock garden nudge: only when it needs tending, skippable 
 function clkCard() { // Briefing nudge: only on a high, untagged day
   const k = isoOff(0), n = clkToday(), hi = clkHigh(n, clkBase());
   if (!hi || S.clk.tag[k]) return "";
-  return `<section class="also clk-card"><h2>Busy hands today</h2><p>${n.toLocaleString()} clicks, about ${Math.round(n / Math.max(clkBase(), 1))}× your usual. Stress, excitement, or something else? A one-tap tag helps you spot the pattern.</p><div class="cta-row"><button class="btn ghost" data-clk>Open clicker and tag it</button></div></section>`;
+  return `<section class="also clk-card"><h2>Busy hands today</h2><p>${esc(n.toLocaleString())} clicks, about ${Math.round(n / Math.max(clkBase(), 1))}× your usual. Stress, excitement, or something else? A one-tap tag helps you spot the pattern.</p><div class="cta-row"><button class="btn ghost" data-clk>Open clicker and tag it</button></div></section>`;
 }
 
 /* Guides */
@@ -2796,7 +2822,7 @@ document.addEventListener("load", (e) => { const m = e.target && e.target.tagNam
 /* v331: picture sizes that aren't 1200 by 800, so the guide picture keeps its space while it loads */
 const G_DIM = {"paint3":[1061,800],"halcane":[1061,800],"cook3":[1061,800],"bird1":[1061,800],"lnt":[1061,800],"maint":[1200,900],"trailmap":[1061,800],"halpump":[1059,800],"toilet":[1200,1097],"wood1":[1061,800],"faucet":[1061,800],"breaker":[1061,800],"diy":[1061,800],"halcool":[1061,800],"halgo":[1061,800],"call":[1200,900],"hallight":[1061,800],"anxious":[1200,900],"isitscreen":[1200,900],"ndmask":[1200,900],"isitmemory":[1200,900],"isitinfect":[1200,900],"trailbugs":[1061,800],"carbreak":[1200,900],"papssdi":[1200,900],"meds":[1200,900],"study":[1200,900],"stroke":[1200,900],"cook2":[1061,800],"trailwild":[1061,800],"seizure":[1200,900],"bored":[1200,900],"trailflood":[1061,800],"waiting":[1200,900],"lostwallet":[1200,900],"ndexplain":[1200,900],"grfhelp":[1200,900],"isitstart":[1200,900],"paint4":[1061,800],"trailpack":[1061,800],"paint1":[1061,800],"sinkclog":[1061,800],"fish1":[1061,800],"cpr":[1200,900],"gokit":[1200,900],"ndshut":[1200,900],"surge":[1200,900],"sleep":[1200,900],"power":[1200,900],"fodswap":[1200,900],"weekly":[1200,900],"grfheavy":[1200,900],"asthma":[1200,900],"support":[1200,1097],"mow":[1061,800],"overdose":[1200,900],"button":[1061,800],"isitaccess":[1200,900],"haldecor":[1061,800],"runtoilet":[1061,800],"flood":[1200,900],"grfdx":[1200,900],"overwhelmed":[1200,900],"bird2":[1061,800],"stars":[1061,800],"halhaunt":[1061,800],"papdeny":[1200,900],"paint5":[1061,800],"isitclot":[1200,900],"isitdue":[1200,900],"paint6":[1061,800],"carcheck":[1061,800],"deadline":[1200,900],"leak":[1200,900],"isitheart":[1200,900],"lion":[1200,1097],"grfpet":[1200,900],"lonely":[1200,900],"isitmole":[1200,900],"meddry":[1200,900],"cook4":[1061,800],"choking":[1200,900],"tools":[1061,800],"halparty":[1061,800],"hungry":[1200,900],"trailstorm":[1061,800],"isitchange":[1200,900],"acchome":[1200,900],"trail1":[1061,800],"fatigue":[1200,900],"burn":[1200,900],"scam":[1200,900],"isitbelly":[1200,900],"isitstrokems":[1200,900],"camp1":[1061,800],"fallen":[1200,900],"roompaint":[1061,800],"drywall":[1061,800],"halfx":[1061,800],"grffriend":[1200,900],"money":[1200,900],"kitchenfire":[1200,900],"cook1":[1061,800],"trailplants":[1061,800],"heat":[1200,900],"grfstart":[1200,900],"homecare":[1061,800],"lowsugar":[1200,900],"acccane":[1200,900],"inbox":[1200,900],"grfjob":[1200,900],"dog":[1200,1097],"techbak":[1200,900],"bird3":[1061,800],"haltot":[1061,800],"trailheat":[1061,800],"grfdeath":[1200,900],"gas":[1200,900],"mess":[1200,900],"bleeding":[1200,900],"isithead":[1200,900],"trapped":[1200,900],"halblood":[1061,800],"halfood":[1061,800],"cantstart":[1200,900],"halplan":[1061,800],"trailsnake":[1061,800],"papmeds":[1200,900],"pain":[1200,900],"grfafter":[1200,900],"grfbreak":[1200,900],"isitallergy":[1200,900],"halcos":[1061,800],"paint7":[1061,800],"tornado":[1200,900],"paint2":[1061,800],"trailpace":[1061,800],"halcraft":[1061,800]};
 const gDim = (id) => G_DIM[id] || [1200, 800];
-const gTile = (g) => `<button class="gtile ${g.grp === "sos" ? "sos" : g.grp === "surv" ? "surv" : ""}${g.noimg ? " noimg" : ""}" data-guide="${g.id}">${g.noimg ? "" : `<img src="img/g-${g.id}.webp" alt=""${G_SEEN.has(g.id) ? "" : ` loading="lazy"`} decoding="async">`}<span class="gt-t">${esc(g.title)}</span><span class="gt-s">${esc(g.short)}${g.ongoing ? "" : ` · ${fmtMins(g.mins)}`}</span></button>`;
+const gTile = (g) => `<button class="gtile ${g.grp === "sos" ? "sos" : g.grp === "surv" ? "surv" : ""}${g.noimg ? " noimg" : ""}" data-guide="${esc(g.id)}">${g.noimg ? "" : `<img src="img/g-${g.id}.webp" alt=""${G_SEEN.has(g.id) ? "" : ` loading="lazy"`} decoding="async">`}<span class="gt-t">${esc(g.title)}</span><span class="gt-s">${esc(g.short)}${g.ongoing ? "" : ` · ${fmtMins(g.mins)}`}</span></button>`;
 let gq = "", gOnly = "", gqGrp = "", gqGrpFor = ""; /* v331: gqGrp narrows a broad search to one category */
 const GRPS = [["rel", "Relationships and feelings", "Listening, processing time, overwhelm, pauses, repair, pain and fatigue in hard talks, patterns, and repeated reviewing. Options, not rules."], ["sos", "Emergency", "Act now. Call 911 first if anyone's in danger."], ["isit", "Is it...?", "Heart, stroke, moles, memory, belly, clots, infections, allergies, head bumps, checkups, and changes worth a cancer check. Each one sorts it: 911 now, today, this week, or keep an eye on it. Not medical advice, and not a diagnosis."], ["surv", "Survival", "Animals, wilderness, and staying safe around people. Read them before you need them."], ["safe", "Stay safe", "Awareness, gut feelings, talking it down, and self-defense for everyone. Avoid, escape, and fight only if you must."], ["home", "Home nurse", "Colds, flu, fever, sore throat, cough, stomach bugs, constipation, heartburn, allergies, cuts, burns, bites, rashes, dizziness, nosebleeds, and fatigue. Home care, what to watch, and when to call. Written with MS in mind. Not medical advice."], ["coach", "Nurse & coach", "Daily body check, crash recovery, foggy mornings, evening setup, and letting the app decide. Built for fatigue and slow processing. Not medical advice."], ["beard", "Facial hair", "Shaving, stubble, growing, trimming, beard care, and skin trouble underneath. Low-energy setups included. Skin tips mainly from the American Academy of Dermatology; not medical advice."], ["care", "Daily care", "Teeth, showers, food, water, meds, pets, laundry, dishes, bathroom, periods, and energy. Built for low-energy, neurodivergent, and disabled days. Not medical advice."], ["nd", "Autistic & ADHD", "Burnout, meltdowns, shutdowns, recovery, and masking. Words for when words are hard."], ["fod", "Low-FODMAP kitchen", "Swaps, groceries, easy meals, eating out, and flare days, based on Monash University's method. Not medical advice; a dietitian makes it easier."], ["ms", "Living with MS", "Relapses, heat, fatigue, pain, and the rest, mainly from the National MS Society. Not medical advice; bring it to your neurologist."], ["access", "Mobility & access", "Canes, rollators, the disabled parking placard, bathroom and fall-proofing, and gaming with tired hands."], ["meds", "Meds & side effects", "Nerve pain meds, GLP-1 gut trouble, dry mouth and eyes, and sorting out a new symptom. Not medical advice."], ["paper", "Benefits, insurance & papers", "Denials, prior auths, med costs, Medicare, SSDI, medical bills, complaints, wills, ID papers, small claims, and family plans. Where rules differ by state, each guide says how to find yours. Not legal or financial advice."], ["pet", "Pet health", "Choking, poison, heat, bloat, and the everyday stuff. First aid until you reach the vet."], ["prep", "Prep & problems", "Home, car, money, and scams. Better read on a calm day."], ["money", "Money", "Budgeting, cushions, debt, bills, spending less on food and utilities, benefits, investing, and retirement in plain English. Rules of thumb, not financial advice."], ["adult", "Adulting", "The stuff nobody teaches you: cars, renting, repairs."], ["eq", "People skills", "Feelings, conflict, apologies, boundaries, and showing up for others."], ["aid", "Mutual aid", "Asking, offering, meal trains, family care, neighbors, storm check-ins, swaps, money, and groups. Small asks, small offers, no guilt."], ["social", "Social survival", "Small talk, awkward moments, hard talks, and getting out alive. Lighthearted, but it works."], ["hol", "Holiday edition", "Family, food, gifts, noise, and the drive home. Survive the season, maybe even enjoy it."], ["hal", "Halloween", "Costumes, effects, parties, food, and haunts. Spooky, safe, and low-energy."], ["bump", "Things That Go Bump", "Ghosts, vampires, fae, and everything else that goes bump. Real folklore, handled with a straight face."], ["tech", "Home tech", "Wi-Fi, networks in plain words, router safety, passwords, backups, slow computers, printers, smart plugs, cables, and surge protection."], ["fix", "Fix it", "Plumbing, electrical, walls, car, yard, and the tools to do it."], ["handy", "Home skills", "Pantry cooking, small engines, bikes, light switches, the library, and other skills that save money and calls for help. Where rules differ by place, each guide says how to find yours."], ["grid", "Without the grid", "Power, water, food, and know-how for when the internet or the grid isn't there. Each guide has picture links for when you're online."], ["make", "Make", "Painting from color by numbers to a Mona Lisa copy, cooking, sewing, woodworking, and concrete."], ["out", "Outdoors", "Hiking, birding, camping, fishing, stargazing, and staying safe outside."], ["resist", "Quiet resistance", "Peaceful, legal ways to push back, adapted from a 1944 resistance manual. Nothing that hurts people or breaks things."], ["life", "Everyday", "Stuck, tired, sore, or scattered."], ["grief", "Grief & loss", "Death of someone you love, a pet, a job, a breakup, a friendship, or a diagnosis like MS. What's normal, what to do first, and when to get more help. Not medical advice."]];
 /* v194: shelves. The 30 categories sit on 6 shelves. The emergency shelf keeps its urgent-first order; the rest are A to Z.
@@ -3041,7 +3067,7 @@ function gsSave(c) {
 }
 function gsCols() {
   if (!S.cols.length) return "";
-  return `<section class="gs-cols"><h2>Your collections</h2><ul>${S.cols.map((c) => `<li><button class="gs-open" data-gs-open="${c.id}"><b>${esc(c.name)}</b><span class="muted sm">${c.ids.length} ${c.ids.length === 1 ? "guide" : "guides"}</span></button><button class="btn ghost sm" data-gs-share="${c.id}">Share</button></li>`).join("")}</ul></section>`;
+  return `<section class="gs-cols"><h2>Your collections</h2><ul>${S.cols.map((c) => `<li><button class="gs-open" data-gs-open="${esc(c.id)}"><b>${esc(c.name)}</b><span class="muted sm">${+c.ids?.length || 0} ${c.ids?.length === 1 ? "guide" : "guides"}</span></button><button class="btn ghost sm" data-gs-share="${esc(c.id)}">Share</button></li>`).join("")}</ul></section>`;
 }
 function gsPickBar() {
   if (!gPick) return "";
@@ -3054,6 +3080,7 @@ function gsEdit(c) {
   $("#gs-name").value = c.name || ""; $("#gs-note").value = c.note || "";
   $("#gs-list").textContent = gsList(c.ids, 40);
   $("#gs-del").hidden = !c.id;
+  $("#gs-ed form").onsubmit = () => false; // Enter in the name box keeps the sheet open
   $("#gs-ed").showModal(); setTimeout(() => $("#gs-name").focus(), 50);
 }
 function gsEdBind() {
@@ -3132,7 +3159,7 @@ const CALL911 = `<aside class="box c911" aria-label="When to call 911"><p class=
 /* v78: mole photo checker. Photo stays on this device. Never says "it's fine". */
 const MOLE_Q = [["a", "A: The two halves don't match"], ["b", "B: The edge is ragged, notched, or blurry"], ["c", "C: More than one color"], ["d", "D: Bigger than a pencil eraser (6 mm)"], ["e", "E: It's changed in size, shape, color, or height"], ["o", "It looks different from my other moles"], ["x", "It itches, bleeds, crusts, or won't heal"]];
 let moleDraft = null; // { img, ans:{}, where }
-S.moles ||= [];
+if (!Array.isArray(S.moles)) S.moles = [];
 function moleVerdict(ans) {
   const yes = MOLE_Q.filter(([k]) => ans[k] === "y").map(([k]) => k), uns = MOLE_Q.some(([k]) => ans[k] === "u");
   if (yes.includes("x") || yes.includes("e")) return ["soon", "Book a skin check in the next week or two.", "Changing, bleeding, or not healing are the strongest reasons to get it looked at. Tell them which boxes you checked."];
@@ -3141,20 +3168,20 @@ function moleVerdict(ans) {
   return ["watch", "Nothing on the checklist. Keep watching it.", "That doesn't clear it. Recheck in a month, same light, coin next to it, and compare the photos."];
 }
 function moleTool() {
-  S.moles ||= [];
+  if (!Array.isArray(S.moles)) S.moles = [];
   const d = moleDraft, done = d && MOLE_Q.every(([k]) => d.ans[k]), v = done ? moleVerdict(d.ans) : null;
-  const past = S.moles.slice().reverse();
+  const past = S.moles.filter((x) => x && typeof x === "object").reverse();
   return `<section class="mole-tool" id="mole-tool" aria-label="Check a mole photo">
     <h2>Check my mole photo</h2>
     <p class="muted sm">Take a photo with a coin or pencil eraser next to it, in good light. Then answer the checklist. The photo stays on this phone. Not medical advice, and not a diagnosis.</p>
-    ${d ? `<div class="mole-pic"><img src="${d.img}" alt="Your mole photo"></div>
+    ${d ? `<div class="mole-pic"><img src="${esc(d.img)}" alt="Your mole photo"></div>
       <label class="fld"><span>Where is it? (optional)</span><input id="mole-where" type="text" maxlength="40" placeholder="Left forearm" value="${esc(d.where || "")}"></label>
       <ol class="mole-q">${MOLE_Q.map(([k, l]) => `<li><span>${esc(l)}</span><div class="mq-b" role="group" aria-label="${esc(l)}">${[["y", "Yes"], ["n", "No"], ["u", "Not sure"]].map(([a, t]) => `<button class="chip" data-mq="${k}" data-a="${a}" aria-pressed="${d.ans[k] === a}">${t}</button>`).join("")}</div></li>`).join("")}</ol>
       ${v ? `<div class="mole-v ${v[0]}" aria-live="polite"><p><b>${esc(v[1])}</b></p><p class="sm">${esc(v[2])}</p></div>` : `<p class="muted sm">${MOLE_Q.filter(([k]) => !d.ans[k]).length} left to answer.</p>`}
       <div class="cta-row">${v ? `<button class="btn primary" id="mole-save">Save to compare later</button>` : ""}<button class="btn ghost" id="mole-clear">Start over</button></div>
       <aside class="box dig"><p class="bx-h">Want a second look?</p><p class="sm">This opens Perplexity with the checklist filled in. Attach your photo there. It can describe the photo against ABCDE, but it can't clear a mole.</p>${askBtn(`I'm attaching a photo of a mole${d.where ? " on my " + d.where : ""}. Describe it against the ABCDE melanoma checklist (asymmetry, border, color, diameter, evolving) and say which points look concerning. My own answers: ${MOLE_Q.map(([k, l]) => l.split(":")[0].replace(/^It /, "") + "=" + ({ y: "yes", n: "no", u: "unsure" }[d.ans[k]] || "?")).join(", ")}. Don't diagnose. Tell me how soon to see a dermatologist.`, "Describe my photo on Perplexity")}</aside>`
     : `<label class="btn primary lg mole-pick"><input id="mole-file" type="file" accept="image/*" class="sr">Take or pick a photo</label>`}
-    ${past.length ? `<h3>Saved checks</h3><p class="muted sm">Side by side makes changes easier to spot. That's the E.</p><ul class="mole-past">${past.map((x) => `<li><img ${x.pic ? `data-pkey="${esc(x.pic)}"` : `src="${esc(x.img)}"`} alt="Mole photo from ${esc(new Date(x.at).toLocaleDateString())}"><div><b>${esc(x.where || "Mole")}</b><span class="muted sm">${esc(new Date(x.at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }))}</span><span class="sm">${esc(moleVerdict(x.ans)[1])}</span><button class="linkish sm" data-mdel="${esc(x.at)}">Delete</button></div></li>`).join("")}</ul>` : ""}
+    ${past.length ? `<h3>Saved checks</h3><p class="muted sm">Side by side makes changes easier to spot. That's the E.</p><ul class="mole-past">${past.map((x) => `<li><img ${x.pic ? `data-pkey="${esc(x.pic)}"` : `src="${esc(x.img)}"`} alt="Mole photo from ${esc(new Date(x.at).toLocaleDateString())}"><div><b>${esc(x.where || "Mole")}</b><span class="muted sm">${esc(new Date(x.at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }))}</span><span class="sm">${esc(moleVerdict(x.ans || {})[1])}</span><button class="linkish sm" data-mdel="${esc(x.at)}">Delete</button></div></li>`).join("")}</ul>` : ""}
     <p class="sm">To keep dated photos of one mole, rash, nail mark or other concern and see them side by side, use Skin, hair & nails.</p><button type="button" class="btn ghost" data-go-skin>Open Skin, hair & nails</button>
   </section>`;
 }
@@ -3227,7 +3254,7 @@ function bMole(m) {
     S.moles.push({ at: Date.now(), pic: key, ans: { ...D.ans }, where: D.where || "" }); moleDraft = null; /* v340: photos live with the other photos, so old checks are no longer dropped after 8 */
     save(); toast(v === "watch" ? "Saved. This doesn't clear it. If it changes, itches or bleeds, get it looked at." : "Saved. Don't wait to take more photos. Book the check."); moleRedraw(); })(); };
   const cl = $("#mole-clear", m); if (cl) cl.onclick = () => { moleDraft = null; moleRedraw(); };
-  $$("[data-mdel]", m).forEach((b) => b.onclick = () => { if (!confirm("Delete this skin photo?")) return; NMPic.del(S.moles.find((x) => String(x.at) === b.dataset.mdel)?.pic); S.moles = S.moles.filter((x) => String(x.at) !== b.dataset.mdel); save(); moleRedraw(); });
+  $$("[data-mdel]", m).forEach((b) => b.onclick = () => { if (!confirm("Delete this skin photo?")) return; NMPic.del(S.moles.find((x) => String(x?.at) === b.dataset.mdel)?.pic); S.moles = S.moles.filter((x) => String(x?.at) !== b.dataset.mdel); save(); moleRedraw(); });
 }
 /* v331: where this guide lives in the library. These open the shelf; they are not the way you came (that's Back). */
 /* v331: related guides, grouped only where the label is true. A family's starter guide is "Before you begin".
@@ -3257,7 +3284,7 @@ function vGuide() {
       <img src="img/g-${g.id}.webp" width="${gDim(g.id)[0]}" height="${gDim(g.id)[1]}" alt="Picture for ${esc(g.title)}. The numbers on the picture match the numbered list under it.">
       <figcaption><ol class="legend">${g.callouts.map((c) => `<li>${esc(c)}</li>`).join("")}</ol></figcaption>
     </figure>`}
-    <div class="cta-row">${g.grp === "rel" ? `<button class="btn ghost" data-go-rel>Open the feelings and relationship journal</button>` : ""}${g.id === "nursecheck" ? `<button class="btn primary lg" data-dc>Walk me through it</button>` : ""}${g.id === "socguide" ? `<button class="btn primary lg" data-soc>Open Untangle a thought</button>` : ""}${g.id === "stim" ? `<button class="btn primary lg" data-clk>Open the stim clicker</button>` : ""}${TOY_BR.has(g.id) ? `<a class="btn primary lg" href="#breathe" data-clk="breathe">Breathe with me</a>` : ""}${TOY_G.has(g.id) || TOY_BR.has(g.id) ? `</div>${toyRow(g.id === "stim" ? "All three toys" : "Something for your hands")}<div class="cta-row">` : ""}${g.bud ? `<button class="btn primary lg" data-gbud="${esc(g.bud[1])}">${esc(g.bud[0])}</button>` : ""}${GUIDE_FIT[g.id] ? `<button class="btn ghost lg" ${GUIDE_FIT[g.id][1] ? `data-fit="${GUIDE_FIT[g.id][1]}"` : "data-fitplan"}>${esc(GUIDE_FIT[g.id][0])}</button>` : ""}<button class="btn ${g.id === "socguide" || g.id === "stim" || g.id === "nursecheck" || g.bud ? "ghost" : "primary"} lg" id="g-steps">Step by step</button><button class="btn ghost lg" data-gstart="${g.id}">Start ${fmtMins(g.mins)} timer</button><button class="btn ghost lg" id="g-add">Add to my list</button></div>
+    <div class="cta-row">${g.grp === "rel" ? `<button class="btn ghost" data-go-rel>Open the feelings and relationship journal</button>` : ""}${g.id === "nursecheck" ? `<button class="btn primary lg" data-dc>Walk me through it</button>` : ""}${g.id === "socguide" ? `<button class="btn primary lg" data-soc>Open Untangle a thought</button>` : ""}${g.id === "stim" ? `<button class="btn primary lg" data-clk>Open the stim clicker</button>` : ""}${TOY_BR.has(g.id) ? `<a class="btn primary lg" href="#breathe" data-clk="breathe">Breathe with me</a>` : ""}${TOY_G.has(g.id) || TOY_BR.has(g.id) ? `</div>${toyRow(g.id === "stim" ? "All three toys" : "Something for your hands")}<div class="cta-row">` : ""}${g.bud ? `<button class="btn primary lg" data-gbud="${esc(g.bud[1])}">${esc(g.bud[0])}</button>` : ""}${GUIDE_FIT[g.id] ? `<button class="btn ghost lg" ${GUIDE_FIT[g.id][1] ? `data-fit="${esc(GUIDE_FIT[g.id][1])}"` : "data-fitplan"}>${esc(GUIDE_FIT[g.id][0])}</button>` : ""}<button class="btn ${g.id === "socguide" || g.id === "stim" || g.id === "nursecheck" || g.bud ? "ghost" : "primary"} lg" id="g-steps">Step by step</button><button class="btn ghost lg" data-gstart="${esc(g.id)}">Start ${fmtMins(g.mins)} timer</button><button class="btn ghost lg" id="g-add">Add to my list</button></div>
     ${g.grp === "isit" ? CALL911 : ""}${g.id === "isitmole" ? moleTool() : ""}${g.id === "aidask" || g.id === "aidoffer" ? (aidD.mode = g.id === "aidoffer" ? "offer" : "ask", aidBuilder()) : ""}${g.id === "aidpod" ? aidMap() : ""}
     ${RT.guideBox(g.id)}
     ${g.tone && window.NMTone ? NMTone.html() : ""}
@@ -3315,10 +3342,10 @@ function vTask() {
     <div class="next-h"><p class="eyebrow">Your task</p><button class="linkish tk-sz" id="tk-sz" aria-expanded="${!mini}">${mini ? "Show details" : "Hide details"}</button></div>
     <h1 id="tk-t">${esc(t.title)}</h1>
     ${mini ? "" : `<p class="meta tk-m">${taskMeta(t)}</p>${bn ? `<p class="muted sm">${esc(PET.rawName())} is right here with you.</p>` : ""}`}
-    ${t.later && !t.done ? `<div class="box tip tk-later" role="status"><p><b>Saved for later.</b> It stays out of your Top 3, Just tell me what to do, and daily plans.</p><button class="btn primary sm" data-unlater="${t.id}">Make active</button></div>` : ""}
-    <div class="tk-acts"><button class="btn good lg" data-tk-done><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-11"/></svg>Done</button><button class="btn ghost lg" data-act="edit" data-id="${t.id}">Edit details</button><button class="btn ghost lg" data-tk-brk>Take a break</button></div>
-    ${mini ? "" : `<div class="tk-acts2">${g && !DC.isHc(t) && !t.fit && !t.toy ? "" : `<button class="btn primary" data-act="start" data-id="${t.id}">${esc(start)}</button>`}${t.later ? "" : `<button class="btn ghost sm" data-act="snooze" data-id="${t.id}" aria-expanded="${snoozeOpen}">Snooze</button>${dtBtn(t, "sm")}`}</div>
-    <div class="snooze" ${snoozeOpen ? "" : "hidden"}><button class="btn ghost sm" data-sn="rest" data-id="${t.id}">Skip today</button><span class="lbl">Snooze until</span><button class="btn ghost sm" data-sn="hour" data-id="${t.id}">1 hour</button><button class="btn ghost sm" data-sn="tonight" data-id="${t.id}">Tonight</button><button class="btn ghost sm" data-sn="tomorrow" data-id="${t.id}">Tomorrow</button><button class="btn ghost sm" data-sn="week" data-id="${t.id}">Next week</button></div>`}
+    ${t.later && !t.done ? `<div class="box tip tk-later" role="status"><p><b>Saved for later.</b> It stays out of your Top 3, Just tell me what to do, and daily plans.</p><button class="btn primary sm" data-unlater="${esc(t.id)}">Make active</button></div>` : ""}
+    <div class="tk-acts"><button class="btn good lg" data-tk-done><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-11"/></svg>Done</button><button class="btn ghost lg" data-act="edit" data-id="${esc(t.id)}">Edit details</button><button class="btn ghost lg" data-tk-brk>Take a break</button></div>
+    ${mini ? "" : `<div class="tk-acts2">${g && !DC.isHc(t) && !t.fit && !t.toy ? "" : `<button class="btn primary" data-act="start" data-id="${esc(t.id)}">${esc(start)}</button>`}${t.later ? "" : `<button class="btn ghost sm" data-act="snooze" data-id="${esc(t.id)}" aria-expanded="${snoozeOpen}">Snooze</button>${dtBtn(t, "sm")}`}</div>
+    <div class="snooze" ${snoozeOpen ? "" : "hidden"}><button class="btn ghost sm" data-sn="rest" data-id="${esc(t.id)}">Skip today</button><span class="lbl">Snooze until</span><button class="btn ghost sm" data-sn="hour" data-id="${esc(t.id)}">1 hour</button><button class="btn ghost sm" data-sn="tonight" data-id="${esc(t.id)}">Tonight</button><button class="btn ghost sm" data-sn="tomorrow" data-id="${esc(t.id)}">Tomorrow</button><button class="btn ghost sm" data-sn="week" data-id="${esc(t.id)}">Next week</button></div>`}
   </article>
   ${body}
   ${g || steps.length > 3 ? `<div class="tk-acts tk-end"><button class="btn good lg" data-tk-done>Done, check it off</button><button class="btn ghost lg" data-tk-brk>Take a break</button></div>` : ""}`;
@@ -3336,14 +3363,14 @@ function bTask(m) {
 /* Task card */
 function card(r, label = "Your next move", note = "", hdr = "") {
   const t = r.t, G = gOf(t), nb = RT.cmfStrip(t.notes), steps = (G && nb.trim() === G.steps.join("\n").trim() ? (RT.cmfHas(t) ? RT.CMF.join("\n") : "") : (t.notes || "")).split("\n").map((s) => s.trim()).filter(Boolean); /* v324: the comfort check still shows when the guide's own steps are skipped */ // v240: the guide sits in the card, so skip steps it already shows
-  const nag = (t.skips || 0) >= 3 ? `<div class="nag"><b>You've passed on this ${t.skips} times.</b> Make it smaller, snooze it, or delete it. All fine answers. <button class="linkish" data-act="edit" data-id="${t.id}">Edit it</button></div>` : "";
+  const nag = (t.skips || 0) >= 3 ? `<div class="nag"><b>You've passed on this ${esc(t.skips)} times.</b> Make it smaller, snooze it, or delete it. All fine answers. <button class="linkish" data-act="edit" data-id="${esc(t.id)}">Edit it</button></div>` : "";
   return `<article class="next" aria-live="polite" aria-labelledby="nx-t">
     <div class="next-h"><p class="eyebrow">${esc(label)}</p>${catChip(t.cat)}${hdr}</div>
     ${note}<h1 id="nx-t">${esc(t.title)}</h1>
     <p class="meta">${[dueLabel(t.due, t.at), (stats(t).avg ? "Usually " : "") + fmtMins(effMins(t)), EFF[t.eff - 1][1] + " effort", t.rep ? "Repeats" : ""].filter(Boolean).map(esc).join(" · ")}</p>
     ${nag}
     <div class="next-grid ${t.photo && !G ? "" : "nophoto"}">
-      ${G ? "" : t.photo ? `<div class="next-photo">${annoHTML(t, { btn: true })}${gOf(t) ? `<button class="btn ghost sm" data-guide="${t.guide}">Open the full guide</button>` : ""}</div>` : gOf(t) ? `<div class="next-photo"><button class="btn ghost sm" data-guide="${t.guide}">Open the full guide</button></div>` : ""}
+      ${G ? "" : t.photo ? `<div class="next-photo">${annoHTML(t, { btn: true })}${gOf(t) ? `<button class="btn ghost sm" data-guide="${esc(t.guide)}">Open the full guide</button>` : ""}</div>` : gOf(t) ? `<div class="next-photo"><button class="btn ghost sm" data-guide="${esc(t.guide)}">Open the full guide</button></div>` : ""}
       <div class="next-side">
         ${(() => { const ei = steps.findIndex((s) => /^easier way:?$/i.test(s)), main = ei < 0 ? steps : steps.slice(0, ei), ez = ei < 0 ? [] : steps.slice(ei + 1); // v259: "Easier way" is a heading, not a step
           return (main.length ? `<h2>Steps</h2><ol class="steps">${main.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>` : "") + (ez.length ? `<h2>Easier way</h2><ul class="steps ez">${ez.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>` : ""); })()}
@@ -3353,28 +3380,28 @@ function card(r, label = "Your next move", note = "", hdr = "") {
       </div>
     </div>
     <div class="acts">
-      <button class="btn primary lg" data-act="start" data-id="${t.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg>${DC.isHc(t) ? "Walk me through it" : t.toy ? "Open a toy" : `Start a ${fmtMins(effMins(t))} timer`}</button>
-      <button class="btn good lg" data-act="done" data-id="${t.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-11"/></svg>Done</button>
-      <button class="btn ghost lg" data-act="skip" data-id="${t.id}">Not now</button>
-      <button class="btn ghost lg" data-act="edit" data-id="${t.id}">Edit details</button>
-      <button class="btn ghost lg" data-act="snooze" data-id="${t.id}" aria-expanded="${snoozeOpen}">Snooze</button>
+      <button class="btn primary lg" data-act="start" data-id="${esc(t.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg>${DC.isHc(t) ? "Walk me through it" : t.toy ? "Open a toy" : `Start a ${esc(fmtMins(effMins(t)))} timer`}</button>
+      <button class="btn good lg" data-act="done" data-id="${esc(t.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-11"/></svg>Done</button>
+      <button class="btn ghost lg" data-act="skip" data-id="${esc(t.id)}">Not now</button>
+      <button class="btn ghost lg" data-act="edit" data-id="${esc(t.id)}">Edit details</button>
+      <button class="btn ghost lg" data-act="snooze" data-id="${esc(t.id)}" aria-expanded="${snoozeOpen}">Snooze</button>
       ${dtBtn(t, "lg")}
     </div>
     <div class="snooze" ${snoozeOpen ? "" : "hidden"}>
-      <button class="btn ghost sm" data-sn="rest" data-id="${t.id}">Skip today</button>
+      <button class="btn ghost sm" data-sn="rest" data-id="${esc(t.id)}">Skip today</button>
       <span class="lbl">Snooze until</span>
-      <button class="btn ghost sm" data-sn="hour" data-id="${t.id}">1 hour</button>
-      <button class="btn ghost sm" data-sn="tonight" data-id="${t.id}">Tonight</button>
-      <button class="btn ghost sm" data-sn="tomorrow" data-id="${t.id}">Tomorrow</button>
-      <button class="btn ghost sm" data-sn="week" data-id="${t.id}">Next week</button>
+      <button class="btn ghost sm" data-sn="hour" data-id="${esc(t.id)}">1 hour</button>
+      <button class="btn ghost sm" data-sn="tonight" data-id="${esc(t.id)}">Tonight</button>
+      <button class="btn ghost sm" data-sn="tomorrow" data-id="${esc(t.id)}">Tomorrow</button>
+      <button class="btn ghost sm" data-sn="week" data-id="${esc(t.id)}">Next week</button>
     </div>
-  ${G ? (guideId = G.id, guideFrom = "brief", `<div class="tk-g nx-g ${G.title.trim().toLowerCase() === t.title.trim().toLowerCase() ? "same" : ""}">${vGuide()}</div><div class="tk-acts tk-end"><button class="btn good lg" data-act="done" data-id="${t.id}">Done, check it off</button></div>`) : ""}
+  ${G ? (guideId = G.id, guideFrom = "brief", `<div class="tk-g nx-g ${G.title.trim().toLowerCase() === t.title.trim().toLowerCase() ? "same" : ""}">${vGuide()}</div><div class="tk-acts tk-end"><button class="btn good lg" data-act="done" data-id="${esc(t.id)}">Done, check it off</button></div>`) : ""}
   </article>`;
 }
 function after(list) {
   if (!list.length) return "";
   return `<section class="after"><h2>Also on your list, in order</h2><ol class="rank">${list.map((r) => `<li class="${r.fits ? "" : "nofit"}">
-    <button class="row" data-act="open" data-id="${r.t.id}"><span class="r-t">${esc(r.t.title)}</span><span class="r-m">${catChip(r.t.cat)}<span>${esc([dueLabel(r.t.due, r.t.at), fmtMins(r.t.mins)].filter(Boolean).join(" · "))}</span>${r.fits ? "" : `<span class="tag">${esc(r.why.find((w) => !w.up && w.k !== "cat")?.txt.split(",")[0] || "Not now")}</span>`}</span></button></li>`).join("")}</ol>
+    <button class="row" data-act="open" data-id="${esc(r.t.id)}"><span class="r-t">${esc(r.t.title)}</span><span class="r-m">${catChip(r.t.cat)}<span>${esc([dueLabel(r.t.due, r.t.at), fmtMins(r.t.mins)].filter(Boolean).join(" · "))}</span>${r.fits ? "" : `<span class="tag">${esc(r.why.find((w) => !w.up && w.k !== "cat")?.txt.split(",")[0] || "Not now")}</span>`}</span></button></li>`).join("")}</ol>
     <p class="muted sm">Ranked by due date, importance, how long it's waited, and whether it fits your time and energy. <button class="linkish" data-go="more" data-open="m-pts">How the app picks your next task</button></p></section>`;
 }
 function bindActs(m) {
@@ -3457,17 +3484,17 @@ function taskRow(t, rank, r, state = "") {
   const meta = [state === "resting" ? ((t.lastDone || 0) >= today0() ? "Done today · back " : "Back ") + whenLabel(t.due, t.at) : t.later ? laterDate(t) : dueLabel(t.due, t.at), (st.avg ? "Usually " : "") + fmtMins(effMins(t)), t.where && t.where !== "any" ? WHERE.find((w) => w[0] === t.where)[1] : "", st.done ? `Done ${st.done}×` : "", t.imp === 3 ? "High importance" : "", !state && (dueDays(t.due) ?? 0) > 0 ? (canEarly(t) ? "OK to do early" : "Waits for its date") : "", t.rep === 1 && t.dow?.length ? RT.daysTxt(t.dow) : t.rep ? "Repeats" : "", RT.listTag(t)].filter(Boolean);
   const overdue = dueDays(t.due) != null && dueDays(t.due) < 0 && !t.done && !t.later;
   return `<li class="task ${state} ${overdue ? "overdue" : ""}">
-    ${state === "resting" ? `<button class="chk on" data-repundo="${t.id}" aria-label="Undo: mark ${esc(t.title)} not done"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-11"/></svg></button>`
-      : state === "done" ? `<button class="chk on" data-undone="${t.id}" aria-label="Mark ${esc(t.title)} not done"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-11"/></svg></button>`
-      : `<button class="chk" data-done="${t.id}" aria-label="Mark ${esc(t.title)} done"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-11"/></svg></button>`}
-    <button class="task-b" data-act="open" data-id="${t.id}">
+    ${state === "resting" ? `<button class="chk on" data-repundo="${esc(t.id)}" aria-label="Undo: mark ${esc(t.title)} not done"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-11"/></svg></button>`
+      : state === "done" ? `<button class="chk on" data-undone="${esc(t.id)}" aria-label="Mark ${esc(t.title)} not done"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-11"/></svg></button>`
+      : `<button class="chk" data-done="${esc(t.id)}" aria-label="Mark ${esc(t.title)} done"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-11"/></svg></button>`}
+    <button class="task-b" data-act="open" data-id="${esc(t.id)}">
       <span class="task-t">${rank ? `<span class="rk">${rank}</span>` : ""}${esc(t.title)}</span>
       <span class="task-m">${catChip(t.cat)}${meta.map((x) => `<span>${esc(x)}</span>`).join("")}${state === "snoozed" ? `<span>Back ${esc(new Date(t.snooze).toLocaleString(undefined, { weekday: "short", hour: "numeric" }))}</span>` : ""}${r && !r.fits && !(r.later && canEarly(t)) ? `<span class="tag">${r.later ? "Not yet" : "Doesn't fit now"}</span>` : ""}</span>
     </button>
-    ${gOf(t) ? `<button class="g-link" data-guide="${t.guide}" aria-label="Open guide: ${esc(gOf(t).title)}">${t.photo ? `<span class="thumb">${annoHTML(t, { cls: "sm" })}</span>` : `<span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M9 4v12"/></svg></span>`}<span class="g-lt">Open guide</span></button>`
+    ${gOf(t) ? `<button class="g-link" data-guide="${esc(t.guide)}" aria-label="Open guide: ${esc(gOf(t).title)}">${t.photo ? `<span class="thumb">${annoHTML(t, { cls: "sm" })}</span>` : `<span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M9 4v12"/></svg></span>`}<span class="g-lt">Open guide</span></button>`
       : t.photo ? `<div class="thumb" aria-hidden="true">${annoHTML(t, { cls: "sm" })}</div>` : ""}
-    ${state === "snoozed" ? `<button class="btn ghost sm" data-unsnooze="${t.id}">Wake up</button>` : ""}
-    ${state === "done" ? `<button class="btn ghost sm" data-again="${t.id}">Do again</button>` : ""}
+    ${state === "snoozed" ? `<button class="btn ghost sm" data-unsnooze="${esc(t.id)}">Wake up</button>` : ""}
+    ${state === "done" ? `<button class="btn ghost sm" data-again="${esc(t.id)}">Do again</button>` : ""}
   </li>`;
 }
 function bList(m) {
@@ -3594,7 +3621,7 @@ function bMore(m) {
     if (!(await confirmBox("Erase every task and photo on this device? This can't be undone.", "Erase"))) return;
     for (const t of S.tasks) if (t.photo?.kind === "idb") await photos.del(t.photo.key);
     for (const e of S.dt?.mine || []) if (e.pic) await photos.del(e.pic);
-    for (const e of [...(S.skin || []), ...(S.spots || []), ...(S.prog || []), ...(S.moles || [])]) if (e.pic) await photos.del(e.pic);
+    for (const e of [...(S.skin || []), ...(S.spots || []), ...(S.prog || []), ...(S.moles || [])]) if (e?.pic) await photos.del(e.pic);
     for (const d of Object.values(S.ph || {})) for (const p of d.p || []) if (p) await photos.del(p.key);
     for (const k of Object.keys(await photos.all())) await photos.del(k); /* v340: Felt off and any left-over photos too */
     await photos.del("_prev"); store.del("nextmove_prev");
@@ -3853,7 +3880,7 @@ function socMove(r) {
 }
 function socPrompt(r) {
   const qa = socQs(r).filter((k) => (r.ans[k] || "").trim()).map((k) => `- ${SOC_Q[k].q} ${r.ans[k].trim().slice(0, 280)}`).join("\n");
-  return `Check this claim for logical consistency and facts, Socratic style. Name any fallacies, hidden assumptions, or contradictions, and what evidence would settle it. Be brief and plain.\n\nClaim: "${r.claim.trim().slice(0, 400)}"\nAbout: ${r.kind === "self" ? "myself" : "the world"}\nMy confidence: ${r.before}% before questioning, ${r.after ?? r.before}% after.${qa ? "\nMy answers:\n" + qa : ""}`.slice(0, 1900);
+  return `Check this claim for logical consistency and facts, Socratic style. Name any fallacies, hidden assumptions, or contradictions, and what evidence would settle it. Be brief and plain.\n\nClaim: "${r.claim.trim().slice(0, 400)}"\nAbout: ${r.kind === "self" ? "myself" : "the world"}\nMy confidence: ${esc(r.before)}% before questioning, ${esc(r.after ?? r.before)}% after.${qa ? "\nMy answers:\n" + qa : ""}`.slice(0, 1900);
 }
 function socSlider(id, v, label) {
   return `<p class="st-big">${label}</p>
@@ -3865,7 +3892,7 @@ function socSummary(r, saved) {
   const qs = socQs(r).filter((k) => (r.ans[k] || "").trim());
   return `<div class="st-card"><p class="eyebrow" id="soc-title">${saved ? esc(new Date(r.at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })) : "Untangle a thought"}</p>
     <p class="soc-claim">"${esc(r.claim)}"</p>
-    <div class="soc-move"><span class="soc-num sm">${r.before}%</span><span aria-hidden="true">&rarr;</span><span class="soc-num sm">${r.after ?? r.before}%</span></div>
+    <div class="soc-move"><span class="soc-num sm">${esc(r.before)}%</span><span aria-hidden="true">&rarr;</span><span class="soc-num sm">${esc(r.after ?? r.before)}%</span></div>
     <p>${esc(socMove(r))}</p>
     ${qs.length ? `<ol class="soc-qa">${qs.map((k) => `<li><p class="eyebrow">${esc(SOC_Q[k].lens)}</p><p class="q">${esc(SOC_Q[k].q)}</p><p>${esc(r.ans[k])}</p></li>`).join("")}</ol>` : `<p class="muted">No written answers this time. Thinking it through still counts.</p>`}
     <div class="cta-row">${askBtn(socPrompt(r), "Ask Perplexity to check it")}</div>
@@ -3897,7 +3924,7 @@ function socDraw() {
       ${r.mode === "full" ? `<div class="soc-opt"><p class="soc-lbl">Philosophers who ask questions <span class="muted">(Socrates is always included)</span></p><div class="chips" role="group" aria-label="Philosopher lenses">
         ${SOC_LENS.map(([id, nm]) => `<button class="chip" data-lens="${id}" aria-pressed="${r.lenses.includes(id)}">${nm}</button>`).join("")}
         <button class="chip" data-lens="all" aria-pressed="${r.lenses.length === SOC_LENS.length}">All of them</button></div></div>` : ""}
-      ${past.length ? `<section class="soc-jr"><h2>Claims journal</h2><ul>${past.map((x) => `<li><button data-socv="${x.id}"><span>${esc(x.claim.slice(0, 70))}${x.claim.length > 70 ? "…" : ""}</span><b>${x.before}% &rarr; ${x.after ?? x.before}%</b></button></li>`).join("")}</ul></section>` : ""}
+      ${past.length ? `<section class="soc-jr"><h2>Claims journal</h2><ul>${past.map((x) => `<li><button data-socv="${esc(x.id)}"><span>${esc(x.claim.slice(0, 70))}${x.claim.length > 70 ? "…" : ""}</span><b>${esc(x.before)}% &rarr; ${esc(x.after ?? x.before)}%</b></button></li>`).join("")}</ul></section>` : ""}
     </div>`;
     const ta = $("#soc-claim"); ta.oninput = () => { r.claim = ta.value; };
     $$("[data-kind]", body).forEach((b) => b.onclick = () => { r.kind = b.dataset.kind; r.lenses = SOC_DEF[r.kind].slice(); socDraw(); });
@@ -3916,7 +3943,7 @@ function socDraw() {
     body.innerHTML = `<div class="st-card"><p class="eyebrow" id="soc-title">${k === "before" ? "Before we start" : "After the questions"}</p>
       <p class="soc-claim">"${esc(r.claim)}"</p>
       ${socSlider("soc-r", k === "before" ? r.before : r.after, k === "before" ? "How sure are you that it's true?" : "Now how sure are you?")}
-      ${k === "after" ? `<p class="muted">You started at ${r.before}%. Moving is fine. Not moving is fine too.</p>` : ""}</div>`;
+      ${k === "after" ? `<p class="muted">You started at ${esc(r.before)}%. Moving is fine. Not moving is fine too.</p>` : ""}</div>`;
     const sl = $("#soc-r"); sl.oninput = () => { const v = +sl.value; if (k === "before") r.before = v; else r.after = v; $("#soc-r-o").textContent = v + "%"; $("#soc-r-w").textContent = socSure(v); };
     nx.textContent = k === "before" ? "Start questions" : "See the result";
   } else if (k === "end") {
@@ -3926,7 +3953,7 @@ function socDraw() {
     body.innerHTML = `<div class="st-card"><p class="eyebrow" id="soc-title">${esc(Q.lens)}${Q.lens === "The ladder" ? "" : " lens"}</p>
       <p class="soc-claim sm">"${esc(r.claim)}"</p>
       <p class="st-big">${esc(Q.q)}</p><p class="muted">${esc(Q.hint)}</p>
-      ${Q.quote || Q.para ? `<figure class="soc-quote"><blockquote>${esc(Q.quote || Q.para)}</blockquote><figcaption>— <a href="${Q.cite[1]}" target="_blank" rel="noopener">${esc(Q.cite[0])}</a></figcaption></figure>` : ""}
+      ${Q.quote || Q.para ? `<figure class="soc-quote"><blockquote>${esc(Q.quote || Q.para)}</blockquote><figcaption>— <a href="${esc(Q.cite[1])}" target="_blank" rel="noopener">${esc(Q.cite[0])}</a></figcaption></figure>` : ""}
       <label class="fld"><span>Your answer <em>(optional)</em></span><textarea id="soc-a" rows="4" placeholder="A few words is plenty.">${esc(r.ans[k] || "")}</textarea></label></div>`;
     const ta = $("#soc-a"); ta.oninput = () => { r.ans[k] = ta.value; };
     nx.textContent = qi === nq - 1 ? "Done questioning" : "Next question";
@@ -3986,7 +4013,7 @@ async function readBackup(f) {
   if (!isObj(d.state) || !Array.isArray(d.state.tasks) || !d.state.tasks.every(isObj)) return { ok: false, why: "That backup is damaged: its task list can't be read. Nothing was changed." };
   if (d.photos != null && (!isObj(d.photos) || !Object.entries(d.photos).every(([k, v]) => typeof v === "string" && !k.startsWith("_")))) return { ok: false, why: "That backup is damaged: some photos can't be read. Nothing was changed." };
   const cand = JSON.parse(JSON.stringify(d.state)), keep = S;
-  try { S = cand; S.ctx ||= { time: 30, energy: 2, cat: "any", est: ["time", "energy"] }; S.tasks.forEach((t) => { t.log ||= []; t.where ||= "any"; }); dtFix(); clkFix(); estFix(); S.cols ||= []; S.bak ||= { last: 0, base: Date.now(), snooze: 0, on: true }; }
+  try { S = cand; S.ctx ||= { time: 30, energy: 2, cat: "any", est: ["time", "energy"] }; S.tasks.forEach((t) => { if (!Array.isArray(t.log)) t.log = []; t.where ||= "any"; }); dtFix(); clkFix(); estFix(); S.cols ||= []; S.bak ||= { last: 0, base: Date.now(), snooze: 0, on: true }; }
   catch (_) { return { ok: false, why: "That backup couldn't be opened by this version of the app. Nothing was changed." }; }
   finally { S = keep; }
   delete cand.rsPrev; delete cand.ckUndo;
@@ -4194,7 +4221,7 @@ function rmStart() {
 }
 function isoShift(iso, n) { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d + n).toLocaleDateString("en-CA"); }
 const icsDate = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-const icsEsc = (x) => x.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+const icsEsc = (x) => String(x ?? "").replace(/\r\n?/g, "\n").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
 function icsFold(line) { // fold at 73 bytes, never inside a character
   const enc = new TextEncoder(), out = []; let cur = "", n = 0;
   for (const ch of line) { const b = enc.encode(ch).length; if (n + b > 73) { out.push(cur); cur = " "; n = 1; } cur += ch; n += b; }
@@ -4214,7 +4241,7 @@ function calPieces(t, st) {
 // One VEVENT (unfolded lines) with an alert at the time. A stable uid means re-importing updates instead of duplicating.
 function icsEvent(t, st, uidv) {
   const c = calPieces(t, st);
-  return ["BEGIN:VEVENT", `UID:${uidv}@mynextmove`, `DTSTAMP:${icsDate(new Date())}`, `DTSTART:${icsDate(st)}`, `DTEND:${icsDate(c.en)}`, `SUMMARY:${icsEsc(c.title)}`, `DESCRIPTION:${icsEsc(c.details)}`, `URL:${SHARE_URL}`, c.rr ? `RRULE:${c.rr}` : "",
+  return ["BEGIN:VEVENT", `UID:${icsEsc(uidv)}@mynextmove`, `DTSTAMP:${icsDate(new Date())}`, `DTSTART:${icsDate(st)}`, `DTEND:${icsDate(c.en)}`, `SUMMARY:${icsEsc(c.title)}`, `DESCRIPTION:${icsEsc(c.details)}`, `URL:${SHARE_URL}`, c.rr ? `RRULE:${c.rr}` : "",
     "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc(t.title)}`, "TRIGGER:PT0M", "END:VALARM", "END:VEVENT"].filter(Boolean);
 }
 function rmLinks() {
@@ -4238,7 +4265,7 @@ function rmLinks() {
   $("#rm-android").classList.toggle("primary", IS_ANDROID); $("#rm-ics").classList.toggle("primary", !IS_ANDROID); $("#rm-ics").classList.toggle("ghost", IS_ANDROID);
   // .ics with two alerts: 10 minutes before and at the time
   const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Spare Brain//EN", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
-    `UID:${t.id}-${st.getTime()}@mynextmove`, `DTSTAMP:${icsDate(new Date())}`, `DTSTART:${icsDate(st)}`, `DTEND:${icsDate(en)}`,
+    `UID:${icsEsc(t.id)}-${st.getTime()}@mynextmove`, `DTSTAMP:${icsDate(new Date())}`, `DTSTART:${icsDate(st)}`, `DTEND:${icsDate(en)}`,
     `SUMMARY:${icsEsc(title)}`, `DESCRIPTION:${icsEsc(details)}`, `URL:${SHARE_URL}`, rr ? `RRULE:${rr}` : "",
     "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc(t.title)}`, "TRIGGER:-PT10M", "END:VALARM",
     "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc(t.title)}`, "TRIGGER:PT0M", "END:VALARM",
@@ -4452,7 +4479,7 @@ const TOY_G = new Set(["stim", "caresense", "calm", "feeling", "criticism", "msm
 const TOY_Q = /fidget|stim|bubble|wrap|clicker|click|pop|toy|restless|antsy|fidgety|bored|tap game|busy hands|hands|spinner|spin|breath|box|calm down|focus|zen|rock garden|garden|sand|meditat/i;
 let toysFrom = "more", toyTask = null, toyN0 = 0;
 function toyRow(h) {
-  return `<nav class="toy-row" aria-label="Fidget toys">${h ? `<span class="toy-h">${esc(h)}</span>` : ""}<div class="toy-chips">${TOYS.map((t) => `<a class="toy-chip${t.k === "garden" && T2.gPending() ? " need" : ""}" href="#${t.h}" data-clk="${t.k}">${TOY_IC[t.k]}<span>${t.n}</span>${t.k === "garden" && T2.gPending() ? `<i class="sr"> (needs tending)</i>` : ""}</a>`).join("")}<a class="toy-chip all" href="#toys" data-go-toys><svg class="toy-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>All toys</span></a></div></nav>`;
+  return `<nav class="toy-row" aria-label="Fidget toys">${h ? `<span class="toy-h">${esc(h)}</span>` : ""}<div class="toy-chips">${TOYS.map((t) => `<a class="toy-chip${t.k === "garden" && T2.gPending() ? " need" : ""}" href="#${t.h}" data-clk="${esc(t.k)}">${TOY_IC[t.k]}<span>${t.n}</span>${t.k === "garden" && T2.gPending() ? `<i class="sr"> (needs tending)</i>` : ""}</a>`).join("")}<a class="toy-chip all" href="#toys" data-go-toys><svg class="toy-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>All toys</span></a></div></nav>`;
 }
 const TOY_CARD = () => `<section class="share-box toy-gcard"><div><h2>Fidget toys</h2><p class="muted sm">Not a guide, but maybe what you were after.</p></div>${toyRow("")}</section>`;
 function toyBrief() {
@@ -4473,8 +4500,8 @@ function toyDone() {
   complete(t, 0, true); toast("Fidget break done. Checked off."); return true;
 }
 function toyTile(t) {
-  const x = T2.stats(), extra = { breathe: x.br ? `${x.br} round${x.br === 1 ? "" : "s"} today` : "", focus: x.fo ? `${x.fo} min today` : "", spin: x.sp ? `Longest spin: ${Math.round(x.sp)}s` : "", garden: x.g ? "Needs tending" : x.days > 1 ? `Tended ${x.days} days running` : "" }[t.k];
-  return `<article class="toy-tile ${t.k}${t.k === "garden" && x.g ? " need" : ""}"><a class="toy-big" href="#${t.h}" data-clk="${t.k}">${TOY_IC[t.k]}<span class="toy-txt"><b>${t.n}</b><span class="muted sm">${t.d}</span>${extra ? `<span class="toy-x">${extra}</span>` : ""}</span></a><button class="btn ghost sm" data-toy-link="${t.k}">Copy link</button></article>`;
+  const x = T2.stats(), extra = { breathe: x.br ? `${esc(x.br)} round${x.br === 1 ? "" : "s"} today` : "", focus: x.fo ? `${esc(x.fo)} min today` : "", spin: x.sp ? `Longest spin: ${Math.round(x.sp)}s` : "", garden: x.g ? "Needs tending" : x.days > 1 ? `Tended ${esc(x.days)} days running` : "" }[t.k];
+  return `<article class="toy-tile ${t.k}${t.k === "garden" && x.g ? " need" : ""}"><a class="toy-big" href="#${t.h}" data-clk="${esc(t.k)}">${TOY_IC[t.k]}<span class="toy-txt"><b>${t.n}</b><span class="muted sm">${t.d}</span>${extra ? `<span class="toy-x">${extra}</span>` : ""}</span></a><button class="btn ghost sm" data-toy-link="${esc(t.k)}">Copy link</button></article>`;
 }
 const tsBox = () => `<div class="share-box"><div><h2>Text size</h2><p class="muted sm">Large and Larger make all text and buttons bigger.</p></div><div class="chips" role="radiogroup" aria-label="Text size">${[[1, "Normal"], [1.12, "Large"], [1.25, "Larger"]].map(([v, l]) => `<button role="radio" aria-checked="${(S.ts || 1) === v}" data-ts="${v}">${l}</button>`).join("")}</div></div>`;
 /* Health and Toolbox tabs */
@@ -4484,7 +4511,7 @@ const HN_SEASON = [[[11, 0, 1], ["homeflu", "homecold", "homesickms"]], [[2, 3, 
 function vHealth() {
   const H = GUIDES.filter((g) => g.grp === "isit" && !meHide(g));
   const HN = GUIDES.filter((g) => g.grp === "home" && !meHide(g));
-  const li = (g) => `<li><button class="nd" data-guide="${g.id}"><span class="nd-t">${esc(g.title)}</span><span class="nd-s">${esc(g.short)}</span></button></li>`;
+  const li = (g) => `<li><button class="nd" data-guide="${esc(g.id)}"><span class="nd-t">${esc(g.title)}</span><span class="nd-s">${esc(g.short)}</span></button></li>`;
   const mo = new Date().getMonth(), want = (HN_SEASON.find(([M]) => M.includes(mo)) || [, []])[1];
   const pick = want.map((id) => HN.find((g) => g.id === id)).filter(Boolean), restN = HN.filter((g) => !pick.includes(g));
   const h0 = H.filter((g) => g.id === "isitstart"), restH = H.filter((g) => g.id !== "isitstart");
@@ -4499,7 +4526,7 @@ function vHealth() {
       ${NMT.hrow()}
       ${SLP.hrow()}
       ${MEDS.row()}
-      <div class="hb-row"><div><b>Skin, hair & nails</b><p class="muted sm">${(S.skin || []).length ? `${S.skin.length} photo${S.skin.length === 1 ? "" : "s"}. ` : ""}Dated photos of one concern, like a mole, rash or nail mark, to compare or ask Perplexity about. Saved on this phone only.</p></div><button class="btn ghost" data-go-skin>Open</button></div>
+      <div class="hb-row"><div><b>Skin, hair & nails</b><p class="muted sm">${(S.skin || []).length ? `${esc(S.skin.length)} photo${S.skin.length === 1 ? "" : "s"}. ` : ""}Dated photos of one concern, like a mole, rash or nail mark, to compare or ask Perplexity about. Saved on this phone only.</p></div><button class="btn ghost" data-go-skin>Open</button></div>
       ${PER.row()}
       ${NIGHT.row()}
       ${STIM.row()}
@@ -4526,7 +4553,7 @@ function vSpot() {
       <div class="pf-nav"><button class="btn ghost" type="button" data-sp="cancel">Cancel</button><button class="btn primary lg" type="submit">Save</button></div>
       ${d.old ? `<div class="cta-row"><button class="btn ghost sm danger" type="button" data-sp="del">Delete</button></div>` : ""}</form>`
     : `<div class="cta-row"><button class="btn primary" data-sp="add">Add where I stored it</button><button class="btn ghost" data-sp="look">Add how it should look</button></div>`;
-  const it = (x) => `<li class="sp-it sp-wr" data-sp-s="${esc(((x.n || "") + " " + (x.w || "") + " " + (x.nt || "")).toLowerCase())}">${x.pic ? NMPic.thumb(x.pic, x.n, x.ar, "lg") : `<span class="pic-th lg none" aria-hidden="true"></span>`}<div><b>${esc(x.n)}</b>${x.w ? `<span class="sm">${esc(x.w)}</span>` : ""}${x.nt ? `<span class="sm">${esc(x.nt)}</span>` : ""}<span class="muted sm">Saved ${esc(new Date(x.at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }))}</span></div><div class="cta-row sp-acts"><button class="btn ghost sm" data-sp-ed="${esc(x.id)}" aria-label="Edit ${esc(x.n)}">Edit</button>${x.kd === "look" && x.pic ? `<label class="btn ghost sm"><input type="file" accept="image/*" capture="environment" class="sr" data-sp-now="${esc(x.id)}" aria-label="Compare ${esc(x.n)} with a photo of now">Compare with now</label>` : ""}</div>${spNow?.id === x.id ? `<div class="sp-cmp" id="sp-cmp" tabindex="-1"><div class="ph-side"><figure>${NMPic.thumb(x.pic, x.n + ", how it should look", x.ar, "ph-big")}<figcaption class="sm">How it should look</figcaption></figure><figure><img class="ph-now" src="${spNow.data}" alt="${esc(x.n)}, how it is now"><figcaption class="sm">Now. This photo isn't saved.</figcaption></figure></div><button type="button" class="btn ghost sm" data-sp="done">Close comparison</button></div>` : ""}</li>`;
+  const it = (x) => `<li class="sp-it sp-wr" data-sp-s="${esc(((x.n || "") + " " + (x.w || "") + " " + (x.nt || "")).toLowerCase())}">${x.pic ? NMPic.thumb(x.pic, x.n, x.ar, "lg") : `<span class="pic-th lg none" aria-hidden="true"></span>`}<div><b>${esc(x.n)}</b>${x.w ? `<span class="sm">${esc(x.w)}</span>` : ""}${x.nt ? `<span class="sm">${esc(x.nt)}</span>` : ""}<span class="muted sm">Saved ${esc(new Date(x.at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }))}</span></div><div class="cta-row sp-acts"><button class="btn ghost sm" data-sp-ed="${esc(x.id)}" aria-label="Edit ${esc(x.n)}">Edit</button>${x.kd === "look" && x.pic ? `<label class="btn ghost sm"><input type="file" accept="image/*" capture="environment" class="sr" data-sp-now="${esc(x.id)}" aria-label="Compare ${esc(x.n)} with a photo of now">Compare with now</label>` : ""}</div>${spNow?.id === x.id ? `<div class="sp-cmp" id="sp-cmp" tabindex="-1"><div class="ph-side"><figure>${NMPic.thumb(x.pic, x.n + ", how it should look", x.ar, "ph-big")}<figcaption class="sm">How it should look</figcaption></figure><figure><img class="ph-now" src="${esc(spNow.data)}" alt="${esc(x.n)}, how it is now"><figcaption class="sm">Now. This photo isn't saved.</figcaption></figure></div><button type="button" class="btn ghost sm" data-sp="done">Close comparison</button></div>` : ""}</li>`;
   const A = L.filter((x) => x.kd !== "look"), B = L.filter((x) => x.kd === "look"), ul = (h, X) => X.length ? `<section class="sp-sec"><h2>${h}</h2><ul class="sp-list">${X.map(it).join("")}</ul></section>` : "";
   return `<section class="list-h"><div><h1>Where I put it</h1><p class="muted">Keep a photo of where something is stored, or of how something should look. Give it a name so you can search for it later. Saved on this phone only.</p></div></section>
     ${form}
@@ -4593,11 +4620,11 @@ function vToys() {
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
   return `<section class="list-h"><div><h1>Fidget toys</h1><p class="muted">Something for your hands, or for slowing down. Your scores and settings stay on this phone.</p></div></section>
     ${PET.tile()}
-    <p class="toy-stat"><span><b>${n.toLocaleString()}</b> clicks, pops, and taps today</span><span><b>${best.toLocaleString()}</b> best Tap game score</span></p>
+    <p class="toy-stat"><span><b>${esc(n.toLocaleString())}</b> clicks, pops, and taps today</span><span><b>${esc(best.toLocaleString())}</b> best Tap game score</span></p>
     ${[["Busy hands", 0], ["Slow down", 1]].map(([h, c]) => `<h2 class="toy-gh">${h}</h2><div class="toy-grid">${TOYS.filter((t) => !!t.calm === !!c).map(toyTile).join("")}</div>`).join("")}
     <section class="share-box"><div><h2>Fidget break task for your List</h2><p class="muted sm">Adds a 5-minute task called Fidget break to your List. Tapping Start on the task opens a toy. The task checks itself off after about 10 clicks, a minute of breathing, or a little raking.</p></div><button class="btn primary" id="toy-add" ${on ? "disabled" : ""}>${on ? "Already on your List" : "Add to my List"}</button></section>
     <section class="share-box"><div><h2>Open a toy from your home screen</h2><p class="muted sm">${ios ? "iPhone doesn't offer icon shortcuts for web apps. The fastest way is the Toys tab at the bottom of the screen. Or bookmark one of the toy links below in Safari." : "If Spare Brain is on your home screen, press and hold the Spare Brain icon. A menu pops up with Clicker, Bubble wrap, Breathe, and Rock garden."}</p></div></section>
-    <p class="muted sm toy-urls">Links that open each toy directly: ${TOYS.map((t) => `<a href="#${t.h}" data-clk="${t.k}">/#${t.h}</a>`).join(" · ")} · <a href="#toys" data-go-toys>/#toys</a></p>`;
+    <p class="muted sm toy-urls">Links that open each toy directly: ${TOYS.map((t) => `<a href="#${t.h}" data-clk="${esc(t.k)}">/#${t.h}</a>`).join(" · ")} · <a href="#toys" data-go-toys>/#toys</a></p>`;
 }
 function bToys(m) {
   $$("[data-toy-link]", m).forEach((b) => b.onclick = () => toyCopy(b.dataset.toyLink));
@@ -4654,7 +4681,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 27, 2026 (340)";
+const APP_VER = "Dec 27, 2026 (341)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -4897,11 +4924,11 @@ document.addEventListener("click", (e) => {
 });
 (function micTitle() { const i = document.getElementById("f-title"); if (!i || !SRec || i.parentElement.classList.contains("mic-row")) return; const w = document.createElement("span"); w.className = "mic-row"; i.parentNode.insertBefore(w, i); w.appendChild(i); w.insertAdjacentHTML("beforeend", micBtn("f-title")); })();
 function allTimedIcs(aEl) {
-  const T = S.tasks.filter((t) => !t.done && !t.later && t.due && t.at);
+  const T = S.tasks.filter((t) => !t.done && !t.later && t.due && t.at && !isNaN(new Date(t.due + "T00:00")) && /^\d{1,2}:\d{2}$/.test(t.at)); /* v341: a damaged date or time is left out instead of stopping the whole file */
   if (!T.length) { aEl.removeAttribute("href"); return 0; }
   const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Spare Brain//Tasks//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
-  for (const t of T) { const [h, mi] = t.at.split(":").map(Number), st = new Date(t.due + "T00:00"); st.setHours(h, mi, 0, 0); const en = new Date(st.getTime() + Math.max(15, t.mins || 15) * 6e4);
-    L.push("BEGIN:VEVENT", `UID:${t.id}-all@mynextmove`, `DTSTAMP:${icsDate(new Date())}`, `DTSTART:${icsDate(st)}`, `DTEND:${icsDate(en)}`, `SUMMARY:${icsEsc(t.title)}`, `DESCRIPTION:${icsEsc((t.notes || "").slice(0, 300))}`, t.rep > 0 ? `RRULE:FREQ=DAILY;INTERVAL=${t.rep}` : "",
+  for (const t of T) { const [h, mi] = t.at.split(":").map(Number), st = new Date(t.due + "T00:00"); st.setHours(h, mi, 0, 0); const en = new Date(st.getTime() + Math.max(15, +t.mins || 15) * 6e4);
+    L.push("BEGIN:VEVENT", `UID:${icsEsc(t.id)}-all@mynextmove`, `DTSTAMP:${icsDate(new Date())}`, `DTSTART:${icsDate(st)}`, `DTEND:${icsDate(en)}`, `SUMMARY:${icsEsc(t.title)}`, `DESCRIPTION:${icsEsc(String(t.notes || "").slice(0, 300))}`, t.rep > 0 ? `RRULE:FREQ=DAILY;INTERVAL=${t.rep}` : "",
       "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc(t.title)}`, "TRIGGER:-PT10M", "END:VALARM", "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc(t.title)}`, "TRIGGER:PT0M", "END:VALARM", "END:VEVENT"); }
   L.push("END:VCALENDAR");
   const old = aEl.href; if (old && old.startsWith("blob:")) URL.revokeObjectURL(old);

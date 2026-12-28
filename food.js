@@ -161,7 +161,7 @@ const SRC = {
   usda: ["USDA FoodData Central", "https://fdc.nal.usda.gov/"],
   off: ["Open Food Facts", "https://world.openfoodfacts.org/"],
 };
-const a = (k) => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`;
+const a = (k) => `<a href="${esc(SRC[k][1])}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`;
 
 const MODES = [["protein", "Protein only", "One number a day. Simple, and the one that matters most for keeping muscle."],
   ["cal", "Calories and protein", "For losing, gaining, or holding weight on purpose."],
@@ -415,9 +415,9 @@ function vSetup() {
     <div class="fd-grid">
       <label class="fld"><span>Height, feet</span><input id="fd-ft" type="number" inputmode="numeric" min="3" max="8" value="${ft}"></label>
       <label class="fld"><span>Inches</span><input id="fd-in" type="number" inputmode="numeric" min="0" max="11" value="${inch}"></label>
-      <label class="fld"><span>Weight, lb</span><input id="fd-wt" type="number" inputmode="decimal" min="60" max="800" value="${p.wt || ""}"></label>
-      <label class="fld"><span>Age</span><input id="fd-age" type="number" inputmode="numeric" min="10" max="110" value="${p.age || ""}"></label>
-      <label class="fld fd-wide"><span>Waist, inches <em>(optional)</em></span><input id="fd-waist" type="number" inputmode="decimal" min="20" max="80" value="${p.waist || ""}" placeholder="Around your belly, just above the hip bones"></label>
+      <label class="fld"><span>Weight, lb</span><input id="fd-wt" type="number" inputmode="decimal" min="60" max="800" value="${esc(p.wt || "")}"></label>
+      <label class="fld"><span>Age</span><input id="fd-age" type="number" inputmode="numeric" min="10" max="110" value="${esc(p.age || "")}"></label>
+      <label class="fld fd-wide"><span>Waist, inches <em>(optional)</em></span><input id="fd-waist" type="number" inputmode="decimal" min="20" max="80" value="${esc(p.waist || "")}" placeholder="Around your belly, just above the hip bones"></label>
     </div>
     <h2 class="fd-h2">Body type for the formula</h2><p class="muted sm">The calorie formula differs by sex. Pick "not sure" to use the middle.</p>${rad("sex", [["m", "Male"], ["f", "Female"], ["", "Not sure or skip"]], p.sex || "")}
     <h2 class="fd-h2">How active, most days</h2>${rad("act", ACTS.map(([k, t]) => [k, t]), p.act || "sit")}<p class="muted sm" id="fd-actd">${esc(actD)}</p>
@@ -452,22 +452,22 @@ function vGuide() {
   const bodyL = noCal() ? "" : `<section class="fd-card"><h2>Body</h2>
       <p>BMI <b>${G.bmi.toFixed(1)}</b>, in the CDC's "${esc(G.cat)}" range. ${a("bmi")}.</p>
       <p class="muted sm">BMI is a rough screen. It can't tell muscle from fat and can mislead for athletes, older adults, and some bodies. ${a("bmi2")}.</p>
-      ${G.p.waist ? `<p>Waist <b>${G.p.waist} in</b>. ${((w, sx) => sx ? (w > (sx === "f" ? 35 : 40) ? `That's above the ${sx === "f" ? 35 : 40} in mark where health risks start to climb.` : `Under the ${sx === "f" ? 35 : 40} in risk mark.`) : w > 40 ? "That's above both risk marks (35 in for women, 40 in for men) where health risks start to climb." : w > 35 ? "That's between the risk marks (35 in for women, 40 in for men) where health risks start to climb." : "Under both risk marks (35 in for women, 40 in for men).")(G.p.waist, G.p.sex)} ${a("waist")}.</p>` : ""}</section>`;
-  const macroL = md === "macro" && !noCal() ? `<section class="fd-card"><h2>Carbs and fat</h2><p>Carbs <b>${G.cLo} to ${G.cHi} g</b> (45 to 65% of calories). Fat <b>${G.fLo} to ${G.fHi} g</b> (20 to 35%). Protein can be 10 to 35%. ${a("amdr")}.</p></section>` : "";
+      ${G.p.waist ? `<p>Waist <b>${esc(G.p.waist)} in</b>. ${((w, sx) => sx ? (w > (sx === "f" ? 35 : 40) ? `That's above the ${sx === "f" ? 35 : 40} in mark where health risks start to climb.` : `Under the ${sx === "f" ? 35 : 40} in risk mark.`) : w > 40 ? "That's above both risk marks (35 in for women, 40 in for men) where health risks start to climb." : w > 35 ? "That's between the risk marks (35 in for women, 40 in for men) where health risks start to climb." : "Under both risk marks (35 in for women, 40 in for men).")(G.p.waist, G.p.sex)} ${a("waist")}.</p>` : ""}</section>`;
+  const macroL = md === "macro" && !noCal() ? `<section class="fd-card"><h2>Carbs and fat</h2><p>Carbs <b>${esc(G.cLo)} to ${esc(G.cHi)} g</b> (45 to 65% of calories). Fat <b>${esc(G.fLo)} to ${esc(G.fHi)} g</b> (20 to 35%). Protein can be 10 to 35%. ${a("amdr")}.</p></section>` : "";
   return `${topBar("Food")}<p class="eyebrow">Food</p><h1>Your numbers</h1>
     <p class="muted">Estimates from accepted standards, adjusted with your answers.</p>
-    <section class="fd-card"><h2>Protein</h2><p><b>${G.pLo === G.pHi ? G.pLo : `${G.pLo} to ${G.pHi}`} g a day.</b> ${whyP}</p>
+    <section class="fd-card"><h2>Protein</h2><p><b>${G.pLo === G.pHi ? G.pLo : `${esc(G.pLo)} to ${esc(G.pHi)}`} g a day.</b> ${whyP}</p>
       ${G.refUsed ? `<p class="muted sm">For higher BMIs this counts the weight at BMI 30 for your height plus part of the weight above it (${r0(G.ref / 0.45359237)} lb in all), so the target rises with your weight but is not inflated by body fat.</p>` : ""}
       <p class="muted sm">Spread it out: a palm-sized portion of meat, fish, eggs, dairy, tofu, or beans at each meal gets most people there.</p></section>
     ${kcalL}${macroL}
-    <section class="fd-card"><h2>Fiber</h2><p>About <b>${G.fiber} g</b> a day (14 g per 1,000 calories). ${a("fiber")}.</p></section>
+    <section class="fd-card"><h2>Fiber</h2><p>About <b>${esc(G.fiber)} g</b> a day (14 g per 1,000 calories). ${a("fiber")}.</p></section>
     ${bodyL}
     ${N.length ? `<section class="fd-card"><h2>Because of what you told me</h2><ul class="fd-ul">${N.map((x) => `<li>${x}</li>`).join("")}</ul></section>` : ""}
     <section class="fd-card"><h2>Targets in use</h2><p class="muted sm">Numbers you type in replace the estimates. Leave a box blank to use the estimate.</p>
       <div class="fd-grid">
-        <label class="fld"><span>Protein, g</span><input id="fd-gp" type="number" inputmode="numeric" min="0" max="400" value="${f.goals?.p || ""}" placeholder="${G.sug.p}"></label>
-        ${md !== "protein" ? `<label class="fld"><span>Calories</span><input id="fd-gk" type="number" inputmode="numeric" min="0" max="8000" value="${f.goals?.kcal || ""}" placeholder="${G.sug.kcal}"></label>` : ""}
-        ${md === "macro" ? `<label class="fld"><span>Carbs, g</span><input id="fd-gc" type="number" inputmode="numeric" min="0" max="900" value="${f.goals?.c || ""}" placeholder="${G.sug.c}"></label><label class="fld"><span>Fat, g</span><input id="fd-gf" type="number" inputmode="numeric" min="0" max="400" value="${f.goals?.f || ""}" placeholder="${G.sug.f}"></label>` : ""}
+        <label class="fld"><span>Protein, g</span><input id="fd-gp" type="number" inputmode="numeric" min="0" max="400" value="${esc(f.goals?.p || "")}" placeholder="${esc(G.sug.p)}"></label>
+        ${md !== "protein" ? `<label class="fld"><span>Calories</span><input id="fd-gk" type="number" inputmode="numeric" min="0" max="8000" value="${esc(f.goals?.kcal || "")}" placeholder="${esc(G.sug.kcal)}"></label>` : ""}
+        ${md === "macro" ? `<label class="fld"><span>Carbs, g</span><input id="fd-gc" type="number" inputmode="numeric" min="0" max="900" value="${esc(f.goals?.c || "")}" placeholder="${esc(G.sug.c)}"></label><label class="fld"><span>Fat, g</span><input id="fd-gf" type="number" inputmode="numeric" min="0" max="400" value="${esc(f.goals?.f || "")}" placeholder="${esc(G.sug.f)}"></label>` : ""}
       </div>
       ${tgtNotes(G, true)}
       <div class="dc-nav"><button type="button" class="btn primary lg" data-fdgsave>Save and start logging</button><button type="button" class="btn ghost lg" data-fdgo="setup">Change my answers</button></div></section>
@@ -487,7 +487,7 @@ function vHome() {
   const f = F(), md = mode(), g = goals(), L = dayLog(dayIso()), T = tot(L), U = usual();
   const dl = dOff === 0 ? "Today" : dOff === -1 ? "Yesterday" : new Date(dayIso() + "T12:00").toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
   const G = calc();
-  const pR = G && G.pLo !== G.pHi ? `Suggested range ${G.pLo} to ${G.pHi} g` : "";
+  const pR = G && G.pLo !== G.pHi ? `Suggested range ${esc(G.pLo)} to ${esc(G.pHi)} g` : "";
   return `${topBar(backLbl())}<p class="eyebrow">Health</p><h1>Food</h1>
     <div class="fd-day"><button type="button" class="btn ghost sm" data-fdday="-1" aria-label="Day before"${dOff <= -6 ? " disabled" : ""}>‹</button><b>${esc(dl)}</b><button type="button" class="btn ghost sm" data-fdday="1" aria-label="Day after"${dOff >= 0 ? " disabled" : ""}>›</button></div>
     ${dOff === 0 && H.mealCard ? H.mealCard() : ""}
@@ -496,13 +496,13 @@ function vHome() {
       ${md !== "protein" ? bar("Calories", T.k, g.kcal, "", "", T.miss.k) : ""}
       ${md === "macro" ? bar("Carbs", T.c, g.c, "g", "", T.miss.c) + bar("Fat", T.f, g.f, "g", "", T.miss.f) : ""}
       ${G ? tgtNotes(G, false) : ""}
-      ${L.length ? `<p class="muted fine">Fiber so far: ${r0(T.fi)} g${G ? ` of about ${G.fiber}` : ""}.${T.miss.fi ? " Some foods don't list fiber." : ""}</p>` : ""}
+      ${L.length ? `<p class="muted fine">Fiber so far: ${r0(T.fi)} g${G ? ` of about ${esc(G.fiber)}` : ""}.${T.miss.fi ? " Some foods don't list fiber." : ""}</p>` : ""}
     </section>
     ${sugCard(T, g, md)}
     <div class="fd-add"><button type="button" class="btn primary" data-fdgo="scan">Scan a barcode</button><button type="button" class="btn ghost" data-fdgo="find">Find a food</button><button type="button" class="btn ghost" data-fdgo="label">From a label</button><button type="button" class="btn ghost" data-shop-open>Shopping list</button></div>
     ${U.length ? `<h2 class="fd-h2">Your usual</h2><p class="muted sm">One tap adds one serving.</p><div class="chips fd-us">${U.map((it, i) => `<button type="button" data-fdus="${i}">${esc(it.name)}</button>`).join("")}</div>` : ""}
     <h2 class="fd-h2">${esc(dl)}'s food</h2>
-    ${L.length ? `<ul class="fd-log">${L.map((e) => `<li><div><b>${esc(e.name)}</b><span class="muted sm">${e.n !== 1 ? `${e.n} × ` : ""}${esc(e.por || "")} · ${esc(amt(e))}</span></div><button type="button" class="btn ghost sm" data-fddel="${e.at}" aria-label="Remove ${esc(e.name)}">Remove</button></li>`).join("")}</ul>` : `<p class="muted sm">Nothing logged ${dOff === 0 ? "yet today" : "that day"}. Anything counts; a rough guess beats nothing.</p>`}
+    ${L.length ? `<ul class="fd-log">${L.map((e) => `<li><div><b>${esc(e.name)}</b><span class="muted sm">${e.n !== 1 ? `${esc(e.n)} × ` : ""}${esc(e.por || "")} · ${esc(amt(e))}</span></div><button type="button" class="btn ghost sm" data-fddel="${esc(e.at)}" aria-label="Remove ${esc(e.name)}">Remove</button></li>`).join("")}</ul>` : `<p class="muted sm">Nothing logged ${dOff === 0 ? "yet today" : "that day"}. Anything counts; a rough guess beats nothing.</p>`}
     ${noCal() ? "" : wtCard()}
     <div class="dc-nav"><button type="button" class="btn ghost lg" data-fdgo="guide">Your numbers and why</button><button type="button" class="btn ghost lg" data-fdgo="setup">Change what I track</button><button type="button" class="btn ghost lg" data-stim>Caffeine and stimulants</button></div>
     <p class="muted fine">Built-in foods: ${a("usda")}. Barcodes and online search: ${a("off")}, a free shared database, so check the numbers against the label. Online search also uses ${a("usda")}.</p>${NOTMED}`;
@@ -510,7 +510,7 @@ function vHome() {
 
 function wtCard() {
   const W = F().wt, last = W[W.length - 1], tr = trend();
-  return `<section class="fd-card fd-wtc"><div class="hb-row fd-wtr"><div><b>Weekly weigh-in</b><p class="muted sm">${last ? `Last: ${last.lb} lb, ${esc(rel(last.d))}.${tr ? " " + esc(tr.txt) : ""}` : "Once a week is plenty. Same scale, same time of day."}</p></div><button type="button" class="btn ghost" data-fdgo="wt">${last ? "Open" : "Weigh in"}</button></div></section>`;
+  return `<section class="fd-card fd-wtc"><div class="hb-row fd-wtr"><div><b>Weekly weigh-in</b><p class="muted sm">${last ? `Last: ${esc(last.lb)} lb, ${esc(rel(last.d))}.${tr ? " " + esc(tr.txt) : ""}` : "Once a week is plenty. Same scale, same time of day."}</p></div><button type="button" class="btn ghost" data-fdgo="wt">${last ? "Open" : "Weigh in"}</button></div></section>`;
 }
 const rel = (d) => { const n = Math.round((new Date(today() + "T12:00") - new Date(d + "T12:00")) / 864e5); return n === 0 ? "today" : n === 1 ? "yesterday" : `${n} days ago`; };
 function trend() { // lb per week over the last 5 weeks, by least squares
@@ -529,9 +529,9 @@ function chart() {
   const px = (d) => 12 + ((new Date(d + "T12:00").getTime() - t0) / Math.max(1, t1 - t0)) * (w - 24), py = (v) => 10 + (1 - (v - lo) / (hi - lo)) * (h - 28);
   // smoothed line: running average of up to 3 weigh-ins
   const sm = W.map((x, i) => { const s = W.slice(Math.max(0, i - 2), i + 1); return [px(x.d), py(s.reduce((a2, b) => a2 + +b.lb, 0) / s.length)]; });
-  return `<svg class="fd-ch" viewBox="0 0 ${w} ${h}" role="img" aria-label="Weight from ${W[0].lb} to ${W[W.length - 1].lb} lb">
+  return `<svg class="fd-ch" viewBox="0 0 ${w} ${h}" role="img" aria-label="Weight from ${esc(W[0].lb)} to ${esc(W[W.length - 1].lb)} lb">
     <polyline fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${sm.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ")}"/>
-    <text x="${(px(W[0].d) + 8).toFixed(1)}" y="${(py(+W[0].lb) - 6).toFixed(1)}" class="fd-cht">${W[0].lb}</text><text x="${(px(W[W.length - 1].d) - 8).toFixed(1)}" y="${Math.min(h - 18, py(+W[W.length - 1].lb) + 16).toFixed(1)}" text-anchor="end" class="fd-cht">${W[W.length - 1].lb}</text>
+    <text x="${(px(W[0].d) + 8).toFixed(1)}" y="${(py(+W[0].lb) - 6).toFixed(1)}" class="fd-cht">${esc(W[0].lb)}</text><text x="${(px(W[W.length - 1].d) - 8).toFixed(1)}" y="${Math.min(h - 18, py(+W[W.length - 1].lb) + 16).toFixed(1)}" text-anchor="end" class="fd-cht">${esc(W[W.length - 1].lb)}</text>
     ${W.map((x) => `<circle cx="${px(x.d).toFixed(1)}" cy="${py(+x.lb).toFixed(1)}" r="3.5" fill="var(--mu)"/>`).join("")}
     <text x="12" y="${h - 4}" class="fd-cht">${esc(new Date(W[0].d + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }))}</text>
     <text x="${w - 12}" y="${h - 4}" text-anchor="end" class="fd-cht">${esc(new Date(W[W.length - 1].d + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }))}</text></svg>`;
@@ -541,12 +541,12 @@ function vWt() {
   const W = F().wt, last = W[W.length - 1], tr = trend(), G = calc(), mine = W.find((w) => w.d === today());
   return `${topBar(from === "dc" ? "Health check" : "Food")}<p class="eyebrow">Food</p><h1>Weekly weigh-in</h1>
     <p class="muted">Weight bounces 2 to 4 lb day to day from water and salt. The trend over weeks is what counts.</p>
-    <div class="fd-grid"><label class="fld"><span>Weight today, lb</span><input id="fd-lb" type="number" inputmode="decimal" min="60" max="800" step="0.1" value="${mine ? mine.lb : ""}" placeholder="${last ? last.lb : ""}"></label>
-      <label class="fld"><span>Waist, in <em>(optional)</em></span><input id="fd-wa" type="number" inputmode="decimal" min="20" max="80" step="0.5" value="${mine?.waist || ""}"></label></div>
+    <div class="fd-grid"><label class="fld"><span>Weight today, lb</span><input id="fd-lb" type="number" inputmode="decimal" min="60" max="800" step="0.1" value="${mine ? esc(mine.lb) : ""}" placeholder="${last ? esc(last.lb) : ""}"></label>
+      <label class="fld"><span>Waist, in <em>(optional)</em></span><input id="fd-wa" type="number" inputmode="decimal" min="20" max="80" step="0.5" value="${esc(mine?.waist || "")}"></label></div>
     <div class="dc-nav"><button type="button" class="btn primary lg" data-fdwsave>${mine ? "Update today's" : "Save"}</button></div>
     ${W.length >= 2 ? `<section class="fd-card"><h2>Your trend</h2>${chart()}<p>${tr ? esc(tr.txt) : "A few more weigh-ins over a couple of weeks and a trend shows here."}</p>
       ${tr && tr.fast ? `<p class="fd-note sm">That's faster than the 1 to 2 lb a week usually advised. Mention it to your doctor${G?.c.has("glp") ? ", especially on a GLP-1, and keep protein up" : ""}. ${a("nhlbi")}.</p>` : ""}</section>` : ""}
-    ${W.length ? `<ul class="hx-list">${W.slice(-6).reverse().map((w) => `<li><b>${esc(new Date(w.d + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }))}</b><span>${w.lb} lb${w.waist ? ` · waist ${w.waist} in` : ""}</span></li>`).join("")}</ul>` : ""}
+    ${W.length ? `<ul class="hx-list">${W.slice(-6).reverse().map((w) => `<li><b>${esc(new Date(w.d + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }))}</b><span>${esc(w.lb)} lb${w.waist ? ` · waist ${esc(w.waist)} in` : ""}</span></li>`).join("")}</ul>` : ""}
     <p class="muted fine">Saving updates the weight your numbers are based on.</p>${NOTMED}`;
 }
 
@@ -835,8 +835,8 @@ function bindPicks(m) { $$("[data-fdpick]", m).forEach((b) => b.onclick = () => 
 
 /* ---------- hooks for Health, the daily check, and history ---------- */
 const on = () => !!F().prof;
-const row = () => `<div class="hb-row"><div><b>Food</b><p class="muted sm">${on() ? (() => { const T = tot(dayLog(today())); return `Today: ${r0(T.p)} of ${goals().p} g protein${mode() !== "protein" ? `, ${num(T.k)} cal` : ""}.`; })() : "Track protein, or calories, protein, carbs, and fat. Scan barcodes. Optional weekly weigh-in."}</p></div><button class="btn ghost" data-food>${on() ? "Open" : "Set up"}</button></div>`;
-function dcLine() { if (!on()) return ""; const T = tot(dayLog(today())); return `<p class="muted sm fd-dcl">Protein logged so far today: <b>${r0(T.p)} of ${goals().p} g</b>. <button type="button" class="linkish" data-food>Log food</button></p>`; }
+const row = () => `<div class="hb-row"><div><b>Food</b><p class="muted sm">${on() ? (() => { const T = tot(dayLog(today())); return `Today: ${r0(T.p)} of ${esc(goals().p)} g protein${mode() !== "protein" ? `, ${num(T.k)} cal` : ""}.`; })() : "Track protein, or calories, protein, carbs, and fat. Scan barcodes. Optional weekly weigh-in."}</p></div><button class="btn ghost" data-food>${on() ? "Open" : "Set up"}</button></div>`;
+function dcLine() { if (!on()) return ""; const T = tot(dayLog(today())); return `<p class="muted sm fd-dcl">Protein logged so far today: <b>${r0(T.p)} of ${esc(goals().p)} g</b>. <button type="button" class="linkish" data-food>Log food</button></p>`; }
 function wtDue() { const f = F(); if (!on() || !f.wtOn || noCal()) return false; const l = f.wt[f.wt.length - 1]; return !l || l.d <= isoOff(-7); }
 const fmtD = (iso) => new Date(iso + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
 function stats(fromD) {
@@ -851,13 +851,13 @@ function hist() {
   return `<section class="fx-sec fd-hx"><h2>Food and weight</h2>
     ${s.n ? `<p class="muted sm">Logged food on ${s.n} of the last 30 days. Missed days are fine.</p>
     <ul class="hx-stats"><li><b>${r0(s.p)}</b><span>avg g protein, logged days</span></li><li><b>${s.hit}</b><span>days at your current protein target</span></li>${md !== "protein" ? `<li><b>${num(s.k)}</b><span>avg calories, logged days</span></li>` : ""}</ul>` : `<p class="muted sm">No food logged in the last 30 days.</p>`}
-    ${!noCal() && W.length ? `<p class="muted sm">Weight: ${W[W.length - 1].lb} lb on ${esc(fmtD(W[W.length - 1].d))}.${tr ? " " + esc(tr.txt) : ""}</p>${W.length >= 2 ? chart() : ""}` : ""}
+    ${!noCal() && W.length ? `<p class="muted sm">Weight: ${esc(W[W.length - 1].lb)} lb on ${esc(fmtD(W[W.length - 1].d))}.${tr ? " " + esc(tr.txt) : ""}</p>${W.length >= 2 ? chart() : ""}` : ""}
     <div class="cta-row"><button class="btn ghost" data-food>Open food</button></div></section>`;
 }
 function lines(fromD) {
   if (!on()) return [];
   const s = stats(fromD), L = [], md = mode();
-  if (s.n) L.push(`Food log: ${s.n} day${s.n === 1 ? "" : "s"} logged. Average protein ${r0(s.p)} g a day (current target ${goals().p} g)${md !== "protein" ? `, average ${num(s.k)} calories` : ""}, on logged days.`);
+  if (s.n) L.push(`Food log: ${s.n} day${s.n === 1 ? "" : "s"} logged. Average protein ${r0(s.p)} g a day (current target ${esc(goals().p)} g)${md !== "protein" ? `, average ${num(s.k)} calories` : ""}, on logged days.`);
   if (!noCal() && s.W.length) { const a0 = s.W[0], a1 = s.W[s.W.length - 1], dl = +(a1.lb - a0.lb).toFixed(1); L.push(`Weight: ${a1.lb} lb on ${a1.d}${s.W.length > 1 ? ` (${dl > 0 ? "+" : ""}${dl} lb since ${a0.d}, ${s.W.length} weigh-ins)` : ""}.${a1.waist ? ` Waist ${a1.waist} in.` : ""}`); }
   return L;
 }

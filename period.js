@@ -85,7 +85,7 @@ function view() {
     </section>
     <section class="fx-sec"><h2>Last 6 weeks</h2><p class="muted sm">Tap a day to log or fix it.</p>${cal(st)}</section>
     ${F.length ? `<div class="trk-worth"><h3>Worth telling a doctor</h3><ul class="hx-pat">${F.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
-    ${st.Ps.length ? `<section class="fx-sec"><h2>Past periods</h2><ul class="trk-recent">${st.Ps.slice(-6).reverse().map((x) => `<li><span><b>${esc(fmtY(x.s))}</b> <span class="muted sm">${x.len} day${x.len === 1 ? "" : "s"}${x.cyc ? ` · next came ${x.cyc} days later` : ""}</span></span></li>`).join("")}</ul></section>` : ""}
+    ${st.Ps.length ? `<section class="fx-sec"><h2>Past periods</h2><ul class="trk-recent">${st.Ps.slice(-6).reverse().map((x) => `<li><span><b>${esc(fmtY(x.s))}</b> <span class="muted sm">${esc(x.len)} day${x.len === 1 ? "" : "s"}${x.cyc ? ` · next came ${esc(x.cyc)} days later` : ""}</span></span></li>`).join("")}</ul></section>` : ""}
     <p class="muted fine">Estimates only, from what you log. Not birth control and not medical advice.</p>
     <div class="cta-row"><button class="btn ghost sm" data-pe="off">Turn off</button><button class="btn ghost sm" data-pe="del">Delete period data</button></div>`;
 }

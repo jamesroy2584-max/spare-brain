@@ -91,7 +91,7 @@ window.NMCrawlEv = function (C) {
     ["map", "The twitching map", (r) => r.tr.map && (r.fl + 1) % 10 !== 0,
       () => "Your Map to Nowhere twitches and points at a crack in the wall.",
       () => [
-        ["Squeeze through", () => { const r = st(); r.fl++; r.best = Math.max(r.best, r.fl); r.hp = C.maxHp(); return `You pop out a floor deeper. Floor ${r.fl}.`; }],
+        ["Squeeze through", () => { const r = st(); r.fl++; r.best = Math.max(r.best, r.fl); r.hp = C.maxHp(); return `You pop out a floor deeper. Floor ${esc(r.fl)}.`; }],
         ["Ignore it", () => "The map sulks, as much as a map can."],
       ]],
     ["box", "The lost and found", () => true,
@@ -372,7 +372,7 @@ window.NMCrawlEv = function (C) {
     camp: ["gr", 3, "Stay the night", () => `Real sleep. On a dungeon floor. Somehow. ${heal()} ${buff("dmg")}`],
     sock: ["gab", 2, "Play matchmaker", () => `You give a short speech. Both socks cry. Coins fall out of both. ${gold(5 * G())}`],
     bard: ["gab", 3, "Sing harmony", () => `You nail the high part. The goblins hiding behind you throw coins. ${buff("gold")} ${stand(1)}`],
-    map: ["sm", 3, "Read the map properly", () => { const r = st(); r.fl++; r.best = Math.max(r.best, r.fl); r.hp = C.maxHp(); return `There's a legend on the back. You take the real shortcut, and find a purse on the way. Floor ${r.fl}. ${gold(3 * G())}`; }],
+    map: ["sm", 3, "Read the map properly", () => { const r = st(); r.fl++; r.best = Math.max(r.best, r.fl); r.hp = C.maxHp(); return `There's a legend on the back. You take the real shortcut, and find a purse on the way. Floor ${esc(r.fl)}. ${gold(3 * G())}`; }],
     box: ["hu", 3, "Feel for the best one", () => `Your hand goes straight to it. ${C.giveTri()} ${gold(2 * G())}`],
     union: ["gab", 4, "Negotiate", () => `A long meeting. Minutes are taken. Everyone signs. ${buff("calm")} ${stand(1)} ${gold(2 * G())}`],
     // v147 holiday stories. "lore" covers every Bramble's holiday history.
@@ -418,7 +418,7 @@ window.NMCrawlEv = function (C) {
     const r = st(), p = r.evP; if (!p) return render();
     if (v === "go" && isQ(p.k) && p.k.endsWith("3") && qs(p.k.slice(0, 2)).s === 3.5) { r.evP = { k: p.k.slice(0, 2) + "4", ri: 0, ord: [0, 1, 2] }; save(); render(); return; }
     if (v === "skip" && isQ(p.k) && p.k.endsWith("4")) return;
-    if (v === "go" || v === "skip") { r.evP = null; save(); render(); hud(); say(`Floor ${r.fl}. Pop to fight.`); C.center?.($("#bw-grid")); return; }
+    if (v === "go" || v === "skip") { r.evP = null; save(); render(); hud(); say(`Floor ${esc(r.fl)}. Pop to fight.`); C.center?.($("#bw-grid")); return; }
     if (p.res != null) return render();
     if (v === "x") { const x = stxOf(p.k); if (!x || !stxOn() || C.sv(x[0]) < x[1]) return;
       const res = `${x[3]()}${C.train ? C.train(x[0], true) : ""}${C.xp ? C.xp(2) : ""}`.replace(/\s+/g, " ").trim();
@@ -454,7 +454,7 @@ window.NMCrawlEv = function (C) {
       const sc = [h, by[h[0] + "2"]].filter(Boolean), rows = sc.flatMap((x) => x[4](r, {}).map((o, i) => [x[0] + ":" + i, lbl(o[0])]));
       const found = rows.filter(([id]) => r.hc?.[id] != null).length, g = C.gob?.(k), won = r.hkBy?.[k] || 0;
       return `<li class="cr-hj"><details><summary>${C.face ? `<span class="cr-hj-f">${C.face(k)}</span>` : ""}<b>${esc(h[1])}</b> <span class="sm muted">${found}/${rows.length} choices</span></summary>
-        ${g ? `<p class="sm">${esc(g[4])}</p>` : ""}<p class="sm muted">Met ${r.jr?.[h[0]] || 1} time${(r.jr?.[h[0]] || 1) === 1 ? "" : "s"}.${won ? ` Beaten in a fight ${won} time${won === 1 ? "" : "s"}.` : ""}</p>
+        ${g ? `<p class="sm">${esc(g[4])}</p>` : ""}<p class="sm muted">Met ${esc(r.jr?.[h[0]] || 1)} time${(r.jr?.[h[0]] || 1) === 1 ? "" : "s"}.${won ? ` Beaten in a fight ${esc(won)} time${won === 1 ? "" : "s"}.` : ""}</p>
         <ul class="cr-hj-c">${rows.map(([id, l]) => r.hc?.[id] != null ? `<li><b>${esc(l)}</b><br><span class="sm">${esc(r.hc[id] || "...")}</span></li>` : `<li class="cr-un">??? <span class="sm muted">(not tried)</span></li>`).join("")}</ul></details></li>`; }).join("");
     return `<h3 class="cr-h">Haunted encounters <span class="muted sm">${hzN()}/${HROOT.length}</span></h3><p class="clk-note">Wing residents who wander onto regular floors. Tap a name for its journal page: what you tried and what happened. Fight options put them on the next sheet for 4x gold and a treasure.</p><ul class="cr-hjl">${pages}</ul>`;
   }

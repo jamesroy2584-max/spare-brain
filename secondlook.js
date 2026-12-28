@@ -219,7 +219,7 @@ FORMAT
       ${briefLike ? `<label class="fld"><span>${task === "briefing" && cfg.breaking && !cfg.low ? "Event to follow (optional)" : "Topic (optional)"}</span><input id="sl-topic" autocomplete="off" value="${esc(inp.topic)}"></label>` : ""}`;
     return `<section class="list-h"><div><h1>News and fact check</h1><p class="muted sm">Pick one, then open it in Perplexity. Answers stay there.</p></div></section>
     <section class="sl-sec" aria-labelledby="slh-start"><h2 id="slh-start" class="sr" tabindex="-1">Start with</h2>
-      ${d.setups.length ? `<div class="sl-zips" role="group" aria-label="Your saved setups">${d.setups.map((s) => `<button type="button" class="chip" data-sl-load="${s.id}" aria-pressed="${setupId === s.id}">${esc(s.name)}</button>`).join("")}</div>` : ""}
+      ${d.setups.length ? `<div class="sl-zips" role="group" aria-label="Your saved setups">${d.setups.map((s) => `<button type="button" class="chip" data-sl-load="${esc(s.id)}" aria-pressed="${setupId === s.id}">${esc(s.name)}</button>`).join("")}</div>` : ""}
       <div class="sl-ps">${PRESETS.map(tile).join("")}</div>
       <div class="sl-ps sl-ps2">${MORE.map(tile).join("")}</div></section>
     <section class="sl-sec sl-ready" aria-labelledby="slh-ready"><h2 id="slh-ready" class="sr">Ready to open</h2>
@@ -233,7 +233,7 @@ FORMAT
     <section class="sl-sec sl-save" aria-labelledby="slh-save"><h2 id="slh-save" class="sl-h2">Save these choices</h2>
       <div class="cta-row"><button type="button" class="btn ghost sm" id="sl-new">Save this setup</button><button type="button" class="btn ghost sm" id="sl-def">Save as defaults</button>${su ? `<button type="button" class="btn ghost sm" id="sl-upd">Update "${esc(su.name)}"</button>` : ""}</div>
       ${naming ? `<form class="sl-row" id="sl-name"><label class="fld"><span>Name this setup</span><input name="n" maxlength="40" autocomplete="off" required></label><button class="btn sm">Save</button><button type="button" class="btn ghost sm" id="sl-name-x">Cancel</button></form>` : ""}
-      ${d.setups.length || d.defaults ? fold("sets", "Manage saved setups", "", `${d.setups.length ? `<ul class="sl-setups">${d.setups.map((s) => `<li><span>${esc(s.name)}</span><button type="button" class="lnk" data-sl-sdel="${s.id}" aria-label="Delete setup ${esc(s.name)}">Delete</button></li>`).join("")}</ul>` : ""}${d.defaults ? `<button type="button" class="lnk" id="sl-undef">Clear defaults</button>` : ""}`) : ""}
+      ${d.setups.length || d.defaults ? fold("sets", "Manage saved setups", "", `${d.setups.length ? `<ul class="sl-setups">${d.setups.map((s) => `<li><span>${esc(s.name)}</span><button type="button" class="lnk" data-sl-sdel="${esc(s.id)}" aria-label="Delete setup ${esc(s.name)}">Delete</button></li>`).join("")}</ul>` : ""}${d.defaults ? `<button type="button" class="lnk" id="sl-undef">Clear defaults</button>` : ""}`) : ""}
       ${fold("priv", "What's saved and what's sent", "", `<p class="muted sm">Opening Perplexity sends only the request built from the choices on this screen. It never includes check-ins, the journal, or health records.</p>
         <p class="muted sm">Saving keeps the kind, focus, length, voice, area, and picked ZIP codes. Topics, questions, claims, and trip details are never saved.</p>
         <p class="muted sm">Saved ZIP codes, defaults, and setups stay on this phone in Spare Brain and go into your backup file. They don't sync to other phones or browsers.</p>`)}

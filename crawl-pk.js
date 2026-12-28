@@ -8,7 +8,7 @@ window.NMCrawlPk = function (C) {
   const { st, fmt, esc, $, $$, save, say, snd } = C;
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const pic = () => st().pic !== false;
-  const art = (k) => (pic() && k ? `<img class="cr-ev-art" src="img/${k}.webp" alt="" decoding="async">` : "");
+  const art = (k) => (pic() && k ? `<img class="cr-ev-art" src="img/${esc(k)}.webp" alt="" decoding="async">` : "");
   const G = () => Math.max(3, Math.round(5 * 1.12 ** (C.curFl() - 1) * C.goldMul())); // a handful of gold for this floor
 
   // ---- Stats ----
@@ -36,14 +36,14 @@ window.NMCrawlPk = function (C) {
   function xp(n) {
     const p = ps(); if (C.auto()) n *= 0.5; n *= C.difRw?.() || 1; p.xp += n; let up = 0;
     while (p.xp >= need(p.lv)) { p.xp -= need(p.lv); p.lv++; p.pts++; up++; }
-    if (up) { snd("floor"); return ` Level ${p.lv}! +${up} stat point${up > 1 ? "s" : ""}. Tap the Level button to spend ${up > 1 ? "them" : "it"}.`; }
+    if (up) { snd("floor"); return ` Level ${esc(p.lv)}! +${up} stat point${up > 1 ? "s" : ""}. Tap the Level button to spend ${up > 1 ? "them" : "it"}.`; }
     return "";
   }
   // Training: using a stat in a check slowly raises it. Successes count double. Never while Auto-pop runs.
   function train(k, ok) {
     if (C.auto()) return ""; const p = ps(); p.tu[k] += ok ? 2 : 1;
     if (p.tu[k] < 12) return ""; p.tu[k] = 0;
-    if (p.s[k] >= cap()) return ""; p.s[k]++; return ` ${SN[k]} went up from practice (now ${p.s[k]}).`;
+    if (p.s[k] >= cap()) return ""; p.s[k]++; return ` ${SN[k]} went up from practice (now ${esc(p.s[k])}).`;
   }
   const odds = (k, base = 0.45) => Math.max(0.1, Math.min(0.95, base + 0.07 * bn(k) - 0.04 * Math.floor((C.curFl() - 1) / 10)));
   const pct = (k, base) => Math.round(odds(k, base) * 100);
@@ -93,8 +93,8 @@ window.NMCrawlPk = function (C) {
 
   // ---- Forge: +1 to +10 on your equipped weapon and worn armor. Costs materials, never gold. ----
   const fg = () => { const r = st(); r.fg ??= { w: {}, a: 0 }; return r.fg; };
-  const wL = (i) => fg().w[i] || 0;
-  const aL = () => fg().a || 0;
+  const wL = (i) => +fg().w[i] || 0;
+  const aL = () => +fg().a || 0;
   function cost(kind, L) {
     if (L < 3) return { gl: [3, 5, 8][L] };
     if (L < 6) return { gl: 10, sc: L - 2 };
@@ -144,7 +144,7 @@ window.NMCrawlPk = function (C) {
   function relHtml() {
     const r = st(), R = (C.rel?.() || []).filter(([k]) => r.rel?.[k]);
     if (!R.length) return `<h3 class="cr-h">Relic polishing</h3><p class="clk-note">Find a relic first. Then Moon Gems polish it for more damage and gold.</p>`;
-    return `<h3 class="cr-h">Relic polishing</h3><p class="clk-note">Moon Gems and Wisp Embers polish a relic: +2% damage and gold per level, up to 3. Kept forever.</p><ul class="cr-list">${R.map(([k, nm]) => { const L = rup()[k] || 0;
+    return `<h3 class="cr-h">Relic polishing</h3><p class="clk-note">Moon Gems and Wisp Embers polish a relic: +2% damage and gold per level, up to 3. Kept forever.</p><ul class="cr-list">${R.map(([k, nm]) => { const L = +rup()[k] || 0;
       if (L >= 3) return `<li><span class="cr-lv">+3</span><span><b>${esc(nm)}</b><br><span class="sm">+${4 + 2 * L}% damage and gold. Fully polished.</span></span></li>`;
       const co = rupCost(L), ok = can(co);
       return `<li class="${lastRu === k ? "cr-fgj" : ""}"><span class="cr-lv${lastRu === k ? " cr-fgb" : ""}">+${L}</span><span><b>${esc(nm)}</b><br><span class="sm">+${4 + 2 * L}% now. Next: +${6 + 2 * L}%.</span><span class="cr-costs">${costHtml(co)}</span></span><button class="btn ${ok ? "primary" : "ghost"} sm" data-pk="ru_${k}"${ok ? "" : " disabled"}>Polish</button></li>`; }).join("")}</ul>`;
@@ -230,12 +230,12 @@ window.NMCrawlPk = function (C) {
   }
   function door(k) {
     const r = st(), prev = r.pk; r.pk = null; if (LOCK[k] && !lockOk(k)) { r.pk = prev; return; } tick(tl().d, k);
-    if (k === "treasure") { place("chest", true); save(); return `Floor ${r.fl}. Treasure room: a safe chest is on the sheet. Pop the bubble with the chest in it.`; }
-    if (k === "elite") { r.el = r.fl; C.addGob(2); save(); return `Floor ${r.fl}. Goblin camp: tougher goblins, double gold, and they carry scrap.`; }
+    if (k === "treasure") { place("chest", true); save(); return `Floor ${esc(r.fl)}. Treasure room: a safe chest is on the sheet. Pop the bubble with the chest in it.`; }
+    if (k === "elite") { r.el = r.fl; C.addGob(2); save(); return `Floor ${esc(r.fl)}. Goblin camp: tougher goblins, double gold, and they carry scrap.`; }
     if (k === "rest") { r.hp = C.maxHp(); r.fsn = Math.min(3, (r.fsn || 0) + 1); r.pk = { t: "msg", art: "sc-camp", kind: "Door", title: "Campfire", res: "You sit by the fire a while. Health full, and a snack saved for later." }; save(); return; }
     if (k === "merchant") { r.pk = { t: "shop" }; save(); return; }
-    if (k === "bounty") { r.bd = r.fl; save(); return `Floor ${r.fl}. Bounty board: everything on this floor counts double toward your bounties.`; }
-    if (k === "mystery") { save(); if (Math.random() < 0.5 && C.forceStory?.()) return; place(pick(okPerils()), false); return `Floor ${r.fl}. Strange stairs. Something odd is on this sheet: look for the bubble with a picture in it.`; }
+    if (k === "bounty") { r.bd = r.fl; save(); return `Floor ${esc(r.fl)}. Bounty board: everything on this floor counts double toward your bounties.`; }
+    if (k === "mystery") { save(); if (Math.random() < 0.5 && C.forceStory?.()) return; place(pick(okPerils()), false); return `Floor ${esc(r.fl)}. Strange stairs. Something odd is on this sheet: look for the bubble with a picture in it.`; }
     if (k === "portal") { save(); setTimeout(() => C.panel("pr"), 0); return "The portal hums. Tap the New dungeon button to see what you keep and what resets."; }
     if (k === "haunt") { save(); setTimeout(() => C.wing?.(), 0); return "The stairs creak."; }
     if (k.startsWith("w2_")) { save(); setTimeout(() => C.wing?.(k.slice(3)), 0); return "The door swings open."; }
@@ -298,7 +298,7 @@ window.NMCrawlPk = function (C) {
   }
   function mbHtml() {
     return `<h3 class="cr-h">Mini bosses <span class="muted sm">${mbN()}/${MBS.length}</span></h3><p class="clk-note">They wander onto the sheet as perils. Beat each one once for a keepsake: a small perk, kept forever.</p><ul class="cr-list cr-mbl">${MBS.map((m) => { const w = st().mbw?.[m.k] || 0;
-      return w ? `<li>${pic() ? `<img class="cr-mbt" src="img/${m.art}.webp" alt="">` : ""}<span><b>${esc(m.name)}</b> <span class="muted sm">beaten ${w}x</span><br><span class="sm">${esc(m.ks[0])}: ${esc(m.ks[1])}</span></span></li>`
+      return w ? `<li>${pic() ? `<img class="cr-mbt" src="img/${m.art}.webp" alt="">` : ""}<span><b>${esc(m.name)}</b> <span class="muted sm">beaten ${esc(w)}x</span><br><span class="sm">${esc(m.ks[0])}: ${esc(m.ks[1])}</span></span></li>`
         : `<li class="cr-un"><span class="cr-mbt q">?</span><span><b>???</b><br><span class="sm muted">${m.k === "beast" ? "Sleeps on coins. Wake it up." : `Wanders floor ${m.min} and deeper.`}</span></span></li>`; }).join("")}</ul>`;
   }
   const perilsOn = () => st().pks !== false;
@@ -311,7 +311,7 @@ window.NMCrawlPk = function (C) {
   }
   function paint() {
     $$("#bw-grid .bw-b.pk").forEach((b) => { b.classList.remove("pk"); b.querySelector(".cr-pk")?.remove(); });
-    if (!pkB) return; const b = $(`#bw-grid [data-bw="${pkB.i}"]`); if (!b || b.classList.contains("pp")) { pkB = null; return; }
+    if (!pkB) return; const b = $(`#bw-grid [data-bw="${esc(pkB.i)}"]`); if (!b || b.classList.contains("pp")) { pkB = null; return; }
     b.classList.add("pk"); b.insertAdjacentHTML("beforeend", `<span class="cr-pk" style="background-image:url(img/${PER[pkB.k][1]}.webp)" aria-hidden="true"></span>`);
     b.setAttribute("aria-label", `Peril bubble: ${PER[pkB.k][0]}. Pop it to take a look.`);
   }
@@ -422,9 +422,9 @@ window.NMCrawlPk = function (C) {
   // ---- Stats card ----
   function statsHtml() {
     const p = ps(), c = cap();
-    return `<p class="sm">Level <b>${p.lv}</b> · <span class="muted">${Math.floor(p.xp)}/${need(p.lv)} XP to next</span>${p.pts ? ` · <b class="cr-pts">${p.pts} point${p.pts > 1 ? "s" : ""} to spend</b>` : ""}</p>
+    return `<p class="sm">Level <b>${esc(p.lv)}</b> · <span class="muted">${Math.floor(p.xp)}/${need(p.lv)} XP to next</span>${p.pts ? ` · <b class="cr-pts">${esc(p.pts)} point${p.pts > 1 ? "s" : ""} to spend</b>` : ""}</p>
       <span class="cr-bar" role="progressbar" aria-label="XP" aria-valuemin="0" aria-valuemax="${need(p.lv)}" aria-valuenow="${Math.floor(p.xp)}"><b style="width:${Math.round(p.xp / need(p.lv) * 100)}%"></b></span>
-      <ul class="cr-list cr-statl">${STATS.map(([k, n, sh, d]) => `<li>${ic(k, " big")}<span><b>${n}</b> <span class="cr-sv">${p.s[k]}</span><span class="muted sm">/${c}</span><br><span class="sm">${esc(d)}</span><br><span class="sm muted">Practice: ${p.tu[k]}/12</span></span>${p.pts && p.s[k] < c ? `<button class="btn primary sm" data-pk="st_${k}" aria-label="Add a point to ${n}">+1</button>` : p.s[k] >= c ? `<span class="sm cr-tag">Max</span>` : ""}</li>`).join("")}</ul>
+      <ul class="cr-list cr-statl">${STATS.map(([k, n, sh, d]) => `<li>${ic(k, " big")}<span><b>${n}</b> <span class="cr-sv">${esc(p.s[k])}</span><span class="muted sm">/${c}</span><br><span class="sm">${esc(d)}</span><br><span class="sm muted">Practice: ${esc(p.tu[k])}/12</span></span>${p.pts && p.s[k] < c ? `<button class="btn primary sm" data-pk="st_${k}" aria-label="Add a point to ${n}">+1</button>` : p.s[k] >= c ? `<span class="sm cr-tag">Max</span>` : ""}</li>`).join("")}</ul>
       <p class="clk-note">Level up by beating goblins and facing perils. Using a stat in a check also trains it: 12 practice and it goes up by itself. Max ${c} each this dungeon, +2 more every new dungeon. Auto-pop earns half XP and never trains.</p>`;
   }
   function addPt(k) { const p = ps(); if (!p.pts || p.s[k] >= cap()) return; p.pts--; p.s[k]++; if (k === "gr") st().hp = Math.min(C.maxHp(), (st().hp ?? C.maxHp()) + 1); save(); snd("buy"); }
@@ -436,7 +436,7 @@ window.NMCrawlPk = function (C) {
     if (!p) return false;
     grid.hidden = true; box.hidden = false; let h = "";
     if (p.t === "door") {
-      h = `${pic() ? `<img class="cr-ev-art cr-door-art" src="img/sc-doors.webp" alt="">` : ""}<p class="cr-ev-k">Floor ${r.fl}</p><h3>Pick a door</h3>
+      h = `${pic() ? `<img class="cr-ev-art cr-door-art" src="img/sc-doors.webp" alt="">` : ""}<p class="cr-ev-k">Floor ${esc(r.fl)}</p><h3>Pick a door</h3>
         <div class="cr-doors">${p.set.map((k) => { const lk = LOCK[k], ok = !lk || lockOk(k); return `<button class="cr-door${lk ? " lock" : ""}" data-pkd="${k}"${ok ? "" : " disabled"}>${pic() ? `<img src="img/${DOOR[k][2]}.webp" alt="">` : ""}<b>${esc(DOOR[k][0])}</b><span class="sm">${esc(DOOR[k][1])}</span>${lk ? `<span class="sm cr-lk${ok ? " ok" : ""}">${lockOk(k) === "stat" ? ic(lk[0]) : ""}${esc(lockTxt(k))}</span>` : ""}</button>`; }).join("")}</div>
         <button class="btn ghost sm cr-ev-skip" data-pkd="plain">Just take the stairs</button>`;
     } else if (p.t === "msg") {
@@ -482,7 +482,7 @@ window.NMCrawlPk = function (C) {
     const r = st(), p = r.pk; if (!p) return;
     const opts = p.t === "shop" ? shopOpts(p) : scene(p)[3], o = opts[i]; if (!o || o[2]) return;
     const g0 = r.gold, h0 = C.hpNow(), res = o[1]() || {};
-    if (p.t === "peril") { const t = tl().p, key = `${p.sc}:${i}`; t[key] ??= [0, 0, 0]; t[key][0]++; t[key][1] += r.gold - g0; t[key][2] += C.hpNow() - h0; }
+    if (p.t === "peril") { const t = tl().p, key = `${esc(p.sc)}:${i}`; t[key] ??= [0, 0, 0]; t[key][0]++; t[key][1] += r.gold - g0; t[key][2] += C.hpNow() - h0; }
     if (p.t === "shop") { const v0 = p.v; p.msg = res.stay || ""; save(); C.hud(); return p.v !== v0 ? render() : keep(); }
     if (res.next) { p.sc = res.next; p.pre = res.t; delete p.ins; save(); snd("buy"); return render(); }
     if (res.stay != null) { p.pre = res.stay; save(); return render(); }
@@ -492,7 +492,7 @@ window.NMCrawlPk = function (C) {
     const r = st(); r.pk = null; save();
     if (C.evPending?.()) { C.evRender(); C.hud(); return; } // strange stairs led to a stairwell story
     const box = $("#cr-ev"); if (box) { box.hidden = true; box.innerHTML = ""; } const g = $("#bw-grid"); if (g) g.hidden = false;
-    C.hud(); paint(); say(typeof m === "string" && m ? m : `Floor ${r.fl}. Pop to fight.`); C.center?.($("#bw-grid"));
+    C.hud(); paint(); say(typeof m === "string" && m ? m : `Floor ${esc(r.fl)}. Pop to fight.`); C.center?.($("#bw-grid"));
     if (!C.left() && !C.busy()) C.done(400);
   }
   // v147b: the Lv button opens stats over any card (a peril, a door). Back returns to that card, with options re-checked.
@@ -517,7 +517,7 @@ window.NMCrawlPk = function (C) {
     });
   }
   // HUD pill: level and unspent points. Opens the stats card over the sheet, no menu needed.
-  const pill = () => { const p = ps(); return `<button class="btn ${p.pts ? "primary" : "ghost"} sm cr-lvb" data-pk="stats" aria-label="Level ${p.lv}${p.pts ? `, ${p.pts} stat points to spend` : ""}. Open stats">Lv ${p.lv}${p.pts ? ` <span class="cr-cnt">+${p.pts}</span>` : ""}</button>`; };
+  const pill = () => { const p = ps(); return `<button class="btn ${p.pts ? "primary" : "ghost"} sm cr-lvb" data-pk="stats" aria-label="Level ${esc(p.lv)}${p.pts ? `, ${esc(p.pts)} stat points to spend` : ""}. Open stats">Lv ${esc(p.lv)}${p.pts ? ` <span class="cr-cnt">+${esc(p.pts)}</span>` : ""}</button>`; };
   // Bag: stats, materials, and the on/off switches.
   function bag() {
     const r = st(), sw = (lbl, k, on, note) => `<p class="sm cr-wl">${lbl}</p><div class="chips" role="radiogroup" aria-label="${lbl}"><button class="chip" role="radio" aria-checked="${on}" data-pk="${k}1">On</button><button class="chip" role="radio" aria-checked="${!on}" data-pk="${k}0">Off</button></div><p class="clk-note">${note}</p>`;
@@ -534,7 +534,7 @@ ${(() => { const c = chm(); return c.on.length ? `<p class="sm">Charms on: ${c.o
   }
   const tallyHtml = () => { const t = tl(), r = st();
     const per = (a, b) => (b ? Math.round((a || 0) / b * 10) / 10 : 0);
-    const txt = `Spare Brain tally v4 | floor ${r.fl} best ${r.best} dungeon ${(r.pr || 0) + 1} lv ${ps().lv} | challenge ${C.difN?.() || "?"} | taps per kill ${per(t.kh, t.kn)} health lost per floor ${per(t.hl, t.fl)} knockouts ${t.ko || 0} floors ${t.fl || 0} | doors ${JSON.stringify(t.d)} | perils (n, gold, health) ${JSON.stringify(t.p)} | mats ${JSON.stringify(t.m)} | have ${JSON.stringify(mats())} | forges ${t.fg} charms ${t.ch || 0} polish ${t.ru || 0} trades ${t.tr || 0} | mini boss won/lost ${t.mb.join("/")} by ${JSON.stringify(t.mk || {})} | story stat choices ${t.sx}`;
+    const txt = `Spare Brain tally v4 | floor ${esc(r.fl)} best ${esc(r.best)} dungeon ${(r.pr || 0) + 1} lv ${esc(ps().lv)} | challenge ${C.difN?.() || "?"} | taps per kill ${per(t.kh, t.kn)} health lost per floor ${per(t.hl, t.fl)} knockouts ${esc(t.ko || 0)} floors ${esc(t.fl || 0)} | doors ${JSON.stringify(t.d)} | perils (n, gold, health) ${JSON.stringify(t.p)} | mats ${JSON.stringify(t.m)} | have ${JSON.stringify(mats())} | forges ${esc(t.fg)} charms ${esc(t.ch || 0)} polish ${esc(t.ru || 0)} trades ${esc(t.tr || 0)} | mini boss won/lost ${t.mb.join("/")} by ${JSON.stringify(t.mk || {})} | story stat choices ${esc(t.sx)}`;
     return `<details class="cr-tl"><summary class="sm">Game counts (to help fix balance)</summary><p class="sm muted">Counts of doors, perils, and items found. If the game feels too easy or too hard, tap Copy, then tap Send feedback on the Toolbox tab and paste it into the email.</p><textarea readonly rows="4" class="cr-tlt" aria-label="Tally text">${esc(txt)}</textarea><button class="btn ghost sm" data-pk="tlc">Copy</button></details>`; };
   const tallyAdd = (k, n) => { const t = tl(); t[k] = (t[k] || 0) + n; };
   return { tallyAdd, fgReady, goldM, relB, mbCard, mbN, tallyHtml, tallyMb: () => { tl().mb[1]++; }, tallySx: () => { tl().sx++; }, train, SN, ic, STATS, ps, sv, dmgM, hpB, dodge, blockB, onKill, mat, forgeHtml, bag, bindIn, pill, strip, afterFloor, onSheet, popped, at, render, open, close, prestige, xp, MB, wL };

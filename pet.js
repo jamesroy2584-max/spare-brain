@@ -209,7 +209,7 @@ const LIFE = (() => {
     const N = noticed(), on = FUN.filter((z) => f.on[z[0]]), tdF = f.L.filter((e) => e.d === today());
     const good = `${dl ? `<p class="lf-away"><b>While you were away:</b> ${esc(dl)}</p>` : ""}
     ${on.length ? `<section class="lf-sec"><h2 class="pt-h2">Little good things</h2><p class="muted sm">Tap a button below when one of these happens. This is optional. Each tap is saved in your scrapbook.</p>
-      <div class="pt-acts">${on.map((z) => `<button class="btn ghost sm" data-lf-fun="${z[0]}">${z[1]}</button>`).join("")}</div>
+      <div class="pt-acts">${on.map((z) => `<button class="btn ghost sm" data-lf-fun="${esc(z[0])}">${z[1]}</button>`).join("")}</div>
       <div class="lf-note" hidden><label>Want to say what? (optional) <input id="lf-note" maxlength="80" autocomplete="off"></label><button class="btn primary sm" data-lf-save>Save</button></div>
       ${tdF.length ? `<p class="muted sm">Today: ${tdF.length} little good thing${tdF.length > 1 ? "s" : ""}.</p>` : ""}</section>` : ""}`;
     const rest = `
@@ -220,7 +220,7 @@ const LIFE = (() => {
     return part === "good" ? good : part === "rest" ? rest : good + rest;
   }
   function settings() { const p = P(), f = F();
-    return `<h2 class="pt-h2">Little good things</h2>${FUN.map((z) => `<label class="pt-chk"><input type="checkbox" data-lf-on="${z[0]}" ${f.on[z[0]] ? "checked" : ""}> ${z[1]}</label>`).join("")}
+    return `<h2 class="pt-h2">Little good things</h2>${FUN.map((z) => `<label class="pt-chk"><input type="checkbox" data-lf-on="${esc(z[0])}" ${f.on[z[0]] ? "checked" : ""}> ${z[1]}</label>`).join("")}
       <label class="pt-chk"><input type="checkbox" id="lf-away" ${p.away === false ? "" : "checked"}> A short note from ${nm()} when you come back after a few hours</label>`; }
   // ---- full screens ----
   let page = 0, cardD = null, cardI = 0, cardTxt = "";
@@ -241,7 +241,7 @@ const LIFE = (() => {
         <button class="btn ghost pt-go" data-pt-mx>Back to ${nm()}</button></section>`; }
     if (md === "stamps") { const T = stampsUp();
       return `<section class="pt">${top}<p class="eyebrow">Stamps</p><h1>Your stamp book</h1><p class="muted sm">Stamps get added, never taken away. Rest earns them the same as work. Nothing expires.</p>
-        <div class="lf-grid">${STAMPS.map((s) => { const r = T[s[0]]; return `<div class="lf-st">${stampSvg(s, !!r)}<b>${esc(s[1])}</b><span class="muted sm">${esc(s[2])}${r ? ` · ${r.n}×` : ""}</span></div>`; }).join("")}</div>
+        <div class="lf-grid">${STAMPS.map((s) => { const r = T[s[0]]; return `<div class="lf-st">${stampSvg(s, !!r)}<b>${esc(s[1])}</b><span class="muted sm">${esc(s[2])}${r ? ` · ${esc(r.n)}×` : ""}</span></div>`; }).join("")}</div>
         <button class="btn ghost pt-go" data-pt-mx>Back to ${nm()}</button></section>`; }
     if (md === "card") { const d = cardD || today(), O = opts(d), msg = cardI < 0 ? cardTxt : O[cardI] || O[0];
       return `<section class="pt">${top}<p class="eyebrow">Postcard</p><h1>From ${nm()}, ${esc(d === today() ? "today" : dLbl(d))}</h1>
@@ -466,7 +466,7 @@ function modeV() {
     <button class="btn ghost pt-go" data-pt-hugd>Done</button></section>`;
   if (mode === "shop") { const own = p.acc || [], s = season();
     return `<section class="pt">${top}<p class="eyebrow">Closet</p><h1>Pebble shop</h1>
-    <div class="pt-stage">${room(draw(lk, "happy", 2, "", w))}</div><p class="muted">You have <b>${p.pb}</b> pebbles to spend. Anything you buy is yours to keep. Nothing ever goes away.</p>
+    <div class="pt-stage">${room(draw(lk, "happy", 2, "", w))}</div><p class="muted">You have <b>${esc(p.pb)}</b> pebbles to spend. Anything you buy is yours to keep. Nothing ever goes away.</p>
     <h2 class="pt-h2">Wear</h2><div class="chips">
       <button class="chip" aria-pressed="${!p.wear && p.season !== false}" data-pt-wr="">Season: ${SEAS_N[s]}</button>
       ${own.map((k) => `<button class="chip" aria-pressed="${p.wear === k}" data-pt-wr="${k}">${SHOP.find((x) => x[0] === k)[1]}</button>`).join("")}
@@ -652,13 +652,13 @@ function view() {
     ${g.length ? `<p class="muted sm pt-got">Today: ${g.map((k) => CN[k]).join(", ")}.</p>` : ""}
     ${st.low ? `<div class="pt-main lf-quiet"><p class="muted sm">Low-energy day, so I'll talk less today.</p><button class="btn primary pt-big" data-pt-m="hang">Just sit with me</button></div>` : ""}
     <div class="pt-main"><button class="btn ${st.low ? "ghost" : "primary"} pt-big" data-pt-m="stay">Do a task together</button><p class="muted sm">Pick something from your list, a routine, or daily care. ${nm()} keeps you company while you do it.</p></div>
-    ${N.length ? `<div class="pt-nd">${N.map((x) => `<div class="hb-row"><p>${esc(x.q)}</p>${x.act ? `<button class="btn ghost sm" data-pt-do="${x.act}">${esc(x.b)}</button>` : ""}</div>`).join("")}</div>` : ""}
+    ${N.length ? `<div class="pt-nd">${N.map((x) => `<div class="hb-row"><p>${esc(x.q)}</p>${x.act ? `<button class="btn ghost sm" data-pt-do="${esc(x.act)}">${esc(x.b)}</button>` : ""}</div>`).join("")}</div>` : ""}
     ${!st.low && P().ask !== today() ? `<div class="pt-ask"><p><b>${nm()} could use a hand</b></p><p>“${esc(askNow()[1])}”</p><div class="pt-acts"><button class="btn primary sm" data-pt-ask>Let's do it</button><button class="btn ghost sm" data-pt-askno>Not today</button></div></div>` : ""}
     <h2 class="pt-h2">Other things to do together</h2>
     <div class="pt-grid"><button class="btn ghost" data-pt-br>Breathe with me</button><button class="btn ghost" data-pt-m="hang">Hang out</button><button class="btn ghost" data-pt-m="doodle">Doodle together</button><button class="btn ghost" data-pt-m="tell">Tell me about it</button><button class="btn ghost" data-pt-m="hug">Hug</button><button class="btn ghost" data-pt-dh>Help me decide</button></div>
     ${LIFE.home(st, "good")}
     ${radioV()}
-    <section class="pt-peb"><h2 class="pt-h2">Pebbles <span class="pt-pbn">${p.pb}</span></h2>
+    <section class="pt-peb"><h2 class="pt-h2">Pebbles <span class="pt-pbn">${esc(p.pb)}</span></h2>
       ${p.notes.length ? `<p class="sm">“${esc(p.notes[0].t)}”${nw ? " <b>New.</b>" : ""}</p>` : `<p class="muted sm">${nm()} brings you a pebble when you take care of yourself. Up to 3 a day.</p>`}<button class="btn ghost sm" data-pt-m="shop">Pebble shop</button></section>
     ${LIFE.home(st, "rest")}
     <details class="fold pt-set2"><summary><b>Settings</b></summary>

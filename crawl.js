@@ -97,7 +97,7 @@ window.NMCrawl = function (A) {
   const fcTier = () => (A.auto?.() ? 0 : st().fc >= 50 ? 2 : st().fc >= 25 ? 1 : 0);
   const fcMul = () => [1, 1.25, 1.5][fcTier()];
   const maxHp = () => 10 + 3 * lv("armor") + 2 * st().pr + (st().sq?.end === "hp" ? 1 : 0) + (setFull() ? 3 : 0) + (PK ? PK.hpB() : 0);
-  const hpNow = () => { const r = st(); if (r.hp == null || r.hp > maxHp()) r.hp = maxHp(); return r.hp; };
+  const hpNow = () => { const r = st(); if (r.hp != null && typeof r.hp !== "number") r.hp = +r.hp; if (r.hp == null || !(r.hp <= maxHp())) r.hp = maxHp(); return r.hp; };
   const canP = () => st().best >= 20;
   const rowDone = (i) => TRI.slice(i * 4, i * 4 + 4).every(([k]) => st().tr[k]);
   const pm = () => 1 + 0.25 * st().pr;
@@ -143,8 +143,8 @@ window.NMCrawl = function (A) {
   }
   function btList() { const r = st(); while (r.bt.L.length < BT_N) r.bt.L.push(btMake(r.bt.L)); return r.bt.L; }
   const btName = (b) => { const nm = b.k && GOB.by[b.k] ? GOB.by[b.k][1] : "goblin";
-    return { kill: `Beat ${b.n} ${nm}${b.n > 1 && !/s$/.test(nm) ? "s" : ""}`, any: `Beat ${b.n} goblins of any kind`, floor: `Clear ${b.n} floors`, tri: `Find ${b.n} treasures`, weak: `Land ${b.n} weak-spot hits`, pop: `Pop ${b.n} bubbles yourself`, boss: "Beat a boss", nohit: "Clear a floor without getting hit", wisp: "Follow a wisp trail to the end", jump: `Jump ${b.n} holes`, pick: "Pick a sleeping beast's pocket", mb: "Beat a wandering mini boss", peril: `Face ${b.n} perils` }[b.t]; };
-  const btShort = (b) => ({ kill: `${b.n} ${b.k && GOB.by[b.k] ? GOB.by[b.k][1] : "goblin"}`, any: `${b.n} goblins`, floor: `${b.n} floors`, tri: `${b.n} treasures`, weak: `${b.n} weak spots`, pop: `${b.n} pops`, boss: "Boss", nohit: "No-hit floor", wisp: "Wisp trail", jump: `${b.n} jumps`, pick: "Pick a pocket", mb: "Mini boss", peril: `${b.n} perils` }[b.t] || "Bounty");
+    return { kill: `Beat ${esc(b.n)} ${nm}${b.n > 1 && !/s$/.test(nm) ? "s" : ""}`, any: `Beat ${esc(b.n)} goblins of any kind`, floor: `Clear ${esc(b.n)} floors`, tri: `Find ${esc(b.n)} treasures`, weak: `Land ${esc(b.n)} weak-spot hits`, pop: `Pop ${esc(b.n)} bubbles yourself`, boss: "Beat a boss", nohit: "Clear a floor without getting hit", wisp: "Follow a wisp trail to the end", jump: `Jump ${esc(b.n)} holes`, pick: "Pick a sleeping beast's pocket", mb: "Beat a wandering mini boss", peril: `Face ${esc(b.n)} perils` }[b.t]; };
+  const btShort = (b) => ({ kill: `${esc(b.n)} ${b.k && GOB.by[b.k] ? GOB.by[b.k][1] : "goblin"}`, any: `${esc(b.n)} goblins`, floor: `${esc(b.n)} floors`, tri: `${esc(b.n)} treasures`, weak: `${esc(b.n)} weak spots`, pop: `${esc(b.n)} pops`, boss: "Boss", nohit: "No-hit floor", wisp: "Wisp trail", jump: `${esc(b.n)} jumps`, pick: "Pick a pocket", mb: "Mini boss", peril: `${esc(b.n)} perils` }[b.t] || "Bounty");
   const btGold = () => Math.round(25 * 1.12 ** (curFl() - 1) * goldMul());
   function bEv(t, k) {
     const r = st(); if (!r.on) return; const L = btList(), out = [];
@@ -157,7 +157,7 @@ window.NMCrawl = function (A) {
   }
   function paintBty() {
     const r = st(), box = $("#cr-bty"), L = btList(), left = 5 - (r.bt.n % 5);
-    const rows = L.map((b, i) => `<li><span class="cr-lv">${Math.min(b.c, b.n)}/${b.n}</span><span><b>${esc(btName(b))}</b><span class="cr-bar" role="progressbar" aria-label="${esc(btName(b))}" aria-valuemin="0" aria-valuemax="${b.n}" aria-valuenow="${Math.min(b.c, b.n)}"><i style="width:${Math.round(Math.min(b.c, b.n) / b.n * 100)}%"></i></span></span><button class="btn ghost sm" data-bsw="${i}" aria-label="Swap ${esc(btName(b))} for a different bounty">Swap</button></li>`).join("");
+    const rows = L.map((b, i) => `<li><span class="cr-lv">${Math.min(b.c, b.n)}/${esc(b.n)}</span><span><b>${esc(btName(b))}</b><span class="cr-bar" role="progressbar" aria-label="${esc(btName(b))}" aria-valuemin="0" aria-valuemax="${esc(b.n)}" aria-valuenow="${Math.min(b.c, b.n)}"><i style="width:${Math.round(Math.min(b.c, b.n) / b.n * 100)}%"></i></span></span><button class="btn ghost sm" data-bsw="${i}" aria-label="Swap ${esc(btName(b))} for a different bounty">Swap</button></li>`).join("");
     const mrow = BASE().map((k) => { const n = r.kb[k] || 0, m = mst(k), nx = MST[m], g = GOB.by[k]; if (!g) return ""; return n ? `<li><span class="gob-mini">${GOB.face(k)}</span><span><b>${esc(g[1])}</b> <span class="cr-stars" aria-hidden="true">${"★".repeat(m)}${"☆".repeat(3 - m)}</span><br><span class="sm">Rank ${m} of 3 · beaten ${fmt(n)}${nx ? ` · next rank at ${nx}` : " · mastered"}</span>${m ? `<br><span class="sm muted">+${m * 5}% damage against them</span>` : ""}</span></li>` : `<li class="cr-un"><span class="cr-spr q">?</span><span><b>???</b><br><span class="muted sm">Not beaten yet.</span></span></li>`; }).join("");
     box.innerHTML = `<p class="sm">Three small jobs. Each one pays <b>${fmt(btGold())}</b> gold right now. Every 5th one opens a bounty chest: ${left} more to go.</p>
       <ul class="cr-list">${rows}</ul>
@@ -166,7 +166,7 @@ window.NMCrawl = function (A) {
       <ul class="cr-list">${mrow}</ul>`;
     $$("[data-bsw]", box).forEach((b) => b.onclick = () => { const i = +b.dataset.bsw, L2 = btList(), old = L2[i]; L2[i] = btMake(L2.filter((x) => x !== old).concat(old)); A.save(); snd("buy"); paintBty(); $(`[data-bsw="${i}"]`, box)?.focus(); say(`Swapped. New bounty: ${btName(L2[i])}.`); });
   }
-  const autoTxt = () => { const r = st(), a = []; if (r.abuy) a.push("Auto-buy"); if (r.asn) a.push(`Auto-snack at ${r.asn}%`); return a; };
+  const autoTxt = () => { const r = st(), a = []; if (r.abuy) a.push("Auto-buy"); if (r.asn) a.push(`Auto-snack at ${esc(r.asn)}%`); return a; };
   // ---- Achievements: [key, group, name, desc, sprite, () => [current, goal]] ----
   const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
   const nTri = () => TRI.filter(([k]) => st().tr[k]).length;
@@ -308,7 +308,7 @@ window.NMCrawl = function (A) {
     paintFc();
   }
   function paintFc() { const e = $("#cr-fc"); if (!e) return; const r = st(), t = fcTier(); e.innerHTML = fcHtml(); e.className = "cr-fc" + (t ? " on" : ""); }
-  const fcHtml = () => { const r = st(), t = fcTier(); return `Focus <b>${r.fc}</b>/${FC_MAX}<span class="cr-fct">${A.auto?.() ? " · paused" : t === 2 ? " · Locked in" : t === 1 ? " · Focused" : ""}</span>`; };
+  const fcHtml = () => { const r = st(), t = fcTier(); return `Focus <b>${esc(r.fc)}</b>/${FC_MAX}<span class="cr-fct">${A.auto?.() ? " · paused" : t === 2 ? " · Locked in" : t === 1 ? " · Focused" : ""}</span>`; };
   function hpFor(k) { const fl = curFl(), el = st().el === st().fl && !inW() ? 1.5 : 1; return Math.max(2, Math.round((3 + (HPM[k] ?? 1)) * 1.17 ** (fl - 1) * el * difHp())); }
   function reveal(b, k, gobPop, from) {
     wispPop(b, from); // a wisp sharing a goblin's bubble still counts, then hops clear
@@ -430,12 +430,12 @@ window.NMCrawl = function (A) {
   function knockout(f) {
     if (foes.some((x) => x.mb)) return retreat(f);
     const r = st(); koBusy = true; r.ko++; r.fh = 0; PK?.tallyAdd?.("ko", 1);
-    if (inW()) { const at = r.wg.fl, hw = !wDef(), wn = wName(); r.wg = null; r.hp = maxHp(); A.save(); say(`${f ? f.name : "Something"} chased you out of the ${hw ? "Haunted Wing" : wn} on wing floor ${at}.${hw ? " Set pieces you found are yours." : " Gold you found is yours."} Back to floor ${r.fl}.`); }
+    if (inW()) { const at = r.wg.fl, hw = !wDef(), wn = wName(); r.wg = null; r.hp = maxHp(); A.save(); say(`${f ? f.name : "Something"} chased you out of the ${hw ? "Haunted Wing" : wn} on wing floor ${at}.${hw ? " Set pieces you found are yours." : " Gold you found is yours."} Back to floor ${esc(r.fl)}.`); }
     else { const from = r.fl; r.fl = Math.max(1, r.fl - 1); r.hp = maxHp(); A.save();
     // Auto-pop guard: 3 knockouts near the same floor means you've hit the wall. Stop instead of looping all night.
     let wall = "";
     if (A.auto?.()) { r.akN = Math.abs((r.akFl || 0) - from) <= 1 ? (r.akN || 0) + 1 : 1; r.akFl = from; if (r.akN >= 3) { r.akN = 0; A.autoOff?.(); wall = ` Auto-pop stopped: 3 knockouts around floor ${from}. That's as far as you can get for now. ${canP() ? "Time for a new dungeon." : "Check the Shop for armor and upgrades."}`; } A.save(); }
-    say(`${f ? f.name : "The goblins"} knocked you out. ${from > 1 ? `Back to floor ${r.fl}.` : "Fresh sheet."} Gold kept, health refilled.${wall || (canP() ? " A new dungeon would make you tougher (see New dungeon)." : "")}`); }
+    say(`${f ? f.name : "The goblins"} knocked you out. ${from > 1 ? `Back to floor ${esc(r.fl)}.` : "Fresh sheet."} Gold kept, health refilled.${wall || (canP() ? " A new dungeon would make you tougher (see New dungeon)." : "")}`); }
     setTimeout(() => { koBusy = false; foes = []; A.sheet(); hud(); }, 1200);
   }
   // v144: losing to a wandering mini boss is a retreat, not a knockout: it wanders off, you drop 10% gold, same floor.
@@ -454,25 +454,25 @@ window.NMCrawl = function (A) {
       const at = r.wg.fl; r.hp = maxHp(); snd("floor"); let msg;
       const d = wDef();
       if (d) { // v160: other wings give a strongbox each floor, and the boss gives the trophy
-        if (at >= 5) { r.wx = r.wx || {}; r.wx[d.id] = (r.wx[d.id] || 0) + 1; r.wg = null; A.save(); say(`${d.name} cleared. Back to floor ${r.fl}.`); hud(); checkAch(); return; }
+        if (at >= 5) { r.wx = r.wx || {}; r.wx[d.id] = (r.wx[d.id] || 0) + 1; r.wg = null; A.save(); say(`${d.name} cleared. Back to floor ${esc(r.fl)}.`); hud(); checkAch(); return; }
         const g = Math.round(20 * 1.12 ** (curFl() - 1) * goldMul()); r.gold += g; r.wg.fl++; A.save();
-        say(`Wing floor ${r.wg.fl} of 5. ${d.lines[r.wg.fl - 2] || ""} A strongbox: +${fmt(g)} gold.${r.wg.fl === 5 ? ` ${d.boss[1]} is here.` : ""}`); hud(); checkAch(); return;
+        say(`Wing floor ${esc(r.wg.fl)} of 5. ${d.lines[r.wg.fl - 2] || ""} A strongbox: +${fmt(g)} gold.${r.wg.fl === 5 ? ` ${d.boss[1]} is here.` : ""}`); hud(); checkAch(); return;
       }
       if (at >= 5) {
         r.wc++; r.wg = null; msg = "Haunted Wing cleared.";
         if (!r.cand) { r.cand = true; msg += " The Haunted Candelabra is yours. Equip it in the Bag."; }
-        A.save(); say(`${msg} Back to floor ${r.fl}.`); hud(); checkAch(); return;
+        A.save(); say(`${msg} Back to floor ${esc(r.fl)}.`); hud(); checkAch(); return;
       }
       const miss = SET.filter(([k]) => !r.ws[k]);
       if (miss.length) { const p = miss[Math.floor(Math.random() * miss.length)]; r.ws[p[0]] = 1; msg = `Found the ${p[1]} (${setN()} of 4).${setFull() ? " Gravewarden set complete: +3 health, hits do 1 less." : ""}`; }
       else { const g = Math.round(20 * 1.12 ** (curFl() - 1) * goldMul()); r.gold += g; msg = `A dusty strongbox: +${fmt(g)} gold.`; }
-      r.wg.fl++; A.save(); say(`Wing floor ${r.wg.fl} of 5. ${msg}${r.wg.fl === 5 ? " Someone's ringing a bell." : ""}`); hud(); checkAch(); return;
+      r.wg.fl++; A.save(); say(`Wing floor ${esc(r.wg.fl)} of 5. ${msg}${r.wg.fl === 5 ? " Someone's ringing a bell." : ""}`); hud(); checkAch(); return;
     } const wasP = canP(); r.fl++; let lad = "";
     if (r.lad != null) { if (r.lad === r.fl - 1 && !isBossFl()) { r.fl++; lad = " You took the ladder down and skipped a floor."; } r.lad = null; }
     r.best = Math.max(r.best, r.fl); r.hp = maxHp(); A.save(); snd("floor");
-    if (!wasP && canP()) { setTimeout(() => say(`Floor ${r.fl}. New dungeon unlocked: start over from floor 1, but stronger for good. Tap the New dungeon button to see what you keep and what resets.`), 50); hud(); checkAch(); return; }
-    say((isBossFl() ? `Floor ${r.fl}. Something big lives here.` : r.fl % 10 === 1 ? `Floor ${r.fl}. New area: ${areaOf(r.fl)}.` : `Floor ${r.fl}.`) + lad); hud(); checkAch();
-    if (EV?.maybe()) say(`Floor ${r.fl}. Something's on the stairs.`);
+    if (!wasP && canP()) { setTimeout(() => say(`Floor ${esc(r.fl)}. New dungeon unlocked: start over from floor 1, but stronger for good. Tap the New dungeon button to see what you keep and what resets.`), 50); hud(); checkAch(); return; }
+    say((isBossFl() ? `Floor ${esc(r.fl)}. Something big lives here.` : r.fl % 10 === 1 ? `Floor ${esc(r.fl)}. New area: ${areaOf(r.fl)}.` : `Floor ${esc(r.fl)}.`) + lad); hud(); checkAch();
+    if (EV?.maybe()) say(`Floor ${esc(r.fl)}. Something's on the stairs.`);
     else if (PK) setTimeout(() => PK.afterFloor(), 30);
   }
 
@@ -481,9 +481,9 @@ window.NMCrawl = function (A) {
   const areaOf = (fl) => { const i = Math.floor((fl - 1) / 10), n = AREAS[i % 10], loop = Math.floor(i / 10); return loop ? `Deep ${n.replace(/^The /, "")}${loop > 1 ? " " + (loop + 1) : ""}` : n; };
   function banner() {
     const r = st(); if (r.ban === false) return "";
-    if (inW()) { const d = wDef(); return `<div class="cr-ban wing${d ? " w2" : ""}"${d ? ` style="--wt:${d.tint}"` : ""}><span class="cr-ban-n">Wing floor ${r.wg.fl}<span class="cr-ban-of"> of 5</span></span><span class="cr-ban-a">${esc(wName())}${r.wg.fl === 5 ? (d ? ` · ${esc(d.boss[1])} waits` : " · the Butler waits") : ""}</span></div>`; }
+    if (inW()) { const d = wDef(); return `<div class="cr-ban wing${d ? " w2" : ""}"${d ? ` style="--wt:${d.tint}"` : ""}><span class="cr-ban-n">Wing floor ${esc(r.wg.fl)}<span class="cr-ban-of"> of 5</span></span><span class="cr-ban-a">${esc(wName())}${r.wg.fl === 5 ? (d ? ` · ${esc(d.boss[1])} waits` : " · the Butler waits") : ""}</span></div>`; }
     const inA = ((r.fl - 1) % 10) + 1, boss = isBossFl();
-    return `<div class="cr-ban${boss ? " boss" : ""}"><span class="cr-ban-n">Floor ${r.fl}</span><span class="cr-ban-a">${esc(areaOf(r.fl))}<span class="cr-ban-of"> · ${boss ? "boss floor" : `${inA} of 10`}</span></span>${r.pr ? `<span class="cr-ban-of">Dungeon ${r.pr + 1}</span>` : ""}</div>`;
+    return `<div class="cr-ban${boss ? " boss" : ""}"><span class="cr-ban-n">Floor ${esc(r.fl)}</span><span class="cr-ban-a">${esc(areaOf(r.fl))}<span class="cr-ban-of"> · ${boss ? "boss floor" : `${inA} of 10`}</span></span>${r.pr ? `<span class="cr-ban-of">Dungeon ${+r.pr + 1}</span>` : ""}</div>`;
   }
   // ---- HUD and panels ----
   function on() { return !!st().on; }
@@ -491,7 +491,7 @@ window.NMCrawl = function (A) {
     const h = $("#cr-hud"); if (!h) return; const r = st(); setTimeout(() => WX?.kick(), 0);
     if (!r.on) { h.innerHTML = `<button class="btn ghost sm" data-cr="on">Play Bubble Crawl</button>`; bind(h); A.lay?.(); return; }
     const w = W(r.eq);
-    h.innerHTML = `${banner()}${PK ? PK.strip() : ""}<div class="cr-stats">${r.ban === false ? `<span class="cr-fl">${inW() ? `${esc(wName())} ${r.wg.fl}/5` : `Floor ${r.fl}`}${r.pr && !inW() ? ` <span class="muted sm">Dungeon ${r.pr + 1}</span>` : ""}</span>` : ""}<span class="cr-gold">${SPR(7)}<b id="cr-g">${fmt(r.gold)}</b></span><span class="cr-w">${SPRW(w)}<span class="sm">${esc(w[0])}</span>${PK && PK.wL(r.eq) ? `<b class="cr-fgl">+${PK.wL(r.eq)}</b>` : ""}</span>${r.atk ? hpHtml() : ""}<span id="cr-fc" class="cr-fc${fcTier() ? " on" : ""}">${fcHtml()}</span>${EV ? EV.chip() : ""}${PK ? PK.pill() : ""}</div>${ribbon()}${autoTxt().length ? `<p class="cr-autos" id="cr-autos"><span>On: ${autoTxt().join(" · ")}.</span><button class="btn ghost sm" data-cr="autooff">Turn off</button></p>` : ""}
+    h.innerHTML = `${banner()}${PK ? PK.strip() : ""}<div class="cr-stats">${r.ban === false ? `<span class="cr-fl">${inW() ? `${esc(wName())} ${esc(r.wg.fl)}/5` : `Floor ${esc(r.fl)}`}${r.pr && !inW() ? ` <span class="muted sm">Dungeon ${+r.pr + 1}</span>` : ""}</span>` : ""}<span class="cr-gold">${SPR(7)}<b id="cr-g">${fmt(r.gold)}</b></span><span class="cr-w">${SPRW(w)}<span class="sm">${esc(w[0])}</span>${PK && PK.wL(r.eq) ? `<b class="cr-fgl">+${PK.wL(r.eq)}</b>` : ""}</span>${r.atk ? hpHtml() : ""}<span id="cr-fc" class="cr-fc${fcTier() ? " on" : ""}">${fcHtml()}</span>${EV ? EV.chip() : ""}${PK ? PK.pill() : ""}</div>${ribbon()}${autoTxt().length ? `<p class="cr-autos" id="cr-autos"><span>On: ${autoTxt().join(" · ")}.</span><button class="btn ghost sm" data-cr="autooff">Turn off</button></p>` : ""}
       <div class="cr-btns">${chestReady() ? `<button class="btn primary sm" data-cr="chest">${SPR(6)}Welcome back chest</button>` : ""}<button class="btn ghost sm" data-cr="bag" aria-expanded="${!$("#cr-bag").hidden}">Bag</button><button class="btn ghost sm" data-cr="shop" aria-expanded="${!$("#cr-shop").hidden}"${PK?.fgReady?.() ? ' aria-label="Shop. Forge ready"' : ""}>Shop${PK?.fgReady?.() ? ' <span class="cr-cnt cr-fgr">Forge</span>' : ""}</button><button class="btn ghost sm" data-cr="bty" aria-expanded="${!$("#cr-bty").hidden}">Bounties</button><button class="btn ghost sm" data-cr="ach" aria-expanded="${!$("#cr-ach").hidden}" aria-label="Achievements, ${achN()} of ${ACH.length}">Achievements <span class="cr-cnt">${achN()}/${ACH.length}</span></button>${r.best >= 10 || r.pr ? `<button class="btn ${canP() ? "primary" : "ghost"} sm cr-prb" data-cr="pr" aria-expanded="${!$("#cr-pr").hidden}">New dungeon${canP() ? " ready" : ""}</button>` : ""}${inW() ? `<button class="btn ghost sm" data-cr="wleave">Leave wing</button>` : wingOpen() ? `<button class="btn ghost sm" data-cr="wing">Haunted Wing</button>` : ""}<button class="btn ghost sm" data-cr="off">Just pop (no game)</button></div>`;
     bind(h); if (PK) PK.bindIn(h); paintWarn(); A.lay?.();
   }
@@ -499,7 +499,7 @@ window.NMCrawl = function (A) {
   function ribbon() {
     const r = st(); if (r.rib === false || inW()) return "";
     const L = btList(), it = L.map((b) => { const p = Math.round(Math.min(b.c, b.n) / b.n * 100); return `<span class="cr-rb"><span class="cr-rb-t">${esc(btShort(b))}</span><i><b style="width:${p}%"></b></i></span>`; }).join("");
-    return `<button class="cr-rib" data-cr="bty" aria-label="Bounties: ${esc(L.map((b) => `${btName(b)}, ${Math.min(b.c, b.n)} of ${b.n}`).join("; "))}${r.bd === r.fl ? ". Counting double this floor" : ""}">${r.bd === r.fl ? `<span class="cr-rb-x">x2</span>` : ""}${it}</button>`;
+    return `<button class="cr-rib" data-cr="bty" aria-label="Bounties: ${esc(L.map((b) => `${btName(b)}, ${Math.min(b.c, b.n)} of ${esc(b.n)}`).join("; "))}${r.bd === r.fl ? ". Counting double this floor" : ""}">${r.bd === r.fl ? `<span class="cr-rb-x">x2</span>` : ""}${it}</button>`;
   }
   // Snack: spend gold to heal half your health mid-fight. 2 per floor. Eating isn't a turn, so goblins don't swing.
   const SNK_MAX = 2;
@@ -569,13 +569,13 @@ window.NMCrawl = function (A) {
   const PANELS = { bty: () => paintBty(), bag: () => paintBag(), shop: () => paintShop(), ach: () => paintAch(), pr: () => paintPr() };
   // Prestige, explained for people who've never heard the word.
   function paintPr() {
-    const r = st(), box = $("#cr-pr"), n = r.pr, pct = (k) => `+${k * 25}%`;
+    const r = st(), box = $("#cr-pr"), n = +r.pr || 0, pct = (k) => `+${k * 25}%`;
     box.innerHTML = `<h3 class="cr-h">New dungeon <span class="muted sm">(games call this prestige)</span></h3>
       <p>Start over at floor 1, but stronger for good. Every new dungeon stacks.</p>
       <ul class="cr-pr-l"><li><b>You keep</b> treasures, relics, trophies, achievements, the Gravewarden set, and the Candelabra.</li><li><b>You reset</b> floor, gold, weapons, armor, shop upgrades, and forge levels. Your level goes back to 1; each stat keeps 1 trained point, and you start with extra stat points (up to 8).</li><li><b>Also kept</b> forge materials, charms, relic polish, and mini boss keepsakes. Each new dungeon raises the stat cap by 2.</li><li><b>You gain</b> +25% damage, +25% gold, and +2 max health. Forever.</li></ul>
       <p class="sm muted">Why: on deep floors, goblins hit hard and take many hits to beat. Starting a new dungeon makes you stronger for good, so you get back to deep floors faster.</p>
       <p class="sm">Now: dungeon ${n + 1}, ${n ? `${pct(n)} damage and gold, +${2 * n} health` : "no bonus yet"}. After: dungeon ${n + 2}, ${pct(n + 1)} damage and gold, +${2 * (n + 1)} health.</p>
-      ${canP() ? `<button class="btn primary" data-cr="prestige">Start dungeon ${n + 2}</button><p class="sm muted">Asks once more before it resets.</p>` : `<p class="clk-note">Unlocks at floor 20. Your best so far: floor ${r.best}.</p>`}`;
+      ${canP() ? `<button class="btn primary" data-cr="prestige">Start dungeon ${n + 2}</button><p class="sm muted">Asks once more before it resets.</p>` : `<p class="clk-note">Unlocks at floor 20. Your best so far: floor ${esc(r.best)}.</p>`}`;
     bind(box);
   }
   // Keep the eyes in one place: opening a panel scrolls to it, closing scrolls back to the bubbles.
@@ -600,12 +600,12 @@ window.NMCrawl = function (A) {
     const r = st(), box = $("#cr-bag");
     const WL = r.cand ? [...WPN, CAND] : WPN;
     const wl = WL.map((w, i) => i <= r.own || i === 6 ? `<li class="${i === r.eq ? "on" : ""}">${SPRW(w)}<span><b>${esc(w[0])}</b>${PK && PK.wL(i) ? ` <b class="cr-fgl">+${PK.wL(i)}</b>` : ""} <span class="muted sm">${w[1]} dmg</span><br><span class="sm">${esc(w[3])}</span></span>${i === r.eq ? `<span class="sm cr-tag">Equipped</span>` : `<button class="btn ghost sm" data-eq="${i}">Equip</button>`}</li>` : `<li class="cr-un"><span class="cr-spr q">?</span><span><b>???</b><br><span class="muted sm">Unlock in the shop.</span></span></li>`).join("");
-    const shelf = [0, 1, 2].map((row) => `<div class="cr-row"><p class="sm"><b>${ROWS[row][0]}</b> <span class="muted">${rowDone(row) ? "Complete: " : "Set bonus: "}${ROWS[row][1]}</span></p><div class="cr-shelf">${TRI.slice(row * 4, row * 4 + 4).map(([k, nm, bl], j) => r.tr[k] ? `<button type="button" class="cr-tri" data-tri="${row * 4 + j}" aria-label="${esc(nm)}">${SPR(8 + row * 4 + j)}${r.tr[k] > 1 ? `<i>x${r.tr[k]}</i>` : ""}</button>` : `<span class="cr-tri un" aria-label="Not found yet">?</span>`).join("")}</div></div>`).join("");
-    const tro = BOSS.map(([k, nm]) => `<li class="${r.tro[k] ? "" : "cr-un"}">${r.tro[k] ? SPR(20) : `<span class="cr-spr q">?</span>`}<span><b>${r.tro[k] ? esc(nm) : "???"}</b><br><span class="muted sm">${r.tro[k] ? `Beaten ${r.tro[k]}x` : "Waits on a floor ending in 0."}</span></span></li>`).join("");
+    const shelf = [0, 1, 2].map((row) => `<div class="cr-row"><p class="sm"><b>${ROWS[row][0]}</b> <span class="muted">${rowDone(row) ? "Complete: " : "Set bonus: "}${ROWS[row][1]}</span></p><div class="cr-shelf">${TRI.slice(row * 4, row * 4 + 4).map(([k, nm, bl], j) => r.tr[k] ? `<button type="button" class="cr-tri" data-tri="${row * 4 + j}" aria-label="${esc(nm)}">${SPR(8 + row * 4 + j)}${r.tr[k] > 1 ? `<i>x${esc(r.tr[k])}</i>` : ""}</button>` : `<span class="cr-tri un" aria-label="Not found yet">?</span>`).join("")}</div></div>`).join("");
+    const tro = BOSS.map(([k, nm]) => `<li class="${r.tro[k] ? "" : "cr-un"}">${r.tro[k] ? SPR(20) : `<span class="cr-spr q">?</span>`}<span><b>${r.tro[k] ? esc(nm) : "???"}</b><br><span class="muted sm">${r.tro[k] ? `Beaten ${esc(r.tro[k])}x` : "Waits on a floor ending in 0."}</span></span></li>`).join("");
     const hs = GOB.active?.(), HB = GOB.HBOSS || [];
     const WL2 = W2() ? W2().W : [], hsN = (k) => GOB.SEASON_NAMES?.[k] || k;
-    const wtro = WL2.length ? `<h3 class="cr-h">Wing trophies <span class="muted sm">${WL2.filter((w) => r.tro[w.boss[0]]).length}/${WL2.length}</span></h3><p class="sm muted">Other wings show up at random as a door once the Haunted Wing is open. Holiday wings only open during their holiday.</p><ul class="cr-list">${WL2.map((w) => { const c = r.tro[w.boss[0]]; return `<li class="${c ? "" : "cr-un"}">${c ? SPR(20) : `<span class="cr-spr q">?</span>`}<span><b>${c ? esc(w.boss[1]) : "???"}</b><br><span class="muted sm">${c ? `Beaten ${c}x · ${esc(w.name)}` : w.season ? `Waits in a holiday wing (${esc(hsN(w.season))}).` : "Waits at the end of a wing that comes and goes."}</span></span></li>`; }).join("")}</ul>` : "";
-    const htro = HB.length ? `<h3 class="cr-h">Holiday trophies <span class="muted sm">${hTro()}/${HB.length}</span></h3><p class="sm muted">${hs ? (hs.alt ? `For ${esc(hs.name)}, ${esc(hs.boss[1])} guards floors 10, 30, 50 and up. ${esc(hs.alt[1])} guards 20, 40, 60 and up.` : `${esc(hs.boss[1])} is guarding floors ending in 0 for ${esc(hs.name)}.`) : "Holiday bosses replace the regular ones around holidays."}</p><ul class="cr-list">${HB.map(([k, nm, fk, , sn]) => { const c = r.tro["h_" + k]; return `<li class="${c ? "" : "cr-un"}">${c ? SPR(20) : `<span class="cr-spr q">?</span>`}<span><b>${c ? esc(nm) : "???"}</b><br><span class="muted sm">${c ? `Beaten ${c}x · ${esc(sn)}` : `Visits around ${esc(sn)}.`}</span></span></li>`; }).join("")}</ul>` : "";
+    const wtro = WL2.length ? `<h3 class="cr-h">Wing trophies <span class="muted sm">${WL2.filter((w) => r.tro[w.boss[0]]).length}/${WL2.length}</span></h3><p class="sm muted">Other wings show up at random as a door once the Haunted Wing is open. Holiday wings only open during their holiday.</p><ul class="cr-list">${WL2.map((w) => { const c = r.tro[w.boss[0]]; return `<li class="${c ? "" : "cr-un"}">${c ? SPR(20) : `<span class="cr-spr q">?</span>`}<span><b>${c ? esc(w.boss[1]) : "???"}</b><br><span class="muted sm">${c ? `Beaten ${esc(c)}x · ${esc(w.name)}` : w.season ? `Waits in a holiday wing (${esc(hsN(w.season))}).` : "Waits at the end of a wing that comes and goes."}</span></span></li>`; }).join("")}</ul>` : "";
+    const htro = HB.length ? `<h3 class="cr-h">Holiday trophies <span class="muted sm">${hTro()}/${HB.length}</span></h3><p class="sm muted">${hs ? (hs.alt ? `For ${esc(hs.name)}, ${esc(hs.boss[1])} guards floors 10, 30, 50 and up. ${esc(hs.alt[1])} guards 20, 40, 60 and up.` : `${esc(hs.boss[1])} is guarding floors ending in 0 for ${esc(hs.name)}.`) : "Holiday bosses replace the regular ones around holidays."}</p><ul class="cr-list">${HB.map(([k, nm, fk, , sn]) => { const c = r.tro["h_" + k]; return `<li class="${c ? "" : "cr-un"}">${c ? SPR(20) : `<span class="cr-spr q">?</span>`}<span><b>${c ? esc(nm) : "???"}</b><br><span class="muted sm">${c ? `Beaten ${esc(c)}x · ${esc(sn)}` : `Visits around ${esc(sn)}.`}</span></span></li>`; }).join("")}</ul>` : "";
     const autos = `<h3 class="cr-h" id="cr-autoh">Auto helpers <span class="muted sm">${autoTxt().length ? autoTxt().length + " on" : "all off"}</span></h3>
       <p class="clk-note">Both start off. Nothing turns them on for you.${autoTxt().length ? ` <button class="btn ghost sm" data-cr="autooff">Turn all off</button>` : ""}</p>
       <p class="sm cr-wl">Auto-buy</p><div class="chips" role="radiogroup" aria-label="Auto-buy">${[[0, "Off"], [1, "On"]].map(([v, t]) => `<button class="chip" role="radio" aria-checked="${(r.abuy ? 1 : 0) === v}" data-cr="abuy${v}">${t}</button>`).join("")}</div>
@@ -614,24 +614,24 @@ window.NMCrawl = function (A) {
       <p class="clk-note">Eats a snack for you when a goblin hit drops your health to the level you pick. It uses saved free snacks first, then gold. The limit is still 2 snacks per floor.${r.atk ? "" : " Goblins fight back is off, so it has nothing to do right now."}${r.asnN ? ` Auto-snacks so far: ${fmt(r.asnN)}.` : ""}</p>`;
     let H = `${PK ? PK.bag() : ""}<h3 class="cr-h">Weapons</h3><ul class="cr-list">${wl}</ul>
       <h3 class="cr-h">Treasure shelf</h3><p class="cr-tri-say sm muted" id="cr-tri-say">Tap a treasure to read it. Fill a row for a permanent bonus.</p>${shelf}
-      <h3 class="cr-h">Relics <span class="muted sm">${relN()}/${REL.length}</span></h3><p class="sm muted">Very rare. You keep them forever, even after a new dungeon. Each one gives +4% damage and +4% gold. Make them stronger with Moon Gems at the forge (in the Shop).</p><div class="cr-shelf cr-rel">${REL.map(([k, nm], j) => r.rel[k] ? `<button type="button" class="cr-tri" data-rel="${j}" aria-label="${esc(nm)}">${SPR2(j)}${r.rel[k] > 1 ? `<i>x${r.rel[k]}</i>` : ""}${PK && st().rup?.[k] ? `<b class="cr-rupl">+${st().rup[k]}</b>` : ""}</button>` : `<span class="cr-tri un" aria-label="Not found yet">?</span>`).join("")}</div>
+      <h3 class="cr-h">Relics <span class="muted sm">${relN()}/${REL.length}</span></h3><p class="sm muted">Very rare. You keep them forever, even after a new dungeon. Each one gives +4% damage and +4% gold. Make them stronger with Moon Gems at the forge (in the Shop).</p><div class="cr-shelf cr-rel">${REL.map(([k, nm], j) => r.rel[k] ? `<button type="button" class="cr-tri" data-rel="${j}" aria-label="${esc(nm)}">${SPR2(j)}${r.rel[k] > 1 ? `<i>x${esc(r.rel[k])}</i>` : ""}${PK && st().rup?.[k] ? `<b class="cr-rupl">+${esc(st().rup[k])}</b>` : ""}</button>` : `<span class="cr-tri un" aria-label="Not found yet">?</span>`).join("")}</div>
       <h3 class="cr-h">Armor</h3><ul class="cr-list">${r.arm ? `<li class="on">${SPR2(ARM[r.arm - 1][4])}<span><b>${esc(ARM[r.arm - 1][0])}</b><br><span class="sm">${esc(ARM[r.arm - 1][3])}</span></span><span class="sm cr-tag">Worn</span></li>` : `<li class="cr-un"><span class="cr-spr q">?</span><span><b>No armor yet</b><br><span class="muted sm">Buy some in the Shop.</span></span></li>`}</ul>
       <p class="sm"><b>Gravewarden set</b> <span class="muted">${setN()}/4 · ${setFull() ? "Complete: +3 health, hits do 1 less" : "Each piece blocks +4%. All four: +3 health, hits do 1 less"}</span></p><div class="cr-shelf">${SET.map(([k, nm, , sp]) => r.ws[k] ? `<button type="button" class="cr-tri" data-set="${k}" aria-label="${esc(nm)}">${SPR2(sp)}</button>` : `<span class="cr-tri un" aria-label="Not found yet">?</span>`).join("")}</div>
-      <p class="sm muted">Block chance now: ${Math.round(blockCh() * 100)}%. ${wingOpen() ? `Set pieces come from the Haunted Wing.${r.wc ? ` Wing clears: ${r.wc}.` : ""}` : "Set pieces come from the Haunted Wing, which opens at floor 15."}</p>
-      <h3 class="cr-h">Trophies</h3><ul class="cr-list">${tro}<li class="${r.tro.wing ? "" : "cr-un"}">${r.tro.wing ? SPR2(18) : `<span class="cr-spr q">?</span>`}<span><b>${r.tro.wing ? "The Hollow Butler" : "???"}</b><br><span class="muted sm">${r.tro.wing ? `Beaten ${r.tro.wing}x` : "Waits at the end of the Haunted Wing."}</span></span></li></ul>${wtro}${htro}
-      <p class="sm muted">Best floor ${r.best}. Goblins beaten ${fmt(r.kills)}. Damage per hit ${fmt(dmgOf())}.</p>
+      <p class="sm muted">Block chance now: ${Math.round(blockCh() * 100)}%. ${wingOpen() ? `Set pieces come from the Haunted Wing.${r.wc ? ` Wing clears: ${esc(r.wc)}.` : ""}` : "Set pieces come from the Haunted Wing, which opens at floor 15."}</p>
+      <h3 class="cr-h">Trophies</h3><ul class="cr-list">${tro}<li class="${r.tro.wing ? "" : "cr-un"}">${r.tro.wing ? SPR2(18) : `<span class="cr-spr q">?</span>`}<span><b>${r.tro.wing ? "The Hollow Butler" : "???"}</b><br><span class="muted sm">${r.tro.wing ? `Beaten ${esc(r.tro.wing)}x` : "Waits at the end of the Haunted Wing."}</span></span></li></ul>${wtro}${htro}
+      <p class="sm muted">Best floor ${esc(r.best)}. Goblins beaten ${fmt(r.kills)}. Damage per hit ${fmt(dmgOf())}.</p>
       <h3 class="cr-h">Challenge</h3><div class="chips" role="radiogroup" aria-label="Challenge">${DIF.map(([n], i) => `<button class="chip" role="radio" aria-checked="${dif() === i}" data-cr="dif${i}">${n}</button>`).join("")}</div><p class="clk-note">${DIF[dif()][1]} Change it any time. It starts with the next goblin.</p>
       <h3 class="cr-h">Goblins fight back</h3><div class="chips" role="radiogroup" aria-label="Goblins fight back"><button class="chip" role="radio" aria-checked="${!!r.atk}" data-cr="atk1">On</button><button class="chip" role="radio" aria-checked="${!r.atk}" data-cr="atk0">Off</button></div>
-      <p class="clk-note">${r.atk ? `When you pop (Auto-pop too), goblins on the sheet sometimes swing back. Armor can block a swing. Health ${hpNow()}/${maxHp()}. Beating a goblin heals 1, a new floor heals all. Mid-fight, Snack heals half for gold, twice per floor. A glowing goblin has a weak spot: tap it within 3 pops for triple damage. Knocked out means back one floor, gold kept.${r.ko ? ` Knockouts so far: ${r.ko}.` : ""}` : "Off: goblins just take hits. Nothing can knock you back."}</p>
+      <p class="clk-note">${r.atk ? `When you pop (Auto-pop too), goblins on the sheet sometimes swing back. Armor can block a swing. Health ${hpNow()}/${maxHp()}. Beating a goblin heals 1, a new floor heals all. Mid-fight, Snack heals half for gold, twice per floor. A glowing goblin has a weak spot: tap it within 3 pops for triple damage. Knocked out means back one floor, gold kept.${r.ko ? ` Knockouts so far: ${esc(r.ko)}.` : ""}` : "Off: goblins just take hits. Nothing can knock you back."}</p>
       <h3 class="cr-h">Focus</h3><p class="clk-note">Every bubble you pop yourself adds 1 Focus, up to 50. Auto-pop lets it drift down by 1 a pop. At 25 you're Focused: +25% damage and gold. At 50 you're Locked in: +50%, better treasure odds, and double the odds of rare encounters. It counts pops, never time. Wisps only show up when you're tapping: follow one for 5 hops for a prize.</p>
-      <h3 class="cr-h">Rare encounters</h3><p class="clk-note">${["mimic", "toad", "hare"].map((k) => r.rs[k] ? `<b>${esc(GOB.by[k]?.[1] || k)}</b> seen ${r.rs[k]}x` : "??? not seen yet").join(" · ")}. They show up on any floor, now and then.</p>
+      <h3 class="cr-h">Rare encounters</h3><p class="clk-note">${["mimic", "toad", "hare"].map((k) => r.rs[k] ? `<b>${esc(GOB.by[k]?.[1] || k)}</b> seen ${esc(r.rs[k])}x` : "??? not seen yet").join(" · ")}. They show up on any floor, now and then.</p>
       <h3 class="cr-h">Floor banner</h3><div class="chips" role="radiogroup" aria-label="Floor banner">${[[1, "On"], [0, "Off"]].map(([v, t]) => `<button class="chip" role="radio" aria-checked="${(r.ban === false ? 0 : 1) === v}" data-cr="ban${v}">${t}</button>`).join("")}</div>
       <p class="clk-note">The big floor number and area name above the bubbles. Every 10 floors is a new area, with a boss on the last floor.</p>
       <h3 class="cr-h">Warnings</h3>${(() => { const w = WRN(), ch = (lbl, on, a1, a0, t1 = "On", t0 = "Off") => `<p class="sm cr-wl">${lbl}</p><div class="chips" role="radiogroup" aria-label="${lbl}"><button class="chip" role="radio" aria-checked="${on}" data-cr="${a1}">${t1}</button><button class="chip" role="radio" aria-checked="${!on}" data-cr="${a0}">${t0}</button></div>`;
         return ch("Health low", w.hp, "wh1", "wh0") + (w.hp ? ch("Warn at", w.at === 30, "wa30", "wa50", "30% health", "50% health") + ch("Beep when it starts", w.beep, "wx1", "wx0") : "") + ch("Boss ahead", w.boss, "wb1", "wb0"); })()}
       <p class="clk-note">A plain banner above the sheet. Health low only shows mid-fight with Goblins fight back on. Boss ahead shows on the floor before a boss.</p>
       ${EV ? EV.bag() : ""}
-      <h3 class="cr-h">New dungeon</h3><p class="clk-note">${canP() ? "Ready. Start over stronger for good." : `Unlocks at floor 20 (best so far ${r.best}).`} <button class="btn ghost sm" data-cr="pr">How it works</button></p>
+      <h3 class="cr-h">New dungeon</h3><p class="clk-note">${canP() ? "Ready. Start over stronger for good." : `Unlocks at floor 20 (best so far ${esc(r.best)}).`} <button class="btn ghost sm" data-cr="pr">How it works</button></p>
       <p class="clk-note">No timers, nothing decays, and it saves after every pop.</p>`;
     { /* v327: gear first; collection and game settings in Show rows. Same items, same buttons, same saves. */
       const at = (t) => H.indexOf(`<h3 class="cr-h">${t}</h3>`), iT = at("Trophies"), iC = at("Challenge"), iF = at("Focus"), iB = at("Floor banner"), iN = at("New dungeon");
@@ -664,7 +664,7 @@ window.NMCrawl = function (A) {
     const r = st(), box = $("#cr-shop"), nx = r.own + 1;
     const short = (c) => r.gold >= c ? "" : `<span class="cr-need">${fmt(c - r.gold)} short</span>`; // v156: say how far off a grey buy is
     const wpn = nx < WPN.length ? `<li>${SPR(WPN[nx][4])}<span><b>${esc(WPN[nx][0])}</b> <span class="muted sm">${WPN[nx][1]} dmg</span><br><span class="sm">${esc(WPN[nx][3])}</span></span>${wOk(nx) ? `<button class="btn ${r.gold >= WPN[nx][2] ? "primary" : "ghost"} sm" data-buyw ${r.gold >= WPN[nx][2] ? "" : "disabled"}>${fmt(WPN[nx][2])}${short(WPN[nx][2])}</button>` : `<span class="sm cr-tag">Unlocks at floor ${WG[nx]}</span>`}</li>` : `<li>${SPR(5)}<span><b>Every weapon owned.</b><br><span class="sm muted">The Noodle is final. There is nothing above the Noodle.</span></span></li>`;
-    const ups = UPG.map((u) => { const l = lv(u[0]), mx = l >= u[4], c = upCost(u); return `<li><span class="cr-lv">${l}/${u[4]}</span><span><b>${esc(u[1])}</b><br><span class="sm">${esc(u[2])}</span></span>${mx ? `<span class="sm cr-tag">Maxed</span>` : `<button class="btn ${r.gold >= c ? "primary" : "ghost"} sm" data-buyu="${u[0]}" ${r.gold >= c ? "" : "disabled"}>${fmt(c)}${short(c)}</button>`}</li>`; }).join("");
+    const ups = UPG.map((u) => { const l = lv(u[0]), mx = l >= u[4], c = upCost(u); return `<li><span class="cr-lv">${esc(l)}/${u[4]}</span><span><b>${esc(u[1])}</b><br><span class="sm">${esc(u[2])}</span></span>${mx ? `<span class="sm cr-tag">Maxed</span>` : `<button class="btn ${r.gold >= c ? "primary" : "ghost"} sm" data-buyu="${esc(u[0])}" ${r.gold >= c ? "" : "disabled"}>${fmt(c)}${short(c)}</button>`}</li>`; }).join("");
     const an = ARM[r.arm], arm = an ? `<li>${SPR2(an[4])}<span><b>${esc(an[0])}</b><br><span class="sm">${esc(an[3])}</span></span>${aOk(r.arm) ? `<button class="btn ${r.gold >= an[2] ? "primary" : "ghost"} sm" data-buya ${r.gold >= an[2] ? "" : "disabled"}>${fmt(an[2])}${short(an[2])}</button>` : `<span class="sm cr-tag">Unlocks at floor ${AG[r.arm]}</span>`}</li>` : `<li>${SPR2(12)}<span><b>Best armor owned.</b><br><span class="sm muted">The Bathrobe holds. The belt does not.</span></span></li>`;
     box.innerHTML = `<p class="sm">You have <b>${fmt(r.gold)}</b> gold.</p><h3 class="cr-h">Next weapon</h3><ul class="cr-list">${wpn}</ul><h3 class="cr-h">Next armor</h3><ul class="cr-list">${arm}</ul><h3 class="cr-h">Upgrades</h3><ul class="cr-list">${ups}</ul>${PK ? PK.forgeHtml() : ""}`;
     if (PK) PK.bindIn(box);
@@ -675,8 +675,8 @@ window.NMCrawl = function (A) {
   let pConfirm = 0;
   // The Bag button and (v152) the Haunted stairway door both come in here.
   function enterWing(door, id) { const r = st(); if (!wingOpen() || inW()) return;
-    const d = id && W2()?.BY[id]; if (d) { r.wg = { fl: 1, id }; foes = []; A.save(); closeAll(); EV?.hide(); A.sheet(); say(`${d.intro} Five floors, a strongbox on each, and ${d.boss[1]} at the end. Leave or finish, and you're back on floor ${r.fl}.`); hud(); return; }
-    r.wg = { fl: 1 }; foes = []; A.save(); closeAll(); EV?.hide(); A.sheet(); say(`${door ? "The stairs creak. " : ""}The Haunted Wing. Five floors of things that aren't goblins. Each floor gives a piece of the Gravewarden set, and the Hollow Butler waits at the end. ${door ? `Leave or finish, and you're back on floor ${r.fl}.` : "Leave any time."}`); hud(); }
+    const d = id && W2()?.BY[id]; if (d) { r.wg = { fl: 1, id }; foes = []; A.save(); closeAll(); EV?.hide(); A.sheet(); say(`${d.intro} Five floors, a strongbox on each, and ${d.boss[1]} at the end. Leave or finish, and you're back on floor ${esc(r.fl)}.`); hud(); return; }
+    r.wg = { fl: 1 }; foes = []; A.save(); closeAll(); EV?.hide(); A.sheet(); say(`${door ? "The stairs creak. " : ""}The Haunted Wing. Five floors of things that aren't goblins. Each floor gives a piece of the Gravewarden set, and the Hollow Butler waits at the end. ${door ? `Leave or finish, and you're back on floor ${esc(r.fl)}.` : "Leave any time."}`); hud(); }
   // v150 game save code: just the Bubble Crawl save, as text you can paste into notes or an email. Loading it leaves the task list alone.
   const SVP = "NMBC1.";
   const svMake = () => { const j = JSON.stringify({ v: 1, t: Date.now(), rpg: st() }); return SVP + btoa(unescape(encodeURIComponent(j))); };
@@ -697,12 +697,12 @@ window.NMCrawl = function (A) {
   function bind(root) {
     $$("[data-cr]", root).forEach((b) => b.onclick = () => {
       const a = b.dataset.cr, r = st();
-      if (a === "on" || a === "off") { r.on = a === "on"; A.save(); $("#cr-bty").hidden = $("#cr-bag").hidden = $("#cr-shop").hidden = $("#cr-ach").hidden = $("#cr-pr").hidden = true; say(r.on ? `Floor ${r.fl}. Pop to fight.` : "Just bubble wrap. Goblins still scream, nobody fights."); A.sheet(); hud(); if (r.on) EV?.render(); else EV?.hide(); syncBack(); }
+      if (a === "on" || a === "off") { r.on = a === "on"; A.save(); $("#cr-bty").hidden = $("#cr-bag").hidden = $("#cr-shop").hidden = $("#cr-ach").hidden = $("#cr-pr").hidden = true; say(r.on ? `Floor ${esc(r.fl)}. Pop to fight.` : "Just bubble wrap. Goblins still scream, nobody fights."); A.sheet(); hud(); if (r.on) EV?.render(); else EV?.hide(); syncBack(); }
       else if (a in PANELS) panel(a);
       else if (a === "chest") claimChest();
       else if (a === "snack") snack();
       else if (a === "wing" && wingOpen() && !inW()) enterWing();
-      else if (a === "wleave" && inW()) { const hw = !wDef(); r.wg = null; foes = []; A.save(); A.sheet(); say(`Back to floor ${r.fl}. ${hw ? "Set pieces" : "Gold"} you found ${hw ? "are" : "is"} yours.`); hud(); }
+      else if (a === "wleave" && inW()) { const hw = !wDef(); r.wg = null; foes = []; A.save(); A.sheet(); say(`Back to floor ${esc(r.fl)}. ${hw ? "Set pieces" : "Gold"} you found ${hw ? "are" : "is"} yours.`); hud(); }
       else if (/^w[hxb][01]$|^wa(30|50)$/.test(a)) { const w = WRN(); if (a[1] === "a") w.at = +a.slice(2); else w[{ h: "hp", x: "beep", b: "boss" }[a[1]]] = a[2] === "1"; r.warn = w; A.save(); paintBag(); paintWarn(); }
       else if (a === "ban0" || a === "ban1") { r.ban = a === "ban1"; A.save(); paintBag(); hud(); say(r.ban ? "Floor banner on." : "Floor banner off. The floor number is still in the stats row."); }
       else if (a === "autooff") { r.abuy = false; r.asn = 0; A.save(); if (!$("#cr-bag").hidden) paintBag(); hud(); say("Auto-buy and Auto-snack are off. Turn them back on in the Bag, under Auto helpers."); }
@@ -716,16 +716,16 @@ window.NMCrawl = function (A) {
         const ta = $("#cr-svin"), msg = $("#cr-svmsg"), d = svRead(ta?.value);
         if (!d) { svPend = null; if (msg) msg.textContent = "That isn't a Bubble Crawl save code. Check you copied the whole thing."; return; }
         const g = d.rpg, when = d.t ? new Date(d.t).toLocaleDateString() : "an unknown date";
-        if (!svPend || svPend !== ta.value) { svPend = ta.value; b.textContent = "Tap again to load"; if (msg) msg.textContent = `Saved ${when}: floor ${g.fl}, best ${g.best}, dungeon ${(g.pr || 0) + 1}. This replaces your current game (floor ${r.fl}, best ${r.best}).`; return; }
-        svPend = null; S().clk.rpg = g; foes = []; st(); A.save(); closeAll(); EV?.hide(); A.sheet(); hud(); checkAch(true); snd("floor"); say(`Game loaded. Floor ${st().fl}, best ${st().best}.`);
+        if (!svPend || svPend !== ta.value) { svPend = ta.value; b.textContent = "Tap again to load"; if (msg) msg.textContent = `Saved ${when}: floor ${esc(g.fl)}, best ${esc(g.best)}, dungeon ${(g.pr || 0) + 1}. This replaces your current game (floor ${esc(r.fl)}, best ${esc(r.best)}).`; return; }
+        svPend = null; S().clk.rpg = g; foes = []; st(); A.save(); closeAll(); EV?.hide(); A.sheet(); hud(); checkAch(true); snd("floor"); say(`Game loaded. Floor ${esc(st().fl)}, best ${esc(st().best)}.`);
       }
       else if (a === "prestige") {
         if (Date.now() - pConfirm > 4000) { pConfirm = Date.now(); b.textContent = "Tap again to start over"; return; }
-        Object.assign(r, { fl: 1, best: 1, gold: 0, own: 0, eq: 0, arm: 0, up: {}, pr: r.pr + 1, wg: null, akN: 0, evFl: null }); PK?.prestige(); r.hp = maxHp(); pConfirm = 0; A.save(); snd("floor"); say(`Dungeon ${r.pr + 1}. You hit harder, earn more, and have ${maxHp()} health.`); A.sheet(); $("#cr-pr").hidden = true; hud(); checkAch();
+        Object.assign(r, { fl: 1, best: 1, gold: 0, own: 0, eq: 0, arm: 0, up: {}, pr: r.pr + 1, wg: null, akN: 0, evFl: null }); PK?.prestige(); r.hp = maxHp(); pConfirm = 0; A.save(); snd("floor"); say(`Dungeon ${+r.pr + 1}. You hit harder, earn more, and have ${maxHp()} health.`); A.sheet(); $("#cr-pr").hidden = true; hud(); checkAch();
       }
     });
   }
-  function show() { st(); checkAch(true); hud(); if (on() && !st().difSeen) { st().difSeen = true; A.save(); setTimeout(() => say("New: Challenge is set to Normal. Goblins are sturdier now, so forging matters. Bag > Challenge has Gentle if you want the old pace."), 60); } if (on()) EV?.render(); else EV?.hide(); if (on() && !$("#bw-say").textContent) say(chestReady() ? "You were away a while. There's a chest for you." : `Floor ${st().fl}. Pop to fight.`); }
+  function show() { st(); checkAch(true); hud(); if (on() && !st().difSeen) { st().difSeen = true; A.save(); setTimeout(() => say("New: Challenge is set to Normal. Goblins are sturdier now, so forging matters. Bag > Challenge has Gentle if you want the old pace."), 60); } if (on()) EV?.render(); else EV?.hide(); if (on() && !$("#bw-say").textContent) say(chestReady() ? "You were away a while. There's a chest for you." : `Floor ${esc(st().fl)}. Pop to fight.`); }
   const EV = window.NMCrawlEv ? window.NMCrawlEv({ center: (el) => center(el), season: () => GOB.active?.(), st, fmt, esc, $, save: () => A.save(), say, snd, hud: () => hud(), maxHp, hpNow, giveTri, checkAch: () => checkAch(), face: (k) => GOB.face(k), gob: (k) => GOB.by[k], haunt: (k) => haunt(k), giveRel: () => giveRel(false), pk: () => !!PK?.render(), sv: (k) => (PK ? PK.sv(k) : 0), SN: { oo: "Oomph", hop: "Hop", gr: "Grit", sm: "Smarts", hu: "Hunch", gab: "Gab" }, ic: (k) => (PK ? PK.ic(k) : ""), train: (k, ok) => (PK ? PK.train(k, ok) : ""), xp: (n) => (PK ? PK.xp(n) : ""), mat: (k, n) => (PK ? PK.mat(k, n) : ""), tallySx: () => PK?.tallySx(), hauntOk: () => !!GOB.by.moth && (st().best >= 6 || st().pr > 0) }) : null;
   // v144 perils, doors, stats, forge (crawl-pk.js)
   const freeCells = () => { const f = []; if (!curM) return f; for (let i = 0; i < curN; i++) if (!(i in curM) && i !== wisp?.i) { const b = $(`#bw-grid [data-bw="${i}"]`); if (b && !b.classList.contains("pp") && !b.classList.contains("pk")) f.push(i); } return f; };

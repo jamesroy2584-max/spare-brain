@@ -26,7 +26,7 @@ const band = (n) => n == null ? "" : n === 0 ? "none" : n <= 4 ? "mild" : n <= 6
 const BAND_W = { none: "No pain", mild: "Mild", moderate: "Moderate", severe: "Severe" };
 const desc = (n) => { const s = SCALE[n]; return s ? s[1] + (s[2] ? ". " + s[2] : ".") : ""; };
 const word = (n) => n == null ? "" : `${n}: ${desc(n).replace(/\.$/, "").toLowerCase()}`;
-const dot = (n) => `<span class="pn-dot" style="--pc:${COL[n]}">${n}</span>`;
+const dot = (n) => `<span class="pn-dot" style="--pc:${COL[n]}">${esc(n)}</span>`;
 
 // The scale as a tappable list, grouped Mild / Moderate / Severe. attr = data attribute name for the buttons.
 function scale(sel, attr, label) {
@@ -77,8 +77,8 @@ function planNote(sr) {
 // Exercise banner
 function fitLine() {
   const p = todayPain(); if (p == null || p < 5) return "";
-  return p >= 7 ? `<b>Pain is ${p} today.</b> Rest counts. If you move, keep it to a seated stretch and stop if it climbs.`
-    : `<b>Pain is ${p} today.</b> Go gentle: fewer reps, more rest, and stop if it goes up 2 points.`;
+  return p >= 7 ? `<b>Pain is ${esc(p)} today.</b> Rest counts. If you move, keep it to a seated stretch and stop if it climbs.`
+    : `<b>Pain is ${esc(p)} today.</b> Go gentle: fewer reps, more rest, and stop if it goes up 2 points.`;
 }
 
 // Supplemental questions, past 24 hours
@@ -92,7 +92,7 @@ function vPain() {
     <section class="pn-wrap"><h2>Pain right now</h2>${scale(draft.p, "pnp", "Pain right now, 0 to 10")}</section>
     <section class="pn-wrap"><h2>Past 24 hours: how much has pain gotten in the way of...</h2><p class="muted sm">Optional. Skip any you want. Your doctor can use these.</p>${SUP.map(sup).join("")}</section>
     <div class="cta-row"><button class="btn primary lg" id="pn-save">Save pain check</button></div>
-    ${L.length ? `<section class="fx-sec"><h2>Recent pain checks</h2><ul class="pn-hist">${L.map((e) => `<li>${dot(e.p)}<span><b>${esc(fmtD(e.d))}</b> ${esc(SCALE[e.p][1])}${SUP.some(([k]) => e[k] != null) ? `<br><span class="muted sm">${SUP.filter(([k]) => e[k] != null).map(([k, h]) => `${h.replace(/^Your /, "")} ${e[k]}`).join(" · ")}</span>` : ""}</span></li>`).join("")}</ul></section>` : ""}
+    ${L.length ? `<section class="fx-sec"><h2>Recent pain checks</h2><ul class="pn-hist">${L.map((e) => `<li>${dot(e.p)}<span><b>${esc(fmtD(e.d))}</b> ${esc(SCALE[e.p][1])}${SUP.some(([k]) => e[k] != null) ? `<br><span class="muted sm">${SUP.filter(([k]) => e[k] != null).map(([k, h]) => `${h.replace(/^Your /, "")} ${esc(e[k])}`).join(" · ")}</span>` : ""}</span></li>`).join("")}</ul></section>` : ""}
     <p class="muted fine">Based on the Defense and Veterans Pain Rating Scale (DVPRS). Saved on this phone only. Not medical advice.</p>`;
 }
 function fmtD(d) { return new Date(d + "T00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }); }
@@ -103,7 +103,7 @@ function bPain(m) {
     if (draft.p == null) { toast("Tap a pain number first."); $(".pn-scale", m)?.scrollIntoView({ block: "center" }); return; }
     const e = { d: today(), at: Date.now(), p: draft.p }; SUP.forEach(([k]) => { if (draft[k] != null) e[k] = draft[k]; });
     const L = pc(); L.push(e); if (L.length > PC_MAX) L.splice(0, L.length - PC_MAX); save(); draft = null;
-    toast(`Pain check saved: ${e.p}, ${SCALE[e.p][1].toLowerCase()}.`); H.back();
+    toast(`Pain check saved: ${esc(e.p)}, ${SCALE[e.p][1].toLowerCase()}.`); H.back();
   };
 }
 function reset() { draft = null; }

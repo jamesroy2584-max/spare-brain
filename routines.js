@@ -116,7 +116,7 @@ const GUIDE_RT = { mondate: ["mwk", "mdate", "mqtr", "myr"], monrich: ["mqtr", "
 const KINDS = [["dog", "Dog"], ["cat", "Cat"], ["fish", "Fish"], ["bird", "Bird"], ["small", "Rabbit or small pet"], ["reptile", "Reptile"], ["other", "Other"]];
 
 /* ---- pets ---- */
-const petName = (p) => p.name || "the " + (p.kind === "other" ? (p.other || "pet") : p.kind === "small" ? "rabbit" : p.kind).toLowerCase();
+const petName = (p) => p.name || "the " + (p.kind === "other" ? (p.other || "pet") : p.kind === "small" ? "rabbit" : String(p.kind || "pet")).toLowerCase();
 const petPos = (p) => { const n = petName(p); return n + (/s$/i.test(n) ? "'" : "'s"); };
 function petItems(p) {
   const N = petName(p), P = petPos(p), cap = (s) => s.charAt(0).toUpperCase() + s.slice(1), k = (s) => `p:${p.id}:${s}`;
@@ -309,10 +309,10 @@ function cmfBind(m) {
 let petOpen = false, petKind = "dog";
 const ICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-11"/></svg>';
 function rowState(t) {
-  if (doneOn(t, today())) return `<span class="rt-ok">${ICK}Done ${esc(tm(doneAt(t, today())))}</span><button class="btn ghost sm" data-rt-undo="${t.id}">Undo</button>`;
-  if (restOn(t, today())) return `<span class="muted sm">Resting today</span><button class="btn ghost sm" data-rt-unrest="${t.id}">Undo</button>`;
+  if (doneOn(t, today())) return `<span class="rt-ok">${ICK}Done ${esc(tm(doneAt(t, today())))}</span><button class="btn ghost sm" data-rt-undo="${esc(t.id)}">Undo</button>`;
+  if (restOn(t, today())) return `<span class="muted sm">Resting today</span><button class="btn ghost sm" data-rt-unrest="${esc(t.id)}">Undo</button>`;
   if (!dowOk(t, today()) || t.due !== today()) return `<span class="muted sm">Not today</span>`;
-  return `<button class="btn ghost sm rt-nt" data-rt-rest="${t.id}">Not today</button><button class="btn primary sm" data-rt-done="${t.id}">${missed(t) ? "Did it" : "Done"}</button>`;
+  return `<button class="btn ghost sm rt-nt" data-rt-rest="${esc(t.id)}">Not today</button><button class="btn primary sm" data-rt-done="${esc(t.id)}">${missed(t) ? "Did it" : "Done"}</button>`;
 }
 function todayList(L) {
   return `<ul class="rt-today">${L.map((t) => `<li class="${doneOn(t, today()) ? "ok" : restOn(t, today()) ? "rest" : missed(t) ? "miss" : ""}"><span class="rt-at">${esc(H.fmtAt(t.at))}</span><button class="rt-tt" data-rt-ed="${esc(t.rt)}">${esc(t.title)}</button><span class="rt-st">${rowState(t)}</span></li>`).join("")}</ul>`;
@@ -321,14 +321,14 @@ function entry(it) {
   const t = taskOf(it.k), on = !!t, at = on ? t.at : it.at, dow = on ? t.dow : it.dow;
   const rec = on ? record(t) : null, cs = on ? calState(t) : "";
   const long = (it.rep || 1) > 1;
-  const meta = (long ? [repTxt(it), on && t.due ? "Next " + dShort(t.due) : "", cs === "on" ? "On your calendar" : ""] : [H.fmtAt(at), daysTxt(dow), on && rec[1] ? `${rec[0]} of last ${rec[1]} days` : "", cs === "on" ? "On your calendar" : cs === "old" ? "Time changed, update your calendar" : ""]).filter(Boolean);
+  const meta = (long ? [repTxt(it), on && t.due ? "Next " + dShort(t.due) : "", cs === "on" ? "On your calendar" : ""] : [H.fmtAt(at), daysTxt(dow), on && rec[1] ? `${esc(rec[0])} of last ${esc(rec[1])} days` : "", cs === "on" ? "On your calendar" : cs === "old" ? "Time changed, update your calendar" : ""]).filter(Boolean);
   return `<li class="rt-e${on ? " on" : ""}"><input type="checkbox" class="rt-sw" role="switch" data-rt-on="${esc(it.k)}" ${on ? "checked" : ""} aria-label="${esc((on ? t.title : it.title))}">
     <button class="rt-eb" data-rt-ed="${esc(it.k)}"><b>${esc(on ? t.title : it.title)}</b><span class="muted sm${cs === "old" ? " rt-warn" : ""}">${esc(meta.join(" · "))}</span></button></li>`;
 }
 function view() {
   const T = tasks(), L = todays(), dn = L.filter((t) => doneOn(t, today())).length, rt = R();
   const packs = !T.length ? `<section class="pn-wrap"><h2>Quick start</h2><p class="muted sm">Tap a set to turn on all of its routines at once. You can change or turn off any routine after.</p><div class="rt-packs">${PACKS.map(([k, n, d, ks]) => `<button class="rt-pack" data-rt-pack="${k}"><b>${n}</b><span class="muted sm">${d}</span><span class="sm">${ks.map((x) => esc(item(x).title)).join(", ")}</span></button>`).join("")}</div></section>` : "";
-  const pets = rt.pets.map((p) => `<section class="rt-g"><div class="rt-gh"><h3>${esc(p.name || "Your " + (p.kind === "other" ? (p.other || "pet") : KINDS.find((x) => x[0] === p.kind)[1].toLowerCase()))}</h3><button class="btn ghost sm" data-rt-petdel="${p.id}">Remove</button></div><ul class="rt-es">${petItems(p).map(entry).join("")}</ul></section>`).join("");
+  const pets = rt.pets.map((p) => `<section class="rt-g"><div class="rt-gh"><h3>${esc(p.name || "Your " + (p.kind === "other" ? (p.other || "pet") : (KINDS.find((x) => x[0] === p.kind)?.[1] || "pet").toLowerCase()))}</h3><button class="btn ghost sm" data-rt-petdel="${esc(p.id)}">Remove</button></div><ul class="rt-es">${petItems(p).map(entry).join("")}</ul></section>`).join("");
   const petForm = petOpen ? `<form class="rt-petf" id="rt-petf"><label class="fld"><span>Name (optional)</span><input id="rt-pn" maxlength="24" autocomplete="off" placeholder="Like: Biscuit"></label>
       <div class="fld"><span>What kind?</span><div class="chips" role="radiogroup" aria-label="Kind of pet" id="rt-pk">${KINDS.map(([k, n]) => `<button type="button" role="radio" aria-checked="${petKind === k}" data-pk="${k}">${n}</button>`).join("")}</div></div>
       <label class="fld" id="rt-po-w" ${petKind === "other" ? "" : "hidden"}><span>What animal?</span><input id="rt-po" maxlength="24" autocomplete="off" placeholder="Like: goat, chickens, hermit crab"></label>
@@ -405,7 +405,7 @@ function edit(k) {
   $("#rte-b").innerHTML = `<label class="fld"><span>Name</span><input id="rte-t" maxlength="80" value="${esc(ED.title)}"></label>
     <label class="fld"><span>Time</span><input type="time" id="rte-at" value="${esc(ED.at || "09:00")}"></label>
     ${ED.long ? `<label class="fld"><span>Next one (${esc(repTxt(it).toLowerCase())})</span><input type="date" id="rte-due" min="${today()}" value="${esc(ED.due || today())}"></label>${it.plain ? `<p class="muted sm">${esc(it.plain).replace(/\n/g, " · ")}</p>${it.easy ? `<details class="fold rt-easy"><summary><b>Easier way</b></summary><p class="muted sm">${esc(it.easy).replace(/\n/g, " · ")}</p></details>` : ""}` : ""}` : `<div class="fld"><span>Days</span><div class="chips" id="rte-d" aria-label="Days"></div></div>`}
-    ${t && ED.long ? "" : t ? `<p class="muted sm">${rec[1] ? `Done ${rec[0]} of the last ${rec[1]} days it was on.` : "Just turned on."}${cs === "on" ? " On your calendar." : cs === "old" ? ` <b class="rt-warn">Time or days changed since you put it on your calendar.</b>` : ""}</p>` : `<p class="muted sm">Off right now. Save turns it on.</p>`}
+    ${t && ED.long ? "" : t ? `<p class="muted sm">${rec[1] ? `Done ${esc(rec[0])} of the last ${esc(rec[1])} days it was on.` : "Just turned on."}${cs === "on" ? " On your calendar." : cs === "old" ? ` <b class="rt-warn">Time or days changed since you put it on your calendar.</b>` : ""}</p>` : `<p class="muted sm">Off right now. Save turns it on.</p>`}
     <div class="cta-row">${gOk(it.guide) ? `<button type="button" class="btn ghost sm" id="rte-g">Open guide</button>` : ""}${t ? `<button type="button" class="btn ghost sm" id="rte-rem">${cs === "old" ? "Update calendar reminder" : "Remind me on my calendar"}</button>` : ""}</div>`;
   $("#rte-f").innerHTML = `${t ? `<button type="button" class="btn ghost" id="rte-off">Turn off</button>` : ""}<button class="btn primary" type="submit">${t ? "Save" : "Turn on"}</button>`;
   if (!ED.long) edChips();

@@ -47,7 +47,7 @@ window.NMShop = function (H) {
       <h3 class="sh-h3">Compared with who it's for</h3>
       ${(it.who || []).length ? `${fx ? `<ul class="sh-fs">${fx}</ul>` : ""}${F.unk.map((u) => `<p class="sm">${esc(u)}</p>`).join("")}${noAl ? `<p class="sm">The database has no allergen or \u201cmay contain\u201d lists for this product. Missing data is unknown.</p>` : ""}<p class="muted fine">Only allergy, trigger and diet notes are compared, and only against the database's allergen lists. Preferences and nutrition notes aren't compared. None of this is a safety clearance.</p>` : `<p class="sm">No one is picked for this item, so nothing was compared. Tap Edit to pick who it's for.</p>`}
       <p class="muted fine">From Open Food Facts, a free shared database, looked up ${new Date(P.at).toLocaleDateString()}. It can be wrong or out of date. Check the current package label.</p>
-      <button class="btn ghost sm" type="button" data-sh-look="${it.id}">Look it up again</button></details>`;
+      <button class="btn ghost sm" type="button" data-sh-look="${esc(it.id)}">Look it up again</button></details>`;
   }
   const D = () => { const S = H.S(); S.shop ||= { items: [], people: [] }; S.shop.items ||= []; S.shop.people ||= []; return S.shop; };
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -60,32 +60,32 @@ window.NMShop = function (H) {
     return out.length ? `<p class="sh-watch sm"><b>Household notes \u2014 not checked against this product.</b> ${out.join("; ")}.</p>` : "";
   }
   function row(it) {
-    if (edit === it.id) return `<li class="sh-it sh-ed"><form data-sh-save="${it.id}">
+    if (edit === it.id) return `<li class="sh-it sh-ed"><form data-sh-save="${esc(it.id)}">
       <label class="fld"><span>Item</span><input name="nm" value="${esc(it.name)}" maxlength="80" required autocomplete="off"></label>
       <label class="fld"><span>How many <em>(optional)</em></span><input name="qty" value="${esc(it.qty || "")}" maxlength="20" autocomplete="off" placeholder="2, or 1 bag"></label>
       <label class="fld"><span>Barcode <em>(optional)</em></span><input name="bc" value="${esc(it.bc || "")}" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="The number under the bars"><span class="muted fine">Only this number is sent to Open Food Facts, and only when you tap Look up or scan it. Household notes never leave the phone.</span></label>
       <label class="fld"><span>Note <em>(optional)</em></span><input name="note" value="${esc(it.note || "")}" maxlength="120" autocomplete="off" placeholder="Brand, size, where in the store"></label>
-      ${D().people.length ? `<fieldset class="sh-who"><legend>Who it's for <em>(optional)</em></legend>${D().people.map((p) => `<label class="pt-chk"><input type="checkbox" name="who" value="${p.id}" ${(it.who || []).includes(p.id) ? "checked" : ""}> ${esc(p.name)}</label>`).join("")}</fieldset>` : ""}
-      <div class="cta-row"><button class="btn primary sm" type="submit">Save</button><button class="btn ghost sm" type="button" data-sh-cancel>Cancel</button><button class="btn ghost sm danger" type="button" data-sh-del="${it.id}">Remove</button></div></form></li>`;
+      ${D().people.length ? `<fieldset class="sh-who"><legend>Who it's for <em>(optional)</em></legend>${D().people.map((p) => `<label class="pt-chk"><input type="checkbox" name="who" value="${esc(p.id)}" ${(it.who || []).includes(p.id) ? "checked" : ""}> ${esc(p.name)}</label>`).join("")}</fieldset>` : ""}
+      <div class="cta-row"><button class="btn primary sm" type="submit">Save</button><button class="btn ghost sm" type="button" data-sh-cancel>Cancel</button><button class="btn ghost sm danger" type="button" data-sh-del="${esc(it.id)}">Remove</button></div></form></li>`;
     const fo = (it.who || []).map(pName).filter(Boolean).join(", ");
     const meta = [it.qty, it.note, fo ? `For: ${fo}` : D().people.length ? "For: no one picked" : ""].filter(Boolean).map(esc).join(" · ");
     const ls = look && look.id === it.id ? { busy: "Looking it up\u2026", off: "You're offline. The list still works. Look it up later.", wait: "Wait a few seconds, then try again.", none: "That barcode isn't in Open Food Facts yet.", err: "Couldn't reach Open Food Facts. Try again in a minute.", short: "That number looks short. It's usually 8, 12, or 13 digits." }[look.st] : "";
     const sc = scan && scan.id === it.id ? scan.st : "", cam = H.scan && H.scan.can() && !it.got && !it.prod;
     const sm = { denied: "The camera is blocked for this site. Allow it in your browser settings, or type the number in Edit.", nocam: "No camera was found. Type the number in Edit.", err: "Couldn't start the camera. Type the number in Edit.", nosup: "This browser can't read barcodes. Type the number in Edit." }[sc] || "";
     const sb = sc === "on" ? `<div class="sh-cam"><video id="sh-vid" playsinline muted autoplay aria-label="Camera view"></video><p class="muted sm" role="status">Hold the barcode flat, about a hand's length away.</p><button class="btn ghost sm" type="button" data-sh-scanx>Stop camera</button></div>`
-      : `${cam ? `<button class="btn ghost sm" type="button" data-sh-scan="${it.id}">Scan barcode</button>` : ""}${sm ? `<p class="sh-ls sm" role="status">${sm}</p>` : ""}`;
-    const lk = (it.bc && !it.got ? `${it.prod ? "" : `<button class="btn ghost sm" type="button" data-sh-look="${it.id}">Look up barcode</button>`}${ls ? `<p class="sh-ls sm" role="status">${ls}</p>` : ""}${prodBox(it)}` : "") + (it.got ? "" : sb);
-    return `<li class="sh-it${it.got ? " got" : ""}"><label class="sh-chk"><input type="checkbox" data-sh-got="${it.id}" ${it.got ? "checked" : ""}><span><b>${esc(it.name)}</b>${meta ? `<span class="muted sm">${meta}</span>` : ""}</span></label>
-      <button class="btn ghost sm" data-sh-edit="${it.id}" aria-label="Edit ${esc(it.name)}">Edit</button>${lk}${it.got ? "" : watch(it)}</li>`;
+      : `${cam ? `<button class="btn ghost sm" type="button" data-sh-scan="${esc(it.id)}">Scan barcode</button>` : ""}${sm ? `<p class="sh-ls sm" role="status">${sm}</p>` : ""}`;
+    const lk = (it.bc && !it.got ? `${it.prod ? "" : `<button class="btn ghost sm" type="button" data-sh-look="${esc(it.id)}">Look up barcode</button>`}${ls ? `<p class="sh-ls sm" role="status">${ls}</p>` : ""}${prodBox(it)}` : "") + (it.got ? "" : sb);
+    return `<li class="sh-it${it.got ? " got" : ""}"><label class="sh-chk"><input type="checkbox" data-sh-got="${esc(it.id)}" ${it.got ? "checked" : ""}><span><b>${esc(it.name)}</b>${meta ? `<span class="muted sm">${meta}</span>` : ""}</span></label>
+      <button class="btn ghost sm" data-sh-edit="${esc(it.id)}" aria-label="Edit ${esc(it.name)}">Edit</button>${lk}${it.got ? "" : watch(it)}</li>`;
   }
   function people() {
     const P = D().people;
     return `<details class="fold" id="sh-ppl"${showPeople ? " open" : ""}><summary><b>Household notes</b><span class="muted sm">${P.length ? `${P.length} ${P.length === 1 ? "person" : "people"}` : "Optional"}</span></summary>
       <p class="muted sm">Optional. Add people you shop for, and write down what matters for each one. A blank box means nothing is written down, not "none". The app shows these words beside items; it doesn't guess from them.</p>
-      ${P.map((p) => pEdit === p.id ? `<form class="sh-p" data-sh-psave="${p.id}"><label class="fld"><span>Name or nickname</span><input name="name" value="${esc(p.name)}" maxlength="30" required autocomplete="off"></label>
+      ${P.map((p) => pEdit === p.id ? `<form class="sh-p" data-sh-psave="${esc(p.id)}"><label class="fld"><span>Name or nickname</span><input name="name" value="${esc(p.name)}" maxlength="30" required autocomplete="off"></label>
         ${KINDS.map(([k, t, h]) => `<label class="fld"><span>${t} <em>(optional)</em></span><textarea name="${k}" rows="2" maxlength="300">${esc(p.n?.[k] || "")}</textarea><span class="muted fine">${h}</span></label>`).join("")}
-        <div class="cta-row"><button class="btn primary sm" type="submit">Save</button><button class="btn ghost sm" type="button" data-sh-pcancel>Cancel</button><button class="btn ghost sm danger" type="button" data-sh-pdel="${p.id}">Remove person</button></div></form>`
-        : `<div class="sh-p"><p><b>${esc(p.name)}</b></p><dl class="sh-dl">${KINDS.map(([k, t]) => `<dt>${t}</dt><dd>${p.n?.[k] ? esc(p.n[k]) : `<span class="muted">Not written down</span>`}</dd>`).join("")}</dl><button class="btn ghost sm" data-sh-pedit="${p.id}">Edit ${esc(p.name)}</button></div>`).join("")}
+        <div class="cta-row"><button class="btn primary sm" type="submit">Save</button><button class="btn ghost sm" type="button" data-sh-pcancel>Cancel</button><button class="btn ghost sm danger" type="button" data-sh-pdel="${esc(p.id)}">Remove person</button></div></form>`
+        : `<div class="sh-p"><p><b>${esc(p.name)}</b></p><dl class="sh-dl">${KINDS.map(([k, t]) => `<dt>${t}</dt><dd>${p.n?.[k] ? esc(p.n[k]) : `<span class="muted">Not written down</span>`}</dd>`).join("")}</dl><button class="btn ghost sm" data-sh-pedit="${esc(p.id)}">Edit ${esc(p.name)}</button></div>`).join("")}
       <button class="btn ghost sm" data-sh-padd>Add a person</button></details>`;
   }
   function view() {

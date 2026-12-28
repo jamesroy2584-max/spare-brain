@@ -136,7 +136,7 @@ function viz(sinceDays) {
     const W = 340, Ht = 150, L = 26, R = 44, T = 12, B = 22, x = (d) => L + (W - L - R) * dayIx(d) / span, y = (v) => T + (Ht - T - B) * (1 - v / 10);
     const avg = P.reduce((s, d) => s + d.pain, 0) / P.length, hi = Math.max(...P.map((d) => d.pain));
     const grid = [0, 5, 10].map((v) => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="hv-grid"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" class="hv-t">${v}</text>`).join("");
-    const dots = P.map((d) => `<circle cx="${x(d.d).toFixed(1)}" cy="${y(d.pain).toFixed(1)}" r="4" class="hv-dot"><title>${esc(sd(d.d))}: ${d.pain}</title></circle>`).join("");
+    const dots = P.map((d) => `<circle cx="${x(d.d).toFixed(1)}" cy="${y(d.pain).toFixed(1)}" r="4" class="hv-dot"><title>${esc(sd(d.d))}: ${esc(d.pain)}</title></circle>`).join("");
     const ay = y(avg);
     out.push(`<figure class="hv-c hv-wide"><figcaption><b>Pain, worst of each day</b><span>Average ${avg.toFixed(1)}, highest ${hi}, out of 10</span></figcaption>
       <svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Pain by day: ${P.length} days rated, average ${avg.toFixed(1)}, highest ${hi}">${grid}
@@ -148,7 +148,7 @@ function viz(sinceDays) {
   if (DE.length) {
     const W = 340, Ht = 84, L = 26, R = 44, x = (d) => L + (W - L - R) * dayIx(d) / span, bw = Math.max(2.5, Math.min(10, (W - L - R) / (span + 1) * 0.8));
     const nf = [1, 2, 3].map((v) => D.filter((d) => d.fuel === v).length), nc = D.reduce((s, d) => s + (d.crash || 0), 0), ncd = D.filter((d) => d.crash).length;
-    const cells = D.filter((d) => d.fuel).map((d) => `<rect x="${(x(d.d) - bw / 2).toFixed(1)}" y="24" width="${bw.toFixed(1)}" height="26" rx="1.5" class="hv-e f${d.fuel}"><title>${esc(sd(d.d))}: energy ${FUELW[d.fuel].toLowerCase()}</title></rect>`).join("");
+    const cells = D.filter((d) => d.fuel).map((d) => `<rect x="${(x(d.d) - bw / 2).toFixed(1)}" y="24" width="${bw.toFixed(1)}" height="26" rx="1.5" class="hv-e f${esc(d.fuel)}"><title>${esc(sd(d.d))}: energy ${FUELW[d.fuel].toLowerCase()}</title></rect>`).join("");
     const cr = D.filter((d) => d.crash).map((d) => { const cx = x(d.d); return `<path d="M${(cx - 5).toFixed(1)} 8h10l-5 9z" class="hv-cr"><title>${esc(sd(d.d))}: ${d.crash} crash${d.crash > 1 ? "es" : ""} logged</title></path>`; }).join("");
     out.push(`<figure class="hv-c hv-wide"><figcaption><b>Energy and crashes</b><span>Low on ${nf[0]}, some on ${nf[1]}, good on ${nf[2]} days${nc ? `. ${nc} crash${nc > 1 ? "es" : ""} on ${ncd} day${ncd > 1 ? "s" : ""}` : ""}</span></figcaption>
       <svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Energy by day: low ${nf[0]}, some ${nf[1]}, good ${nf[2]}${nc ? `, ${nc} crashes logged` : ""}"><line x1="${L}" x2="${W - R}" y1="50.5" y2="50.5" class="hv-grid"/>${cells}${cr}
@@ -159,7 +159,7 @@ function viz(sinceDays) {
   if (nB) {
     const segs = [["b3", "Bad", nb[0]], ["b2", "Some symptoms", nb[1]], ["b1", "OK", nb[2]]].filter((s) => s[2]);
     out.push(`<figure class="hv-c"><figcaption><b>Body, day by day</b><span>${nB} of ${sinceDays} days logged</span></figcaption>
-      <div class="hv-stack" role="img" aria-label="${segs.map((s) => `${s[1]} ${s[2]}`).join(", ")}">${segs.map((s) => `<i class="${s[0]}" style="flex:${s[2]}">${s[2]}</i>`).join("")}</div>
+      <div class="hv-stack" role="img" aria-label="${segs.map((s) => `${s[1]} ${s[2]}`).join(", ")}">${segs.map((s) => `<i class="${esc(s[0])}" style="flex:${s[2]}">${s[2]}</i>`).join("")}</div>
       <p class="hv-key">${segs.map((s) => `<span><i class="hv-sw ${s[0]}"></i>${s[1]} ${s[2]}</span>`).join("")}</p>${thin(nB, "day")}</figure>`);
   }
   if (I.length) {
@@ -249,16 +249,16 @@ function heatCard() {
   const am = cool.filter((h) => h < 12), pm = cool.filter((h) => h >= 17);
   const win = am.length ? `Cooler until about ${hr12(am[am.length - 1] + 1)}.` : pm.length ? `Cools off after about ${hr12(pm[0])}.` : "No cool window today.";
   const lvl = w.max >= 103 ? ["Dangerous heat", "Stay in the cool if you can."] : w.max >= 95 ? ["Hot day", "Errands and moving early or late."] : ["Warm day", "Heat can bring MS symptoms up."];
-  return `<section class="also hx-heat ${w.max >= 103 ? "hot" : ""}"><h2>${lvl[0]}: feels like ${w.max}°F${peakT}</h2><p>${lvl[1]} ${win} Cold water, fan, cooling towel. If symptoms flare from heat, cool down; they usually ease once you do.</p></section>`;
+  return `<section class="also hx-heat ${w.max >= 103 ? "hot" : ""}"><h2>${lvl[0]}: feels like ${esc(w.max)}°F${peakT}</h2><p>${lvl[1]} ${win} Cold water, fan, cooling towel. If symptoms flare from heat, cool down; they usually ease once you do.</p></section>`;
 }
-function heatLine() { const w = wxToday(); return w && w.max >= 88 ? `It feels like ${w.max}°F today in ${w.name}.` : ""; }
+function heatLine() { const w = wxToday(); return w && w.max >= 88 ? `It feels like ${esc(w.max)}°F today in ${w.name}.` : ""; }
 
 // ---- view ----
 let hxRange = 90, wxRes = null;
 function grid() {
   const D = Object.fromEntries(days(isoOff(-41)).map((d) => [d.d, d])), t0 = new Date(today() + "T12:00"), dow = (t0.getDay() + 6) % 7, cells = [];
   for (let i = dow + 28; i >= -(6 - dow); i--) { const d = isoOff(-i), x = D[d], fut = i < 0;
-    cells.push(`<i class="${fut ? "fut" : x?.body ? "b" + x.body : ""}${d === today() ? " now" : ""}" title="${esc(fmt(d))}${x?.body ? ": " + BODYW[x.body] : ""}${x?.pain != null ? ", pain " + x.pain : ""}">${+d.slice(8)}</i>`); }
+    cells.push(`<i class="${fut ? "fut" : x?.body ? "b" + x.body : ""}${d === today() ? " now" : ""}" title="${esc(fmt(d))}${x?.body ? ": " + BODYW[x.body] : ""}${x?.pain != null ? ", pain " + esc(x.pain) : ""}">${+d.slice(8)}</i>`); }
   return `<div class="fx-calg hx-g" aria-label="Body by day, last 5 weeks"><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><b>S</b>${cells.join("")}</div><p class="muted sm hx-key"><span class="hx-k b1"></span> OK <span class="hx-k b2"></span> some symptoms <span class="hx-k b3"></span> bad day</p>`;
 }
 
@@ -275,7 +275,7 @@ const qOf = (k) => typeof rq()[k] === "string" ? rq()[k] : "";
 const TTN = { body: "Body tired", brain: "Brain tired", sleepy: "Sleepy", drained: "Drained by people or noise", wired: "Wired but tired", nowhere: "Out of nowhere, rest doesn't fix it" };
 function hDays(Ds) { const set = new Set(Ds), m = {}; days(Ds[0]).forEach((d) => { if (set.has(d.d)) m[d.d] = d; }); return m; }
 function hLine(d) {
-  return [d.body ? `body ${BODYW[d.body].toLowerCase()}` : "", d.pain != null ? `pain ${d.pain} of 10 (worst of the day)` : "", d.fuel ? `energy ${FUELW[d.fuel].toLowerCase()}` : "",
+  return [d.body ? `body ${BODYW[d.body].toLowerCase()}` : "", d.pain != null ? `pain ${esc(d.pain)} of 10 (worst of the day)` : "", d.fuel ? `energy ${FUELW[d.fuel].toLowerCase()}` : "",
     d.sleep ? `sleep ${SLEEPW[d.sleep].toLowerCase()}${d.s5 ? ` (${d.s5} of 5)` : ""}` : "", d.sl ? `slept ${d.sl.map((x) => H.durTxt(x)).join(" and ").replace(/^no sleep$/, "none")} (my estimate)` : "", d.nl ? `nap ${d.nl.map((x) => H.durTxt(x)).join(" and ")} (my estimate)` : "", d.tt && d.tt.size ? `tired: ${[...d.tt].map((t) => (TTN[t] || t).toLowerCase()).join(", ")}` : "",
     d.head && d.head.size ? `feeling: ${[...d.head].map((h) => HEADW[h] || h).join(", ")}` : "", d.crash ? `energy crash logged ${pl(d.crash, "time")}` : "", d.feels != null ? `felt like ${d.feels}°F` : ""].filter(Boolean).join("; ");
 }
@@ -364,7 +364,7 @@ function fxUnd(Ds, m) {
   const St = R.filter((x) => stp(x.mv) > 0).map((x) => stp(x.mv)), SU = R.filter((x) => x.mv?.su), AM = R.filter((x) => x.mv?.am);
   const C = R.flatMap((x) => x.chk), prev = fDays(dList(rpR, rpR)), pn = Object.values(prev).filter((x) => nRec(x)).length, cn = R.filter((x) => nRec(x)).length;
   return `<h3>Kinds of activity</h3>${RP.bars(kinds, n, "days")}<p class="muted sm">Out of ${pl(n, "day")} with a record. One day can have several kinds, so these don't add up to ${n}.</p>
-    ${Object.keys(ex).length ? `<h3>Exercises logged</h3><table class="rp-cmp"><thead><tr><th scope="col">Exercise</th><th scope="col">Sets</th><th scope="col">Totals</th></tr></thead><tbody>${Object.entries(ex).sort((a, b) => b[1].s - a[1].s).map(([k, e]) => `<tr><th scope="row">${esc(k)}</th><td>${e.s} on ${pl(e.d.size, "day")}</td><td>${[e.r ? pl(e.r, "rep") : "", e.t ? `${e.t} sec held` : "", e.w ? `up to ${e.w} lb` : ""].filter(Boolean).join(", ") || "done"}</td></tr>`).join("")}</tbody></table>` : ""}
+    ${Object.keys(ex).length ? `<h3>Exercises logged</h3><table class="rp-cmp"><thead><tr><th scope="col">Exercise</th><th scope="col">Sets</th><th scope="col">Totals</th></tr></thead><tbody>${Object.entries(ex).sort((a, b) => b[1].s - a[1].s).map(([k, e]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(e.s)} on ${pl(e.d.size, "day")}</td><td>${[e.r ? pl(e.r, "rep") : "", e.t ? `${esc(e.t)} sec held` : "", e.w ? `up to ${esc(e.w)} lb` : ""].filter(Boolean).join(", ") || "done"}</td></tr>`).join("")}</tbody></table>` : ""}
     <h3>Steps and moving around</h3>${St.length ? `<p class="sm">Steps on ${St.length} of ${Ds.length} days: average ${Math.round(avg(St)).toLocaleString()}, lowest ${Math.min(...St).toLocaleString()}, highest ${Math.max(...St).toLocaleString()} on days with a count.</p>${RP.series({ days: Ds, val: Object.fromEntries(R.filter((x) => stp(x.mv) > 0).map((x) => [x.d, stp(x.mv)])), label: "Steps per day", unit: " steps", agg: "avg", aggW: "average", bar: true })}` : `<p class="muted sm">No step counts in this range.</p>`}
     ${SU.length ? `<p class="sm">Stand-ups on ${SU.length} days, ${SU.reduce((a, x) => a + (+x.mv.su || 0), 0)} in all.</p>` : ""}${AM.length ? `<p class="sm">Active minutes on ${AM.length} days, ${AM.reduce((a, x) => a + (+x.mv.am || 0), 0)} in all.</p>` : ""}
     <p class="muted sm">Steps are typed in from the phone or counted in walk mode. Phones often undercount slow or cane-assisted steps.</p>
@@ -420,7 +420,7 @@ function vHx() {
       ${hxPics(hxRange)}
       <div class="cta-row"><button class="btn primary" id="hx-copy">Copy</button>${navigator.share ? `<button class="btn ghost" id="hx-share">Share</button>` : ""}<button class="btn ghost" id="hx-print">Print</button>${viz(hxRange) ? `<button class="btn ghost" id="hx-pic">${navigator.share ? "Share as picture" : "Save as picture"}</button>` : ""}</div></section>
     <section class="fx-sec"><h2>Heat warnings</h2>
-      ${w && w.on ? `<p class="sm">On for <b>${esc(w.name)}</b>. ${wxToday() ? `Today feels like up to ${w.max}°F.` : "Checking the forecast when you're online."}</p><div class="cta-row"><button class="btn ghost sm" id="wx-off">Turn off</button><button class="btn ghost sm" id="wx-chg">Change town</button></div>`
+      ${w && w.on ? `<p class="sm">On for <b>${esc(w.name)}</b>. ${wxToday() ? `Today feels like up to ${esc(w.max)}°F.` : "Checking the forecast when you're online."}</p><div class="cta-row"><button class="btn ghost sm" id="wx-off">Turn off</button><button class="btn ghost sm" id="wx-chg">Change town</button></div>`
       : `<p class="muted sm">Shows a warning on the Today tab when it will feel 88°F or hotter, plus the cooler hours of the day. Heat makes symptoms worse for many people, including people with MS. Off unless you turn it on. Turning it on sends only your town's location (latitude and longitude) to <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, a free weather service, a few times a day.</p>`}
       ${!w || !w.on || wxRes ? `<form class="wx-f" id="wx-f"><label class="fld"><span>Your town</span><input id="wx-q" autocomplete="off" placeholder="City or ZIP" value="${esc(w?.name?.split(",")[0] || "")}"></label><button class="btn primary" type="submit">Find</button></form>
       ${wxRes ? (wxRes.length ? `<div class="fx-tracks">${wxRes.map((r, i) => `<button class="fx-track" data-wxp="${i}"><b>${esc(r.name)}</b><span>${esc([r.admin1, r.country_code].filter(Boolean).join(", "))}</span></button>`).join("")}</div>` : `<p class="muted sm">No match. Try just the town name.</p>`) : ""}` : ""}

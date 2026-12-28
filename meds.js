@@ -157,7 +157,7 @@ function bind(m) {
 // ---- hooks: Health hub row, doctor summary, Meds tracker ----
 function row() {
   const n = cur().length;
-  return `<div class="hb-row"><div><b>My meds</b><p class="muted sm">${n ? `${n} med${n === 1 ? "" : "s"}${M().allg.length ? `, ${M().allg.length} allerg${M().allg.length === 1 ? "y" : "ies"}` : ""}. One tap shows them to a doctor, nurse, or pharmacist.` : "Meds, doses, and allergies, ready to show a doctor, nurse, or pharmacist. Saved on this phone only."}</p></div><button class="btn ghost" data-go-meds>Open</button></div>`;
+  return `<div class="hb-row"><div><b>My meds</b><p class="muted sm">${n ? `${n} med${n === 1 ? "" : "s"}${M().allg.length ? `, ${esc(M().allg.length)} allerg${M().allg.length === 1 ? "y" : "ies"}` : ""}. One tap shows them to a doctor, nurse, or pharmacist.` : "Meds, doses, and allergies, ready to show a doctor, nurse, or pharmacist. Saved on this phone only."}</p></div><button class="btn ghost" data-go-meds>Open</button></div>`;
 }
 function docPick() {
   if (!cur().length && !M().allg.length) return "";

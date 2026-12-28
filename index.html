@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- v341: only the app's own script files can run. Text from a backup can never run as code, even if a screen shows it wrongly. If either small script below changes, its sha256 must change here too. -->
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-gKC5dvinqnY7A1XvjiMpRg9SMd/iDAC8m3vBdTC6NVI=' 'sha256-lRhM5sbRmfuSXmQo+m6YwRKr1VEwA5dNUzCpMBOe4BQ=' https://gc.zgo.at; object-src 'none'; base-uri 'none'">
 <script>if (/^#\/?(nightlight|redlight)$/i.test(location.hash)) location.replace("light/index.html");</script>
 <script>try { var nmT = (JSON.parse(localStorage.nextmove || "{}").theme) || "dark"; if (nmT === "light" || (nmT === "auto" && matchMedia("(prefers-color-scheme: light)").matches)) document.documentElement.dataset.theme = "light"; } catch (e) {}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -350,7 +352,7 @@
 
 <!-- Share a curated set of guides -->
 <dialog id="gs-ed" class="sheet" aria-labelledby="gs-h">
-  <form method="dialog" onsubmit="return false">
+  <form method="dialog">
     <header class="sheet-h"><h2 id="gs-h">Share guides</h2><button type="button" class="icon-btn" data-close aria-label="Close">&times;</button></header>
     <div class="sheet-b">
       <label class="fld"><span>Name it (optional)</span><input id="gs-name" maxlength="60" placeholder="Halloween for MS folks" autocomplete="off"></label>

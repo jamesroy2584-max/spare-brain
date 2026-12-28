@@ -211,7 +211,7 @@ function vHome() {
   const f = fit(), L = f.log, tL = L.filter((l) => l.d === today()), tN = tL.filter((l) => !String(l.ex).startsWith("day:")).length, tR = tL.length - tN; /* v306: a finished routine is a session, not a set */
   const list = EX.filter((e) => (!fCat || e.cat === fCat) && (!fNoFloor || e.pos !== "floor") && (!fSeat || e.pos === "seat" || e.pos === "bed"));
   const favs = list.filter((e) => f.fav.includes(e.id));
-  const row = (e) => { const last = [...L].reverse().find((l) => l.ex === e.id); return `<li><button class="fx-row fx-hasth" data-fx="${e.id}">${window.NMFig ? `<span class="fx-th" aria-hidden="true">${NMFig.thumb(e.id)}</span>` : ""}<span class="fx-n">${esc(e.name)}</span><span class="fx-m">${esc(planLbl(e))} · ${POS[e.pos]}${last ? ` · last ${esc(dayLbl(last.d).toLowerCase())}` : ""}</span></button><button class="fx-fav" data-fxfav="${e.id}" aria-pressed="${f.fav.includes(e.id)}" aria-label="${f.fav.includes(e.id) ? "Remove from" : "Add to"} favorites: ${esc(e.name)}">${f.fav.includes(e.id) ? "★" : "☆"}</button></li>`; };
+  const row = (e) => { const last = [...L].reverse().find((l) => l.ex === e.id); return `<li><button class="fx-row fx-hasth" data-fx="${esc(e.id)}">${window.NMFig ? `<span class="fx-th" aria-hidden="true">${NMFig.thumb(e.id)}</span>` : ""}<span class="fx-n">${esc(e.name)}</span><span class="fx-m">${esc(planLbl(e))} · ${POS[e.pos]}${last ? ` · last ${esc(dayLbl(last.d).toLowerCase())}` : ""}</span></button><button class="fx-fav" data-fxfav="${esc(e.id)}" aria-pressed="${f.fav.includes(e.id)}" aria-label="${f.fav.includes(e.id) ? "Remove from" : "Add to"} favorites: ${esc(e.name)}">${f.fav.includes(e.id) ? "★" : "☆"}</button></li>`; };
   const groups = FCAT.filter(([k]) => !fCat || k === fCat).map(([k, h, d]) => { const G = list.filter((e) => e.cat === k); return G.length ? `<section class="fx-sec"><h2>${h}</h2><p class="muted sm">${d}</p><ul class="fx-list">${G.map(row).join("")}</ul></section>` : ""; }).join("");
   const days = [...new Set([...L].reverse().map((l) => l.d))].slice(0, 7);
   const hist = days.length ? `<details class="fx-hist"><summary>Recent workouts</summary>${days.map((d) => { const D = L.filter((l) => l.d === d), by = {}; D.forEach((l) => (by[l.ex] ||= []).push(l)); return `<h3>${esc(dayLbl(d))}</h3><ul>${Object.entries(by).map(([id, A]) => { const e = exBy(id); if (!e && DAY[id.slice(4)]) return `<li><b>${esc(DAY[id.slice(4)].name)}</b>${A.some((l) => l.short) ? " (bad day version)" : ""}</li>`; return e ? `<li><b>${esc(e.name)}</b> ${A.length} set${A.length === 1 ? "" : "s"}: ${A.map((l) => esc(logLbl(l, e))).join(", ")}</li>` : ""; }).join("")}</ul>`; }).join("")}</details>` : "";
@@ -246,7 +246,7 @@ function runPanel(e) {
   const p = R, side = sided(e) ? (p.side ? "Second side" : "First side") : "";
   const big = p.phase === "count" ? p.left : p.phase === "switch" ? p.left : p.phase === "rest" ? secs(p.left) : p.phase === "work" ? (isHold(e) ? secs(p.left) : p.n) : p.phase === "done" ? "✓" : "";
   const sub = { idle: `Set 1 of ${p.sets}`, ready: `Rest's over. Set ${p.set} of ${p.sets}`, count: "Get ready", switch: "Switch sides", rest: `Rest. Set ${p.set + 1} of ${p.sets} is next`, done: `All ${p.sets} sets done`, paused: "Paused" }[p.phase] || `Set ${p.set} of ${p.sets}${side ? ` · ${side}` : ""}`;
-  const unit = p.phase === "work" && !isHold(e) ? `of ${p.amt} reps` : p.phase === "work" ? "left" : "";
+  const unit = p.phase === "work" && !isHold(e) ? `of ${esc(p.amt)} reps` : p.phase === "work" ? "left" : "";
   const tap = p.phase === "work" && !p.pace && !isHold(e);
   let ctl = "";
   if (p.phase === "idle" || p.phase === "ready") ctl = `<button class="btn primary lg" id="fx-go">Start set ${p.set}</button>`;
@@ -258,7 +258,7 @@ function runPanel(e) {
   return `<div class="fx-run ph-${p.phase}" aria-live="polite">
     <p class="fx-sub" id="fx-sub">${esc(sub)}</p>
     ${tap ? `<button class="fx-tap" id="fx-tap" aria-label="Count a rep"><b id="fx-big">${big}</b><span>tap each rep</span></button>` : `<p class="fx-big"><b id="fx-big">${big}</b><span id="fx-unit">${unit}</span></p>`}
-    ${p.phase === "work" && p.pace ? `<div class="fx-beat" style="--pace:${p.pace}s" aria-hidden="true"><i></i></div>` : ""}
+    ${p.phase === "work" && p.pace ? `<div class="fx-beat" style="--pace:${+p.pace || 0}s" aria-hidden="true"><i></i></div>` : ""}
     <div class="cta-row fx-ctl">${ctl}</div>
     ${p.phase === "rest" ? `<a class="fx-pop" href="#wrap" data-clk="wrap">Pop some bubble wrap while you rest</a>` : ""}
   </div>`;
@@ -269,9 +269,9 @@ function vEx(e) {
   const p = plan(e), f = fit(), tl = f.log.filter((l) => l.ex === e.id && l.d === today());
   const prev = [...f.log].reverse().find((l) => l.ex === e.id && l.d !== today());
   const busy = !["idle", "done", "ready"].includes(R.phase);
-  const num = (id, lbl, v, min, max, step = 1) => `<label class="fx-num"><span>${lbl}</span><span class="fx-step"><button type="button" data-fxstep="${id}" data-d="-${step}" aria-label="Less">−</button><input id="fx-${id}" inputmode="numeric" value="${v}" data-min="${min}" data-max="${max}" ${busy ? "disabled" : ""}><button type="button" data-fxstep="${id}" data-d="${step}" aria-label="More">+</button></span></label>`;
+  const num = (id, lbl, v, min, max, step = 1) => `<label class="fx-num"><span>${lbl}</span><span class="fx-step"><button type="button" data-fxstep="${id}" data-d="-${step}" aria-label="Less">−</button><input id="fx-${id}" inputmode="numeric" value="${esc(v)}" data-min="${min}" data-max="${max}" ${busy ? "disabled" : ""}><button type="button" data-fxstep="${id}" data-d="${step}" aria-label="More">+</button></span></label>`;
   return `<section class="fx fx-ex">
-    <div class="g-toprow"><button class="btn ghost sm" id="fx-list" hidden>← ${fSess && fSess.id === e.id ? "Starter plan" : "Exercise"}</button><span class="fx-tr">${H.hasLinked("ex:" + e.id) ? `<span class="muted sm">On your list</span>` : `<button class="btn ghost sm" data-fxlist="ex:${e.id}">Add to my list</button>`}<button class="btn ghost sm fx-fav2" data-fxfav="${e.id}" aria-pressed="${f.fav.includes(e.id)}">${f.fav.includes(e.id) ? "★ Favorite" : "☆ Favorite"}</button></span></div>
+    <div class="g-toprow"><button class="btn ghost sm" id="fx-list" hidden>← ${fSess && fSess.id === e.id ? "Starter plan" : "Exercise"}</button><span class="fx-tr">${H.hasLinked("ex:" + e.id) ? `<span class="muted sm">On your list</span>` : `<button class="btn ghost sm" data-fxlist="ex:${e.id}">Add to my list</button>`}<button class="btn ghost sm fx-fav2" data-fxfav="${esc(e.id)}" aria-pressed="${f.fav.includes(e.id)}">${f.fav.includes(e.id) ? "★ Favorite" : "☆ Favorite"}</button></span></div>
     <p class="eyebrow">${esc(FCAT.find(([k]) => k === e.cat)[1])} · ${POS[e.pos]}</p><h1>${esc(e.name)}</h1>
     ${window.NMFig ? NMFig.html(e.id, "How to do " + e.name) : ""}
     <p class="fx-how">${esc(e.how)}</p>
@@ -284,8 +284,8 @@ function vEx(e) {
     </div>
     ${isHold(e) ? "" : `<div class="fld"><span>Rep pace: the app beeps when it's time for the next rep. Beep every:</span><div class="chips" role="radiogroup" aria-label="Rep timer">${PACES.map(([v, l]) => `<button role="radio" aria-checked="${R.pace === v}" data-fxpace="${v}" ${busy ? "disabled" : ""}>${l}</button>`).join("")}</div></div>`}
     <div class="fld"><span>Rest between sets</span><div class="chips" role="radiogroup" aria-label="Rest">${RESTS.map((v) => `<button role="radio" aria-checked="${f.rest === v}" data-fxrest="${v}">${v < 60 ? v + " sec" : (v / 60) + " min"}</button>`).join("")}</div></div>
-    <div class="chips fx-flt"><button aria-pressed="${f.snd}" data-fxsnd>Beeps</button><button aria-pressed="${f.buzz}" data-fxbuzz>Vibrate</button></div>
-    <section class="fx-log"><h2>Today</h2>${tl.length ? `<ul>${tl.map((l, i) => `<li><span>Set ${i + 1}: ${esc(logLbl(l, e))}</span><button class="btn ghost sm" data-fxdel="${l.id}" aria-label="Delete set ${i + 1}">Delete</button></li>`).join("")}</ul>` : `<p class="muted sm">No sets yet today.</p>`}</section>
+    <div class="chips fx-flt"><button aria-pressed="${esc(f.snd)}" data-fxsnd>Beeps</button><button aria-pressed="${esc(f.buzz)}" data-fxbuzz>Vibrate</button></div>
+    <section class="fx-log"><h2>Today</h2>${tl.length ? `<ul>${tl.map((l, i) => `<li><span>Set ${i + 1}: ${esc(logLbl(l, e))}</span><button class="btn ghost sm" data-fxdel="${esc(l.id)}" aria-label="Delete set ${i + 1}">Delete</button></li>`).join("")}</ul>` : `<p class="muted sm">No sets yet today.</p>`}</section>
   </section>`;
 }
 // Light repaint of just the running numbers, so the timer doesn't rebuild the page every second
@@ -323,11 +323,11 @@ function vProg() {
   const ask = P.ask && last ? `<div class="fx-feel"><p class="sm"><b>How did the last session feel?</b> The plan adjusts.</p><div class="chips"><button data-pfeel="easy">Too easy</button><button data-pfeel="ok">About right</button><button data-pfeel="hard">Too much</button></div></div>` : "";
   const bar = Array.from({ length: P_N }, (_, i) => `<i class="${i < P.n ? "on" : i === P.n ? "now" : ""}"></i>`).join("");
   return `<section class="fx-plan fx-sec"><p class="eyebrow">Starter plan · ${esc(T.name)}</p><h2>Week ${w + 1}, session ${d + 1} of 3</h2>
-    <div class="fx-pbar" aria-label="${P.n} of ${P_N} sessions done">${bar}</div>
+    <div class="fx-pbar" aria-label="${esc(P.n)} of ${P_N} sessions done">${bar}</div>
     ${ask}
     ${T.setup ? `<p class="fx-setup sm">${esc(T.setup)}</p>` : ""}
     <p class="muted sm">${["Week 1: easy on purpose. Learn the moves.", "Week 2: a couple more reps.", "Week 3: a third set.", "Week 4: a few more reps. Last week."][w]}${gap && !daily(P.track) ? " You already did one today. Resting a day between sessions is fine too." : ""} Tap a move to start its timer. Bad day? Do one move. It counts.</p>
-    <ul class="fx-list fx-pl">${M.map((x) => { const e = exBy(x.id), ok = P.done.includes(x.id); return `<li class="${ok ? "ok" : ""}"><button class="fx-row" data-pmv="${x.id}"><span class="fx-n">${esc(e.name)}</span><span class="fx-m">${x.sets} ${x.sets === 1 ? "set" : "sets"} of ${esc(amtLbl(e, x.amt))}${sided(e) ? " each side" : ""} · ${POS[e.pos]}</span></button><button class="fx-fav fx-chk" data-pchk="${x.id}" aria-pressed="${ok}" aria-label="${ok ? "Uncheck" : "Check off"} ${esc(e.name)}">${ok ? "✓" : ""}</button></li>`; }).join("")}</ul>
+    <ul class="fx-list fx-pl">${M.map((x) => { const e = exBy(x.id), ok = P.done.includes(x.id); return `<li class="${ok ? "ok" : ""}"><button class="fx-row" data-pmv="${esc(x.id)}"><span class="fx-n">${esc(e.name)}</span><span class="fx-m">${x.sets} ${x.sets === 1 ? "set" : "sets"} of ${esc(amtLbl(e, x.amt))}${sided(e) ? " each side" : ""} · ${POS[e.pos]}</span></button><button class="fx-fav fx-chk" data-pchk="${esc(x.id)}" aria-pressed="${ok}" aria-label="${ok ? "Uncheck" : "Check off"} ${esc(e.name)}">${ok ? "✓" : ""}</button></li>`; }).join("")}</ul>
     <div class="cta-row">${H.hasLinked("plan") ? "" : `<button class="btn ghost" data-fxlist="plan">Add sessions to my list</button>`}<button class="btn ${all ? "primary" : "ghost"}" id="fx-pfin">${all ? "Finish session" : P.done.length ? `Finish with ${P.done.length} of ${M.length}` : "Mark session done"}</button></div>
     <details class="fx-pmore"><summary>Too hard, or need a change?</summary><p class="muted sm">If a week felt rough, repeat it. Moving up only when it feels OK is the whole trick.</p><div class="cta-row"><button class="btn ghost sm" id="fx-prep">Repeat ${d === 0 && P.n > 0 ? "last" : "this"} week</button><button class="btn ghost sm" id="fx-pquit">Stop the plan</button></div></details>
   </section>`;
@@ -484,12 +484,12 @@ function vCheck() {
   } else if (s.kind === "body") {
     const lb = last && last.body || {}, ht = a.body?.ht || lb.ht || fit().ht || 0, prev = a.body || {};
     body = `<div class="fc-body"><div class="fc-ht"><span>Height</span><label><input type="number" inputmode="numeric" id="fc-ft" min="3" max="8" value="${ht ? Math.floor(ht / 12) : ""}" aria-label="Feet"> ft</label><label><input type="number" inputmode="numeric" id="fc-in" min="0" max="11" value="${ht ? ht % 12 : ""}" aria-label="Inches"> in</label></div>
-      ${BODYF.map(([k, l, u]) => `<label class="fc-bf"><span>${l}${lb[k] ? ` <em class="muted">last ${lb[k]} ${u}</em>` : ""}</span><span><input type="number" inputmode="decimal" step="0.1" data-fcb="${k}" value="${prev[k] ?? ""}"> ${u}</span></label>`).join("")}
+      ${BODYF.map(([k, l, u]) => `<label class="fc-bf"><span>${l}${lb[k] ? ` <em class="muted">last ${esc(lb[k])} ${u}</em>` : ""}</span><span><input type="number" inputmode="decimal" step="0.1" data-fcb="${k}" value="${esc(prev[k] ?? "")}"> ${u}</span></label>`).join("")}
       <p class="muted fine">Measure around the widest part for hips, chest, arm, and thigh; waist at your belly button. Same spot each time matters more than the exact spot.</p></div>
       <div class="cta-row"><button class="btn primary lg" id="fc-next">Next</button></div>`;
   } else if (s.kind === "pulse") {
     const v = a[s.k] || {};
-    body = `<div class="fc-body">${s.fields.map(([k, l]) => `<label class="fc-bf"><span>${l}</span><span><input type="number" inputmode="numeric" data-fchr="${k}" value="${v[k] ?? ""}" placeholder="bpm"></span></label>`).join("")}
+    body = `<div class="fc-body">${s.fields.map(([k, l]) => `<label class="fc-bf"><span>${l}</span><span><input type="number" inputmode="numeric" data-fchr="${k}" value="${esc(v[k] ?? "")}" placeholder="bpm"></span></label>`).join("")}
       <p class="muted fine">Counting by hand: 15 seconds, then times 4. 18 beats is 72.</p>
       <div class="cta-row fc-tmr">${tm.run ? `<span class="fx-today" id="fc-clock">${tm.left} sec</span>` : `<button class="btn ghost sm" id="fc-start" data-t="15">15-second count</button>${s.rest ? `<button class="btn ghost sm" id="fc-start2" data-t="60">1-minute rest timer</button>` : ""}`}</div>
       <div class="cta-row"><button class="btn primary lg" id="fc-next">Next</button></div></div>`;
@@ -550,7 +550,7 @@ function vResult() {
   const same = P && P.n < P_N && P.track === r.track, tired = a.feel != null && a.feel <= 2, hold = tired && P && P.n < P_N && !same;
   const rows = Object.keys(CLBL).map((k) => L[k] == null ? `<li><span>${CLBL[k]}</span><span class="muted">Skipped</span></li>` : `<li><span>${CLBL[k]}</span><span class="fc-lv"><i style="--lv:${L[k]}"></i></span><span><b>${LVW[L[k]]}</b> · ${esc(rawLbl(k, a))}${prev && prev.a[k] != null ? `<em class="muted"> was ${esc(rawLbl(k, prev.a))}</em>` : ""}</span></li>`).join("");
   const B = a.body || {}, pb = prev && prev.body || {}, hr = { ...(a.hr0 || {}), ...(a.hr1 || {}) }, ph = prev && prev.hr || {};
-  const extra = [...BODYF.filter(([k]) => B[k]).map(([k, l, u]) => `${l} ${B[k]} ${u}${pb[k] ? ` (was ${pb[k]})` : ""}`), hr.rest ? `Resting pulse ${hr.rest}${ph.rest ? ` (was ${ph.rest})` : ""}` : "", hr.post && hr.rec ? `Recovery: dropped ${hr.post - hr.rec} beats in 1 minute${ph.post && ph.rec ? ` (was ${ph.post - ph.rec})` : ""}` : ""].filter(Boolean);
+  const extra = [...BODYF.filter(([k]) => B[k]).map(([k, l, u]) => `${l} ${esc(B[k])} ${u}${pb[k] ? ` (was ${esc(pb[k])})` : ""}`), hr.rest ? `Resting pulse ${esc(hr.rest)}${ph.rest ? ` (was ${esc(ph.rest)})` : ""}` : "", hr.post && hr.rec ? `Recovery: dropped ${hr.post - hr.rec} beats in 1 minute${ph.post && ph.rec ? ` (was ${ph.post - ph.rec})` : ""}` : ""].filter(Boolean);
   return `<section class="fx fx-chkv"><div class="g-toprow"><button class="btn ghost sm" id="fc-x" hidden>← Exercise</button></div><p class="eyebrow">Fitness check · results</p><h1>${prev ? "Since last time" : "Your starting line"}</h1>
     ${tired ? `<p class="sm fc-tired"><b>Tired day.</b> Scores often run lower when you're tired, so compare these loosely. ${P && P.n < P_N ? "Your plan stays where it is." : "Starting gentle is fine. The weekly check-in moves it up if it's too easy."}</p>` : ""}
     ${prev && prev !== checks()[checks().length - 1] ? `<p class="muted fine">Compared with ${esc(dayLbl(prev.d))}, your last check that wasn't a tired day.</p>` : ""}
@@ -559,7 +559,7 @@ function vResult() {
     ${!Object.keys(L).length ? `<div class="fx-plan fx-sec"><p class="sm">Nothing was measured this time, and that's fine. Your plan stays as it is.</p><div class="cta-row"><button class="btn primary" id="fc-keep">Save and finish</button></div></div></section>` : `    <div class="fx-plan fx-sec"><p class="eyebrow">Recommended</p><h2>${esc(T.name)}${r.n ? ", starting week 2" : ""}</h2><p class="muted sm">Because ${esc(r.why)}.${r.n ? " Your scores say week 1 would bore you." : ""} ${T.desc ? esc(T.desc) : ""}</p>${r.alt ? `<p class="muted sm">${r.alt === "kb" ? "Kettlebell plan once your scores are solid." : `Your scores also point to ${esc(PROG[r.alt].name.toLowerCase().replace("pt-", "PT-"))}. Try it after this one, or pick it below.`}</p>` : ""}
     ${same ? `<p class="sm">That's the plan you're already on. Keep going.</p>` : ""}
     <label class="fx-ck"><input type="checkbox" id="fc-rt" ${H.hasLinked("plan") ? "disabled" : "checked"}> ${H.hasLinked("plan") ? "Sessions are already on your list" : `Put sessions on my list (${daily(r.track) ? "daily" : "every other day"}), a weekly check-in, and the next full check`}</label>
-    <div class="cta-row">${hold ? `<button class="btn primary" id="fc-keep">Save, keep my plan</button><button class="btn ghost" id="fc-use" data-t="${r.track}" data-n="${r.n}">Switch to ${esc(T.name.toLowerCase().replace("pt-", "PT-"))} anyway</button>` : same ? `<button class="btn primary" id="fc-keep">Save and keep going</button>` : `<button class="btn primary" id="fc-use" data-t="${r.track}" data-n="${r.n}">Start ${esc(T.name.toLowerCase().replace("pt-", "PT-"))}</button>${P && P.n < P_N ? `<button class="btn ghost" id="fc-keep">Keep my current plan</button>` : `<button class="btn ghost" id="fc-pick">Pick a different plan</button>`}`}</div></div></section>`}`;
+    <div class="cta-row">${hold ? `<button class="btn primary" id="fc-keep">Save, keep my plan</button><button class="btn ghost" id="fc-use" data-t="${esc(r.track)}" data-n="${esc(r.n)}">Switch to ${esc(T.name.toLowerCase().replace("pt-", "PT-"))} anyway</button>` : same ? `<button class="btn primary" id="fc-keep">Save and keep going</button>` : `<button class="btn primary" id="fc-use" data-t="${esc(r.track)}" data-n="${esc(r.n)}">Start ${esc(T.name.toLowerCase().replace("pt-", "PT-"))}</button>${P && P.n < P_N ? `<button class="btn ghost" id="fc-keep">Keep my current plan</button>` : `<button class="btn ghost" id="fc-pick">Pick a different plan</button>`}`}</div></div></section>`}`;
 }
 function cSave() {
   const a = fChk.a, rec = { d: today(), a, lv: levels(a), feel: a.feel, ...(a.feel != null && a.feel <= 2 ? { tired: 1 } : {}) }; delete fit().part;
@@ -683,7 +683,7 @@ function spark(P, lbl) {
   if (P.length < 2) return "";
   const W = 300, Hh = 70, pad = 6, vs = P.map((p) => p[1]), mn = Math.min(...vs), mx = Math.max(...vs), rg = mx - mn || 1;
   const x = (i) => pad + (i / (P.length - 1)) * (W - 2 * pad), y = (v) => pad + (1 - (v - mn) / rg) * (Hh - 2 * pad);
-  return `<svg class="fx-spark" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(lbl)}: ${P.length} readings, ${vs[0]} to ${vs[vs.length - 1]}"><path d="${P.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(p[1]).toFixed(1)}`).join(" ")}"/>${P.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="3"/>`).join("")}</svg>`;
+  return `<svg class="fx-spark" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(lbl)}: ${P.length} readings, ${esc(vs[0])} to ${esc(vs[vs.length - 1])}"><path d="${P.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(p[1]).toFixed(1)}`).join(" ")}"/>${P.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="3"/>`).join("")}</svg>`;
 }
 function bodyBox() {
   const S_ = series(), rows = [...BODYF.map(([k, l, u]) => [k, l, u]), ["rest", "Resting pulse", "bpm"], ["rec", "Pulse recovery, 1 min", "beats"]].filter(([k]) => S_[k].length);
@@ -691,7 +691,7 @@ function bodyBox() {
   const ht = fit().ht;
   return `<details class="fx-sec fx-bodyx fold"><summary><b>Body and pulse</b> <span class="muted sm">${rows.length} measure${rows.length === 1 ? "" : "s"} tracked</span></summary>
     <p class="muted sm">From your fitness checks and weekly check-ins. Stays on this phone. Change over months matters more than any one reading.${ht ? ` Height ${Math.floor(ht / 12)}′${ht % 12}″.` : ""}</p>
-    <ul class="fx-bl">${rows.map(([k, l, u]) => { const P = S_[k], f = P[0][1], z = P[P.length - 1][1], d = Math.round((z - f) * 10) / 10; return `<li><div class="fx-blh"><b>${l}</b><span>${z} ${u}${P.length > 1 ? ` <em class="muted">${d > 0 ? "+" : ""}${d} since ${esc(dayLbl(P[0][0]))}</em>` : ""}</span></div>${spark(P, l)}</li>`; }).join("")}</ul>
+    <ul class="fx-bl">${rows.map(([k, l, u]) => { const P = S_[k], f = P[0][1], z = P[P.length - 1][1], d = Math.round((z - f) * 10) / 10; return `<li><div class="fx-blh"><b>${l}</b><span>${esc(z)} ${u}${P.length > 1 ? ` <em class="muted">${d > 0 ? "+" : ""}${d} since ${esc(dayLbl(P[0][0]))}</em>` : ""}</span></div>${spark(P, l)}</li>`; }).join("")}</ul>
     <div class="fld"><span>Full fitness check every</span><div class="chips" role="radiogroup" aria-label="Full check every">${[1, 2, 4].map((n) => `<button role="radio" aria-checked="${every() === n}" data-fxevery="${n}">${n} week${n === 1 ? "" : "s"}</button>`).join("")}</div></div>
   </details>`;
 }
@@ -745,7 +745,7 @@ function vDay() {
   const D = DAY[fDay.k], L = daySteps(fDay.k), n = L.length, linked = H.hasLinked("day:" + fDay.k);
   const top = `<div class="g-toprow"><button class="btn ghost sm" id="dy-x" hidden>← Exercise</button><span class="fx-tr">${linked ? `<span class="muted sm">On your list</span>` : `<button class="btn ghost sm" id="dy-list">Add to my list, daily</button>`}</span></div>`;
   if (fDay.i < 0) return `<section class="fx dy">${top}<p class="eyebrow">Daily stretch</p><h1>${esc(D.name)}</h1><p class="muted">${esc(D.sub)}</p>
-    <div class="chips dy-len" role="radiogroup" aria-label="Which version"><button role="radio" aria-checked="${!fDay.short}" data-dylen="0">Full, about 10 min</button><button role="radio" aria-checked="${fDay.short}" data-dylen="1">Bad day, ${esc(D.short.toLowerCase())} only</button></div>
+    <div class="chips dy-len" role="radiogroup" aria-label="Which version"><button role="radio" aria-checked="${!fDay.short}" data-dylen="0">Full, about 10 min</button><button role="radio" aria-checked="${esc(fDay.short)}" data-dylen="1">Bad day, ${esc(D.short.toLowerCase())} only</button></div>
     <ol class="dy-ol">${L.map((s) => `<li><b>${esc(exBy(s[0]).name)}</b> <span class="muted sm">${esc(s[1])} · ${esc(s[2])}</span></li>`).join("")}</ol>
     <p class="muted sm">Slow and easy. Mild stretch, never sharp pain. Skip anything that hurts today. Not medical advice.</p>
     <div class="cta-row"><button class="btn primary lg" id="dy-go">Start</button></div></section>`;

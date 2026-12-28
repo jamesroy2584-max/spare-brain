@@ -56,7 +56,7 @@ function view() {
       : `<div class="dc-ans">${ans("food", "both", "Both", "primary")}${ans("food", "drink", "Just a drink")}${ans("food", "food", "Just food")}${ans("food", "neither", "Neither yet")}</div>${skip()}`}`;
   } else if (k === "pain") {
     if (d.pain == null || d.pchg) b = `${head("Pain")}<h1>Pain right now, 0 to 10?</h1><p class="muted">Pick by what it stops you doing. Tap a row.</p>${H.painScale(d.pain, "dcp", "Pain right now, 0 to 10")}${skip()}`;
-    else b = `${head("Pain")}<h1>Pain: ${d.pain}</h1><p class="muted">${esc(H.painWord(d.pain))} <button type="button" class="linkish" data-dcpchg>Change</button></p>
+    else b = `${head("Pain")}<h1>Pain: ${esc(d.pain)}</h1><p class="muted">${esc(H.painWord(d.pain))} <button type="button" class="linkish" data-dcpchg>Change</button></p>
       ${d.pain > 0 ? `<h2 class="dc-h2">Compared to your normal?</h2><div class="dc-ans">${ans("usual", "same", "About usual", "primary")}${ans("usual", "worse", "Worse than usual")}${ans("usual", "better", "Better than usual")}</div>${skip()}` : `<div class="dc-nav"><button type="button" class="btn primary lg" data-dcnext>Next</button></div>`}`;
   } else if (k === "new") {
     b = `${head("Anything new")}<h1>Anything new or worse in your body?</h1><p class="muted">Since yesterday. Tap any, then Next.</p>
@@ -80,7 +80,7 @@ function sumL(d) {
   const L = [], nw = d.nw || [];
   if (d.meds) L.push(["Meds", MEDW[d.meds]]);
   if (d.food) L.push(["Food and water", FOODW[d.food]]);
-  if (d.pain != null) L.push(["Pain", `${d.pain}${d.usual ? ", " + USUALW[d.usual] : ""}`]);
+  if (d.pain != null) L.push(["Pain", `${esc(d.pain)}${d.usual ? ", " + USUALW[d.usual] : ""}`]);
   L.push(["Anything new", nw.length ? nw.map((x) => NL[x].toLowerCase()).join(", ") : "nothing new"]);
   if (d.skin) L.push(["Skin", SKINW[d.skin]]);
   if (d.mood) L.push(["Mood", MOOD[d.mood - 1].toLowerCase()]);

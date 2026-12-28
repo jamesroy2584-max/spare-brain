@@ -166,8 +166,8 @@ function vFlash() {
     <div class="kit-row"><span class="kit-lbl">Preset</span><div class="chips"><button aria-pressed="${N}" id="fl-pre">Night: red, one tap for white</button></div></div>
     ${N ? `<p class="muted sm">Night preset is on. The flashlight always opens on red, which keeps your night vision and won't wake anyone. The big button flips to full white and back. Turn the preset off for other colors and modes.</p>` : ""}
     <div class="kit-row" ${N ? "hidden" : ""}><span class="kit-lbl">Color</span><div class="chips" role="radiogroup" aria-label="Light color">${COLORS.map(([k, l, c]) => `<button role="radio" aria-checked="${F.c === k}" data-flc="${k}">${c ? `<span class="kit-sw" style="background:${c}"></span>` : ""}${l}</button>`).join("")}</div></div>
-    ${F.c === "pick" ? `<label class="kit-row"><span class="kit-lbl">Hue</span><input type="range" min="0" max="359" value="${F.hue}" id="fl-hue" class="kit-range hue" aria-label="Color hue"></label>` : ""}
-    <label class="kit-row"><span class="kit-lbl">${N ? "Red brightness" : "Brightness"}</span><input type="range" min="10" max="100" value="${N ? F.nbr || 40 : F.br}" id="fl-br" class="kit-range" aria-label="Brightness"></label>
+    ${F.c === "pick" ? `<label class="kit-row"><span class="kit-lbl">Hue</span><input type="range" min="0" max="359" value="${esc(F.hue)}" id="fl-hue" class="kit-range hue" aria-label="Color hue"></label>` : ""}
+    <label class="kit-row"><span class="kit-lbl">${N ? "Red brightness" : "Brightness"}</span><input type="range" min="10" max="100" value="${esc(N ? F.nbr || 40 : F.br)}" id="fl-br" class="kit-range" aria-label="Brightness"></label>
     <div class="kit-row" ${N ? "hidden" : ""}><span class="kit-lbl">Mode</span><div class="chips" role="radiogroup" aria-label="Light mode">${FMODES.map(([k, l]) => `<button role="radio" aria-checked="${F.m === k}" data-flm="${k}">${l}</button>`).join("")}</div></div>
     ${!N && F.m === "strobe" ? `<p class="kit-warn">Flashing light. Skip this if flashing bothers you or you've ever had a seizure from it. Capped at 2.5 flashes a second.</p><div class="chips" role="radiogroup" aria-label="Strobe speed">${[[1, "Slow"], [1.7, "Medium"], [2.5, "Fast"]].map(([v, l]) => `<button role="radio" aria-checked="${F.sp === v}" data-fls="${v}">${l}</button>`).join("")}</div>` : ""}
     ${!N && F.m === "morse" ? `<label class="kit-row"><span class="kit-lbl">Message</span><input id="fl-msg" class="kit-in" maxlength="40" value="${esc(F.msg)}" autocapitalize="characters" aria-label="Morse message"></label><div class="chips" role="radiogroup" aria-label="Morse speed">${[[320, "Slow"], [220, "Normal"], [140, "Fast"]].map(([v, l]) => `<button role="radio" aria-checked="${F.unit === v}" data-flu="${v}">${l}</button>`).join("")}</div><p class="muted sm" id="fl-mc"></p>` : ""}
@@ -180,7 +180,7 @@ function sFlash(b) {
   const F = fl(), L = $("#fl-light", b), ui = $("#fl-ui", b);
   let on = true, tm = 0, raf = 0, rearT = null, rearOn = false;
   const N = !!F.pre;
-  const col = () => N ? (F.nw === "white" ? "#ffffff" : "#ff1a00") : F.c === "pick" ? `hsl(${F.hue} 100% 55%)` : COLORS.find((c) => c[0] === F.c)[2];
+  const col = () => N ? (F.nw === "white" ? "#ffffff" : "#ff1a00") : F.c === "pick" ? `hsl(${esc(F.hue)} 100% 55%)` : COLORS.find((c) => c[0] === F.c)[2];
   const paint = (lvl) => { L.style.background = col(); L.style.opacity = String(((N ? (F.nw === "white" ? 100 : F.nbr || 40) : F.br) / 100) * lvl); if (rearT && rearOn !== lvl > 0.5) { rearOn = lvl > 0.5; torch(rearT, rearOn); } };
   const stopFx = () => { clearTimeout(tm); cancelAnimationFrame(raf); };
   const run = () => {
@@ -245,7 +245,7 @@ function vLevel() {
     <button class="btn ghost" id="lv-hold" aria-pressed="false">Hold</button>
     <button class="btn ghost" id="lv-zero">${L.zero ? "Clear zero" : "Set zero"}</button>
     <button class="btn ghost" id="lv-cal">Calibrate</button>
-    <button class="btn ghost" id="lv-snd" aria-pressed="${L.snd}">${L.snd ? "Sound on" : "Sound off"}</button>
+    <button class="btn ghost" id="lv-snd" aria-pressed="${esc(L.snd)}">${L.snd ? "Sound on" : "Sound off"}</button>
   </div>
   <div class="kit-calbox" id="lv-calbox" hidden></div>`;
 }
@@ -386,7 +386,7 @@ function sCam(b) {
 // =====================================================================
 // RULER (two handles, calibrate once with a card or a quarter)
 // =====================================================================
-const ru = () => (K().ru ||= { ppi: 160, u: "in", den: 16 });
+const ru = () => { const r = (K().ru ||= { ppi: 160, u: "in", den: 16 }); if (!(r.ppi >= 40 && r.ppi <= 600)) r.ppi = 160; return r; }; // a damaged size would draw marks without end
 function vRuler() {
   const Rr = ru();
   return `<div class="kit-ru" id="ru"><canvas id="ru-c" aria-hidden="true"></canvas>
@@ -433,7 +433,7 @@ function vRuCal() {
   return `<p class="kit-c">Hold the ${r[0] === "quarter" ? "quarter flat on the screen" : r[0] === "card" ? "card flat on the screen, short side up and down" : "bill against the screen, short side up and down"}. Slide until the gold box is exactly as tall as it.</p>
   <div class="chips kit-c" role="radiogroup" aria-label="What you're measuring with">${REFS.map(([k, l]) => `<button role="radio" aria-checked="${r[0] === k}" data-rcr="${k}">${l}</button>`).join("")}</div>
   <div class="kit-rc"><div class="kit-rc-box ${r[0] === "quarter" ? "round" : ""}" id="rc-box"></div></div>
-  <div class="kit-bar"><button class="btn ghost" data-rcs="-1" aria-label="Smaller">−</button><input type="range" id="rc-r" class="kit-range" min="100" max="260" step="0.5" value="${Rr.ppi}" aria-label="Size"><button class="btn ghost" data-rcs="1" aria-label="Bigger">+</button></div>
+  <div class="kit-bar"><button class="btn ghost" data-rcs="-1" aria-label="Smaller">−</button><input type="range" id="rc-r" class="kit-range" min="100" max="260" step="0.5" value="${esc(Rr.ppi)}" aria-label="Size"><button class="btn ghost" data-rcs="1" aria-label="Bigger">+</button></div>
   <div class="kit-bar"><button class="btn primary lg" id="rc-ok">Save</button><button class="btn ghost" id="rc-x">Cancel</button></div>`;
 }
 function sRuCal(b) {
@@ -455,7 +455,7 @@ const mg = () => (K().mg ||= { z: 2, fx: "none" });
 const MFX = [["none", "Normal"], ["hc", "High contrast"], ["inv", "Inverted"], ["yb", "Yellow on black"]];
 function vMag() {
   const M = mg();
-  return `<div class="kit-mag" id="mag"><video id="mag-v" playsinline muted class="fx-${M.fx}"></video><div class="kit-mag-fz" id="mag-st" hidden>Frozen</div></div>
+  return `<div class="kit-mag" id="mag"><video id="mag-v" playsinline muted class="fx-${esc(M.fx)}"></video><div class="kit-mag-fz" id="mag-st" hidden>Frozen</div></div>
   <div class="kit-bar"><div class="chips" role="radiogroup" aria-label="Zoom">${[1, 2, 4, 6, 8].map((z) => `<button role="radio" aria-checked="${M.z === z}" data-mgz="${z}">${z}x</button>`).join("")}</div></div>
   <div class="kit-bar"><div class="chips" role="radiogroup" aria-label="Colors">${MFX.map(([k, l]) => `<button role="radio" aria-checked="${M.fx === k}" data-mgf="${k}">${l}</button>`).join("")}</div></div>
   <div class="kit-bar"><button class="btn primary" id="mag-fz" aria-pressed="false">Freeze</button><button class="btn ghost" id="mag-t" hidden aria-pressed="false">Light off</button></div>`;
@@ -484,7 +484,7 @@ function vComp() {
   let ticks = ""; for (let i = 0; i < 360; i += 10) { const big = i % 30 === 0; ticks += `<line x1="0" y1="-106" x2="0" y2="${big ? -92 : -99}" transform="rotate(${i})" class="${big ? "big" : ""}"/>`; if (big && i % 90) ticks += `<text transform="rotate(${i}) translate(0 -78)" class="deg">${i}</text>`; }
   return `<div class="kit-perm" hidden></div>
   <div class="kit-cp" id="cp"><svg viewBox="-125 -125 250 250" class="kit-cpsvg" aria-hidden="true"><polygon points="0,-108 -8,-123 8,-123" class="kit-lub"/>
-    <g id="cp-rose">${ticks}<text y="-52" class="c n">N</text><text x="58" y="7" class="c">E</text><text y="66" class="c">S</text><text x="-58" y="7" class="c">W</text><g id="cp-mk" ${mk == null ? 'style="display:none"' : ""}><path d="M0 -106 L-9 -88 L9 -88 Z" class="kit-cpmk" transform="rotate(${mk || 0})"/></g></g>
+    <g id="cp-rose">${ticks}<text y="-52" class="c n">N</text><text x="58" y="7" class="c">E</text><text y="66" class="c">S</text><text x="-58" y="7" class="c">W</text><g id="cp-mk" ${mk == null ? 'style="display:none"' : ""}><path d="M0 -106 L-9 -88 L9 -88 Z" class="kit-cpmk" transform="rotate(${esc(mk || 0)})"/></g></g>
     <line x1="0" y1="-36" x2="0" y2="36" class="kit-cpl"/></svg>
   <div class="kit-read" aria-live="polite"><div class="kit-big" id="cp-h">--</div><div class="kit-sub" id="cp-s">Waiting for the compass...</div></div></div>
   <div class="kit-bar"><button class="btn ghost" id="cp-mk-b">${mk == null ? "Mark this direction" : "Clear mark"}</button></div>`;
@@ -640,7 +640,7 @@ function sShop(b) {
     calc();
   } else if (Sm.tab === "conc") {
     const C = Sm.c, n = (k) => { const v = parseFloat(C[k]); return isFinite(v) && v > 0 ? v : 0; };
-    const out = (cf) => { const w = C.w ? 1.1 : 1, c = cf * w, y = c / 27, bags = Math.ceil(c / BAGS[C.bag]); return `<b>${bags}</b> × ${C.bag} lb bags · ${c.toFixed(2)} cu ft · ${y.toFixed(2)} cu yd${C.w ? " (with 10% extra)" : ""}`; };
+    const out = (cf) => { const w = C.w ? 1.1 : 1, c = cf * w, y = c / 27, bags = Math.ceil(c / BAGS[C.bag]); return `<b>${bags}</b> × ${esc(C.bag)} lb bags · ${c.toFixed(2)} cu ft · ${y.toFixed(2)} cu yd${C.w ? " (with 10% extra)" : ""}`; };
     const calc = () => {
       const slab = n("L") * n("W") * (n("T") / 12);
       $("#cc-slab", b).innerHTML = slab ? out(slab) : "Enter length, width, and thickness.";

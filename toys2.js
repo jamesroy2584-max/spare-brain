@@ -546,7 +546,7 @@ window.NMToys2 = function (D) {
   // HUD, tools, menu
   function hudPaint() {
     const h = $("#g-hud"); if (!h) return; const G = g(), T = intToday(), dn = T.l.filter((k) => T.done[k]).length;
-    h.innerHTML = `<span class="g-cm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c2 3 2 7 0 10-2-3-2-7 0-10zM4 9c3 0 6 2 8 5-3 1-6 0-8-5zm16 0c-3 0-6 2-8 5 3 1 6 0 8-5zM5 17h14"/></svg><b>${G.cm}</b> Calm</span>${G.int ? `<button type="button" class="btn ghost g-intb" data-gp="int">Today ${dn}/3</button>` : ""}<span class="g-brl" id="g-brl" aria-live="off"></span>`;
+    h.innerHTML = `<span class="g-cm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c2 3 2 7 0 10-2-3-2-7 0-10zM4 9c3 0 6 2 8 5-3 1-6 0-8-5zm16 0c-3 0-6 2-8 5 3 1 6 0 8-5zM5 17h14"/></svg><b>${+G.cm || 0}</b> Calm</span>${G.int ? `<button type="button" class="btn ghost g-intb" data-gp="int">Today ${dn}/3</button>` : ""}<span class="g-brl" id="g-brl" aria-live="off"></span>`;
   }
   function toolPaint() { $$("#g-stage [data-gtool]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.gtool === tool))); }
   function autoPaint() { const b = $("#g-auto"); if (!b) return; const on = !!g().ar; b.setAttribute("aria-pressed", String(on)); b.innerHTML = `<span class="bwg-ak">Auto</span> <b>${on ? "On" : "Off"}</b>`; b.setAttribute("aria-label", `Let it rake by itself: ${on ? "on" : "off"}`); }
@@ -561,7 +561,7 @@ window.NMToys2 = function (D) {
   function tilesPaint() {
     const G = g(), T = intToday(), dn = T.l.filter((k) => T.done[k]).length, met = VIS.filter((v) => G.met[v[0]]).length;
     $("#g-tl-int").textContent = G.int ? `Today's intentions ${dn}/3` : "Intentions: Off";
-    $("#g-tl-shed").innerHTML = `Garden shed<br><span class="g-sub">${G.cm} Calm to spend</span>`;
+    $("#g-tl-shed").innerHTML = `Garden shed<br><span class="g-sub">${+G.cm || 0} Calm to spend</span>`;
     $("#g-tl-jr").textContent = `Visitor journal ${met}/${VIS.length}`;
     $("#g-th").innerHTML = chips("gth", TH.map(([k, l]) => [k, k === "auto" ? `${l}: ${TW[phaseAt()]}` : l]), PAL[G.th] || G.th === "auto" ? G.th : "day", "Garden theme");
     $("#g-sky").innerHTML = chips("gsky", SKY, G.sky, "Sky");
@@ -578,7 +578,7 @@ window.NMToys2 = function (D) {
       $("#g-int-t").onclick = () => { G.int = !G.int; D.save(); hudPaint(); panelPaint(); };
     }
     if (gPanel === "shed") {
-      $("#g-p-shed").innerHTML = `<p>You have <b>${G.cm} Calm</b>. Earn it by raking, making ripples, tidying, and saying hello to visitors. Buy once, keep forever.</p><ul class="g-list">${DECO.map(([k, n, c, d]) => { const own = G.own[k], on = placed(k); return `<li><span class="g-dico" aria-hidden="true">${decoIcon(k)}</span><span><b>${n}</b><br><span class="muted sm">${d}</span></span>${own ? `<button type="button" class="btn ${on ? "ghost" : "primary"} g-sb" data-gdeco="${k}">${on ? "Put away" : "Place"}</button>` : `<button type="button" class="btn ${G.cm >= c ? "primary" : "ghost"} g-sb" data-gbuy="${k}"${G.cm >= c ? "" : " disabled"}>${c} Calm</button>`}</li>`; }).join("")}</ul><p class="muted sm">Placed things can be dragged anywhere. Drag one off the edge to put it back here.</p>`;
+      $("#g-p-shed").innerHTML = `<p>You have <b>${+G.cm || 0} Calm</b>. Earn it by raking, making ripples, tidying, and saying hello to visitors. Buy once, keep forever.</p><ul class="g-list">${DECO.map(([k, n, c, d]) => { const own = G.own[k], on = placed(k); return `<li><span class="g-dico" aria-hidden="true">${decoIcon(k)}</span><span><b>${n}</b><br><span class="muted sm">${d}</span></span>${own ? `<button type="button" class="btn ${on ? "ghost" : "primary"} g-sb" data-gdeco="${k}">${on ? "Put away" : "Place"}</button>` : `<button type="button" class="btn ${G.cm >= c ? "primary" : "ghost"} g-sb" data-gbuy="${k}"${G.cm >= c ? "" : " disabled"}>${c} Calm</button>`}</li>`; }).join("")}</ul><p class="muted sm">Placed things can be dragged anywhere. Drag one off the edge to put it back here.</p>`;
     }
     if (gPanel === "jr") {
       const now = aroundNow().map((v) => v[0]), ph = phaseNow(), mo = MN[new Date().getMonth()];
@@ -586,7 +586,7 @@ window.NMToys2 = function (D) {
       const nowL = metL.length || newN ? [metL.join(", "), newN ? `${metL.length ? "plus " : ""}${newN} you haven't met yet` : ""].filter(Boolean) : [];
       $("#g-p-jr").innerHTML = `<p>Everyone who's stopped by. Visitors keep their own hours and seasons, like the real thing, so the garden changes through the day and the year.</p>
         <div class="g-now"><b>Around now</b> <span class="muted sm">${TW[ph]} in ${mo}${ph === "night" ? `, ${moonName()}` : ""}${g().th !== "auto" ? " (set by the garden theme)" : ""}</span><br>${nowL.length ? nowL.join(", ") + "." : "Nobody keeps these hours. Quiet is nice too."}</div>
-        <ul class="g-list">${VIS.map((v) => { const [k, n, d, h] = v, m = G.met[k], here = now.includes(k); return `<li class="${m ? "" : "g-un"}"><span class="g-dico" aria-hidden="true">${m ? visIcon(k) : "?"}</span><span><b>${m ? n : "Not met yet"}</b>${here ? ' <span class="g-here">around now</span>' : ""}<br><span class="muted sm">${m ? `${d} ${h}.` : h}</span></span>${m ? `<span class="muted sm">${m}x</span>` : ""}</li>`; }).join("")}</ul>`;
+        <ul class="g-list">${VIS.map((v) => { const [k, n, d, h] = v, m = G.met[k], here = now.includes(k); return `<li class="${m ? "" : "g-un"}"><span class="g-dico" aria-hidden="true">${m ? visIcon(k) : "?"}</span><span><b>${m ? n : "Not met yet"}</b>${here ? ' <span class="g-here">around now</span>' : ""}<br><span class="muted sm">${m ? `${d} ${h}.` : h}</span></span>${m ? `<span class="muted sm">${+m || 0}x</span>` : ""}</li>`; }).join("")}</ul>`;
     }
     if (gPanel === "how") {
       $("#g-p-how").innerHTML = `<p>No score to chase, nothing to lose, no timer. Do as much or as little as you like.</p><ul class="bwg-leg">

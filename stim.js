@@ -15,7 +15,7 @@ const minsOf = (ts) => { const d = new Date(ts); const m = d.getHours() * 60 + d
 const nextIso = (dIso) => { const d = new Date(dIso + "T12:00"); d.setDate(d.getDate() + 1); return iso(d); };
 const fmtT = (m) => { const d = new Date(2000, 0, 1, 0, Math.round(m) % 1440); return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); };
 const fmtD = (x) => new Date(x + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
-const L = (k) => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`;
+const L = (k) => `<a href="${esc(SRC[k][1])}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`;
 const SRC = {
   fda: ["FDA: how much caffeine is too much", "https://www.fda.gov/consumers/consumer-updates/spilling-beans-how-much-caffeine-too-much"],
   drake: ["Drake et al. 2013, J Clin Sleep Med", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3805807/"],
@@ -122,7 +122,7 @@ const mgOf = (k) => ST().mg[k] ?? CK[k][2];
 function view() {
   const d = isoOff(dOff), x = day(d), co = cutoff(), bm = bedMin(), lk = links(), F = lk.out.filter((o) => o.ok && o.worse), none = lk.out.filter((o) => o.ok === false);
   const dl = dOff === 0 ? "Today" : dOff === -1 ? "Yesterday" : new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
-  const caf = x.C.length ? `<p><b>${x.mg} mg</b> caffeine${x.mg > 400 ? `, over the 400 mg the FDA cites for most adults` : ""}. Last at ${esc(fmtT(x.last))}${x.last >= co ? `, within 6 hours of your usual bedtime` : ""}.</p>` : x.E.some((e) => e.k === "none") ? `<p>No caffeine.</p>` : `<p class="muted">No caffeine logged${dOff === 0 ? " yet" : ""}.</p>`;
+  const caf = x.C.length ? `<p><b>${esc(x.mg)} mg</b> caffeine${x.mg > 400 ? `, over the 400 mg the FDA cites for most adults` : ""}. Last at ${esc(fmtT(x.last))}${x.last >= co ? `, within 6 hours of your usual bedtime` : ""}.</p>` : x.E.some((e) => e.k === "none") ? `<p>No caffeine.</p>` : `<p class="muted">No caffeine logged${dOff === 0 ? " yet" : ""}.</p>`;
   const med = x.M.length ? `<p>${x.M.map((e) => `${esc(e.name)} at ${esc(fmtT(minsOf(e.at)))}`).join(", ")}.</p>` : "";
   const MC = medChips();
   return `<section class="fx-day fd st"><div class="dy-top"><button type="button" class="btn ghost sm" data-stback hidden>← ${esc(backLbl())}</button></div>
@@ -131,11 +131,11 @@ function view() {
     <div class="fd-day"><button type="button" class="btn ghost sm" data-stday="-1" aria-label="Day before"${dOff <= -6 ? " disabled" : ""}>‹</button><b>${esc(dl)}</b><button type="button" class="btn ghost sm" data-stday="1" aria-label="Day after"${dOff >= 0 ? " disabled" : ""}>›</button></div>
     <section class="fd-card st-today">${caf}${med}</section>
     ${pend ? vPend() : `<h2 class="fd-h2">Caffeine</h2><p class="muted sm">Typical amounts. Tap one to check the amount and time.</p>
-    <div class="chips st-ch">${CAF.map(([k, n]) => `<button type="button" data-stadd="${k}">${esc(n)}${k !== "oth" ? ` <b>${mgOf(k)}</b>` : ""}</button>`).join("")}${x.E.length ? "" : `<button type="button" data-stnone>None ${dOff === 0 ? "today" : "that day"}</button>`}</div>
+    <div class="chips st-ch">${CAF.map(([k, n]) => `<button type="button" data-stadd="${k}">${esc(n)}${k !== "oth" ? ` <b>${esc(mgOf(k))}</b>` : ""}</button>`).join("")}${x.E.length ? "" : `<button type="button" data-stnone>None ${dOff === 0 ? "today" : "that day"}</button>`}</div>
     <h2 class="fd-h2">Stimulant meds</h2><p class="muted sm">${myMeds().length ? "From My meds." : "Common ones. Add yours to My meds and they show here."} Logging the time is what matters.</p>
     <div class="chips st-ch">${MC.map((m, i) => `<button type="button" data-stmed="${i}">${esc(m.name)}${m.ds ? ` <b>${esc(m.ds)}</b>` : ""}</button>`).join("")}<button type="button" data-stmed="o">Other med</button></div>`}
     <h2 class="fd-h2">${esc(dl)}'s log</h2>
-    ${x.E.length ? `<ul class="fd-log">${x.E.map((e) => `<li><div><b>${esc(e.k === "none" ? "No caffeine" : e.name)}</b><span class="muted sm">${e.k === "none" ? "" : esc(fmtT(minsOf(e.at)))}${e.mg ? ` · ${e.mg} mg` : ""}</span></div><button type="button" class="btn ghost sm" data-stdel="${e.at}" aria-label="Remove ${esc(e.name || "entry")}">Remove</button></li>`).join("")}</ul>` : `<p class="muted sm">Nothing logged ${dOff === 0 ? "yet today" : "that day"}.</p>`}
+    ${x.E.length ? `<ul class="fd-log">${x.E.map((e) => `<li><div><b>${esc(e.k === "none" ? "No caffeine" : e.name)}</b><span class="muted sm">${e.k === "none" ? "" : esc(fmtT(minsOf(e.at)))}${e.mg ? ` · ${esc(e.mg)} mg` : ""}</span></div><button type="button" class="btn ghost sm" data-stdel="${esc(e.at)}" aria-label="Remove ${esc(e.name || "entry")}">Remove</button></li>`).join("")}</ul>` : `<p class="muted sm">Nothing logged ${dOff === 0 ? "yet today" : "that day"}.</p>`}
     <section class="fd-card st-links"><h2>Sleep links</h2>
       ${F.length ? F.map((o) => `<p class="st-f"><b>${esc(o.lbl)}.</b> ${esc(fLine(o))}</p>`).join("") : ""}
       ${none.length ? none.map((o) => `<p class="muted sm">${esc(o.lbl)}: no clear difference so far.${o.early ? " Early look." : ""}</p>`).join("") : ""}
@@ -159,7 +159,7 @@ function vPend() {
   const W = dOff === 0 ? [["now", "Now"], ["1", "1 hr ago"], ["3", "3 hr ago"], ["pick", "Pick a time"]] : [["pick", "Pick a time"]];
   return `<section class="fd-card st-pend"><h2>${esc(p.k === "oth" ? "Other caffeine" : p.k === "omed" ? "Other stimulant med" : p.name)}</h2>
     ${p.k === "omed" ? `<label class="fld"><span>Name</span><input type="text" id="st-nm" maxlength="40" value="${esc(p.name || "")}" placeholder="Generic name if you know it"></label>` : ""}
-    ${isMed ? "" : `<label class="fld"><span>Caffeine, mg</span><input type="number" inputmode="numeric" id="st-mg" min="0" max="1500" value="${p.mg || ""}"></label>${p.k !== "oth" ? `<p class="muted fine">Typical amount. Change it if yours is bigger or the label says otherwise. It remembers.</p>` : ""}`}
+    ${isMed ? "" : `<label class="fld"><span>Caffeine, mg</span><input type="number" inputmode="numeric" id="st-mg" min="0" max="1500" value="${esc(p.mg || "")}"></label>${p.k !== "oth" ? `<p class="muted fine">Typical amount. Change it if yours is bigger or the label says otherwise. It remembers.</p>` : ""}`}
     <p class="sm"><b>When</b></p><div class="chips st-when">${W.map(([k, n]) => `<button type="button" data-stwhen="${k}" aria-pressed="${when === k}">${n}</button>`).join("")}</div>
     ${when === "pick" ? `<label class="fld"><span>Time</span><input type="time" id="st-t" value="${esc(pickT || (dOff === 0 ? now.toTimeString().slice(0, 5) : "08:00"))}"></label>` : ""}
     <div class="cta-row"><button type="button" class="btn primary" data-stok>Add</button><button type="button" class="btn ghost" data-stcancel>Cancel</button></div></section>`;
@@ -191,11 +191,11 @@ function bind(m) {
 const used = () => ST().L.length > 0;
 function row() {
   const x = day(isoOff(0)), F = used() ? findings() : [];
-  const t = !used() ? "Coffee, tea, energy drinks, and meds like modafinil. Shows how they line up with your sleep." : F.length ? `Possible sleep link found. ${x.C.length ? `Today: ${x.mg} mg caffeine.` : ""}` : x.C.length || x.M.length ? `Today: ${x.mg} mg caffeine${x.C.length ? `, last at ${fmtT(x.last)}` : ""}${x.M.length ? `. ${x.M.map((e) => e.name).join(", ")}` : ""}.` : "Nothing logged yet today.";
+  const t = !used() ? "Coffee, tea, energy drinks, and meds like modafinil. Shows how they line up with your sleep." : F.length ? `Possible sleep link found. ${x.C.length ? `Today: ${esc(x.mg)} mg caffeine.` : ""}` : x.C.length || x.M.length ? `Today: ${esc(x.mg)} mg caffeine${x.C.length ? `, last at ${fmtT(x.last)}` : ""}${x.M.length ? `. ${x.M.map((e) => e.name).join(", ")}` : ""}.` : "Nothing logged yet today.";
   return `<div class="hb-row"><div><b>Caffeine and stimulants</b><p class="muted sm">${esc(t)}</p></div><button class="btn ghost" data-stim>${used() ? "Open" : "Start"}</button></div>`;
 }
 // One line for the daily health check's food step, only for people already logging.
-function dcLine() { if (!used()) return ""; const x = day(isoOff(0)); return `<p class="muted sm fd-dcl">Caffeine so far today: <b>${x.mg} mg</b>${x.C.length ? `, last at ${esc(fmtT(x.last))}` : ""}. <button type="button" class="linkish" data-stim>Log caffeine or meds</button></p>`; }
+function dcLine() { if (!used()) return ""; const x = day(isoOff(0)); return `<p class="muted sm fd-dcl">Caffeine so far today: <b>${esc(x.mg)} mg</b>${x.C.length ? `, last at ${esc(fmtT(x.last))}` : ""}. <button type="button" class="linkish" data-stim>Log caffeine or meds</button></p>`; }
 // Can't sleep record: only when there's an actual link to point at.
 function nightNote() { if (!used()) return ""; const F = findings(); return F.length ? `<p class="sm st-nn">${esc(fLine(F[0]))} <button type="button" class="linkish" data-stim>See caffeine and stimulants</button></p>` : ""; }
 function hist() {
