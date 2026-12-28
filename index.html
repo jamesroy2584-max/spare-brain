@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <!-- v341: only the app's own script files can run. Text from a backup can never run as code, even if a screen shows it wrongly. If either small script below changes, its sha256 must change here too. -->
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-gKC5dvinqnY7A1XvjiMpRg9SMd/iDAC8m3vBdTC6NVI=' 'sha256-lRhM5sbRmfuSXmQo+m6YwRKr1VEwA5dNUzCpMBOe4BQ=' https://gc.zgo.at; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-gKC5dvinqnY7A1XvjiMpRg9SMd/iDAC8m3vBdTC6NVI=' 'sha256-NwhUNlrdaet3/imKQPO6W7D6sHKLCLHi5fQGg9q7Lmk=' https://gc.zgo.at; object-src 'none'; base-uri 'none'">
 <script>if (/^#\/?(nightlight|redlight)$/i.test(location.hash)) location.replace("light/index.html");</script>
-<script>try { var nmT = (JSON.parse(localStorage.nextmove || "{}").theme) || "dark"; if (nmT === "light" || (nmT === "auto" && matchMedia("(prefers-color-scheme: light)").matches)) document.documentElement.dataset.theme = "light"; } catch (e) {}</script>
+<script>try { var nmS = JSON.parse(localStorage.nextmove || "{}"), nmT = nmS.theme || "dark", nmC = ["ocean", "teal", "plum", "forest", "paper", "cream"].indexOf(nmS.cth), nmD = document.documentElement.dataset; if (nmC > -1) nmD.color = nmS.cth; if (nmC > 3 || (nmC < 0 && (nmT === "light" || (nmT === "auto" && matchMedia("(prefers-color-scheme: light)").matches)))) nmD.theme = "light"; else if (nmC > -1) nmD.theme = "dark"; } catch (e) {}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spare Brain: for days when your brain needs backup</title>
 <meta name="description" content="For days when your brain needs backup. Tracks tasks, health, sleep, meds, and money, picks the one thing you can do right now, and carries plain-language field guides that work offline. Optional helper bot for company. Free, no account.">

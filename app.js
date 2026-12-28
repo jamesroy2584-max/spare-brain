@@ -3533,7 +3533,9 @@ function vMore() {
     <h1 tabindex="-1">Settings and backup</h1>
     ${aboutBox()}
     ${pickBox()}
-    ${lookBox()}
+    <h2>Appearance</h2>
+    ${mFold("m-cth", "Color theme", `Now: <span id="th-n">${cth()[1]}</span>`, cthBox())}
+    <div id="m-look">${lookBox()}</div>
     ${tsBox()}
     <h2>Your data</h2>
     <p class="muted">Your data is saved on this phone. No account. A few optional features use the internet, and only if you use them:</p>${PRIV_LIST}<p class="muted">Back up if you switch phones or clear your browser. The backup file has everything: tasks, trackers, settings, photos, and your Bubble Crawl game. For just the game, use Bag > Game save code inside Bubble Crawl.</p>
@@ -3592,7 +3594,7 @@ function vMore() {
   </section>`;
 }
 function bMore(m) {
-  bindPick(m); PET.hbBind(m); CARE.bind(m); bindMe(m); bindLook(m);
+  bindPick(m); PET.hbBind(m); CARE.bind(m); bindMe(m); bindLook(m); bindCth(m);
   const mov = $("#m-share-ov", m); if (mov) mov.onclick = () => shareLink("What is Spare Brain?", "A one-page overview of Spare Brain: what it does, who it's for, the optional helper bot, and how private it is. Free, no account, works offline. Printable, with a QR code.", SHARE_URL + "about/index.html");
   const msh = $("#m-share", m); if (msh) msh.onclick = () => shareLink("Spare Brain: for days when your brain needs backup", `Spare Brain is backup for your brain. It keeps track of your tasks, health, sleep, meds, and money, and on rough days it picks the one thing you can actually do right now.\n\nPlus ${GUIDES.length} plain-language field guides, including answers doctors often don't volunteer, and emergency help for the bad days. They work with no signal.\n\nThere's also an optional helper bot you name yourself. It keeps you company through tasks, plays a soft radio, and gives hugs you can feel.\n\nFree. No account. Works offline. Your list stays on your phone.`, SHARE_URL);
   const sv = $("#m-save", m); if (sv) sv.onclick = () => { picSaveNow(); $("#m-off").innerHTML = offStatus(); };
@@ -4021,7 +4023,7 @@ async function readBackup(f) {
 }
 async function doRestore(c) {
   const { d, cand } = c, ph = Object.entries(d.photos || {});
-  if (!store.persistent) { S = cand; for (const [k, v] of ph) await photos.set(k, v); toast("Backup restored for now. This browser doesn't save, so it resets when you leave."); go("brief"); return; }
+  if (!store.persistent) { S = cand; for (const [k, v] of ph) await photos.set(k, v); toast("Backup restored for now. This browser doesn't save, so it resets when you leave."); applyTheme(); go("brief"); return; }
   // 1. Keep what's here now.
   const prev = JSON.stringify({ ...S, rsPrev: undefined });
   let kept = await photos.set("_prev", prev);
@@ -4681,7 +4683,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 27, 2026 (341)";
+const APP_VER = "Dec 27, 2026 (342)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -4885,6 +4887,13 @@ function openFitAt(o) { NMF.open(o); openFit(); }
 const { vMoney, bMoney, bdCard, bEdBind, bAct } = window.NMBudget({ $, $$, esc, uid, isoOff, save, render, toast, confirmBox, S: () => S, rt: () => RT, guide: (id) => { guideFrom = "money"; guideId = id; go("guide"); } });
 bEdBind(); dtEdBind(); clkBind(); gsEdBind(); clkApplySkin();
 if (view === "sitrep" && planFresh()) view = "brief";
+/* These must stay above the start-up line below: it uses them. (Auto used to stop the app from opening because darkMQ came later.) */
+const darkMQ = window.matchMedia ? matchMedia("(prefers-color-scheme: light)") : null;
+/* Color themes: [id, name, what it looks like, "dark" or "light", page color]. Saved as S.cth; nothing saved, or a name not listed here, means Original Amber.
+   Only Original Amber uses the Dark, Light and Auto choice. The colors are at the end of app.css. If this list changes, change the start-up script in index.html too. */
+const CTH = [["amber", "Original Amber", "Yellow accents, warm brown and charcoal", "", ""], ["ocean", "Ocean Blue", "Sky-blue accents, navy and slate panels", "dark", "#0B1420"], ["teal", "Teal", "Turquoise accents, deep teal panels", "dark", "#101314"], ["plum", "Plum", "Lavender accents, deep plum panels", "dark", "#131115"], ["forest", "Forest", "Sage accents, dark forest panels", "dark", "#101412"], ["paper", "Paper", "Light: white and pale gray with deep blue", "light", "#F3F4F6"], ["cream", "Warm Cream", "Light: cream and warm gray with dark teal", "light", "#FAF4E6"]];
+const cth = () => CTH.find((t) => t[0] === S.cth) || CTH[0];
+const amberLight = () => S.theme === "light" || (S.theme === "auto" && !!darkMQ && darkMQ.matches);
 applyTs(); applyTheme(); render(); keepAsk(); NMHX.wxFetch();
 document.addEventListener("visibilitychange", () => { if (!document.hidden) NMHX.wxFetch(); });
 /* v68: storage protection, text size, voice input, timed-task calendar export */
@@ -4899,13 +4908,14 @@ function keepLine() {
   return `Saved data: <b>not locked in yet</b>. ${ios && !app ? "On iPhone, Safari can clear sites you haven't opened in a week. Add Spare Brain to your Home Screen to keep it safe, and" : "Your browser could delete your saved data if the phone runs low on space, so"} keep backups on.`;
 }
 /* v138: Light or dark look. "auto" follows the phone. */
-const lookBox = () => `<div class="share-box"><div><h2>Dark or light screen</h2><p class="muted sm">Light can be easier to read in daylight. Auto matches your phone's setting.</p></div><div class="chips" role="radiogroup" aria-label="Look">${[["dark", "Dark"], ["light", "Light"], ["auto", "Auto"]].map(([v, l]) => `<button role="radio" aria-checked="${(S.theme || "dark") === v}" data-look="${v}">${l}</button>`).join("")}</div></div>`;
+const cthBox = () => `<p class="muted sm">Changes colors only. Your choice shows right away and is saved on this phone.</p><fieldset class="pk-set th-set"><legend class="sr">Color theme</legend>${CTH.map(([k, n, d]) => `<label class="pk-row th-row"><input type="radio" name="st-cth" value="${k}" ${cth()[0] === k ? "checked" : ""}><span><b>${n}<span class="th-now">✓ Current</span></b><span class="muted sm">${d}</span><span class="th-s" data-cs="${k === "amber" && amberLight() ? "amber-light" : k}" aria-hidden="true">Sample text <span class="b">Button</span> <span class="p">✓ Selected</span></span></span></label>`).join("")}</fieldset>`;
+function bindCth(m) { $$('input[name="st-cth"]', m).forEach((c) => c.onchange = () => { if (c.value === "amber") delete S.cth; else S.cth = c.value; save(); applyTheme(); $("#th-n", m).textContent = cth()[1]; const l = $("#m-look", m); l.innerHTML = lookBox(); bindLook(l); }); } // no full redraw, so the arrow keys keep their place
+const lookBox = () => cth()[3] ? `<div class="share-box"><div><h2>Dark or light screen</h2><p class="muted sm">${cth()[1]} is always ${cth()[3]}. To choose dark, light or auto, pick Original Amber under Color theme in Settings and backup.</p></div></div>` : `<div class="share-box"><div><h2>Dark or light screen</h2><p class="muted sm">Light can be easier to read in daylight. Auto matches your phone's setting.</p></div><div class="chips" role="radiogroup" aria-label="Look">${[["dark", "Dark"], ["light", "Light"], ["auto", "Auto"]].map(([v, l]) => `<button role="radio" aria-checked="${(S.theme || "dark") === v}" data-look="${v}">${l}</button>`).join("")}</div></div>`;
 function bindLook(m) { $$("[data-look]", m).forEach((b) => b.onclick = () => { S.theme = b.dataset.look; save(); applyTheme(); render(); }); }
-const darkMQ = window.matchMedia ? matchMedia("(prefers-color-scheme: light)") : null;
 function applyTheme() {
-  const t = S.theme || "dark", light = t === "light" || (t === "auto" && darkMQ && darkMQ.matches);
-  document.documentElement.dataset.theme = light ? "light" : "dark";
-  const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = light ? "#F6F3EC" : "#0E0F11";
+  const c = cth(), light = c[3] ? c[3] === "light" : amberLight(), h = document.documentElement;
+  h.dataset.theme = light ? "light" : "dark"; if (c[3]) h.dataset.color = c[0]; else delete h.dataset.color;
+  const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = c[4] || (light ? "#F6F3EC" : "#0E0F11");
 }
 darkMQ?.addEventListener?.("change", () => { if (S.theme === "auto") applyTheme(); });
 function applyTs() { const z = S.ts || 1, h = document.documentElement; h.style.zoom = z === 1 ? "" : String(z); h.classList.toggle("ts-l", z > 1 && z < 1.2); h.classList.toggle("ts-xl", z >= 1.2); } // v319: classes let the header make room at larger text
