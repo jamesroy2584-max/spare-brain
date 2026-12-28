@@ -145,8 +145,9 @@ const dowOk = (t, iso) => !t.dow || !t.dow.length || t.dow.includes(dowOf(iso));
 const minsOf = (at) => { const [h, m] = (at || "00:00").split(":").map(Number); return h * 60 + (m || 0); };
 const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
 const dOf = (ms) => new Date(ms).toLocaleDateString("en-CA");
-const doneOn = (t, iso) => (t.log || []).some((a) => a.a === "done" && dOf(a.at) === iso);
-const doneAt = (t, iso) => { const a = (t.log || []).filter((x) => x.a === "done" && dOf(x.at) === iso).pop(); return a ? a.at : 0; };
+const dDay = (a) => a.o || dOf(a.at); // v343: o = the scheduled day a meds check-off was for; at stays the time you recorded it
+const doneOn = (t, iso) => (t.log || []).some((a) => a.a === "done" && dDay(a) === iso);
+const doneAt = (t, iso) => { const a = (t.log || []).filter((x) => x.a === "done" && dDay(x) === iso).pop(); return a ? a.at : 0; };
 const restOn = (t, iso) => (t.log || []).some((a) => a.a === "rest" && a.d === iso);
 const tm = (ms) => new Date(ms).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 // first day on or after today this routine is scheduled; skip today if its time is more than an hour gone
@@ -177,7 +178,7 @@ function turnOn(k, quiet) {
 }
 function turnOff(k) { const t = taskOf(k); if (!t) return null; S().tasks = S().tasks.filter((x) => x !== t); H.save(); return t; }
 // scheduled for today: on today's days and either due today or done today
-const todays = () => tasks().filter((t) => (dowOk(t, today()) && (t.due === today() || doneOn(t, today()))) || restOn(t, today())).sort((a, b) => minsOf(a.at) - minsOf(b.at));
+const todays = () => tasks().filter((t) => (dowOk(t, today()) && (t.due === today() || doneOn(t, today()))) || restOn(t, today()) || H.medLate?.(t)).sort((a, b) => minsOf(a.at) - minsOf(b.at));
 const missed = (t) => !!t.rt && !t.done && t.due === today() && !restOn(t, today()) && !!t.at && !doneOn(t, today()) && nowMin() - minsOf(t.at) > MISS_MIN;
 // Missed days roll forward to the next scheduled day, quietly, so nothing piles up as "overdue".
 function tidy() {
@@ -220,7 +221,7 @@ function rough() {
 }
 const roughBtn = () => R().rough === today() ? `<span class="muted sm rt-rough-on">Rough day: chores resting</span>` : roughList().length ? `<button class="btn ghost sm" data-rt-rough title="Rests today's chores. Meds, food, and pets stay on.">Rough day</button>` : "";
 function undo(t) {
-  const L = t.log || [], i = L.map((a) => a.a === "done" && dOf(a.at) === today()).lastIndexOf(true); if (i < 0) return;
+  const L = t.log || [], i = L.map((a) => a.a === "done" && dDay(a) === today()).lastIndexOf(true); if (i < 0) return;
   if (L[i].cid && H.undoDone) { H.undoDone(t, L[i].cid); H.render(); return; } /* v338: exact linked undo */
   const at = L[i].at; L.splice(i, 1);
   const prev = L.filter((a) => a.a === "done").pop(); t.lastDone = prev ? prev.at : 0; t.due = today();
@@ -311,6 +312,7 @@ const ICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-11
 function rowState(t) {
   if (doneOn(t, today())) return `<span class="rt-ok">${ICK}Done ${esc(tm(doneAt(t, today())))}</span><button class="btn ghost sm" data-rt-undo="${esc(t.id)}">Undo</button>`;
   if (restOn(t, today())) return `<span class="muted sm">Resting today</span><button class="btn ghost sm" data-rt-unrest="${esc(t.id)}">Undo</button>`;
+  if (H.medLate?.(t)) return `<button class="btn primary sm" data-rt-done="${esc(t.id)}">Did it last night</button>`;
   if (!dowOk(t, today()) || t.due !== today()) return `<span class="muted sm">Not today</span>`;
   return `<button class="btn ghost sm rt-nt" data-rt-rest="${esc(t.id)}">Not today</button><button class="btn primary sm" data-rt-done="${esc(t.id)}">${missed(t) ? "Did it" : "Done"}</button>`;
 }

@@ -1,6 +1,6 @@
 /* v196: Daily health check, walked through one question per screen.
    Same checks as the Daily Nurse Check guide: meds, food and water, pain, anything new, skin, mood.
-   Answers go into the logs you already use (meds, water, ate, mood trackers if they're on; pain checks).
+   v343: pain and mood answers are new readings and go in those histories. Meds and food answers are a status only.
    Phone-only, like the rest of Health. Not medical advice. */
 window.NMDaily = function (H) {
 "use strict";
@@ -20,14 +20,16 @@ const SAFE = "Call 911 for sudden weakness or numbness on one side, face droopin
 const STEPS = ["intro", "meds", "food", "pain", "new", "skin", "mood", "done"];
 const QN = STEPS.length - 2; // questions, not counting intro and done
 
-let d = null, i = 0, tip = null, from = "health";
-function start(fromView) { from = fromView || "health"; d = { nw: [] }; i = 0; tip = null; }
+let d = null, i = 0, tip = null, from = "health", cur = null, ed = null; // v343: cur = the check just saved, ed = the check being changed
+function start(fromView) { from = fromView || "health"; d = { nw: [] }; i = 0; tip = null; cur = ed = null; }
+const last = () => log().filter((e) => e.d === today() && e.ln).pop() || null; // only checks that know which pain and mood logs are theirs can be changed
+function change(e) { const { d: _d, at: _a, ln: _l, ...a } = e; d = JSON.parse(JSON.stringify(a)); d.nw ||= []; ed = e; cur = null; i = 1; tip = null; H.render(); window.scrollTo(0, 0); }
 function back() { // true if handled inside the check
   if (tip) { tip = null; H.render(); return true; }
   if (i > 0 && STEPS[i] !== "done") { i--; H.render(); return true; }
   return false;
 }
-const next = () => { tip = null; i = Math.min(i + 1, STEPS.length - 1); if (STEPS[i] === "done") finish(); H.render(); window.scrollTo(0, 0); };
+const next = () => { if (ed && !i) { d = { nw: [] }; ed = null; } /* v343: "Start a new check" after backing out of a change is a new check */ tip = null; i = Math.min(i + 1, STEPS.length - 1); if (STEPS[i] === "done") finish(); H.render(); window.scrollTo(0, 0); };
 const ans = (k, v, lbl, cls = "") => `<button type="button" class="btn ${cls || "ghost"} lg dc-a" data-dca="${k}" data-v="${esc(String(v))}"${d && d[k] === v ? ' aria-pressed="true"' : ""}>${esc(lbl)}</button>`;
 const tipBox = (html) => `<div class="dc-tip" role="status">${html}</div><div class="dc-nav"><button type="button" class="btn primary lg" data-dcnext>Got it, next</button></div>`;
 
@@ -44,11 +46,12 @@ function view() {
     b = `${head()}<h1>Daily health check</h1>
       <p class="lead">About 2 minutes. One question at a time. Tap an answer and it moves on.</p>
       <ol class="dy-ol dc-list"><li><b>Meds</b> taken?</li><li><b>Food and water</b> in?</li><li><b>Pain</b> number</li><li><b>Anything new</b> in your body?</li><li><b>Skin</b> check</li><li><b>Mood</b></li></ol>
-      <p class="muted sm">Skip any question. Compare to your normal, not your best day. Not medical advice.</p>
-      <div class="dc-nav"><button type="button" class="btn primary xl" data-dcnext>Start</button>${H.hasTask() ? "" : `<button type="button" class="btn ghost lg" data-dcadd>Add to my list, daily</button>`}</div>`;
+      <p class="muted sm">Skip any question. Your answers save with the check. They don't mark meds as taken or check off meds tasks. Compare to your normal, not your best day. Not medical advice.</p>
+      ${last() ? `<p role="note"><b>You did this today at ${esc(tmA(last().at))}.</b> Change those answers, or start a new check to add a new pain and mood reading.</p>` : ""}
+      <div class="dc-nav">${last() ? `<button type="button" class="btn primary xl" data-dcchg>Change today's answers</button><button type="button" class="btn ghost lg" data-dcnext>Start a new check</button>` : `<button type="button" class="btn primary xl" data-dcnext>Start</button>`}${H.hasTask() ? "" : `<button type="button" class="btn ghost lg" data-dcadd>Add to my list, daily</button>`}</div>`;
   } else if (k === "meds") {
     b = `${head("Meds")}<h1>Taken today's meds?</h1><p class="muted">The ones due by now.</p>
-      ${tip === "meds" ? tipBox(`<p><b>Take them now if it's time.</b></p><p>Missed one? Check the label or call your pharmacist. Don't double up unless they say to.</p><button type="button" class="btn ghost" data-dca="meds" data-v="yes">I took them just now</button>`)
+      ${tip === "meds" ? tipBox(`<p><b>Take them now if it's time.</b></p><p>Missed one? Check the label or call your pharmacist. Don't double up unless they say to.</p><button type="button" class="btn ghost" data-dcnow>I took them just now${H.trkOn("meds") ? ", log it" : ""}</button>`)
       : `<div class="dc-ans">${ans("meds", "yes", "Yes, taken", "primary")}${ans("meds", "no", "Not yet")}${ans("meds", "none", "No meds today")}</div>${skip()}`}`;
   } else if (k === "food") {
     b = `${head("Food and water")}<h1>Had a drink and something to eat?</h1><p class="muted">In the last few hours.</p>${H.foodLine?.() || ""}
@@ -73,7 +76,7 @@ function view() {
   } else b = done();
   return `<section class="fx-day dc">${b}</section>`;
 }
-const skip = () => `<p class="dc-skip"><button type="button" class="linkish" data-dcnext>Skip this one</button></p>`;
+const skip = () => `<p class="dc-skip"><button type="button" class="linkish" data-dcnext>${ed ? "Leave this one as it is" : "Skip this one"}</button></p>`;
 
 const MEDW = { yes: "taken", no: "not yet", none: "none today" }, FOODW = { both: "both in", drink: "drink, no food yet", food: "food, no drink yet", neither: "not yet" }, USUALW = { same: "about usual", worse: "worse than usual", better: "better than usual" }, SKINW = { ok: "fine", red: "a red spot", skip: "not checked" };
 function sumL(d) {
@@ -102,8 +105,8 @@ function hist() {
 function lines(f) {
   const D = perDay(f); if (!D.length) return [];
   const c = (fn) => D.filter(fn).length, F = D.filter((e) => (e.nw || []).length || e.skin === "red");
-  const pl = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`, mn = c((e) => e.meds === "no"), pw = c((e) => e.usual === "worse");
-  return [`Daily health check: done on ${pl(D.length, "day")}.${mn ? ` Meds not yet taken at check time on ${pl(mn, "day")}.` : ""}${pw ? ` Pain worse than usual on ${pl(pw, "day")}.` : ""}`,
+  const pl = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`, mn = c((e) => e.meds === "no"), my = c((e) => e.meds === "yes"), pw = c((e) => e.usual === "worse");
+  return [`Daily health check: done on ${pl(D.length, "day")}.${my ? ` Answered "meds taken" on ${pl(my, "day")} (an answer, not a dose log).` : ""}${mn ? ` Meds not yet taken at check time on ${pl(mn, "day")}.` : ""}${pw ? ` Pain worse than usual on ${pl(pw, "day")}.` : ""}`,
     ...(F.length ? ["New or worse things I flagged:", ...F.slice(-12).map((e) => `- ${e.d}: ${[...(e.nw || []).map((x) => NL[x].toLowerCase()), e.skin === "red" ? "red skin spot" : ""].filter(Boolean).join(", ")}`)] : [])];
 }
 
@@ -116,40 +119,61 @@ function done() {
   if (d.mood && d.mood <= 2) A.push(`<a class="btn ${A.length ? "ghost" : "primary"}" href="#breathe" data-clk="breathe">Breathe with me</a>`);
   const call = nw.length ? `<div class="dc-tip warn"><p><b>New or clearly worse for 24 hours or more?</b> Call your doctor today. If you have a fever or burning when you pee, say so; infections can make old symptoms flare.</p><p class="sm">${esc(SAFE)}</p></div>` : "";
   const fix = d.mood && d.mood <= 2 ? `<p><b>One small fix:</b> rest 15 minutes, eat something, breathe, or text someone. Pick one, not all.</p>` : "";
-  const saved = [d.meds === "yes" && H.trkOn("meds") && "meds", (d.food === "both" || d.food === "drink") && H.trkOn("water") && "water", (d.food === "both" || d.food === "food") && H.trkOn("eat") && "food", d.pain != null && "pain", d.mood && H.trkOn("mood") && "mood"].filter(Boolean);
+  const saved = [d.pain != null && "pain", d.mood && H.trkOn("mood") && "mood"].filter(Boolean);
   return `${head()}<h1>Done.</h1><p class="lead">${nw.length || worse ? "Thanks. A couple of things worth a look below." : "That's today's check. Nice work."}</p>
     <ul class="dc-sum">${L.map(([a, b]) => `<li><b>${esc(a)}</b> ${esc(b)}</li>`).join("")}</ul>
-    ${call}${fix}
+    ${call}${fix}${logRows()}
     ${A.length ? `<div class="cta-row">${A.join("")}</div>` : ""}
-    <p class="muted sm">${saved.length ? `Logged: ${saved.join(", ")}. ` : ""}Same time tomorrow works best. Not medical advice.</p>
-    <div class="dc-nav"><button type="button" class="btn primary lg" data-dcend>${from === "pet" ? `Back to ${esc((H.petName && H.petName()) || "your helper bot")} to check it off` : `Back to ${from === "brief" ? "Today" : from === "hx" ? "history" : "Health"}`}</button>${H.hasTask() ? "" : `<button type="button" class="btn ghost lg" data-dcadd>Add to my list, daily</button>`}</div>`;
+    <p class="muted sm">${saved.length ? `Also in your ${saved.join(" and ")} history. ` : ""}Same time tomorrow works best. Not medical advice.</p>
+    <div class="dc-nav"><button type="button" class="btn primary lg" data-dcend>${from === "pet" ? `Back to ${esc((H.petName && H.petName()) || "your helper bot")} to check it off` : `Back to ${from === "brief" ? "Today" : from === "hx" ? "history" : "Health"}`}</button>${H.hasTask() ? "" : `<button type="button" class="btn ghost lg" data-dcadd>Add to my list, daily</button>`}</div>
+    ${cur ? `<div class="cta-row"><button type="button" class="btn ghost" data-dcchg>Change answers</button><button type="button" class="btn ghost" data-dcundo>Undo this check</button></div>` : ""}`;
+}
+/* v343: an answer is a status. It never adds a meds, water, or food log and never checks off a meds task. These rows show what's already
+   recorded and let you log a new one on purpose, with Quick log's own choices and Cancel. */
+const tmA = (at) => new Date(at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+function logRows() {
+  const K = [d.meds === "yes" && ["meds", "Meds"], (d.food === "both" || d.food === "drink") && ["water", "Water"], (d.food === "both" || d.food === "food") && ["eat", "Ate"]].filter((x) => x && H.trkOn(x[0])); if (!K.length) return "";
+  return `<section class="dc-logs"><h2 class="dc-h2">Quick log</h2><p class="muted sm">Your answers are saved. They don't add anything here. If something is missing, log it.</p>${K.map(([k, l]) => { const L = H.trkToday(k); return `<div class="trk-q"><span><b>${l}</b><br><span class="sm muted">${L.length ? `Already recorded today: ${esc(L.slice(-4).join(", "))}` : "Nothing recorded today"}</span></span><button type="button" class="btn ghost" data-dclog="${k}" aria-label="${L.length ? `Log another: ${l}` : `Log it now: ${l}`}">${L.length ? "Log another" : "Log it now"}</button></div>`; }).join("")}</section>`;
+}
+/* The pain, mood, and fever logs a check wrote. ln keeps their ids so changing or undoing the check touches only those. */
+function sync(e, was) {
+  const N = e.ln ||= {}, P = (S().pc || []).find((x) => N.pc && x.at === N.pc), M = (S().trk?.log || []).find((x) => N.md && x.k === "mood" && x.at === N.md);
+  if (e.pain != null) { if (P) { if (P.p === was?.pain) P.p = e.pain; } else if (!N.pc || e.pain !== was?.pain) N.pc = H.painAdd(e.pain)?.at; }
+  if (e.mood) { if (M) { if (M.v === was?.mood) M.v = e.mood; } else if (!N.md || e.mood !== was?.mood) N.md = H.trkObs("mood", e.mood)?.at; }
+  const f = (e.nw || []).includes("fever"); if (f && !N.off) N.off = H.offLog(["fever"]); else if (!f && N.off) { H.offUndo(N.off); delete N.off; }
+}
+async function undoCheck() {
+  const e = cur; if (!e || !await H.confirmBox("Undo this check? The pain and mood it added go too. Anything you logged yourself stays.", "Undo it", "Keep it")) return;
+  const L = log(), j = L.indexOf(e), N = e.ln || {}, pc = S().pc || [], tl = S().trk?.log || []; if (j >= 0) L.splice(j, 1);
+  const a = pc.findIndex((x) => N.pc && x.at === N.pc && x.p === e.pain); if (a >= 0) pc.splice(a, 1);
+  const b = tl.findIndex((x) => N.md && x.k === "mood" && x.at === N.md && x.v === e.mood); if (b >= 0) tl.splice(b, 1);
+  if (N.off) H.offUndo(N.off); if (N.tk) H.undoTask(N.tk[0], N.tk[1]);
+  save(); d = null; cur = null; H.exit(from); toast("Undone. That check is gone.");
 }
 
 function finish() {
   if (d.saved) return; d.saved = true;
-  const e = { d: today(), at: Date.now(), ...d }; delete e.saved; delete e.pchg;
-  const L = log(); L.push(e); if (L.length > MAX) L.splice(0, L.length - MAX);
-  if (d.pain != null) H.painAdd(d.pain);
-  if (d.mood) H.trkQuick("mood", d.mood);
-  if (d.meds === "yes") H.trkQuick("meds");
-  if (d.food === "both" || d.food === "drink") H.trkQuick("water");
-  if (d.food === "both" || d.food === "food") H.trkQuick("eat");
-  if (d.nw.includes("fever")) H.offLog(["fever"]);
-  H.taskDone();
-  save();
+  const a = { ...d }, L = log(); delete a.saved; delete a.pchg;
+  if (ed && L.includes(ed)) { const was = { ...ed }; Object.keys(ed).forEach((k) => { if (!/^(d|at|ln)$/.test(k)) delete ed[k]; }); Object.assign(ed, a); sync(ed, was); cur = ed; }
+  else { const e = { d: today(), at: Date.now(), ...a, ln: {} }; L.push(e); if (L.length > MAX) L.splice(0, L.length - MAX); sync(e); const t = H.taskDone(); if (t) e.ln.tk = t; cur = e; }
+  ed = null; save();
 }
 
 function bind(m) {
   $$("[data-dcback]", m).forEach((b) => b.onclick = () => { if (!back()) H.exit(from); });
   $$("[data-dcnext]", m).forEach((b) => b.onclick = next);
   $$("[data-dcend]", m).forEach((b) => b.onclick = () => { d = null; H.exit(from); });
+  $$("[data-dcchg]", m).forEach((b) => b.onclick = () => { const e = cur || last(); if (e) change(e); });
+  $$("[data-dcundo]", m).forEach((b) => b.onclick = undoCheck);
+  $$("[data-dclog]", m).forEach((b) => b.onclick = () => H.trkLog(b.dataset.dclog));
+  $$("[data-dcnow]", m).forEach((b) => b.onclick = () => { d.meds = "yes"; next(); if (H.trkOn("meds")) H.trkLog("meds"); }); // you said you took them now: that's a new event
   $$("[data-dcadd]", m).forEach((b) => b.onclick = () => { H.addTask(); H.render(); });
   $$("[data-dca]", m).forEach((b) => b.onclick = () => {
     const k = b.dataset.dca, v = b.dataset.v; d[k] = v;
     if ((k === "meds" && v === "no") || (k === "food" && v !== "both") || (k === "skin" && v === "red")) { if (tip !== k) { tip = k; H.render(); return; } }
     next();
   });
-  H.bindPain(m, "dcp", () => d.pain, (v) => { d.pain = v; d.pchg = false; d.usual = undefined; H.render(); window.scrollTo(0, 0); });
+  H.bindPain(m, "dcp", () => d.pain, (v) => { if (v != null) { d.pain = v; d.usual = undefined; } d.pchg = false; /* v343: tapping the number you already had keeps it */ H.render(); window.scrollTo(0, 0); });
   $$("[data-dcpchg]", m).forEach((b) => b.onclick = () => { d.pchg = true; H.render(); });
   $$("[data-dcnew]", m).forEach((b) => b.onclick = () => {
     const x = b.dataset.dcnew, j = d.nw.indexOf(x); if (j >= 0) d.nw.splice(j, 1); else d.nw.push(x);

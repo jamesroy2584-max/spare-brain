@@ -132,7 +132,7 @@ const winLabel = (w) => { const k = Object.keys(TODW).find((x) => TODW[x][0] ===
 const active = () => S.tasks.filter((t) => !t.done && !t.later && !(t.snooze && t.snooze > Date.now())); // v335: Save for later stays out of every picker and plan
 // v335: Save for later. Same entry, same id and type; only the flag goes. Its date, repeat and reminders count again from now on.
 function makeActive(t) { if (!t || !t.later) return; delete t.later; save(); render(); toast(`"${t.title}" is active on your List now.`, () => { t.later = 1; save(); render(); }); }
-const repResting = (t) => t.rep > 0 && !t.done && (t.lastDone || 0) > 0 && (dueDays(t.due) ?? 0) > 0; // repeat done, next one not due yet
+const repResting = (t) => t.rep > 0 && !t.done && (t.lastDone || 0) > 0 && (dueDays(t.due) ?? 0) > 0 && !medLate(t); // repeat done, next one not due yet
 const todayRanked = (ctx) => ranked(ctx || S.ctx).filter((r) => !repResting(r.t) && !RT.missed(r.t)); // missed routines sit on the routine card, not your Top 3 // Today screen: finished repeats live in the list's "Done for now" group
 // v248: one shared Top 3 order (Today card, the bot, check-in). Today's tasks first, fit or not, then other days.
 //  1 due today/overdue, fits, no time or its time has come   2 same, timed later today (earliest first)
@@ -265,10 +265,10 @@ function mealAsk() { // shown on Today and the List after you check off a meal w
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-ml-done],[data-ml-no],[data-ml-food],[data-ml-skip],[data-ml-stop]"); if (!b) return;
-  if (b.dataset.mlDone) { const t = S.tasks.find((x) => x.id === b.dataset.mlDone); if (t) complete(t); save(); render(); return; }
+  if (b.dataset.mlDone) { const t = S.tasks.find((x) => x.id === b.dataset.mlDone); if (t) { mealTie = true; try { complete(t); } finally { mealTie = false; } } save(); render(); return; }
   if (b.dataset.mlNo) { const f = (S.food ||= {}); (f.mlNo ||= {})[b.dataset.mlNo] = isoOff(0); save(); render(); return; }
-  S.mealAsk = null;
-  if (b.hasAttribute("data-ml-food")) { save(); openFood(""); return; }
+  const mc = S.mealAsk?.cid; S.mealAsk = null;
+  if (b.hasAttribute("data-ml-food")) { NMT.foodFor(mc || ""); save(); openFood(""); return; }
   if (b.hasAttribute("data-ml-stop")) { (S.food ||= {}).ask = false; save(); render(); toast("Stopped. To turn it back on: Health tab, Food, Change what I track."); return; }
   save(); render();
 });
@@ -282,8 +282,8 @@ function toast(msg, undo, lab, ms) { /* v327: lab and ms let one toast offer a d
   clearTimeout(toast._t); toast._off?.(); el.classList.toggle("t-keep", !!undo);
   if (!undo) { toast._t = setTimeout(() => el.classList.remove("on"), ms || 5000); return; }
   const hide = () => { el.classList.remove("on"); toast._off?.(); };
-  const pd = (e) => { if (!el.contains(e.target) || !e.target.closest("button")) hide(); };
-  const fi = (e) => { if (el.contains(e.target)) return; const a = e.target.getBoundingClientRect(), b = el.getBoundingClientRect(); if (a.bottom > b.top && a.top < b.bottom && a.right > b.left && a.left < b.right) hide(); };
+  const pd = (e) => { if (e.target.closest?.("#trk-same")) return; if (!el.contains(e.target) || !e.target.closest("button")) hide(); };
+  const fi = (e) => { if (el.contains(e.target) || e.target.id === "main" || e.target.closest?.("#trk-same")) return; const a = e.target.getBoundingClientRect(), b = el.getBoundingClientRect(); if (a.bottom > b.top && a.top < b.bottom && a.right > b.left && a.left < b.right) hide(); };
   document.addEventListener("pointerdown", pd, true); document.addEventListener("focusin", fi, true);
   toast._off = () => { document.removeEventListener("pointerdown", pd, true); document.removeEventListener("focusin", fi, true); toast._off = null; };
   $(".t-x", el).onclick = hide;
@@ -320,23 +320,58 @@ function nextDue(t) {
   while (x.getTime() <= today0() && k < 5000) x = step(++k);
   return x.toLocaleDateString("en-CA");
 }
+/* v343: a meds check-off belongs to one scheduled dose (its date and time), not to the day you happened to record it.
+   P = the last scheduled dose before today that's still open, T = today's. pick = the one this clearly is; ask = can't tell, so you choose.
+   Clear means: from an hour before today's time to 4 hours after it, or within 4 hours after the earlier one and closer to it. */
+const MED_RE = /\b(meds?|medications?|medicines?|pills?|dose)\b/i, MED_NOT = /\b(re-?fill|fill|order|pick ?up|sort|buy|call)\b/i;
+const isMed = (t) => t.rep > 0 && (t.trk ? t.trk === "trk:meds" : MED_RE.test(t.title || "") && !MED_NOT.test(t.title || ""));
+function medOcc(t) {
+  const d = isoOff(0), due = t.due || d, L = t.log || []; let base = due;
+  // Daily routines move a missed dose forward by themselves, so start from the last one marked missed, if nothing was checked off since
+  if (t.rt && due >= d) { const m = [...L].reverse().find((x) => x.a === "miss"); if (m && m.d < d && m.d >= isoOff(-7) && !L.some((x) => x.a === "done" ? (x.o ? x.o >= m.d : x.at > m.at) : x.a === "rest" && x.d >= m.d)) base = m.d; }
+  if (base >= d) return { pick: due };
+  const days = (iso) => Math.round((new Date(iso + "T12:00") - new Date(base + "T12:00")) / 864e5), on = (iso) => t.rep === 1 && t.dow?.length ? t.dow.includes(new Date(iso + "T12:00").getDay()) : t.rep < 30 ? days(iso) % t.rep === 0 : iso === base;
+  const T = due >= d ? due : on(d) ? d : null; let P = base; // P = the latest scheduled dose before today
+  for (let i = 1; i <= 29 && isoOff(-i) > base; i++) if (on(isoOff(-i))) { P = isoOff(-i); break; }
+  if (!P || !T) return { P, T, pick: P || T };
+  const toP = -occMins(P, t.at), toT = occMins(T, t.at);
+  if (due === d && (!t.at || toT <= 60)) return { P: null, T, pick: T };
+  if (t.at && toT <= 60 && toT >= -240) return { P, T, pick: T };
+  if (t.at && toT > 60 && toP <= 240 && toP < toT) return { P, T, pick: P };
+  return { P, T, ask: true };
+}
+const medLate = (t) => !!t.rt && isMed(t) && t.due > isoOff(0) && medOcc(t).pick < isoOff(0); // last night's routine dose, after the routine already moved on to a later day
+const occMins = (iso, at) => Math.round((new Date(`${iso}T${at || "12:00"}`).getTime() - Date.now()) / 6e4); // minutes until that dose, negative once it has passed
+const occLbl = (iso, at) => { const n = dueDays(iso); return (n === 0 ? "today" : n === -1 ? "yesterday" : n === 1 ? "tomorrow" : new Date(iso + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })) + (at ? ` ${fmtAt(at)}` : ""); };
+function askOcc(t, W, then) {
+  if (document.getElementById("occ-ask")) return;
+  const d = document.createElement("dialog"), cap = (s) => s[0].toUpperCase() + s.slice(1); d.id = "occ-ask"; d.className = "mini"; d.setAttribute("aria-labelledby", "occ-ask-h");
+  d.innerHTML = `<h2 id="occ-ask-h" tabindex="-1">Which one is this?</h2><p><b>${esc(t.title)}</b> is open for two times. If you pick the later one, ${esc(occLbl(W.P, t.at))} is left unmarked and comes off your List.</p><div class="cta-row"><button type="button" class="btn ghost" data-occ="${W.P}">${esc(cap(occLbl(W.P, t.at)))}</button><button type="button" class="btn ghost" data-occ="${W.T}">${esc(cap(occLbl(W.T, t.at)))}</button><button type="button" class="btn ghost" data-occ="">Cancel, don't check it off</button></div>`;
+  const end = (o) => { d.close(); d.remove(); if (o && S.tasks.includes(t) && !t.done) then(o); else render(); $("#main")?.focus?.({ preventScroll: true }); };
+  d.onclick = (e) => { const b = e.target.closest("[data-occ]"); if (b) end(b.dataset.occ); };
+  d.addEventListener("cancel", (e) => { e.preventDefault(); end(""); });
+  document.body.appendChild(d); d.showModal(); d.querySelector("h2").focus();
+}
 function snapshot(t) { const copy = JSON.parse(JSON.stringify(t)); return () => { Object.assign(t, copy); save(); render(); }; }
 /* v338: each completion gets an id (cid). Quick log and Exercise entries it creates carry the same id (lk), so Undo
    removes exactly those and nothing logged separately. Undo restores only the fields completing changed. */
-let byLk = null;
-function complete(t, mins = 0, quiet = false) {
+let byLk = null, mealTie = false; /* v343: mealTie = you said the food you just logged is this meal */
+function complete(t, mins = 0, quiet = false, occ = "") {
+  const W = isMed(t) ? medOcc(t) : null; if (W?.ask && occ !== W.P && occ !== W.T) { if (!quiet) askOcc(t, W, (o) => complete(t, mins, false, o)); return null; }
+  if (W && !quiet && !occ) { const l = [...(t.log || [])].reverse().find((x) => x.a === "done"); if (l?.o && l.o < W.pick && Date.now() - l.at < 5000) return null; } /* a double tap is one dose */
+  const o = W ? (occ && (occ === W.P || occ === W.T) ? occ : W.pick) : "", late = !!(W?.P && W.T && o === W.P); /* v343: late = today's is still to do */
   const cid = uid(), at = Date.now(), pv = t.rep > 0 ? { due: t.due, created: t.created, skips: t.skips || 0, snooze: t.snooze || null } : null;
   const undo = () => { const r = undoDone(t, cid); render(); if (r) toast(r.kept ? `Undone. ${r.kept === 1 ? "One log was" : r.kept + " logs were"} kept because you added details to it.` : "Undone. It's back on your list."); };
   if (t.fit && !quiet) { byLk = cid; try { fitTaskDone(t.fit, cid); } finally { byLk = null; } } /* v338: tasks the plan checks off in turn carry this completion's id */
   if (t.trk && !quiet && t.trk !== "trk:eat") NMT.fromTask(t.trk, cid); // v299: meal routines go through auto below, so one meal logs one Ate
-  if (!quiet) { const rk = RT.akOf(t), k = t.trk === "trk:eat" ? "eat" : t.trk ? null : rk !== undefined ? rk : NMT.kindOf(t); if (k) NMT.auto(k, t.id, cid);
+  if (!quiet) { const rk = RT.akOf(t), k = t.trk === "trk:eat" ? "eat" : t.trk ? null : rk !== undefined ? rk : NMT.kindOf(t); if (k && !(k === "eat" && mealTie && NMT.tieFood(cid))) NMT.auto(k, t.id, cid);
     if (k === "eat") S.mealAsk = foodOn() && !foodNear() ? { n: t.title, at, cid } : null; }
-  const ent = { a: "done", at, mins: Math.round(mins) || 0, cid, ...(byLk && quiet ? { by: byLk } : {}) }; (t.log ||= []).push(ent);
+  const ent = { a: "done", at, mins: Math.round(mins) || 0, cid, ...(o ? { o } : {}), ...(byLk && quiet ? { by: byLk } : {}) }; (t.log ||= []).push(ent);
   if (t.rep > 0) {
-    t.due = nextDue(t); t.created = Date.now(); t.skips = 0; t.snooze = null; t.lastDone = Date.now(); pv.nd = t.due; ent.pv = pv;
+    t.due = nextDue(t); if (late) t.due = W.T; t.created = Date.now(); t.skips = 0; t.snooze = null; t.lastDone = Date.now(); pv.nd = t.due; ent.pv = pv;
     const [y, mo, d] = t.due.split("-").map(Number), dd = dueDays(t.due);
-    const when = dd === 1 ? "tomorrow" : new Date(y, mo - 1, d).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
-    if (!quiet) toast(`Done. Next one is due ${when}${t.at ? " at " + fmtAt(t.at) : ""}.`, undo);
+    const when = dd === 0 ? "today" : dd === 1 ? "tomorrow" : new Date(y, mo - 1, d).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+    if (!quiet) toast(`${o && o !== isoOff(0) ? `Done for ${occLbl(o, t.at)}` : "Done"}. Next one is due ${when}${t.at ? " at " + fmtAt(t.at) : ""}.${W?.P && o === W.T && !t.rt ? ` The one for ${occLbl(W.P, t.at)} was left unmarked.` : ""}`, undo);
   } else { t.done = Date.now(); if (!quiet) toast(`Checked off: "${t.title}". Nice.`, undo); }
   sessionSkip.delete(t.id); snoozeOpen = false; save(); if (!quiet) render();
   return cid;
@@ -347,14 +382,14 @@ function undoDone(t, cid) {
   if (!t) return null;
   const L = t.log || [], i = cid ? L.findIndex((x) => x.a === "done" && x.cid === cid) : L.map((x) => x.a).lastIndexOf("done");
   if (i < 0) return null;
-  const d = L[i]; L.splice(i, 1); let kept = 0;
+  const d = L[i]; L.splice(i, 1); let kept = 0, back = true; // back = it's open again; false when a later dose was checked off since
   if (d.cid) { kept = NMT.unlink(d.cid) + (NMF.unlink?.(d.cid) || 0); if (S.mealAsk?.cid === d.cid) S.mealAsk = null;
     for (const x of S.tasks) for (const e of [...(x.log || [])]) if (e.a === "done" && e.by === d.cid) undoDone(x, e.cid); }
   if (t.rep > 0) {
-    const pv = d.pv; if (pv) { if (t.due === pv.nd) { t.due = pv.due; t.created = pv.created; t.skips = pv.skips; t.snooze = pv.snooze; } } else t.due = isoOff(0);
+    const pv = d.pv; if (pv) { if (t.due === pv.nd) { t.due = pv.due; t.created = pv.created; t.skips = pv.skips; t.snooze = pv.snooze; } else back = false; } else t.due = isoOff(0);
     t.lastDone = [...L].reverse().find((x) => x.a === "done")?.at || 0;
   } else t.done = null;
-  save(); return { kept };
+  save(); return { kept, back };
 }
 function skip(t) { t.skips = (t.skips || 0) + 1; (t.log ||= []).push({ a: "skip", at: Date.now() }); sessionSkip.add(t.id); snoozeOpen = false; save(); render(); }
 function snooze(t, kind) {
@@ -415,6 +450,7 @@ function render() {
   document.querySelector(".pt-dock")?.remove(); { const dk = !petWith && view !== "pet" && view !== "setup" ? PET.dock() : ""; if (dk) { document.body.insertAdjacentHTML("beforeend", dk); dockPlace(); dockSoon(); } document.body.classList.toggle("has-dock", !!dk || !!petWith); } // v227
   bindCtx(m);
   V[1](m);
+  if (view !== "fit") setTimeout(() => NMT.askDup()); // v343: not in the middle of a set
   SLP.bind(m); // v252 sleep window
   if (view === "sitrep" && !draftSR) { const dc = DRN.card(); if (dc) m.insertAdjacentHTML("afterbegin", dc); } DRN.bind(m); // v255 energy dip
   { const tdy = /^(sitrep|brief)$/.test(view), ln = PET.lifeTick(tdy); // v256: one unprompted bot line per open, wind-down first
@@ -1417,7 +1453,7 @@ function finishSR(sr) {
   const U = { at: sr.at, pre: { sitrep: cp(S.sitrep || null), lastSitrep: cp(S.lastSitrep || null), started: !!S.started, ctx: cp(S.ctx) } }; /* what Undo needs: values before, and exactly what this check-in changed */
   if (any) { U.hx = NMHX.log(sr); sv.push("a check-in in Health history"); }
   NMP.adjust(sr); { const c = CARE.run(sr); if (c.undo) { U.add = c.undo.add; U.gone = c.undo.gone; delete c.undo; } sr.care = c; } if (sr.care?.gone?.length) sv.push(`${sr.care.gone.length} care ${sr.care.gone.length === 1 ? "task" : "tasks"} cleared from your List`); if (sr.care?.add?.length) sv.push(`${sr.care.add.length} care ${sr.care.add.length === 1 ? "task" : "tasks"} on your List`);
-  { const sy = sr.sym || []; if (sy.includes("sick") || sy.includes("dizzy")) { const fo = NMT.offAdd(sy.includes("dizzy") ? ["dizzy"] : [], "sr"); if (fo && (fo.isNew || fo.added.length)) { U.off = { at: fo.at, isNew: fo.isNew, added: fo.added, snap: fo.snap }; sv.push(fo.isNew ? "Felt off in Quick log" : "dizzy added to today's Felt off"); } } } // v179: Felt off logs itself
+  { const sy = sr.sym || []; if (sy.includes("sick") || sy.includes("dizzy")) { const fo = NMT.offAdd(sy.includes("dizzy") ? ["dizzy"] : [], "sr"); if (fo && (fo.isNew || fo.added.length || fo.re?.length)) { U.off = { at: fo.at, isNew: fo.isNew, added: fo.added, snap: fo.snap, re: fo.re }; if (fo.isNew || fo.added.length) sv.push(fo.isNew ? "Felt off in Quick log" : "dizzy added to today's Felt off"); } } } // v179: Felt off logs itself
   { const x = slp?.p && NMT.sleepSave(slp.p, "ci"); if (x) { U.slp = x.rec; sv.push("how long you slept in Quick log"); } else if (slp?.p && NMT.sleepClash(slp.p)) sr.slpNo = 1; }
   sr.saved = sv; if (sv.length) S.ckUndo = U; else delete S.ckUndo;
   planReq = hpQ ? { at: sr.at, q: hpQ } : null; hpFold = !!hpQ && !hpBad(hpQ); hpTap = null;
@@ -4683,7 +4719,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 27, 2026 (342)";
+const APP_VER = "Dec 28, 2026 (343)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -4774,10 +4810,10 @@ const NMF = window.NMFit({ report: () => { NMHX.tab("fx"); openHx(); }, checkin:
 // v196: guided daily health check
 const DC = window.NMDaily({ $, $$, esc, isoOff, save, toast, S: () => S, render: () => render(), meOn: (k) => meOn(k), foodLine: () => FOOD.dcLine() + STIM.dcLine(), wtDue: () => FOOD.wtDue(),
   painScale: (sel, a, l) => NMP.scale(sel, a, l), bindPain: (m, a, g, st) => NMP.bindScale(m, a, g, st), painAdd: (p) => NMP.add(p, "dc"), painWord: (n) => NMP.desc(n),
-  trkQuick: (k, v) => NMT.quick(k, v), trkOn: (k) => NMT.uses(k), offLog: (sy) => NMT.offFrom(sy, "dc"),
+  trkObs: (k, v) => NMT.obs(k, v), trkLog: (k) => NMT.log(k), trkToday: (k) => NMT.todays(k), offUndo: (r) => NMT.offUndo(r), undoTask: (id, cid) => { const t = S.tasks.find((x) => x.id === id); return !!(t && undoDone(t, cid)); }, confirmBox, trkOn: (k) => NMT.uses(k), offLog: (sy) => { const r = NMT.offAdd(sy, "dc"); return r ? { at: r.at, isNew: r.isNew, added: r.added, snap: r.snap, re: r.re } : null; },
   hasTask: () => S.tasks.some((t) => !t.done && DC.isHc(t)),
   addTask: () => { if (S.tasks.some((t) => !t.done && DC.isHc(t))) { toast("Already on your list."); return; } const t = newTask({ hc: 1, title: "Daily health check", rep: 1, mins: 2, eff: 1, imp: 2, cat: "medical", due: isoOff(0), guide: "nursecheck", notes: "Meds, food, pain, anything new, skin, mood\nAbout 2 minutes, one question at a time" }); S.tasks.push(t); save(); toast("Added to your list, every day.", () => { S.tasks = S.tasks.filter((x) => x !== t); save(); render(); }); },
-  taskDone: () => { const t = S.tasks.find((x) => !x.done && DC.isHc(x) && !repResting(x) && !(x.due && dueDays(x.due) > 0)); if (t) complete(t, 0, true); },
+  taskDone: () => { const t = S.tasks.find((x) => !x.done && DC.isHc(x) && !repResting(x) && !(x.due && dueDays(x.due) > 0)); return t ? [t.id, complete(t, 0, true)] : null; },
   petName: () => PET.rawName(), exit: (f) => { if (f === "pet") { const w = petWith; petWith = null; if (w) PET.setStay(w); } go(f === "brief" ? "brief" : f || "health"); } });
 function openDC() { DC.start(/^(coach|brief|sitrep)$/.test(view) ? "brief" : view === "hx" ? "hx" : "health"); go("dc"); window.scrollTo(0, 0); }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-dc]"); if (b) { e.preventDefault(); const t = b.dataset.id && S.tasks.find((x) => x.id === b.dataset.id); if (t) walkIn(t); else openDC(); } });
@@ -4786,7 +4822,7 @@ document.addEventListener("click", (e) => { const b = e.target.closest("[data-dc
 var FOOD = window.NMFood({ $, $$, esc, isoOff, save, toast, S: () => S,
   ate: () => { S.mealAsk = null; const e = NMT.auto("eat", "food"); return e ? e.at : 0; },
   mealCard: () => mealOffer(), 
-  unate: (at) => { if (at) NMT.unauto("food", at); },
+  unate: (at) => at ? NMT.unauto("food", at) : null,
   render: () => render(), exit: (f) => go(f === "brief" ? "brief" : f === "hx" ? "hx" : f === "dc" ? "dc" : "health") });
 if (/[?&]qa\b/.test(location.search)) window.__fd = FOOD.qa;
 function openFood(sub) { const f = view === "dc" ? "dc" : /^(coach|brief|sitrep)$/.test(view) ? "brief" : view === "hx" ? "hx" : "health"; FOOD.open(f, sub); go("food"); window.scrollTo(0, 0); }
@@ -4827,10 +4863,10 @@ var PET = window.NMPet({ crisis: (t) => hpRisk(t).crisis, softCrisis: (t) => hpR
   title: (id) => S.tasks.find((x) => x.id === id)?.title || "",
   inTop: (id) => top3List().slice(0, 3).some((r) => r.t.id === id),
   edit: (id) => { const t = S.tasks.find((x) => x.id === id); if (!t) return; openEditor(t); ed.querySelector(".pt-edtag")?.remove(); const tg = PET.edTag(); if (tg) { $("#ed-title").parentElement.insertAdjacentHTML("afterend", tg); ed.addEventListener("close", () => ed.querySelector(".pt-edtag")?.remove(), { once: true }); } },
-  isDone: (id) => { const t = S.tasks.find((x) => x.id === id); return !t || !!t.done || (t.lastDone || 0) >= today0(); }, // done today, not just moved later
+  isDone: (id) => { const t = S.tasks.find((x) => x.id === id), l = t && [...(t.log || [])].reverse().find((x) => x.a === "done"); return !t || !!t.done || ((t.lastDone || 0) >= today0() && !(l?.o && l.o < isoOff(0) && t.due === isoOff(0) && Date.now() - l.at > 6e5)); }, // done today, not just moved later
   canOpen: (id) => petCan(S.tasks.find((x) => x.id === id)),
   startWith: (id, title) => petStart(id, title), render: () => render(), exit: () => go(petFrom || "toys"), logTrk: (k) => NMT.auto(k, "pet"), ac: () => clkAudio(), routines: () => { const d = isoOff(0); return RT.todays().filter((t) => !RT.doneOn(t, d) && !RT.restOn(t, d)).map((t) => ({ id: t.id, title: t.title, sub: t.at ? fmtAt(t.at) : "" })); }, top3: () => top3List().slice(0, 3).map((r) => ({ id: r.t.id, title: r.t.title, sub: [dueLabel(r.t.due, r.t.at) || "No due date", fmtMins(effMins(r.t))].filter(Boolean).join(" · ") })), doneTask: (id) => { const t = S.tasks.find((x) => x.id === id); if (t) complete(t); }, nav: (a) => { if (a === "sos") { draftSR = null; triKey = null; sosView = true; go("sitrep"); window.scrollTo(0, 0); } else if (a === "checkin") { draftSR = {}; sq = 0; go("sitrep"); } else if (a === "mv") openMv(); } });
-if (/[?&]qa\b/.test(location.search)) { window.__nav = () => [NAV.map((e) => e.v), !!taskPet, taskFrom]; window.__pet = PET.qa; window.__petcv = PET.crawlVisit; window.__petpop = PET.pop; window.__top = () => todayRanked().slice(0, 3).map((r) => r.t.id); }
+if (/[?&]qa\b/.test(location.search)) { window.__nav = () => [NAV.map((e) => e.v), !!taskPet, taskFrom]; window.__pet = PET.qa; window.__petcv = PET.crawlVisit; window.__petpop = PET.pop; window.__petstay = (id) => { const t = S.tasks.find((x) => x.id === id); PET.setStay({ id, title: t.title }); go("pet"); }; window.__top = () => todayRanked().slice(0, 3).map((r) => r.t.id); }
 document.addEventListener("click", (e) => { const f = e.target.closest("[data-pt-float]"); if (f) { e.preventDefault(); const w = petWith; petWith = null; if (w) PET.setStay(w); go("pet"); window.scrollTo(0, 0); } });
 /* v289: slide the bot button up or down the right edge; the spot is saved */
 const dockMax = (el) => Math.max(dockMin(), innerHeight - 84 - (el ? el.offsetHeight : 76));
@@ -4877,10 +4913,16 @@ const NMT = window.NMTrack({ go: (v) => go(v), relMood: (at) => REL.fromMood(at)
     const L = S.tasks.filter((t) => !t.done && !t.later && t.trk === k && !repResting(t) && !(t.due && dueDays(t.due) > 0)), nm = new Date().getHours() * 60 + new Date().getMinutes();
     const dist = (t) => { if (!t.at) return 720; const [h, mm] = t.at.split(":").map(Number); return Math.abs(h * 60 + mm - nm); };
     return L.sort((a, b) => dist(a) - dist(b))[0] || S.tasks.find((t) => !t.done && !t.later && t.trk === k); },
+  /* v343: every task this log could be for. due = its time has come (or is within an hour), it's late, or it has no time. */
+  taskOpts: (k) => { const d = isoOff(0); return S.tasks.filter((t) => !t.done && !t.later && t.trk === k && !repResting(t) && (!(t.due && t.due > d) || medLate(t))).sort((a, b) => (a.at || "").localeCompare(b.at || "")).flatMap((t) => { // v343: o = which scheduled dose. Two entries (amb) when it can't be told
+    const W = isMed(t) ? medOcc(t) : { pick: t.due || d }, one = (o, amb) => ({ k: amb ? t.id + "|" + o : t.id, id: t.id, o, amb, l: t.title + (amb || o !== d ? ` · ${occLbl(o, t.at)}` : t.at ? ` · ${fmtAt(t.at)}` : ""), due: o < d || (!amb && (!t.at || occMins(o, t.at) <= 60)), far: t.at ? Math.abs(occMins(o, t.at)) : Infinity });
+    return W.ask || (W.P && W.pick === W.T && !t.rt) /* never pass over an open dose from a tap */ ? [one(W.P, true), one(W.T, true)] : [one(W.pick)]; }); },
+  doneId: (id, o) => { const t = S.tasks.find((x) => x.id === id); return t && !t.done && !repResting(t) && (!(t.due && dueDays(t.due) > 0) || medLate(t)) ? complete(t, 0, true, o) : null; },
+  taskBy: (cid) => S.tasks.find((t) => (t.log || []).some((x) => x.cid === cid))?.title,
   doneTask: (t) => (!repResting(t) && !(t.due && dueDays(t.due) > 0)) ? complete(t, 0, true) : null,
-  undoTask: (id, cid) => { const t = S.tasks.find((x) => x.id === id); return !!(t && cid && undoDone(t, cid)); },
+  undoTask: (id, cid) => { const t = S.tasks.find((x) => x.id === id); return !!(t && cid && undoDone(t, cid)?.back); }, // true = it's open again
   addTask: (o) => { const t = newTask({ imp: 2, due: isoOff(0), ...o }); S.tasks.push(t); save(); toast("Added to your list, every day.", () => { S.tasks = S.tasks.filter((x) => x !== t); save(); render(); }); } });
-const RT = window.NMRoutines({ wit: (k) => witBox(k), $, $$, esc, isoOff, save, toast, render: () => render(), go: (v) => go(v), S: () => S, GUIDES, newTask: (o) => newTask(o), complete: (t) => complete(t), fmtAt, confirmBox, trkOn: () => NMT.on(), undoDone: (t, cid) => undoDone(t, cid), unauto: (id, at) => NMT.unauto(id, at),
+const RT = window.NMRoutines({ wit: (k) => witBox(k), $, $$, esc, isoOff, save, toast, render: () => render(), go: (v) => go(v), S: () => S, GUIDES, newTask: (o) => newTask(o), complete: (t) => complete(t), fmtAt, confirmBox, trkOn: () => NMT.on(), undoDone: (t, cid) => undoDone(t, cid), medLate: (t) => medLate(t), unauto: (id, at) => NMT.unauto(id, at),
   bindGuideLinks: (m) => bindGuideLinks(m), openGuide: (id) => { guideFrom = view; guideId = id; go("guide"); }, openRemind: (t) => openRemind(t), exView: () => NMF.rtView(), exBind: (m) => NMF.rtBind(m), cal: (t, st) => calPieces(t, st), icsEvent, icsFold, IS_ANDROID });
 const { vFit, bFit, fitCard, leave: fitLeave } = NMF, fitTaskDone = (k, lk) => NMF.taskDone(k, lk);
 function openFitAt(o) { NMF.open(o); openFit(); }

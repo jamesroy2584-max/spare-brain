@@ -60,7 +60,7 @@ window.NMCoach = function (C) {
     on("co-skip", (b) => { pin = null; skip.add(b.dataset.id); C.render(); });
     on("co-edit", (b) => { const t = C.task(b.dataset.id); if (t && C.edit) { pin = t.id; C.edit(t); } });
     on("co-start", (b) => C.focus(C.task(b.dataset.id)));
-    on("co-done", (b) => { const t = C.task(b.dataset.id); if (!t) return; pin = null; nDone++; C.complete(t); });
+    on("co-done", (b) => { const t = C.task(b.dataset.id); if (!t) return; pin = null; nDone++; if (!C.complete(t)) nDone--; });
     C.bindGuides(m);
   }
   function open() { skip = new Set(); pin = null; C.go("coach"); }

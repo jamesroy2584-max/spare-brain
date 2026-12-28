@@ -285,7 +285,7 @@ function fDays(Ds) {
   (Array.isArray(f.log) ? f.log : []).forEach((l) => { if (!l || !set.has(l.d)) return; if (typeof l.ex === "string" && l.ex.startsWith("day:")) g(l.d).rt.push({ k: l.ex.slice(4), short: !!l.short }); else g(l.d).sets.push(l); });
   (Array.isArray(f.prog?.hist) ? f.prog.hist : []).forEach((h) => { if (h && set.has(h.d)) g(h.d).plan.push(h); });
   (Array.isArray(f.checks) ? f.checks : []).forEach((c) => { if (c && set.has(c.d) && c.a) g(c.d).chk.push(c); });
-  (Array.isArray(S().trk?.log) ? S().trk.log : []).forEach((e) => { if (e && e.k === "move" && !e.auto && set.has(e.d)) g(e.d).tap++; });
+  (Array.isArray(S().trk?.log) ? S().trk.log : []).forEach((e) => { if (e && e.k === "move" && !e.auto && !e.fx && set.has(e.d)) g(e.d).tap++; });
   const mv = S().mv?.d && typeof S().mv.d === "object" ? S().mv.d : {};
   Ds.forEach((d) => { const r = mv[d]; if (r && (r.n != null || r.w || r.su || r.am)) g(d).mv = r; });
   return m;

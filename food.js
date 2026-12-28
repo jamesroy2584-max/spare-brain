@@ -229,8 +229,8 @@ const dayLog = (d) => F().log.filter((e) => e.d === d);
 const tot = (L) => { const T = { k: 0, p: 0, c: 0, f: 0, fi: 0, miss: {} }; for (const e of L) for (const k of ["k", "p", "c", "f", "fi"]) { if (e[k] == null) T.miss[k] = true; else T[k] += e[k]; } return T; }; /* v307: totals of known numbers, plus which ones had gaps */
 
 function unTa(e) { // v299: the Quick log Ate made by this entry goes too, unless another item from the same meal is still logged
-  if (!e.ta || !H.unate) return; const o = F().log.find((x) => x !== e && !x.ta && x.d === e.d && Math.abs(x.at - e.ta) < 36e5);
-  if (o) { o.ta = e.ta; delete e.ta; return; } H.unate(e.ta); delete e.ta;
+  if (!e.ta || !H.unate) return null; const ta = e.ta, o = F().log.find((x) => x !== e && !x.ta && x.d === e.d && Math.abs(x.at - e.ta) < 36e5);
+  if (o) { o.ta = ta; delete e.ta; return () => { delete o.ta; e.ta = ta; }; } const re = H.unate(ta); delete e.ta; return () => { re?.(); e.ta = ta; }; // v343: returns its own undo
 }
 function add(it, n, quiet) {
   n = +n || 1; const f = F();
@@ -796,7 +796,7 @@ function bind(m) {
   $$("[data-fdsg]", m).forEach((b) => b.onclick = () => { const o = sgL[+b.dataset.fdsg]; if (o) { add(o.it, o.x); H.render(); } });
   $$("[data-fdsgh]", m).forEach((b) => b.onclick = () => { const it = sgL[+b.dataset.fdsgh]?.it; if (!it) return; const f = F(); (f.sgHide = f.sgHide || []).push(it.name); save(); H.render(); toast(`${it.name} will not be suggested again.`, () => { f.sgHide = f.sgHide.filter((n) => n !== it.name); save(); H.render(); }); });
   $$("[data-fdsgoff]", m).forEach((b) => b.onclick = () => { const f = F(); f.sug = false; save(); H.render(); toast("What to do next card turned off.", () => { f.sug = true; save(); H.render(); }); });
-  $$("[data-fddel]", m).forEach((b) => b.onclick = () => { const L = F().log, j = L.findIndex((e) => String(e.at) === b.dataset.fddel); if (j < 0) return; const [e] = L.splice(j, 1); const ta = e.ta; unTa(e); save(); H.render(); toast(`Removed ${e.name}.`, () => { if (ta && H.ate) { const t2 = H.ate(); if (t2) e.ta = t2; } L.push(e); L.sort((x, y) => x.at - y.at); save(); H.render(); }); });
+  $$("[data-fddel]", m).forEach((b) => b.onclick = () => { const L = F().log, j = L.findIndex((e) => String(e.at) === b.dataset.fddel); if (j < 0) return; const [e] = L.splice(j, 1); const re = unTa(e); save(); H.render(); toast(`Removed ${e.name}.`, () => { re?.(); L.push(e); L.sort((x, y) => x.at - y.at); save(); H.render(); }); });
   // find
   const qi = $("#fd-q", m);
   if (qi) { qi.oninput = () => { q = qi.value; const s = q.trim().toLowerCase(), words = s.split(/\s+/).filter(Boolean), hit = (it) => words.every((w) => it.name.toLowerCase().includes(w)); const my = F().my; $("#fd-res", m).innerHTML = resHtml(s ? my.filter(hit) : my.slice(0, 8), s ? FOODS.filter(hit) : [], s); bindPicks(m); if (!onl || onl.q !== q.trim()) drawOnl(m); }; if (sub === "find" && !pick) setTimeout(() => qi.focus(), 30); }
