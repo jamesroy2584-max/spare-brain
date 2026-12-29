@@ -368,7 +368,7 @@ const TIDY_RE = /\b(tidy\w*|tidi\w*|clean\w*|clean-up|declutter\w*|dish(es|washe
 // v299: eating tasks ("Eat lunch", "Dinner") log Ate. Getting food ready (cook, prep, shop, order) doesn't.
 const EAT_RE = /\b(eat|breakfast|brunch|lunch|dinner|supper|snack|meal)\b/i, EAT_NOT = /\b(cook\w*|prep\w*|plan\w*|shop\w*|grocer\w*|buy|order\w*|recipe\w*|make|pack\w*|bake\w*|defrost|thaw)\b/i;
 function kindOf(t) { if (!t || t.trk) return null; if (t.fit) return t.fit === "week" ? null : "move"; /* v306: the weekly fitness check-in is three questions, not movement */ if (NOT.test(t.cat || "")) return null; const s = t.title || ""; return MOVE_RE.test(s) ? "move" : TIDY_RE.test(s) ? "tidy" : EAT_RE.test(s) && !EAT_NOT.test(s) ? "eat" : null; }
-function auto(k, src, lk) {
+function auto(k, src, lk, at) {
   if (!k || !on() || !T().use[k]) return null; const now = Date.now();
   /* v306: one Move per session, not per set. A session ends after 30 quiet minutes, so a walk and a later
      stretch count as two moves instead of being merged by a fixed 2-hour window. */
@@ -377,7 +377,7 @@ function auto(k, src, lk) {
     const F = foodAt && Date.now() - foodAt.t < 18e5 && T().log.find((e) => e.k === k && e.at === foodAt.e); foodAt = null; if (F) { F.fd = now; save(); return null; }
     if (T().log.some((e) => e.k === k && (e.auto === "food" || e.fd) && Math.abs(now - Math.max(e.at, e.fd || 0)) < 36e5)) return null;
   }
-  const e = { k, at: now, d: today(), a: {}, auto: src }; if (lk) e.lk = lk; wonder(e); T().log.push(e); save(); return e;
+  const e = { k, at: at || now, d: at ? new Date(at).toLocaleDateString("en-CA") : today(), a: {}, auto: src }; if (lk) e.lk = lk; wonder(e); T().log.push(e); save(); return e;
 }
 /* v343: could this be one you already recorded? Two different tasks are two events, and so is a checked-off walk and a later Exercise set, so those don't ask. */
 function wonder(e) {

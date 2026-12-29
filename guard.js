@@ -22,6 +22,7 @@ window.NMGuard = (() => {
     ["sf", "sick and fatigue entries", "d", "", "at", "tried sym feel clue"], ["sfd", "sick-day log", "d", "", "", "t med"], ["pf", "pain finder entries", "d", "", "at", "where feel clue hide tried"], ["ns", "nerve and skin checks", "d", "", "at", "where feel k"],
     ["nt.L", "night notes", "n", "", "at", "why"], ["stim.L", "caffeine and stimulant log", "d", "", "at", ""], ["drn.R", "energy dips", "d", "", "at", ""],
     ["fit.log", "exercise log", "d", "", "t", ""], ["fit.checks", "fitness checks", "d", "", "", ""], ["fit.wk", "weekly fitness check-ins", "d", "", "", ""],
+    ["fit.ses", "exercise sessions", "d", "", "t", "s did sk st"], ["fit.rec", "recovery answers", "d", "", "at", "for"], ["fit.ch", "workout changes", "d", "", "t", ""], ["fit.past", "earlier exercise plans", "start end", "", "", "hist done"],
     ["bud.acct", "money accounts", "", "", "", ""], ["bud.inc", "income", "next", "", "", ""], ["bud.bills", "bills", "next end", "", "", ""], ["bud.pots", "spending plans", "", "", "", ""], ["bud.goals", "money goals", "by", "", "", ""], ["bud.log", "money log", "d", "", "", ""],
     ["bud.wk.snaps", "money check-ins", "d", "", "", "own owe"], ["bud.wk.own", "things you own", "", "", "", ""], ["bud.wk.owe", "debts", "", "", "", ""],
     ["shop.items", "shopping list", "", "", "", ""], ["shop.people", "people you shop for", "", "", "", ""],
@@ -40,15 +41,15 @@ window.NMGuard = (() => {
   /* Shapes nested deeper. L = list of words or numbers, O = list of entries, M = group of settings, T = words, N = number. * = every one in a list or group.
      A part with another shape is removed (its screen starts that part over) and counted. */
   const DEEP = Object.entries({
-    L: "ctx.est sitrep.head sitrep.tt lastSitrep.head lastSitrep.tt hx.*.head hx.*.tt trk.log.*.s trk.log.*.mi dc.*.nw sf.*.tried sf.*.sym sf.*.feel sf.*.clue sfd.*.med pf.*.where pf.*.feel pf.*.clue pf.*.hide pf.*.tried ns.*.where ns.*.feel ns.*.k nt.L.*.why food.prof.cond per.d.*.s fit.fav fit.prog.done care.off pet.acc pet.deco pet.own.* pet.cv.care shop.items.*.who dt.mine.*.prep cols.*.ids tasks.*.dow",
-    O: "glog.* fit.prog.hist pet.fun.L tasks.*.anno ph.*.p bud.wk.snaps.*.own bud.wk.snaps.*.owe",
-    M: "trk.use trk.log.*.a trk.log.*.f trk.ans.*.a food.prof food.use food.use.* fit.set fit.prog fit.pb fit.part fit.checks.*.a fit.checks.*.lv fit.wk.*.a per.d.* stim.mg dt.hide dt.done dt.cats ph.* ph.*.f clk.d clk.h clk.tag clk.wrap clk.rpg t2.br t2.fo t2.sp t2.d t2.musBy pet.nd pet.got pet.own pet.stp pet.fun pet.fun.on pet.hg pet.room pet.cv kit.fl kit.ru kit.lv kit.mg kit.snd kit.sm glive.*",
+    L: "ctx.est sitrep.head sitrep.tt lastSitrep.head lastSitrep.tt hx.*.head hx.*.tt trk.log.*.s trk.log.*.mi dc.*.nw sf.*.tried sf.*.sym sf.*.feel sf.*.clue sfd.*.med pf.*.where pf.*.feel pf.*.clue pf.*.hide pf.*.tried ns.*.where ns.*.feel ns.*.k nt.L.*.why food.prof.cond per.d.*.s fit.fav fit.prog.done fit.ses.*.s fit.ses.*.did fit.ses.*.sk fit.ses.*.st fit.past.*.done fit.rcv.w care.off pet.acc pet.deco pet.own.* pet.cv.care shop.items.*.who dt.mine.*.prep cols.*.ids tasks.*.dow",
+    O: "glog.* fit.prog.hist fit.past.*.hist fit.rec.*.for fit.opt.m fit.opt.tmp.f.m fit.now.m pet.fun.L tasks.*.anno ph.*.p bud.wk.snaps.*.own bud.wk.snaps.*.owe",
+    M: "trk.use trk.log.*.a trk.log.*.f trk.ans.*.a food.prof food.use food.use.* fit.set fit.prog fit.pb fit.part fit.checks.*.a fit.checks.*.lv fit.wk.*.a fit.opt fit.opt.tmp fit.opt.tmp.f fit.rcv fit.pf fit.now fit.now.ans fit.now.act fit.wkp fit.ses.*.pl fit.ses.*.act per.d.* stim.mg dt.hide dt.done dt.cats ph.* ph.*.f clk.d clk.h clk.tag clk.wrap clk.rpg t2.br t2.fo t2.sp t2.d t2.musBy pet.nd pet.got pet.own pet.stp pet.fun pet.fun.on pet.hg pet.room pet.cv kit.fl kit.ru kit.lv kit.mg kit.snd kit.sm glive.*",
     T: "sitrep.note lastSitrep.note hx.*.note dc.*.note sf.*.flag pf.*.flag stim.bed pet.stpTo food.log.*.name food.my.*.name meds.list.*.n shop.items.*.name shop.people.*.name dt.mine.*.name cols.*.name spots.*.n rt.pets.*.name trk.custom.*.name tasks.*.anno.*.s",
     N: "sitrep.pain lastSitrep.pain hx.*.pain pc.*.p dc.*.pain dc.*.mood trk.log.*.at per.d.*.f clk.rpg.fl clk.rpg.gold",
   }).flatMap(([y, l]) => l.split(" ").map((p) => [y, p.split(".")]));
   const NEED = [["pc", "p", "pain entries"], ["dt.mine", "date", "dates"]]; // an entry that means nothing without this one detail
   const FITS = { L: (v) => Array.isArray(v), O: (v) => Array.isArray(v), M: obj, T: (v) => !v || typeof v === "string" || typeof v === "number", N: (v) => v == null || v === "" || (typeof v !== "object" && isFinite(v)) };
-  const KEEP = new Set("trk.ans.*.a fit.prog.hist fit.prog.done fit.checks.*.a cols.*.ids ph.*.p ph.*.f".split(" ")), none = (y) => y === "M" ? {} : []; // screens expect these to be there, so they stay, but empty
+  const KEEP = new Set("trk.ans.*.a fit.prog.hist fit.prog.done fit.past.*.hist fit.checks.*.a cols.*.ids ph.*.p ph.*.f".split(" ")), none = (y) => y === "M" ? {} : []; // screens expect these to be there, so they stay, but empty
   const RNG = { "pc.*.p": 10, "sitrep.pain": 10, "lastSitrep.pain": 10, "hx.*.pain": 10, "dc.*.pain": 10, "per.d.*.f": 4 }; // whole numbers from 0 to this
   function deep(s, bad) {
     const go = (o, p, i, y) => {

@@ -142,6 +142,7 @@ function pMoves(track, n) {
 }
 const prog = () => { const p = fit().prog; return p && PROG[p.track] ? p : null; };
 const daily = (t) => t === "yoga" || t === "pt"; // light enough to do every day
+let fSet = null; // optional workout setup, or recovery questions and plan checks
 let fDay = null; // v196: daily stretch player {k, short, i, done}
 let fSess = null; // {id, sets, amt} when an exercise is opened from the plan
 
@@ -173,16 +174,25 @@ function newRun(e) { const p = { ...plan(e), ...(fSess && fSess.id === e.id ? { 
 function stopTick() { if (tick) { clearInterval(tick); tick = null; } }
 function logSet(e, n) {
   if (n <= 0) return;
-  H.moved?.(); H.linkDone?.("move"); fit().log.push({ id: uid(), ex: e.id, d: today(), t: Date.now(), set: R.set, ...(isHold(e) ? { secs: n } : { reps: n }), ...(R.wt ? { wt: +R.wt } : {}) });
+  const ss = sesId(e.id), N = ss && fSess?.opt ? fit().now : null, dt = N ? lateAt({ d: N.d, t: Date.now() }) : 0; if (ss && !N) prog().dn = { ...dnOf(prog()), [e.id]: today() };
+  if (!(ss && !N && saidSes(prog()))) H.moved?.(N?.id, dt); const mv = H.linkDone?.("move", dt); if (N && mv) N.mv = mv; // the same event as the workout or the List check-off it belongs to
+  fit().log.push({ id: uid(), ...(ss ? { ss } : {}), ex: e.id, d: today(), t: Date.now(), set: R.set, ...(isHold(e) ? { secs: n } : { reps: n }), ...(R.wt ? { wt: +R.wt } : {}) });
   save();
 }
-function afterWork(e) {
+function afterWork(e, ended) {
   stopTick();
   if (sided(e) && R.side === 0) { R.side = 1; R.phase = "switch"; R.left = 5; beep(660, 0.15); buzz(120); startTick(e); return paint(); }
-  const n = isHold(e) ? R.amt : R.n;
-  logSet(e, n); beep(990, 0.25, 0.4); buzz([80, 60, 80]);
-  if (R.set >= R.sets) { R.phase = "done"; wake(false); pMark(e.id); if (H.linkDone("ex:" + e.id)) toast(`All ${R.sets} sets done. Checked off your list too.`); return paint(); }
-  R.phase = "rest"; R.left = fit().rest; startTick(e); paint();
+  beep(990, 0.25, 0.4); buzz([80, 60, 80]);
+  if (!isHold(e) && !R.pace && R.n > 0) return setDone(e, R.n); // you counted these yourself
+  R.phase = "ask"; R.askAt = Date.now(); R.askN = ended ? R.n : R.amt; wake(false); paint(); setTimeout(() => $("#fx-asks")?.focus({ preventScroll: true }), 0);
+}
+/* The timer or beeps finishing only means time passed. You say how much you did, then it's saved. Rest runs while you answer. */
+function setDone(e, n) {
+  logSet(e, n); R.ok = (R.ok || 0) + 1;
+  if (R.set >= R.sets) { R.phase = "done"; wake(false); if (R.ok >= R.sets) { pMark(e.id); if (H.linkDone("ex:" + e.id)) toast(`All ${R.sets} sets done. Checked off your list too.`); } return paint(); }
+  const gone = R.askAt ? Math.round((Date.now() - R.askAt) / 1000) : 0; R.askAt = 0; R.left = fit().rest - gone;
+  if (R.left <= 0) { R.set++; R.side = 0; R.n = 0; R.phase = "ready"; return paint(); }
+  R.phase = "rest"; startTick(e); paint();
 }
 function startTick(e) {
   stopTick();
@@ -205,31 +215,35 @@ function begin(e) { // start (or restart) a set
 }
 
 // Views
-function vFit() { return fDay ? vDay() : fChk ? vCheck() : fEx ? vEx(exBy(fEx)) : vHome(); }
+function vFit() { return fSet ? vSet() : fDay && !fEx ? vDay() : fChk ? vCheck() : fEx ? vEx(exBy(fEx)) : vHome(); }
 function weekDays() { const L = fit().log, s = new Set(); for (let i = 0; i < 7; i++) { const d = isoOff(-i); if (L.some((l) => l.d === d)) s.add(d); } return s.size; }
 function vHome() {
+  tidyNow();
   const f = fit(), L = f.log, tL = L.filter((l) => l.d === today()), tN = tL.filter((l) => !String(l.ex).startsWith("day:")).length, tR = tL.length - tN; /* v306: a finished routine is a session, not a set */
   const list = EX.filter((e) => (!fCat || e.cat === fCat) && (!fNoFloor || e.pos !== "floor") && (!fSeat || e.pos === "seat" || e.pos === "bed"));
   const favs = list.filter((e) => f.fav.includes(e.id));
   const row = (e) => { const last = [...L].reverse().find((l) => l.ex === e.id); return `<li><button class="fx-row fx-hasth" data-fx="${esc(e.id)}">${window.NMFig ? `<span class="fx-th" aria-hidden="true">${NMFig.thumb(e.id)}</span>` : ""}<span class="fx-n">${esc(e.name)}</span><span class="fx-m">${esc(planLbl(e))} · ${POS[e.pos]}${last ? ` · last ${esc(dayLbl(last.d).toLowerCase())}` : ""}</span></button><button class="fx-fav" data-fxfav="${esc(e.id)}" aria-pressed="${f.fav.includes(e.id)}" aria-label="${f.fav.includes(e.id) ? "Remove from" : "Add to"} favorites: ${esc(e.name)}">${f.fav.includes(e.id) ? "★" : "☆"}</button></li>`; };
   const groups = FCAT.filter(([k]) => !fCat || k === fCat).map(([k, h, d]) => { const G = list.filter((e) => e.cat === k); return G.length ? `<section class="fx-sec"><h2>${h}</h2><p class="muted sm">${d}</p><ul class="fx-list">${G.map(row).join("")}</ul></section>` : ""; }).join("");
   const days = [...new Set([...L].reverse().map((l) => l.d))].slice(0, 7);
-  const hist = days.length ? `<details class="fx-hist"><summary>Recent workouts</summary>${days.map((d) => { const D = L.filter((l) => l.d === d), by = {}; D.forEach((l) => (by[l.ex] ||= []).push(l)); return `<h3>${esc(dayLbl(d))}</h3><ul>${Object.entries(by).map(([id, A]) => { const e = exBy(id); if (!e && DAY[id.slice(4)]) return `<li><b>${esc(DAY[id.slice(4)].name)}</b>${A.some((l) => l.short) ? " (bad day version)" : ""}</li>`; return e ? `<li><b>${esc(e.name)}</b> ${A.length} set${A.length === 1 ? "" : "s"}: ${A.map((l) => esc(logLbl(l, e))).join(", ")}</li>` : ""; }).join("")}</ul>`; }).join("")}</details>` : "";
+  const hist = days.length ? `<details class="fx-hist"><summary>Recent workouts</summary>${days.map((d) => { const D = L.filter((l) => l.d === d), by = {}; D.forEach((l) => (by[l.ex] ||= []).push(l)); return `<h3>${esc(dayLbl(d))}</h3><ul>${Object.entries(by).map(([id, A]) => { const e = exBy(id); if (!e && DAY[id.slice(4)]) return A.map((l) => `<li><b>${esc(DAY[id.slice(4)].name)}</b>${l.short ? " (bad day version)" : ""}: ${esc(sesTxt(sesOf(l.ss)))}</li>`).join(""); if (id === "day:opt") return A.map((l) => `<li><b>Optional workout</b>: ${esc(sesTxt(sesOf(l.ss)))}</li>`).join(""); return e ? `<li><b>${esc(e.name)}</b> ${A.length} set${A.length === 1 ? "" : "s"}: ${A.map((l) => esc(logLbl(l, e))).join(", ")}</li>` : ""; }).join("")}</ul>`; }).join("")}</details>` : "";
   const CATS = `<div class="chips fx-cats" role="radiogroup" aria-label="Category"><button role="radio" aria-checked="${!fCat}" data-fxcat="">All</button>${FCAT.map(([k, h]) => `<button role="radio" aria-checked="${fCat === k}" data-fxcat="${k}">${h}</button>`).join("")}</div>
     <div class="chips fx-flt" aria-label="Filters"><button aria-pressed="${fNoFloor}" data-fxf="floor">No getting on the floor</button><button aria-pressed="${fSeat}" data-fxf="seat">Sitting or lying only</button></div>`;
   return `<section class="fx">
     <p class="eyebrow">Move</p><h1>Exercise</h1>
-    <p class="muted">Pick a move, then log your sets and reps. A timer counts your rest between sets. ${tN ? `<b class="fx-today">${tN} set${tN === 1 ? "" : "s"} today.</b>` : ""}${tR ? ` <b class="fx-today">${tR} routine${tR === 1 ? "" : "s"} done today.</b>` : ""} ${weekDays() ? `Active ${weekDays()} of the last 7 days.` : ""}</p>
+    <p class="muted">Pick a move, then log your sets and reps. A timer counts your rest between sets. ${tN ? `<b class="fx-today">${tN} set${tN === 1 ? "" : "s"} today.</b>` : ""}${tR ? ` <b class="fx-today">${tR} routine${tR === 1 ? "" : "s"} recorded today.</b>` : ""} ${weekDays() ? `Active ${weekDays()} of the last 7 days.` : ""}</p>
     ${H.pain && H.pain() ? `<p class="fx-safe sm pn-fit">${H.pain()}</p>` : ""}
     ${H.heat && H.heat() ? `<p class="fx-safe sm hx-heatl"><b>Heat today.</b> ${esc(H.heat())} Move early or late, in a cool room, fan on.</p>` : ""}
     <details class="fx-safe sm"${fit().log.length ? "" : " open"}><summary><b>Go easy.</b> Stop for chest pain, dizziness, or new numbness.</summary><p>Mild effort is the goal. Heat-sensitive? Fan on, cold water, cool room. If symptoms flare from heat, stop and cool down. Not medical advice. A doctor or physical therapist can adjust it for you.</p></details>
     ${wkOnly && checks().length ? wkForm() : dueCard()}
+    ${homeCards()}
     ${todayMove()}
     ${dayCard()}
     ${prog() ? vProg() : ""}
     ${L.length || prog()?.hist?.length ? calH() : ""}
     <section class="fx-sec fx-mv"><div class="hb-row"><div><b>Movement</b><p class="muted sm">Tracks your steps, walks, how many times you stood up, and active minutes.</p></div><button class="btn ghost" data-mv>Open</button></div></section>
     ${H.report ? `<section class="fx-sec fx-rep"><div class="hb-row"><div><b>Exercise report</b><p class="muted sm">Everything you've recorded, with dates, gaps, details and full records you can copy.</p></div><button type="button" class="btn ghost" data-fx-rep>Open</button></div></section>` : ""}
+    ${sesBox()}
+    ${choiceRow()}
     ${bodyBox()}
     ${favs.length ? `<section class="fx-sec"><h2>Favorites</h2><ul class="fx-list">${favs.map(row).join("")}</ul></section>` : ""}
     <details class="fx-all fold" id="fx-all"${fAll || fCat || fNoFloor || fSeat ? " open" : ""}><summary><b>Browse all moves</b> <span class="muted sm">${EX.length} moves, filters${prog() ? "" : ", starter plans"}, fitness check</span></summary>
@@ -244,8 +258,13 @@ function vHome() {
 }
 function runPanel(e) {
   const p = R, side = sided(e) ? (p.side ? "Second side" : "First side") : "";
+  if (p.phase === "ask") return `<div class="fx-run ph-ask" role="group" aria-label="How much did you do?">
+    <p class="fx-sub">Set ${p.set} of ${p.sets}. How much did you do?</p>
+    <label class="fx-num fx-askl"><span>${isHold(e) ? "Seconds" : "Reps"}${sided(e) ? " each side" : ""}</span><input id="fx-askn" inputmode="numeric" value="${esc(p.askN)}"></label>
+    <p class="muted sm">The timer can't tell what you did. Change the number if it was less or more.</p>
+    <div class="cta-row fx-ctl"><button class="btn primary lg" id="fx-asks">Save this set</button><button class="btn ghost lg" id="fx-askx">Didn't do it</button></div></div>`;
   const big = p.phase === "count" ? p.left : p.phase === "switch" ? p.left : p.phase === "rest" ? secs(p.left) : p.phase === "work" ? (isHold(e) ? secs(p.left) : p.n) : p.phase === "done" ? "✓" : "";
-  const sub = { idle: `Set 1 of ${p.sets}`, ready: `Rest's over. Set ${p.set} of ${p.sets}`, count: "Get ready", switch: "Switch sides", rest: `Rest. Set ${p.set + 1} of ${p.sets} is next`, done: `All ${p.sets} sets done`, paused: "Paused" }[p.phase] || `Set ${p.set} of ${p.sets}${side ? ` · ${side}` : ""}`;
+  const sub = { idle: `Set 1 of ${p.sets}`, ready: `Rest's over. Set ${p.set} of ${p.sets}`, count: "Get ready", switch: "Switch sides", rest: `Rest. Set ${p.set + 1} of ${p.sets} is next`, done: (p.ok || 0) >= p.sets ? `All ${p.sets} sets done` : `${p.ok || 0} of ${p.sets} sets saved`, paused: "Paused" }[p.phase] || `Set ${p.set} of ${p.sets}${side ? ` · ${side}` : ""}`;
   const unit = p.phase === "work" && !isHold(e) ? `of ${esc(p.amt)} reps` : p.phase === "work" ? "left" : "";
   const tap = p.phase === "work" && !p.pace && !isHold(e);
   let ctl = "";
@@ -254,7 +273,7 @@ function runPanel(e) {
   else if (["count", "work", "switch"].includes(p.phase)) ctl = `<button class="btn ghost lg" id="fx-pause">Pause</button><button class="btn ghost lg" id="fx-end">End set now</button>`;
   else if (p.phase === "paused") ctl = `<button class="btn primary lg" id="fx-resume">Resume</button><button class="btn ghost lg" id="fx-end">End set now</button><button class="btn ghost lg" id="fx-toss">Delete this set</button>`;
   else if (p.phase === "rest") ctl = `<button class="btn ghost lg" id="fx-more15">+15 sec</button><button class="btn primary lg" id="fx-skip">Skip rest</button>`;
-  else if (p.phase === "done") ctl = `<button class="btn ghost lg" id="fx-again">Do another set</button><button class="btn primary lg" id="fx-fin">${fSess && fSess.id === e.id ? "Back to the plan" : "Back to the list"}</button>`;
+  else if (p.phase === "done") ctl = `<button class="btn ghost lg" id="fx-again">Do another set</button><button class="btn primary lg" id="fx-fin">${fSess && fSess.id === e.id ? (fSess.opt ? "Back to the workout" : "Back to the plan") : "Back to the list"}</button>`;
   return `<div class="fx-run ph-${p.phase}" aria-live="polite">
     <p class="fx-sub" id="fx-sub">${esc(sub)}</p>
     ${tap ? `<button class="fx-tap" id="fx-tap" aria-label="Count a rep"><b id="fx-big">${big}</b><span>tap each rep</span></button>` : `<p class="fx-big"><b id="fx-big">${big}</b><span id="fx-unit">${unit}</span></p>`}
@@ -271,12 +290,12 @@ function vEx(e) {
   const busy = !["idle", "done", "ready"].includes(R.phase);
   const num = (id, lbl, v, min, max, step = 1) => `<label class="fx-num"><span>${lbl}</span><span class="fx-step"><button type="button" data-fxstep="${id}" data-d="-${step}" aria-label="Less">−</button><input id="fx-${id}" inputmode="numeric" value="${esc(v)}" data-min="${min}" data-max="${max}" ${busy ? "disabled" : ""}><button type="button" data-fxstep="${id}" data-d="${step}" aria-label="More">+</button></span></label>`;
   return `<section class="fx fx-ex">
-    <div class="g-toprow"><button class="btn ghost sm" id="fx-list" hidden>← ${fSess && fSess.id === e.id ? "Starter plan" : "Exercise"}</button><span class="fx-tr">${H.hasLinked("ex:" + e.id) ? `<span class="muted sm">On your list</span>` : `<button class="btn ghost sm" data-fxlist="ex:${e.id}">Add to my list</button>`}<button class="btn ghost sm fx-fav2" data-fxfav="${esc(e.id)}" aria-pressed="${f.fav.includes(e.id)}">${f.fav.includes(e.id) ? "★ Favorite" : "☆ Favorite"}</button></span></div>
+    <div class="g-toprow"><button class="btn ghost sm" id="fx-list" hidden>← ${fSess && fSess.id === e.id ? (fSess.opt ? "Workout" : "Starter plan") : "Exercise"}</button><span class="fx-tr">${H.hasLinked("ex:" + e.id) ? `<span class="muted sm">On your list</span>` : `<button class="btn ghost sm" data-fxlist="ex:${e.id}">Add to my list</button>`}<button class="btn ghost sm fx-fav2" data-fxfav="${esc(e.id)}" aria-pressed="${f.fav.includes(e.id)}">${f.fav.includes(e.id) ? "★ Favorite" : "☆ Favorite"}</button></span></div>
     <p class="eyebrow">${esc(FCAT.find(([k]) => k === e.cat)[1])} · ${POS[e.pos]}</p><h1>${esc(e.name)}</h1>
     ${window.NMFig ? NMFig.html(e.id, "How to do " + e.name) : ""}
     <p class="fx-how">${esc(e.how)}</p>
     ${e.easy ? `<p class="sm"><b>Easier:</b> ${esc(e.easy)}</p>` : ""}${e.watch ? `<p class="sm fx-watch"><b>Watch:</b> ${esc(e.watch)}</p>` : ""}
-    ${fSess && fSess.id === e.id ? `<p class="fx-pb sm"><b>Starter plan, week ${pWeek(prog().n) + 1}:</b> ${fSess.sets} ${fSess.sets === 1 ? "set" : "sets"} of ${esc(amtLbl(e, fSess.amt))}${sided(e) ? " each side" : ""}. Finish all sets to check it off.</p>` : ""}
+    ${fSess && fSess.id === e.id && (fSess.opt || prog()) ? `<p class="fx-pb sm"><b>${fSess.opt ? "Optional workout" : `Starter plan, week ${pWeek(prog().n) + 1}`}:</b> ${fSess.sets} ${fSess.sets === 1 ? "set" : "sets"} of ${esc(amtLbl(e, fSess.amt))}${sided(e) ? " each side" : ""}. Finish all sets to check it off.</p>` : ""}
     ${prev ? `<p class="muted sm">Last time (${esc(dayLbl(prev.d).toLowerCase())}): ${esc(logLbl(prev, e))}</p>` : ""}
     ${runPanel(e)}
     <div class="fx-set">
@@ -302,39 +321,65 @@ function paintRun() {
 function paint() { if (document.body.dataset.view === "fit") { const y = scrollY; render(); scrollTo(0, y); } }
 function setPlan(e, k, v) { const f = fit(); f.set[e.id] ||= {}; f.set[e.id][k] = v; save(); }
 
-function pMark(id) { const P = prog(); if (!P || !fSess || fSess.id !== id || P.n >= P_N) return; if (!P.done.includes(id)) { P.done.push(id); save(); } }
-function pFinish(fromTask) {
-  const P = prog(); if (!P || P.n >= P_N) return; const was = JSON.stringify(P), fl = uid(); if (!fromTask) H.moved?.(fl);
-  const mv = H.linkDone?.("move"); P.hist.push({ n: P.n, d: today(), moves: P.done.length }); P.n++; P.done = []; P.ask = P.n < P_N; save();
+function pMark(id) { if (fSess?.opt && fSess.id === id && fit().now) { ansOf(fit().now)[id] = "y"; save(); return; } const P = prog(); if (!P || !fSess || fSess.id !== id || P.n >= P_N) return; if (!P.done.includes(id)) { P.done.push(id); dMark(P, id); save(); } }
+/* A plan session is saved as what you said you did. Only a whole session moves the plan on.
+   Checking the task off on the List is not a record of the movements, so on its own it never moves the plan. */
+const upWk = (n) => holdOn() && pDay(n) === 2 && pWeek(n) < 3; // the button that moves a held plan up says so
+const nextN = (n) => holdOn() && pDay(n) === 2 ? n - 1 : n + 1; // amounts held: sessions keep alternating inside the same week
+const saidSes = (P) => sesL().find((x) => x?.k === "plan" && x.end === "said" && x.d === today() && x.n === P.n && x.tr === P.track);
+function pWork(P) { const M = pMoves(P.track, P.n).map((x) => x.id), S2 = P.sid ? new Set(fit().log.filter((l) => l.ss === P.sid).map((l) => l.ex)) : new Set(); return { M, did: M.filter((id) => P.done.includes(id)), part: M.filter((id) => !P.done.includes(id) && S2.has(id)) }; }
+const dnOf = (P) => obj(P.dn) ? P.dn : {}, dMark = (P, id) => { P.dn = { ...dnOf(P), [id]: today() }; }; // the day each movement was checked, so an old check isn't counted as today
+const reSet = (a, b) => fit().log.forEach((l) => { if (l.ss === a) l.ss = b; });
+const recPlan = () => sesL().find((x) => x?.k === "plan" && x.end !== "said" && x.d === today() && !x.lk && arr(prog()?.hist).some((h) => h.ss === x.id)); // this plan's own, never one from a plan stopped today
+const counted = (key) => key === "plan" ? !!prog() && !pWork(prog()).did.length && !!recPlan() : String(key).startsWith("day:") && fit().log.some((l) => l.ex === key && l.d === today() && l.ss); // already recorded on Exercise today, Move included
+function pFinish(fromTask, lk) {
+  const P = prog(); if (!P || P.n >= P_N) return; const { M, did, part } = pWork(P), full = did.length === M.length, old = fromTask && [...did, ...part].some((id) => dnOf(P)[id] !== today()), work = old ? 0 : did.length + part.length; // checks from an earlier day wait for you to finish them yourself
+  if (!work) {
+    const had = fromTask && recPlan(); if (had) { had.lk = lk; save(); return; } // unchecked and checked again: still the session recorded today
+    if (!fromTask) return toast("Check off what you did first. Nothing was saved.");
+    if (!saidSes(P)) sesL().push({ id: uid(), d: today(), t: Date.now(), k: "plan", tr: P.track, n: P.n, s: M, did: [], sk: [], end: "said", ...(lk ? { lk } : {}) }); H.linkDone?.("move"); save(); return;
+  }
+  const was = JSON.stringify(P), said = !fromTask && saidSes(P), id = said ? said.id : P.sid || uid(), saidWas = said && JSON.stringify(said), fl = uid(), sid = P.sid; if (!fromTask && !said) H.moved?.(fl);
+  const mv = H.linkDone?.("move"), rec = { id, d: today(), t: Date.now(), k: "plan", tr: P.track, n: P.n, s: M, did, sk: [], ...(part.length ? { st: part } : {}), end: full ? "full" : "stop", pl: Object.fromEntries(pMoves(P.track, P.n).map((x) => [x.id, [x.sets, x.amt]])), ...(lk || said?.lk ? { lk: lk || said.lk } : {}) };
+  const back = said?.lk && H.relink?.(said.lk, id); if (said) { if (sid) reSet(sid, id); sesL().splice(sesL().indexOf(said), 1, rec); } else sesL().push(rec);
+  const to = full ? nextN(P.n) : P.n; P.hist.push({ n: P.n, d: today(), moves: did.length, of: M.length, end: rec.end, ss: id, to, ...(lk ? { lk, pd: [...P.done], pa: P.ask } : {}) });
+  P.n = to; P.done = []; delete P.sid; P.ask = full && P.n < P_N; if (!full) event("short", "plan", id); save();
   if (fromTask) return; // the list's own "Done" toast takes over
   const linked = H.linkDone("plan");
   render(); $(".fx-plan")?.scrollIntoView({ block: "start" });
-  const msg = P.n >= P_N ? "That's all 4 weeks. Seriously, nice work." : pDay(P.n) === 0 ? `Week ${pWeek(P.n - 1) + 1} done. Week ${pWeek(P.n) + 1} adds a little.` : (daily(P.track) ? (P.track === "pt" ? "Session done. These are light enough for daily, unless your PT said otherwise." : "Session done. Stretching daily is fine if it feels good.") : "Session done. Rest a day before the next one.");
-  toast(msg + (linked ? " Checked off your list too." : ""), () => { fit().prog = JSON.parse(was); H.undoLinked?.(linked); H.undoLinked?.(mv); H.unlinkTrk?.(fl); save(); render(); }); /* v338: Undo also unchecks the list tasks this session checked off; the moves you did stay logged */
+  const msg = !full ? `Saved: ${did.length} of ${M.length} movements${part.length ? `, ${part.length} partly` : ""}. The plan stays on this session.` : P.n >= P_N ? "That's all 4 weeks. Seriously, nice work." : pDay(P.n) === 0 ? `Week ${pWeek(P.n - 1) + 1} done. Week ${pWeek(P.n) + 1} adds a little.` : (daily(P.track) ? (P.track === "pt" ? "Session done. These are light enough for daily, unless your PT said otherwise." : "Session done. Stretching daily is fine if it feels good.") : "Session done. Rest a day before the next one.");
+  toast(msg + (linked ? " Checked off your list too." : ""), () => { if (back) back(); dropSes(id); if (said) { if (sid) reSet(id, sid); sesL().push(JSON.parse(saidWas)); } fit().prog = JSON.parse(was); H.undoLinked?.(linked); H.undoLinked?.(mv); H.unlinkTrk?.(fl); save(); render(); }); /* v338: Undo also unchecks the list tasks this session checked off; the moves you did stay logged */
 }
+/* Switching or stopping a plan keeps its sessions under fit.past. Returns an undo. */
+function setProg(np) { const f = fit(), was = f.prog, pl = f.wkp; let kept = null; if (obj(was) && arr(was.hist).length) { kept = { id: uid(), ...was, end: today() }; delete kept.sid; lst("past").push(kept); } delete f.wkp; if (np) f.prog = np; else delete f.prog; save();
+  return () => { const F = fit(); if (kept) F.past = lst("past").filter((x) => x?.id !== kept.id); if (was) F.prog = was; else delete F.prog; if (pl) F.wkp = pl; save(); render(); }; }
 function vProg() {
   const P = prog();
   if (!P) return `<section class="fx-plan fx-sec"><p class="eyebrow">New here?</p><h2>4-week starter plan</h2><p class="muted sm">Three short sessions a week, about 15 minutes each. It adds a few reps each week, then a third set. It counts sessions, not dates, so a missed day just waits for you. Pick one:</p>
     <div class="fx-tracks">${Object.entries(PROG).map(([k, T]) => `<button class="fx-track" data-ptrack="${k}"><b>${esc(T.name)}</b><span>${esc(T.desc)}</span></button>`).join("")}</div></section>`;
-  const T = PROG[P.track];
+  const T = PROG[P.track]; if (!Array.isArray(P.hist)) P.hist = []; if (!Array.isArray(P.done)) P.done = [];
   if (P.n >= P_N) return `<section class="fx-plan fx-sec done"><p class="eyebrow">Starter plan · ${esc(T.name)}</p><h2>All 4 weeks done</h2><p class="muted sm">${P.hist.length} sessions logged. Keep going with week 4 on repeat, try another track, or build your own from the list below.</p><div class="cta-row"><button class="btn primary" data-fxcheck>Recheck my fitness</button><button class="btn ghost" id="fx-pagain">Repeat week 4</button><button class="btn ghost" id="fx-pquit">Pick a different track</button></div></section>`;
-  const w = pWeek(P.n), d = pDay(P.n), M = pMoves(P.track, P.n), all = M.every((x) => P.done.includes(x.id));
+  const w = pWeek(P.n), d = pDay(P.n), M = pMoves(P.track, P.n), all = M.every((x) => P.done.includes(x.id)), W = pWork(P), said = saidSes(P);
   const last = P.hist[P.hist.length - 1], gap = last && last.d === today();
-  const ask = P.ask && last ? `<div class="fx-feel"><p class="sm"><b>How did the last session feel?</b> The plan adjusts.</p><div class="chips"><button data-pfeel="easy">Too easy</button><button data-pfeel="ok">About right</button><button data-pfeel="hard">Too much</button></div></div>` : "";
+  const ask = P.ask && last ? `<div class="fx-feel"><p class="sm"><b>How did the last session feel?</b> ${fit().auto === 1 ? (holdOn() ? "The plan can step back. It asks before going up." : "The plan adjusts.") : "You see any change to the plan before it happens."}</p><div class="chips"><button data-pfeel="easy">Too easy</button><button data-pfeel="ok">About right</button><button data-pfeel="hard">Too much</button></div></div>` : "";
   const bar = Array.from({ length: P_N }, (_, i) => `<i class="${i < P.n ? "on" : i === P.n ? "now" : ""}"></i>`).join("");
   return `<section class="fx-plan fx-sec"><p class="eyebrow">Starter plan · ${esc(T.name)}</p><h2>Week ${w + 1}, session ${d + 1} of 3</h2>
-    <div class="fx-pbar" aria-label="${esc(P.n)} of ${P_N} sessions done">${bar}</div>
-    ${ask}
+    <div class="fx-pbar" role="img" aria-label="${esc(P.n)} of ${P_N} sessions done">${bar}</div>
+    ${ask}${propCard()}
+    ${said ? `<p class="sm fx-said"><b>You checked this off on your List today.</b> The movements weren't recorded, so the plan hasn't moved. Check off what you did below if you'd like to record it.</p>` : ""}
+    ${holdOn() ? `<p class="sm">Amounts stay at week ${w + 1} until you change them, however many sessions you finish.</p>` : ""}
     ${T.setup ? `<p class="fx-setup sm">${esc(T.setup)}</p>` : ""}
-    <p class="muted sm">${["Week 1: easy on purpose. Learn the moves.", "Week 2: a couple more reps.", "Week 3: a third set.", "Week 4: a few more reps. Last week."][w]}${gap && !daily(P.track) ? " You already did one today. Resting a day between sessions is fine too." : ""} Tap a move to start its timer. Bad day? Do one move. It counts.</p>
+    <p class="muted sm">${["Week 1: easy on purpose. Learn the moves.", "Week 2: a couple more reps.", "Week 3: a third set.", "Week 4: a few more reps. Last week."][w]}${gap && !daily(P.track) ? " You already did one today. Resting a day between sessions is fine too." : ""} Tap a move to start its timer. Bad day? Do one move. It counts, and the plan waits here for you.</p>
     <ul class="fx-list fx-pl">${M.map((x) => { const e = exBy(x.id), ok = P.done.includes(x.id); return `<li class="${ok ? "ok" : ""}"><button class="fx-row" data-pmv="${esc(x.id)}"><span class="fx-n">${esc(e.name)}</span><span class="fx-m">${x.sets} ${x.sets === 1 ? "set" : "sets"} of ${esc(amtLbl(e, x.amt))}${sided(e) ? " each side" : ""} · ${POS[e.pos]}</span></button><button class="fx-fav fx-chk" data-pchk="${esc(x.id)}" aria-pressed="${ok}" aria-label="${ok ? "Uncheck" : "Check off"} ${esc(e.name)}">${ok ? "✓" : ""}</button></li>`; }).join("")}</ul>
-    <div class="cta-row">${H.hasLinked("plan") ? "" : `<button class="btn ghost" data-fxlist="plan">Add sessions to my list</button>`}<button class="btn ${all ? "primary" : "ghost"}" id="fx-pfin">${all ? "Finish session" : P.done.length ? `Finish with ${P.done.length} of ${M.length}` : "Mark session done"}</button></div>
-    <details class="fx-pmore"><summary>Too hard, or need a change?</summary><p class="muted sm">If a week felt rough, repeat it. Moving up only when it feels OK is the whole trick.</p><div class="cta-row"><button class="btn ghost sm" id="fx-prep">Repeat ${d === 0 && P.n > 0 ? "last" : "this"} week</button><button class="btn ghost sm" id="fx-pquit">Stop the plan</button></div></details>
+    <div class="cta-row">${H.hasLinked("plan") ? "" : `<button class="btn ghost" data-fxlist="plan">Add sessions to my list</button>`}${W.did.length || W.part.length ? `<button class="btn ${all ? "primary" : "ghost"}" id="fx-pfin">${all ? "Finish session" : `Stop here, save ${W.did.length} of ${M.length}`}</button>` : ""}${all ? "" : `<button class="btn ghost" id="fx-pall">I did all of it</button>`}</div>
+    <details class="fx-pmore"><summary>Too hard, or need a change?</summary><p class="muted sm">If a week felt rough, repeat it. Moving up only when it feels OK is the whole trick.</p><div class="cta-row"><button class="btn ghost sm" id="fx-prep">Repeat ${d === 0 && P.n > 0 ? "last" : "this"} week</button><button class="btn ghost sm" id="fx-pnext">${upWk(P.n) ? `Move up to week ${w + 2}` : "Skip to the next session"}</button><button class="btn ghost sm" id="fx-pquit">Stop the plan</button></div></details>
   </section>`;
 }
 function bFit(m) {
   const rp = m.querySelector("[data-fx-rep]"); if (rp) rp.onclick = () => H.report();
-  if (fDay) return bDay(m);
+  if (fSet) return bSet(m);
+  if (fDay && !fEx) return bDay(m);
+  bCards(m); bProp(m);
   if (fChk) return bCheck(m);
   $$("[data-fxcheck]", m).forEach((b) => b.onclick = () => { fChk = { i: -1, a: {} }; render(); scrollTo(0, 0); });
   bWeek(m);
@@ -342,33 +387,37 @@ function bFit(m) {
   $("#fx-back", m) && ($("#fx-back", m).onclick = () => { leave(); H.back(); });
   const all = $("#fx-all", m); if (all) all.ontoggle = () => { fAll = all.open; };
   $$("[data-fxci]", m).forEach((b) => b.onclick = () => { leave(); H.checkin?.(); });
-  $$("[data-day]", m).forEach((b) => b.onclick = () => { leave(); fDay = { k: b.dataset.day, short: false, i: -1 }; render(); scrollTo(0, 0); });
+  $$("[data-day]", m).forEach((b) => b.onclick = () => { leave(); open({ day: b.dataset.day }); render(); scrollTo(0, 0); });
   $$("[data-fxcat]", m).forEach((b) => b.onclick = () => { fCat = b.dataset.fxcat; render(); });
   $$("[data-fxf]", m).forEach((b) => b.onclick = () => { if (b.dataset.fxf === "floor") fNoFloor = !fNoFloor; else fSeat = !fSeat; render(); });
   $$("[data-fxfav]", m).forEach((b) => b.onclick = () => { const f = fit(), id = b.dataset.fxfav, i = f.fav.indexOf(id); i < 0 ? f.fav.push(id) : f.fav.splice(i, 1); save(); paint(); });
   $$("[data-fx]", m).forEach((b) => b.onclick = () => { fEx = b.dataset.fx; fSess = null; R = null; render(); scrollTo(0, 0); });
   $$("[data-pmv]", m).forEach((b) => b.onclick = () => { const P = prog(), mv = pMoves(P.track, P.n).find((x) => x.id === b.dataset.pmv); fSess = mv; fEx = mv.id; R = null; render(); scrollTo(0, 0); });
-  $$("[data-ptrack]", m).forEach((b) => b.onclick = () => { fit().prog = { track: b.dataset.ptrack, n: 0, done: [], hist: [], start: today() }; save(); render(); $(".fx-plan")?.scrollIntoView({ block: "start" }); });
-  $$("[data-pchk]", m).forEach((b) => b.onclick = () => { const P = prog(), id = b.dataset.pchk, i = P.done.indexOf(id); i < 0 ? P.done.push(id) : P.done.splice(i, 1); save(); paint(); });
+  $$("[data-ptrack]", m).forEach((b) => b.onclick = () => { setProg({ track: b.dataset.ptrack, n: 0, done: [], hist: [], start: today() }); render(); $(".fx-plan")?.scrollIntoView({ block: "start" }); });
+  $$("[data-pchk]", m).forEach((b) => b.onclick = () => { const P = prog(), id = b.dataset.pchk, i = P.done.indexOf(id); P.sid ||= uid(); if (i < 0) { P.done.push(id); dMark(P, id); } else P.done.splice(i, 1); save(); paint(); });
   $$("[data-fxlist]", m).forEach((b) => b.onclick = () => { const k = b.dataset.fxlist; if (k === "plan") { const P = prog(); H.addLinked({ fit: "plan", title: `Starter plan: ${PROG[P.track].name.toLowerCase().replace("pt-", "PT-")} session`, rep: daily(P.track) ? 1 : 2, mins: 15, eff: P.track === "seat" || daily(P.track) ? 1 : 2, notes: "Opens the Exercise screen.\nFinish the session there and this checks itself off." }); } else { const e = exBy(k.slice(3)); H.addLinked({ fit: k, title: `Exercise: ${e.name.toLowerCase().replace("pt-", "PT-")}`, rep: 0, mins: 5, eff: e.cat === "seat" || e.cat === "yoga" || e.cat === "pt" ? 1 : 2, notes: e.how }); } paint(); });
   if (scrollTo_) { const t = scrollTo_; scrollTo_ = null; setTimeout(() => $(t)?.scrollIntoView({ block: "start" }), 30); }
   $$("[data-pfeel]", m).forEach((b) => b.onclick = () => {
-    const P = prog(), was = JSON.stringify(P), f = b.dataset.pfeel, last = P.hist[P.hist.length - 1], prev = P.hist[P.hist.length - 2]; last.feel = f; P.ask = false; let msg;
-    if (f === "hard") { P.n = Math.max(0, P.n - 1); P.done = []; msg = "We'll repeat that session. Steady beats fast."; }
-    else if (f === "easy" && prev?.feel === "easy" && pWeek(P.n) < 3) { P.n = (pWeek(P.n) + 1) * 3; P.done = []; msg = `Two easy sessions in a row, so you're moving up to week ${pWeek(P.n) + 1}.`; }
-    else msg = f === "easy" ? "Noted. One more easy one and you move up a week." : "Good. That's the right spot.";
-    save(); render(); $(".fx-plan")?.scrollIntoView({ block: "start" }); toast(msg, () => { fit().prog = JSON.parse(was); save(); render(); });
+    const P = prog(), was = JSON.stringify(P), f = b.dataset.pfeel, full = P.hist.filter((h) => h?.end !== "stop"), last = full[full.length - 1], prev = full[full.length - 2]; if (!last) return; last.feel = f; P.ask = false; let msg = "Good. That's the right spot.", to = null, say = "";
+    if (f === "hard") { to = Number.isInteger(last.n) ? last.n : Math.max(0, P.n - 1); say = `Repeat the last session (week ${pWeek(to) + 1}, session ${pDay(to) + 1}).`; msg = "Noted. Steady beats fast."; }
+    else if (f === "easy" && prev?.feel === "easy" && pWeek(P.n) < 3) { to = (pWeek(P.n) + 1) * 3; say = `Two easy sessions in a row. Move up to week ${pWeek(to) + 1}.`; msg = "Noted."; }
+    else if (f === "easy") msg = "Noted.";
+    const done = to != null && propose(to, say); save(); render(); $(".fx-plan")?.scrollIntoView({ block: "start" }); toast(done || msg, () => { fit().prog = JSON.parse(was); delete fit().wkp; save(); render(); });
   });
   const pf = $("#fx-pfin", m); if (pf) pf.onclick = () => pFinish();
-  const pr = $("#fx-prep", m); if (pr) pr.onclick = () => { const P = prog(), was = P.n; P.n = pWeek(P.n) * 3 - (pDay(P.n) === 0 && P.n > 0 ? 3 : 0); P.n = Math.max(0, P.n); P.done = []; save(); render(); toast(`Back to week ${pWeek(P.n) + 1}, session 1. No shame in a second lap.`, () => { P.n = was; save(); render(); }); };
-  const pq = $("#fx-pquit", m); if (pq) pq.onclick = () => { const was = fit().prog; delete fit().prog; save(); render(); toast("Plan stopped. Your logged sets stay.", () => { fit().prog = was; save(); render(); }); };
+  const pal = $("#fx-pall", m); if (pal) pal.onclick = () => { const P = prog(); P.sid ||= uid(); P.done = pMoves(P.track, P.n).map((x) => x.id); P.done.forEach((id) => dMark(P, id)); save(); paint(); setTimeout(() => $("#fx-pfin")?.focus({ preventScroll: true }), 0); };
+  const pnx = $("#fx-pnext", m); if (pnx) pnx.onclick = () => { const P = prog(), was = JSON.stringify(P); P.n = upWk(P.n) ? P.n + 1 : nextN(P.n); P.done = []; delete P.sid; P.ask = false; save(); render(); toast(`Now on week ${pWeek(P.n) + 1}, session ${pDay(P.n) + 1}. Nothing was recorded as done.`, () => { fit().prog = JSON.parse(was); save(); render(); }); };
+  const pr = $("#fx-prep", m); if (pr) pr.onclick = () => { const P = prog(), was = JSON.stringify(P); P.n = pWeek(P.n) * 3 - (pDay(P.n) === 0 && P.n > 0 ? 3 : 0); P.n = Math.max(0, P.n); P.done = []; delete P.sid; save(); render(); toast(`Back to week ${pWeek(P.n) + 1}, session 1. No shame in a second lap.`, () => { fit().prog = JSON.parse(was); save(); render(); }); };
+  const pq = $("#fx-pquit", m); if (pq) pq.onclick = () => { const undo = setProg(null); render(); toast("Plan stopped. Its sessions and your logged sets stay in your history.", undo); };
   const pa = $("#fx-pagain", m); if (pa) pa.onclick = () => { const P = prog(); P.n = 9; P.done = []; P.lap = (P.lap || 0) + 1; save(); render(); };
   const e = fEx && exBy(fEx); if (!e) return;
   $("#fx-list", m).onclick = () => { const back = fSess; leave(); fEx = null; fSess = null; render(); if (back) $(".fx-plan")?.scrollIntoView({ block: "start" }); else scrollTo(0, 0); };
   const go = $("#fx-go", m); if (go) go.onclick = () => begin(e);
   const tap = $("#fx-tap", m); if (tap) tap.onpointerdown = (ev) => { ev.preventDefault(); R.n++; beep(R.n >= R.amt ? 880 : 440, 0.06); buzz(20); paint(); setTimeout(() => $("#fx-tap")?.focus(), 0); };
   const side = $("#fx-side", m); if (side) side.onclick = () => { R.side = 1; beep(660, 0.15); paint(); };
-  const end = $("#fx-end", m); if (end) end.onclick = () => { stopTick(); if (sided(e) && !R.pace && !isHold(e)) R.side = 1; if (isHold(e)) { const n = R.n; R.amt0 = R.amt; R.amt = n; R.side = 1; afterWork(e); R.amt = R.amt0; } else { R.side = 1; afterWork(e); } };
+  const end = $("#fx-end", m); if (end) end.onclick = () => { stopTick(); if (sided(e) && !R.pace && !isHold(e)) R.side = 1; R.side = 1; afterWork(e, true); };
+  const as = $("#fx-asks", m); if (as) as.onclick = () => { const n = Math.min(3600, Math.round(+$("#fx-askn", m).value || 0)); if (n < 1) { R.phase = "ready"; R.n = 0; R.side = 0; R.askAt = 0; return paint(); } setDone(e, n); };
+  const ax = $("#fx-askx", m); if (ax) ax.onclick = () => { R.phase = "ready"; R.n = 0; R.side = 0; R.askAt = 0; paint(); };
   const pause = $("#fx-pause", m); if (pause) pause.onclick = () => { stopTick(); R.prev = R.phase; R.phase = "paused"; paint(); };
   const res = $("#fx-resume", m); if (res) res.onclick = () => { R.phase = R.prev || "work"; startTick(e); paint(); };
   const toss = $("#fx-toss", m); if (toss) toss.onclick = () => { stopTick(); R.phase = R.set > 1 || fit().log.some((l) => l.ex === e.id && l.d === today()) ? "ready" : "idle"; R.n = 0; R.side = 0; wake(false); paint(); };
@@ -387,7 +436,7 @@ function bFit(m) {
 function leave() { cStop(); fSess = fEx ? fSess : null; stopTick(); wake(false); if (R && !["idle", "done", "ready"].includes(R.phase)) R = null; }
 // 28-day activity calendar, Monday first
 function calH() {
-  const L = fit().log, P = prog(), days = new Set(L.map((l) => l.d)), pd = new Set((P?.hist || []).map((h) => h.d));
+  const L = fit().log, P = prog(), days = new Set(L.map((l) => l.d)), pd = new Set([...arr(P?.hist), ...arr(fit().past).flatMap((x) => arr(x.hist))].map((h) => h.d));
   const t0 = new Date(today() + "T12:00"), back = (t0.getDay() + 6) % 7 + 21, cells = [];
   for (let i = back; i >= -(6 - (t0.getDay() + 6) % 7); i--) { const d = isoOff(-i), fut = i < 0; cells.push(`<i class="${fut ? "fut" : pd.has(d) ? "plan" : days.has(d) ? "on" : ""}${d === today() ? " now" : ""}" title="${esc(dayLbl(d))}">${+d.slice(8)}</i>`); }
   const n = [...new Set([...days, ...pd])].filter((d) => d >= isoOff(-27)).length;
@@ -568,7 +617,7 @@ function cSave() {
   const C = checks(); if (C.length && C[C.length - 1].d === today()) C.pop(); C.push(rec); save(); H.linkDone("check"); return rec;
 }
 const every = () => fit().every || 4;
-function wkLinked() { if (!H.hasLinked("week")) H.addLinked({ fit: "week", title: "Weekly fitness check-in (1 min)", rep: 7, mins: 1, eff: 1, due: isoOff(7), notes: "Three quick questions on Exercise. The plan holds, steps up, or steps back." }, true); }
+function wkLinked() { if (!H.hasLinked("week")) H.addLinked({ fit: "week", title: "Weekly fitness check-in (1 min)", rep: 7, mins: 1, eff: 1, due: isoOff(7), notes: "Three quick questions on Exercise. You see any change to your plan before it happens." }, true); }
 function cRoutine(track) {
   const box = $("#fc-rt"); if (!box || !box.checked || box.disabled) return false;
   H.addLinked({ fit: "plan", title: `Starter plan: ${PROG[track].name.toLowerCase().replace("pt-", "PT-")} session`, rep: daily(track) ? 1 : 2, mins: track === "run" ? 30 : 15, eff: track === "seat" || daily(track) ? 1 : 2, notes: "Opens the Exercise screen.\nFinish the session there and this checks itself off." }, true);
@@ -616,10 +665,10 @@ function bCheck(m) {
     step(1);
   };
   const fin = (msg) => { fChk = null; render(); $(".fx-plan")?.scrollIntoView({ block: "start" }); toast(msg); };
-  const use = $("#fc-use", m); if (use) use.onclick = () => { cSave(); const t = use.dataset.t, n = +use.dataset.n, was = fit().prog; fit().prog = { track: t, n, done: [], hist: [], start: today(), from: "check" }; save(); const rt = cRoutine(t);
-    fChk = null; render(); $(".fx-plan")?.scrollIntoView({ block: "start" }); toast(`${PROG[t].name} plan started${n ? " at week 2" : ""}.${rt ? " Sessions, a weekly check-in, and the next check are on your list." : ""}`, () => { fit().prog = was; save(); render(); }); };
+  const use = $("#fc-use", m); if (use) use.onclick = () => { cSave(); const t = use.dataset.t, n = +use.dataset.n, back_ = setProg({ track: t, n, done: [], hist: [], start: today(), from: "check" }); const rt = cRoutine(t);
+    fChk = null; render(); $(".fx-plan")?.scrollIntoView({ block: "start" }); toast(`${PROG[t].name} plan started${n ? " at week 2" : ""}.${rt ? " Sessions, a weekly check-in, and the next check are on your list." : ""}`, back_); };
   const kp = $("#fc-keep", m); if (kp) kp.onclick = () => { cSave(); const rt = prog() ? cRoutine(prog().track) : false; fin(`Check saved.${rt ? " Sessions and check-ins are on your list." : ""}`); };
-  const pk = $("#fc-pick", m); if (pk) pk.onclick = () => { cSave(); delete fit().prog; save(); fin("Check saved. Pick any plan."); };
+  const pk = $("#fc-pick", m); if (pk) pk.onclick = () => { cSave(); setProg(null); fin("Check saved. Pick any plan."); };
 }
 
 // ---- Weekly check-in (v191): three taps, then the plan holds, steps up, or steps back. A bad week never costs progress.
@@ -635,14 +684,20 @@ function dueState() {
   const w = wks()[wks().length - 1], lastD = [c.d, w && w.d, prog() && prog().start].filter(Boolean).sort().pop();
   return dAgo(lastD) >= 7 ? "week" : null;
 }
+/* Works out a suggestion only. to = the session it suggests, or null. Nothing changes until you say so (or you've chosen "apply without asking"). */
 function wkDecide(a) {
-  const P = prog(), live = P && P.n < P_N, wk = () => pWeek(P.n) + 1;
-  if (a.pain === 2 || a.feel === "hard") { if (live) { P.n = Math.max(0, (pWeek(P.n) - 1) * 3); P.done = []; } return { act: "back", msg: live ? `Stepping back to week ${wk()}. No penalty; it picks up from there.` : "Gentle week. Rest counts.", gentle: a.pain === 2 && P && !["seat", "pt", "yoga"].includes(P.track) }; }
-  if (a.en === 1) { if (live) { P.n = pWeek(P.n) * 3; P.done = []; } return { act: "repeat", msg: live ? `Low energy week, so repeating week ${wk()}. Low energy alone never moves you down.` : "Low energy week. Rest counts." }; } // v258: fatigue holds the plan; only "Too much" or new pain steps it back
-  if (a.feel === "easy" && a.pain === 0 && a.en === 3) { if (live && pWeek(P.n) < 3) { P.n = (pWeek(P.n) + 1) * 3; P.done = []; return { act: "up", msg: `Moving up to week ${wk()}.` }; } return { act: "more", msg: "Ready for more. The fitness check can place you in a harder plan." }; }
-  if (a.feel === "none") return { act: "hold", msg: "No sessions this week is fine. The plan waits right where you left it." };
-  return { act: "hold", msg: live ? `Holding steady at week ${wk()}.` : "Saved." };
+  const P = prog(), live = P && P.n < P_N, w = live ? pWeek(P.n) : 0, R_ = (act, to, msg, x = {}) => ({ act, to: live && to !== P.n ? to : null, msg, ...x });
+  if (a.pain === 2 || a.feel === "hard") { const to = Math.max(0, (w - 1) * 3); return R_("back", live ? to : null, live ? (to === P.n ? "Holding at week 1." : `Step back to week ${pWeek(to) + 1}, session 1.`) : "Gentle week. Rest counts.", { gentle: a.pain === 2 && P && !["seat", "pt", "yoga"].includes(P.track) }); }
+  if (a.en === 1) return R_("repeat", live ? w * 3 : null, live ? (w * 3 === P.n ? `Holding at week ${w + 1}.` : `Low energy week, so repeat week ${w + 1} from its first session.`) : "Low energy week. Rest counts."); // v258: fatigue holds the plan; only "Too much" or new pain steps it back
+  if (a.feel === "easy" && a.pain === 0 && a.en === 3) return live && w < 3 ? R_("up", (w + 1) * 3, `Move up to week ${w + 2}.`) : R_("more", null, "Ready for more. The fitness check can place you in a harder plan.");
+  if (a.feel === "none") return R_("hold", null, "No sessions this week is fine. The plan waits right where you left it.");
+  return R_("hold", null, live ? `Holding steady at week ${w + 1}.` : "Saved.");
 }
+/* A change to the plan waits as fit.wkp until you answer. Returns the message when it was applied right away. */
+function propose(to, say, wd) { const f = fit(), P = prog(); if (!P || to == null || to === P.n) return ""; if (f.auto === 1 && !(holdOn() && to > P.n)) { P.n = to; P.done = []; delete P.sid; return say.replace(/^Move up/, "Moved up").replace(/^Step back/, "Stepped back"); } f.wkp = { to, from: P.n, tr: P.track, say, ...(wd ? { wd } : {}) }; return ""; }
+const prop = () => { const x = fit().wkp, P = prog(); return obj(x) && P && x.tr === P.track && x.from === P.n && P.n < P_N && Number.isInteger(x.to) && x.to >= 0 && x.to < P_N ? x : null; };
+function propCard() { const x = prop(); return x ? `<div class="fx-feel fx-prop" role="group" aria-label="Suggested change"><p class="sm"><b>Suggested change:</b> ${esc(x.say)}</p><p class="muted sm">Nothing has changed yet. You're on week ${pWeek(x.from) + 1}, session ${pDay(x.from) + 1}.</p><div class="cta-row"><button class="btn primary sm" data-prop="1">Change my plan</button><button class="btn ghost sm" data-prop="0">Keep it as it is</button></div></div>` : ""; }
+function bProp(m) { $$("[data-prop]", m).forEach((b) => b.onclick = () => { const x = prop(); if (!x) return paint(); const P = prog(), was = JSON.stringify(P), yes = b.dataset.prop === "1", w = x.wd && wks().find((q) => q.d === x.wd && q.act && q.ok == null); delete fit().wkp; if (w) w.ok = yes ? 1 : 0; if (yes) { P.n = x.to; P.done = []; delete P.sid; } save(); render(); $(".fx-plan")?.scrollIntoView({ block: "start" }); toast(yes ? `Changed. You're on week ${pWeek(P.n) + 1}, session ${pDay(P.n) + 1}.` : "Kept. Your plan didn't change.", () => { fit().prog = JSON.parse(was); fit().wkp = x; if (w) delete w.ok; save(); render(); }); }); }
 function dueCard() {
   const st = dueState(); if (!st) return "";
   const later = `<button class="btn ghost sm" data-wklater>Later</button>`;
@@ -652,9 +707,10 @@ function dueCard() {
 }
 function wkForm() {
   const P = prog(), live = P && P.n < P_N;
-  return `<section class="fx-sec fx-due fx-wk"><p class="eyebrow">Weekly check-in · 1 minute</p><h2>How was this week?</h2><p class="muted sm">${live ? `${esc(PROG[P.track].name)}, week ${pWeek(P.n) + 1}. ` : ""}Three taps. The plan holds, steps up, or steps back.</p>
+  return `<section class="fx-sec fx-due fx-wk"><p class="eyebrow">Weekly check-in · 1 minute</p><h2>How was this week?</h2><p class="muted sm">${live ? `${esc(PROG[P.track].name)}, week ${pWeek(P.n) + 1}. ` : ""}Three taps. If it suggests changing your plan, you see the change first and decide.</p>
     ${WKQ.map(([k, q, o]) => `<div class="fld"><span>${q}</span><div class="chips" role="radiogroup" aria-label="${esc(q)}">${o.map(([v, l]) => `<button role="radio" aria-checked="${wkA[k] === v}" data-wkq="${k}" data-v="${v}">${l}</button>`).join("")}</div></div>`).join("")}
     <details class="fx-wkx"><summary class="sm">Add weight or resting pulse (optional)</summary><div class="fc-body"><label class="fc-bf"><span>Weight</span><span><input type="number" inputmode="decimal" step="0.1" id="wk-wt"> lb</span></label><label class="fc-bf"><span>Resting pulse</span><span><input type="number" inputmode="numeric" id="wk-hr" placeholder="bpm"></span></label></div></details>
+    ${H.hasLinked("week") ? "" : `<label class="fx-ck"><input type="checkbox" id="wk-task"> Put a weekly check-in on my List</label>`}
     <div class="cta-row"><button class="btn primary" id="wk-save" ${WKQ.every(([k]) => wkA[k] != null) ? "" : "disabled"}>Save</button><button class="btn ghost sm" data-wkskip>Skip this week</button></div></section>`;
 }
 let wkOnly = false;
@@ -665,9 +721,9 @@ function bWeek(m) {
   $$("[data-wkskip]", m).forEach((b) => b.onclick = () => { wks().push({ d: today(), skip: true }); H.linkDone("week"); wkOnly = false; save(); paint(); toast("Weekly check-in skipped. The next one is next week."); });
   const sv = $("#wk-save", m); if (sv) sv.onclick = () => {
     const was = JSON.stringify(fit()), a = { ...wkA }, wt = Math.round(+$("#wk-wt", m).value * 10) / 10, hr = bpm($("#wk-hr", m).value);
-    const r = wkDecide(a), rec = { d: today(), ...a, act: r.act }; if (wt > 0 && wt < 1000) rec.wt = wt; if (hr) rec.hr = hr;
-    wks().push(rec); wkA = {}; wkOnly = false; save(); H.linkDone("week"); wkLinked(); paint();
-    toast(r.msg + (r.gentle ? " Seated gentle or Lying down plans are easier on a flare." : ""), () => { const s = H.S(); s.fit = JSON.parse(was); save(); render(); });
+    const add = $("#wk-task", m)?.checked, r = wkDecide(a), rec = { d: today(), ...a, act: r.act }; if (wt > 0 && wt < 1000) rec.wt = wt; if (hr) rec.hr = hr;
+    wks().push(rec); wkA = {}; wkOnly = false; const now = r.to == null ? r.msg : propose(r.to, r.msg, today()) || "Saved. It suggests a change to your plan. Look it over below."; save(); const ld = H.linkDone("week"), had = H.hasLinked("week"); if (add) wkLinked(); paint(); if (prop()) $(".fx-prop")?.scrollIntoView({ block: "center" });
+    toast(now + (r.gentle ? " Seated gentle or Lying down plans are easier on a flare." : ""), () => { const s = H.S(); s.fit = JSON.parse(was); H.undoLinked?.(ld); if (add && !had) H.unlink("week"); save(); render(); });
   };
 }
 
@@ -735,46 +791,79 @@ const DAY = {
     ["pbreath", "Lying down", "10 slow breaths", "One hand on your chest, one on your belly. Only the belly hand should rise. Breathe out longer than you breathe in. Then sleep, if it comes."],
   ] },
 };
-const daySteps = (D) => fDay.short ? DAY[D].steps.filter((s) => s[1] === DAY[D].short) : DAY[D].steps;
+const daySteps = (D) => fDay.k === "opt" ? optSteps(fDay) : fDay.short ? DAY[D].steps.filter((s) => s[1] === DAY[D].short) : DAY[D].steps;
 function dayCard() {
   const did = (k) => fit().log.some((l) => l.ex === "day:" + k && l.d === today());
   const btn = (k, lbl) => `<button class="btn ${new Date().getHours() < 15 === (k === "am") ? "primary" : "ghost"}" data-day="${k}">${lbl}${did(k) ? " ✓" : ""}</button>`;
-  return `<section class="fx-sec fx-day"><p class="eyebrow">Daily stretch</p><h2>Morning and night, about 10 minutes</h2><p class="muted sm">One move at a time, starting in bed. Bad day? There's a short version that never leaves the bed.</p><div class="cta-row">${btn("am", "Morning")}${btn("pm", "Night")}</div></section>`;
+  return `<section class="fx-sec fx-day"><p class="eyebrow">Daily stretch</p><h2>Morning and night, about 10 minutes</h2><p class="muted sm">One move at a time, starting in bed. Bad day? There's a short version that never leaves the bed.</p><div class="cta-row">${btn("am", "Morning")}${btn("pm", "Night")}</div>${nowCard("day")}</section>`;
 }
+/* The step player, used by the stretches and the optional workout. "Did it" and "Skip this one" are your answers;
+   looking at a step is not. The place is kept in fit.now for that day, so closing the app loses nothing. */
+const ansOf = (N) => obj(N.ans) ? N.ans : (N.ans = {});
 function vDay() {
-  const D = DAY[fDay.k], L = daySteps(fDay.k), n = L.length, linked = H.hasLinked("day:" + fDay.k);
-  const top = `<div class="g-toprow"><button class="btn ghost sm" id="dy-x" hidden>← Exercise</button><span class="fx-tr">${linked ? `<span class="muted sm">On your list</span>` : `<button class="btn ghost sm" id="dy-list">Add to my list, daily</button>`}</span></div>`;
-  if (fDay.i < 0) return `<section class="fx dy">${top}<p class="eyebrow">Daily stretch</p><h1>${esc(D.name)}</h1><p class="muted">${esc(D.sub)}</p>
-    <div class="chips dy-len" role="radiogroup" aria-label="Which version"><button role="radio" aria-checked="${!fDay.short}" data-dylen="0">Full, about 10 min</button><button role="radio" aria-checked="${esc(fDay.short)}" data-dylen="1">Bad day, ${esc(D.short.toLowerCase())} only</button></div>
-    <ol class="dy-ol">${L.map((s) => `<li><b>${esc(exBy(s[0]).name)}</b> <span class="muted sm">${esc(s[1])} · ${esc(s[2])}</span></li>`).join("")}</ol>
+  const opt_ = fDay.k === "opt", D = opt_ ? OPTD(fDay) : DAY[fDay.k], L = daySteps(fDay.k), n = L.length, linked = !opt_ && H.hasLinked("day:" + fDay.k), A = ansOf(fDay);
+  const top = `<div class="g-toprow"><button class="btn ghost sm" id="dy-x" hidden>← Exercise</button>${opt_ ? "" : `<span class="fx-tr">${linked ? `<span class="muted sm">On your list</span>` : `<button class="btn ghost sm" id="dy-list">Add to my list, daily</button>`}</span>`}</div>`;
+  if (fDay.i < 0) return `<section class="fx dy">${top}<p class="eyebrow">${opt_ ? "Only if you want it" : "Daily stretch"}</p><h1>${esc(D.name)}</h1><p class="muted">${esc(D.sub)}</p>
+    <div class="chips dy-len" role="radiogroup" aria-label="Which version"><button role="radio" aria-checked="${!fDay.short}" data-dylen="0">${opt_ ? "Usual" : "Full, about 10 min"}</button><button role="radio" aria-checked="${!!fDay.short}" data-dylen="1">${opt_ ? "Shorter" : `Bad day, ${esc(D.short.toLowerCase())} only`}</button></div>
+    <ol class="dy-ol">${L.map((s) => `<li><b>${esc(exBy(s[0]).name)}</b> <span class="muted sm">${esc(s[1])} · ${esc(s[2])}</span>${opt_ && inAm(s[0]) ? ` <span class="fx-ov sm">${amDid(s[0]) ? "you did this in this morning's stretch" : "also in the morning stretch"}</span>` : ""}</li>`).join("")}</ol>
+    ${opt_ ? `<p class="muted sm">${OPT_NOTE} Skip anything you don't want today. <button class="lnk" data-set="opt">Change this workout</button></p>` : ""}
     <p class="muted sm">Slow and easy. Mild stretch, never sharp pain. Skip anything that hurts today. Not medical advice.</p>
-    <div class="cta-row"><button class="btn primary lg" id="dy-go">Start</button></div></section>`;
-  if (fDay.i >= n) return `<section class="fx dy">${top}<p class="eyebrow">${esc(D.name)}</p><h1>Done.</h1><p>${fDay.k === "am" ? "Body's awake. Water next, if you haven't yet." : "That's it for today. Lights down, phone away."}</p><p class="muted sm">Logged on Exercise${linked ? " and checked off your list" : ""}. Doing part of it counts too.</p><div class="cta-row"><button class="btn primary lg" id="dy-x2">Back to Exercise</button></div></section>`;
-  const s = L[fDay.i], e = exBy(s[0]), opt = /if you want/.test(s[1]);
-  return `<section class="fx dy">${top}<p class="eyebrow">${esc(D.name)} · ${fDay.i + 1} of ${n}</p><p class="dy-sec">${esc(s[1])}</p><h1>${esc(e.name)}</h1>
+    <div class="cta-row"><button class="btn primary lg" id="dy-go" ${n ? "" : "disabled"}>Start</button></div></section>`;
+  if (fDay.i >= n) { const x = fDay.ses && sesOf(fDay.ses), am = fDay.k === "am" && x && optOn() && opt().arr === "after" && ["ready", "part"].includes(optState().s);
+    return `<section class="fx dy">${top}<p class="eyebrow">${esc(D.name)}</p><h1>${!x ? "Nothing saved" : x.end === "full" ? "Done." : "Saved."}</h1>
+    ${x ? `<p><b>${esc(cap(sesTxt(x)))}.</b></p>${fDay.k === "am" ? `<p>Water next, if you haven't yet.</p>` : fDay.k === "pm" ? `<p>That's it for today. Lights down, phone away.</p>` : ""}<p class="muted sm">Logged on Exercise${fDay.cl ? " and checked off your list" : ""}. Doing part of it counts too.</p>` : `<p>No step was marked as done, so nothing was logged. That's fine.</p>`}
+    ${am ? `<section class="fx-sec fx-tm"><h2>Keep going?</h2><p class="sm">Your optional workout is next if you want it. You've already moved today, so stopping here is fine.</p><div class="cta-row"><button class="btn primary" data-opgo="0">See the workout</button><button class="btn ghost" data-oppass>Not today</button></div></section>` : ""}
+    ${x && opt_ ? recCard("now", x.id) : ""}
+    <div class="cta-row"><button class="btn ${am ? "ghost" : "primary"} lg" id="dy-x2">Back to Exercise</button></div></section>`; }
+  const s = L[fDay.i], e = exBy(s[0]), opt1 = /if you want/.test(s[1]), a = A[s[0]], act = obj(fDay.act) && fDay.act[s[0]], tl = opt_ ? fit().log.filter((l) => l.ss === fDay.id && l.ex === s[0]).length : 0;
+  return `<section class="fx dy">${top}<p class="eyebrow">${esc(D.name)} · ${fDay.i + 1} of ${n}</p><p class="dy-sec">${esc(s[1])}</p><h1 tabindex="-1" id="dy-h">${esc(e.name)}</h1>
     ${window.NMFig ? NMFig.html(e.id, "How to do " + e.name) : ""}
-    <p class="dy-dose"><b>${esc(s[2])}</b></p><p>${esc(s[3])}</p>${e.easy ? `<p class="muted sm">Easier: ${esc(e.easy)}</p>` : ""}
-    <div class="cta-row dy-nav">${fDay.i ? `<button class="btn ghost lg" id="dy-prev">Back</button>` : ""}<button class="btn primary lg" id="dy-next">${fDay.i === n - 1 ? "Done" : "Next"}</button></div>
-    <p class="muted sm dy-stop">${opt ? `Standing is optional. <button class="lnk" id="dy-end">Finish here</button>` : `Had enough? <button class="lnk" id="dy-end">Stop here, it still counts</button>`}</p></section>`;
+    <p class="dy-dose"><b>${esc(s[2])}</b></p><p>${esc(s[3])}</p>${e.easy ? `<p class="muted sm">Easier: ${esc(e.easy)}</p>` : ""}${opt_ && e.watch ? `<p class="sm fx-watch"><b>Watch:</b> ${esc(e.watch)}</p>` : ""}
+    ${a ? `<p class="muted sm">You marked this ${a === "y" ? "done" : "skipped"}. You can change it.</p>` : ""}${tl ? `<p class="sm">${tl} set${tl === 1 ? "" : "s"} saved with the timer.</p>` : ""}
+    <div class="cta-row dy-nav"><button class="btn primary lg" id="dy-next">Did it</button><button class="btn ghost lg" id="dy-skip">Skip this one</button>${fDay.i ? `<button class="btn ghost lg" id="dy-prev">Back</button>` : ""}</div>
+    ${opt_ ? `<div class="cta-row"><button class="btn ghost sm" id="dy-timer">Use the timer</button></div><details class="fold dy-act"${act ? " open" : ""}><summary>I did a different amount (optional)</summary><div class="fx-set"><label class="fx-num"><span>Sets</span><input id="dy-as" inputmode="numeric" value="${esc(act?.[0] ?? "")}"></label><label class="fx-num"><span>${isHold(e) ? "Seconds" : sided(e) ? "Reps each side" : "Reps"} in each set</span><input id="dy-aa" inputmode="numeric" value="${esc(act?.[1] ?? "")}"></label></div><p class="muted sm">Fill these in, then tap Did it. Left empty, the amount is saved as not entered.</p></details>` : ""}
+    <p class="muted sm dy-stop">${opt1 ? `Standing is optional. <button class="lnk" id="dy-end">Finish here</button>` : `Had enough? <button class="lnk" id="dy-end">Stop here, what you did still counts</button>`}</p></section>`;
 }
+function dayStart() { const o = liveNow(); if (o && o !== fDay) finishNow(o, true); const t = Date.now(); Object.assign(fDay, { id: uid(), i: 0, ans: {}, d: today(), t }); delete fDay.ses; delete fDay.act; if (fDay.k === "opt") fDay.m = optMoves({ ...fDay, i: -1 }).map((x) => ({ ...x })); fit().now = fDay; save(); }
+/* Turns what you answered into one saved session. Nothing done means nothing saved. auto = the app was closed partway, so it isn't treated as a choice to stop. */
+function finishNow(N, auto) {
+  const f = fit(), was = fDay; fDay = N; const ids = daySteps(N.k).map((s) => s[0]); fDay = was; if (f.now === N || f.now?.id === N.id) delete f.now;
+  const A = ansOf(N), did = ids.filter((id) => A[id] === "y"), sk = ids.filter((id) => A[id] === "n"), st = [...new Set(f.log.filter((l) => l.ss === N.id && ids.includes(l.ex) && !did.includes(l.ex)).map((l) => l.ex))], sk2 = sk.filter((id) => !st.includes(id));
+  if (!did.length && !st.length) { save(); return null; }
+  const x = { id: N.id, d: N.d, t: N.t || Date.now(), k: N.k, s: ids, did, sk: sk2, ...(st.length ? { st } : {}), end: did.length === ids.length ? "full" : did.length + sk2.length + st.length === ids.length ? "part" : "stop", ...(N.short ? { short: 1 } : {}), ...(N.pt ? { pt: N.pt } : {}), ...(auto ? { auto: 1 } : {}) };
+  if (N.k === "opt") { x.pl = Object.fromEntries(arr(N.m).map((m) => [m.id, [m.sets, m.amt]])); const act = Object.fromEntries(Object.entries(obj(N.act) ? N.act : {}).filter(([k]) => did.includes(k))); if (Object.keys(act).length) x.act = act; }
+  sesL().push(x);
+  const key = "day:" + N.k, said = f.log.find((l) => l.ex === key && l.d === N.d && !l.ss && l.lk); // checked off on the List earlier today: the same event, now with its steps
+  let back; if (said) { back = H.relink?.(said.lk, x.id); said.ss = x.id; if (N.short) said.short = true; } else { if ((N.d === today() || !auto) && !H.hasTrk?.(x.id)) H.moved?.(x.id, lateAt(x)); f.log.push({ id: uid(), ex: key, d: N.d, t: x.t, ss: x.id, ...(N.short ? { short: true } : {}) }); }
+  if (N.k === "opt" && !auto && (N.short || x.end !== "full")) event("short", "opt", x.id);
+  save(); return { x, said, back };
+}
+const lateAt = (x) => x.d === today() ? 0 : Math.min(x.t, new Date(x.d + "T23:59").getTime()); // started before midnight, finished after: it counts for the day it started
 function dayFinish() {
-  const k = fDay.k; fDay.i = daySteps(k).length;
-  if (!fit().log.some((l) => l.ex === "day:" + k && l.d === today())) { H.moved?.(); fit().log.push({ id: uid(), ex: "day:" + k, d: today(), t: Date.now(), ...(fDay.short ? { short: 1 } : {}) }); }
-  H.linkDone?.("day:" + k); save();
+  const N = fDay, n = daySteps(N.k).length, r = finishNow(N); fDay = { ...N, i: n, ses: r?.x.id }; if (!r) return;
+  const dt = lateAt(r.x), a = N.k === "opt" ? false : H.linkDone?.("day:" + N.k, dt), b = H.linkDone?.("move", dt) || N.mv; fDay.cl = !!a; save(); // a stretch is a move; it never checks off a separate workout
+  toast("Saved.", () => { if (r.said) { r.back?.(); delete r.said.ss; delete r.said.short; dropSes(N.id); } else { dropSes(N.id, true); H.unlinkTrk?.(N.id); } H.undoLinked?.(a); H.undoLinked?.(b); fDay = null; save(); render(); });
 }
 function bDay(m) {
-  const go = () => { render(); scrollTo(0, 0); };
+  const go = () => { render(); scrollTo(0, 0); setTimeout(() => $("#dy-h")?.focus({ preventScroll: true }), 0); };
+  bCards(m);
   const x = () => { fDay = null; go(); };
   $("#dy-x", m).onclick = x; const x2 = $("#dy-x2", m); if (x2) x2.onclick = x;
   const li = $("#dy-list", m); if (li) li.onclick = () => { const D = DAY[fDay.k]; H.addLinked({ fit: "day:" + fDay.k, title: `${D.name} (10 min)`, rep: 1, mins: 10, eff: 1, notes: fDay.k === "am" ? "Starts in bed. Opens the stretch on Exercise, one move at a time." : "Ends lying down. Opens the stretch on Exercise, one move at a time." }); paint(); };
-  $$("[data-dylen]", m).forEach((b) => b.onclick = () => { fDay.short = b.dataset.dylen === "1"; paint(); });
-  const g = $("#dy-go", m); if (g) g.onclick = () => { fDay.i = 0; go(); };
-  const nx = $("#dy-next", m); if (nx) nx.onclick = () => { if (fDay.i >= daySteps(fDay.k).length - 1) dayFinish(); else fDay.i++; go(); };
-  const pv = $("#dy-prev", m); if (pv) pv.onclick = () => { fDay.i--; go(); };
+  $$("[data-dylen]", m).forEach((b) => b.onclick = () => { fDay.short = b.dataset.dylen === "1"; if (fDay.k === "opt") fDay.pt = fDay.short ? 0 : optState().pt || 0; paint(); });
+  const g = $("#dy-go", m); if (g) g.onclick = () => { dayStart(); go(); };
+  const mark = (v) => { const a1 = $("#dy-as", m), a2 = $("#dy-aa", m); if (v === "y" && a1 && !(+a1.value > 0) !== !(+a2.value > 0)) { toast("Fill in both numbers, or leave both empty."); return (+a1.value > 0 ? a2 : a1).focus(); }
+    const L = daySteps(fDay.k), id = L[fDay.i][0]; ansOf(fDay)[id] = v; fDay.t = Date.now();
+    const as = $("#dy-as", m), aa = $("#dy-aa", m); if (as) { const p = Math.min(50, Math.round(+as.value || 0)), q = Math.min(3600, Math.round(+aa.value || 0)); fDay.act = obj(fDay.act) ? fDay.act : {}; if (v === "y" && p > 0 && q > 0) fDay.act[id] = [p, q]; else delete fDay.act[id]; }
+    if (fDay.i >= L.length - 1) dayFinish(); else { fDay.i++; fit().now = fDay; save(); } go(); };
+  const nx = $("#dy-next", m); if (nx) nx.onclick = () => mark("y");
+  const sk = $("#dy-skip", m); if (sk) sk.onclick = () => mark("n");
+  const pv = $("#dy-prev", m); if (pv) pv.onclick = () => { fDay.i--; fit().now = fDay; save(); go(); };
   const en = $("#dy-end", m); if (en) en.onclick = () => { dayFinish(); go(); };
+  const tm = $("#dy-timer", m); if (tm) tm.onclick = () => { const s = optMoves(fDay).find((x) => x.id === daySteps("opt")[fDay.i][0]); fSess = { id: s.id, sets: s.sets, amt: s.amt, opt: 1 }; fEx = s.id; R = null; render(); scrollTo(0, 0); };
 }
 let scrollTo_ = null;
-function open(o = {}) { fDay = o.day && DAY[o.day] ? { k: o.day, short: false, i: -1 } : null; cStop(); wkOnly = !!o.week; if (o.week) delete fit().later; fChk = o.check ? { i: -1, a: {} } : null; fEx = o.ex && exBy(o.ex) ? o.ex : null; fSess = null; R = null; if (o.cat != null) fCat = o.cat; if (o.cat || (o.plan && !prog()) || o.check) fAll = true; scrollTo_ = o.week ? ".fx-due" : o.plan ? ".fx-plan" : o.cat ? ".fx-sec" : null; }
+function open(o = {}) { fSet = o.set ? newSet(o.set, o.of) : null; addId = ""; tidyNow(); const nw = liveNow(); fDay = o.opt && optOn() ? (nw?.k === "opt" ? nw : { k: "opt", short: !!o.short, i: -1, pt: o.short ? 0 : optState().pt || 0 }) : o.day && DAY[o.day] ? (nw?.k === o.day ? nw : { k: o.day, short: false, i: -1 }) : null; cStop(); wkOnly = !!o.week; if (o.week) delete fit().later; fChk = o.check ? { i: -1, a: {} } : null; fEx = o.ex && exBy(o.ex) ? o.ex : null; fSess = null; R = null; if (o.cat != null) fCat = o.cat; if (o.cat || (o.plan && !prog()) || o.check) fAll = true; scrollTo_ = o.week ? ".fx-due" : o.plan ? ".fx-plan" : o.cat ? ".fx-sec" : null; }
 // v258: Exercise group on the Routines screen. Each switch puts one linked entry on the List.
 function rtDef(k) {
   const lastC = checks()[checks().length - 1], nextC = lastC ? H.isoOff(Math.max(0, 7 * every() - dAgo(lastC.d))) : isoOff(0);
@@ -782,7 +871,7 @@ function rtDef(k) {
     "day:am": { fit: "day:am", title: "Morning stretch (10 min)", rep: 1, mins: 10, eff: 1, at: "07:15", notes: "Starts in bed. Opens the stretch on Exercise, one move at a time." },
     "day:pm": { fit: "day:pm", title: "Night stretch (10 min)", rep: 1, mins: 10, eff: 1, at: "21:00", notes: "Ends lying down. Opens the stretch on Exercise, one move at a time." },
     move: { fit: "move", title: "Today's move (a few minutes)", rep: 1, mins: 5, eff: 1, notes: "Opens Exercise, which picks something that fits today's check-in. Logging any move checks this off. On a low day, rest counts." },
-    week: { fit: "week", title: "Weekly fitness check-in (1 min)", rep: 7, mins: 1, eff: 1, due: isoOff(7), notes: "Three quick questions on Exercise. The plan holds, steps up, or steps back." },
+    week: { fit: "week", title: "Weekly fitness check-in (1 min)", rep: 7, mins: 1, eff: 1, due: isoOff(7), notes: "Three quick questions on Exercise. You see any change to your plan before it happens." },
     check: { fit: "check", title: "Fitness check (can split over days)", rep: 7 * every(), mins: 10, eff: 2, due: nextC, notes: "Shows what to expect first. Skip any test. Stop for today keeps what you did." },
   }[k];
 }
@@ -802,15 +891,252 @@ function rtBind(m) {
    The plan only steps back if nothing happened since (no "how did it feel" answer, no moves in the next session);
    otherwise the later progress is kept and the link is dropped (counted as kept). Returns the number kept. */
 function unlink(lk) {
-  if (!lk) return 0; let kept = 0; const L = fit().log; for (let i = L.length - 1; i >= 0; i--) if (L[i].lk === lk) L.splice(i, 1);
-  const P = prog(), i = P ? P.hist.findIndex((h) => h.lk === lk) : -1;
-  if (i >= 0) { const h = P.hist[i]; if (i === P.hist.length - 1 && !h.feel && P.n === h.n + 1 && !P.done.length) { P.hist.pop(); P.n = h.n; P.done = h.pd || []; P.ask = !!h.pa; } else { delete h.lk; delete h.pd; delete h.pa; kept++; } }
+  if (!lk) return 0; let kept = 0; const L = fit().log; for (let i = L.length - 1; i >= 0; i--) if (L[i].lk === lk) { if (L[i].ss) { delete L[i].lk; kept++; } else L.splice(i, 1); } // a stretch you later recorded step by step stays
+  const P = prog(), i = P ? arr(P.hist).length ? P.hist.findIndex((h) => h?.lk === lk) : -1 : -1; let keep = false;
+  if (i >= 0) { const h = P.hist[i]; if (i === P.hist.length - 1 && !h.feel && P.n === (h.to ?? h.n + 1) && !P.done.length && !P.sid) { P.hist.pop(); P.n = h.n; P.done = h.pd || []; P.ask = !!h.pa; if (h.ss) P.sid = h.ss; } else { delete h.lk; delete h.pd; delete h.pa; kept++; keep = true; } }
+  for (const q of arr(fit().past)) for (const h of arr(q.hist)) if (h.lk === lk) { delete h.lk; delete h.pd; delete h.pa; kept++; keep = true; }
+  for (const x of arr(fit().ses).filter((x) => x.lk === lk)) { if (keep || x.k === "plan" && x.end !== "said" && [P, ...arr(fit().past)].some((q) => arr(q?.hist).some((h) => h.ss === x.id))) delete x.lk; else dropSes(x.id); }
   const W = fit().wk || [], j = W.findIndex((w) => w.lk === lk); if (j >= 0) W.splice(j, 1);
   save(); return kept;
 }
 function taskDone(key, lk) { if (key.startsWith("day:") && !fit().log.some((l) => l.ex === key && l.d === today())) { fit().log.push({ id: uid(), ex: key, d: today(), t: Date.now(), ...(lk ? { lk } : {}) }); save(); }
-  if (key === "plan") { const P = prog(); if (P && P.n < P_N) { const pd = [...P.done], pa = P.ask; pFinish(true); const h = P.hist[P.hist.length - 1]; if (lk && h) { h.lk = lk; h.pd = pd; h.pa = pa; save(); } } }
+  if (key === "plan") { const P = prog(); if (P && P.n < P_N) pFinish(true, lk); }
   if (key === "week") { wks().push({ d: today(), skip: true, ...(lk ? { lk } : {}) }); save(); } }
+/* ---------- Sessions, the optional workout, recovery answers and plan checks ----------
+   fit.ses  one row per session: what was offered (s), what you said you did (did), skipped (sk), started with the timer but not finished (st), and how it ended:
+            full, part (went through it, skipped some), stop (stopped before the end), said (checked off on the List, movements not recorded).
+            Exercise entries carry the session id (ss). Totals still read fit.log, so a session is never a second event.
+   fit.now  the step player's place today.   fit.opt  the optional workout.   fit.past  earlier plans with their sessions.
+   fit.ch   explicit changes: Not today, shorter or stopped early, changed movements, changed timing.
+   fit.rcv  recovery questions on or off.   fit.rec  answers, each linked to one or more sessions.   fit.pf  plan checks. */
+const obj = (x) => !!x && typeof x === "object" && !Array.isArray(x), arr = (x) => Array.isArray(x) ? x.filter(obj) : [], cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+const lst = (k) => { const f = fit(); if (!Array.isArray(f[k])) f[k] = []; return f[k]; };
+const sesL = () => lst("ses"), recL = () => lst("rec"), chL = () => lst("ch");
+const sesOf = (id) => id ? arr(fit().ses).find((x) => x.id === id) || null : null;
+const sesId = (ex) => { if (!fSess || fSess.id !== ex) return ""; if (fSess.opt) return fit().now?.id || ""; const P = prog(); return P ? (P.sid ||= uid()) : ""; };
+const progName = (k) => PROG[k]?.name || "Starter plan";
+const lenOf = (x, k) => Array.isArray(x[k]) ? x[k].length : 0;
+function sesTxt(x) {
+  if (!x) return "amount not recorded"; if (x.end === "said") return "checked off on the List, movements not recorded";
+  const w = x.k === "am" || x.k === "pm" ? "steps" : "movements", d = lenOf(x, "did"), n = lenOf(x, "s"), sk = lenOf(x, "sk"), st = lenOf(x, "st");
+  return `${d} of ${n} ${w} done${st ? `, ${st} partly` : ""}${sk ? `, ${sk} skipped` : ""}${x.end === "stop" ? (x.auto ? ", not finished" : ", stopped early") : ""}${x.short && x.k === "opt" ? " (shorter version)" : ""}${x.pt ? ` (part ${x.pt} of 2)` : ""}`;
+}
+function todayTxt() { const L = fit().log.filter((l) => l.d === today()), R2 = L.filter((l) => String(l.ex).startsWith("day:")), n = L.length - R2.length; return [...R2.map((l) => `${l.ex === "day:opt" ? "Optional workout" : DAY[l.ex.slice(4)]?.name || "Routine"}: ${sesTxt(sesOf(l.ss))}`), n ? `${n} set${n === 1 ? "" : "s"} logged` : ""].filter(Boolean).join(". "); }
+function dropSes(id, sets) { const f = fit(); for (const k of ["ses", "ch"]) if (Array.isArray(f[k])) f[k] = f[k].filter((x) => !(k === "ses" ? x?.id === id : x?.ss === id)); if (sets) f.log = f.log.filter((l) => l.ss !== id);
+  if (Array.isArray(f.rec)) f.rec = f.rec.filter((r) => { if (!Array.isArray(r?.for)) return true; const n = r.for.length; r.for = r.for.filter((q) => q?.s !== id); return r.for.length || !n; }); }
+const event = (k, on, ss) => { const e = { id: uid(), d: today(), t: Date.now(), k, on, ...(ss ? { ss } : {}) }; chL().push(e); return e; };
+const liveNow = () => { const N = fit().now; return obj(N) && N.d === today() && (DAY[N.k] || (N.k === "opt" && cleanM(N.m).length)) && N.i >= 0 ? N : null; };
+function tidyNow() { const f = fit(), N = f.now; if (!N || N === fDay) return; if (!obj(N) || typeof N.id !== "string" || typeof N.d !== "string" || !(DAY[N.k] || N.k === "opt")) { delete f.now; return; } if (N.d < today()) finishNow(N, true); }
+function nowCard(w) { const N = liveNow(); if (!N || (N.k === "opt") !== (w === "opt")) return ""; const was = fDay; fDay = N; const n = daySteps(N.k).length; fDay = was; return `<p class="sm fx-now"><b>${N.k === "opt" ? "Workout" : esc(DAY[N.k].name)} in progress,</b> at ${Math.min(n, N.i + 1)} of ${n}. <button class="lnk" data-nowgo>Continue</button> · <button class="lnk" data-nowend>Finish with what I did</button></p>`; }
+
+/* --- Optional workout --- */
+const OPT_NOTE = "These amounts are examples from the exercise library, not set for you personally. If a physical therapist or doctor gave you numbers, use theirs.";
+const PRE = { seatA: ["Seated gentle", () => pMoves("seat", 0)], seatB: ["Seated gentle, second set of movements", () => pMoves("seat", 1)], seatS: ["Short seated", () => pMoves("seat", 0).slice(0, 3).map((x) => ({ ...x, sets: 1 }))], ptA: ["Lying down", () => pMoves("pt", 0)], mine: ["My own", () => fit().fav.filter((id) => exBy(id)).slice(0, 6).map((id) => { const p = plan(exBy(id)); return { id, sets: p.sets, amt: p.amt }; })] };
+const ARRS = [["later", "Later, if I want", "Shows on Today after your morning stretch, or from the time below."], ["after", "Right after my morning stretch", "Offered when the stretch ends. No card on Today."], ["split", "Two shorter parts", "The same movements in the same order, half at a time. Either part is fine on its own."]];
+const clampN = (v, lo, hi, d) => { const n = Math.round(+v); return isFinite(n) && n >= lo ? Math.min(hi, n) : d; };
+const cleanM = (L) => { const seen = new Set(); return arr(L).filter((x) => exBy(x.id) && !seen.has(x.id) && seen.add(x.id)).map((x) => { const e = exBy(x.id); return { id: x.id, sets: clampN(x.sets, 1, 10, e.sets), amt: clampN(x.amt, 1, 3600, e.amt) }; }); };
+/* The saved routine, with a today-only or one-week change laid over it. When a change runs out nothing gets longer by itself: it stays until you choose. */
+function opt(saved) { const o = obj(fit().opt) ? fit().opt : {}, t = !saved && obj(o.tmp) && obj(o.tmp.f) ? o.tmp : null, x = { ...o, ...(t ? t.f : {}) }, m = cleanM(x.m); return { on: o.on === 1, r: PRE[x.r] ? x.r : "mine", m, sh: Math.min(m.length, clampN(x.sh, 1, 20, 3)), arr: ARRS.some(([k]) => k === x.arr) ? x.arr : "later", at: /^\d\d:\d\d$/.test(x.at || "") ? x.at : "13:00", no: o.no, tmp: t, old: !!t && String(t.u) < today() }; }
+const optOn = () => { const o = opt(); return o.on && o.m.length > 0; };
+function optMoves(N) { if (N.i >= 0 && arr(N.m).length) return cleanM(N.m); const o = opt(); if (N.short) return o.m.slice(0, o.sh).map((x) => ({ ...x, sets: 1 })); const h = Math.ceil(o.m.length / 2); return N.pt === 1 ? o.m.slice(0, h) : N.pt === 2 ? o.m.slice(h) : o.m; }
+const optSteps = (N) => optMoves(N).map((x) => { const e = exBy(x.id); return [x.id, POS[e.pos], planLbl(e, x), e.how]; });
+const OPTD = (N) => ({ name: "Optional workout" + (N.pt ? `, part ${N.pt} of 2` : ""), sub: `${PRE[opt().r][0]}. This is extra. There's nothing to catch up on.`, short: "Shorter" });
+const inAm = (id) => DAY.am.steps.some((s) => s[0] === id), amDid = (id) => arr(fit().ses).some((x) => x.k === "am" && x.d === today() && Array.isArray(x.did) && x.did.includes(id));
+function optState() {
+  const o = opt(); if (!optOn()) return { s: "off" }; if (liveNow()?.k === "opt") return { s: "now" };
+  const T = arr(fit().ses).filter((x) => x.k === "opt" && x.d === today()), last = T[T.length - 1], split = o.arr === "split" && o.m.length > 1;
+  if (T.length && !(split && T.every((x) => x.pt === 1))) return { s: "done", x: last }; if (o.no === today()) return { s: "pass", x: last };
+  return split ? { s: T.length ? "part" : "ready", pt: T.length ? 2 : 1, x: last } : { s: "ready" };
+}
+function optCard(home) {
+  const st = optState(), o = opt(); if (st.s === "off") return "";
+  const am = arr(fit().ses).some((x) => x.k === "am" && x.d === today()) || fit().log.some((l) => l.ex === "day:am" && l.d === today()), hm = new Date().toTimeString().slice(0, 5);
+  if (!home && (["done", "pass"].includes(st.s) || (st.s !== "now" && (o.arr === "after" || !(am || hm >= o.at))))) return "";
+  const n = optMoves({ pt: st.pt, i: -1 }).length, wrap = (b) => `<section class="${home ? "fx-sec" : "also"} fx-opt"><p class="eyebrow">Optional workout</p>${b}</section>`, chg = `<button class="lnk" data-set="opt">Change this</button>`;
+  if (st.s === "now") return wrap(nowCard("opt"));
+  const ended = o.old ? `<div class="fx-feel"><p class="sm"><b>Your ${o.tmp.w === "day" ? "change for the day" : "one-week change"} has ended.</b> This is still the changed version. Your saved workout is ${esc(PRE[PRE[fit().opt.r] ? fit().opt.r : "mine"][0])}, ${cleanM(fit().opt.m).length} movements.</p><div class="cta-row"><button class="btn ghost sm" data-optmp="back">Go back to my saved workout</button><button class="btn ghost sm" data-optmp="keep">Keep this version</button></div></div>` : o.tmp ? `<p class="sm">Changed for ${o.tmp.w === "day" ? "today" : `this week, until ${esc(dayLbl(o.tmp.u))}`}. After that, you choose whether to go back.</p>` : "";
+  if (st.s === "pass") return wrap(`<p class="sm">Not today. ${st.x ? `${esc(cap(sesTxt(st.x)))}. ` : ""}It's here again tomorrow. ${chg}</p>`);
+  if (st.s === "done") return wrap(`<p class="sm"><b>${esc(cap(sesTxt(st.x)))}.</b> Saved for today. <button class="lnk" data-opgo="0">Do another</button> · ${chg}</p>`);
+  return wrap(`<h2>${st.pt === 2 ? "Part 2 is here if you want it" : esc(PRE[o.r][0])}</h2><p class="muted sm">${n} movement${n === 1 ? "" : "s"}${st.pt ? `, part ${st.pt} of 2` : ""}. ${am ? "You already did your morning stretch. " : ""}This is extra, only if you want it.</p>${ended}
+    <div class="cta-row"><button class="btn primary" data-opgo="0">Start</button><button class="btn ghost" data-opgo="1">Shorter version</button><button class="btn ghost" data-oppass>Not today</button></div><p class="sm">${chg}</p>`);
+}
+
+/* --- Setup and settings screen --- */
+let addId = "";
+const exTasks = () => H.S().tasks.filter((t) => !t.done && (t.fit === "plan" || String(t.fit || "").startsWith("ex:")));
+function newSet(v, of) { const first = !opt().on, o = opt(first); return { v, of: !!of, first, sc: "", rep: "keep", d: { r: first && !o.m.length ? "" : o.r, m: o.m.map((x) => ({ ...x })), sh: o.sh || 3, arr: o.arr, at: o.at } }; }
+const rad = (g, v, cur, l, d = "") => `<label class="fx-rad"><input type="radio" name="${g}" value="${esc(v)}" ${cur === v ? "checked" : ""}><span><b>${esc(l)}</b>${d ? `<span class="muted sm">${esc(d)}</span>` : ""}</span></label>`;
+const ckb = (id, on, l) => `<label class="fx-rad"><input type="checkbox" id="${id}" ${on ? "checked" : ""}><span>${l}</span></label>`;
+function vSet() {
+  const F = fSet, top = `<div class="g-toprow"><button class="btn ghost sm" id="st-x" hidden>← Exercise</button></div>`;
+  if (F.v === "pref") return vPref(top);
+  const D = F.d, w = exTasks(), ov = D.m.filter((x) => inAm(x.id)).map((x) => exBy(x.id).name.toLowerCase());
+  const st = (i, k, v, lbl) => `<label class="fx-num"><span>${lbl}</span><input inputmode="numeric" data-sv="${k}" data-i="${i}" value="${esc(v)}"></label>`;
+  return `<section class="fx fx-setv">${top}<p class="eyebrow">Exercise</p><h1>Optional workout</h1>
+    <p class="muted">One workout you can do later in the day if you want. It's never on your List, never overdue, and there's nothing to catch up on.</p>
+    <fieldset class="fx-fs"><legend>Workout</legend>${Object.entries(PRE).map(([k, [n]]) => rad("st-r", k, D.r, n, k === "mine" ? "Starts from your favorites. Add any movement." : k === "ptA" ? "All on a bed or the floor." : "All in a chair.")).join("")}</fieldset>
+    ${D.r ? `<h2>What's in it</h2><p class="muted sm">${OPT_NOTE}</p>
+    ${D.m.length ? `<ol class="fx-ml">${D.m.map((x, i) => { const e = exBy(x.id); return `<li><b>${esc(e.name)}</b> <span class="muted sm">${POS[e.pos]}</span>${inAm(x.id) ? ` <span class="fx-ov sm">also in the morning stretch</span>` : ""}<div class="fx-set">${st(i, "sets", x.sets, "Sets")}${st(i, "amt", x.amt, isHold(e) ? "Seconds" : sided(e) ? "Reps each side" : "Reps")}</div><div class="cta-row">${i ? `<button class="btn ghost sm" data-sup="${i}" aria-label="Move up: ${esc(e.name)}">Move up</button>` : ""}<button class="btn ghost sm" data-sdel="${i}" aria-label="Take out: ${esc(e.name)}">Take out</button></div></li>`; }).join("")}</ol>` : `<p class="sm">Nothing in it yet. Add a movement.</p>`}
+    <div class="fx-add"><label class="fld"><span>Add a movement</span><select id="st-add"><option value="">Choose one</option>${FCAT.map(([k, h]) => `<optgroup label="${esc(h)}">${EX.filter((e) => e.cat === k && !D.m.some((x) => x.id === e.id)).map((e) => `<option value="${esc(e.id)}"${addId === e.id ? " selected" : ""}>${esc(e.name)} (${POS[e.pos].toLowerCase()})</option>`).join("")}</optgroup>`).join("")}</select></label><button class="btn ghost" id="st-addb">Add it</button></div>
+    ${ov.length ? `<p class="sm"><b>Same as your morning stretch:</b> ${esc(ov.join(", "))}. Keep them, take them out, or skip them on the day.</p>` : ""}
+    ${D.m.length > 1 ? `<label class="fld fx-short"><span>Shorter version: how many movements, from the top, one set each</span><input id="st-sh" inputmode="numeric" value="${esc(Math.min(D.sh, D.m.length))}"></label>` : ""}` : ""}
+    <fieldset class="fx-fs"><legend>How it fits your day</legend>${ARRS.map(([k, l, d]) => rad("st-a", k, D.arr, l, d)).join("")}</fieldset>
+    ${D.arr === "after" ? "" : `<label class="fld"><span>Show it on Today from</span><input type="time" id="st-at" value="${esc(D.at)}"></label><p class="muted sm">Or as soon as your morning stretch is recorded. It's a card, not an alarm.</p>`}
+    ${F.first && w.length ? `<fieldset class="fx-fs"><legend>You already have this on your List</legend><p class="sm">${esc(w.map((t) => t.title).join(", "))}</p>${rad("st-rep", "keep", F.rep, "Keep it there too")}${rad("st-rep", "off", F.rep, "Take it off my List", "Your plan and everything you've recorded stay.")}</fieldset>` : ""}
+    ${F.first ? "" : `<fieldset class="fx-fs" id="st-scf"><legend>How long should this change last?</legend>${rad("st-sc", "day", F.sc, "Just today")}${rad("st-sc", "week", F.sc, "For the next week")}${rad("st-sc", "on", F.sc, "From now on")}<p class="muted sm">When a short change ends, it doesn't switch back or get longer by itself. The card asks what you want.</p></fieldset>`}
+    <p class="sm" id="st-msg" role="alert"></p>
+    <div class="cta-row"><button class="btn primary lg" id="st-save">${F.first ? "Turn it on" : "Save this change"}</button>${F.first ? "" : `<button class="btn ghost" id="st-off">Turn it off</button>`}</div>
+    <p class="sm"><button class="lnk" data-set="pref">Recovery questions and plan checks</button></p></section>`;
+}
+const RW = [["now", "Right after"], ["d1", "The next day"], ["d2", "About 2 days later"]], PFM = [["off", "Never"], ["time", "Now and then", "About every 4 weeks."], ["pat", "When I keep changing it", "Counts days in the last 2 weeks you tapped Not today, did less, or changed it. Days with nothing recorded never count."], ["both", "Both"]];
+function vPref(top) {
+  const r = rcv(), p = pfs(), P = prog(), m = fSet.pm ?? p.m;
+  return `<section class="fx fx-setv">${top}<p class="eyebrow">Exercise</p><h1>Recovery questions and plan checks</h1><p class="muted">All optional. Each one works on its own.</p>
+    <h2>Recovery questions</h2><p class="muted sm">Feeling fine after a workout doesn't always mean the next days go fine. This asks how you are and whether you could do what you needed to. After the optional workout and starter plan sessions, not stretches. At most one card a day, plus one right after a workout.</p>
+    ${ckb("rc-on", r.on, "Ask me how I'm recovering")}${r.on ? `<div class="fx-sub2">${RW.map(([k, l]) => ckb("rc-" + k, r.w.includes(k), l)).join("")}</div>` : ""}
+    <p class="muted sm">While this is on, starter plan amounts stay where they are until you change them. Answers never change your plan.</p>
+    <fieldset class="fx-fs"><legend>Ask if my workout still fits?</legend>${PFM.map(([k, l, d]) => rad("pf-m", k, m, l, d)).join("")}
+    ${m === "pat" || m === "both" ? `<div class="fld" role="group" aria-label="How many days of changes"><span>Ask after this many days with a change, in 2 weeks</span><div class="chips">${[3, 5, 8].map((n) => `<button data-pfn="${n}" aria-pressed="${p.n === n && p.m === m}">${n} days</button>`).join("")}</div></div>${p.m !== m ? `<p class="sm" role="status">Not on yet. Pick 3, 5 or 8 to turn it on. It's only a preference, not a health measure.</p>` : ""}` : ""}
+    <p class="muted sm">After you answer, it stays quiet for at least 2 weeks. It never changes anything by itself.</p></fieldset>
+    <h2>Starter plan</h2>${P ? `${ckb("pl-hold", !!P.hold || r.on, r.on ? "Keep my amounts the same until I change them (on with recovery questions)" : "Keep my amounts the same until I change them")}<p class="muted sm">Off means amounts go up as you finish whole sessions, the way the plan was made.</p>` : ""}
+    ${ckb("pl-auto", fit().auto === 1, "Apply suggested plan changes without asking")}<p class="muted sm">Off means you see each change first and choose. While amounts are kept the same, going up always asks first.</p>
+    <p class="sm"><button class="lnk" data-set="opt">Optional workout</button></p></section>`;
+}
+function bSet(m) {
+  const F = fSet, keep = (sel) => { paint(); setTimeout(() => $(sel)?.focus({ preventScroll: true }), 0); };
+  $("#st-x", m).onclick = () => { fSet = null; addId = ""; render(); scrollTo(0, 0); };
+  $$("[data-set]", m).forEach((b) => b.onclick = () => { fSet = newSet(b.dataset.set); render(); scrollTo(0, 0); });
+  const ck = (id, fn) => { const c = $("#" + id, m); if (c) c.onchange = () => { fn(c.checked); save(); keep("#" + id); }; };
+  if (F.v === "pref") {
+    const rr = () => (fit().rcv = obj(fit().rcv) ? fit().rcv : {});
+    ck("rc-on", (v) => { const r = rr(); r.on = v ? 1 : 0; if (v) { r.first = +r.first || +r.from || Date.now(); r.from = Date.now(); if (!Array.isArray(r.w) || !r.w.length) r.w = RW.map(([k]) => k); } });
+    RW.forEach(([k]) => ck("rc-" + k, (v) => { const r = rr(), w = new Set(rcv().w); v ? w.add(k) : w.delete(k); r.w = [...w]; }));
+    ck("pl-hold", (v) => { const P = prog(); if (rcv().on) return toast("Amounts stay the same while recovery questions are on."); if (v) P.hold = 1; else delete P.hold; }); ck("pl-auto", (v) => { if (v) fit().auto = 1; else delete fit().auto; });
+    const setPf = (md, n) => { fit().pf = { ...(obj(fit().pf) ? fit().pf : {}), m: md, ...(n ? { n } : {}), from: Date.now() }; fSet.pm = null; save(); toast(md === "off" ? "Off. It won't ask." : "Saved."); };
+    $$('[name="pf-m"]', m).forEach((c) => c.onchange = () => { const v = c.value; if (v === "pat" || v === "both") { fSet.pm = v; if (pfs().m !== "off") { fit().pf.m = "off"; save(); } } else setPf(v); keep(`[name="pf-m"][value="${v}"]`); });
+    $$("[data-pfn]", m).forEach((b) => b.onclick = () => { setPf(fSet.pm ?? pfs().m, +b.dataset.pfn); keep(`[data-pfn="${b.dataset.pfn}"]`); });
+    return;
+  }
+  const D = F.d, own = () => { D.r = "mine"; };
+  $$('[name="st-r"]', m).forEach((c) => c.onchange = () => { D.r = c.value; D.m = cleanM(PRE[D.r][1]()); D.sh = Math.min(3, D.m.length || 3); keep(`[name="st-r"][value="${D.r}"]`); });
+  $$('[name="st-a"]', m).forEach((c) => c.onchange = () => { D.arr = c.value; keep(`[name="st-a"][value="${D.arr}"]`); });
+  $$('[name="st-rep"]', m).forEach((c) => c.onchange = () => { F.rep = c.value; }); $$('[name="st-sc"]', m).forEach((c) => c.onchange = () => { F.sc = c.value; });
+  $$("[data-sv]", m).forEach((i) => i.onchange = () => { const x = D.m[+i.dataset.i], k = i.dataset.sv; x[k] = clampN(i.value, 1, k === "sets" ? 10 : 3600, x[k]); i.value = x[k]; });
+  $$("[data-sdel]", m).forEach((b) => b.onclick = () => { D.m.splice(+b.dataset.sdel, 1); own(); keep(D.m.length ? `[data-sdel="${Math.min(+b.dataset.sdel, D.m.length - 1)}"]` : "#st-add"); });
+  $$("[data-sup]", m).forEach((b) => b.onclick = () => { const i = +b.dataset.sup; [D.m[i - 1], D.m[i]] = [D.m[i], D.m[i - 1]]; keep(i > 1 ? `[data-sup="${i - 1}"]` : `[data-sdel="0"]`); });
+  const ad = $("#st-add", m); if (ad) ad.onchange = () => { addId = ad.value; };
+  const ab = $("#st-addb", m); if (ab) ab.onclick = () => { const e = exBy(ad.value); if (!e) return; const p = plan(e); D.m.push({ id: e.id, sets: p.sets, amt: p.amt }); own(); addId = ""; keep("#st-add"); };
+  const sh = $("#st-sh", m); if (sh) sh.onchange = () => { D.sh = clampN(sh.value, 1, D.m.length, D.sh); sh.value = D.sh; };
+  const at = $("#st-at", m); if (at) at.onchange = () => { if (/^\d\d:\d\d$/.test(at.value)) D.at = at.value; };
+  $("#st-save", m).onclick = () => {
+    const say = (t, sel) => { $("#st-msg", m).textContent = t; $(sel, m)?.focus(); }; if (!D.r) return say("Pick a workout first.", '[name="st-r"]'); if (!D.m.length) return say("Add at least one movement first.", "#st-add"); if (!F.first && !F.sc) return say("Choose how long this change should last.", '[name="st-sc"]');
+    const f = fit(), was = JSON.stringify(f.opt || null), chWas = JSON.stringify(f.ch || null), o = opt(), v = { r: D.r, m: D.m, sh: Math.min(D.sh, D.m.length), arr: D.arr, at: D.at }, J = JSON.stringify; let gone = [];
+    const swap = J(o.m) !== J(D.m) || o.sh !== v.sh, move = o.arr !== D.arr || o.at !== D.at;
+    if (F.first) { f.opt = { ...(obj(f.opt) ? f.opt : {}), ...v, on: 1 }; delete f.opt.tmp; if (F.rep === "off") gone = exTasks(); if (gone.length) H.S().tasks = H.S().tasks.filter((t) => !gone.includes(t)); }
+    else { if (F.sc === "on") { Object.assign(f.opt, v); delete f.opt.tmp; } else f.opt.tmp = { w: F.sc, u: isoOff(F.sc === "day" ? 0 : 6), f: v }; if (!F.of) { if (swap) event("swap", "opt"); if (move) event("move", "opt"); } }
+    const first = F.first; save(); fSet = null; addId = ""; render(); scrollTo(0, 0); $(".fx-opt")?.scrollIntoView({ block: "center" });
+    toast(first ? "On. It's here and on Today when it fits, only if you want it." : F.sc === "on" ? "Saved. This is your workout from now on." : F.sc === "day" ? "Changed for today." : `Changed until ${dayLbl(isoOff(6))}.`, () => { const x = JSON.parse(was), c = JSON.parse(chWas); if (x) fit().opt = x; else delete fit().opt; if (c) fit().ch = c; else delete fit().ch; H.S().tasks.push(...gone.filter((t) => !H.S().tasks.some((q) => q.id === t.id))); save(); render(); });
+  };
+  const of = $("#st-off", m); if (of) of.onclick = () => { fit().opt.on = 0; const N = liveNow(); if (N?.k === "opt") finishNow(N, true); save(); fSet = null; render(); scrollTo(0, 0); toast("Off. Your workout and history are kept.", () => { fit().opt.on = 1; save(); render(); }); };
+}
+
+/* --- Recovery answers --- */
+const rcv = () => { const r = obj(fit().rcv) ? fit().rcv : {}; return { on: r.on === 1, from: +r.from || 0, first: +r.first || +r.from || 0, w: Array.isArray(r.w) ? r.w.filter((k) => RW.some(([q]) => q === k)) : [], q: r.q }; };
+const holdOn = () => !!prog()?.hold || rcv().on; // no step-ups from finished sessions
+const SY = [["better", "Better than usual"], ["same", "About usual"], ["bit", "A bit worse"], ["lot", "Much worse"], ["idk", "Not sure"]], SYN = [["better", "Better"], ["same", "About the same"], ["bit", "A bit worse"], ["lot", "Much worse"], ["idk", "Not sure"]], AD = [["yes", "Yes"], ["some", "Some of them"], ["no", "No"], ["idk", "Not sure"]];
+const lab = (L, v) => (L.find(([k]) => k === v) || [])[1], dayOf = (t) => new Date(t).toLocaleDateString("en-CA"), hrs = (t) => (Date.now() - t) / 36e5;
+const workout = (x) => (x.k === "opt" || x.k === "plan") && x.end !== "said" && +x.t > 0;
+const recsFor = (id) => arr(fit().rec).filter((r) => arr(r.for).some((q) => q.s === id)).sort((a, b) => a.at - b.at);
+const recAt = (id, w) => arr(fit().rec).find((r) => arr(r.for).some((q) => q.s === id && q.w === w));
+/* What could be asked today, as [session, when]. Days are calendar days from when the session ended, with a minimum number of hours so a workout near midnight isn't asked about minutes later. */
+function recDue(all) {
+  const r = rcv(); if (!r.on || (!all && r.q === today())) return []; const out = [];
+  for (const x of arr(fit().ses)) { if (!workout(x) || x.t < r.from) continue; const n = dAgo(dayOf(x.t)), h = hrs(x.t);
+    if (n === 1 && h >= 8 && r.w.includes("d1") && !recAt(x.id, "d1")) out.push([x, "d1"]);
+    else if ((n === 2 || n === 3) && h >= 36 && r.w.includes("d2") && !recAt(x.id, "d2")) out.push([x, "d2"]);
+    else if (n >= 4 && n <= 7 && !recsFor(x.id).some((q) => dAgoAt(x.t, q.at) >= 4)) { const L = recsFor(x.id).filter((q) => !q.skip && q.sy && arr(q.for).some((z) => z.s === x.id && z.w !== "now")), l = L[L.length - 1]; if (l && (l.sy === "bit" || l.sy === "lot")) out.push([x, "later"]); } }
+  return out;
+}
+let rcA = {}, rcFor = null; // rcFor = [[session id, when]] when you open the question yourself
+function seenToday() { // what today's records already say, with the time, so it isn't asked again
+  const hx = arr(H.S().hx).filter((e) => e.d === today()), e = hx[hx.length - 1], tm = (t) => new Date(t).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }), out = [];
+  if (e && +e.at) { const p = [e.fuel ? `energy ${["", "low", "some", "good"][e.fuel]}` : "", e.pain != null ? `pain ${e.pain}` : ""].filter(Boolean); if (p.length) out.push(`check-in at ${tm(e.at)}: ${p.join(", ")}`); }
+  const c = arr(H.S().trk?.log).filter((q) => q.k === "crash" && q.d === today() && +q.at); if (c.length) out.push(`energy crash at ${tm(c[c.length - 1].at)}`); return out.join("; ");
+}
+function recCard(w, id) {
+  const r = rcv(), L = rcFor && w !== "now" ? rcFor.map(([s, k]) => [sesOf(s), k]).filter(([x]) => x) : w === "now" ? (r.on && r.w.includes("now") && sesOf(id) && !recAt(id, "now") ? [[sesOf(id), "now"]] : []) : recDue(); if (!L.length) return "";
+  const now = L[0][1] === "now", ds = [...new Set(L.map(([x]) => { const l = dayLbl(dayOf(x.t)); return /^(Today|Yesterday)$/.test(l) ? l.toLowerCase() : l; }))], seen = now ? "" : seenToday();
+  const grp = (k, q, O) => `<div class="fld"><span id="rc-l-${k}">${q}</span><div class="chips" role="group" aria-labelledby="rc-l-${k}">${O.map(([v, l]) => `<button data-rca="${k}" data-v="${v}" aria-pressed="${rcA[k] === v}">${l}</button>`).join("")}</div></div>`;
+  return `<section class="also fx-sec fx-rec" data-rcfor="${esc(L.map(([x, k]) => x.id + "|" + k).join(","))}"><p class="eyebrow">Recovery${L.length > 1 ? ` · ${L.length} workouts` : ""}</p><h2>${now ? "How do you feel now?" : `After ${L.length > 1 ? "your workouts" : "your workout"} (${esc(ds.join(" and "))}), how are you now?`}</h2>
+    ${seen ? `<p class="muted sm">Already recorded today: ${esc(seen)}. No need to repeat it.</p>` : ""}
+    ${grp("sy", now ? "Compared with before you started" : "Compared with your usual", now ? SYN : SY)}${now ? "" : grp("ad", "Since then, could you do the things you needed to do?", AD)}
+    <div class="cta-row"><button class="btn primary sm" data-rcsave ${rcA.sy || rcA.ad ? "" : "disabled"}>Save</button><button class="btn ghost sm" data-rcskip>${rcFor && !now ? "Close" : "Skip"}</button>${rcFor && !now ? "" : `<button class="lnk sm" data-set="pref">Stop or change these</button>`}</div></section>`;
+}
+function saveRec(L, skip) { const wasQ = rcv().q, now = L[0][1] === "now" || !!rcFor, /* only the scheduled card uses up today's question */ e = { id: uid(), d: today(), at: Date.now(), for: L.map(([s, w]) => ({ s, w })), ...(skip ? { skip: 1 } : { ...(rcA.sy ? { sy: rcA.sy } : {}), ...(rcA.ad ? { ad: rcA.ad } : {}) }) };
+  recL().push(e); if (!now && obj(fit().rcv)) fit().rcv.q = today(); rcA = {}; rcFor = null; save(); render(); toast(skip ? "Skipped. It stays unknown." : "Saved.", () => { const R2 = fit().rec, i = arr(R2).length ? R2.findIndex((x) => x?.id === e.id) : -1; if (i >= 0) R2.splice(i, 1); if (!now && obj(fit().rcv)) { if (wasQ) fit().rcv.q = wasQ; else delete fit().rcv.q; } save(); render(); }); }
+function sesBox() { // recent workouts with their answers, and a way to add one later
+  const L = arr(fit().ses).filter((x) => workout(x) && dAgo(dayOf(x.t)) <= 14).reverse(); if (!L.length) return "";
+  return `<details class="fx-sec fold fx-sesb"><summary><b>Workouts and recovery</b> <span class="muted sm">last 2 weeks</span></summary><ul>${L.map((x) => `<li><b>${esc(dayLbl(x.d))}, ${x.k === "opt" ? "optional workout" : esc(progName(x.tr).toLowerCase())}</b>: ${esc(sesTxt(x))}.<br><span class="sm">${esc(ansTxt(x))}</span><br><button class="lnk sm" data-rcadd="${esc(x.id)}">Add how I am now</button></li>`).join("")}</ul><p class="muted sm">An answer says how you were at that time. It doesn't show what caused it.</p></details>`;
+}
+const WN = { now: "Right after", d1: "Next day", d2: "About 2 days", later: "Later" };
+const dAgoAt = (a, b) => Math.round((new Date(dayOf(b) + "T12:00") - new Date(dayOf(a) + "T12:00")) / 864e5);
+const onTime = (x, r, w) => { const n = dAgoAt(x.t, r.at); return w === "now" ? r.at - x.t < 3 * 36e5 : w === "d1" ? n === 1 : w === "d2" ? n === 2 : false; }; // an answer given later says when it was really given
+function ansTxt(x) { const a = recsFor(x.id).map((r) => { const w = arr(r.for).find((q) => q.s === x.id).w, v = [r.sy ? (lab(w === "now" ? SYN : SY, r.sy) || "").toLowerCase() : "", r.ad ? `needed things: ${(lab(AD, r.ad) || "").toLowerCase()}` : ""].filter(Boolean).join(", "), n = dAgoAt(x.t, r.at); return `${onTime(x, r, w) ? WN[w] : n < 1 ? "Later that day" : `${n} day${n === 1 ? "" : "s"} later`}: ${r.skip || !v ? "skipped, unknown" : v}`; }); return a.length ? a.join(". ") + "." : "No recovery answers. Unknown."; }
+/* For the report. Counts and a timeline, never a cause. */
+function recRep(Ds) {
+  const set = new Set(Ds), all = arr(fit().ses).filter(workout), L = all.filter((x) => set.has(x.d)), r = rcv(); if (!L.length || !(r.first || arr(fit().rec).length)) return null;
+  const row = (w) => { const q = L.filter((x) => (r.first && x.t >= r.first && r.w.includes(w)) || recAt(x.id, w)), A = q.map((x) => recAt(x.id, w)).filter((e) => e && !e.skip && (e.sy || e.ad)), c = (k, v) => A.filter((e) => e[k] === v).length, pend = q.filter((x) => !recAt(x.id, w) && dAgo(dayOf(x.t)) < (w === "d1" ? 2 : w === "d2" ? 4 : 1)).length, un = q.length - A.length - pend, ad = c("ad", "some") + c("ad", "no"), late = q.filter((x) => { const e = recAt(x.id, w); return e && A.includes(e) && !onTime(x, e, w); }).length;
+    return q.length ? `${WN[w]}: answered for ${A.length} of ${q.length} workout${q.length === 1 ? "" : "s"}${late ? `, ${late} of them late` : ""}${A.length ? ` (${SY.filter(([k]) => c("sy", k)).map(([k]) => `${{ better: "better", same: "about the same", bit: "a bit worse", lot: "much worse", idk: "not sure" }[k]} ${c("sy", k)}`).join(", ") || "no comparison given"}${ad ? `; could do only some or none of the needed things ${ad}` : ""})` : ""}.${un > 0 ? ` ${un} unknown.` : ""}${pend > 0 ? ` ${pend} not due yet.` : ""}` : ""; };
+  const line = (x) => { const end = x.t + 3 * 864e5, more = all.filter((y) => y.id !== x.id && y.t > x.t && y.t <= end).length, cr = arr(H.S().trk?.log).filter((q) => (q.k === "crash" || q.k === "flare") && q.at > x.t && q.at <= end); return `${dayLbl(x.d)}, ${x.k === "opt" ? "optional workout" : progName(x.tr).toLowerCase()}: ${sesTxt(x)}. ${ansTxt(x)}${more ? ` ${more} other workout${more === 1 ? "" : "s"} in the next 3 days, so these overlap.` : ""}${cr.length ? ` Also logged in those days: ${cr.map((q) => `${q.k === "crash" ? "energy crash" : "pain flare"} ${dayLbl(q.d)}`).join(", ")}. The timing alone doesn't show why.` : ""}`; };
+  return { counts: ["now", "d1", "d2"].map(row).filter(Boolean), rows: L.map(line), note: "Counts of what you answered. Sleep, heat, illness, chores and other activity can all play a part, so this doesn't show a cause or a safe amount." };
+}
+
+/* --- Plan checks ---
+   Window: the last 14 days. Counts days with at least one explicit change, so several taps in one day are one.
+   Reset: only changes after your last answer, and after you turned this on, count. Quiet time after any answer: 14 days.
+   Now and then: 28 days after your last answer, or after you turned it on. */
+const PF_WIN = 14, PF_QUIET = 14, PF_EVERY = 28;
+const pfs = () => { const p = obj(fit().pf) ? fit().pf : {}, m = ["time", "pat", "both"].includes(p.m) ? p.m : "off", n = [3, 5, 8].includes(p.n) ? p.n : 0; return { m: (m === "pat" || m === "both") && !n ? "off" : m, n, from: +p.from || 0, at: +p.at || 0 }; };
+const EVW = { pass: "Not today", short: "did less or stopped early", swap: "changed the movements", move: "changed the timing" };
+function changes(on, since) {
+  const L = arr(fit().ch).filter((e) => e.on === on && EVW[e.k]).map((e) => ({ k: e.k, t: +e.t }));
+  if (on === "plan") for (const t of H.S().tasks || []) if (t.fit === "plan") for (const e of arr(t.log)) if (e.a === "skip") L.push({ k: "pass", t: +e.at }); else if (e.a === "snooze" && !t.log.some((q) => q?.a === "rest" && Math.abs(q.at - e.at) < 1000)) L.push({ k: "move", t: +e.at }); // Rest as planned isn't counted
+  const lo = isoOff(-(PF_WIN - 1)), seen = new Set(), by = {}; for (const e of L) { if (!(e.t > since)) continue; const d = dayOf(e.t); if (d < lo || d > today() || seen.has(d + e.k)) continue; seen.add(d + e.k); by[e.k] = (by[e.k] || 0) + 1; }
+  return { days: new Set([...seen].map((x) => x.slice(0, 10))).size, by };
+}
+function offer() { // never on the same day as a recovery question
+  const p = pfs(); if (p.m === "off" || rcv().q === today() || recDue().length) return null; const P = prog(), pl = !!P && P.n < P_N, on = [...(optOn() ? ["opt"] : []), ...(pl ? ["plan"] : [])]; if (!on.length) return null;
+  const base = Math.max(p.from, p.at); if (p.at && dAgo(dayOf(p.at)) < PF_QUIET) return null;
+  if (p.m !== "time") for (const k of on) { const c = changes(k, base); if (c.days >= p.n) return { on: k, c }; }
+  return p.m !== "pat" && base && dAgo(dayOf(base)) >= PF_EVERY ? { on: on[0] } : null;
+}
+function offerCard() {
+  const o = offer(); if (!o) return ""; const w = o.on === "opt" ? "optional workout" : "starter plan";
+  return `<section class="also fx-sec fx-offer"><p class="eyebrow">Plan check</p><h2>${o.c ? `Want to change anything about your ${w}?` : `Does your ${w} still fit?`}</h2>
+    <p class="sm">${o.c ? `In the last 2 weeks, on ${o.c.days} days: ${Object.entries(o.c.by).map(([k, n]) => `${EVW[k]} (${n})`).join(", ")}. That can be for any reason, and it's fine to leave it.` : "You asked for a check now and then. Nothing prompted this except the date."}</p>
+    <div class="cta-row"><button class="btn ghost sm" data-of="keep">Keep it as it is</button>${o.on === "opt" ? `<button class="btn ghost sm" data-of="time">Change the time, combine or split</button><button class="btn ghost sm" data-of="edit">Shorten or change movements</button>` : `<button class="btn ghost sm" data-of="plan">Repeat, change or stop the plan</button><button class="btn ghost sm" data-of="opt">${optOn() ? "Change" : "Set up"} the optional workout</button>`}<button class="btn ghost sm" data-of="later">Not now</button><button class="lnk sm" data-of="pref">Change when it asks</button></div></section>`;
+}
+
+/* --- Where the cards show --- */
+const choiceRow = () => `<section class="fx-sec fx-mv"><div class="hb-row"><div><b>Optional workout</b><p class="muted sm">${optOn() ? `On: ${esc(PRE[opt().r][0])}.` : "One you can do later in the day, or not. You pick what's in it."}</p></div><button class="btn ghost" data-set="opt" aria-label="${optOn() ? "Change" : "Set up"} the optional workout">${optOn() ? "Change" : "Set up"}</button></div><div class="hb-row"><div><b>Recovery questions and plan checks</b><p class="muted sm">${[rcv().on ? "Recovery questions on" : "", pfs().m !== "off" ? "plan checks on" : ""].filter(Boolean).join(", ") || "Off"}.</p></div><button class="btn ghost" data-set="pref" aria-label="Open recovery questions and plan checks">Open</button></div></section>`;
+function justNow() { const L = arr(fit().ses).filter((x) => workout(x) && !x.auto && hrs(x.t) < 2 && hrs(x.t) >= 0), x = L[L.length - 1]; return x && x.t >= rcv().from ? recCard("now", x.id) : ""; }
+const homeCards = () => (rcFor ? recCard() : justNow() || recCard() || offerCard()) + optCard(true);
+function todayCards() { tidyNow(); return (rcFor ? "" : recCard() || offerCard()) + optCard(false); }
+function bCards(m) {
+  $$("[data-set]", m).forEach((b) => b.onclick = () => H.openAt({ set: b.dataset.set }));
+  $$("[data-opgo]", m).forEach((b) => b.onclick = () => H.openAt({ opt: 1, short: b.dataset.opgo === "1" }));
+  $$("[data-oppass]", m).forEach((b) => b.onclick = () => { const was = fit().opt.no, e = event("pass", "opt"); fit().opt.no = today(); save(); fDay = null; render(); toast("OK, not today. It won't ask again until tomorrow.", () => { if (was) fit().opt.no = was; else delete fit().opt.no; fit().ch = chL().filter((x) => x?.id !== e.id); save(); render(); }); });
+  $$("[data-optmp]", m).forEach((b) => b.onclick = () => { const o = fit().opt, was = JSON.stringify(o), k = b.dataset.optmp === "keep"; if (k) Object.assign(o, o.tmp.f); delete o.tmp; save(); render(); toast(k ? "Kept. This is your workout from now on." : "Back to your saved workout.", () => { fit().opt = JSON.parse(was); save(); render(); }); });
+  $$("[data-nowgo]", m).forEach((b) => b.onclick = () => { const N = liveNow(); if (N) H.openAt(N.k === "opt" ? { opt: 1 } : { day: N.k }); });
+  $$("[data-nowend]", m).forEach((b) => b.onclick = () => { const N = liveNow(); if (!N) return; fDay = N; dayFinish(); H.openAt(null); });
+  $$("[data-rca]", m).forEach((b) => b.onclick = () => { const k = b.dataset.rca, v = b.dataset.v; rcA[k] = rcA[k] === v ? undefined : v; $$(`[data-rca="${k}"]`, m).forEach((x) => x.setAttribute("aria-pressed", x.dataset.v === rcA[k])); $$("[data-rcsave]", m).forEach((x) => { x.disabled = !(rcA.sy || rcA.ad); }); });
+  const links = (b) => b.closest("[data-rcfor]").dataset.rcfor.split(",").map((x) => x.split("|"));
+  $$("[data-rcsave]", m).forEach((b) => b.onclick = () => saveRec(links(b)));
+  $$("[data-rcskip]", m).forEach((b) => b.onclick = () => { const L = links(b); if (rcFor && L[0][1] !== "now") { rcFor = null; rcA = {}; return render(); } rcA = {}; saveRec(L, true); });
+  $$("[data-rcadd]", m).forEach((b) => b.onclick = () => { const id = b.dataset.rcadd; rcFor = [[id, (recDue(true).find(([x]) => x.id === id) || [])[1] || "later"]]; rcA = {}; render(); $(".fx-rec")?.scrollIntoView({ block: "center" }); $("[data-rca]")?.focus({ preventScroll: true }); });
+  $$("[data-of]", m).forEach((b) => b.onclick = () => { const k = b.dataset.of; if (k === "pref") return H.openAt({ set: "pref" }); const was = JSON.stringify(fit().pf); fit().pf.at = Date.now(); save(); if (k === "time" || k === "edit") return H.openAt({ set: "opt", of: 1 }); if (k === "opt") return H.openAt({ set: "opt" }); if (k === "plan") { H.openAt({ plan: true, cat: "" }); setTimeout(() => { const d = $(".fx-pmore"); if (d) { d.open = true; d.scrollIntoView({ block: "center" }); d.querySelector("summary")?.focus({ preventScroll: true }); } }, 60); return; }
+    render(); toast(k === "keep" ? "Kept as it is. It stays quiet for at least 2 weeks." : "OK. It won't ask for at least 2 weeks.", () => { fit().pf = JSON.parse(was); save(); render(); }); });
+}
 const QUICK = { car: ["shand", "sankle", "sroll"], waiting: ["shand", "sankle", "stoe", "sroll"], work: ["sroll", "sblade", "neck", "sankle"], school: ["sroll", "sblade", "neck", "sankle"], bed: ["heelslide", "sankle", "shand"] };
 // v157: one pick at the top of Exercise, from today's check-in. Same rules as the plan screen's suggestion.
 function todayMove() {
@@ -832,7 +1158,7 @@ function suggest(sr) {
   if (sr.loc === "car") return box("Stuck in the car?", "Parked or a passenger only. A few small moves while you sit:", chips(QUICK.car));
   if (QUICK[sr.loc] && sr.loc !== "bed") return box(sr.loc === "waiting" ? "While you wait" : "Desk break", "Small seated moves nobody will notice much:", chips(QUICK[sr.loc]));
   if (sr.body === 3) return box(sr.bodyInf ? "High pain today" : "Bad body day", "Rest counts as the plan today. If you want one gentle thing:", chips(sr.loc === "bed" ? ["sankle", "shand"] : ["sankle", "neck", "shand"]));
-  if (moved && !asked) { const n = L.filter((l) => l.d === today()).length; return box("Moved today", `${n} set${n === 1 ? "" : "s"} logged. That counts.`, `<div class="cta-row"><button class="btn ghost" data-fit>Open Exercise</button></div>`); }
+  if (moved && !asked) { return box("Moved today", `${esc(todayTxt())}. That counts.`, `<div class="cta-row"><button class="btn ghost" data-fit>Open Exercise</button></div>`); }
   if (sr.loc === "bed") return box("Moves from bed", "Lying down is fine. Pick one:", chips(sr.body < 2 && sr.fuel > 1 ? [...QUICK.bed, "bridge"] : QUICK.bed));
   const short = sr.time != null && +sr.time < 15, /* v338: a skipped time question is unknown, not short */ low = sr.fuel === 1;
   if (P && P.n < P_N && !short) {
@@ -850,11 +1176,6 @@ function prompt() {
   if (!P && !L.length) return cl;
   return `\nExercise: ${P ? (P.n >= P_N ? `finished a 4-week ${PROG[P.track].name.toLowerCase().replace("pt-", "PT-")} starter plan` : `on week ${pWeek(P.n) + 1} of a 4-week ${PROG[P.track].name.toLowerCase().replace("pt-", "PT-")} starter plan`) + "; " : ""}active ${n7} of the last 7 days.` + cl;
 }
-function fitCard() { // small Today card once there's history
-  const L = fit().log; if (!L.length) return "";
-  const n = L.filter((l) => l.d === today()).length;
-  return `<section class="also fx-card"><h2>Exercise</h2><p>${n ? `${n} set${n === 1 ? "" : "s"} done today. Nice.` : `Active ${weekDays()} of the last 7 days.`}</p><div class="cta-row"><button class="btn ghost" data-fit>Open Exercise</button></div></section>`;
-}
-function back() { const x = document.querySelector(fDay ? "#dy-x" : fChk ? "#fc-x" : fEx ? "#fx-list" : "#none"); if (x) { x.click(); return true; } return false; }
-return { vFit, bFit, fitCard, leave, back, open, suggest, prompt, taskDone, unlink, rtView, rtBind, EX, FCAT };
+function back() { const x = document.querySelector(fSet ? "#st-x" : fDay && !fEx ? "#dy-x" : fChk ? "#fc-x" : fEx ? "#fx-list" : "#none"); if (x) { x.click(); return true; } return false; }
+return { vFit, bFit, todayCards, bCards, sesOf, recRep, progName, leave, back, open, suggest, prompt, taskDone, counted, unlink, rtView, rtBind, EX, FCAT };
 };

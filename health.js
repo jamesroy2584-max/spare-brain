@@ -48,7 +48,8 @@ const ttDays = (k) => days().filter((d) => d.tt && d.tt.has(k)).length;
 // v173: tasks done per day, for the payback pattern
 function doneByDay() { const c = {}; for (const t of (S().tasks || [])) { const L = (t.log || []).filter((l) => l.a === "done"); if (L.length) L.forEach((l) => { const d = new Date(l.at).toLocaleDateString("en-CA"); c[d] = (c[d] || 0) + 1; }); else if (t.done) { const d = new Date(t.done).toLocaleDateString("en-CA"); c[d] = (c[d] || 0) + 1; } } return c; }
 /* v306: days you moved counts every kind of movement: Exercise, the starter plan, and Move logs (walks, list tasks, taps). */
-const fitDays = () => new Set([...(S().fit?.log || []).map((l) => l.d), ...(S().fit?.prog?.hist || []).map((h) => h.d), ...(S().trk?.log || []).filter((e) => e.k === "move").map((e) => e.d)]);
+const planHist = () => { const f = S().fit || {}; return [...(Array.isArray(f.past) ? f.past : []), f.prog].flatMap((p) => Array.isArray(p?.hist) ? p.hist.filter(Boolean).map((h) => ({ ...h, tr: p.track })) : []); }; // the plan you're on and earlier ones
+const fitDays = () => new Set([...(S().fit?.log || []).map((l) => l.d), ...planHist().map((h) => h.d), ...(S().trk?.log || []).filter((e) => e.k === "move").map((e) => e.d)]);
 
 // ---- patterns: honest and simple, only with enough data ----
 // early (v157): 2+ of each instead of 3+, but a bigger gap (25 points / 2 pain points), and direction-only wording, no numbers
@@ -78,6 +79,7 @@ function patterns(D, early) {
 
 // ---- doctor summary text ----
 const chk = (c) => !c ? "" : [c.a.legs ? (c.a.legs.cant ? "needs help to stand" : `${c.a.legs.n} chair stands in 30 sec${c.a.legs.hands ? " (used hands)" : ""}`) : "", c.a.squat ? `${c.a.squat.n} squats in 60 sec` : "", c.a.push ? `${c.a.push.n} ${({ chair: "chair", wall: "wall", knee: "knee", full: "full" })[c.a.push.v] || ""} push-ups in 60 sec` : "", c.a.core ? `${c.a.core.n} ${({ lean: "seated lean-backs", bug: "dead bugs", curl: "curl-ups" })[c.a.core.v] || "core reps"} in 60 sec` : "", c.a.bal != null ? ["can't stand unsupported", "balance: feet side by side", "balance: half step", "balance: heel to toe", "balance: one foot", "balance: one foot, eyes closed"][c.a.bal] : "", c.a.end != null ? `seated march ${c.a.end >= 120 ? "2 min" : c.a.end + " sec"}` : "", c.a.step != null ? `step test ${c.a.step >= 180 ? "3 min" : c.a.step + " sec"}` : "", c.body && c.body.wt ? `weight ${c.body.wt} lb` : "", c.hr && c.hr.rest ? `resting pulse ${c.hr.rest}` : "", c.hr && c.hr.post && c.hr.rec ? `pulse ${c.hr.post} after stamina test, ${c.hr.rec} a minute later` : ""].filter(Boolean).join(", ");
+function planSum(from) { const by = {}; planHist().filter((h) => h.d >= from).forEach((h) => { const k = H.fxProg?.(h.tr) || "Starter plan", x = (by[k] ||= { f: 0, p: 0, u: 0 }); h.end === "full" ? x.f++ : h.end ? x.p++ : x.u++; }); return Object.entries(by).map(([k, x]) => ` Starter plan, ${k.toLowerCase()}: ${[x.f ? pl(x.f, "whole session") : "", x.p ? pl(x.p, "partial session") : "", x.u ? `${pl(x.u, "session")} with the amount done not recorded` : ""].filter(Boolean).join(", ")}.`).join(""); }
 function summary(sinceDays) {
   const from = isoOff(-sinceDays + 1), D = days(from), n = D.length, E = hx().filter((e) => e.d >= from);
   const f = S().fit || {}, F = fitDays(), act = [...F].filter((d) => d >= from).length;
@@ -99,7 +101,8 @@ function summary(sinceDays) {
     ...(() => { const T = ttCount(D), nw = (T.find(([k]) => k === "nowhere") || [0, 0])[1]; return T.length ? [`Kind of tired, on low-energy days: ${T.map(([k, c]) => `${TTW[k] || k} ${c}`).join(", ")}.`, ...(nw ? [`Fatigue that came on without exertion and wasn't relieved by rest: ${nw} day${nw === 1 ? "" : "s"}.`] : [])] : []; })(),
     D.some((d) => d.sleep) ? `Sleep: bad ${cnt("sleep", 1)} nights, OK ${cnt("sleep", 2)}, good ${cnt("sleep", 3)}${D.some((d) => d.s5) ? " (check-ins plus quick-log 1-5 ratings: 1-2 bad, 3 OK, 4-5 good)" : ""}.` : "",
     topH.length ? `Most common feelings: ${topH.join(", ")}.` : "",
-    `Exercise: activity recorded on ${act} of ${sinceDays} days. Days with nothing recorded are unknown, not counted as inactive.${f.prog ? ` Starter plan: ${f.prog.track === "sstr" ? "seated strength" : f.prog.track === "seat" ? "seated gentle" : f.prog.track === "bal" ? "balance" : f.prog.track === "stand" ? "standing strength" : f.prog.track === "yoga" ? "stretch and yoga" : "kettlebell"}, ${f.prog.hist?.length || 0} sessions logged.` : ""}`,
+    `Exercise: activity recorded on ${act} of ${sinceDays} days. Days with nothing recorded are unknown, not counted as inactive.${planSum(from)}`,
+    ...(() => { const q = H.fxRec?.(dList(sinceDays)); return q?.counts.length ? [`Recovery after workouts, from my own answers. ${q.counts.join(" ")} Not proof of a cause.`] : []; })(),
     c1 ? `Fitness check: ${c0 && c0 !== c1 ? `${fmt(c0.d)}: ${chk(c0)}. Latest ${fmt(c1.d)}: ${chk(c1)}.` : `${fmt(c1.d)}: ${chk(c1)}.`}` : "",
     ...(H.trkLines?.(from) || []),
     ...(H.perLines?.(from) || []),
@@ -282,8 +285,9 @@ function hLine(d) {
 const exN = (id) => (H.exName?.(id) || String(id || "exercise"));
 function fDays(Ds) {
   const set = new Set(Ds), m = {}, g = (d) => (m[d] ||= { d, sets: [], rt: [], plan: [], tap: 0, chk: [] }), f = S().fit || {};
-  (Array.isArray(f.log) ? f.log : []).forEach((l) => { if (!l || !set.has(l.d)) return; if (typeof l.ex === "string" && l.ex.startsWith("day:")) g(l.d).rt.push({ k: l.ex.slice(4), short: !!l.short }); else g(l.d).sets.push(l); });
-  (Array.isArray(f.prog?.hist) ? f.prog.hist : []).forEach((h) => { if (h && set.has(h.d)) g(h.d).plan.push(h); });
+  (Array.isArray(f.log) ? f.log : []).forEach((l) => { if (!l || !set.has(l.d)) return; if (typeof l.ex === "string" && l.ex.startsWith("day:")) g(l.d).rt.push({ k: l.ex.slice(4), short: !!l.short, x: H.fxSes?.(l.ss) }); else g(l.d).sets.push(l); });
+  planHist().forEach((h) => { if (set.has(h.d)) g(h.d).plan.push(h); });
+  (Array.isArray(f.ses) ? f.ses : []).forEach((x) => { if (x && x.end === "said" && set.has(x.d)) g(x.d).said = 1; });
   (Array.isArray(f.checks) ? f.checks : []).forEach((c) => { if (c && set.has(c.d) && c.a) g(c.d).chk.push(c); });
   (Array.isArray(S().trk?.log) ? S().trk.log : []).forEach((e) => { if (e && e.k === "move" && !e.auto && !e.fx && set.has(e.d)) g(e.d).tap++; });
   const mv = S().mv?.d && typeof S().mv.d === "object" ? S().mv.d : {};
@@ -293,9 +297,10 @@ function fDays(Ds) {
 const nRec = (x) => x.sets.length + x.rt.length + x.plan.length + x.tap;
 const stp = (r) => r ? (r.n != null ? +r.n : (+r.w || 0)) : 0;
 function setTxt(l) { return `${exN(l.ex)}${l.set ? `, set ${l.set}` : ""}: ${l.secs != null ? `${l.secs} sec` : l.reps != null ? pl(+l.reps, "rep") : "done"}${l.wt ? `, ${l.wt} lb` : ""}`; }
+function amtTxt(x) { if (!x || !Array.isArray(x.did)) return "amount not recorded"; const act = x.act && typeof x.act === "object" ? Object.entries(x.act) : []; return `${x.did.length} of ${x.s?.length || 0} ${x.k === "opt" ? "movements" : "steps"} done${x.st?.length ? `, ${x.st.length} partly` : ""}${x.sk?.length ? `, ${x.sk.length} skipped` : ""}${x.end === "stop" ? (x.auto ? ", not finished" : ", stopped early") : ""}${act.length ? ` (amounts entered: ${act.map(([k, v]) => `${H.exName?.(k) || k} ${v?.[0]} x ${v?.[1]}`).join(", ")})` : ""}`; }
 function fLine(x) {
   const by = {}; x.sets.forEach((l) => { const k = exN(l.ex); (by[k] ||= []).push(l.secs != null ? `${l.secs} sec` : l.reps != null ? `${l.reps}` : "done"); });
-  return [...x.rt.map((r) => `${r.k === "am" ? "morning" : r.k === "pm" ? "night" : r.k} stretch${r.short ? " (short version)" : ""}`), ...x.plan.map((h) => `starter plan session ${h.n}${h.moves != null ? `, ${pl(+h.moves, "move")}` : ""}`),
+  return [...x.rt.map((r) => `${r.k === "am" ? "morning" : r.k === "pm" ? "night" : r.k === "opt" ? "optional workout" : r.k}${r.k === "opt" ? "" : " stretch"}${r.short ? " (short version)" : ""}, ${amtTxt(r.x)}`), ...x.plan.map((h) => `starter plan session ${+h.n + 1}, ${h.of ? `${h.moves} of ${h.of} movements done${h.end === "full" ? "" : ", stopped early"}` : +h.moves ? pl(+h.moves, "move") : "amount not recorded"}`), x.said ? "starter plan checked off on the List, movements not recorded" : "",
     ...Object.entries(by).map(([k, v]) => `${k} ${pl(v.length, "set")} (${v.join(", ")}${x.sets.find((l) => exN(l.ex) === k && l.reps != null) ? " reps" : ""})`), x.tap ? `Move tapped ${pl(x.tap, "time")}` : "",
     x.mv ? [stp(x.mv) ? `${stp(x.mv).toLocaleString()} steps${x.mv.n != null ? " (typed in)" : " (counted in walk mode)"}` : "", x.mv.su ? `stood up ${pl(+x.mv.su, "time")}` : "", x.mv.am ? `${x.mv.am} active minutes` : ""].filter(Boolean).join(", ") : "",
     ...x.chk.map((c) => `fitness check: ${chk(c) || "started, no results saved"}`)].filter(Boolean).join("; ");
@@ -351,7 +356,7 @@ function fxGlance(Ds, m) {
   const recD = Object.keys(rv).length;
   const chart = recD ? RP.series({ days: Ds, val: rv, label: "Exercise records per day: sets, stretch routines, plan sessions and Move taps", agg: "sum", aggW: "total", bar: true })
     : St.length ? RP.series({ days: Ds, val: Object.fromEntries(St.map((x) => [x.d, stp(x.mv)])), label: "Steps per day", unit: " steps", agg: "avg", aggW: "average", bar: true }) : "";
-  const facts = !n ? [] : [recD ? `Exercise recorded on ${recD} of ${Ds.length} days: ${pl(R.reduce((a, x) => a + x.sets.length, 0), "set")}, ${pl(R.reduce((a, x) => a + x.rt.length, 0), "stretch routine")}, ${pl(R.reduce((a, x) => a + x.plan.length, 0), "plan session")}.` : "No exercise records in this range.",
+  const facts = !n ? [] : [recD ? `Exercise recorded on ${recD} of ${Ds.length} days: ${pl(R.reduce((a, x) => a + x.sets.length, 0), "set")}, ${pl(R.reduce((a, x) => a + x.rt.length, 0), "routine")}, ${pl(R.reduce((a, x) => a + x.plan.length, 0), "plan session")}.` : "No exercise records in this range.",
     St.length ? `Steps on ${St.length} of ${Ds.length} days: average ${Math.round(avg(St.map((x) => stp(x.mv)))).toLocaleString()} on days with a count.` : "No step counts in this range.",
     C.length ? `Fitness check on ${fmt(C[C.length - 1].d)}. Results are under Understand.` : "No fitness check in this range."];
   return RP.glance({ head: n ? `Exercise, last ${RPN.find((r) => r[0] === rpR)[1]}` : "No exercise records in this range yet", chart, facts, q: qOf("fx"),
@@ -359,12 +364,13 @@ function fxGlance(Ds, m) {
 }
 function fxUnd(Ds, m) {
   const R = Object.values(m), n = R.length; if (!n) return `<p class="muted sm">Nothing recorded in this range.</p>`;
-  const kinds = [["Single exercises", R.filter((x) => x.sets.length).length], ["Stretch routines", R.filter((x) => x.rt.length).length], ["Starter plan sessions", R.filter((x) => x.plan.length).length], ["Move taps", R.filter((x) => x.tap).length], ["Steps, stand-ups or active minutes", R.filter((x) => x.mv).length], ["Fitness check", R.filter((x) => x.chk.length).length]].filter((k) => k[1]);
+  const kinds = [["Single exercises", R.filter((x) => x.sets.length).length], ["Stretch routines", R.filter((x) => x.rt.some((q) => q.k !== "opt")).length], ["Optional workout", R.filter((x) => x.rt.some((q) => q.k === "opt")).length], ["Starter plan sessions", R.filter((x) => x.plan.length).length], ["Move taps", R.filter((x) => x.tap).length], ["Steps, stand-ups or active minutes", R.filter((x) => x.mv).length], ["Fitness check", R.filter((x) => x.chk.length).length]].filter((k) => k[1]);
   const ex = {}; R.forEach((x) => x.sets.forEach((l) => { const k = exN(l.ex), e = (ex[k] ||= { s: 0, r: 0, t: 0, d: new Set(), w: 0 }); e.s++; e.d.add(x.d); if (l.reps != null) e.r += +l.reps || 0; if (l.secs != null) e.t += +l.secs || 0; if (l.wt) e.w = Math.max(e.w, +l.wt); }));
   const St = R.filter((x) => stp(x.mv) > 0).map((x) => stp(x.mv)), SU = R.filter((x) => x.mv?.su), AM = R.filter((x) => x.mv?.am);
   const C = R.flatMap((x) => x.chk), prev = fDays(dList(rpR, rpR)), pn = Object.values(prev).filter((x) => nRec(x)).length, cn = R.filter((x) => nRec(x)).length;
   return `<h3>Kinds of activity</h3>${RP.bars(kinds, n, "days")}<p class="muted sm">Out of ${pl(n, "day")} with a record. One day can have several kinds, so these don't add up to ${n}.</p>
     ${Object.keys(ex).length ? `<h3>Exercises logged</h3><table class="rp-cmp"><thead><tr><th scope="col">Exercise</th><th scope="col">Sets</th><th scope="col">Totals</th></tr></thead><tbody>${Object.entries(ex).sort((a, b) => b[1].s - a[1].s).map(([k, e]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(e.s)} on ${pl(e.d.size, "day")}</td><td>${[e.r ? pl(e.r, "rep") : "", e.t ? `${esc(e.t)} sec held` : "", e.w ? `up to ${esc(e.w)} lb` : ""].filter(Boolean).join(", ") || "done"}</td></tr>`).join("")}</tbody></table>` : ""}
+    ${(() => { const q = H.fxRec?.(Ds); return q ? `<h3>Recovery after workouts</h3><ul>${q.counts.map((c) => `<li>${esc(c)}</li>`).join("")}</ul><details class="fold"><summary>Each workout and what followed</summary><ul>${q.rows.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></details><p class="muted sm">${esc(q.note)}</p>` : ""; })()}
     <h3>Steps and moving around</h3>${St.length ? `<p class="sm">Steps on ${St.length} of ${Ds.length} days: average ${Math.round(avg(St)).toLocaleString()}, lowest ${Math.min(...St).toLocaleString()}, highest ${Math.max(...St).toLocaleString()} on days with a count.</p>${RP.series({ days: Ds, val: Object.fromEntries(R.filter((x) => stp(x.mv) > 0).map((x) => [x.d, stp(x.mv)])), label: "Steps per day", unit: " steps", agg: "avg", aggW: "average", bar: true })}` : `<p class="muted sm">No step counts in this range.</p>`}
     ${SU.length ? `<p class="sm">Stand-ups on ${SU.length} days, ${SU.reduce((a, x) => a + (+x.mv.su || 0), 0)} in all.</p>` : ""}${AM.length ? `<p class="sm">Active minutes on ${AM.length} days, ${AM.reduce((a, x) => a + (+x.mv.am || 0), 0)} in all.</p>` : ""}
     <p class="muted sm">Steps are typed in from the phone or counted in walk mode. Phones often undercount slow or cane-assisted steps.</p>
@@ -379,7 +385,7 @@ function fullTxt() {
   const L = [...head, ...(H.medLines?.(from) || [])];
   if (qOf("hx") && xInc.hx) L.push(`My health question or goal: ${qOf("hx")}`); if (qOf("fx") && xInc.fx) L.push(`My exercise question or goal: ${qOf("fx")}`);
   if (xInc.hx) { const ks = Ds.filter((d) => mh[d]); L.push("", `HEALTH (${ks.length} of ${Ds.length} days with a record)`, ...ks.map((d) => `${fmt(d)}: ${hLine(mh[d]) || "check-in with no ratings"}${mh[d].notes.length ? `\n   Notes: ${mh[d].notes.join("; ")}` : ""}`), ...(H.painLines?.(from) || []), ...(H.trkLines?.(from) || []), ...(H.dcLines?.(from) || [])); }
-  if (xInc.fx) { const ks = Ds.filter((d) => mf[d]); L.push("", `EXERCISE (${ks.length} of ${Ds.length} days with a record)`, ...ks.map((d) => `${fmt(d)}: ${fLine(mf[d])}`), ...mfSets(Ds, mf)); }
+  if (xInc.fx) { const ks = Ds.filter((d) => mf[d]); L.push("", `EXERCISE (${ks.length} of ${Ds.length} days with a record)`, ...ks.map((d) => `${fmt(d)}: ${fLine(mf[d])}`), ...mfSets(Ds, mf), ...(() => { const q = H.fxRec?.(Ds); return q ? ["", "Recovery after workouts, from my own answers:", ...q.counts, ...q.rows.map((x) => `   ${x}`), q.note] : []; })()); }
   if (!xInc.hx && !xInc.fx) L.push("", "Nothing picked to include.");
   return L.filter((x, i) => x !== "" || (L[i - 1] !== "" && i)).join("\n");
 }

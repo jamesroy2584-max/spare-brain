@@ -868,7 +868,7 @@ body[data-view="money"] .also { margin-top: 18px; }
 .fx-calg i.on { background: color-mix(in srgb, var(--acc) 30%, var(--s1)); border-color: var(--acc); color: var(--tx); font-weight: 700; }
 .fx-calg i.plan { background: color-mix(in srgb, var(--good) 30%, var(--s1)); border-color: var(--good); color: var(--tx); font-weight: 700; }
 .fx-calg i.now { outline: 2px solid var(--tx); outline-offset: 1px; }
-.fx-calg i.fut { opacity: .35; }
+.fx-calg i.fut { opacity: .75; }
 .fx-key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin: 0 2px 0 8px; vertical-align: 0; }
 .fx-key.on { background: var(--acc); } .fx-key.plan { background: var(--good); }
 /* v67 fitness check */
@@ -3361,3 +3361,24 @@ label.btn:has(input.sr) { position: relative; } label.btn:has(input.sr:focus-vis
 .cats-l { list-style: none; margin: 8px 0 0; padding: 0; } .cats-l li { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--line); } .cats-l li > span:first-child { display: flex; flex-wrap: wrap; gap: 4px 12px; min-width: 0; } .cats-l .cat, .task-m .cat, .chips.filt button, #f-cat button { max-width: 100%; overflow-wrap: anywhere; } .cats-a { display: flex; gap: 8px; } .cats-a .btn { min-height: 44px; }
 .cats-err { margin: 0; font-weight: 600; } .cats-err:empty { display: none; } .cats-err::before { content: "Not yet. "; }
 .tk-pd { margin: 8px 0 0; display: grid; gap: 4px; } .tk-pd div { display: flex; flex-wrap: wrap; gap: 2px 8px; } .tk-pd dt { color: var(--mu); } .tk-pd dt::after { content: ":"; } .tk-pd dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+
+/* Optional workout, recovery question, plan check */
+.fx-opt h2, .fx-rec h2, .fx-offer h2 { margin: 2px 0 6px; }
+.fx-fs { border: 1px solid var(--line); border-radius: 12px; padding: 8px 14px; margin: 16px 0; min-width: 0; }
+.fx-fs legend { font-weight: 700; padding: 0 6px; }
+.fx-rad { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; min-height: 44px; cursor: pointer; }
+.fx-rad input { width: 24px; height: 24px; flex: none; margin: 0; accent-color: var(--acc); }
+.fx-rad span span { display: block; }
+.fx-ml { padding-left: 22px; }
+.fx-ml li { margin: 14px 0; }
+.fx-ov { border: 1px solid var(--line); border-radius: 8px; padding: 1px 7px; }
+.fx-setv .fx-num input, .dy-act input, .fx-askl input, .fx-short input { width: 84px; min-height: 44px; }
+.fx-add { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.fx-add .fld { flex: 1 1 200px; min-width: 0; }
+.fx-add select { width: 100%; min-height: 44px; }
+.fx-sub2 { margin-left: 22px; }
+.fx-now .lnk, .fx-opt .lnk, .fx-sesb .lnk, .fx-rec .lnk, .fx-offer .lnk { min-height: 44px; }
+#st-msg:empty { display: none; }
+.fx-short { margin-top: 16px; } .fx-add ~ p { margin-top: 12px; }
+.fx-rec .chips + p, .fx-rec .chips + .cta-row, .fx-offer .cta-row, .fx-tm .cta-row { margin-top: 14px; }
+.dy .fx-tm { margin-bottom: 14px; }
