@@ -8,6 +8,7 @@ const FCAT = [
   ["seat", "Seated & adaptive", "Chair, bed, or wheelchair. Good for bad days and low energy."],
   ["bal", "Balance", "Fewer falls. Always next to a counter, with a chair behind you."],
   ["body", "Bodyweight", "No gear. Wall and counter versions first."],
+  ["sh", "Shoulders & wall moves", "Gentle shoulder and upper back movement at a wall, table or counter."],
   ["kb", "Kettlebell", "Start lighter than you think. Form first, weight later."],
   ["band", "Bands", "Light, cheap, and kind to joints. Most work sitting down."],
   ["yoga", "Yoga & stretch", "Slow holds. Stretch to mild pull, never pain."],
@@ -69,6 +70,15 @@ const EX = [
   ["bdcurl", "band", "Band curl", "r", 3, 12, "seat", "Stand or sit on the band. Curl your hands to your shoulders, lower slowly.", "", ""],
   ["bdleg", "band", "Band leg press", "rs", 2, 10, "seat", "Band around one foot, ends in your hands. Bend the knee in, then push the foot out.", "", ""],
   ["bdside", "band", "Band side step", "r", 2, 10, "stand", "Loop around your legs above the knees. Small steps sideways along the counter.", "No band.", "Hold the counter."],
+  ["bander", "band", "Band shoulder outward turn", "rs", 3, 8, "stand", "Loop the band on a doorknob or something that won't move. Stand side-on and hold it in the far hand, elbow bent and tucked at your side. Turn your forearm outward slowly, then return slowly.", "Lighter band, or a smaller turn.", "It shouldn't hurt while you do it. Keep the elbow at your side."],
+  ["monster", "band", "Monster walk", "r", 2, 10, "stand", "Loop around your legs just above the knees. Bend your knees a little and stay there. Step forward and out on a diagonal with one foot, then the other. Count each step.", "Smaller steps, or a lighter band. Keep the band above the knees, not lower.", "Keep some tension in the band and don't let your knees fall inward. Walk beside a counter if you need a hand on something."],
+  // Shoulder and wall moves. Sources and limits are in INFO below.
+  ["wallang", "sh", "Back-to-wall angels", "r", 2, 8, "stand", "Stand with your back on the wall, feet where they feel steady. Rest the backs of your hands and arms on the wall, hands about head height. Slide them up toward the ceiling, then slowly back down.", "Slide only partway.", "Keep your shoulders low, no shrugging."],
+  ["wallslide", "sh", "Facing-wall slide", "r", 2, 8, "stand", "Face the wall. Put the little-finger edge of both hands on it at about shoulder height, thumbs toward you. Push gently and slide up and slightly outward. Come back down, still pushing lightly.", "Slide a shorter way. A cloth under your hands can help them glide.", "Don't force it. Your palms don't go flat on the wall."],
+  ["tabslide", "sh", "Supported table slide", "r", 2, 8, "seat", "Sit in front of a table with both hands on a towel. Lean forward and slide both hands away from you, then slowly slide back.", "Slide a shorter way.", "Go as far as you can without hiking your shoulders up."],
+  ["pend", "sh", "Shoulder pendulum", "rs", 2, 10, "stand", "Lean forward with one hand on a counter or table. Let the other arm hang loose. Swing it gently forward and back, then side to side, then in circles.", "Smaller swings. Bigger circles are harder.", "Don't round your back or lock your knees."],
+  ["isoer", "sh", "Still wall press, outward", "hs", 2, 10, "stand", "Stand side-on to a wall. Keep your upper arm at your side and your elbow bent at a right angle. Press the back of your hand into the wall. Nothing moves.", "Press more lightly, or do it sitting beside the wall.", "Your elbow stays at your side."],
+  ["wpass", "bal", "One-leg stand with ball pass", "hs", 2, 10, "stand", "Stand next to a counter or in a corner, in flat shoes that grip. Lift one foot, clear of the other leg. Pass a light ball or object slowly around your waist, hand to hand. Look straight ahead. Change direction next time.", "", "Keep the standing knee soft and don't look down. The source says to stay with a supported one-leg stand, and ask a physical therapist first, if you fell in the past year, feel unsteady, have low bone density, or take medicine that makes you drowsy or dizzy. A counter nearby isn't support while both hands are busy."],
   ["catcow", "yoga", "Cat-cow", "r", 2, 8, "floor", "On hands and knees. Breathe in and drop your belly. Breathe out and round your back.", "Seated cat-cow.", ""],
   ["child", "yoga", "Child's pose", "h", 1, 30, "floor", "Knees wide, sit back toward your heels, arms forward. Breathe.", "Pillow under your hips or chest.", ""],
   ["downdog", "yoga", "Down dog", "h", 3, 20, "floor", "From hands and knees, lift your hips up and back. Knees can stay bent.", "Hands on a counter instead.", ""],
@@ -105,6 +115,34 @@ const EX = [
   ["brisk", "cardio", "Brisk walk", "h", 1, 600, "stand", "Walk fast enough that talking takes effort but you can still do it. Swing your arms.", "Easy walk instead.", "Somewhere cool and flat. Turn back before you're tired."],
   ["runwalk", "cardio", "Walk-run intervals", "h", 6, 45, "stand", "Jog easy for the timer, then walk during the rest. A jog is barely faster than a walk; that's fine. Each set is one round.", "Shorter jogs, longer walks. Or brisk walk only.", "Good shoes, flat ground, somewhere cool. Stop for chest pain or dizziness."],
 ].map(([id, cat, name, type, sets, amt, pos, how, easy, watch]) => ({ id, cat, name, type, sets, amt, pos, how, easy, watch }));
+/* Card details that don't fit the first view, plus what search and filters use.
+   aka = other names people search for, goal = what the movement works on (never a diagnosis or a promise), setup, v = versions you can say you did,
+   ld = optional weight field, alt = different moves with their own log, src = where the steps come from, lim = what the source does and doesn't show. */
+const EXAMPLE = "The sets and amounts are examples from this app, not a dose from the source.";
+const FULLP = [["full", "Full slide"], ["part", "Partway slide"]];
+const INFO = {
+  wallang: { aka: "wall angels, wall slide, snow angels, scapular wall slide", goal: "Shoulder and upper back movement overhead.", setup: "A clear stretch of wall. Your feet can be a little way out from it.", v: FULLP, src: [["Hinge Health, wall angels", "https://www.hingehealth.dev/resources/articles/how-to-do-wall-angels/"], ["Royal Papworth Hospital NHS leaflet", "https://royalpapworth.nhs.uk/application/files/1316/9349/7414/PI_155_Physiotherapy_information_after_pectus_surgery_vs1.pdf"]], lim: "The hospital leaflet is for people after chest surgery, so it backs up the movement, not a benefit for everyone. " + EXAMPLE },
+  wallslide: { aka: "wall slides, forearm wall slide, serratus slide, wall angels facing the wall", goal: "Raising your arms with light pressure through your hands.", setup: "Stand close enough to reach the wall with bent elbows.", v: FULLP, src: [["Wrightington, Wigan and Leigh NHS leaflet, June 2024, review date June 2026", "https://www.wwl.nhs.uk/media/.leaflets/66fa976d7ebee4.97104269.pdf"], ["NHS Ayrshire & Arran, weak and painful shoulder", "https://www.nhsaaa.net/wp-content/uploads/section-1-weak-and-painful-shoulder.pdf"]], lim: "The first leaflet's review date has passed. That alone doesn't mean the move is wrong, or that the hospital still recommends it. " + EXAMPLE },
+  tabslide: { aka: "table slides, towel slide, shoulder flexion slide", goal: "Reaching forward with the table holding the weight of your arms.", setup: "A steady chair and a smooth table. A small towel helps your hands glide.", v: [["sit", "Sitting"], ["stand", "Standing"]], src: [["Leicestershire Partnership NHS leaflet", "https://www.leicspart.nhs.uk/wp-content/uploads/2026/09/LPT-CHSMSK31-Soft-Tissue-Injuries-Shoulder.pdf"], ["NHS Dynamic Health, shoulder pain", "https://dynamichealth.nhs.uk/help-and-advice/shoulder-pain/"]], lim: "These are general shoulder leaflets, not advice about your shoulder. " + EXAMPLE },
+  pend: { aka: "pendulum, codman, arm swings, hanging arm circles", goal: "Loose shoulder movement with the arm hanging.", setup: "A counter or table that won't move, at a height you can lean on.", src: [["American Academy of Orthopaedic Surgeons, shoulder program", "https://www.orthoinfo.org/bodypart/shoulder/rotator-cuff-and-shoulder-conditioning-program/"], ["NHS Dynamic Health, shoulder pain", "https://dynamichealth.nhs.uk/help-and-advice/shoulder-pain/"]], lim: "The 2 sets of 10 come from the first source's general program, which it says to do with a doctor's guidance. It isn't set for you." },
+  isoer: { aka: "isometric external rotation, rotator cuff press, static shoulder rotation", goal: "Working the outward-turning shoulder muscles without moving the arm.", setup: "Stand or sit beside a wall. No wall: hold your wrist with your other hand and press outward against it.", src: [["NHS Ayrshire & Arran, weak and painful shoulder", "https://www.nhsaaa.net/wp-content/uploads/section-1-weak-and-painful-shoulder.pdf"], ["Wrightington, Wigan and Leigh NHS leaflet, June 2024, review date June 2026", "https://www.wwl.nhs.uk/media/.leaflets/66fa976d7ebee4.97104269.pdf"]], lim: "The second leaflet's review date has passed, which alone doesn't show the move is wrong or still recommended. " + EXAMPLE },
+  bander: { aka: "external rotation, rotator cuff band, resisted shoulder rotation", goal: "Turning the shoulder outward against light resistance.", setup: "A band about 3 feet long, tied in a loop on something that won't move. Pull on it once to check it holds. A small folded towel under your elbow is shown in the picture and is optional.", src: [["American Academy of Orthopaedic Surgeons, shoulder program", "https://www.orthoinfo.org/bodypart/shoulder/rotator-cuff-and-shoulder-conditioning-program/"]], lim: "The 3 sets of 8 come from that general program, which it says to do with a doctor's guidance. It isn't set for you." },
+  monster: { aka: "monster walks, diagonal band walk, zigzag band walk, glute walk", goal: "Hip and buttock muscles while you walk.", setup: "A loop band and a few clear steps of floor.", src: [["2025 research review of banded walks", "https://pmc.ncbi.nlm.nih.gov/articles/PMC12372021/"]], lim: "The review looked at how hard muscles work, not at pain relief. It's a different move from the Band side step, with its own log. " + EXAMPLE },
+  wpass: { aka: "single leg pass, around the world, weight pass, ball pass around waist", goal: "Balancing on one leg while your arms are busy.", setup: "A light ball or household object you can hold in one hand.", ld: 1, one: "1leg", alt: ["bone", "btandem", "bstand", "bshift"], src: [["Pocket Physio, single leg balance with ball pass", "https://pocketphysio.app/exercises/single-leg-balance-with-ball-pass/"], ["British Heart Foundation, balance exercises", "https://www.bhf.org.uk/informationsupport/heart-matters-magazine/activity/balance-exercises"]], lim: "The source uses a light ball. It doesn't give a weight to aim for, and this app doesn't suggest one. Versions with a toe down or both feet down aren't here, because no source for them has been checked. " + EXAMPLE },
+  bdside: { aka: "lateral band walk, sideways band walk, crab walk" },
+  clam: { aka: "clam, hip opener, glute" }, sideab: { aka: "side leg raise lying down, hip abduction" }, bside: { aka: "hip abduction, standing side kick" }, bback: { aka: "hip extension, standing kickback, glute" }, bridge: { aka: "hip bridge, bridges, hip lift" }, sideer: { aka: "hip external rotation" },
+  bdrow: { aka: "seated row, upper back row" }, bdpull: { aka: "band pull apart, upper back" }, sblade: { aka: "scapular squeeze, scapula retraction, posture" }, pretract: { aka: "scapular retraction, prone" }, chest: { aka: "pec stretch, doorway stretch" }, bone: { aka: "single leg stance, stand on one leg" },
+};
+const AREAS = { hip: ["Hips", "clam sideab bside bback bridge sideer bdside monster fig4 sknee"], sh: ["Shoulders and upper back", "wallang wallslide tabslide pend isoer bander bdrow bdpull sblade pretract proneY proneT proneI chest sroll scatcow sarm carms wallpush spress"], bal: ["Balance", "bstand bone bheel bside bback bshift btandem wpass"], leg: ["Legs", "smarch slegext shover stoe sheel sknee heelslide sit2stand squat split bridge calf stepup lunge bdleg bdside monster ham kbdead kbgob"], core: ["Core", "slean plank deadbug curlup sideplank pbreath"], hf: ["Hands and feet", "shand spalm sankle stoe sheel"], loose: ["Loosen up", "sroll scatcow catcow child downdog cobra ham fig4 chest neck sfold sbend twist reach kneechest kneerock tabslide pend sankle"] };
+const inArea = Object.fromEntries(Object.entries(AREAS).map(([k, [, v]]) => [k, new Set(v.split(" "))]));
+const WALLT = new Set("wallang wallslide tabslide isoer wallpush chest".split(" ")), LOAD = new Set(["wpass"]), HAND = new Set("bstand bone bheel bside bback bshift btandem wallpush cpush squat split calf stepup bdside cmarch pend wallang wallslide isoer kbrow".split(" "));
+const GEAR = { none: "No equipment", wall: "Wall, table or door frame", band: "Band", weight: "Weight or ball" }, SUP = { sit: "Sitting", lie: "Lying or on the floor", hold: "Standing, touching something steady", free: "Standing without holding on" };
+const gearOf = (e) => e.cat === "band" ? "band" : e.cat === "kb" || LOAD.has(e.id) ? "weight" : WALLT.has(e.id) ? "wall" : "none";
+const supOf = (e) => e.pos === "seat" ? "sit" : e.pos !== "stand" ? "lie" : HAND.has(e.id) ? "hold" : "free";
+const vers = (e) => INFO[e?.id]?.v || [];
+const vName = (e, v) => ((vers(e).find(([k]) => k === v) || [])[1] || "").toLowerCase();
+const norm = (t) => String(t).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const HAY = Object.fromEntries(EX.map((e) => [e.id, norm([e.name, INFO[e.id]?.aka || "", INFO[e.id]?.goal || "", e.how, ...Object.entries(AREAS).filter(([k]) => inArea[k].has(e.id)).map(([, v]) => v[0])].join(" "))]));
 const exBy = (id) => EX.find((e) => e.id === id);
 const sided = (e) => e.type === "rs" || e.type === "hs";
 const isHold = (e) => e.type === "h" || e.type === "hs";
@@ -147,14 +185,16 @@ let fDay = null; // v196: daily stretch player {k, short, i, done}
 let fSess = null; // {id, sets, amt} when an exercise is opened from the plan
 
 const fit = () => { const s = H.S(); s.fit ||= {}; const f = s.fit; f.log ||= []; f.fav ||= []; f.set ||= {}; f.rest ??= 60; f.snd ??= true; f.buzz ??= true; return f; };
+let fQ = "", fArea = "", fGear = "", fSup = "", fHlpOn = false, fMore = false; // finding a move: plain text and optional filters
 let fCat = "", fNoFloor = false, fSeat = false, fEx = null, fAll = false; // v157: fAll = "Browse all moves" folded open
 const secs = (n) => n >= 60 ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}` : `${n} sec`;
 const amtLbl = (e, a) => isHold(e) ? (a >= 60 ? `${secs(a)} min` : `${a} sec`) : `${a}`;
 const plan = (e) => { const p = fit().set[e.id] || {}; return { sets: p.sets || e.sets, amt: p.amt || e.amt, wt: p.wt || "", pace: p.pace ?? (isHold(e) ? 0 : 3) }; };
 const planLbl = (e, p = plan(e)) => `${p.sets} ${p.sets === 1 ? "set" : "sets"} of ${amtLbl(e, p.amt)}${sided(e) ? " each side" : ""}`;
-const logLbl = (l, e) => (l.secs != null ? amtLbl(e, l.secs) : `${l.reps} reps`) + (l.wt ? ` at ${l.wt} lb` : "");
+const logLbl = (l, e) => (l.secs != null ? amtLbl(e, l.secs) : `${l.reps} reps`) + (l.wt ? ` at ${l.wt} lb` : "") + (vName(e, l.v) ? `, ${vName(e, l.v)}` : "");
 const today = () => isoOff(0);
-const dayLbl = (d) => d === today() ? "Today" : d === isoOff(-1) ? "Yesterday" : new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+const okDay = (d) => typeof d === "string" && /^\d{4}-\d\d-\d\d$/.test(d) && !isNaN(new Date(d + "T12:00"));
+const dayLbl = (d) => !okDay(d) ? "Date not recorded" : d === today() ? "Today" : d === isoOff(-1) ? "Yesterday" : new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
 
 // Sound and buzz
 let ac = null;
@@ -176,7 +216,9 @@ function logSet(e, n) {
   if (n <= 0) return;
   const ss = sesId(e.id), N = ss && fSess?.opt ? fit().now : null, dt = N ? lateAt({ d: N.d, t: Date.now() }) : 0; if (ss && !N) prog().dn = { ...dnOf(prog()), [e.id]: today() };
   if (!(ss && !N && saidSes(prog()))) H.moved?.(N?.id, dt); const mv = H.linkDone?.("move", dt); if (N && mv) N.mv = mv; // the same event as the workout or the List check-off it belongs to
-  fit().log.push({ id: uid(), ...(ss ? { ss } : {}), ex: e.id, d: today(), t: Date.now(), set: R.set, ...(isHold(e) ? { secs: n } : { reps: n }), ...(R.wt ? { wt: +R.wt } : {}) });
+  const B = ss ? null : libSes(e.id), sid = ss || B?.id, v = INFO[e.id]?.one || R.v, wt = INFO[e.id]?.ld ? R.ld : R.wt; // a version or weight is saved only if you gave one
+  fit().log.push({ id: uid(), ...(sid ? { ss: sid } : {}), ex: e.id, d: today(), t: Date.now(), set: R.set, ...(isHold(e) ? { secs: n } : { reps: n }), ...(wt ? { wt: +wt } : {}), ...(v ? { v } : {}) });
+  if (B) libSync(B.id);
   save();
 }
 function afterWork(e, ended) {
@@ -222,10 +264,11 @@ function vHome() {
   const f = fit(), L = f.log, tL = L.filter((l) => l.d === today()), tN = tL.filter((l) => !String(l.ex).startsWith("day:")).length, tR = tL.length - tN; /* v306: a finished routine is a session, not a set */
   const list = EX.filter((e) => (!fCat || e.cat === fCat) && (!fNoFloor || e.pos !== "floor") && (!fSeat || e.pos === "seat" || e.pos === "bed"));
   const favs = list.filter((e) => f.fav.includes(e.id));
-  const row = (e) => { const last = [...L].reverse().find((l) => l.ex === e.id); return `<li><button class="fx-row fx-hasth" data-fx="${esc(e.id)}">${window.NMFig ? `<span class="fx-th" aria-hidden="true">${NMFig.thumb(e.id)}</span>` : ""}<span class="fx-n">${esc(e.name)}</span><span class="fx-m">${esc(planLbl(e))} · ${POS[e.pos]}${last ? ` · last ${esc(dayLbl(last.d).toLowerCase())}` : ""}</span></button><button class="fx-fav" data-fxfav="${esc(e.id)}" aria-pressed="${f.fav.includes(e.id)}" aria-label="${f.fav.includes(e.id) ? "Remove from" : "Add to"} favorites: ${esc(e.name)}">${f.fav.includes(e.id) ? "★" : "☆"}</button></li>`; };
+  const row = (e) => { const last = [...L].reverse().find((l) => l.ex === e.id); return `<li><button class="fx-row fx-hasth" data-fx="${esc(e.id)}">${window.NMFig ? `<span class="fx-th" aria-hidden="true">${NMFig.thumb(e.id)}</span>` : ""}<span class="fx-n">${esc(e.name)}</span><span class="fx-m">${esc(planLbl(e))} · ${POS[e.pos]}${last ? ` · last ${esc(dayLbl(last.d).toLowerCase())}` : ""}${hlp().includes(e.id) ? " · helped before" : ""}</span></button><button class="fx-fav" data-fxfav="${esc(e.id)}" aria-pressed="${f.fav.includes(e.id)}" aria-label="${f.fav.includes(e.id) ? "Remove from" : "Add to"} favorites: ${esc(e.name)}">${f.fav.includes(e.id) ? "★" : "☆"}</button></li>`; };
+  fRow = row;
   const groups = FCAT.filter(([k]) => !fCat || k === fCat).map(([k, h, d]) => { const G = list.filter((e) => e.cat === k); return G.length ? `<section class="fx-sec"><h2>${h}</h2><p class="muted sm">${d}</p><ul class="fx-list">${G.map(row).join("")}</ul></section>` : ""; }).join("");
   const days = [...new Set([...L].reverse().map((l) => l.d))].slice(0, 7);
-  const hist = days.length ? `<details class="fx-hist"><summary>Recent workouts</summary>${days.map((d) => { const D = L.filter((l) => l.d === d), by = {}; D.forEach((l) => (by[l.ex] ||= []).push(l)); return `<h3>${esc(dayLbl(d))}</h3><ul>${Object.entries(by).map(([id, A]) => { const e = exBy(id); if (!e && DAY[id.slice(4)]) return A.map((l) => `<li><b>${esc(DAY[id.slice(4)].name)}</b>${l.short ? " (bad day version)" : ""}: ${esc(sesTxt(sesOf(l.ss)))}</li>`).join(""); if (id === "day:opt") return A.map((l) => `<li><b>Optional workout</b>: ${esc(sesTxt(sesOf(l.ss)))}</li>`).join(""); return e ? `<li><b>${esc(e.name)}</b> ${A.length} set${A.length === 1 ? "" : "s"}: ${A.map((l) => esc(logLbl(l, e))).join(", ")}</li>` : ""; }).join("")}</ul>`; }).join("")}</details>` : "";
+  const hist = days.length ? `<details class="fx-hist"><summary>Recent workouts</summary>${days.map((d) => { const D = L.filter((l) => l.d === d), by = Object.create(null); D.forEach((l) => (by[l.ex] ||= []).push(l)); return `<h3>${esc(dayLbl(d))}</h3><ul>${Object.entries(by).map(([id, A]) => { const e = exBy(id); if (!e && DAY[id.slice(4)]) return A.map((l) => `<li><b>${esc(DAY[id.slice(4)].name)}</b>${l.short ? " (bad day version)" : ""}: ${esc(sesTxt(sesOf(l.ss)))}</li>`).join(""); if (id === "day:opt") return A.map((l) => `<li><b>Optional workout</b>: ${esc(sesTxt(sesOf(l.ss)))}</li>`).join(""); return e ? `<li><b>${esc(e.name)}</b> ${A.length} set${A.length === 1 ? "" : "s"}: ${A.map((l) => esc(logLbl(l, e))).join(", ")}</li>` : ""; }).join("")}</ul>`; }).join("")}</details>` : "";
   const CATS = `<div class="chips fx-cats" role="radiogroup" aria-label="Category"><button role="radio" aria-checked="${!fCat}" data-fxcat="">All</button>${FCAT.map(([k, h]) => `<button role="radio" aria-checked="${fCat === k}" data-fxcat="${k}">${h}</button>`).join("")}</div>
     <div class="chips fx-flt" aria-label="Filters"><button aria-pressed="${fNoFloor}" data-fxf="floor">No getting on the floor</button><button aria-pressed="${fSeat}" data-fxf="seat">Sitting or lying only</button></div>`;
   return `<section class="fx">
@@ -246,6 +289,7 @@ function vHome() {
     ${choiceRow()}
     ${bodyBox()}
     ${favs.length ? `<section class="fx-sec"><h2>Favorites</h2><ul class="fx-list">${favs.map(row).join("")}</ul></section>` : ""}
+    ${findBox()}
     <details class="fx-all fold" id="fx-all"${fAll || fCat || fNoFloor || fSeat ? " open" : ""}><summary><b>Browse all moves</b> <span class="muted sm">${EX.length} moves, filters${prog() ? "" : ", starter plans"}, fitness check</span></summary>
     ${CATS}
     ${checkLine()}
@@ -255,6 +299,50 @@ function vHome() {
     </details>
     <p class="muted fine fx-src">Based on ${SRCS.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join(", ")}.</p>
   </section>`;
+}
+/* --- Find a move --- Search is plain text only. Filters are optional and nothing here decides what suits you. */
+let fRow = null;
+const hlp = () => Array.isArray(fit().hlp) ? fit().hlp : [];
+const finding = () => !!(fQ.trim() || fArea || fGear || fSup || fHlpOn);
+function found() {
+  const T = norm(fQ).split(" ").filter(Boolean).map((t) => t.length > 3 && t.endsWith("s") ? t.slice(0, -1) : t), nm = (e) => { const n = norm(e.name + " " + (INFO[e.id]?.aka || "")); return T.every((t) => n.includes(t)) ? 0 : 1; };
+  if (fQ.trim() && !T.length) return [];
+  return EX.filter((e) => T.every((t) => HAY[e.id].includes(t)) && (!fArea || inArea[fArea]?.has(e.id)) && (!fGear || gearOf(e) === fGear) && (!fSup || supOf(e) === fSup) && (!fHlpOn || hlp().includes(e.id)) && (!fNoFloor || e.pos !== "floor") && (!fSeat || e.pos === "seat" || e.pos === "bed")).sort((a, b) => T.length ? nm(a) - nm(b) : 0);
+}
+function findRes() {
+  if (!finding()) return ""; const L = found(), hid = [fNoFloor ? "no floor moves" : "", fSeat ? "sitting or lying only" : ""].filter(Boolean).join(", ");
+  return `<p class="sm" role="status">${L.length ? `${L.length} ${L.length === 1 ? "move" : "moves"} found` : "No moves match. Try fewer words or clear a filter"}${hid ? ` (your filter is on: ${hid})` : ""}. <button type="button" class="lnk" data-fxclr>Clear</button></p>${L.length ? `<ul class="fx-list">${L.map(fRow).join("")}</ul>` : ""}`;
+}
+function findBox() {
+  const sel = (id, lbl, v, O) => `<label class="fld"><span>${lbl}</span><select id="fx-s-${id}"><option value="">Any</option>${O.map(([k, l]) => `<option value="${k}"${v === k ? " selected" : ""}>${l}</option>`).join("")}</select></label>`;
+  return `<section class="fx-sec fx-find"><h2>Find a move</h2><label class="fld"><span class="sr">Search moves by name or body area</span><input id="fx-q" data-keep type="search" enterkeyhint="search" autocomplete="off" maxlength="60" placeholder="Name or body area, like wall or hip" value="${esc(fQ)}"></label>
+    <details class="fold fx-more" id="fx-more"${fMore || fArea || fGear || fSup || fHlpOn ? " open" : ""}><summary>More filters</summary><div class="fx-sels">${sel("area", "Area or goal", fArea, Object.entries(AREAS).map(([k, v]) => [k, v[0]]))}${sel("gear", "Equipment", fGear, Object.entries(GEAR))}${sel("sup", "Support", fSup, Object.entries(SUP))}</div>
+    <div class="chips fx-flt"><button type="button" aria-pressed="${fHlpOn}" data-fxhon>Helped me before</button></div><p class="muted sm">Groups are for finding moves. They don't say what's right for you.</p></details>
+    <div id="fx-res">${findRes()}</div></section>`;
+}
+function bRows(m) {
+  $$("[data-fxfav]", m).forEach((b) => b.onclick = () => { const f = fit(), id = b.dataset.fxfav, i = f.fav.indexOf(id); i < 0 ? f.fav.push(id) : f.fav.splice(i, 1); save(); paint(); });
+  $$("[data-fx]", m).forEach((b) => b.onclick = () => { stopTick(); wake(false); fEx = b.dataset.fx; fSess = null; R = null; render(); scrollTo(0, 0); });
+}
+function bFind(m) {
+  const q = $("#fx-q", m); if (!q) return;
+  const draw = () => { const r = $("#fx-res"); if (!r) return; r.innerHTML = findRes(); bRows(r); const c = $("[data-fxclr]", r); if (c) c.onclick = () => { fQ = fArea = fGear = fSup = ""; fHlpOn = false; paint(); setTimeout(() => { const i = $("#fx-q"); if (i) { i.value = ""; i.focus({ preventScroll: true }); } }, 0); }; };
+  q.oninput = () => { fQ = q.value.slice(0, 60); draw(); };
+  $("#fx-s-area", m).onchange = (e) => { fArea = AREAS[e.target.value] ? e.target.value : ""; draw(); }; $("#fx-s-gear", m).onchange = (e) => { fGear = GEAR[e.target.value] ? e.target.value : ""; draw(); }; $("#fx-s-sup", m).onchange = (e) => { fSup = SUP[e.target.value] ? e.target.value : ""; draw(); };
+  $("#fx-more", m).ontoggle = (e) => { fMore = e.target.open; };
+  const h = $("[data-fxhon]", m); h.onclick = () => { fHlpOn = !fHlpOn; h.setAttribute("aria-pressed", fHlpOn); draw(); };
+  draw();
+}
+/* "Last time" never passes one version off as another. Older sets have no version, and it says so. */
+function lastTxt(e) {
+  const L = [...fit().log].reverse().filter((l) => l.ex === e.id && l.d !== today()), V = vers(e); if (!L.length) return "";
+  const one = (l) => `(${dayLbl(l.d).toLowerCase()}): ${logLbl(l, e)}${V.length && !vName(e, l.v) ? ", version not recorded" : ""}`;
+  if (!V.length || !R.v) return `Last time ${one(L[0])}`;
+  const s = L.find((l) => l.v === R.v); return s ? `Last time, ${vName(e, R.v)} ${`(${dayLbl(s.d).toLowerCase()}): ${logLbl({ ...s, v: "" }, e)}`}` : `No ${vName(e, R.v)} recorded before today. Last time ${one(L[0])}`;
+}
+function moreInfo(e) {
+  const I = INFO[e.id]; if (!I?.src) return "";
+  return `<details class="fold fx-info"><summary>Setup, source and limits</summary><p class="sm"><b>Setup:</b> ${esc(I.setup)}</p><p class="sm"><b>Equipment:</b> ${GEAR[gearOf(e)]}. <b>Support:</b> ${SUP[supOf(e)]}.</p><p class="sm"><b>Steps based on:</b> ${I.src.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join("; ")}.</p><p class="sm muted">${esc(I.lim)} It isn't a treatment and may not suit you. If someone treating you gave you other instructions, use theirs.</p></details>`;
 }
 function runPanel(e) {
   const p = R, side = sided(e) ? (p.side ? "Second side" : "First side") : "";
@@ -286,21 +374,26 @@ function vEx(e) {
   if (!e) { fEx = null; return vHome(); }
   if (!R || R.ex !== e.id) R = newRun(e);
   const p = plan(e), f = fit(), tl = f.log.filter((l) => l.ex === e.id && l.d === today());
-  const prev = [...f.log].reverse().find((l) => l.ex === e.id && l.d !== today());
+  const I = INFO[e.id] || {}, V = vers(e), prev = lastTxt(e);
   const busy = !["idle", "done", "ready"].includes(R.phase);
   const num = (id, lbl, v, min, max, step = 1) => `<label class="fx-num"><span>${lbl}</span><span class="fx-step"><button type="button" data-fxstep="${id}" data-d="-${step}" aria-label="Less">−</button><input id="fx-${id}" inputmode="numeric" value="${esc(v)}" data-min="${min}" data-max="${max}" ${busy ? "disabled" : ""}><button type="button" data-fxstep="${id}" data-d="${step}" aria-label="More">+</button></span></label>`;
   return `<section class="fx fx-ex">
     <div class="g-toprow"><button class="btn ghost sm" id="fx-list" hidden>← ${fSess && fSess.id === e.id ? (fSess.opt ? "Workout" : "Starter plan") : "Exercise"}</button><span class="fx-tr">${H.hasLinked("ex:" + e.id) ? `<span class="muted sm">On your list</span>` : `<button class="btn ghost sm" data-fxlist="ex:${e.id}">Add to my list</button>`}<button class="btn ghost sm fx-fav2" data-fxfav="${esc(e.id)}" aria-pressed="${f.fav.includes(e.id)}">${f.fav.includes(e.id) ? "★ Favorite" : "☆ Favorite"}</button></span></div>
-    <p class="eyebrow">${esc(FCAT.find(([k]) => k === e.cat)[1])} · ${POS[e.pos]}</p><h1>${esc(e.name)}</h1>
+    <p class="eyebrow">${esc(FCAT.find(([k]) => k === e.cat)[1])} · ${POS[e.pos]}</p><h1>${esc(e.name)}</h1>${I.goal ? `<p class="fx-goal">${esc(I.goal)}</p>` : ""}${I.aka && I.src ? `<p class="muted sm">Also called: ${esc(I.aka)}</p>` : ""}
     ${window.NMFig ? NMFig.html(e.id, "How to do " + e.name) : ""}
     <p class="fx-how">${esc(e.how)}</p>
     ${e.easy ? `<p class="sm"><b>Easier:</b> ${esc(e.easy)}</p>` : ""}${e.watch ? `<p class="sm fx-watch"><b>Watch:</b> ${esc(e.watch)}</p>` : ""}
+    ${I.alt ? `<div class="fx-alts"><p class="sm"><b>Different moves with a hand on the counter.</b> Each keeps its own log.</p><div class="chips">${I.alt.map(exBy).filter(Boolean).map((x) => `<button type="button" data-fx="${x.id}">${esc(x.name)}</button>`).join("")}</div></div>` : ""}
+    ${moreInfo(e)}
+    <div class="chips fx-flt"><button type="button" data-fxhlp aria-pressed="${hlp().includes(e.id)}">Helped me before</button></div>
     ${fSess && fSess.id === e.id && (fSess.opt || prog()) ? `<p class="fx-pb sm"><b>${fSess.opt ? "Optional workout" : `Starter plan, week ${pWeek(prog().n) + 1}`}:</b> ${fSess.sets} ${fSess.sets === 1 ? "set" : "sets"} of ${esc(amtLbl(e, fSess.amt))}${sided(e) ? " each side" : ""}. Finish all sets to check it off.</p>` : ""}
-    ${prev ? `<p class="muted sm">Last time (${esc(dayLbl(prev.d).toLowerCase())}): ${esc(logLbl(prev, e))}</p>` : ""}
+    ${V.length ? `<div class="fld"><span id="fx-vl">Which version are you doing? Optional.</span><div class="chips" role="group" aria-labelledby="fx-vl">${V.map(([k, l]) => `<button type="button" data-fxv="${k}" aria-pressed="${R.v === k}">${l}</button>`).join("")}</div></div>` : ""}
+    ${prev ? `<p class="muted sm" id="fx-last">${esc(prev)}</p>` : ""}
     ${runPanel(e)}
     <div class="fx-set">
       ${num("sets", "Sets", R.sets, 1, 10)}${num("amt", isHold(e) ? "Seconds" : sided(e) ? "Reps each side" : "Reps", R.amt, 1, isHold(e) ? 1800 : 100, isHold(e) ? 5 : 1)}${e.cat === "kb" ? num("wt", "Weight (lb)", R.wt || 0, 0, 200, 5) : ""}
     </div>
+    ${I.ld ? `<label class="fld fx-ld"><span>Weight of the ball or object (lb). Optional, only if you know it.</span><input id="fx-ld" inputmode="decimal" autocomplete="off" maxlength="6" value="${esc(R.ld || "")}"></label>` : ""}
     ${isHold(e) ? "" : `<div class="fld"><span>Rep pace: the app beeps when it's time for the next rep. Beep every:</span><div class="chips" role="radiogroup" aria-label="Rep timer">${PACES.map(([v, l]) => `<button role="radio" aria-checked="${R.pace === v}" data-fxpace="${v}" ${busy ? "disabled" : ""}>${l}</button>`).join("")}</div></div>`}
     <div class="fld"><span>Rest between sets</span><div class="chips" role="radiogroup" aria-label="Rest">${RESTS.map((v) => `<button role="radio" aria-checked="${f.rest === v}" data-fxrest="${v}">${v < 60 ? v + " sec" : (v / 60) + " min"}</button>`).join("")}</div></div>
     <div class="chips fx-flt"><button aria-pressed="${esc(f.snd)}" data-fxsnd>Beeps</button><button aria-pressed="${esc(f.buzz)}" data-fxbuzz>Vibrate</button></div>
@@ -390,8 +483,7 @@ function bFit(m) {
   $$("[data-day]", m).forEach((b) => b.onclick = () => { leave(); open({ day: b.dataset.day }); render(); scrollTo(0, 0); });
   $$("[data-fxcat]", m).forEach((b) => b.onclick = () => { fCat = b.dataset.fxcat; render(); });
   $$("[data-fxf]", m).forEach((b) => b.onclick = () => { if (b.dataset.fxf === "floor") fNoFloor = !fNoFloor; else fSeat = !fSeat; render(); });
-  $$("[data-fxfav]", m).forEach((b) => b.onclick = () => { const f = fit(), id = b.dataset.fxfav, i = f.fav.indexOf(id); i < 0 ? f.fav.push(id) : f.fav.splice(i, 1); save(); paint(); });
-  $$("[data-fx]", m).forEach((b) => b.onclick = () => { fEx = b.dataset.fx; fSess = null; R = null; render(); scrollTo(0, 0); });
+  bRows(m); bFind(m);
   $$("[data-pmv]", m).forEach((b) => b.onclick = () => { const P = prog(), mv = pMoves(P.track, P.n).find((x) => x.id === b.dataset.pmv); fSess = mv; fEx = mv.id; R = null; render(); scrollTo(0, 0); });
   $$("[data-ptrack]", m).forEach((b) => b.onclick = () => { setProg({ track: b.dataset.ptrack, n: 0, done: [], hist: [], start: today() }); render(); $(".fx-plan")?.scrollIntoView({ block: "start" }); });
   $$("[data-pchk]", m).forEach((b) => b.onclick = () => { const P = prog(), id = b.dataset.pchk, i = P.done.indexOf(id); P.sid ||= uid(); if (i < 0) { P.done.push(id); dMark(P, id); } else P.done.splice(i, 1); save(); paint(); });
@@ -412,6 +504,9 @@ function bFit(m) {
   const pa = $("#fx-pagain", m); if (pa) pa.onclick = () => { const P = prog(); P.n = 9; P.done = []; P.lap = (P.lap || 0) + 1; save(); render(); };
   const e = fEx && exBy(fEx); if (!e) return;
   $("#fx-list", m).onclick = () => { const back = fSess; leave(); fEx = null; fSess = null; render(); if (back) $(".fx-plan")?.scrollIntoView({ block: "start" }); else scrollTo(0, 0); };
+  $$("[data-fxv]", m).forEach((b) => b.onclick = () => { const k = b.dataset.fxv; R.v = R.v === k ? "" : k; paint(); setTimeout(() => $(`[data-fxv="${k}"]`)?.focus({ preventScroll: true }), 0); });
+  const hb = $("[data-fxhlp]", m); if (hb) hb.onclick = () => { const f = fit(), L = f.hlp = [...hlp()], i = L.indexOf(e.id); i < 0 ? L.push(e.id) : L.splice(i, 1); save(); hb.setAttribute("aria-pressed", i < 0); toast(i < 0 ? "Marked. It's your own note, not proof that it works." : "Mark removed."); };
+  const ld = $("#fx-ld", m); if (ld) ld.onchange = () => { const s = ld.value.trim().replace(",", "."), n = Math.round(+s * 10) / 10; if (!s) { R.ld = ""; return; } if (!(n > 0 && n <= 200)) { ld.value = R.ld || ""; return toast("Use a number from 0.1 to 200, or leave it empty."); } R.ld = n; ld.value = n; };
   const go = $("#fx-go", m); if (go) go.onclick = () => begin(e);
   const tap = $("#fx-tap", m); if (tap) tap.onpointerdown = (ev) => { ev.preventDefault(); R.n++; beep(R.n >= R.amt ? 880 : 440, 0.06); buzz(20); paint(); setTimeout(() => $("#fx-tap")?.focus(), 0); };
   const side = $("#fx-side", m); if (side) side.onclick = () => { R.side = 1; beep(660, 0.15); paint(); };
@@ -431,7 +526,8 @@ function bFit(m) {
   $$("[data-fxrest]", m).forEach((b) => b.onclick = () => { fit().rest = +b.dataset.fxrest; save(); paint(); });
   const snd = $("[data-fxsnd]", m); if (snd) snd.onclick = () => { fit().snd = !fit().snd; save(); paint(); };
   const bz = $("[data-fxbuzz]", m); if (bz) bz.onclick = () => { fit().buzz = !fit().buzz; save(); paint(); };
-  $$("[data-fxdel]", m).forEach((b) => b.onclick = () => { const f = fit(), i = f.log.findIndex((l) => l.id === b.dataset.fxdel); if (i < 0) return; const [x] = f.log.splice(i, 1); save(); paint(); toast("Set deleted.", () => { f.log.splice(i, 0, x); save(); paint(); }); });
+  $$("[data-fxdel]", m).forEach((b) => b.onclick = () => { const f = fit(), i = f.log.findIndex((l) => l.id === b.dataset.fxdel); if (i < 0) return; const [x] = f.log.splice(i, 1), S0 = sesOf(x.ss), box = S0?.k === "one" ? JSON.stringify(S0) : ""; if (box) libSync(x.ss); save(); paint();
+    toast("Set deleted.", () => { const f = fit(); if (box && !sesOf(x.ss)) { const B = JSON.parse(box), o = arr(f.ses).find((q) => q.k === "one" && q.ex === B.ex && q.d === B.d); if (o) x.ss = o.id; else sesL().push(B); } f.log.splice(i, 0, x); if (box) libSync(x.ss); save(); paint(); }); });
 }
 function leave() { cStop(); fSess = fEx ? fSess : null; stopTick(); wake(false); if (R && !["idle", "done", "ready"].includes(R.phase)) R = null; }
 // 28-day activity calendar, Monday first
@@ -813,7 +909,7 @@ function vDay() {
     return `<section class="fx dy">${top}<p class="eyebrow">${esc(D.name)}</p><h1>${!x ? "Nothing saved" : x.end === "full" ? "Done." : "Saved."}</h1>
     ${x ? `<p><b>${esc(cap(sesTxt(x)))}.</b></p>${fDay.k === "am" ? `<p>Water next, if you haven't yet.</p>` : fDay.k === "pm" ? `<p>That's it for today. Lights down, phone away.</p>` : ""}<p class="muted sm">Logged on Exercise${fDay.cl ? " and checked off your list" : ""}. Doing part of it counts too.</p>` : `<p>No step was marked as done, so nothing was logged. That's fine.</p>`}
     ${am ? `<section class="fx-sec fx-tm"><h2>Keep going?</h2><p class="sm">Your optional workout is next if you want it. You've already moved today, so stopping here is fine.</p><div class="cta-row"><button class="btn primary" data-opgo="0">See the workout</button><button class="btn ghost" data-oppass>Not today</button></div></section>` : ""}
-    ${x && opt_ ? recCard("now", x.id) : ""}
+    ${x ? recCard("now", x.id) : ""}
     <div class="cta-row"><button class="btn ${am ? "ghost" : "primary"} lg" id="dy-x2">Back to Exercise</button></div></section>`; }
   const s = L[fDay.i], e = exBy(s[0]), opt1 = /if you want/.test(s[1]), a = A[s[0]], act = obj(fDay.act) && fDay.act[s[0]], tl = opt_ ? fit().log.filter((l) => l.ss === fDay.id && l.ex === s[0]).length : 0;
   return `<section class="fx dy">${top}<p class="eyebrow">${esc(D.name)} · ${fDay.i + 1} of ${n}</p><p class="dy-sec">${esc(s[1])}</p><h1 tabindex="-1" id="dy-h">${esc(e.name)}</h1>
@@ -914,10 +1010,17 @@ const lst = (k) => { const f = fit(); if (!Array.isArray(f[k])) f[k] = []; retur
 const sesL = () => lst("ses"), recL = () => lst("rec"), chL = () => lst("ch");
 const sesOf = (id) => id ? arr(fit().ses).find((x) => x.id === id) || null : null;
 const sesId = (ex) => { if (!fSess || fSess.id !== ex) return ""; if (fSess.opt) return fit().now?.id || ""; const P = prog(); return P ? (P.sid ||= uid()) : ""; };
+/* A library move can be a session of its own (k "one"), only while its recovery questions are on. One row per move per day; every set keeps its own entry, time, version and weight in fit.log.
+   If its last set is deleted, the row goes too, unless a recovery answer points at it. Then it stays, marked del. */
+function libSes(ex) { if (!rcv().lib) return null; let x = arr(fit().ses).find((q) => q.k === "one" && q.ex === ex && q.d === today()); if (!x) { x = { id: uid(), d: today(), t: Date.now(), k: "one", ex, s: [ex], did: [ex], sk: [], end: "sets" }; sesL().push(x); } return x; }
+function libSync(id) {
+  const x = sesOf(id); if (x?.k !== "one") return; const S = fit().log.filter((l) => l.ss === id), T = S.map((l) => l.t).filter(tOK);
+  if (S.length) { if (T.length) x.t = Math.max(...T); x.did = [x.ex]; delete x.del; } else if (recsFor(id).length) { x.did = []; x.del = 1; } else fit().ses = fit().ses.filter((q) => q !== x);
+}
 const progName = (k) => PROG[k]?.name || "Starter plan";
 const lenOf = (x, k) => Array.isArray(x[k]) ? x[k].length : 0;
 function sesTxt(x) {
-  if (!x) return "amount not recorded"; if (x.end === "said") return "checked off on the List, movements not recorded";
+  if (!x) return "amount not recorded"; if (x.k === "one") { const e = exBy(x.ex), S = fit().log.filter((l) => l.ss === x.id); return x.del ? "sets deleted, the answer is kept" : S.length && e ? `${S.length} ${S.length === 1 ? "set" : "sets"}: ${S.map((l) => logLbl(l, e)).join("; ")}` : "amount not recorded"; } if (x.end === "said") return "checked off on the List, movements not recorded";
   const w = x.k === "am" || x.k === "pm" ? "steps" : "movements", d = lenOf(x, "did"), n = lenOf(x, "s"), sk = lenOf(x, "sk"), st = lenOf(x, "st");
   return `${d} of ${n} ${w} done${st ? `, ${st} partly` : ""}${sk ? `, ${sk} skipped` : ""}${x.end === "stop" ? (x.auto ? ", not finished" : ", stopped early") : ""}${x.short && x.k === "opt" ? " (shorter version)" : ""}${x.pt ? ` (part ${x.pt} of 2)` : ""}`;
 }
@@ -992,9 +1095,11 @@ const RW = [["now", "Right after"], ["d1", "The next day"], ["d2", "About 2 days
 function vPref(top) {
   const r = rcv(), p = pfs(), P = prog(), m = fSet.pm ?? p.m;
   return `<section class="fx fx-setv">${top}<p class="eyebrow">Exercise</p><h1>Recovery questions and plan checks</h1><p class="muted">All optional. Each one works on its own.</p>
-    <h2>Recovery questions</h2><p class="muted sm">Feeling fine after a workout doesn't always mean the next days go fine. This asks how you are and whether you could do what you needed to. After the optional workout and starter plan sessions, not stretches. At most one card a day, plus one right after a workout.</p>
-    ${ckb("rc-on", r.on, "Ask me how I'm recovering")}${r.on ? `<div class="fx-sub2">${RW.map(([k, l]) => ckb("rc-" + k, r.w.includes(k), l)).join("")}</div>` : ""}
-    <p class="muted sm">While this is on, starter plan amounts stay where they are until you change them. Answers never change your plan.</p>
+    <h2>Recovery questions</h2><p class="muted sm">Feeling fine after a workout doesn't always mean the next days go fine. This asks how you are and whether you could do what you needed to. Pick what it asks about. At most one card a day, plus one right after you finish.</p>
+    ${ckb("rc-on", r.on, "Ask me how I'm recovering")}<p class="muted sm">After the optional workout and starter plan sessions.</p>
+    ${ckb("rc-str", r.str, "Ask after my morning and night stretches")}
+    ${ckb("rc-lib", r.lib, "Ask after single moves from the library")}<p class="muted sm">Only for what you do after turning it on.</p>${r.any ? `<div class="fx-sub2">${RW.map(([k, l]) => ckb("rc-" + k, r.w.includes(k), l)).join("")}</div>` : ""}
+    <p class="muted sm">While the first one is on, starter plan amounts stay where they are until you change them. The other two don't affect your plan. Answers never change your plan.</p>
     <fieldset class="fx-fs"><legend>Ask if my workout still fits?</legend>${PFM.map(([k, l, d]) => rad("pf-m", k, m, l, d)).join("")}
     ${m === "pat" || m === "both" ? `<div class="fld" role="group" aria-label="How many days of changes"><span>Ask after this many days with a change, in 2 weeks</span><div class="chips">${[3, 5, 8].map((n) => `<button data-pfn="${n}" aria-pressed="${p.n === n && p.m === m}">${n} days</button>`).join("")}</div></div>${p.m !== m ? `<p class="sm" role="status">Not on yet. Pick 3, 5 or 8 to turn it on. It's only a preference, not a health measure.</p>` : ""}` : ""}
     <p class="muted sm">After you answer, it stays quiet for at least 2 weeks. It never changes anything by itself.</p></fieldset>
@@ -1010,6 +1115,7 @@ function bSet(m) {
   if (F.v === "pref") {
     const rr = () => (fit().rcv = obj(fit().rcv) ? fit().rcv : {});
     ck("rc-on", (v) => { const r = rr(); r.on = v ? 1 : 0; if (v) { r.first = +r.first || +r.from || Date.now(); r.from = Date.now(); if (!Array.isArray(r.w) || !r.w.length) r.w = RW.map(([k]) => k); } });
+    ["str", "lib"].forEach((q) => ck("rc-" + q, (v) => { const r = rr(); r[q] = v ? 1 : 0; if (v) { r[q + "A"] = tOK(r[q + "A"]) ? r[q + "A"] : Date.now(); r[q + "F"] = Date.now(); if (!Array.isArray(r.w) || !r.w.length) r.w = RW.map(([k]) => k); } }));
     RW.forEach(([k]) => ck("rc-" + k, (v) => { const r = rr(), w = new Set(rcv().w); v ? w.add(k) : w.delete(k); r.w = [...w]; }));
     ck("pl-hold", (v) => { const P = prog(); if (rcv().on) return toast("Amounts stay the same while recovery questions are on."); if (v) P.hold = 1; else delete P.hold; }); ck("pl-auto", (v) => { if (v) fit().auto = 1; else delete fit().auto; });
     const setPf = (md, n) => { fit().pf = { ...(obj(fit().pf) ? fit().pf : {}), m: md, ...(n ? { n } : {}), from: Date.now() }; fSet.pm = null; save(); toast(md === "off" ? "Off. It won't ask." : "Saved."); };
@@ -1041,20 +1147,28 @@ function bSet(m) {
 }
 
 /* --- Recovery answers --- */
-const rcv = () => { const r = obj(fit().rcv) ? fit().rcv : {}; return { on: r.on === 1, from: +r.from || 0, first: +r.first || +r.from || 0, w: Array.isArray(r.w) ? r.w.filter((k) => RW.some(([q]) => q === k)) : [], q: r.q }; };
+const rcv = () => { const r = obj(fit().rcv) ? fit().rcv : {}; const n = (k) => tOK(+r[k]) ? +r[k] : 0; return { any: [r.on, r.str, r.lib].includes(1), str: r.str === 1, strF: n("strF"), strA: n("strA"), lib: r.lib === 1, libF: n("libF"), libA: n("libA"), on: r.on === 1, from: +r.from || 0, first: +r.first || +r.from || 0, w: Array.isArray(r.w) ? r.w.filter((k) => RW.some(([q]) => q === k)) : [], q: r.q }; };
 const holdOn = () => !!prog()?.hold || rcv().on; // no step-ups from finished sessions
 const SY = [["better", "Better than usual"], ["same", "About usual"], ["bit", "A bit worse"], ["lot", "Much worse"], ["idk", "Not sure"]], SYN = [["better", "Better"], ["same", "About the same"], ["bit", "A bit worse"], ["lot", "Much worse"], ["idk", "Not sure"]], AD = [["yes", "Yes"], ["some", "Some of them"], ["no", "No"], ["idk", "Not sure"]];
 const lab = (L, v) => (L.find(([k]) => k === v) || [])[1], dayOf = (t) => new Date(t).toLocaleDateString("en-CA"), hrs = (t) => (Date.now() - t) / 36e5;
-const workout = (x) => (x.k === "opt" || x.k === "plan") && x.end !== "said" && +x.t > 0;
-const recsFor = (id) => arr(fit().rec).filter((r) => arr(r.for).some((q) => q.s === id)).sort((a, b) => a.at - b.at);
+const tOK = (v) => typeof v === "number" && isFinite(v) && v > 0; // the one test for a usable time. A bad time hides only what needs the time; the session and answer still count
+const workout = (x) => (x.k === "opt" || x.k === "plan") && x.end !== "said";
+const RK = { opt: ["on", "from", "first"], plan: ["on", "from", "first"], am: ["str", "strF", "strA"], pm: ["str", "strF", "strA"], one: ["lib", "libF", "libA"] };
+const recK = (x) => Object.hasOwn(RK, x.k) && x.end !== "said"; // kinds of session a recovery answer can belong to
+const rOn = (x, r = rcv()) => recK(x) && r[RK[x.k][0]] && tOK(x.t) && x.t >= r[RK[x.k][1]];
+const rHas = (x, r = rcv()) => recK(x) && (workout(x) || (r[RK[x.k][2]] && tOK(x.t) && x.t >= r[RK[x.k][2]]) || recsFor(x.id).length > 0); // shown with recovery. Older stretches and moves aren't pulled in
+const sName = (x) => x.k === "opt" ? "optional workout" : x.k === "one" ? (exBy(x.ex)?.name || "a move").toLowerCase() : DAY[x.k] ? DAY[x.k].name.toLowerCase() : progName(x.tr).toLowerCase();
+const sDay = (x) => tOK(x.t) ? dayOf(x.t) : x.d;
+const sT = (x, at) => { if (x.k !== "one") return x.t; const T = fit().log.filter((l) => l.ss === x.id && tOK(l.t) && l.t <= at).map((l) => l.t); return T.length ? Math.max(...T) : x.t <= at ? x.t : 0; }; // for a move done in several sets, time runs from the last set before the answer
+const recsFor = (id) => arr(fit().rec).filter((r) => arr(r.for).some((q) => q.s === id)).sort((a, b) => (tOK(a.at) ? a.at : 0) - (tOK(b.at) ? b.at : 0));
 const recAt = (id, w) => arr(fit().rec).find((r) => arr(r.for).some((q) => q.s === id && q.w === w));
 /* What could be asked today, as [session, when]. Days are calendar days from when the session ended, with a minimum number of hours so a workout near midnight isn't asked about minutes later. */
 function recDue(all) {
-  const r = rcv(); if (!r.on || (!all && r.q === today())) return []; const out = [];
-  for (const x of arr(fit().ses)) { if (!workout(x) || x.t < r.from) continue; const n = dAgo(dayOf(x.t)), h = hrs(x.t);
+  const r = rcv(); if (!r.any || (!all && r.q === today())) return []; const out = [];
+  for (const x of arr(fit().ses)) { if (x.del || !rOn(x, r)) continue; const n = dAgo(dayOf(x.t)), h = hrs(x.t);
     if (n === 1 && h >= 8 && r.w.includes("d1") && !recAt(x.id, "d1")) out.push([x, "d1"]);
     else if ((n === 2 || n === 3) && h >= 36 && r.w.includes("d2") && !recAt(x.id, "d2")) out.push([x, "d2"]);
-    else if (n >= 4 && n <= 7 && !recsFor(x.id).some((q) => dAgoAt(x.t, q.at) >= 4)) { const L = recsFor(x.id).filter((q) => !q.skip && q.sy && arr(q.for).some((z) => z.s === x.id && z.w !== "now")), l = L[L.length - 1]; if (l && (l.sy === "bit" || l.sy === "lot")) out.push([x, "later"]); } }
+    else if (n >= 4 && n <= 7 && !recAt(x.id, "later") && !recsFor(x.id).some((q) => dAgoAt(x.t, q.at) >= 4)) { const L = recsFor(x.id).filter((q) => !q.skip && q.sy && arr(q.for).some((z) => z.s === x.id && z.w !== "now")), l = L[L.length - 1]; if (l && (l.sy === "bit" || l.sy === "lot")) out.push([x, "later"]); } }
   return out;
 }
 let rcA = {}, rcFor = null; // rcFor = [[session id, when]] when you open the question yourself
@@ -1063,32 +1177,34 @@ function seenToday() { // what today's records already say, with the time, so it
   if (e && +e.at) { const p = [e.fuel ? `energy ${["", "low", "some", "good"][e.fuel]}` : "", e.pain != null ? `pain ${e.pain}` : ""].filter(Boolean); if (p.length) out.push(`check-in at ${tm(e.at)}: ${p.join(", ")}`); }
   const c = arr(H.S().trk?.log).filter((q) => q.k === "crash" && q.d === today() && +q.at); if (c.length) out.push(`energy crash at ${tm(c[c.length - 1].at)}`); return out.join("; ");
 }
+function askNow(x, r) { if (!x || !recK(x) || x.del || !r[RK[x.k][0]] || !r.w.includes("now") || recAt(x.id, "now")) return false;
+  return workout(x) || !arr(fit().rec).some((e) => tOK(e.at) && hrs(e.at) >= 0 && hrs(e.at) < 2 && arr(e.for).some((q) => q.w === "now")); } // several moves in a row get one question, not one each
 function recCard(w, id) {
-  const r = rcv(), L = rcFor && w !== "now" ? rcFor.map(([s, k]) => [sesOf(s), k]).filter(([x]) => x) : w === "now" ? (r.on && r.w.includes("now") && sesOf(id) && !recAt(id, "now") ? [[sesOf(id), "now"]] : []) : recDue(); if (!L.length) return "";
-  const now = L[0][1] === "now", ds = [...new Set(L.map(([x]) => { const l = dayLbl(dayOf(x.t)); return /^(Today|Yesterday)$/.test(l) ? l.toLowerCase() : l; }))], seen = now ? "" : seenToday();
+  const r = rcv(), L = rcFor && w !== "now" ? rcFor.map(([s, k]) => [sesOf(s), k]).filter(([x]) => x) : w === "now" ? (askNow(sesOf(id), r) ? [[sesOf(id), "now"]] : []) : recDue(); if (!L.length) return "";
+  const now = L[0][1] === "now", ds = [...new Set(L.map(([x]) => { const l = dayLbl(sDay(x)); return /^(Today|Yesterday)$/.test(l) ? l.toLowerCase() : l; }))], seen = now ? "" : seenToday(), wk = L.every(([x]) => workout(x)), nm = [...new Set(L.map(([x]) => sName(x)))];
   const grp = (k, q, O) => `<div class="fld"><span id="rc-l-${k}">${q}</span><div class="chips" role="group" aria-labelledby="rc-l-${k}">${O.map(([v, l]) => `<button data-rca="${k}" data-v="${v}" aria-pressed="${rcA[k] === v}">${l}</button>`).join("")}</div></div>`;
-  return `<section class="also fx-sec fx-rec" data-rcfor="${esc(L.map(([x, k]) => x.id + "|" + k).join(","))}"><p class="eyebrow">Recovery${L.length > 1 ? ` · ${L.length} workouts` : ""}</p><h2>${now ? "How do you feel now?" : `After ${L.length > 1 ? "your workouts" : "your workout"} (${esc(ds.join(" and "))}), how are you now?`}</h2>
+  return `<section class="also fx-sec fx-rec" data-rcfor="${esc(L.map(([x, k]) => x.id + "|" + k).join(","))}"><p class="eyebrow">Recovery${L.length > 1 ? ` · ${L.length} ${wk ? "workouts" : "sessions"}` : ""}</p><h2>${now ? "How do you feel now?" : `After ${!wk ? "what you did" : L.length > 1 ? "your workouts" : "your workout"} (${esc(ds.join(" and "))}), how are you now?`}</h2>${wk ? "" : `<p class="muted sm">${esc(cap(nm.slice(0, 6).join(", ")))}${nm.length > 6 ? `, and ${nm.length - 6} more` : ""}. ${L.length > 1 ? "One answer covers all of them." : ""}</p>`}
     ${seen ? `<p class="muted sm">Already recorded today: ${esc(seen)}. No need to repeat it.</p>` : ""}
     ${grp("sy", now ? "Compared with before you started" : "Compared with your usual", now ? SYN : SY)}${now ? "" : grp("ad", "Since then, could you do the things you needed to do?", AD)}
     <div class="cta-row"><button class="btn primary sm" data-rcsave ${rcA.sy || rcA.ad ? "" : "disabled"}>Save</button><button class="btn ghost sm" data-rcskip>${rcFor && !now ? "Close" : "Skip"}</button>${rcFor && !now ? "" : `<button class="lnk sm" data-set="pref">Stop or change these</button>`}</div></section>`;
 }
 function saveRec(L, skip) { const wasQ = rcv().q, now = L[0][1] === "now" || !!rcFor, /* only the scheduled card uses up today's question */ e = { id: uid(), d: today(), at: Date.now(), for: L.map(([s, w]) => ({ s, w })), ...(skip ? { skip: 1 } : { ...(rcA.sy ? { sy: rcA.sy } : {}), ...(rcA.ad ? { ad: rcA.ad } : {}) }) };
-  recL().push(e); if (!now && obj(fit().rcv)) fit().rcv.q = today(); rcA = {}; rcFor = null; save(); render(); toast(skip ? "Skipped. It stays unknown." : "Saved.", () => { const R2 = fit().rec, i = arr(R2).length ? R2.findIndex((x) => x?.id === e.id) : -1; if (i >= 0) R2.splice(i, 1); if (!now && obj(fit().rcv)) { if (wasQ) fit().rcv.q = wasQ; else delete fit().rcv.q; } save(); render(); }); }
+  recL().push(e); if (!now && obj(fit().rcv)) fit().rcv.q = today(); rcA = {}; rcFor = null; save(); render(); toast(skip ? "Skipped. It stays unknown." : "Saved.", () => { const R2 = fit().rec, i = arr(R2).length ? R2.findIndex((x) => x?.id === e.id) : -1; if (i >= 0) R2.splice(i, 1); L.forEach(([s]) => { if (sesOf(s)?.del) libSync(s); }); if (!now && obj(fit().rcv)) { if (wasQ) fit().rcv.q = wasQ; else delete fit().rcv.q; } save(); render(); }); }
 function sesBox() { // recent workouts with their answers, and a way to add one later
-  const L = arr(fit().ses).filter((x) => workout(x) && dAgo(dayOf(x.t)) <= 14).reverse(); if (!L.length) return "";
-  return `<details class="fx-sec fold fx-sesb"><summary><b>Workouts and recovery</b> <span class="muted sm">last 2 weeks</span></summary><ul>${L.map((x) => `<li><b>${esc(dayLbl(x.d))}, ${x.k === "opt" ? "optional workout" : esc(progName(x.tr).toLowerCase())}</b>: ${esc(sesTxt(x))}.<br><span class="sm">${esc(ansTxt(x))}</span><br><button class="lnk sm" data-rcadd="${esc(x.id)}">Add how I am now</button></li>`).join("")}</ul><p class="muted sm">An answer says how you were at that time. It doesn't show what caused it.</p></details>`;
+  const L = arr(fit().ses).filter((x) => rHas(x) && dAgo(sDay(x)) <= 14).reverse(); if (!L.length) return ""; const wk = L.every(workout);
+  return `<details class="fx-sec fold fx-sesb"><summary><b>${wk ? "Workouts" : "Sessions"} and recovery</b> <span class="muted sm">last 2 weeks</span></summary><ul>${L.map((x) => `<li><b>${esc(dayLbl(x.d))}, ${esc(sName(x))}</b>: ${esc(sesTxt(x))}.<br><span class="sm">${esc(ansTxt(x))}</span>${x.del ? "" : `<br><button class="lnk sm" data-rcadd="${esc(x.id)}">Add how I am now</button>`}</li>`).join("")}</ul><p class="muted sm">An answer says how you were at that time. It doesn't show what caused it.</p></details>`;
 }
 const WN = { now: "Right after", d1: "Next day", d2: "About 2 days", later: "Later" };
 const dAgoAt = (a, b) => Math.round((new Date(dayOf(b) + "T12:00") - new Date(dayOf(a) + "T12:00")) / 864e5);
-const onTime = (x, r, w) => { const n = dAgoAt(x.t, r.at); return w === "now" ? r.at - x.t < 3 * 36e5 : w === "d1" ? n === 1 : w === "d2" ? n === 2 : false; }; // an answer given later says when it was really given
-function ansTxt(x) { const a = recsFor(x.id).map((r) => { const w = arr(r.for).find((q) => q.s === x.id).w, v = [r.sy ? (lab(w === "now" ? SYN : SY, r.sy) || "").toLowerCase() : "", r.ad ? `needed things: ${(lab(AD, r.ad) || "").toLowerCase()}` : ""].filter(Boolean).join(", "), n = dAgoAt(x.t, r.at); return `${onTime(x, r, w) ? WN[w] : n < 1 ? "Later that day" : `${n} day${n === 1 ? "" : "s"} later`}: ${r.skip || !v ? "skipped, unknown" : v}`; }); return a.length ? a.join(". ") + "." : "No recovery answers. Unknown."; }
+const onTime = (x, r, w) => { const t = tOK(r.at) ? sT(x, r.at) : 0; if (!tOK(t)) return false; const n = dAgoAt(t, r.at); return w === "now" ? r.at - t < 3 * 36e5 : w === "d1" ? n === 1 : w === "d2" ? n === 2 : false; }; // an answer given later says when it was really given
+function ansTxt(x) { const a = recsFor(x.id).map((r) => { const w = arr(r.for).find((q) => q.s === x.id).w, v = [r.sy ? (lab(w === "now" ? SYN : SY, r.sy) || "").toLowerCase() : "", r.ad ? `needed things: ${(lab(AD, r.ad) || "").toLowerCase()}` : ""].filter(Boolean).join(", "), t = tOK(r.at) ? sT(x, r.at) : 0, n = tOK(t) ? dAgoAt(t, r.at) : 0; return `${!tOK(t) ? "Time not recorded" : onTime(x, r, w) ? WN[w] : n < 1 ? "Later that day" : `${n} day${n === 1 ? "" : "s"} later`}: ${r.skip || !v ? "skipped, unknown" : v}`; }); return a.length ? a.join(". ") + "." : "No recovery answers. Unknown."; }
 /* For the report. Counts and a timeline, never a cause. */
 function recRep(Ds) {
-  const set = new Set(Ds), all = arr(fit().ses).filter(workout), L = all.filter((x) => set.has(x.d)), r = rcv(); if (!L.length || !(r.first || arr(fit().rec).length)) return null;
-  const row = (w) => { const q = L.filter((x) => (r.first && x.t >= r.first && r.w.includes(w)) || recAt(x.id, w)), A = q.map((x) => recAt(x.id, w)).filter((e) => e && !e.skip && (e.sy || e.ad)), c = (k, v) => A.filter((e) => e[k] === v).length, pend = q.filter((x) => !recAt(x.id, w) && dAgo(dayOf(x.t)) < (w === "d1" ? 2 : w === "d2" ? 4 : 1)).length, un = q.length - A.length - pend, ad = c("ad", "some") + c("ad", "no"), late = q.filter((x) => { const e = recAt(x.id, w); return e && A.includes(e) && !onTime(x, e, w); }).length;
-    return q.length ? `${WN[w]}: answered for ${A.length} of ${q.length} workout${q.length === 1 ? "" : "s"}${late ? `, ${late} of them late` : ""}${A.length ? ` (${SY.filter(([k]) => c("sy", k)).map(([k]) => `${{ better: "better", same: "about the same", bit: "a bit worse", lot: "much worse", idk: "not sure" }[k]} ${c("sy", k)}`).join(", ") || "no comparison given"}${ad ? `; could do only some or none of the needed things ${ad}` : ""})` : ""}.${un > 0 ? ` ${un} unknown.` : ""}${pend > 0 ? ` ${pend} not due yet.` : ""}` : ""; };
-  const line = (x) => { const end = x.t + 3 * 864e5, more = all.filter((y) => y.id !== x.id && y.t > x.t && y.t <= end).length, cr = arr(H.S().trk?.log).filter((q) => (q.k === "crash" || q.k === "flare") && q.at > x.t && q.at <= end); return `${dayLbl(x.d)}, ${x.k === "opt" ? "optional workout" : progName(x.tr).toLowerCase()}: ${sesTxt(x)}. ${ansTxt(x)}${more ? ` ${more} other workout${more === 1 ? "" : "s"} in the next 3 days, so these overlap.` : ""}${cr.length ? ` Also logged in those days: ${cr.map((q) => `${q.k === "crash" ? "energy crash" : "pain flare"} ${dayLbl(q.d)}`).join(", ")}. The timing alone doesn't show why.` : ""}`; };
-  return { counts: ["now", "d1", "d2"].map(row).filter(Boolean), rows: L.map(line), note: "Counts of what you answered. Sleep, heat, illness, chores and other activity can all play a part, so this doesn't show a cause or a safe amount." };
+  const set = new Set(Ds), r = rcv(), all = arr(fit().ses).filter((x) => rHas(x, r)), L = all.filter((x) => set.has(x.d)), wk = L.every(workout), noun = wk ? "workout" : "session"; if (!L.length || !(r.first || r.strA || r.libA || arr(fit().rec).length)) return null;
+  const row = (w) => { const q = L.filter((x) => !x.del).filter((x) => (r[RK[x.k][2]] && tOK(x.t) && x.t >= r[RK[x.k][2]] && r.w.includes(w)) || recAt(x.id, w)), A = q.map((x) => recAt(x.id, w)).filter((e) => e && !e.skip && (e.sy || e.ad)), c = (k, v) => A.filter((e) => e[k] === v).length, pend = q.filter((x) => !recAt(x.id, w) && dAgo(sDay(x)) < (w === "d1" ? 2 : w === "d2" ? 4 : 1)).length, un = q.length - A.length - pend, ad = c("ad", "some") + c("ad", "no"), late = q.filter((x) => { const e = recAt(x.id, w); return e && A.includes(e) && tOK(e.at) && tOK(sT(x, e.at)) && !onTime(x, e, w); }).length;
+    return q.length ? `${WN[w]}: answered for ${A.length} of ${q.length} ${noun}${q.length === 1 ? "" : "s"}${late ? `, ${late} of them late` : ""}${A.length ? ` (${SY.filter(([k]) => c("sy", k)).map(([k]) => `${{ better: "better", same: "about the same", bit: "a bit worse", lot: "much worse", idk: "not sure" }[k]} ${c("sy", k)}`).join(", ") || "no comparison given"}${ad ? `; could do only some or none of the needed things ${ad}` : ""})` : ""}.${un > 0 ? ` ${un} unknown.` : ""}${pend > 0 ? ` ${pend} not due yet.` : ""}` : ""; };
+  const line = (x) => { const end = tOK(x.t) ? x.t + 3 * 864e5 : 0, more = all.filter((y) => y.id !== x.id && !y.del && tOK(y.t) && y.t > x.t && y.t <= end).length, cr = arr(H.S().trk?.log).filter((q) => (q.k === "crash" || q.k === "flare") && q.at > x.t && q.at <= end); return `${dayLbl(x.d)}, ${sName(x)}: ${sesTxt(x)}. ${ansTxt(x)}${more ? ` ${more} other ${noun}${more === 1 ? "" : "s"} in the next 3 days, so these overlap.` : ""}${cr.length ? ` Also logged in those days: ${cr.map((q) => `${q.k === "crash" ? "energy crash" : "pain flare"} ${dayLbl(q.d)}`).join(", ")}. The timing alone doesn't show why.` : ""}`; };
+  return { mix: !wk, counts: ["now", "d1", "d2"].map(row).filter(Boolean), rows: L.map(line), note: "Counts of what you answered. Sleep, heat, illness, chores and other activity can all play a part, so this doesn't show a cause or a safe amount." };
 }
 
 /* --- Plan checks ---
@@ -1118,8 +1234,8 @@ function offerCard() {
 }
 
 /* --- Where the cards show --- */
-const choiceRow = () => `<section class="fx-sec fx-mv"><div class="hb-row"><div><b>Optional workout</b><p class="muted sm">${optOn() ? `On: ${esc(PRE[opt().r][0])}.` : "One you can do later in the day, or not. You pick what's in it."}</p></div><button class="btn ghost" data-set="opt" aria-label="${optOn() ? "Change" : "Set up"} the optional workout">${optOn() ? "Change" : "Set up"}</button></div><div class="hb-row"><div><b>Recovery questions and plan checks</b><p class="muted sm">${[rcv().on ? "Recovery questions on" : "", pfs().m !== "off" ? "plan checks on" : ""].filter(Boolean).join(", ") || "Off"}.</p></div><button class="btn ghost" data-set="pref" aria-label="Open recovery questions and plan checks">Open</button></div></section>`;
-function justNow() { const L = arr(fit().ses).filter((x) => workout(x) && !x.auto && hrs(x.t) < 2 && hrs(x.t) >= 0), x = L[L.length - 1]; return x && x.t >= rcv().from ? recCard("now", x.id) : ""; }
+const choiceRow = () => `<section class="fx-sec fx-mv"><div class="hb-row"><div><b>Optional workout</b><p class="muted sm">${optOn() ? `On: ${esc(PRE[opt().r][0])}.` : "One you can do later in the day, or not. You pick what's in it."}</p></div><button class="btn ghost" data-set="opt" aria-label="${optOn() ? "Change" : "Set up"} the optional workout">${optOn() ? "Change" : "Set up"}</button></div><div class="hb-row"><div><b>Recovery questions and plan checks</b><p class="muted sm">${[rcv().any ? "Recovery questions on" : "", pfs().m !== "off" ? "plan checks on" : ""].filter(Boolean).join(", ") || "Off"}.</p></div><button class="btn ghost" data-set="pref" aria-label="Open recovery questions and plan checks">Open</button></div></section>`;
+function justNow() { const L = arr(fit().ses).filter((x) => rOn(x) && !x.del && !x.auto && hrs(x.t) < 2 && hrs(x.t) >= 0).sort((a, b) => a.t - b.t), x = L[L.length - 1]; return x ? recCard("now", x.id) : ""; }
 const homeCards = () => (rcFor ? recCard() : justNow() || recCard() || offerCard()) + optCard(true);
 function todayCards() { tidyNow(); return (rcFor ? "" : recCard() || offerCard()) + optCard(false); }
 function bCards(m) {
@@ -1177,5 +1293,5 @@ function prompt() {
   return `\nExercise: ${P ? (P.n >= P_N ? `finished a 4-week ${PROG[P.track].name.toLowerCase().replace("pt-", "PT-")} starter plan` : `on week ${pWeek(P.n) + 1} of a 4-week ${PROG[P.track].name.toLowerCase().replace("pt-", "PT-")} starter plan`) + "; " : ""}active ${n7} of the last 7 days.` + cl;
 }
 function back() { const x = document.querySelector(fSet ? "#st-x" : fDay && !fEx ? "#dy-x" : fChk ? "#fc-x" : fEx ? "#fx-list" : "#none"); if (x) { x.click(); return true; } return false; }
-return { vFit, bFit, todayCards, bCards, sesOf, recRep, progName, leave, back, open, suggest, prompt, taskDone, counted, unlink, rtView, rtBind, EX, FCAT };
+return { vFit, bFit, todayCards, bCards, sesOf, recRep, progName, leave, back, open, suggest, prompt, taskDone, counted, unlink, rtView, rtBind, EX, FCAT, verTxt: (l) => vName(exBy(l.ex), l.v) };
 };

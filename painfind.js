@@ -84,33 +84,33 @@ const KIND = {
     ["Rest somewhere cool for 15 to 20 minutes", "Lie down if you can. Let your body temperature come down."],
     ["Check again once you're cool", "If the pain eases as you cool, it was the heat. That's useful to know."]],
     call: "If it doesn't ease once you're cool, or you have new weakness or vision changes, call your neurologist." },
-  nerve: { n: "Nerve pain", what: "Burning, zinging, or pins and needles usually comes from nerves, not muscles. It's common with MS. Stretching and heat often don't help it much.", steps: [
+  nerve: { n: "Nerve pain", what: "Burning, zinging, or pins and needles often comes from nerves, though other things can feel like this. It's common with MS. Stretching and heat often don't help it much.", steps: [
     ["Take your nerve pain medicine if it's due", "Only as prescribed. Don't double up if you missed one; ask your pharmacist."],
     ["Cool, not hot", "Wrap a cool pack in a towel, 10 to 15 minutes. Skip it if cold makes it worse."],
     ["Change the feeling", "Firm pressure with your hand, a snug sock or sleeve, or rub the area. Some textures calm nerve pain better than ice does."],
     ["Give your brain something else for 5 minutes", "Nerve pain gets louder when you watch it.", ["toy", "wrap"]],
     ["Read up on MS pain types", "Nerve pain, the MS hug, and face pain each have their own fixes.", ["guide", "mspain"]]],
     call: "New, spreading, or lasting more than a day? Call your neurologist. An electric zing down your back when you bend your neck is worth mentioning at your next visit." },
-  hug: { n: "MS hug", what: "A squeezing band around the chest, ribs, or belly. It's a nerve-driven muscle spasm, common with MS. Scary, usually not dangerous. But chest pain needs ruling out first.", steps: [
+  hug: { n: "MS hug", what: "A squeezing band around the chest, ribs, or belly. People with MS can get this from changed nerve signals, tight muscles between the ribs, or both. Your answers can't show which, and they can't rule out other causes, even if you already have MS. Chest pain needs ruling out first.", steps: [
     ["Slow breaths: in for 4, out for 6", "Long breaths out relax the muscles between your ribs.", ["toy", "breathe"]],
     ["Loosen anything tight", "Bra, waistband, belt, compression shirt."],
     ["Try pressure, or try loose", "Some people feel better with firm, even pressure from a flat hand or a wrap. Others need nothing touching. Try both."],
     ["Cool down if you're warm", "Heat can set it off."]],
     call: "Chest pressure with shortness of breath, sweating, nausea, or pain in your arm or jaw: call 911. You can't tell a hug from your heart on your own.", tel: true },
-  spasm: { n: "Muscle spasm or tightness", what: "A muscle clamped down and won't let go. With MS this can be spasticity: stiff, tight, or jumpy muscles.", steps: [
+  spasm: { n: "Muscle spasm or tightness", what: "It can feel like a muscle clamped down and won't let go. With MS this can be spasticity: stiff, tight, or jumpy muscles.", steps: [
     ["Slow stretch, 30 seconds, no bouncing", "Stretch the tight muscle to a mild pull, never pain. Breathe out as you ease in.", ["fit", "yoga"]],
     ["Change position", "If you've been sitting, stand or lie down. If you've been lying, sit up."],
     ["Mild warmth for 10 minutes, if heat is OK for you", "Warm, not hot. Skip it if heat makes your MS worse."],
     ["Drink a glass of water", "Low fluids make cramps worse."],
     ["Read the spasticity guide", "Triggers and what helps.", ["guide", "msspasm"]]],
     call: "Spasms getting stronger or more frequent? Tell your neurologist. There are treatments for spasticity." },
-  strain: { n: "Strain or sprain", what: "You probably tweaked a muscle or joint. It usually gets better on its own in a few days to a couple of weeks.", steps: [
+  strain: { n: "Strain or sprain", what: "This could be a sore or strained muscle or joint. A mild one often gets better on its own in a few days to a couple of weeks.", steps: [
     ["Rest it", "Skip the move that hurts. Don't push through it today."],
     ["Cold pack, 15 minutes", "Wrapped in a towel. OK to repeat every couple of hours for the first 2 days."],
     ["Gentle movement after a day", "Move it in the range that doesn't hurt. Total rest makes it stiff."],
     ["Cane on the other side", "If a leg or hip is sore, hold your cane in the hand opposite the sore side."]],
     call: "Can't put weight on it, it's very swollen or looks wrong, or you hit your head: get seen today." },
-  stiff: { n: "Stiffness", what: "Joints and muscles get stiff from staying still, bad sleep, or MS. Gentle movement is usually the fix.", steps: [
+  stiff: { n: "Stiffness", what: "Joints and muscles get stiff from staying still, bad sleep, or MS. Gentle movement often helps.", steps: [
     ["Move slowly for 2 to 5 minutes", "Ankle circles, shoulder rolls, a seated march.", ["fit", "seat"]],
     ["Warm shower or warm cloth, if heat is OK for you", "Warm, not hot."],
     ["Shift position whenever you notice", "No timer needed. Just change it up when you catch yourself frozen."]],
@@ -145,7 +145,7 @@ const KIND = {
     ["Missed meds? Take them if it's OK to", "Don't double up unless your pharmacist says to."],
     ["Bathroom, then rest 15 minutes", "Lie down somewhere cool."]],
     call: "If fixing the basics doesn't help and it's getting worse, call your doctor." },
-  general: { n: "Not sure yet", what: "That's OK. Not knowing is normal, especially if pain is hard for you to read. This kit helps most pain a little and won't make anything worse.", steps: [
+  general: { n: "Not sure yet", what: "That's OK. Not knowing is normal, especially if pain is hard for you to read. These are general things to try. They may help some.", steps: [
     ["Cool down if you're warm", "Heat makes most things worse with MS."],
     ["Water and a small snack", ""],
     ["Change position", "Sit if you're standing, lie down if you're sitting, or the other way around."],
@@ -163,26 +163,26 @@ function guess(d) {
   if (c.has("hot")) add("heat", 4, "You got hot. MS symptoms flare with heat.");
   if (f.has("nerve")) add("nerve", 4, "Burning, zinging, or tingling sounds like nerves.");
   if (f.has("nerve") && any(w, ["arms", "legs", "feet", "face", "skin"])) add("nerve", 1, `It's in your ${w.has("feet") ? "feet" : w.has("legs") ? "legs" : w.has("arms") ? "arms or hands" : w.has("face") ? "face" : "skin"}, a common spot for nerve pain.`);
-  if (f.has("nerve") && c.has("hot")) add("heat", 1, "Nerve pain plus heat is a classic MS heat flare.");
-  if (f.has("hug")) add("hug", 5, "A squeezing band is how people describe the MS hug.");
-  if (f.has("hug") && any(w, ["chest", "belly", "upback"])) add("hug", 1, "It's around your chest or ribs, where the hug usually lands.");
-  if (f.has("tight")) add("spasm", 3, "Tight or cramping points to a muscle clamping down.");
+  if (f.has("nerve") && c.has("hot")) add("heat", 1, "You said nerve-type pain and heat together. Heat can bring that on with MS.");
+  if (f.has("hug")) add("hug", 5, "You said it squeezes like a band. People with MS often describe the hug that way.");
+  if (f.has("hug") && any(w, ["chest", "belly", "upback"])) add("hug", 1, "It's around your chest or ribs, where people often feel it. Other causes can be felt there too.");
+  if (f.has("tight")) add("spasm", 3, "Tight or cramping can be a muscle clamping down.");
   if (f.has("tight") && any(w, ["legs", "lowback", "upback", "neck", "shoulders", "feet"])) add("spasm", 1, "That's a common spot for spasms.");
   if (f.has("tight") && (c.has("sat") || c.has("cold"))) add("spasm", 1, "Sitting still or getting cold tightens muscles.");
   if (f.has("tight") && c.has("food")) add("spasm", 1, "Low fluids make cramps worse.");
   if (c.has("moved")) add("strain", 4, "It started after moving, lifting, or twisting.");
   if (c.has("fell")) add("strain", 4, "You fell or bumped it.");
-  if (f.has("sharp")) add("strain", 2, "Sharp pain with movement is typical of a strain.");
-  if (f.has("ache") && !headish && !w.has("belly")) add("strain", 1, "Achy and sore fits a tired or strained muscle.");
+  if (f.has("sharp")) add("strain", 2, "Sharp pain with movement can happen with a strain.");
+  if (f.has("ache") && !headish && !w.has("belly")) add("strain", 1, "Achy and sore can be a tired or strained muscle.");
   if (f.has("stiff")) add("stiff", 4, "You said stiff.");
   if (c.has("sat")) add("stiff", 2, "You've been in one spot too long.");
   if (c.has("sleep") && !headish) add("stiff", 1, "Bad sleep leaves you stiff.");
-  if (headish && (f.has("ache") || f.has("tight") || f.has("press") || f.has("dunno") || !f.size)) add("tension", 3, "Head, neck, or shoulders with an ache or tightness is classic tension.");
+  if (headish && (f.has("ache") || f.has("tight") || f.has("press") || f.has("dunno") || !f.size)) add("tension", 3, "Head, neck, or shoulders with an ache or tightness can be tension.");
   if (headish && c.has("stress")) add("tension", 2, "Stress tightens neck and jaw muscles.");
   if (headish && c.has("screen")) add("tension", 2, "Long screen time strains your neck and eyes.");
   if (headish && c.has("food")) add("tension", 1, "Hunger and thirst cause headaches.");
   if (w.has("head") && f.has("throb")) add("throbhead", 5, "Pounding in your head.");
-  if (w.has("face") && (f.has("ache") || f.has("tight") || f.has("dunno") || !f.size)) add("jaw", 3, "Jaw or face ache is often clenching.");
+  if (w.has("face") && (f.has("ache") || f.has("tight") || f.has("dunno") || !f.size)) add("jaw", 3, "Jaw or face ache can come from clenching.");
   if (w.has("face") && (c.has("stress") || (d.hide || []).includes("clench"))) add("jaw", 2, "Stress or a clenched jaw.");
   if (w.has("belly")) add("belly", 2, "It's in your belly.");
   if (f.has("press")) add("belly", 3, "Bloated or crampy belly.");
@@ -306,18 +306,26 @@ function vPlan() {
   const sum = [d.where.length ? `Where: ${places(d.where)}` : "", d.feel.filter((x) => x !== "dunno").length ? `Feels: ${andL(d.feel.filter((x) => x !== "dunno").map((x) => FS[x]))}` : "", p != null ? `Pain ${p}` : ""].filter(Boolean).join(" · ");
   const hiNote = p != null && p >= 7 ? `<p class="pf-warn"><b>Pain at ${p} is severe.</b> Do the first step, then rest. If it's new, sudden, or keeps climbing, call your doctor.</p>` : "";
   const newNote = d.clue.includes("new") ? `<p class="pf-warn"><b>New pain you've never had before</b> is worth a call to your doctor, even if it's not severe. Try these in the meantime.</p>` : "";
-  return `<section class="list-h pf-h"><div><p class="eyebrow">Pain finder · your plan</p><h1>${k === "general" ? "Here's what to try" : `Most likely: ${esc(K.n)}`}</h1>${sum ? `<p class="muted sm">${esc(sum)}</p>` : ""}</div></section>
+  return `<section class="list-h pf-h"><div><p class="eyebrow">Pain finder · your plan</p><h1>${k === "general" ? "Here's what to try" : `One possibility: ${esc(K.n)}`}</h1>${sum ? `<p class="muted sm">${esc(sum)}</p>` : ""}</div></section>
     ${hiNote}${newNote}
     ${hb ? `<section class="pf-wrap pf-hb"><h2>What you did last time</h2><p>${esc(fmtAgo(hb.e.at))}, for ${esc(hb.e.where?.length ? "your " + places(hb.e.where) : KIND[hb.e.k]?.n.toLowerCase() || "this")}, you ticked: ${esc(hb.steps.join("; "))}. Later you said you felt better.</p><p class="muted sm">That doesn't show which step, if any, made the difference. It's a reminder, not proof.</p></section>` : ""}
-    <section class="pf-wrap"><p>${esc(K.what)}</p>${k !== "general" ? `<details class="pf-why"><summary>Why I think so</summary><ul>${top.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></details>` : ""}</section>
+    <section class="pf-wrap"><p>${esc(K.what)}</p>${k !== "general" ? `<details class="pf-why"><summary>What you said that fits</summary><ul>${top.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></details>` : ""}</section>
     <section class="pf-wrap"><h2>Try these, in order</h2><p class="muted sm">One at a time. Tap each one when you've done it. If you only do the first one, that still helps.</p>
       <ol class="pf-steps">${K.steps.map(([t, s, a], i) => `<li class="${d.tried.includes(i) ? "done" : ""}"><button type="button" class="pf-step" role="checkbox" aria-checked="${d.tried.includes(i)}" data-pfd="${i}"><span class="pf-box" aria-hidden="true"></span><span><b>${esc(t)}</b>${s ? `<span class="sm">${esc(s)}</span>` : ""}</span></button>${actBtn(a)}</li>`).join("")}</ol></section>
-    ${others.length ? `<section class="pf-wrap"><h2>Doesn't sound right?</h2><p class="muted sm">It could also be:</p><div class="cta-row">${others.map((o) => `<button class="btn ghost sm" data-pfk="${esc(o.k)}">${esc(KIND[o.k].n)}</button>`).join("")}${d.alt ? `<button class="btn ghost sm" data-pfk="">Back to my first guess</button>` : ""}</div></section>` : d.alt ? `<div class="cta-row"><button class="btn ghost sm" data-pfk="">Back to my first guess</button></div>` : ""}
+    ${moveBox(k)}
+    ${others.length ? `<section class="pf-wrap"><h2>Doesn't sound right?</h2><p class="muted sm">It could also be:</p><div class="cta-row">${others.map((o) => `<button class="btn ghost sm" data-pfk="${esc(o.k)}">${esc(KIND[o.k].n)}</button>`).join("")}${d.alt ? `<button class="btn ghost sm" data-pfk="">Back to the first possibility</button>` : ""}</div></section>` : d.alt ? `<div class="cta-row"><button class="btn ghost sm" data-pfk="">Back to the first possibility</button></div>` : ""}
     ${H.nf && (k === "nerve" || d.feel.includes("nerve") || d.where.includes("skin")) ? `<section class="pf-wrap"><p class="muted sm">Burning, tingling, numb or muffled skin, touch that hurts, or restless legs? The nerve and skin check sorts those out in more detail.</p><div class="cta-row"><button class="btn ghost sm" data-pf="nf">Nerve and skin check</button></div></section>` : ""}
     ${docBox()}
     <section class="pf-wrap pf-call"><h2>When to call</h2><p>${esc(K.call)}</p>${K.tel ? `<div class="cta-row"><a class="btn sos sm" href="tel:911">Call 911</a></div>` : ""}</section>
     <div class="pf-nav">${d.saved ? `<button class="btn primary lg" data-pf="done">Done</button>` : `<button class="btn ghost" data-pf="back">Back</button><button class="btn primary lg" data-pf="save">Save. Ask me later if it helped</button>`}</div>
     <p class="muted fine">Saved on this phone only. Not medical advice.</p>`;
+}
+/* A few movements to look at, by area. Links only: they aren't steps, aren't ticked or saved, and never show for pain after a fall, chest or band-like pain, or severe or new pain. */
+const MV = { shoulders: [["tabslide", "Supported table slide", "the table holds your arms"], ["pend", "Shoulder pendulum", "the arm just hangs and swings"]], upback: [["sblade", "Shoulder blade squeeze", "small and done sitting"], ["wallang", "Back-to-wall angels", "slow arm slides with the wall behind you"]], neck: [["sroll", "Shoulder rolls", "small and done sitting"]], lowback: [["scatcow", "Seated cat-cow", "slow bending while sitting"], ["kneerock", "Knee rocks", "done lying down"]], hips: [["fig4", "Figure-four stretch", "done sitting"], ["clam", "Clamshell", "done lying on your side"]], legs: [["heelslide", "Heel slides", "done lying down"], ["ham", "Hamstring stretch", "done sitting"]], feet: [["sankle", "Ankle circles", "small and done sitting"]], arms: [["shand", "Hand squeeze", "small and done sitting"]] };
+function moveBox(k) {
+  if (!H.fitEx || !["stiff", "spasm", "tension"].includes(k) || (d.p != null && d.p >= 7) || ["fell", "new"].some((c) => d.clue.includes(c)) || d.where.includes("chest") || d.feel.includes("hug")) return "";
+  const L = d.where.flatMap((w) => Object.hasOwn(MV, w) ? MV[w] : []).slice(0, 3); if (!L.length) return "";
+  return `<section class="pf-wrap pf-mv"><h2>Movements you could look at</h2><p class="muted sm">Picked only by the area you marked. They may or may not help, and I can't tell if they suit you. Opening one doesn't start or record anything.</p><ul>${L.map(([id, n, why]) => `<li><button type="button" class="btn ghost sm" data-pfmv="${id}">${esc(n)}</button> <span class="sm">Maybe: ${esc(why)}.</span></li>`).join("")}</ul><p class="sm">Resting, changing position, or asking a physical therapist are fine choices too.</p></section>`;
 }
 function docBox() {
   return `<section class="pf-wrap pf-doc"><h2>For your doctor</h2>
@@ -350,6 +358,7 @@ function bind(m) {
   const nt = $("#pf-note", m); if (nt) nt.oninput = () => { d.note = nt.value.slice(0, 200); if (d.saved) persistDoc(); };
   $$("[data-pft]", m).forEach((b) => b.onclick = () => H.toy(b.dataset.pft));
   $$("[data-pfg]", m).forEach((b) => b.onclick = () => H.guide(b.dataset.pfg));
+  $$("[data-pfmv]", m).forEach((b) => b.onclick = () => H.fitEx(b.dataset.pfmv));
   $$("[data-pfx]", m).forEach((b) => b.onclick = () => H.fit(b.dataset.pfx));
   if ($(".pn-scale", m)) H.NMP.bindScale(m, "pfp", () => d.p, (v) => { d.p = v; const n = $('[data-pf="next"]', m); if (n) n.textContent = v == null ? "Skip" : "Next"; });
   $$("[data-pf]", m).forEach((b) => b.onclick = () => {
@@ -429,7 +438,7 @@ function lines(from) {
   const kinds = Object.entries(kc).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => `${KIND[k]?.n.toLowerCase() || k} ${n}`).join(", ");
   const ans = E.filter((e) => e.res), better = ans.filter((e) => e.res === "better").length;
   const F = log().filter((e) => e.flag && e.d >= from);
-  return [`Pain finder uses: ${E.length}. Most common areas: ${cnt("where", RL) || "not marked"}. Described as: ${cnt("feel", FL) || "no words"}. Best guess: ${kinds}.${ans.length ? ` Asked later how it was going: better ${better}, no change ${ans.filter((e) => e.res === "same").length}, worse ${ans.filter((e) => e.res === "worse").length} (${ans.length} answered). This is what was reported later; it doesn't show that any step caused it.` : ""}`,
+  return [`Pain finder uses: ${E.length}. Most common areas: ${cnt("where", RL) || "not marked"}. Described as: ${cnt("feel", FL) || "no words"}. Possibility shown: ${kinds}.${ans.length ? ` Asked later how it was going: better ${better}, no change ${ans.filter((e) => e.res === "same").length}, worse ${ans.filter((e) => e.res === "worse").length} (${ans.length} answered). This is what was reported later; it doesn't show that any step caused it.` : ""}`,
     ...docLines(from),
     F.length ? `Safety flags tapped in the pain finder: ${F.map((e) => `${e.d} ${FLAGS.find((x) => x[0] === e.flag)?.[1].split(",")[0].toLowerCase() || e.flag}`).join("; ")}.` : ""].filter(Boolean);
 }

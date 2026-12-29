@@ -148,7 +148,7 @@ function guess(x) {
 }
 const PAT = {
   numb: { n: "Muffled skin", term: "reduced sensation (hypoesthesia)",
-    what: "Your nerves are sending a quieter signal than usual. In MS, spots in the brain or spinal cord can do this. The \"thin layer between my skin and the world\" feeling, or wearing a sock or glove, is one of the most common ways people describe it. It isn't dangerous by itself. The risk is hurting yourself without noticing.",
+    what: "Your nerves are sending a quieter signal than usual. In MS, spots in the brain or spinal cord can do this. The \"thin layer between my skin and the world\" feeling, or wearing a sock or glove, is one of the most common ways people describe it. These answers can't tell what's causing it. One risk is hurting yourself without noticing.",
     steps: [["Look at your feet and legs once a day", "Soles, heels, between the toes. A mirror or phone camera helps. You're looking for cuts, blisters, or burns you didn't feel."],
       ["Test water with your elbow or a thermometer", "Not with the muffled part. Skip heating pads and hot water bottles on numb skin."],
       ["Shoes on, and look where you step", "Muffled feet tell your brain less about where they are. Good light, cane in hand, clear floors.", ["fit", "bal"]],
@@ -162,7 +162,7 @@ const PAT = {
       ["Take nerve pain meds as prescribed", "They work over days and weeks, not minutes. Skipping doses can bring it back."],
       ["Ask about options", "The NMSS lists gabapentin, pregabalin, and some antidepressants for MS nerve pain, capsaicin cream for some spots, and mindfulness or CBT for living with it. Already on one and it's not enough? Say so. Doses and choices can change."]] },
   odd: { n: "Pins and needles, and odd feelings", term: "paresthesia",
-    what: "Tingling, buzzing, trickling, or crawling with no cause on the skin. Very common in MS. Annoying, usually harmless, and often louder when you're hot or tired.",
+    what: "Tingling, buzzing, trickling, or crawling with no cause on the skin. Very common in MS. It can be annoying, and is often louder when you're hot or tired.",
     steps: [["Cool down if you're warm", "Heat turns up MS sensations. A cool drink or cool cloth can turn them back down.", ["guide", "msheat"]],
       ["Change position or move gently", "Shift, stretch, or walk a few steps."],
       ["Itch with no rash: cool cloth, not nails", "Scratching nerve itch doesn't help and can break the skin."],
@@ -189,7 +189,7 @@ const PAT = {
       ["Walk, stretch, or massage when it starts", ""],
       ["Cut caffeine and alcohol later in the day", ""]] },
   hug: { n: "Squeezing band: the MS hug", term: "MS hug (dysesthesia)",
-    what: "A tight band around the chest or belly. It's a nerve sensation, but chest tightness can be your heart, so if it's new, crushing, or comes with shortness of breath, call 911.",
+    what: "A tight band around the chest or belly. People with MS can get this from changed nerve signals, tight muscles between the ribs, or both. These answers can't show which, or rule out other causes. Chest tightness can be your heart, so if it's new, crushing, or comes with shortness of breath, call 911.",
     steps: [["Firm pressure or a snug wrap", "Many people find a firm hand or a snug shirt helps more than loose clothes."],
       ["Slow breaths: in for 4, out for 6", "", ["toy", "breathe"]],
       ["Read the MS pain guide", "", ["guide", "mspain"]]] },
@@ -234,7 +234,7 @@ function vPlan() {
   const warn = [d.dur === "new" ? `<p class="pf-warn"><b>New since today or yesterday?</b> If it lasts past a day, call your neurologist. New MS symptoms that stick around can be a relapse.</p>` : "",
     d.heat === "y" ? `<p class="pf-warn nf-note"><b>Worse when you're hot.</b> Heat turns up old MS symptoms for a while, and cooling down usually turns them back down. That isn't new damage.</p>` : ""].join("");
   const n1 = main.length === 1, card = (k, i) => { const K = PAT[k];
-    return `<section class="pf-wrap nf-pat"><p class="eyebrow">${n1 ? "Best fit" : `Fits what you said · ${i + 1} of ${main.length}`}</p><h2>${esc(K.n)}</h2>${K.term ? `<p class="muted sm">Doctor word: ${esc(K.term)}</p>` : ""}<p>${esc(K.what)}</p>
+    return `<section class="pf-wrap nf-pat"><p class="eyebrow">${n1 ? "One possibility" : `Fits what you said · ${i + 1} of ${main.length}`}</p><h2>${esc(K.n)}</h2>${K.term ? `<p class="muted sm">Doctor word: ${esc(K.term)}</p>` : ""}<p>${esc(K.what)}</p>
       ${k === "nerve" ? `<p class="muted sm">You marked ${n} of the 10 signs on the DN4, a short nerve pain questionnaire doctors use. 4 or more points toward nerve pain, but two of the signs need a pin test at the office.${d.feel.includes("shock") ? " If zaps run down your back or limbs when you bend your head forward, that's called Lhermitte's sign. Common in MS. Mention it at your next visit." : ""}</p>` : ""}
       ${k === "nerve" && d.t.press === "better" ? `<p class="muted sm">Your firm press test helped. Start with that one.</p>` : ""}
       <h3 class="nf-h3">Try these</h3><ol class="nf-steps">${K.steps.map(([t, s, a]) => `<li><b>${esc(t)}</b>${s ? ` <span class="muted sm">${esc(s)}</span>` : ""}${a ? `<div>${actBtn(a)}</div>` : ""}</li>`).join("")}</ol>

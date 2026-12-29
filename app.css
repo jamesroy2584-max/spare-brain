@@ -3380,5 +3380,14 @@ label.btn:has(input.sr) { position: relative; } label.btn:has(input.sr:focus-vis
 .fx-now .lnk, .fx-opt .lnk, .fx-sesb .lnk, .fx-rec .lnk, .fx-offer .lnk { min-height: 44px; }
 #st-msg:empty { display: none; }
 .fx-short { margin-top: 16px; } .fx-add ~ p { margin-top: 12px; }
-.fx-rec .chips + p, .fx-rec .chips + .cta-row, .fx-offer .cta-row, .fx-tm .cta-row { margin-top: 14px; }
+.fx-rec .chips + p, .fx-rec .chips + .cta-row, .fx-rec .fld + .cta-row, .fx-offer .cta-row, .fx-tm .cta-row { margin-top: 14px; }
 .dy .fx-tm { margin-bottom: 14px; }
+
+/* Finding a move and the longer exercise cards */
+.fx-find input[type="search"], .fx-find select, .fx-ld input { width: 100%; min-height: 48px; }
+.fx-sels { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 10px 0; }
+.fx-goal { margin: 0 0 6px; }
+.fx-alts, .fx-info { margin: 10px 0; }
+.fx-info a { overflow-wrap: anywhere; }
+.pf-mv li .sm:not(.btn) { display: block; margin-top: 4px; }
+.pf-mv ul { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 10px; }

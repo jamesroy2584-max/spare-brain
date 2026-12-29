@@ -180,7 +180,7 @@ window.GUIDES.push(
   steps: [
     "Pain is common in MS. Name the type and your doctor can pick the right treatment. Regular painkillers often don't touch nerve pain. Numb, muffled, tingling, touch-sensitive skin, or restless legs? The Nerve and skin check on the Health tab sorts those out.",
     "Nerve pain (neuropathic). Burning, pins and needles, electric, or cold feelings, often in the legs or feet. Usual meds: gabapentin, pregabalin, duloxetine, amitriptyline. Cooling or warmth can help.",
-    "MS hug. A squeezing band around the chest or belly, from tight muscles between the ribs. Pressure from a snug shirt or wrap, slow breathing, and warmth can help. Chest pain could be your heart, so check that first.",
+    "MS hug. A squeezing band around the chest or belly, from changed nerve signals, tight muscles between the ribs, or both. Pressure from a snug shirt or wrap, slow breathing, and warmth can help. Chest pain could be your heart, so check that first.",
     "Lhermitte's sign. A quick electric shock down the spine when you bend your neck forward. Usually brief. New or returning? Tell your neurologist; it can signal a relapse.",
     "Trigeminal neuralgia. Sudden stabbing face pain, set off by chewing, brushing teeth, or wind. It can feel like a toothache. Usual meds: carbamazepine or oxcarbazepine. See your neurologist, not just the dentist.",
     "Muscle and joint pain. From spasticity, weakness, limping, or using a cane. Back, hips, and knees get it most. Physical therapy, posture fixes, the right cane height, stretching, and anti-inflammatories.",

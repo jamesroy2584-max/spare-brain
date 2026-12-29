@@ -102,7 +102,7 @@ function summary(sinceDays) {
     D.some((d) => d.sleep) ? `Sleep: bad ${cnt("sleep", 1)} nights, OK ${cnt("sleep", 2)}, good ${cnt("sleep", 3)}${D.some((d) => d.s5) ? " (check-ins plus quick-log 1-5 ratings: 1-2 bad, 3 OK, 4-5 good)" : ""}.` : "",
     topH.length ? `Most common feelings: ${topH.join(", ")}.` : "",
     `Exercise: activity recorded on ${act} of ${sinceDays} days. Days with nothing recorded are unknown, not counted as inactive.${planSum(from)}`,
-    ...(() => { const q = H.fxRec?.(dList(sinceDays)); return q?.counts.length ? [`Recovery after workouts, from my own answers. ${q.counts.join(" ")} Not proof of a cause.`] : []; })(),
+    ...(() => { const q = H.fxRec?.(dList(sinceDays)); return q?.counts.length ? [`Recovery after ${q.mix ? "exercise" : "workouts"}, from my own answers. ${q.counts.join(" ")} Not proof of a cause.`] : []; })(),
     c1 ? `Fitness check: ${c0 && c0 !== c1 ? `${fmt(c0.d)}: ${chk(c0)}. Latest ${fmt(c1.d)}: ${chk(c1)}.` : `${fmt(c1.d)}: ${chk(c1)}.`}` : "",
     ...(H.trkLines?.(from) || []),
     ...(H.perLines?.(from) || []),
@@ -296,7 +296,7 @@ function fDays(Ds) {
 }
 const nRec = (x) => x.sets.length + x.rt.length + x.plan.length + x.tap;
 const stp = (r) => r ? (r.n != null ? +r.n : (+r.w || 0)) : 0;
-function setTxt(l) { return `${exN(l.ex)}${l.set ? `, set ${l.set}` : ""}: ${l.secs != null ? `${l.secs} sec` : l.reps != null ? pl(+l.reps, "rep") : "done"}${l.wt ? `, ${l.wt} lb` : ""}`; }
+function setTxt(l) { return `${exN(l.ex)}${l.set ? `, set ${l.set}` : ""}: ${l.secs != null ? `${l.secs} sec` : l.reps != null ? pl(+l.reps, "rep") : "done"}${l.wt ? `, ${l.wt} lb` : ""}${H.fxVer?.(l) ? `, ${H.fxVer(l)}` : ""}`; }
 function amtTxt(x) { if (!x || !Array.isArray(x.did)) return "amount not recorded"; const act = x.act && typeof x.act === "object" ? Object.entries(x.act) : []; return `${x.did.length} of ${x.s?.length || 0} ${x.k === "opt" ? "movements" : "steps"} done${x.st?.length ? `, ${x.st.length} partly` : ""}${x.sk?.length ? `, ${x.sk.length} skipped` : ""}${x.end === "stop" ? (x.auto ? ", not finished" : ", stopped early") : ""}${act.length ? ` (amounts entered: ${act.map(([k, v]) => `${H.exName?.(k) || k} ${v?.[0]} x ${v?.[1]}`).join(", ")})` : ""}`; }
 function fLine(x) {
   const by = {}; x.sets.forEach((l) => { const k = exN(l.ex); (by[k] ||= []).push(l.secs != null ? `${l.secs} sec` : l.reps != null ? `${l.reps}` : "done"); });
@@ -370,7 +370,7 @@ function fxUnd(Ds, m) {
   const C = R.flatMap((x) => x.chk), prev = fDays(dList(rpR, rpR)), pn = Object.values(prev).filter((x) => nRec(x)).length, cn = R.filter((x) => nRec(x)).length;
   return `<h3>Kinds of activity</h3>${RP.bars(kinds, n, "days")}<p class="muted sm">Out of ${pl(n, "day")} with a record. One day can have several kinds, so these don't add up to ${n}.</p>
     ${Object.keys(ex).length ? `<h3>Exercises logged</h3><table class="rp-cmp"><thead><tr><th scope="col">Exercise</th><th scope="col">Sets</th><th scope="col">Totals</th></tr></thead><tbody>${Object.entries(ex).sort((a, b) => b[1].s - a[1].s).map(([k, e]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(e.s)} on ${pl(e.d.size, "day")}</td><td>${[e.r ? pl(e.r, "rep") : "", e.t ? `${esc(e.t)} sec held` : "", e.w ? `up to ${esc(e.w)} lb` : ""].filter(Boolean).join(", ") || "done"}</td></tr>`).join("")}</tbody></table>` : ""}
-    ${(() => { const q = H.fxRec?.(Ds); return q ? `<h3>Recovery after workouts</h3><ul>${q.counts.map((c) => `<li>${esc(c)}</li>`).join("")}</ul><details class="fold"><summary>Each workout and what followed</summary><ul>${q.rows.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></details><p class="muted sm">${esc(q.note)}</p>` : ""; })()}
+    ${(() => { const q = H.fxRec?.(Ds); return q ? `<h3>Recovery after ${q.mix ? "exercise" : "workouts"}</h3><ul>${q.counts.map((c) => `<li>${esc(c)}</li>`).join("")}</ul><details class="fold"><summary>Each ${q.mix ? "session" : "workout"} and what followed</summary><ul>${q.rows.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></details><p class="muted sm">${esc(q.note)}</p>` : ""; })()}
     <h3>Steps and moving around</h3>${St.length ? `<p class="sm">Steps on ${St.length} of ${Ds.length} days: average ${Math.round(avg(St)).toLocaleString()}, lowest ${Math.min(...St).toLocaleString()}, highest ${Math.max(...St).toLocaleString()} on days with a count.</p>${RP.series({ days: Ds, val: Object.fromEntries(R.filter((x) => stp(x.mv) > 0).map((x) => [x.d, stp(x.mv)])), label: "Steps per day", unit: " steps", agg: "avg", aggW: "average", bar: true })}` : `<p class="muted sm">No step counts in this range.</p>`}
     ${SU.length ? `<p class="sm">Stand-ups on ${SU.length} days, ${SU.reduce((a, x) => a + (+x.mv.su || 0), 0)} in all.</p>` : ""}${AM.length ? `<p class="sm">Active minutes on ${AM.length} days, ${AM.reduce((a, x) => a + (+x.mv.am || 0), 0)} in all.</p>` : ""}
     <p class="muted sm">Steps are typed in from the phone or counted in walk mode. Phones often undercount slow or cane-assisted steps.</p>
@@ -385,7 +385,7 @@ function fullTxt() {
   const L = [...head, ...(H.medLines?.(from) || [])];
   if (qOf("hx") && xInc.hx) L.push(`My health question or goal: ${qOf("hx")}`); if (qOf("fx") && xInc.fx) L.push(`My exercise question or goal: ${qOf("fx")}`);
   if (xInc.hx) { const ks = Ds.filter((d) => mh[d]); L.push("", `HEALTH (${ks.length} of ${Ds.length} days with a record)`, ...ks.map((d) => `${fmt(d)}: ${hLine(mh[d]) || "check-in with no ratings"}${mh[d].notes.length ? `\n   Notes: ${mh[d].notes.join("; ")}` : ""}`), ...(H.painLines?.(from) || []), ...(H.trkLines?.(from) || []), ...(H.dcLines?.(from) || [])); }
-  if (xInc.fx) { const ks = Ds.filter((d) => mf[d]); L.push("", `EXERCISE (${ks.length} of ${Ds.length} days with a record)`, ...ks.map((d) => `${fmt(d)}: ${fLine(mf[d])}`), ...mfSets(Ds, mf), ...(() => { const q = H.fxRec?.(Ds); return q ? ["", "Recovery after workouts, from my own answers:", ...q.counts, ...q.rows.map((x) => `   ${x}`), q.note] : []; })()); }
+  if (xInc.fx) { const ks = Ds.filter((d) => mf[d]); L.push("", `EXERCISE (${ks.length} of ${Ds.length} days with a record)`, ...ks.map((d) => `${fmt(d)}: ${fLine(mf[d])}`), ...mfSets(Ds, mf), ...(() => { const q = H.fxRec?.(Ds); return q ? ["", `Recovery after ${q.mix ? "exercise" : "workouts"}, from my own answers:`, ...q.counts, ...q.rows.map((x) => `   ${x}`), q.note] : []; })()); }
   if (!xInc.hx && !xInc.fx) L.push("", "Nothing picked to include.");
   return L.filter((x, i) => x !== "" || (L[i - 1] !== "" && i)).join("\n");
 }
