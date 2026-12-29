@@ -2,7 +2,7 @@
    v302: every save reports what happened ("ok" = saved on this phone, "temp" = kept only until the app closes,
    "fail" = not kept), reads always return the newest copy, and a photo save only counts once the database finishes. */
 window.store = (() => {
-  const mem = {}, dirty = new Set();
+  const mem = {}, dirty = new Set(), hold = new Set(); // hold: keep what's on the phone as it is; new changes stay in memory
   let ls = null;
   try { ls = window.localStorage; ls.setItem("_t", "1"); ls.removeItem("_t"); } catch (e) { ls = null; }
   const tell = (ok, what) => { try { window.dispatchEvent(new CustomEvent("nm-save", { detail: { ok, what } })); } catch (e) {} };
@@ -10,9 +10,12 @@ window.store = (() => {
     get(k, d) { try { const v = ls && !dirty.has(k) ? ls.getItem(k) : mem[k]; return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) {
       let s; try { s = JSON.stringify(v); } catch (e) { tell(false, "data"); return "fail"; }
+      if (hold.has(k)) { mem[k] = s; dirty.add(k); return "temp"; }
       if (ls) { try { ls.setItem(k, s); dirty.delete(k); delete mem[k]; tell(true, "data"); return "ok"; } catch (e) {} }
       mem[k] = s; dirty.add(k); if (ls) tell(false, "data"); return "temp";
     },
+    hold(k) { hold.add(k); }, release(k) { hold.delete(k); }, held(k) { return hold.has(k); },
+    raw(k) { try { return ls ? ls.getItem(k) : null; } catch (e) { return null; } }, // the saved text as it is, even when it can't be read
     del(k) { dirty.delete(k); delete mem[k]; if (ls) { try { ls.removeItem(k); } catch (e) {} } },
     persistent: !!ls
   };
@@ -56,6 +59,7 @@ window.photos = (() => {
     async get(id) { if (mem.has(id)) return mem.get(id); const { v } = await tx("readonly", (s) => s.get(id)); if (v && !hidden(id)) mem.set(id, v); return v; },
     async set(id, data) { if (!hidden(id)) mem.set(id, data); const { ok } = await tx("readwrite", (s) => s.put(data, id)); if (!hidden(id)) tell(ok); return ok; },
     async del(id) { mem.delete(id); const { ok } = await tx("readwrite", (s) => s.delete(id)); return ok; },
+    async clear() { mem.clear(); return (await tx("readwrite", (s) => s.clear())).ok; }, // everything, the hidden safety copies too
     async all() { const d = await db(); const out = {}; if (d) { const keys = (await tx("readonly", (s) => s.getAllKeys())).v || []; for (const k of keys) if (!hidden(k)) out[k] = await this.get(k); } for (const [k, v] of mem) if (!hidden(k)) out[k] = v; return out; }
   };
 })();

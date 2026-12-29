@@ -4,13 +4,16 @@ window.NMToys2 = function (D) {
   const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
   const RM = matchMedia("(prefers-reduced-motion: reduce)");
   const day = () => D.isoOff(0);
+  let gOkd = null; // the garden already checked
   const st = () => {
-    const s = D.S(); s.t2 ||= {}; const t = s.t2;
+    const s = D.S(), O = (x) => !!x && typeof x === "object" && !Array.isArray(x); if (!O(s.t2)) s.t2 = {}; const t = s.t2;
+    for (const k of ["br", "fo", "sp", "d", "musBy"]) if (t[k] != null && !O(t[k])) delete t[k]; // v345: a damaged piece starts over by itself
+    if (t.g != null && t.g !== gOkd) { const r = NMGuard.garden(t.g); if (r.n) gFixed = true; if (r.g) t.g = r.g; else delete t.g; }
     t.snd ??= true; t.br ||= { pace: 4, len: 2 }; t.fo ||= { len: 3 }; t.sp ||= { best: 0 }; t.d ||= {};
-    t.mus ??= "off"; t.mv ??= 0.5; t.musBy ||= {}; t.br.cue ??= "breath"; t.g ||= gNew(); return t;
+    t.mus ??= "off"; t.mv ??= 0.5; t.musBy ||= {}; t.br.cue ??= "breath"; t.g ||= gNew(); gOkd = t.g; return t;
   };
   const dd = () => { const t = st(), k = day(); return (t.d[k] ||= { br: 0, fo: 0, sp: 0, g: 0 }); };
-  let mode = null, sess = 0;
+  let mode = null, sess = 0, gFixed = false;
 
   // ---------- sound ----------
   const vol = () => Math.max(0, Math.min(1, (D.S().clk || {}).vol ?? 0.7));
@@ -315,7 +318,7 @@ window.NMToys2 = function (D) {
   }
   let cv, cx, bg, bx, W = 0, H = 0, PX = 1, gRaf = 0, gDirty = true, gDrag = null, gStroke = null, gGust = 0, gPh = 0, rake = null, gNeed0 = 0, gLastP = null, gErrT = 0;
   let tool = "rake", vis = [], parts = [], flo = [], auto = null, autoT = 0, visT = 0, sitMs = 0, brT0 = 0, brRounds = 0, brPh = -1, lastT = 0, gMenu = false, gPanel = "", gTouch = 0;
-  const g = () => { const G = st().g; G.cm ??= 0; G.dc ||= []; G.own ||= {}; G.met ||= {}; G.sky ||= "clear"; G.int ??= true; if (G.thv !== 130) { G.th = "auto"; G.thv = 130; } return G; };
+  const g = () => { const G = st().g; if (Array.isArray(G.dc) && G.dc.some((d) => !DK[d.k])) G.dc = G.dc.filter((d) => DK[d.k]); G.cm ??= 0; G.dc ||= []; G.own ||= {}; G.met ||= {}; G.sky ||= "clear"; G.int ??= true; if (G.thv !== 130) { G.th = "auto"; G.thv = 130; } return G; };
   const needs = (G = g()) => G.lf.length + G.st.filter((s) => s.m).length + G.sg.length;
   function gPending() { const G = g(); if (!G.v && !G.rk.length && !Object.keys(G.tend || {}).length) return 0; const h = (Date.now() - (G.last || Date.now())) / 3.6e6; return needs(G) + (h >= 5 ? 1 : 0); }
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -505,7 +508,7 @@ window.NMToys2 = function (D) {
   }
 
   function gOpen() {
-    mount(); const G = g(); G.v = 1; cv = $("#g-cv"); const away = shiftAway(); G.last = Date.now();
+    mount(); const G = g(); G.v = 1; cv = $("#g-cv"); const away = shiftAway(); G.last = Date.now(); if (gFixed) { gFixed = false; D.save(); D.toast?.("Part of the garden was damaged, so that part started over. Nothing else in the app changed."); }
     vis = []; parts = []; flo = []; auto = null; gMenu = false; gPanel = ""; sheetSync();
     $("#g-stage").classList.toggle("night", isNight()); $("#g-stage").dataset.th = thNow();
     toolPaint(); hudPaint(); autoPaint();

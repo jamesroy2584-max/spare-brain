@@ -732,7 +732,7 @@ function lines(from) {
   if (Si.length) out.push(`Sick-day check-ins: ${Si.length}. Best guess: ${cnt(Si, KIND)}.`);
   if (Ti.length) { const bs = Ti.filter((e) => e.b != null); out.push(`Fatigue check-ins: ${Ti.length}. Best guess: ${cnt(Ti, TKIND)}.${bs.length ? ` Energy was low or empty ${bs.filter((e) => e.b <= 1).length} of ${bs.length} times.` : ""}`); }
   const D = dlog().filter((x) => x.d >= from && (x.gl || x.pee || x.t.length || x.med.length));
-  if (D.length) out.push("Sick-day log:", ...D.slice(-10).map((x) => { const hi = x.t.reduce((a, b) => Math.max(a, +b[1]), 0); return `- ${dayS(x.d)}: ${[x.gl ? `${esc(x.gl)} glasses of fluid` : "", x.pee ? `peed ${esc(x.pee)} times` : "", hi ? `highest temp ${(TEMPS.find((t) => +t[0] === hi) || [])[1]}°F` : "", x.med.length ? `fever or pain reducer ${x.med.length} time${x.med.length === 1 ? "" : "s"} (${x.med.map(hm).join(", ")})` : ""].filter(Boolean).join(", ")}.`; }));
+  if (D.length) out.push("Sick-day log:", ...D.slice(-10).map((x) => { const hi = (x.t || []).reduce((a, b) => Math.max(a, +b[1]), 0); return `- ${dayS(x.d)}: ${[x.gl ? `${esc(x.gl)} glasses of fluid` : "", x.pee ? `peed ${esc(x.pee)} times` : "", hi ? `highest temp ${(TEMPS.find((t) => +t[0] === hi) || [])[1]}°F` : "", x.med?.length ? `fever or pain reducer ${x.med.length} time${x.med.length === 1 ? "" : "s"} (${x.med.map(hm).join(", ")})` : ""].filter(Boolean).join(", ")}.`; }));
   const Dc = E.filter((e) => e.doc).slice(-15);
   if (Dc.length) out.push("Sick and fatigue entries I picked for this visit:", ...Dc.map(entryLine));
   const F = log().filter((e) => e.flag && e.d >= from);

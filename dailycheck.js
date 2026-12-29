@@ -84,7 +84,7 @@ function sumL(d) {
   if (d.meds) L.push(["Meds", MEDW[d.meds]]);
   if (d.food) L.push(["Food and water", FOODW[d.food]]);
   if (d.pain != null) L.push(["Pain", `${esc(d.pain)}${d.usual ? ", " + USUALW[d.usual] : ""}`]);
-  L.push(["Anything new", nw.length ? nw.map((x) => NL[x].toLowerCase()).join(", ") : "nothing new"]);
+  L.push(["Anything new", nw.length ? nw.map((x) => (NL[x] || String(x)).toLowerCase()).join(", ") : "nothing new"]);
   if (d.skin) L.push(["Skin", SKINW[d.skin]]);
   if (d.mood) L.push(["Mood", MOOD[d.mood - 1].toLowerCase()]);
   return L;
@@ -94,8 +94,8 @@ const perDay = (f) => { const m = {}; days(f).forEach((e) => { m[e.d] = e; }); r
 const fmtD = (iso) => new Date(iso + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
 function hist() {
   const D = perDay(isoOff(-29)), last = perDay().slice(-10).reverse(), did = D.some((e) => e.d === today());
-  const flag = (e) => [(e.nw || []).length ? "New: " + e.nw.map((x) => NL[x].toLowerCase()).join(", ") : "", e.skin === "red" ? "red skin spot" : "", e.usual === "worse" ? "pain worse than usual" : ""].filter(Boolean).join("; ");
-  const line = (e) => [e.meds ? "meds " + MEDW[e.meds] : "", e.food ? { both: "ate and drank", drink: "drink only", food: "food only", neither: "no food or drink yet" }[e.food] : "", e.pain != null ? "pain " + e.pain : "", e.skin && e.skin !== "red" ? "skin " + SKINW[e.skin] : "", e.mood ? "mood " + MOOD[e.mood - 1].toLowerCase() : ""].filter(Boolean).join(" · ");
+  const flag = (e) => [(e.nw || []).length ? "New: " + e.nw.map((x) => (NL[x] || String(x)).toLowerCase()).join(", ") : "", e.skin === "red" ? "red skin spot" : "", e.usual === "worse" ? "pain worse than usual" : ""].filter(Boolean).join("; ");
+  const line = (e) => [e.meds ? "meds " + MEDW[e.meds] : "", e.food ? { both: "ate and drank", drink: "drink only", food: "food only", neither: "no food or drink yet" }[e.food] : "", e.pain != null ? "pain " + e.pain : "", e.skin && e.skin !== "red" ? "skin " + SKINW[e.skin] : "", e.mood ? "mood " + (MOOD[e.mood - 1] || String(e.mood)).toLowerCase() : ""].filter(Boolean).join(" · ");
   return `<section class="fx-sec dc-hx"><h2>Daily health checks</h2>
     ${last.length ? `<p class="muted sm">Done on ${D.length} of the last 30 days. Missed days are fine; this is just a record.</p>
     <ul class="hx-list">${last.map((e) => `<li><b>${esc(fmtD(e.d))}</b><span>${esc(line(e) || "answered, mostly skipped")}</span>${flag(e) ? `<em>${esc(flag(e))}</em>` : ""}</li>`).join("")}</ul>`
@@ -107,7 +107,7 @@ function lines(f) {
   const c = (fn) => D.filter(fn).length, F = D.filter((e) => (e.nw || []).length || e.skin === "red");
   const pl = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`, mn = c((e) => e.meds === "no"), my = c((e) => e.meds === "yes"), pw = c((e) => e.usual === "worse");
   return [`Daily health check: done on ${pl(D.length, "day")}.${my ? ` Answered "meds taken" on ${pl(my, "day")} (an answer, not a dose log).` : ""}${mn ? ` Meds not yet taken at check time on ${pl(mn, "day")}.` : ""}${pw ? ` Pain worse than usual on ${pl(pw, "day")}.` : ""}`,
-    ...(F.length ? ["New or worse things I flagged:", ...F.slice(-12).map((e) => `- ${e.d}: ${[...(e.nw || []).map((x) => NL[x].toLowerCase()), e.skin === "red" ? "red skin spot" : ""].filter(Boolean).join(", ")}`)] : [])];
+    ...(F.length ? ["New or worse things I flagged:", ...F.slice(-12).map((e) => `- ${e.d}: ${[...(e.nw || []).map((x) => (NL[x] || String(x)).toLowerCase()), e.skin === "red" ? "red skin spot" : ""].filter(Boolean).join(", ")}`)] : [])];
 }
 
 function done() {

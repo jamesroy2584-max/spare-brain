@@ -102,9 +102,10 @@ function askDup() {
   if (!on() || pop || document.querySelector("dialog[open]")) return;
   const L = T().log, e = L.find((x) => x.q != null); if (!e) return;
   const Q = [].concat(e.q), XS = L.filter((x) => x !== e && x.k === e.k && Q.includes(x.at)).reverse(), X = XS[0], p = def(e.k);
-  if (!X || !p || e.d !== today()) { delete e.q; save(); askDup(); return; }
+  if (!X || !p) { /* v345: no day limit. A question you didn't get to is asked next time, and both logs stay until you answer. */ delete e.q; save(); askDup(); return; }
+  const wh = (at) => tm(at) + (dOf(at) === today() ? "" : ` on ${new Date(at).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}`);
   const d = document.createElement("dialog"); d.id = "trk-same"; d.className = "mini"; d.setAttribute("aria-labelledby", "trk-same-h");
-  d.innerHTML = `<h2 id="trk-same-h" tabindex="-1">Same one, or separate?</h2><p><b>${esc(p[2])}</b> is already recorded${XS.length > 1 ? ` ${XS.length} times` : ` at ${esc(tm(X.at))}, ${esc(srcTxt(X))}`}. Now there's one at ${esc(tm(e.at))}, ${esc(srcTxt(e))}.</p><div class="cta-row">${XS.length > 1 ? XS.map((x, i) => `<button type="button" class="btn ghost" data-same="${i + 1}">Same as ${esc(tm(x.at))}, ${esc(srcTxt(x))}</button>`).join("") : `<button type="button" class="btn primary" data-same="1">Same one, already recorded</button>`}<button type="button" class="btn ghost" data-same="0">Separate, keep ${XS.length > 1 ? "them all" : "both"}</button></div>`;
+  d.innerHTML = `<h2 id="trk-same-h" tabindex="-1">Same one, or separate?</h2><p><b>${esc(p[2])}</b> is already recorded${XS.length > 1 ? ` ${XS.length} times` : ` at ${esc(wh(X.at))}, ${esc(srcTxt(X))}`}. ${dOf(e.at) === today() ? "Now there's" : "There's also"} one at ${esc(wh(e.at))}, ${esc(srcTxt(e))}.${dOf(e.at) === today() ? "" : " If you aren't sure, keep both."}</p><div class="cta-row">${XS.length > 1 ? XS.map((x, i) => `<button type="button" class="btn ghost" data-same="${i + 1}">Same as ${esc(wh(x.at))}, ${esc(srcTxt(x))}</button>`).join("") : `<button type="button" class="btn primary" data-same="1">Same one, already recorded</button>`}<button type="button" class="btn ghost" data-same="0">Separate, keep ${XS.length > 1 ? "them all" : "both"}</button></div>`;
   const end = (same) => { delete e.q; if (same) mergeSame(e, XS[same - 1]); else save(); d.close(); d.remove(); H.render(); $("#main")?.focus?.({ preventScroll: true }); };
   d.onclick = (ev) => { const b = ev.target.closest("[data-same]"); if (b) end(+b.dataset.same); };
   d.addEventListener("cancel", (ev) => { ev.preventDefault(); end(0); });
@@ -532,7 +533,7 @@ function offLine(nDays) {
   const from = isoOff(-nDays + 1), L = T().log.filter((e) => e.k === "off" && e.d >= from); if (!L.length) return "";
   const days = new Set(L.map((e) => e.d)).size, c = {};
   L.forEach((e) => new Set(e.s || []).forEach((k) => { (c[k] ||= new Set()).add(e.d); }));
-  const top = Object.entries(c).sort((a, b) => b[1].size - a[1].size).slice(0, 4).map(([k, v]) => `${OL[k].toLowerCase()} ${v.size} day${v.size > 1 ? "s" : ""}`);
+  const top = Object.entries(c).sort((a, b) => b[1].size - a[1].size).slice(0, 4).map(([k, v]) => `${(OL[k] || k).toLowerCase()} ${v.size} day${v.size > 1 ? "s" : ""}`);
   const sv = [0, 0, 0]; L.forEach((e) => { if (e.sev) sv[e.sev - 1]++; });
   const sb = sv.some(Boolean) ? sv.map((n, i) => n ? `${SEV[i].toLowerCase()} ${n}` : "").filter(Boolean).join(", ") : "";
   return `Felt off: logged on ${days} of the last ${nDays} calendar days (days with nothing logged are unknown)${top.length ? `. Most: ${top.join(", ")}` : ""}${sb ? `. How bad: ${sb}` : ""}.`;

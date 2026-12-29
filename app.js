@@ -20,6 +20,41 @@ const fresh = () => ({ tasks: [], ctx: { time: 30, energy: 2, cat: "any", loc: n
 const NM_OLD = !!(store.get(KEY, null) || store.get("wdidn", null));
 let S = store.get(KEY, null) || store.get("wdidn", null) || fresh();
 if (!NM_OLD) S.newU = 1;
+/* v345: if the save itself, or one part of it, can't be read, keep a full copy, set that part aside, and open anyway. Nothing is thrown away without the copy. */
+let dmgNote = null, erased = false;
+const soon = (p) => Promise.race([p, new Promise((r) => setTimeout(() => r(null), 8000))]); // a photo store that never answers counts as not working
+/* Second half of Erase everything: photos and safety copies. A window covers the app until it's done, and says so if it didn't work. */
+async function eraseRest() {
+  let d = $("#erasing"); if (!d) { d = document.createElement("dialog"); d.id = "erasing"; d.className = "mini"; d.setAttribute("aria-labelledby", "er-msg"); d.innerHTML = '<p id="er-msg" role="status"></p><div class="cf-b" hidden><button type="button" class="btn ghost" id="er-x">Close</button><button type="button" class="btn primary" id="er-go">Try again</button></div>'; d.oncancel = (e) => e.preventDefault(); document.body.append(d); $("#er-x", d).onclick = () => d.close(); d.onclose = () => { if ($(".cf-b", d).hidden) { d.showModal(); return; } store.del("nm_erase"); location.reload(); }; $("#er-go", d).onclick = eraseRest; }
+  $("#er-msg", d).textContent = "Erasing..."; $(".cf-b", d).hidden = true; if (!d.open) d.showModal();
+  if (await soon(photos.clear())) { store.del("nm_erase"); location.reload(); return; }
+  $("#er-msg", d).textContent = "Your lists and records were erased, but photos and an older copy may still be on this phone. Try again, or clear this site's data in your browser settings."; $(".cf-b", d).hidden = false; $("#er-go", d).focus();
+}
+if (store.raw("nm_erase")) { erased = true; eraseRest(); } // the app closed before Erase finished
+{ const raw = store.raw(KEY), lost = raw != null && (!S || typeof S !== "object" || Array.isArray(S) || store.get(KEY, undefined) === undefined);
+  if (lost) S = fresh(); const parts = lost ? [] : NMGuard.boot(S);
+  if (lost || parts.length) { dmgNote = lost ? "What was saved on this phone couldn't be read, so the app started empty." : `Part of what was saved was damaged and was set aside so the app could open: ${[...new Set(parts)].join(", ")}. Everything else is here.`; 
+    /* The copy comes first. If it can't be written right away, nothing is saved over the old data until it can. */
+    const e = store.get("nextmove_dmg", null), sync = store.set("nextmove_dmg", e && e !== raw ? `${e}\n\n${raw}` : raw) === "ok"; if (!sync) { if (e) store.set("nextmove_dmg", e); else store.del("nextmove_dmg"); store.hold(KEY); }
+    S.dmg = { at: Date.now(), ok: sync }; }
+  if (dmgNote || store.raw("nextmove_dmg")) (async () => { const had = await soon(photos.get("_damaged")), now = store.get("nextmove_dmg", null), L = [had, now, store.held(KEY) ? raw : null].filter(Boolean), all = L.filter((x, i) => !L.some((y, k) => k !== i && y.includes(x) && (y !== x || k < i))).join("\n\n");
+    if (erased) return false; if (await soon(photos.set("_damaged", all)) && (await soon(photos.get("_damaged"))) === all) { store.del("nextmove_dmg"); return true; } return !store.held(KEY); })().then((ok) => { if (erased) return; S.dmg = { at: S.dmg?.at || Date.now(), ok }; if (ok) store.release(KEY); save(); if (!dmgNote) return; if (!ok) { holdNote(); if (view === "more") render(); return; }
+    toast(`${dmgNote} A full copy of the old data is in Settings, under your backup.`); if (view === "more") render(); }); }
+/* Stays on every screen while nothing can be saved, so new entries aren't lost without a word. */
+function holdNote() {
+  let n = $("#hold-note"); if (!store.held(KEY)) { n?.remove(); return; } if (n) return;
+  n = document.createElement("div"); n.id = "hold-note"; n.className = "note"; n.setAttribute("role", "status");
+  n.innerHTML = '<b>New changes aren\'t being saved.</b> <span></span> This phone has no room for a safety copy, so the old data was left as it is. Save the old data as a file, and saving starts again. <button type="button" class="btn ghost sm">Save the damaged copy as a file</button>';
+  $("span", n).textContent = dmgNote || ""; $("button", n).onclick = dmgFile; $("#preview-note").after(n);
+}
+async function dmgFile() {
+  const held = store.held(KEY), v = [...new Set([await soon(photos.get("_damaged")), store.get("nextmove_dmg", null), held ? store.raw(KEY) : null])].filter(Boolean).join("\n\n");
+  if (!v) { delete S.dmg; save(); render(); toast("That copy isn't on this phone anymore."); return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([v], { type: "text/plain" })); a.download = `spare-brain-damaged-copy-${isoOff(0)}.txt`; document.body.appendChild(a); a.click(); a.remove();
+  if (!held) { toast("Copy sent to your downloads."); return; }
+  if (!(await confirmBox("Did the file save? Check your downloads first. After you tap Yes, the app saves over the old data.", "Yes, I have the file", "Not yet"))) return;
+  store.release(KEY); save(); holdNote(); render(); toast("New changes are being saved again.");
+}
 S.ctx ||= { time: 30, energy: 2, cat: "any", est: ["time", "energy"] }; /* v317: est = values nobody reported, so wording says they are a guess */
 S.tasks.forEach((t) => { if (!Array.isArray(t.log)) t.log = []; t.where ||= "any"; });
 /* v344: Your own List categories live in S.cats as { id, n: name, c: color number }. CATS is the lookup: the 8 built-in ones, then these. A damaged entry is skipped, never deleted. */
@@ -113,7 +148,7 @@ function score(t, ctx = S.ctx) {
   else if (mins <= 15) { s += 8; why.push({ k: "time", up: true, txt: `Quick win: ${took}` }); }
   else why.push({ k: "time", up: true, txt: gT ? `Takes ${took}` : `Fits your time (${took})` });
   const here = ctx.loc ? LOCMAP[ctx.loc] : null;
-  if (here && t.where && t.where !== "any" && t.where !== here) { s -= 60; fits = false; why.push({ k: "where", up: false, txt: `Needs you at ${WHERE.find((w) => w[0] === t.where)[1].toLowerCase()}` }); }
+  if (here && t.where && t.where !== "any" && t.where !== here) { s -= 60; fits = false; why.push({ k: "where", up: false, txt: `Needs you at ${(WHERE.find((w) => w[0] === t.where)?.[1] || String(t.where)).toLowerCase()}` }); }
   if (t.care) why.unshift({ k: "care", up: true, txt: t.mine ? `Added by your check-in (${t.careWhy || "how you're doing"}). You changed it, so it stays until you finish or delete it` : `Added by your check-in (${t.careWhy || "how you're doing"}). ${["cool", "meds", "wash", "teeth"].includes(t.care) ? "Stays until you mark it done, or clears by tomorrow" : "Clears when you check in better, or by tomorrow"}` });
   if (st.done >= 2) why.push({ k: "hist", up: true, txt: `You've done this ${st.done} times` });
   /* v338: ctx.pa = pain that lowered the effort level; ctx.fr = the energy you reported (0 = skipped). Say which one did it. */
@@ -181,7 +216,7 @@ function ranked(ctx = S.ctx, useSkips = true) {
 }
 
 /* ---------- annotations ---------- */
-function textW(s) { return s.length * 18.5 + 30; }
+function textW(s) { return String(s ?? "").length * 18.5 + 30; }
 function shapeSVG(a, ar) {
   const H = 1000 * ar, X = (v) => v * 1000, Y = (v) => v * H, c = /^#[0-9a-f]{3,8}$/i.test(a.c || "") ? a.c : "#FFB547";
   const out = "stroke=\"rgba(0,0,0,.7)\" stroke-width=\"16\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"";
@@ -206,7 +241,7 @@ function shapeSVG(a, ar) {
 function annoHTML(t, opts = {}) {
   if (!t.photo) return "";
   const ar = t.ar || 0.75;
-  const src = t.photo.kind === "url" ? `src="${esc(t.photo.src)}"` : `data-pkey="${esc(t.photo.key)}"`;
+  const src = t.photo.kind === "url" ? `src="${esc(NMGuard.src(t.photo.src))}"` : `data-pkey="${esc(t.photo.key)}"`;
   const shapes = (t.anno || []).map((a) => shapeSVG(a, ar)).join("");
   return `<div class="anno ${opts.cls || ""}" style="aspect-ratio:${1 / ar}"${opts.btn ? ` role="button" tabindex="0" data-view-photo="${esc(t.id)}" aria-label="Enlarge reference photo"` : ""}><img ${src} alt="${esc(opts.alt || "Reference photo for " + t.title)}" loading="lazy" decoding="async"><svg viewBox="0 0 1000 ${1000 * ar}" preserveAspectRatio="none" aria-hidden="true">${shapes}</svg>${opts.btn ? '<span class="zoom">Tap to enlarge</span>' : ""}</div>`;
 }
@@ -357,12 +392,15 @@ const occLbl = (iso, at) => { const n = dueDays(iso); return (n === 0 ? "today" 
 function askOcc(t, W, then) {
   if (document.getElementById("occ-ask")) return;
   const d = document.createElement("dialog"), cap = (s) => s[0].toUpperCase() + s.slice(1); d.id = "occ-ask"; d.className = "mini"; d.setAttribute("aria-labelledby", "occ-ask-h");
-  d.innerHTML = `<h2 id="occ-ask-h" tabindex="-1">Which one is this?</h2><p><b>${esc(t.title)}</b> is open for two times. If you pick the later one, ${esc(occLbl(W.P, t.at))} is left unmarked and comes off your List.</p><div class="cta-row"><button type="button" class="btn ghost" data-occ="${W.P}">${esc(cap(occLbl(W.P, t.at)))}</button><button type="button" class="btn ghost" data-occ="${W.T}">${esc(cap(occLbl(W.T, t.at)))}</button><button type="button" class="btn ghost" data-occ="">Cancel, don't check it off</button></div>`;
+  d.innerHTML = `<h2 id="occ-ask-h" tabindex="-1">Which one is this?</h2><p><b>${esc(t.title)}</b> is open for two times. If you pick the later one, ${esc(occLbl(W.P, t.at))} is left unmarked and comes off your List. Unmarked doesn't mean taken or missed. It means there's no record.</p><div class="cta-row"><button type="button" class="btn ghost" data-occ="${esc(W.P)}">${esc(cap(occLbl(W.P, t.at)))}</button><button type="button" class="btn ghost" data-occ="${esc(W.T)}">${esc(cap(occLbl(W.T, t.at)))}</button><button type="button" class="btn ghost" data-occ="">Cancel, don't check it off</button></div>`;
   const end = (o) => { d.close(); d.remove(); if (o && S.tasks.includes(t) && !t.done) then(o); else render(); $("#main")?.focus?.({ preventScroll: true }); };
   d.onclick = (e) => { const b = e.target.closest("[data-occ]"); if (b) end(b.dataset.occ); };
   d.addEventListener("cancel", (e) => { e.preventDefault(); end(""); });
   document.body.appendChild(d); d.showModal(); d.querySelector("h2").focus();
 }
+/* Which dose is this? Ask first when it isn't clear, then do whatever the screen does after a check-off. Cancel changes nothing and stays put. */
+const lastDone = (t) => t && [...(t.log || [])].reverse().find((x) => x.a === "done"), lateOpen = (t, l) => !!(t && l?.o && l.o < isoOff(0) && t.due === isoOff(0)); // the last check-off was for an earlier dose and today's is still to do
+function withOcc(t, go) { const W = t && isMed(t) ? medOcc(t) : null; if (W?.ask) askOcc(t, W, go); else go(""); }
 function snapshot(t) { const copy = JSON.parse(JSON.stringify(t)); return () => { Object.assign(t, copy); save(); render(); }; }
 /* v338: each completion gets an id (cid). Quick log and Exercise entries it creates carry the same id (lk), so Undo
    removes exactly those and nothing logged separately. Undo restores only the fields completing changed. */
@@ -377,7 +415,7 @@ function complete(t, mins = 0, quiet = false, occ = "") {
   if (t.trk && !quiet && t.trk !== "trk:eat") NMT.fromTask(t.trk, cid); // v299: meal routines go through auto below, so one meal logs one Ate
   if (!quiet) { const rk = RT.akOf(t), k = t.trk === "trk:eat" ? "eat" : t.trk ? null : rk !== undefined ? rk : NMT.kindOf(t); if (k && !(k === "eat" && mealTie && NMT.tieFood(cid))) NMT.auto(k, t.id, cid);
     if (k === "eat") S.mealAsk = foodOn() && !foodNear() ? { n: t.title, at, cid } : null; }
-  const ent = { a: "done", at, mins: Math.round(mins) || 0, cid, ...(o ? { o } : {}), ...(byLk && quiet ? { by: byLk } : {}) }; (t.log ||= []).push(ent);
+  const ent = { a: "done", at, mins: Math.round(mins) || 0, cid, ...(o ? { o } : {}), ...(W?.P && o === W.T && !t.rt ? { un: W.P } : {}), ...(byLk && quiet ? { by: byLk } : {}) }; (t.log ||= []).push(ent);
   if (t.rep > 0) {
     t.due = nextDue(t); if (late) t.due = W.T; t.created = Date.now(); t.skips = 0; t.snooze = null; t.lastDone = Date.now(); pv.nd = t.due; ent.pv = pv;
     const [y, mo, d] = t.due.split("-").map(Number), dd = dueDays(t.due);
@@ -445,7 +483,18 @@ function paintMain(m, html) {
   }
   m.innerHTML = html;
 }
+/* v345: if something saved is damaged and one screen can't draw it, say so there. The tabs and every other screen keep working, and nothing is deleted.
+   Right after a restore the error goes through instead, so store.js can put the old data back. */
 function render() {
+  if (store.get("nm_rs", null)) return draw();
+  try { draw(); } catch (e) { console.error(e); stuck(); }
+}
+function stuck() {
+  const m = $("#main"); document.querySelectorAll(".pt-float, .pt-dock").forEach((x) => x.remove()); document.body.dataset.view = view;
+  m.innerHTML = `<section class="share-box" id="stuck"><div><h1 tabindex="-1">This screen can't open right now</h1><p>Something saved for it may be damaged. Nothing was deleted, and the rest of the app still works. A backup file keeps a copy of everything as it is now.</p></div><div class="cta-row">${view === "brief" ? `<button class="btn primary" data-stuck="list">Open my List</button>` : `<button class="btn primary" data-stuck="brief">Go to Today</button>`}<button class="btn ghost" data-stuck="more">Settings</button><button class="btn ghost" data-stuck="bak">Save a backup file</button></div></section>`;
+  $$("[data-stuck]", m).forEach((b) => b.onclick = () => { if (b.dataset.stuck === "bak") doBackup().catch(() => toast("The backup file couldn't be made.")); else go(b.dataset.stuck); });
+}
+function draw() {
   try { CARE.tidy(); } catch (_) {}
   RT.tidy();
   if (sayBtn && !document.getElementById("stepper").open) { speechSynthesis.cancel(); sayBtn = null; }
@@ -1451,7 +1500,7 @@ function vCoachG() { // v239: the Coach shows the task's guide right under its b
 const COACH = window.NMCoach({ inlineGuide: true, fit: (t) => !!t.fit, meta: (t) => taskMeta(t), edit: (t) => openEditor(t), hc: (t) => DC.isHc(t), S: () => S, save: () => save(), render: () => render(), go: (v) => go(v), esc: (s) => esc(s), ranked: (c) => todayRanked(c),
   // v304: a check-in under 3 hours old is current. Anything older is not treated as a fact: pick something short and easy, and say so.
   ctx: () => { const sr = S.sitrep; return sr && sr.at && !sr.blank && Date.now() - sr.at < 3 * 36e5 ? { fresh: true, ago: timeAgo(sr.at), ctx: S.ctx } : { fresh: false, ctx: { time: 15, energy: 1, cat: "any", loc: null, est: ["time", "energy"] } }; },
-  checkin: () => { draftSR = {}; sq = 0; go("sitrep"); }, empty: () => !active().length, guides: () => { gOnly = ""; gPick = null; go("guides"); }, left: (t) => atLeft(t), at: (t) => fmtAt(t.at), inMins: (n) => inMins(n), complete: (t) => complete(t), focus: (t) => t && openFocus(t),
+  checkin: () => { draftSR = {}; sq = 0; go("sitrep"); }, empty: () => !active().length, guides: () => { gOnly = ""; gPick = null; go("guides"); }, left: (t) => atLeft(t), at: (t) => fmtAt(t.at), inMins: (n) => inMins(n), complete: (t, o) => complete(t, 0, false, o), withOcc: (t, f) => withOcc(t, f), focus: (t) => t && openFocus(t),
   task: (id) => S.tasks.find((t) => t.id === id), toy: (k) => openClk(k), guide: (id) => GUIDES.find((g) => g.id === id), fmtMins: (n) => fmtMins(n), effMins: (t) => effMins(t),
   bindGuides: (m) => $$("[data-guide]", m).forEach((b) => b.onclick = () => { guideFrom = view === "coach" || view === "sitrep" ? "brief" : view; guideId = b.dataset.guide; go("guide"); }) });
 function finishSR(sr) {
@@ -3386,6 +3435,13 @@ function bGuide(m) {
 
 /* v236: one task screen. Tapping a task anywhere opens this: details and Done / Edit / Break up top, the guide or steps below. */
 function openTask(t) { if (!t) return; if (view !== "pet") taskPet = null; if (view !== "task") taskFrom = view; taskId = t.id; go("task"); }
+/* What this task's record does and doesn't say. A dose left unmarked isn't shown as taken, and a meds task with no Meds link never adds a dose. */
+function medNote(t) {
+  if (!isMed(t)) return ""; const l = lastDone(t), N = [];
+  if (l?.un) N.push(`When you checked off ${occLbl(l.o, t.at)}, ${occLbl(l.un, t.at)} was left unmarked. There's no record of whether it was taken.`);
+  if (!t.trk && NMT.uses("meds")) N.push("This task isn't linked to Meds in Quick log. Checking it off marks the task done, but doesn't log a dose.");
+  return N.map((x) => `<p class="muted sm tk-med">${esc(x)}</p>`).join("");
+}
 function vTask() {
   const t = S.tasks.find((x) => x.id === taskId); if (!t) return `<p class="muted">That task isn't on your List anymore. It may have been deleted or finished.</p>`;
   const g = gOf(t), steps = (t.notes || "").split("\n").map((x) => x.trim()).filter(Boolean), mini = !!S.tkMin, bn = PET.hb() === "around" && PET.rawName();
@@ -3398,6 +3454,7 @@ function vTask() {
   return `<article class="next tk ${mini ? "mini" : ""}" aria-labelledby="tk-t">
     <div class="next-h"><p class="eyebrow">Your task</p><button class="linkish tk-sz" id="tk-sz" aria-expanded="${!mini}">${mini ? "Show details" : "Hide details"}</button></div>
     <h1 id="tk-t">${esc(t.title)}</h1>
+    ${medNote(t)}
     ${mini ? "" : `<p class="meta tk-m">${taskMeta(t)}</p>${pd.length ? `<dl class="tk-pd">${pd.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>` : ""}${bn ? `<p class="muted sm">${esc(PET.rawName())} is right here with you.</p>` : ""}`}
     ${t.later && !t.done ? `<div class="box tip tk-later" role="status"><p><b>Saved for later.</b> It stays out of your Top 3, Just tell me what to do, and daily plans.</p><button class="btn primary sm" data-unlater="${esc(t.id)}">Make active</button></div>` : ""}
     <div class="tk-acts"><button class="btn good lg" data-tk-done><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-11"/></svg>Done</button><button class="btn ghost lg" data-act="edit" data-id="${esc(t.id)}">Edit details</button><button class="btn ghost lg" data-tk-brk>Take a break</button></div>
@@ -3412,7 +3469,7 @@ function bTask(m) {
   $$("[data-unlater]", m).forEach((b) => b.onclick = () => makeActive(S.tasks.find((x) => x.id === b.dataset.unlater)));
   if (t && gOf(t)) bGuide(m);
   bindActs(m);
-  $$("[data-tk-done]", m).forEach((b) => b.onclick = () => { if (!t) return; complete(t); if (taskPet) { const w = taskPet, n = NAV[NAV.length - 1]; taskPet = null; if (n && n.v === "pet") NAV.pop(); PET.setStay(w); go("pet", { back: 1 }); window.scrollTo(0, 0); return; } navBack(); });
+  $$("[data-tk-done]", m).forEach((b) => b.onclick = () => { if (!t) return; withOcc(t, (o) => { complete(t, 0, false, o); if (taskPet) { const w = taskPet, n = NAV[NAV.length - 1]; taskPet = null; if (n && n.v === "pet") NAV.pop(); PET.setStay(w); go("pet", { back: 1 }); window.scrollTo(0, 0); return; } navBack(); }); });
   $$("[data-tk-brk]", m).forEach((b) => b.onclick = () => { taskPet = null; petWith = null; toast("Opening Toys for your break. This task is still on your List."); go("toys", { root: 1 }); }); // v237: a break lands on Toys
   const sz = $("#tk-sz", m); if (sz) sz.onclick = () => { S.tkMin = !S.tkMin; save(); render(); };
 }
@@ -3539,7 +3596,7 @@ function vList() {
 const gOf = (t) => (t.guide && GUIDES.find((x) => x.id === t.guide)) || null;
 function taskRow(t, rank, r, state = "") {
   const st = stats(t);
-  const meta = [state === "resting" ? ((t.lastDone || 0) >= today0() ? "Done today · back " : "Back ") + whenLabel(t.due, t.at) : t.later ? laterDate(t) : dueLabel(t.due, t.at), (st.avg ? "Usually " : "") + fmtMins(effMins(t)), t.where && t.where !== "any" ? WHERE.find((w) => w[0] === t.where)[1] : "", st.done ? `Done ${st.done}×` : "", t.imp === 3 ? "High importance" : "", !state && (dueDays(t.due) ?? 0) > 0 ? (canEarly(t) ? "OK to do early" : "Waits for its date") : "", t.rep === 1 && t.dow?.length ? RT.daysTxt(t.dow) : t.rep ? "Repeats" : "", RT.listTag(t), txt(t.who) && "For " + txt(t.who), txt(t.prog)].filter(Boolean);
+  const meta = [state === "resting" ? ((t.lastDone || 0) >= today0() ? "Done today · back " : "Back ") + whenLabel(t.due, t.at) : t.later ? laterDate(t) : dueLabel(t.due, t.at), (st.avg ? "Usually " : "") + fmtMins(effMins(t)), t.where && t.where !== "any" ? (WHERE.find((w) => w[0] === t.where)?.[1] || String(t.where)) : "", st.done ? `Done ${st.done}×` : "", t.imp === 3 ? "High importance" : "", !state && (dueDays(t.due) ?? 0) > 0 ? (canEarly(t) ? "OK to do early" : "Waits for its date") : "", t.rep === 1 && t.dow?.length ? RT.daysTxt(t.dow) : t.rep ? "Repeats" : "", RT.listTag(t), txt(t.who) && "For " + txt(t.who), txt(t.prog)].filter(Boolean);
   const overdue = dueDays(t.due) != null && dueDays(t.due) < 0 && !t.done && !t.later;
   return `<li class="task ${state} ${overdue ? "overdue" : ""}">
     ${state === "resting" ? `<button class="chk on" data-repundo="${esc(t.id)}" aria-label="Undo: mark ${esc(t.title)} not done"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-11"/></svg></button>`
@@ -3609,6 +3666,7 @@ function vMore() {
       <label class="btn ghost"><input type="file" accept="application/json,.json" id="m-import" hidden>Restore backup</label>
       <label class="btn ghost"><input type="file" accept="application/json,.json" id="m-check" hidden>Check a backup file</label>
       ${S.rsPrev ? `<button class="btn ghost" id="m-unrestore">Put back what was here before the restore (${esc(new Date(S.rsPrev.at).toLocaleDateString())})</button>` : ""}
+      ${S.dmg ? `<p class="sub">Some saved data was damaged and set aside on ${esc(new Date(S.dmg.at).toLocaleDateString())}.${store.held(KEY) ? " <b>New changes aren't being saved until you save this copy.</b>" : ""}</p><button class="btn ghost" id="m-dmg">Save the damaged copy as a file</button>` : ""}
       <a class="btn ghost" id="m-allcal" href="#" download="spare-brain-timed-tasks.ics">Add tasks with an exact time to my calendar</a>
       <button class="btn ghost" id="m-demo">Add example tasks</button>
       <button class="btn ghost danger" id="m-reset">Erase everything</button>
@@ -3668,26 +3726,24 @@ function bMore(m) {
     const f = e.target.files[0]; e.target.value = ""; if (!f) return;
     const c = await readBackup(f); if (!c.ok) { toast(c.why); return; }
     const d = c.d, bf = d.state.clk?.rpg?.best, bw = d.saved ? new Date(d.saved).toLocaleDateString() : "";
-    if (!(await confirmBox(`Replace everything on this phone with this backup${bw ? ` from ${bw}` : ""}? It has ${d.state.tasks.length} task${d.state.tasks.length === 1 ? "" : "s"}${bf ? `, and your Bubble Crawl game (best floor ${bf})` : ""}.${(() => { const nb = Array.isArray(d.state.rel?.e) ? d.state.rel.e.length : 0, nh = Array.isArray(S.rel?.e) ? S.rel.e.length : 0; return nh && !nb ? ` This backup has no journal entries, so your ${nh} journal entr${nh === 1 ? "y" : "ies"} here would be replaced too.` : nb || nh ? ` Journal entries: ${nb} in the backup, ${nh} here now.` : ""; })()} You can put back what's here now from Settings afterward.`, "Replace"))) return;
+    if (!(await confirmBox(`Replace everything on this phone with this backup${bw ? ` from ${bw}` : ""}? It has ${d.state.tasks.length} task${d.state.tasks.length === 1 ? "" : "s"}${bf ? `, and your Bubble Crawl game (best floor ${bf})` : ""}.${(() => { const nb = Array.isArray(d.state.rel?.e) ? d.state.rel.e.length : 0, nh = Array.isArray(S.rel?.e) ? S.rel.e.length : 0; return nh && !nb ? ` This backup has no journal entries, so your ${nh} journal entr${nh === 1 ? "y" : "ies"} here would be replaced too.` : nb || nh ? ` Journal entries: ${nb} in the backup, ${nh} here now.` : ""; })()}${c.said} You can put back what's here now from Settings afterward.`, "Replace"))) return;
     await doRestore(c);
   };
   $("#m-check", m).onchange = async (e) => {
     const f = e.target.files[0]; e.target.value = ""; if (!f) return;
     const c = await readBackup(f); if (!c.ok) { toast(c.why); return; }
     const n = c.d.state.tasks.length, bw = c.d.saved ? ` from ${new Date(c.d.saved).toLocaleDateString()}` : "";
-    toast(`This backup${bw} can be restored: ${n} task${n === 1 ? "" : "s"}, ${c.np} photo${c.np === 1 ? "" : "s"}. Nothing was changed.`);
+    toast(`This backup${bw} can be restored: ${n} task${n === 1 ? "" : "s"}, ${c.np} photo${c.np === 1 ? "" : "s"}.${c.said} Nothing was changed.`);
   };
   const ur = $("#m-unrestore", m); if (ur) ur.onclick = unRestore;
+  const dg = $("#m-dmg", m); if (dg) dg.onclick = dmgFile;
   $("#m-demo", m).onclick = () => { loadDemo(); S.started = true; save(); toast("Example tasks added to your List."); go("brief"); };
   $("#m-reset", m).onclick = async () => {
     if (!(await confirmBox("Erase every task and photo on this device? This can't be undone.", "Erase"))) return;
-    for (const t of S.tasks) if (t.photo?.kind === "idb") await photos.del(t.photo.key);
-    for (const e of S.dt?.mine || []) if (e.pic) await photos.del(e.pic);
-    for (const e of [...(S.skin || []), ...(S.spots || []), ...(S.prog || []), ...(S.moles || [])]) if (e?.pic) await photos.del(e.pic);
-    for (const d of Object.values(S.ph || {})) for (const p of d.p || []) if (p) await photos.del(p.key);
-    for (const k of Object.keys(await photos.all())) await photos.del(k); /* v340: Felt off and any left-over photos too */
-    await photos.del("_prev"); store.del("nextmove_prev");
-    S = fresh(); save(); draftSR = null; location.reload(); /* v340: start clean, with nothing typed still in memory */
+    /* Saved text goes first, with no waiting, so closing the app or a stuck photo store can't leave it behind. Photos and safety copies go next, and only a clear that worked counts as finished. */
+    erased = true;
+    store.release(KEY); for (const k of [KEY, "wdidn", "nextmove_dmg", "nextmove_prev", "nm_rs", "sb-decide", "nm-steps"]) store.del(k);
+    S = fresh(); draftSR = null; save(); store.set("nm_erase", 1); eraseRest(); // nm_erase: finish the photos at the next start if the app closes now
   };
 }
 
@@ -3926,7 +3982,7 @@ function tick() {
   $("#fo-sub").textContent = over ? "Time's up. Done, or keep going? Both count." : foPaused ? "Paused." : "Just this. Nothing else.";
 }
 $("#fo-pause").onclick = () => { foPaused = !foPaused; $("#fo-pause").textContent = foPaused ? "Resume" : "Pause"; tick(); };
-$("#fo-done").onclick = () => { clearInterval(foT); fo.close(); if (foTask.guide === true) toast("Guide run done. Good."); else complete(foTask, (foTotal - foLeft) / 60); };
+$("#fo-done").onclick = () => { const end = () => { clearInterval(foT); fo.close(); }; if (foTask.guide === true) { end(); toast("Guide run done. Good."); } else withOcc(foTask, (o) => { end(); complete(foTask, (foTotal - foLeft) / 60, false, o); }); };
 $("#fo-stop").onclick = () => { clearInterval(foT); fo.close(); toast("Timer stopped. The task is still on your List."); };
 fo.onclose = () => clearInterval(foT);
 
@@ -4095,7 +4151,7 @@ function bakNudge() {
   </section>`;
 }
 async function doBackup() {
-  const data = { app: "spare-brain", v: 1, saved: new Date().toISOString(), state: { ...S, rsPrev: undefined, ckUndo: undefined }, photos: await photos.all() };
+  const data = { app: "spare-brain", v: 1, saved: new Date().toISOString(), state: { ...S, rsPrev: undefined, ckUndo: undefined, dmg: undefined }, photos: await photos.all() };
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
   a.download = `spare-brain-backup-${isoOff(0)}.json`;
@@ -4108,17 +4164,19 @@ async function doBackup() {
 const BAK_APPS = ["spare-brain", "next-move", "what-do-i-do-next"];
 const isObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
 async function readBackup(f) {
+  if (f.size > NMGuard.LIM.file) return { ok: false, why: "That file is far bigger than any real backup, so it wasn't opened. Nothing was changed." };
   let d; try { d = JSON.parse(await f.text()); } catch (_) { return { ok: false, why: "That file can't be read. It may be damaged, or it isn't a backup." }; }
   if (!isObj(d) || !BAK_APPS.includes(d.app)) return { ok: false, why: "That file isn't a backup from this app." };
   if (d.v != null && !(d.v === 1)) return { ok: false, why: "That backup is from a newer version of Spare Brain. Update the app, then try again." };
   if (!isObj(d.state) || !Array.isArray(d.state.tasks) || !d.state.tasks.every(isObj)) return { ok: false, why: "That backup is damaged: its task list can't be read. Nothing was changed." };
-  if (d.photos != null && (!isObj(d.photos) || !Object.entries(d.photos).every(([k, v]) => typeof v === "string" && !k.startsWith("_")))) return { ok: false, why: "That backup is damaged: some photos can't be read. Nothing was changed." };
-  const cand = JSON.parse(JSON.stringify(d.state)), keep = S;
+  if (d.photos != null && (!isObj(d.photos) || !Object.entries(d.photos).every(([k, v]) => NMGuard.pic(v) && !k.startsWith("_")))) return { ok: false, why: "That backup is damaged: some photos can't be read. Nothing was changed." };
+  const chk = NMGuard.check(d.state); if (!chk.ok) return chk;
+  const cand = chk.state, keep = S;
   try { S = cand; S.ctx ||= { time: 30, energy: 2, cat: "any", est: ["time", "energy"] }; S.tasks.forEach((t) => { if (!Array.isArray(t.log)) t.log = []; t.where ||= "any"; }); dtFix(); clkFix(); estFix(); S.cols ||= []; S.bak ||= { last: 0, base: Date.now(), snooze: 0, on: true }; }
   catch (_) { return { ok: false, why: "That backup couldn't be opened by this version of the app. Nothing was changed." }; }
   finally { S = keep; }
-  delete cand.rsPrev; delete cand.ckUndo;
-  return { ok: true, d, cand, np: Object.keys(d.photos || {}).length };
+  delete cand.rsPrev; delete cand.ckUndo; delete cand.dmg; if (S.dmg) cand.dmg = S.dmg;
+  return { ok: true, d: { ...d, state: cand }, cand, said: NMGuard.say(chk), np: Object.keys(d.photos || {}).length };
 }
 async function doRestore(c) {
   const { d, cand } = c, ph = Object.entries(d.photos || {});
@@ -4482,7 +4540,7 @@ function parseICS(txt) {
     else if (name === "RRULE") ev.rr = val.toUpperCase();
     else if (name === "DTSTART") {
       const v = val.trim(), dm = v.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?/);
-      if (!dm) continue;
+      if (!dm || !NMGuard.day(`${dm[1]}-${dm[2]}-${dm[3]}`) || (dm[4] && !NMGuard.time(`${dm[4]}:${dm[5]}`))) continue; /* v345: a date that isn't real is left out, not turned into another day */
       if (!dm[4] || /VALUE=DATE(?!-)/i.test(key)) { ev.due = `${dm[1]}-${dm[2]}-${dm[3]}`; ev.at = null; ev.ts = new Date(+dm[1], +dm[2] - 1, +dm[3]).getTime(); }
       else {
         // UTC times convert to this phone's time; zoned times are read as local clock time
@@ -4783,7 +4841,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 28, 2026 (344)";
+const APP_VER = "Dec 28, 2026 (345)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -4903,7 +4961,7 @@ if (/[?&]qa\b/.test(location.search)) window.__mv = MVT.qa;
 let petFrom = "toys";
 const taskMeta = (t) => `${t.cat && CATS[t.cat] ? catChip(t.cat) : ""}<span>${[t.later ? laterDate(t) : dueLabel(t.due, t.at), "About " + fmtMins(effMins(t)), EFF[(t.eff || 2) - 1][1] + " effort", t.rep ? "Repeats" : ""].filter(Boolean).map(esc).join(" · ")}</span>`; // v226
 let petWith = null; // v225: doing a list task "with" the helper bot on its own screen
-const petStart = (id, title) => { const t = S.tasks.find((x) => x.id === id); if (!petCan(t)) return false; petWith = { id, title: title || t.title };
+const petStart = (id, title) => { const t = S.tasks.find((x) => x.id === id); if (!petCan(t)) return false; petWith = { id, title: title || t.title, t0: Date.now() };
     if (DC.isHc(t)) { DC.start("pet"); go("dc"); }
     else if (t.fit) openFitAt(fitOpenOf(t.fit));
     else { taskPet = petWith; petWith = null; openTask(t); }
@@ -4927,9 +4985,11 @@ var PET = window.NMPet({ crisis: (t) => hpRisk(t).crisis, softCrisis: (t) => hpR
   title: (id) => S.tasks.find((x) => x.id === id)?.title || "",
   inTop: (id) => top3List().slice(0, 3).some((r) => r.t.id === id),
   edit: (id) => { const t = S.tasks.find((x) => x.id === id); if (!t) return; openEditor(t); ed.querySelector(".pt-edtag")?.remove(); const tg = PET.edTag(); if (tg) { $("#ed-title").parentElement.insertAdjacentHTML("afterend", tg); ed.addEventListener("close", () => ed.querySelector(".pt-edtag")?.remove(), { once: true }); } },
-  isDone: (id) => { const t = S.tasks.find((x) => x.id === id), l = t && [...(t.log || [])].reverse().find((x) => x.a === "done"); return !t || !!t.done || ((t.lastDone || 0) >= today0() && !(l?.o && l.o < isoOff(0) && t.due === isoOff(0) && Date.now() - l.at > 6e5)); }, // done today, not just moved later
+  /* since = when this side-by-side started. An earlier dose recorded late counts as done here only for the sitting you recorded it in (10 minutes at most), because today's is still open. */
+  isDone: (id, since = 0) => { const t = S.tasks.find((x) => x.id === id), l = lastDone(t); return !t || !!t.done || ((t.lastDone || 0) >= today0() && !(lateOpen(t, l) && (l.at < since || Date.now() - l.at > 6e5))); }, // done today, not just moved later
+  lateFor: (id) => { const t = S.tasks.find((x) => x.id === id), l = lastDone(t); return lateOpen(t, l) ? occLbl(l.o, t.at) : ""; },
   canOpen: (id) => petCan(S.tasks.find((x) => x.id === id)),
-  startWith: (id, title) => petStart(id, title), render: () => render(), exit: () => go(petFrom || "toys"), logTrk: (k) => NMT.auto(k, "pet"), ac: () => clkAudio(), routines: () => { const d = isoOff(0); return RT.todays().filter((t) => !RT.doneOn(t, d) && !RT.restOn(t, d)).map((t) => ({ id: t.id, title: t.title, sub: t.at ? fmtAt(t.at) : "" })); }, top3: () => top3List().slice(0, 3).map((r) => ({ id: r.t.id, title: r.t.title, sub: [dueLabel(r.t.due, r.t.at) || "No due date", fmtMins(effMins(r.t))].filter(Boolean).join(" · ") })), doneTask: (id) => { const t = S.tasks.find((x) => x.id === id); if (t) complete(t); }, nav: (a) => { if (a === "sos") { draftSR = null; triKey = null; sosView = true; go("sitrep"); window.scrollTo(0, 0); } else if (a === "checkin") { draftSR = {}; sq = 0; go("sitrep"); } else if (a === "mv") openMv(); } });
+  startWith: (id, title) => petStart(id, title), render: () => render(), exit: () => go(petFrom || "toys"), logTrk: (k) => NMT.auto(k, "pet"), ac: () => clkAudio(), routines: () => { const d = isoOff(0); return RT.todays().filter((t) => !RT.doneOn(t, d) && !RT.restOn(t, d)).map((t) => ({ id: t.id, title: t.title, sub: t.at ? fmtAt(t.at) : "" })); }, top3: () => top3List().slice(0, 3).map((r) => ({ id: r.t.id, title: r.t.title, sub: [dueLabel(r.t.due, r.t.at) || "No due date", fmtMins(effMins(r.t))].filter(Boolean).join(" · ") })), doneTask: (id, f) => { const t = S.tasks.find((x) => x.id === id); if (t) withOcc(t, (o) => { f?.(); complete(t, 0, false, o); }); else f?.(); }, nav: (a) => { if (a === "sos") { draftSR = null; triKey = null; sosView = true; go("sitrep"); window.scrollTo(0, 0); } else if (a === "checkin") { draftSR = {}; sq = 0; go("sitrep"); } else if (a === "mv") openMv(); } });
 if (/[?&]qa\b/.test(location.search)) { window.__nav = () => [NAV.map((e) => e.v), !!taskPet, taskFrom]; window.__pet = PET.qa; window.__petcv = PET.crawlVisit; window.__petpop = PET.pop; window.__petstay = (id) => { const t = S.tasks.find((x) => x.id === id); PET.setStay({ id, title: t.title }); go("pet"); }; window.__top = () => todayRanked().slice(0, 3).map((r) => r.t.id); }
 document.addEventListener("click", (e) => { const f = e.target.closest("[data-pt-float]"); if (f) { e.preventDefault(); const w = petWith; petWith = null; if (w) PET.setStay(w); go("pet"); window.scrollTo(0, 0); } });
 /* v289: slide the bot button up or down the right edge; the spot is saved */
@@ -5179,7 +5239,7 @@ applyPick();
 if (S.newU && !S.pick && !location.hash && ((!/[?&]qa\b/.test(location.search) && !navigator.webdriver) || /[?&]setup\b/.test(location.search))) { view = "setup"; render(); }
 { const rs = store.get("nm_rs", null); if (rs) { store.del("nm_rs"); setTimeout(() => toast(`Backup restored: ${rs.n} task${rs.n === 1 ? "" : "s"}, ${rs.p} photo${rs.p === 1 ? "" : "s"}. To undo, go to Settings.`), 600); }
   if (store.get("nm_rsfail", null)) { store.del("nm_rsfail"); setTimeout(() => toast("That backup couldn't be opened, so what was here before was put back."), 600); } }
-if (!S.rn200) { S.rn200 = 1; save(); if (NM_OLD) setTimeout(() => toast("Next Move is now called Spare Brain. Same app, same lists, nothing lost."), 1500); }
+if (!S.rn200) { S.rn200 = 1; save(); if (NM_OLD && !dmgNote) setTimeout(() => toast("Next Move is now called Spare Brain. Same app, same lists, nothing lost."), 1500); }
 })();
 
 

@@ -140,7 +140,7 @@ function pMoves(track, n) {
   const T = PROG[track], w = pWeek(n);
   return T[pKey(n)].map(([id, base, step, fx]) => ({ id, sets: fx || (w < 2 ? 2 : 3), amt: base + step * (w === 0 ? 0 : w === 3 ? 2 : 1) }));
 }
-const prog = () => fit().prog || null;
+const prog = () => { const p = fit().prog; return p && PROG[p.track] ? p : null; };
 const daily = (t) => t === "yoga" || t === "pt"; // light enough to do every day
 let fDay = null; // v196: daily stretch player {k, short, i, done}
 let fSess = null; // {id, sets, amt} when an exercise is opened from the plan

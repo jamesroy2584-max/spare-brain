@@ -127,7 +127,7 @@ let V = null;
 /* t: { title, photo: { kind, key | src | data }, ar, anno } + ask() for a Perplexity button, + onMarks(marks) where marks can be kept */
 async function view(t, ask, askNote) {
   if (!t?.photo) return; const k = t.photo.kind === "idb" ? t.photo.key : null;
-  V = { t, k, ask, src: t.photo.src || t.photo.data || (k && await photos.get(k)), get marks() { return t.anno?.length || t.onMarks ? t.anno || [] : k ? marksOf(k) : []; }, set: t.onMarks || (k ? (L) => setMarks(k, L) : null), on: null, out: null };
+  V = { t, k, ask, src: NMGuard.src(t.photo.src) || t.photo.data || (k && await photos.get(k)), get marks() { return t.anno?.length || t.onMarks ? t.anno || [] : k ? marksOf(k) : []; }, set: t.onMarks || (k ? (L) => setMarks(k, L) : null), on: null, out: null };
   if (!V.src) return toast("Couldn't find that photo.");
   V.on = V.marks.length > 0 && !t.orig; $("#vw-ask").hidden = !ask; $("#vw-askn").hidden = !askNote; $("#vw-askn").textContent = askNote || "";
   $("#vw-t").textContent = t.title || "Photo"; $("#viewer").showModal(); await show();
