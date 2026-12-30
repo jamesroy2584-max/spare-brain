@@ -77,8 +77,8 @@ function planNote(sr) {
 // Exercise banner
 function fitLine() {
   const p = todayPain(); if (p == null || p < 5) return "";
-  return p >= 7 ? `<b>Pain is ${esc(p)} today.</b> Rest counts. If you move, keep it to a seated stretch and stop if it climbs.`
-    : `<b>Pain is ${esc(p)} today.</b> Go gentle: fewer reps, more rest, and stop if it goes up 2 points.`;
+  return p >= 7 ? `<b>Pain is ${esc(p)} today.</b> Rest counts. If you do move, each move's own cautions apply, and so does any plan from your doctor or therapist.`
+    : `<b>Pain is ${esc(p)} today.</b> Doing less, or resting, is fine. Each move has its own cautions. A plan from your doctor or therapist comes first.`;
 }
 
 // Supplemental questions, past 24 hours

@@ -485,7 +485,7 @@ const chk = (attr, k, label, on, sub) => `<button type="button" class="pf-opt${o
 const rad = (attr, k, label, on) => `<button type="button" class="chip" role="radio" aria-checked="${on}" data-${attr}="${k}">${esc(label)}</button>`;
 
 function vPick() {
-  return `<section class="list-h pf-h"><div><p class="eyebrow">Home nurse</p><h1>How are you feeling?</h1><p class="muted">Tap the one closest to how you feel. Each one starts with a quick safety check, then gives you a step-by-step plan.</p></div></section>
+  return `<section class="list-h pf-h"><div><p class="eyebrow">Home nurse</p><h1>How are you feeling?</h1><p class="muted">Tap the one closest to how you feel. Each one asks about warning signs, then gives you choices or steps.</p></div></section>
     <section class="pf-wrap"><div class="pf-opts sf-pick">
       <button type="button" class="pf-opt" data-sfm="sick"><span><b>Feeling sick</b><span class="muted sm">Cold, flu, fever, stomach, skin, dizzy, allergies, and more</span></span></button>
       <button type="button" class="pf-opt" data-sfm="tired"><span><b>Wiped out</b><span class="muted sm">Tired, foggy, drained, or crashed. Figures out which kind and what to do</span></span></button>
@@ -714,8 +714,8 @@ function bindFollow(m) {
 // ---------- Health tab hub, Today button, doctor summary ----------
 function hub(pfCount) {
   const L = log().filter((e) => !e.flag && e.d >= isoOff(-6));
-  return `<section class="share-box sf-hub"><div><p class="eyebrow">Home nurse</p><h2>How are you feeling?</h2><p class="muted sm">Tap the one closest to how you feel. Each one starts with a quick safety check, then gives you a step-by-step plan.${L.length + (pfCount || 0) ? ` Used ${L.length + (pfCount || 0)} time${L.length + (pfCount || 0) === 1 ? "" : "s"} this week.` : ""}</p></div>
-    <div class="sf-hub-b"><button class="btn primary" data-go-pf>Something hurts</button><button class="btn primary" data-go-sf="sick">Feeling sick</button><button class="btn primary" data-go-sf="tired">Wiped out</button></div></section>`;
+  return `<section class="share-box sf-hub"><div><p class="eyebrow">Home nurse</p><h2>How are you feeling?</h2><p class="muted sm">Tap the one closest to how you feel. Each one asks about warning signs, then gives you choices or steps.${L.length + (pfCount || 0) ? ` Used ${L.length + (pfCount || 0)} time${L.length + (pfCount || 0) === 1 ? "" : "s"} this week.` : ""}</p></div>
+    ${H.pfCont?.() || ""}<div class="sf-hub-b"><button class="btn primary" data-go-pf>Something hurts</button><button class="btn primary" data-go-sf="sick">Feeling sick</button><button class="btn primary" data-go-sf="tired">Wiped out</button></div></section>`;
 }
 const btn = (cls = "ghost") => `<button class="btn ${cls}" data-go-sf="">Sick or wiped out?</button>`;
 const dayS = (iso) => new Date(iso + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });

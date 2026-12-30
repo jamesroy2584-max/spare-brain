@@ -3391,3 +3391,13 @@ label.btn:has(input.sr) { position: relative; } label.btn:has(input.sr:focus-vis
 .fx-info a { overflow-wrap: anywhere; }
 .pf-mv li .sm:not(.btn) { display: block; margin-top: 4px; }
 .pf-mv ul { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 10px; }
+
+/* Pain support: choices when something hurts, and the way back to the same plan */
+.pf-asof { margin: 0 0 14px; line-height: 1.5; }
+.pf-asof .linkbtn, .pf-did .linkbtn, .pf-other .linkbtn { min-height: 32px; padding: 4px 0; background: none; border: 0; color: var(--acc); font: inherit; text-decoration: underline; cursor: pointer; }
+.pf-way { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--s1); }
+.pf-way .btn { justify-self: start; }
+.pf-mv h3, .pf-hist h3, .pf-did h3 { margin: 12px 0 0; font-size: 1rem; }
+.pf-more > summary, .pf-hist > summary { cursor: pointer; color: var(--acc); min-height: 44px; display: flex; align-items: center; }
+.pf-did ul, .pf-hist ul, .pf-warn2 ul { margin: 6px 0; padding-left: 20px; display: grid; gap: 6px; line-height: 1.5; }
+.fx-pfbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 12px; }

@@ -114,7 +114,6 @@ function done() {
   const A = [], nw = d.nw, worse = d.usual === "worse", L = sumL(d);
   if (nw.includes("fever")) A.push(`<button class="btn primary" data-go-sf="sick">Feeling sick check</button>`);
   if (nw.some((x) => NEURO.includes(x)) && H.meOn("ms")) A.push(`<button class="btn ${A.length ? "ghost" : "primary"}" data-guide="msrelapse">Flare or relapse?</button>`);
-  if (worse || (d.pain != null && d.pain >= 6)) A.push(`<button class="btn ${A.length ? "ghost" : "primary"}" data-go-pf>Pain finder</button>`);
   if (H.wtDue?.()) A.push(`<button class="btn ${A.length ? "ghost" : "primary"}" data-food-wt>Weight log</button>`);
   if (d.mood && d.mood <= 2) A.push(`<a class="btn ${A.length ? "ghost" : "primary"}" href="#breathe" data-clk="breathe">Breathe with me</a>`);
   const call = nw.length ? `<div class="dc-tip warn"><p><b>New or clearly worse for 24 hours or more?</b> Call your doctor today. If you have a fever or burning when you pee, say so; infections can make old symptoms flare.</p><p class="sm">${esc(SAFE)}</p></div>` : "";
@@ -124,6 +123,7 @@ function done() {
     <ul class="dc-sum">${L.map(([a, b]) => `<li><b>${esc(a)}</b> ${esc(b)}</li>`).join("")}</ul>
     ${call}${fix}${logRows()}
     ${A.length ? `<div class="cta-row">${A.join("")}</div>` : ""}
+    ${worse || (d.pain != null && d.pain >= 3) ? H.painHelp?.("dc" + (cur?.id || cur?.at || today()), d.pain) || "" : ""}
     <p class="muted sm">${saved.length ? `Also in your ${saved.join(" and ")} history. ` : ""}Same time tomorrow works best. Not medical advice.</p>
     <div class="dc-nav"><button type="button" class="btn primary lg" data-dcend>${from === "pet" ? `Back to ${esc((H.petName && H.petName()) || "your helper bot")} to check it off` : `Back to ${from === "brief" ? "Today" : from === "hx" ? "history" : "Health"}`}</button>${H.hasTask() ? "" : `<button type="button" class="btn ghost lg" data-dcadd>Add to my list, daily</button>`}</div>
     ${cur ? `<div class="cta-row"><button type="button" class="btn ghost" data-dcchg>Change answers</button><button type="button" class="btn ghost" data-dcundo>Undo this check</button></div>` : ""}`;

@@ -173,6 +173,18 @@ const CAP = {
 "bdcurl": "Band under the feet. Curl hands up to the shoulders.",
 "bdleg": "Band around one foot. Knee comes in, then foot pushes out.",
 "bdside": "Band above the knees. Hands on the counter, small steps sideways.",
+"quadset": "Toes up. The back of the knee presses down, then relaxes.",
+"ptilt": "Lower back flattens down, then arches up a little.",
+"abset": "Lower belly draws in gently. Keep breathing.",
+"fglide": "Straight, bend at the knuckles, curl to the top of the palm, fold flat.",
+"thumbop": "Thumb to each fingertip, one at a time.",
+"wbend": "Forearm stays down. The hand bends down, then up.",
+"wside": "Forearm stays down. The hand tilts one way, then the other.",
+"frot": "Seen from above. The forearm turns the palm down, then up.",
+"chin": "The head slides straight back. The face stays level.",
+"nturn": "Slow turn to one side, back through the middle, then the other.",
+"apump": "Toes up toward you, then foot points away.",
+"ainout": "The leg stays still. One edge of the foot lifts, then the other.",
 "wallang": "Backs of the hands stay on the wall. Slide up, then down.",
 "wallslide": "Little-finger edge on the wall, thumbs toward you. Slide up, then down.",
 "tabslide": "Hands on the towel. Lean and slide away, then back.",
@@ -281,6 +293,8 @@ const FLIP = {
   kbswing: [480, 480, [0, 1, 2, 3], [600, 400, 700, 400]],
   kbhalo: [480, 480, [0, 1, 2, 3], [800, 800, 800, 800]],
   // v215: band, yoga floor poses, seated cardio
+  // Pain support: slow, distinct positions rather than in-between frames. A 1 at the end = show all four when motion is off
+  quadset: [480, 480, [0, 3], [1500, 1500]], ptilt: [480, 480, [0, 1, 2, 3], [1300, 1300, 1300, 1300], null, 1], abset: [480, 480, [0, 3], [1500, 1500]], fglide: [480, 480, [0, 1, 2, 3], [1300, 1300, 1300, 1300], null, 1], thumbop: [480, 480, [0, 1, 2, 3], [1300, 1300, 1300, 1300], null, 1], wbend: [480, 480, [0, 3], [1500, 1500]], wside: [480, 480, [0, 3], [1500, 1500]], frot: [480, 480, [0, 1, 3, 1], [1100, 700, 1100, 700]], chin: [480, 480, [0, 3], [1500, 1500]], nturn: [480, 480, [0, 3], [1500, 1500]], apump: [480, 480, [0, 3], [1500, 1500]], ainout: [480, 480, [0, 1, 3, 1], [1100, 700, 1100, 700]],
   bdpress: [480, 480], bdcurl: [480, 480], bdleg: [480, 479], bdside: [480, 480, null, null, "bdside2"], wallang: [480, 480], wallslide: [480, 480], tabslide: [480, 480], pend: [480, 480, [0, 1, 2, 3, 2, 1], [450, 350, 350, 450, 350, 350]], isoer: [480, 480], bander: [480, 480], monster: [480, 480, [0, 1, 2, 3], [900, 700, 900, 700]], wpass: [480, 480, [0, 1, 2, 3], [900, 900, 900, 900]],
   child: [480, 317], downdog: [480, 317], cobra: [480, 317],
   cside: [480, 479, [0, 1], [900, 900]],
@@ -297,7 +311,7 @@ function fbAt(id, ms) { const [q, d] = fbSeq(id), tot = d.reduce((a, b) => a + b
 function fbHtml(id, fl, vw) {
   const f = FLIP[id], ar = `aspect-ratio:${f[0]} / ${f[1]}`;
   if (reduce()) {
-    const pick = f[2] ? [0, 1, 3] : [0, 3];
+    const pick = f[5] ? [0, 1, 2, 3] : f[2] && f[2].length === 2 ? f[2] : f[2] ? [0, 1, 3] : [0, 3];
     return `<figure class="fig fig-steps" data-figl="${fl}" aria-label="${fl}">${pick.map((n, i) => `<div><img class="fb-one" src="${fbSrc(id, n)}" alt="" style="${ar}" decoding="async"><span>${i + 1}</span></div>`).join("")}<figcaption>${vw}${CAP[id] ? `<span class="fig-cap">${CAP[id]}</span> ` : ""}Steps 1 to ${pick.length}, then repeat.</figcaption></figure>`;
   }
   return `<figure class="fig" data-fb="${id}" data-figl="${fl}"><button type="button" class="fig-btn" aria-label="${fl ? fl + ". " : ""}Pause or play the how-to picture"><span class="fb-st" style="${ar}">${[0, 1, 2, 3].map((n) => `<img class="fb-f${n === 0 ? " on" : ""}" data-n="${n}" src="${fbSrc(id, n)}" alt="" decoding="async">`).join("")}</span><span class="fig-st">Tap to pause</span></button>${vw}${CAP[id] ? `<figcaption class="fig-cap">${CAP[id]}</figcaption>` : ""}</figure>`;
