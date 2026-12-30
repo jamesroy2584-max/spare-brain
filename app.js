@@ -68,7 +68,42 @@ function catSync() {
 }
 catSync();
 const txt = (v) => typeof v === "string" ? v.trim() : "";
-const save = () => store.set(KEY, S); // v302: returns "ok", "temp" (kept only until the app closes), or "fail"
+const save = () => { PICQ.watch(); return store.set(KEY, S); }; // v302: returns "ok", "temp" (kept only until the app closes), or "fail"
+/* Photo files are shared: Do again copies a task with the same picture. So nothing deletes a task's file directly. A key is put on a
+   waiting list (kept beside the photos as "_pend", never in a backup) and its file goes only when no one needs it: not the entries in use,
+   not the copy saved on this phone (so a failed save keeps the old picture), not an open or held edit, not the copy from before a restore.
+   Only keys put on the list are ever looked at, so older leftovers are never guessed at. */
+const PICQ = (() => {
+  const q = new Set(), held = new Set(), bare = (o) => { const { pm, ...r } = o || {}; return JSON.stringify(r); }; // pm: marks are filed under the key, that isn't a use
+  const text = (raw) => { if (!raw) return ""; try { return bare(JSON.parse(raw)); } catch (_) { return raw; } };
+  const has = (t, k) => t.includes(JSON.stringify(k));
+  const mine = () => new Set(S.tasks.flatMap((t) => [t?.photo?.kind === "idb" && t.photo.key, t?.dpic]).filter((k) => k && typeof k === "string"));
+  let was = null, ready = null, run = Promise.resolve();
+  const load = () => ready ||= photos.get("_pend").then((v) => { if (Array.isArray(v)) v.forEach((k) => typeof k === "string" && q.add(k)); }, () => {});
+  const put = () => q.size ? photos.set("_pend", [...q]) : photos.del("_pend");
+  const add = async (...ks) => { ks = ks.filter(Boolean); if (!ks.length) return; ks.forEach((k) => q.add(k)); await load(); await put(); };
+  const sweep = () => run = run.then(async () => {
+    await load(); if (!q.size) return 0; let bad = 0;
+    const prev = text(store.raw("nextmove_prev")) + text(await photos.get("_prev"));
+    for (const k of [...q]) {
+      const now = has(bare(S), k), kept = !store.persistent ? now : has(text(store.raw(KEY)), k);
+      if (now && kept) { q.delete(k); held.delete(k); continue; } // someone uses it, and that's saved
+      if (now || kept || held.has(k) || has(prev, k) || (ed.open && E && has(JSON.stringify(E), k)) || (edHold && has(JSON.stringify(edHold.E), k))) continue;
+      if (await photos.del(k) || !store.persistent) q.delete(k); else bad++;
+    }
+    await put(); return bad;
+  }).catch(() => 1);
+  return {
+    add, sweep,
+    // A task that leaves by any other way (a routine turned off, say) can offer Undo, so its file waits for the next start.
+    watch() { const n = mine(); if (was) { const gone = [...was].filter((k) => !n.has(k)); if (gone.length) { gone.forEach((k) => held.add(k)); add(...gone); } } was = n; },
+    // Let go of these pictures. Call it any time around the change: a file goes only once the change is saved.
+    async drop(...ks) { ks.forEach((k) => held.delete(k)); await add(...ks); ks.forEach((k) => held.delete(k)); if (await sweep()) toast("This phone couldn't delete the photo file yet. Spare Brain tries again next time it opens."); },
+    unused: () => { const t = bare(S); return [...q].filter((k) => !has(t, k)); }, ready: load, mine,
+  };
+})();
+PICQ.watch(); setTimeout(() => PICQ.sweep(), 900);
+const picsOf = (t) => t ? [t.photo?.kind === "idb" && t.photo.key, t.dpic].filter(Boolean) : [];
 S.bak ||= { last: 0, base: Date.now(), snooze: 0, on: true };
 const BAK_DAYS = 30;
 const bakDue = () => S.bak.on && S.tasks.length > 0 && Date.now() - (S.bak.last || S.bak.base) > BAK_DAYS * 864e5 && Date.now() > (S.bak.snooze || 0);
@@ -2219,11 +2254,11 @@ function dtEdBind() {
     const rec = { id: DTE.id || uid(), name, date, kind: DTE.kind, yearly: $("#dt-yearly").checked, note: $("#dt-note").value.trim(), prep: DTE.prep, ...(DTE.tid ? { tid: DTE.tid } : {}) };
     if (DTE.pnew) { const key = "d_" + rec.id; photos.set(key, DTE.pnew.data); PH.forget(key); /* the key is reused, so marks for the old picture go */ rec.pic = key; rec.ar = DTE.pnew.ar; }
     else if (DTE.pic0 && !DTE.prm) { rec.pic = DTE.pic0; if (DTE.ar) rec.ar = DTE.ar; }
-    else if (DTE.pic0) photos.del(DTE.pic0);
+    else if (DTE.pic0) NMPic.del(DTE.pic0);
     const i = S.dt.mine.findIndex((x) => x.id === rec.id); if (i >= 0) S.dt.mine[i] = rec; else S.dt.mine.push(rec);
     save(); $("#dt-ed").close(); if (view === "dates" || view === "list" || rec.tid) render(); toast(i >= 0 ? "Saved in Dates." : "Added to Dates.");
   };
-  $("#dt-del").onclick = async () => { if (!(await confirmBox(`Delete ${DTE.name}?`, "Delete"))) return; if (DTE.pic0) photos.del(DTE.pic0); S.dt.mine = S.dt.mine.filter((x) => x.id !== DTE.id); save(); $("#dt-ed").close(); render(); toast(`${DTE.name} deleted from Dates.`); };
+  $("#dt-del").onclick = async () => { if (!(await confirmBox(`Delete ${DTE.name}?`, "Delete"))) return; if (DTE.pic0) NMPic.del(DTE.pic0); S.dt.mine = S.dt.mine.filter((x) => x.id !== DTE.id); save(); $("#dt-ed").close(); render(); toast(`${DTE.name} deleted from Dates.`); };
 }
 function dtPick() {
   const grp = (c, n) => `<fieldset class="dt-fs"><legend><label class="dt-ck"><input type="checkbox" data-cat="${c}" ${S.dt.cats[c] !== false ? "checked" : ""}> <b>${n}</b></label></legend>
@@ -3647,7 +3682,7 @@ function bList(m) {
   });
   $$("[data-unsnooze]", m).forEach((b) => b.onclick = () => { const t = S.tasks.find((x) => x.id === b.dataset.unsnooze); t.snooze = null; save(); render(); });
   const cd = $("#clear-done", m);
-  if (cd) cd.onclick = async () => { if (await confirmBox("Clear all done tasks? Repeating tasks aren't affected.", "Clear")) { const gone = S.tasks.filter((t) => t.done); gone.forEach((t) => t.photo?.kind === "idb" && photos.del(t.photo.key)); S.tasks = S.tasks.filter((t) => !t.done); save(); render(); } };
+  if (cd) cd.onclick = async () => { if (await confirmBox("Clear all done tasks? Repeating tasks aren't affected.", "Clear")) { const gone = S.tasks.filter((t) => t.done); S.tasks = S.tasks.filter((t) => !t.done); const sv = save(); render(); if (sv !== "ok" && store.persistent) toast("Cleared, but this phone didn't save it. Make a backup soon."); PICQ.drop(...gone.flatMap(picsOf)); } };
 }
 
 /* More */
@@ -3805,7 +3840,7 @@ function edPhoto() {
   $("#f-file-lbl").textContent = E.photo ? "Choose a different photo" : "Choose a photo";
   // v262: "What done looks like" photo, separate from the reference photo
   const dn = $("#f-done"); if (dn) { dn.innerHTML = NMPic.field("done", E.dpic, "What done looks like <em>(optional)</em>") + `<p class="muted sm">A photo of the finished task, like the kitchen clean enough. A clear finish line, so you know when to stop.</p>`; hydrate(dn);
-    NMPic.bind(dn, (_, key, ar) => { const was = S.tasks.find((x) => x.id === E.id)?.dpic; if (E.dpic && E.dpic !== was) NMPic.del(E.dpic); E.dpic = key || undefined; E.dar = ar || undefined; edPhoto(); }, "done"); } $("#f-cam-lbl").textContent = E.photo ? "Take a new photo" : "Take photo";
+    const at = E; NMPic.bind(dn, (_, key, ar) => { if (E !== at || !ed.open) { PICQ.drop(key); return; } /* the editor closed while the picture was loading */ E.dpic = key || undefined; E.dar = ar || undefined; edPhoto(); }, "done"); } $("#f-cam-lbl").textContent = E.photo ? "Take a new photo" : "Take photo";
 }
 function fGuide() {
   const el = $("#f-guide"), g = gOf(E);
@@ -3820,6 +3855,7 @@ function edSig() { const x = edRead(); if (!x) return ""; const { _isNew, ...r }
 function edDirty() { return !!E && ed.open && edSig() !== E0; }
 async function edAskClose() { if (!edDirty()) { ed.close(); return; } if (await confirmBox(E._isNew ? "Throw away this new task?" : "Throw away your changes to this task?", "Throw away", "Keep editing")) ed.close(); else setTimeout(() => $("#f-title").focus(), 30); }
 function edResume() { const h = edHold; if (!h || view !== h.v || (h.k && taskId !== h.k)) return; edHold = null; const live = h.E.id && S.tasks.find((x) => x.id === h.E.id); openEditor(live || null, null, h); toast("Your unsaved task changes are back."); }
+ed.addEventListener("close", () => PICQ.sweep()); // a picture picked and then not saved goes, unless the edit is only on hold
 ed.addEventListener("cancel", (e) => { if (edDirty()) { e.preventDefault(); edAskClose(); } });
 // Routines, the daily health check and automatic care tasks have their own rules, so they stay active.
 const laterOk = (t) => !t.rt && !t.hc && !(t.care && !t.mine);
@@ -3898,7 +3934,7 @@ function openEditor(t, pre, hold) {
 $$("[data-close]").forEach((b) => b.onclick = () => { const d = b.closest("dialog"); if (d === ed) edAskClose(); else d.close(); });
 $("#f-file").onchange = $("#f-cam").onchange = async (e) => { // v260: Take photo opens the camera; both save the picture in the task
   const f = e.target.files[0]; if (!f) return;
-  try { const { data, ar } = await shrink(f); E.photo = { kind: "data", data }; E.ar = ar; E.anno = []; edPhoto(); }
+  const at = E; try { const { data, ar } = await shrink(f); if (E !== at || !ed.open) return; E.photo = { kind: "data", data }; E.ar = ar; E.anno = []; edPhoto(); }
   catch (_) { toast("Couldn't read that photo. Try a JPG or PNG."); }
   e.target.value = "";
 };
@@ -3907,8 +3943,8 @@ $("#f-mark").onclick = () => openMarker();
 $("#f-del").onclick = async () => {
   if (!(await confirmBox(`Delete "${E.title}"?`, "Delete"))) return;
   const t = S.tasks.find((x) => x.id === E.id);
-  if (t?.photo?.kind === "idb") photos.del(t.photo.key);
-  S.tasks = S.tasks.filter((x) => x.id !== E.id); save(); ed.close(); render(); toast("Task deleted.");
+  S.tasks = S.tasks.filter((x) => x.id !== E.id); const sv = save(); ed.close(); render(); toast(sv !== "ok" && store.persistent ? "Deleted, but this phone didn't save it. Make a backup soon." : "Task deleted.");
+  PICQ.drop(...picsOf(t));
 };
 $("#ed-form").onsubmit = async (e) => {
   e.preventDefault();
@@ -3918,29 +3954,32 @@ $("#ed-form").onsubmit = async (e) => {
   E.title = title; E.due = $("#f-due").value || null; E.at = $("#f-at").value || null;
   if (E.at && !E.due) E.due = nextAtDate(E.at); // a time with no date means the next time that clock comes around
   E.rep = +$("#f-rep").value; if (E.rep !== 1) delete E.dow; E.notes = $("#f-notes").value.trim(); edPd();
-  if (E.photo?.kind === "data") { const key = "p_" + E.id; await photos.set(key, E.photo.data); E.photo = { kind: "idb", key }; }
+  // New pictures get a new file, never the old one's name: another task, or this one if saving fails, may still need the old file.
+  const at = E, live = S.tasks.find((x) => x.id === E.id), full = () => toast("This phone couldn't save that photo, so nothing was changed. It may be full.");
+  if (E.dpic && E.dpic !== live?.dpic) { const v = await photos.get(E.dpic); if (E !== at) return; if (!v || (!(await photos.set(E.dpic, v)) && store.persistent)) { full(); return; } }
+  if (E.photo?.kind === "data") { const key = NMPic.key("p"); await PICQ.add(key); if (!(await photos.set(key, E.photo.data)) && store.persistent) { await PICQ.drop(key); full(); return; } if (E !== at || !ed.open) { PICQ.drop(key); return; } E.photo = { kind: "idb", key }; }
   const isNew = E._isNew; delete E._isNew;
   // v303: changing an automatic care task in any way except its due date or time makes it yours, so the app stops clearing it.
   let madeMine = false;
   if (E.care && !E.mine && !isNew) { const o = S.tasks.find((x) => x.id === E.id); const K = ["title", "notes", "cat", "mins", "imp", "eff", "rep", "where", "photo", "anno", "dpic", "guide", "dow", "who", "prog"];
     if (o && K.some((k) => JSON.stringify(o[k] ?? null) !== JSON.stringify(E[k] ?? null))) { E.mine = Date.now(); madeMine = true; } }
-  { const was = S.tasks.find((x) => x.id === E.id)?.dpic; if (was && was !== E.dpic) NMPic.del(was); if (!E.dpic) { delete E.dpic; delete E.dar; } }
-  const i = S.tasks.findIndex((x) => x.id === E.id), laterWas = i >= 0 && !!S.tasks[i].later;
+  if (!E.dpic) { delete E.dpic; delete E.dar; }
+  const was = picsOf(S.tasks.find((x) => x.id === E.id)), i = S.tasks.findIndex((x) => x.id === E.id), laterWas = i >= 0 && !!S.tasks[i].later;
   if (i >= 0) S.tasks[i] = E; else S.tasks.push(E);
-  S.started = true; store.last = save(); ed.close(); render(); toast(store.last !== "ok" && store.persistent ? "Changed, but this phone didn't save it. Make a backup soon." : isNew ? (E.later ? "Saved for later on your List." : "Added to your List.") : laterWas !== !!E.later ? (E.later ? "Saved for later. It stays on your List." : "Active on your List now.") : madeMine ? "Task saved. You changed it, so it's yours now. The app won't clear it." : "Task saved.");
+  S.started = true; store.last = save(); const nowP = picsOf(E); PICQ.drop(...was.filter((k) => !nowP.includes(k))); ed.close(); render(); toast(store.last !== "ok" && store.persistent ? "Changed, but this phone didn't save it. Make a backup soon." : isNew ? (E.later ? "Saved for later on your List." : "Added to your List.") : laterWas !== !!E.later ? (E.later ? "Saved for later. It stays on your List." : "Active on your List now.") : madeMine ? "Task saved. You changed it, so it's yours now. The app won't clear it." : "Task saved.");
 };
 // v262: one shared photo piece for meds, Where I put it, Felt off, and "done looks like". Take or choose, saved on this phone.
 const NMPic = window.NMPic = {
   key: (p) => (p || "x") + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-  async store(file, pre) { const { data, ar } = await shrink(file); const key = NMPic.key(pre); await photos.set(key, data); return { key, ar }; },
+  async store(file, pre) { const { data, ar } = await shrink(file); const key = NMPic.key(pre); if (pre === "done") await PICQ.add(key); /* chosen, not saved yet */ if (!(await photos.set(key, data)) && store.persistent) { await photos.del(key); throw new Error("full"); } return { key, ar }; },
   btns: (name, has) => `<label class="btn ghost sm"><input type="file" accept="image/*" capture="environment" data-pic-in="${name}" class="sr">${has ? "Take a new photo" : "Take photo"}</label><label class="btn ghost sm"><input type="file" accept="image/*" data-pic-in="${name}" class="sr">${has ? "Choose a different photo" : "Choose a photo"}</label>${has ? `<button type="button" class="btn ghost sm danger" data-pic-rm="${name}">Remove photo</button>` : ""}`,
   field: (name, key, label) => `<div class="fld pic-f"><span>${label}</span>${key ? `<img class="pic-prev" data-pkey="${esc(key)}" alt="">` : ""}<div class="photo-actions">${NMPic.btns(name, !!key)}</div></div>`,
   thumb: (key, title, ar, cls = "", ask = "") => key ? `<button type="button" class="pic-th ${cls}"${ask ? ` data-pic-ask="${esc(ask)}"` : ""} data-pic-v="${esc(key)}" data-pic-t="${esc(title || "photo")}" data-pic-ar="${+ar || 1}" aria-label="See the photo: ${esc(title || "photo")}"><img data-pkey="${esc(key)}" alt=""></button>` : "",
   bind(root, onSet, pre) {
-    $$("[data-pic-in]", root).forEach((inp) => inp.onchange = async () => { const f = inp.files[0]; if (!f) return; try { const r = await NMPic.store(f, pre); onSet(inp.dataset.picIn, r.key, r.ar, inp.hasAttribute("capture")); } catch (_) { toast("Couldn't read that photo. Try a JPG or PNG."); } inp.value = ""; });
+    $$("[data-pic-in]", root).forEach((inp) => inp.onchange = async () => { const f = inp.files[0]; if (!f) return; try { const r = await NMPic.store(f, pre); onSet(inp.dataset.picIn, r.key, r.ar, inp.hasAttribute("capture")); } catch (x) { toast(x?.message === "full" ? "This phone couldn't save that photo. It may be full." : "Couldn't read that photo. Try a JPG or PNG."); } inp.value = ""; });
     $$("[data-pic-rm]", root).forEach((b) => b.onclick = () => onSet(b.dataset.picRm, null, null));
   },
-  del: (key) => { if (key) photos.del(key); },
+  del: (key) => { if (key) PICQ.drop(key); }, // goes once nothing uses it and that change is saved
   /* v340: Felt off photos go through the same "Check what will be sent" screen as every other photo */
   ask: (key) => PH.askOff(key),
   hydrate: (root) => hydrate(root),
@@ -4159,7 +4198,8 @@ function bakNudge() {
   </section>`;
 }
 async function doBackup() {
-  const data = { app: "spare-brain", v: 1, saved: new Date().toISOString(), state: { ...S, rsPrev: undefined, ckUndo: undefined, dmg: undefined }, photos: await photos.all() };
+  await PICQ.ready(); const pics = await photos.all(); PICQ.unused().forEach((k) => delete pics[k]); // files waiting to be deleted stay out of backups
+  const data = { app: "spare-brain", v: 1, saved: new Date().toISOString(), state: { ...S, rsPrev: undefined, ckUndo: undefined, dmg: undefined }, photos: pics };
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
   a.download = `spare-brain-backup-${isoOff(0)}.json`;
@@ -4209,7 +4249,7 @@ async function unRestore() {
   if (!prev) { toast("The copy from before the restore isn't on this phone anymore."); delete S.rsPrev; save(); render(); return; }
   if (!(await confirmBox("Put back what was on this phone before the restore? What's here now will be replaced.", "Put it back"))) return;
   let p; try { p = JSON.parse(prev); } catch (_) { toast("The copy from before the restore is damaged. Nothing was changed."); return; }
-  delete p.rsPrev;
+  delete p.rsPrev; await PICQ.add(...PICQ.mine()); // pictures only the restored list used go at the next start
   if (store.set(KEY, p) !== "ok") { store.set(KEY, S); toast("This phone couldn't save, so nothing was changed. The phone may be full."); return; }
   await photos.del("_prev"); store.del("nextmove_prev"); location.reload();
 }
@@ -4849,7 +4889,7 @@ addEventListener("hashchange", () => { if (openFromHash()) render(); });
 openFromHash();
 
 // ---- offline / install ----
-const APP_VER = "Dec 29, 2026 (348)";
+const APP_VER = "Dec 29, 2026 (349)";
 const APP_HOME = /github\.io$/.test(location.hostname) ? "GitHub copy" : /pplx\.app$/.test(location.hostname) ? "pplx.app copy" : location.hostname || "local copy";
 const OFF = { n: 0, of: 0, ok: "serviceWorker" in navigator, prompt: null, busy: false };
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);

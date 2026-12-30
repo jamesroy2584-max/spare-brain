@@ -191,7 +191,7 @@ const CAP = {
 "pend": "One hand holds the counter. The other arm hangs and swings.",
 "isoer": "Back of the hand presses the wall. The arm stays still.",
 "bander": "Elbow stays at your side. Only the forearm turns out.",
-"monster": "Band above the knees. Step forward and out.",
+"monster": "Seen from the front. Band above the knees. Step forward and out with one foot, then the other.",
 "wpass": "On one leg, pass the ball around your waist.",
 "catcow": "On hands and knees. Belly drops, then back rounds up.",
 "child": "From hands and knees, sit back toward your heels, arms long.",
@@ -294,8 +294,8 @@ const FLIP = {
   kbhalo: [480, 480, [0, 1, 2, 3], [800, 800, 800, 800]],
   // v215: band, yoga floor poses, seated cardio
   // Pain support: slow, distinct positions rather than in-between frames. A 1 at the end = show all four when motion is off
-  quadset: [480, 480, [0, 3], [1500, 1500]], ptilt: [480, 480, [0, 1, 2, 3], [1300, 1300, 1300, 1300], null, 1], abset: [480, 480, [0, 3], [1500, 1500]], fglide: [480, 480, [0, 1, 2, 3], [1300, 1300, 1300, 1300], null, 1], thumbop: [480, 480, [0, 1, 2, 3], [1300, 1300, 1300, 1300], null, 1], wbend: [480, 480, [0, 3], [1500, 1500]], wside: [480, 480, [0, 3], [1500, 1500]], frot: [480, 480, [0, 1, 3, 1], [1100, 700, 1100, 700]], chin: [480, 480, [0, 3], [1500, 1500]], nturn: [480, 480, [0, 3], [1500, 1500]], apump: [480, 480, [0, 3], [1500, 1500]], ainout: [480, 480, [0, 1, 3, 1], [1100, 700, 1100, 700]],
-  bdpress: [480, 480], bdcurl: [480, 480], bdleg: [480, 479], bdside: [480, 480, null, null, "bdside2"], wallang: [480, 480], wallslide: [480, 480], tabslide: [480, 480], pend: [480, 480, [0, 1, 2, 3, 2, 1], [450, 350, 350, 450, 350, 350]], isoer: [480, 480], bander: [480, 480], monster: [480, 480, [0, 1, 2, 3], [900, 700, 900, 700]], wpass: [480, 480, [0, 1, 2, 3], [900, 900, 900, 900]],
+  quadset: [480, 480, [0, 3], [1500, 1500]], ptilt: [480, 480, [0, 1, 2, 3], [1300, 1300, 1300, 1300], null, 1], abset: [480, 480, [0, 3], [1500, 1500]], fglide: [480, 480, [0, 1, 2, 3], [1300, 1300, 1300, 1300], null, 1], thumbop: [480, 480, [0, 1, 2, 3], [1300, 1300, 1300, 1300], null, 1], wbend: [480, 480, [0, 3], [1500, 1500]], wside: [480, 480, [0, 3], [1500, 1500]], frot: [480, 480, [0, 1, 3, 1], [1100, 700, 1100, 700], "frot2"], chin: [480, 480, [0, 3], [1500, 1500]], nturn: [480, 480, [0, 3], [1500, 1500]], apump: [480, 480, [0, 3], [1500, 1500]], ainout: [480, 480, [0, 1, 3, 1], [1100, 700, 1100, 700]],
+  bdpress: [480, 480], bdcurl: [480, 480], bdleg: [480, 479], bdside: [480, 480, null, null, "bdside2"], wallang: [480, 480], wallslide: [480, 480], tabslide: [480, 480], pend: [480, 480, [0, 1, 2, 3, 2, 1], [450, 350, 350, 450, 350, 350]], isoer: [480, 480], bander: [480, 480], monster: [480, 480, [0, 1, 2, 3], [900, 700, 900, 700], "monster2", 1], wpass: [480, 480, [0, 1, 2, 3], [900, 900, 900, 900]],
   child: [480, 317], downdog: [480, 317], cobra: [480, 317],
   cside: [480, 479, [0, 1], [900, 900]],
   cbox: [480, 480, [0, 1, 2, 3], [700, 500, 700, 500]],
