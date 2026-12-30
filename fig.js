@@ -136,7 +136,7 @@ const CAP = {
 "stoe": "Heels stay down. Lift the front of your feet.",
 "sheel": "Balls of the feet stay down. Lift your heels.",
 "spalm": "Palms together at the chest. Press and hold.",
-"sknee": "Pillow between the knees. Squeeze and hold.",
+"sknee": "Pillow between your knees. Press both knees in and hold, then relax. The right side is a close-up.",
 "sblade": "Elbows pull back and shoulder blades squeeze.",
 "spress": "Hands start at the shoulders and press straight up.",
 "heelslide": "Lying down, slide one heel in toward you, then back out.",
@@ -155,7 +155,7 @@ const CAP = {
 "split": "One foot ahead, one behind. Back knee drops a little.",
 "bridge": "Lying down, knees bent. Lift your hips, then lower.",
 "calf": "Hold the counter. Rise onto your toes, then lower.",
-"stepup": "Hand on the rail. Step up onto the stair, then back down.",
+"stepup": "One hand stays on the rail (blue ring). One foot up, bring the other up, then step back down one foot at a time.",
 "plank": "From hands and knees, go to your forearms and toes. Hold.",
 "deadbug": "Arms up, knees up. Opposite arm and leg reach out.",
 "kbdead": "Flat back, hips back to the bell, then stand tall.",
@@ -201,7 +201,7 @@ const CAP = {
 "cobra": "Lying face down, lift your chest a little.",
 "ham": "One leg straight, heel down. Lean forward with a flat back.",
 "fig4": "Legs make a 4 shape. Lean in until you feel the hip.",
-"chest": "Forearm on the door frame. Step through to open the chest.",
+"chest": "Both forearms stay on the door frame (blue rings). Step one foot through until your chest opens, then hold.",
 "neck": "Tip your ear toward your shoulder and hold.",
 "sfold": "Fold forward from the hips, hands sliding down the shins.",
 "sbend": "One arm reaches up and over to the side.",
@@ -212,12 +212,12 @@ const CAP = {
 "carms": "Arms out to the sides, small circles.",
 "pbreath": "Hands on chest and belly. The belly rises, the chest stays still.",
 "clam": "On your side, feet together. The top knee opens like a shell.",
-"sideer": "On your side, knee bent. The foot lifts while the thigh stays down.",
+"sideer": "The bottom leg is teal. Its knee stays bent and down (blue ring) while the foot lifts toward the ceiling. The top leg rests.",
 "sideab": "On your side. The straight top leg lifts a little, then lowers.",
 "pretract": "Face down, arms at your sides. Shoulder blades squeeze together.",
-"proneY": "Face down, arms overhead in a Y. Lift a few inches.",
-"proneT": "Face down, arms out to the sides in a T. Lift a few inches.",
-"proneI": "Face down, arms at your sides. Hands lift a few inches.",
+"proneY": "Top: seen from above, arms make a Y, thumbs up. Bottom: seen from the side, lift both arms a few inches. Forehead stays on the towel.",
+"proneT": "Top: seen from above, arms straight out like a T, palms down. Bottom: seen from your head end, lift both arms a few inches. Forehead stays on the towel.",
+"proneI": "Top: seen from above, arms by your sides, palms up. Bottom: seen from the side, lift both hands a few inches. Forehead stays on the towel.",
 "cwalk": "Easy walk with your cane, at a pace you can still talk at.",
 "curlup": "Knees bent. Curl your head and shoulders up, hands slide to your knees.",
 "lunge": "Step one foot back and lower. Push through the front heel to stand.",
@@ -229,9 +229,6 @@ const CAP = {
 const CHKFIG = { legs: "sit2stand", bal: "btandem", reach: "ham", end: "smarch" };
 // v193: a second camera angle for moves that are hard to read from one side. Top views are a front-view body turned 90 degrees.
 Object.assign(SPEC, {
-  "proneY@top": ["matT", [[F({ a: [150, 150], b: [150, 150] }), 400], [F({ a: [150, 150], b: [150, 150], af: 0.9, bf: 0.9, sh: [-2, 0] }), 900]], [], 90],
-  "proneT@top": ["matT", [[F({ a: [90, 90], b: [90, 90] }), 400], [F({ a: [90, 90], b: [90, 90], af: 0.9, bf: 0.9, sh: [-2, 0] }), 900]], [], 90],
-  "proneI@top": ["matT", [[F({ a: [178, 178], b: [178, 178] }), 400], [F({ a: [178, 178], b: [178, 178], af: 0.9, bf: 0.9, sh: [-1, 0] }), 900]], [], 90],
   "pretract@top": ["matT", [[F({ a: [4, 2], b: [4, 2] }), 500], [F({ a: [4, 2], b: [4, 2], sh: [-4, 0] }), 900]], [], 90],
   "deadbug@top": ["bedT", [[F({ a: [180, 180], b: [180, 180], af: 0.2, bf: 0.2, lf: 0.15, mf: 0.15 }), 300], [F({ a: [180, 180], b: [180, 180], bf: 0.2, lf: 0.15, m: [3, 0, 0] }), 400], [F({ a: [180, 180], b: [180, 180], af: 0.2, bf: 0.2, lf: 0.15, mf: 0.15 }), 300], [F({ a: [180, 180], b: [180, 180], af: 0.2, mf: 0.15, l: [3, 0, 0] }), 400]], [], -90],
   "clam@top": ["matT", [[LB({ p: [104, 92], a: [90, 90], b: [-90, -90] }), 400], [LB({ p: [104, 92], a: [90, 90], b: [-90, -90], lf: 0.7 }), 900]]],
@@ -239,11 +236,8 @@ Object.assign(SPEC, {
   "sit2stand@front": ["chairF", [[SF({}), 400], [F({}), 600]]],
 });
 // Which moves get a second angle: [label for the usual picture, other id, its label].
-const ALT = { proneY: ["Side", "proneY@top", "From above"], proneT: ["Side", "proneT@top", "From above"], proneI: ["Side", "proneI@top", "From above"], pretract: ["Side", "pretract@top", "From above"], deadbug: ["Side", "deadbug@top", "From above"], clam: ["Front", "clam@top", "From above"], squat: ["Side", "squat@front", "Front"], sit2stand: ["Side", "sit2stand@front", "Front"] };
+const ALT = { pretract: ["Side", "pretract@top", "From above"], deadbug: ["Side", "deadbug@top", "From above"], clam: ["Front", "clam@top", "From above"], squat: ["Side", "squat@front", "Front"], sit2stand: ["Side", "sit2stand@front", "Front"] };
 Object.assign(CAP, {
-"proneY@top": "From above: arms make a Y, thumbs up. Lift a little.",
-"proneT@top": "From above: arms straight out like a T. Lift a little.",
-"proneI@top": "From above: arms straight past your head. Lift a little.",
 "pretract@top": "From above: shoulder blades slide toward each other.",
 "deadbug@top": "From above: one arm and the opposite leg reach out, then switch.",
 "clam@top": "From above: hips and knees bent, feet in line with your back.",
@@ -254,6 +248,10 @@ const VSEL = {}; // picked angle per move, for this visit
 // v195: drawn flip-book pictures. 4 frames each in img/x-<id>-<n>.webp. [width, height, frame order, ms per step]
 const FB_PP = [[0, 1, 2, 3, 2, 1], [1100, 420, 420, 1100, 420, 420]];
 const FLIP = {
+  // Drawn people with arrows for the last 7 line-figure moves. [6] = 1: own small list picture, img/x-<name>-t.webp
+  proneY: [640, 558, [0, 3], [1300, 1300], "proney7", 0, 1], proneT: [640, 630, [0, 3], [1300, 1300], "pronet7", 0, 1], proneI: [640, 577, [0, 3], [1300, 1300], "pronei7", 0, 1],
+  chest: [600, 748, [0, 3], [1500, 2600], "chest7", 0, 1], stepup: [640, 640, [0, 1, 2, 3, 2, 1], [1300, 800, 700, 1300, 700, 800], "stepup7", 1, 1],
+  sknee: [640, 544, [0, 3], [1200, 2600], "sknee7", 0, 1], sideer: [640, 283, [0, 1, 3, 1], [1200, 450, 1200, 450], "sideer7", 0, 1],
   clam: [480, 314], sideab: [480, 314], slean: [480, 480], sdip: [480, 437], curlup: [480, 315],
   squat: [480, 430, null, null, "squat4"], bridge: [480, 313], bdrow: [480, 314], catcow: [480, 314],
   smarch: [480, 480, [0, 1, 2, 3], [600, 800, 600, 800], "smarch2"],
@@ -459,7 +457,7 @@ if (typeof document !== "undefined" && document.addEventListener) document.addEv
   const w = document.createElement("div"); w.innerHTML = html(base, fg.dataset.figl || ""); const nf = w.firstElementChild;
   fg.replaceWith(nf); const nb = nf.querySelector(`[data-figv="${b.dataset.figv}"]`); if (nb) nb.focus();
 });
-function thumb(id) { if (FLIP[id]) return `<img class="fig-th fb-th" src="${fbSrc(id, 3)}" alt="" loading="lazy" decoding="async">`; const B = build(id); return B ? svg(id, B.keys[B.keys.length > 1 ? 1 : 0][0], "fig-th").replace('viewBox="0 0 200 160"', 'viewBox="20 14 164 140"') : ""; }
+function thumb(id) { if (FLIP[id]) return `<img class="fig-th fb-th" src="${fbSrc(id, FLIP[id][6] ? "t" : 3)}" alt="" loading="lazy" decoding="async">`; const B = build(id); return B ? svg(id, B.keys[B.keys.length > 1 ? 1 : 0][0], "fig-th").replace('viewBox="0 0 200 160"', 'viewBox="20 14 164 140"') : ""; }
 const live = {}; let raf = 0; // one clock per exercise, so a re-render doesn't restart the picture
 function tick(now) {
   raf = 0; let any = false;
