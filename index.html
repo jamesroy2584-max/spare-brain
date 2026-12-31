@@ -85,7 +85,7 @@
       </div>
       <div class="fld"><span>Where can you do it?</span><div class="seg" id="f-where" role="radiogroup" aria-label="Where"></div></div>
       <div class="fld"><span>Best time of day?</span><div class="seg" id="f-tod" role="radiogroup" aria-label="Best time of day"></div></div>
-      <div class="fld"><span>How long will it take?</span><div class="seg" id="f-mins" role="radiogroup" aria-label="Minutes"></div></div>
+      <div class="fld"><span>How long will it take?</span><div class="seg" id="f-mins" role="radiogroup" aria-label="How long it takes"></div><p class="muted sm">1 day+ is for long projects. It isn't a due date.</p></div>
       <div class="row2">
         <div class="fld"><span>How important?</span><div class="seg" id="f-imp" role="radiogroup" aria-label="Importance"></div></div>
         <div class="fld"><span>Energy it takes</span><div class="seg" id="f-eff" role="radiogroup" aria-label="Energy needed"></div></div>
@@ -233,8 +233,11 @@
     <div class="sheet-b">
       <label class="fld"><span>What is it?</span><input id="dt-name" maxlength="80" placeholder="Mom's birthday, Dentist, Beach trip" autocomplete="off"></label>
       <label class="fld"><span>When?</span><input type="date" id="dt-date"></label>
+      <label class="fld"><span>Time (optional)</span><input type="time" id="dt-at" step="300"></label>
       <div class="fld"><span>Kind</span><div class="chips" id="dt-kind" role="radiogroup" aria-label="Kind"></div></div>
       <label class="dt-ck"><input type="checkbox" id="dt-yearly"> Every year</label>
+      <label class="dt-ck"><input type="checkbox" id="dt-list" aria-describedby="dt-list-n"> Show on my List</label>
+      <p class="muted sm" id="dt-list-n" aria-live="polite"></p>
       <div class="fld"><span>Prep reminders</span><div class="chips" id="dt-prep" aria-label="Prep reminders"></div></div>
       <label class="fld"><span>Note (optional)</span><input id="dt-note" maxlength="120" placeholder="Likes dark chocolate. Hates surprises."></label>
       <div class="fld"><span>Photo (optional)</span><div id="dt-pic" class="dt-pic"></div>

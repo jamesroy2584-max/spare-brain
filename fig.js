@@ -141,8 +141,8 @@ const CAP = {
 "spress": "Hands start at the shoulders and press straight up.",
 "heelslide": "Lying down, slide one heel in toward you, then back out.",
 "bstand": "Feet together, hands on the counter, stand tall and hold.",
-"bone": "Hold the counter and lift one foot a few inches.",
-"bheel": "Walk along the counter, heel to toe.",
+"bone": "Hold the counter. Bring one knee forward so the foot is a few inches up, then hold.",
+"bheel": "One hand on the counter the whole way. Each step, the front heel lands right against the back toes. The other arm hangs at your side.",
 "bside": "Hold the chair back. One leg lifts out to the side.",
 "bback": "Hold the chair back. One straight leg lifts behind you.",
 "bshift": "Shift your weight onto one foot, then the other.",
@@ -162,16 +162,16 @@ const CAP = {
 "kbgob": "Bell at the chest. Squat down, then stand.",
 "kbswing": "Bell swings back between the legs, then hips float it forward.",
 "kbrow": "One hand on the chair. Pull the bell up to your hip.",
-"kbpress": "Bell at the shoulder. Press it straight up.",
+"kbpress": "Bell at the shoulder. Press it straight up, then lower it to the shoulder.",
 "kbspress": "Sitting, bell at the shoulder. Press it straight up.",
-"kbcurl": "Elbows at your sides. Curl the bell up, then lower.",
-"kbhold": "Bell at your side. Stand tall, or walk slowly.",
+"kbcurl": "One hand on each side of the handle. Start with the bell just above your lap, elbows at your sides. Curl it to your chest, then lower.",
+"kbhold": "Bell hangs at your side. Stand tall without leaning, and hold.",
 "kbhalo": "Bell circles slowly around your head.",
 "bdrow": "Band around the feet. Pull the handles to your ribs.",
 "bdpull": "Arms out front. Pull the band apart across your chest.",
 "bdpress": "Band behind the back. Press both hands forward.",
-"bdcurl": "Band under the feet. Curl hands up to the shoulders.",
-"bdleg": "Band around one foot. Knee comes in, then foot pushes out.",
+"bdcurl": "One band under both feet, one end in each hand. Elbows stay at your sides while your hands curl to your shoulders.",
+"bdleg": "Middle of the band under one foot, both ends held at your waist. Start with the knee bent, push the foot out, then bend slowly.",
 "bdside": "Band above the knees. Hands on the counter, small steps sideways.",
 "quadset": "Toes up. The back of the knee presses down, then relaxes.",
 "ptilt": "Lower back flattens down, then arches up a little.",
@@ -189,15 +189,15 @@ const CAP = {
 "wallslide": "Little-finger edge on the wall, thumbs toward you. Slide up, then down.",
 "tabslide": "Hands on the towel. Lean and slide away, then back.",
 "pend": "One hand holds the counter. The other arm hangs and swings.",
-"isoer": "Back of the hand presses the wall. The arm stays still.",
+"isoer": "Seen from the front. Back of the hand against the wall, elbow at your side. Press outward and hold. Nothing moves.",
 "bander": "Elbow stays at your side. Only the forearm turns out.",
 "monster": "Seen from the front. Band above the knees. Step forward and out with one foot, then the other.",
 "wpass": "On one leg, pass the ball around your waist.",
 "catcow": "On hands and knees. Belly drops, then back rounds up.",
 "child": "From hands and knees, sit back toward your heels, arms long.",
-"downdog": "Hips go up high, like an upside-down V.",
-"mountain": "Feet hip-width, arms at your sides. Stand tall and breathe.",
-"warrior": "Wide stance, front knee bends, arms reach out long.",
+"downdog": "Hold this shape: hips high, like an upside-down V. Knees can stay bent.",
+"mountain": "Hold this shape: feet hip-width, arms at your sides. Stand tall and breathe.",
+"warrior": "Hold this shape: wide stance, front knee bent over the ankle, arms out long.",
 "cobra": "Lying face down, lift your chest a little.",
 "ham": "One leg straight, heel down. Lean forward with a flat back.",
 "fig4": "Legs make a 4 shape. Lean in until you feel the hip.",
@@ -212,18 +212,18 @@ const CAP = {
 "carms": "Arms out to the sides, small circles.",
 "pbreath": "Hands on chest and belly. The belly rises, the chest stays still.",
 "clam": "On your side, feet together. The top knee opens like a shell.",
-"sideer": "The bottom leg is teal. Its knee stays bent and down (blue ring) while the foot lifts toward the ceiling. The top leg rests.",
+"sideer": "Bottom leg only: the leg on the mat, with its knee bent in front of you. That knee and thigh stay down (ringed) while the foot lifts toward the ceiling, then lowers. The straight top leg rests.",
 "sideab": "On your side. The straight top leg lifts a little, then lowers.",
 "pretract": "Face down, arms at your sides. Shoulder blades squeeze together.",
 "proneY": "Top: seen from above, arms make a Y, thumbs up. Bottom: seen from the side, lift both arms a few inches. Forehead stays on the towel.",
 "proneT": "Top: seen from above, arms straight out like a T, palms down. Bottom: seen from your head end, lift both arms a few inches. Forehead stays on the towel.",
 "proneI": "Top: seen from above, arms by your sides, palms up. Bottom: seen from the side, lift both hands a few inches. Forehead stays on the towel.",
-"cwalk": "Easy walk with your cane, at a pace you can still talk at.",
+"cwalk": "Easy walk at a pace you can still talk at. Cane if you use one: it moves with the opposite leg.",
 "curlup": "Knees bent. Curl your head and shoulders up, hands slide to your knees.",
 "lunge": "Step one foot back and lower. Push through the front heel to stand.",
 "sideplank": "On your side, elbow under shoulder. Lift your hips and hold.",
-"brisk": "Walk fast, arms swinging. Talking takes a little effort.",
-"runwalk": "Easy jog for the timer, then walk during the rest."
+"brisk": "Walk fast. Each arm swings forward with the opposite leg. One foot is always on the ground.",
+"runwalk": "Easy jog with small, low steps for the timer, then walk during the rest."
 };
 // Fitness check steps reuse an exercise figure.
 const CHKFIG = { legs: "sit2stand", bal: "btandem", reach: "ham", end: "smarch" };
@@ -245,13 +245,14 @@ Object.assign(CAP, {
 "sit2stand@front": "From the front: knees stay over your feet as you stand.",
 });
 const VSEL = {}; // picked angle per move, for this visit
-// v195: drawn flip-book pictures. 4 frames each in img/x-<id>-<n>.webp. [width, height, frame order, ms per step]
+// v195: drawn flip-book pictures in img/x-<id>-<n>.webp. [width, height, frame order, ms per step, file name, frames to show when motion is off (1 = all four, or a list), own small picture, frame for the small picture]
+// An order of one frame is a still picture: no movement and no pause button. Use it for holds.
 const FB_PP = [[0, 1, 2, 3, 2, 1], [1100, 420, 420, 1100, 420, 420]];
 const FLIP = {
   // Drawn people with arrows for the last 7 line-figure moves. [6] = 1: own small list picture, img/x-<name>-t.webp
-  proneY: [640, 558, [0, 3], [1300, 1300], "proney7", 0, 1], proneT: [640, 630, [0, 3], [1300, 1300], "pronet7", 0, 1], proneI: [640, 577, [0, 3], [1300, 1300], "pronei7", 0, 1],
+  proneY: [640, 558, [0, 3], [1300, 1300], "proney7", 0, 1], proneT: [640, 630, [0, 3], [1300, 1300], "pronet7", 0, 1], proneI: [640, 713, [0, 1], [1500, 1500], "pronei10", 0, 1],
   chest: [600, 748, [0, 3], [1500, 2600], "chest7", 0, 1], stepup: [640, 640, [0, 1, 2, 3, 2, 1], [1300, 800, 700, 1300, 700, 800], "stepup7", 1, 1],
-  sknee: [640, 544, [0, 3], [1200, 2600], "sknee7", 0, 1], sideer: [640, 283, [0, 1, 3, 1], [1200, 450, 1200, 450], "sideer7", 0, 1],
+  sknee: [640, 544, [0, 1], [1200, 2600], "sknee8", 0, 1], sideer: [640, 317, [0, 1, 3, 2], [1300, 600, 1300, 600], "sideer8", [0, 1, 3, 2], 1],
   clam: [480, 314], sideab: [480, 314], slean: [480, 480], sdip: [480, 437], curlup: [480, 315],
   squat: [480, 430, null, null, "squat4"], bridge: [480, 313], bdrow: [480, 314], catcow: [480, 314],
   smarch: [480, 480, [0, 1, 2, 3], [600, 800, 600, 800], "smarch2"],
@@ -261,11 +262,11 @@ const FLIP = {
   spunch: [480, 480, [0, 1, 2, 3], [500, 700, 500, 700], "spunch2"],
   sroll: [480, 480, [0, 1, 2, 3], [800, 800, 800, 800], "sroll2"],
   // batch 3
-  shand: [480, 479, null, null, "shand2"], ham: [480, 479], stoe: [480, 480], sheel: [480, 480], bback: [480, 480], shover: [480, 480],
+  shand: [480, 479, [0, 1, 3, 1], [1100, 450, 2000, 450], "shand8"], ham: [480, 479], stoe: [480, 480], sheel: [480, 480], bback: [480, 480], shover: [480, 480],
   sankle: [480, 479, [0, 1, 2, 3], [800, 800, 800, 800]],
   bshift: [480, 480, [0, 1, 2, 3], [600, 1000, 600, 1000]],
   cmarch: [480, 480, [0, 1, 2, 3], [500, 700, 500, 700], "cmarch2"],
-  bheel: [480, 355, [0, 1, 2, 3], [900, 600, 600, 1100]],
+  bheel: [480, 400, [...Array(25).keys()], Array.from({ length: 25 }, (_, i) => i === 24 ? 1100 : i % 6 ? 170 : 700), "bheel10", [0, 3, 6, 9], 0, 12], // four steps along the counter, then back to the start
   // v196: daily stretch, in bed
   reach: [480, 314, [0, 1, 2, 3], [1000, 500, 1400, 500], "reach2"],
   kneechest: [480, 313, [0, 1, 2, 1], [900, 500, 1400, 500], "kneechest2"],
@@ -278,41 +279,43 @@ const FLIP = {
   sfold: [480, 480, [0, 1, 2, 3], [900, 800, 1600, 800]],
   pbreath: [480, 313, [0, 1, 2, 1], [1400, 1000, 1600, 1000], "pbreath5"],
   // v211: standing balance, body weight, kettlebell
-  mountain: [480, 480], bstand: [480, 480], bone: [480, 480], btandem: [480, 480], lunge: [480, 480],
+  mountain: [480, 480, [0], [1000], "mountain8", 0, 0, 0], bstand: [480, 480], bone: [480, 480, [0, 1], [1500, 3000], "bone8", 0, 0, 1], btandem: [480, 480], lunge: [480, 480],
   pushup: [480, 313], plank: [480, 313], kbdead: [480, 480], kbgob: [480, 480],
   // v212: seated, split squat, more kettlebell, warrior
-  spalm: [480, 480], sblade: [480, 480], spress: [480, 480], split: [480, 480], kbspress: [480, 480], warrior: [480, 480],
+  spalm: [480, 480], sblade: [480, 480], spress: [480, 480], split: [480, 480], kbspress: [480, 480], warrior: [480, 480, [0], [1000], "warrior8", 0, 0, 0],
   kbrow: [480, 480, [0, 2, 3, 2], [900, 500, 900, 500]],
-  kbcurl: [480, 480, [0, 2, 1, 3, 1, 2], [900, 420, 420, 900, 420, 420]],
-  kbhold: [480, 480, [1, 2, 3, 2], [1200, 1200, 1200, 1200]],
+  kbcurl: [480, 480, [0, 1, 2, 1], [1200, 500, 1200, 500], "kbcurl8", [0, 1, 2], 0, 2],
+  kbhold: [480, 480, [0], [1000], "kbhold8", 0, 0, 0],
   // v213: floor and bed core, counter push-up, step-up, swing, press, halo, band
-  pretract: [480, 317], sideplank: [480, 317], cpush: [480, 480], kbpress: [480, 480], bdpull: [480, 480],
+  pretract: [480, 317], sideplank: [480, 317], cpush: [480, 480], kbpress: [480, 480, [0, 1, 2, 1], [1200, 550, 1200, 550], "kbpress9", [0, 1, 2], 0, 2], bdpull: [480, 480],
   deadbug: [480, 317, [0, 1], [1200, 1400], "deadbug3"],
   kbswing: [480, 480, [0, 1, 2, 3], [600, 400, 700, 400]],
   kbhalo: [480, 480, [0, 1, 2, 3], [800, 800, 800, 800]],
   // v215: band, yoga floor poses, seated cardio
   // Pain support: slow, distinct positions rather than in-between frames. A 1 at the end = show all four when motion is off
   quadset: [480, 480, [0, 3], [1500, 1500]], ptilt: [480, 480, [0, 1, 2, 3], [1300, 1300, 1300, 1300], null, 1], abset: [480, 480, [0, 3], [1500, 1500]], fglide: [480, 480, [0, 1, 2, 3], [1300, 1300, 1300, 1300], null, 1], thumbop: [480, 480, [0, 1, 2, 3], [1300, 1300, 1300, 1300], null, 1], wbend: [480, 480, [0, 3], [1500, 1500]], wside: [480, 480, [0, 3], [1500, 1500]], frot: [480, 480, [0, 1, 3, 1], [1100, 700, 1100, 700], "frot2"], chin: [480, 480, [0, 3], [1500, 1500]], nturn: [480, 480, [0, 3], [1500, 1500]], apump: [480, 480, [0, 3], [1500, 1500]], ainout: [480, 480, [0, 1, 3, 1], [1100, 700, 1100, 700]],
-  bdpress: [480, 480], bdcurl: [480, 480], bdleg: [480, 479], bdside: [480, 480, null, null, "bdside2"], wallang: [480, 480], wallslide: [480, 480], tabslide: [480, 480], pend: [480, 480, [0, 1, 2, 3, 2, 1], [450, 350, 350, 450, 350, 350]], isoer: [480, 480], bander: [480, 480], monster: [480, 480, [0, 1, 2, 3], [900, 700, 900, 700], "monster2", 1], wpass: [480, 480, [0, 1, 2, 3], [900, 900, 900, 900]],
-  child: [480, 317], downdog: [480, 317], cobra: [480, 317],
+  bdpress: [480, 480], bdcurl: [480, 480, [0, 1, 2, 1], [1200, 550, 1200, 550], "bdcurl9", [0, 1, 2], 0, 2], bdleg: [480, 480, [0, 1], [1500, 1500], "bdleg9", 0, 0, 1], bdside: [480, 480, null, null, "bdside2"], wallang: [480, 480], wallslide: [480, 480], tabslide: [480, 480], pend: [480, 480, [...Array(13).keys(), 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], Array(24).fill(85), "pend9", [0, 6, 12], 0, 0], isoer: [480, 480, [0], [1000], "isoer8", 0, 0, 0], bander: [480, 480], monster: [480, 480, [0, 1, 2, 3], [900, 700, 900, 700], "monster2", 1], wpass: [480, 480, [0, 1, 2, 3], [900, 900, 900, 900]],
+  child: [480, 317], downdog: [480, 317, [0], [1000], "downdog8", 0, 0, 0], cobra: [480, 317, [0, 1, 2, 1], [1100, 450, 2000, 450], "cobra8", [0, 1, 2], 0, 2],
   cside: [480, 479, [0, 1], [900, 900]],
   cbox: [480, 480, [0, 1, 2, 3], [700, 500, 700, 500]],
   carms: [480, 480, [0, 1, 2, 3], [600, 600, 600, 600]],
   // v216: walks
-  cwalk: [480, 479, [0, 1, 2, 3], [550, 550, 550, 550]],
-  brisk: [480, 480, [0, 1, 2, 3], [420, 420, 420, 420]],
-  runwalk: [480, 479, [0, 1, 2, 3], [360, 360, 360, 360]],
+  cwalk: [480, 480, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], Array(12).fill(120), "cwalk10", [0, 3, 6, 9], 0, 0],
+  brisk: [480, 480, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], Array(12).fill(90), "brisk8", [0, 3, 6, 9], 0, 0],
+  runwalk: [480, 480, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], Array(12).fill(70), "runwalk8", [0, 3, 6, 9], 0, 0],
 };
 const fbSrc = (id, n) => `img/x-${FLIP[id][4] || id}-${n}.webp`; // [4] = file name when redrawn
+const fbN = (id) => [...new Set(FLIP[id][2] || [0, 1, 2, 3])].sort((a, b) => a - b); // the frames a move really uses
 const fbSeq = (id) => { const f = FLIP[id]; return f[2] ? [f[2], f[3]] : FB_PP; };
 function fbAt(id, ms) { const [q, d] = fbSeq(id), tot = d.reduce((a, b) => a + b, 0); let t = ms % tot, i = 0; while (t >= d[i]) { t -= d[i]; i++; } return q[i]; }
 function fbHtml(id, fl, vw) {
   const f = FLIP[id], ar = `aspect-ratio:${f[0]} / ${f[1]}`;
+  if (f[2] && f[2].length === 1) return `<figure class="fig fig-still" data-figl="${fl}"><img class="fb-one" src="${fbSrc(id, f[2][0])}" alt="${fl}" style="${ar}" decoding="async"><figcaption>${vw}${CAP[id] ? `<span class="fig-cap">${CAP[id]}</span>` : ""}</figcaption></figure>`;
   if (reduce()) {
-    const pick = f[5] ? [0, 1, 2, 3] : f[2] && f[2].length === 2 ? f[2] : f[2] ? [0, 1, 3] : [0, 3];
+    const pick = Array.isArray(f[5]) ? f[5] : f[5] ? [0, 1, 2, 3] : f[2] && f[2].length === 2 ? f[2] : f[2] ? [0, 1, 3] : [0, 3];
     return `<figure class="fig fig-steps" data-figl="${fl}" aria-label="${fl}">${pick.map((n, i) => `<div><img class="fb-one" src="${fbSrc(id, n)}" alt="" style="${ar}" decoding="async"><span>${i + 1}</span></div>`).join("")}<figcaption>${vw}${CAP[id] ? `<span class="fig-cap">${CAP[id]}</span> ` : ""}Steps 1 to ${pick.length}, then repeat.</figcaption></figure>`;
   }
-  return `<figure class="fig" data-fb="${id}" data-figl="${fl}"><button type="button" class="fig-btn" aria-label="${fl ? fl + ". " : ""}Pause or play the how-to picture"><span class="fb-st" style="${ar}">${[0, 1, 2, 3].map((n) => `<img class="fb-f${n === 0 ? " on" : ""}" data-n="${n}" src="${fbSrc(id, n)}" alt="" decoding="async">`).join("")}</span><span class="fig-st">Tap to pause</span></button>${vw}${CAP[id] ? `<figcaption class="fig-cap">${CAP[id]}</figcaption>` : ""}</figure>`;
+  return `<figure class="fig" data-fb="${id}" data-figl="${fl}"><button type="button" class="fig-btn" aria-label="${fl ? fl + ". " : ""}Pause or play the how-to picture"><span class="fb-st" style="${ar}">${fbN(id).map((n) => `<img class="fb-f${n === fbSeq(id)[0][0] ? " on" : ""}" data-n="${n}" src="${fbSrc(id, n)}" alt="" decoding="sync">`).join("")}</span><span class="fig-st">Tap to pause</span></button>${vw}${CAP[id] ? `<figcaption class="fig-cap">${CAP[id]}</figcaption>` : ""}</figure>`;
 }
 
 const PROPS = {
@@ -457,7 +460,7 @@ if (typeof document !== "undefined" && document.addEventListener) document.addEv
   const w = document.createElement("div"); w.innerHTML = html(base, fg.dataset.figl || ""); const nf = w.firstElementChild;
   fg.replaceWith(nf); const nb = nf.querySelector(`[data-figv="${b.dataset.figv}"]`); if (nb) nb.focus();
 });
-function thumb(id) { if (FLIP[id]) return `<img class="fig-th fb-th" src="${fbSrc(id, FLIP[id][6] ? "t" : 3)}" alt="" loading="lazy" decoding="async">`; const B = build(id); return B ? svg(id, B.keys[B.keys.length > 1 ? 1 : 0][0], "fig-th").replace('viewBox="0 0 200 160"', 'viewBox="20 14 164 140"') : ""; }
+function thumb(id) { if (FLIP[id]) return `<img class="fig-th fb-th" src="${fbSrc(id, FLIP[id][6] ? "t" : FLIP[id][7] ?? 3)}" alt="" loading="lazy" decoding="async">`; const B = build(id); return B ? svg(id, B.keys[B.keys.length > 1 ? 1 : 0][0], "fig-th").replace('viewBox="0 0 200 160"', 'viewBox="20 14 164 140"') : ""; }
 const live = {}; let raf = 0; // one clock per exercise, so a re-render doesn't restart the picture
 function tick(now) {
   raf = 0; let any = false;
@@ -473,10 +476,12 @@ function tick(now) {
     const id = fg.dataset.fb; if (!FLIP[id]) return;
     const st = live["fb:" + id] || (live["fb:" + id] = { t0: now, paused: false, at: 0 });
     const fresh = !fg._w; if (fresh) { fg._w = 1; wire(fg, st); }
-    any = true; if (st.paused && !fresh) return;
+    any = true; if (st.paused && fg._n) return;
     if (!st.paused) st.at = now - st.t0;
     const n = String(fbAt(id, st.at));
-    if (fg._n !== n) { fg._n = n; fg.querySelectorAll(".fb-f").forEach((im) => im.classList.toggle("on", im.dataset.n === n)); }
+    // Keep the picture on screen until the next one is loaded, and decode it in step (decoding="sync"), or the card blinks empty.
+    const nx = fg._n !== n && fg.querySelector(`.fb-f[data-n="${n}"]`);
+    if (nx && nx.complete) { fg._n = n; fg.querySelectorAll(".fb-f").forEach((im) => im.classList.toggle("on", im.dataset.n === n)); }
   });
   if (any) raf = requestAnimationFrame(tick);
 }

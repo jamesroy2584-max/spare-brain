@@ -141,7 +141,7 @@ const LIFE = (() => {
   const dLbl = (d) => dObj(d).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
   const F = () => { const p = P(); p.fun ||= {}; p.fun.on ||= { smile: true, laugh: true, bird: false, book: false }; p.fun.L ||= []; return p.fun; };
   const FUN = [["smile", "Something made me smile", "Something made you smile"], ["laugh", "I laughed", "You laughed"], ["bird", "Saw a bird", "You saw a bird"], ["book", "Finished a book", "You finished a book"]];
-  const dones = () => { const o = []; for (const t of (S().tasks || [])) for (const l of (t.log || [])) if (l.a === "done") o.push({ t, at: l.at, m: l.mins || t.mins || 0 }); return o.sort((a, b) => a.at - b.at); };
+  const dones = () => { const o = []; for (const t of (S().tasks || [])) for (const l of (t.log || [])) if (l.a === "done") o.push({ t, at: l.at, m: l.mins || (+t.mins === 1440 ? 0 : t.mins) || 0 }); return o.sort((a, b) => a.at - b.at); };
   const low = (d) => ((S().trk || {}).log || []).some((e) => e.d === d && (e.k === "crash" || e.k === "flare")) || (S().hx || []).some((e) => e.d === d && e.fuel === 1);
   function day(d, D = dones()) { // what happened on day d, from what's already logged
     const td = D.filter((x) => dOf(x.at) === d), care = [...doneOn(d)].filter((k) => k !== "task" && CN[k]);

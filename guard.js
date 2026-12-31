@@ -127,13 +127,14 @@ window.NMGuard = (() => {
     for (const [q, k, n] of NEED) { const p = q.split("."), L = at(s, p); if (!Array.isArray(L)) continue; const K = L.filter((e) => e && e[k] != null && e[k] !== ""); if (K.length !== L.length) { left += L.length - K.length; where.add(n); at(s, p.slice(0, -1))[p[p.length - 1]] = K; } }
     /* Tasks: the name must be words, the repeat a number, and each check-off keeps its dose date and its real time apart. */
     for (const t of s.tasks) {
-      for (const k of ["id", "title", "notes", "cat", "where", "who", "prog", "guide", "trk", "rt", "care", "careWhy", "fit"]) if (t[k] != null && !scal(t[k])) { delete t[k]; blank++; where.add("task list"); }
+      for (const k of ["id", "title", "notes", "cat", "where", "who", "prog", "guide", "trk", "rt", "care", "careWhy", "fit", "ev"]) if (t[k] != null && !scal(t[k])) { delete t[k]; blank++; where.add("task list"); }
       for (const k of ["rep", "mins", "eff", "imp"]) if (t[k] != null && !isFinite(t[k])) { delete t[k]; blank++; where.add("task list"); }
       if (t.photo != null && !obj(t.photo)) { delete t.photo; blank++; }
       if (Array.isArray(t.log)) { const L = t.log.filter(obj); if (L.length !== t.log.length) { left += t.log.length - L.length; where.add("check-off history"); t.log = L; }
         for (const e of L) { for (const k of ["o", "d"]) if (e[k] != null && e[k] !== "" && !day(e[k])) { delete e[k]; blank++; where.add("check-off history"); } if (e.pv != null && !obj(e.pv)) { delete e.pv; blank++; where.add("check-off history"); } if (e.pv) for (const k of ["due", "nd"]) if (e.pv[k] != null && !day(e.pv[k])) { delete e.pv; blank++; where.add("check-off history"); break; } } }
       if (Array.isArray(t.dow)) t.dow = t.dow.filter((x) => x >= 0 && x <= 6);
     }
+    for (const e of at(s, ["dt", "mine"]) || []) if (e && e.tid != null && typeof e.tid !== "string") { delete e.tid; blank++; where.add("dates"); } // the link to a List entry
     return { ok: true, state: s, left, blank, reset: [...reset], where: [...where] };
   }
   /* Start-up: only what would keep the app from opening. A part with the wrong shape is set aside by name (the app keeps a full copy first). Entries and their details aren't touched. */
