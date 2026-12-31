@@ -18,7 +18,7 @@ const REG = [
   ["face", "Face, jaw, or teeth", "Jaw hinge by your ears. Teeth. Cheeks. Are your teeth pressed together?"],
   ["neck", "Neck", "Front and back of your neck. Turn it a little, slowly."],
   ["shoulders", "Shoulders", "Are they up by your ears? Let them drop and notice what changes."],
-  ["arms", "Arms or hands", "Upper arms, elbows, wrists, fingers. Any tingling or numb spots?"],
+  ["arms", "Arms, wrists, or hands", "Upper arms, elbows, wrists, fingers. Any tingling or numb spots?"],
   ["chest", "Chest or ribs", "Front of your chest and around your ribs. Is breathing comfortable?"],
   ["belly", "Belly", "Upper and lower belly. Full, crampy, gassy, or tight?"],
   ["upback", "Upper or mid back", "Between and below your shoulder blades. Around your bra line or ribs in back."],
@@ -29,7 +29,7 @@ const REG = [
   ["skin", "All over, or my skin", "Is your skin sensitive to clothes or touch? Does everything ache a little?"],
 ];
 const RL = Object.fromEntries(REG.map((r) => [r[0], r[1]]));
-const RS = { head: "head", face: "jaw or face", neck: "neck", shoulders: "shoulders", arms: "arms or hands", chest: "chest", belly: "belly", upback: "upper back", lowback: "low back", hips: "hips", legs: "legs", feet: "feet", skin: "skin" };
+const RS = { head: "head", face: "jaw or face", neck: "neck", shoulders: "shoulders", arms: "arms, wrists, or hands", chest: "chest", belly: "belly", upback: "upper back", lowback: "low back", hips: "hips", legs: "legs", feet: "feet", skin: "skin" };
 const FS = { ache: "achy", tight: "tight or crampy", nerve: "burning or zingy", sharp: "sharp", throb: "throbbing", stiff: "stiff", hug: "squeezing", press: "bloated" };
 const andL = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
 const places = (w) => andL(w.map((k) => RS[k] || k));
@@ -55,6 +55,7 @@ const CLUE = [
   ["hot", "Got hot or overheated"], ["cold", "Got cold"], ["stress", "Stressed, tense, or upset"],
   ["food", "Haven't eaten or had water in a while"], ["sleep", "Slept badly"], ["potty", "Need the bathroom, or haven't gone in a while"],
   ["meds", "Meds late or missed"], ["meal", "Started after eating"], ["screen", "Long time on a screen"],
+  ["device", "Used phone, mouse, or controller too long"],
   ["new", "This is new. Never felt it like this"],
 ];
 const CL = Object.fromEntries(CLUE.map((c) => [c[0], c[1]]));
@@ -172,7 +173,7 @@ function guess(d) {
   const headish = any(w, ["head", "neck", "shoulders", "face"]);
   if (c.has("hot")) add("heat", 4, "You got hot. MS symptoms flare with heat.");
   if (f.has("nerve")) add("nerve", 4, "Burning, zinging, or tingling sounds like nerves.");
-  if (f.has("nerve") && any(w, ["arms", "legs", "feet", "face", "skin"])) add("nerve", 1, `It's in your ${w.has("feet") ? "feet" : w.has("legs") ? "legs" : w.has("arms") ? "arms or hands" : w.has("face") ? "face" : "skin"}, a common spot for nerve pain.`);
+  if (f.has("nerve") && any(w, ["arms", "legs", "feet", "face", "skin"])) add("nerve", 1, `It's in your ${w.has("feet") ? "feet" : w.has("legs") ? "legs" : w.has("arms") ? "arms, wrists, or hands" : w.has("face") ? "face" : "skin"}, a common spot for nerve pain.`);
   if (f.has("nerve") && c.has("hot")) add("heat", 1, "You said nerve-type pain and heat together. Heat can bring that on with MS.");
   if (f.has("hug")) add("hug", 5, "You said it squeezes like a band. People with MS often describe the hug that way.");
   if (f.has("hug") && any(w, ["chest", "belly", "upback"])) add("hug", 1, "It's around your chest or ribs, where people often feel it. Other causes can be felt there too.");
@@ -185,11 +186,13 @@ function guess(d) {
   if (f.has("sharp")) add("strain", 2, "Sharp pain with movement can happen with a strain.");
   if (f.has("ache") && !headish && !w.has("belly")) add("strain", 1, "Achy and sore can be a tired or strained muscle.");
   if (f.has("stiff")) add("stiff", 4, "You said stiff.");
+  if (c.has("device") && w.has("arms")) add("stiff", 2, "Hours of the same small hand movements can leave hands, wrists, and forearms sore or stiff.");
   if (c.has("sat")) add("stiff", 2, "You've been in one spot too long.");
   if (c.has("sleep") && !headish) add("stiff", 1, "Bad sleep leaves you stiff.");
   if (headish && (f.has("ache") || f.has("tight") || f.has("press") || f.has("dunno") || !f.size)) add("tension", 3, "Head, neck, or shoulders with an ache or tightness can be tension.");
   if (headish && c.has("stress")) add("tension", 2, "Stress tightens neck and jaw muscles.");
   if (headish && c.has("screen")) add("tension", 2, "Long screen time strains your neck and eyes.");
+  if (headish && c.has("device") && !c.has("screen")) add("tension", 2, "Looking down at a phone or holding still at a screen can tire your neck.");
   if (headish && c.has("food")) add("tension", 1, "Hunger and thirst cause headaches.");
   if (w.has("head") && f.has("throb")) add("throbhead", 5, "Pounding in your head.");
   if (w.has("face") && (f.has("ache") || f.has("tight") || f.has("dunno") || !f.size)) add("jaw", 3, "Jaw or face ache can come from clenching.");
@@ -382,7 +385,7 @@ function vPlan() {
     <section class="pf-wrap"><p>${esc(K.what)}</p>${!["general", "fam"].includes(k) ? `<p class="muted sm">This comes from the words you picked, not an exam. It could be something else.</p>` : ""}${k !== "general" && top.why.length ? `<details class="pf-why"><summary>What you said that fits</summary><ul>${top.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></details>` : ""}</section>
     <section class="pf-wrap"><h2>${d.fam ? "Other than exercise" : "Things you could try"}</h2><p class="muted sm">Any order, any number, or none. Tap one if you did it. These may or may not help.</p>
       <ol class="pf-steps">${K.steps.map(([t, s, a], i) => `<li class="${T.includes(i) ? "done" : ""}"><button type="button" class="pf-step" role="checkbox" aria-checked="${T.includes(i)}" data-pfd="${i}"><span class="pf-box" aria-hidden="true"></span><span><b>${esc(t)}</b>${s ? `<span class="sm">${esc(s)}</span>` : ""}</span></button>${actBtn(a, i)}</li>`).join("")}</ol></section>
-    ${moveBox(k)}
+    ${handBox(k)}${moveBox(k, "arms")}
     ${didBox()}
     ${others.length || (d.alt && d.alt !== R[0].k) ? `<section class="pf-wrap"><h2>Doesn't sound right?</h2>${others.length ? `<p class="muted sm">It could also be:</p>` : ""}<div class="cta-row">${others.map((o) => `<button class="btn ghost sm" data-pfk="${esc(o.k)}">${esc(KIND[o.k].n)}</button>`).join("")}${d.alt ? `<button class="btn ghost sm" data-pfk="">Back to the first possibility</button>` : ""}</div></section>` : ""}
     ${H.nf && (k === "nerve" || d.feel.includes("nerve") || d.where.includes("skin")) ? `<section class="pf-wrap"><p class="muted sm">Burning, tingling, numb or muffled skin, touch that hurts, or restless legs? The nerve and skin check sorts those out in more detail.</p><div class="cta-row"><button class="btn ghost sm" data-pf="nf">Nerve and skin check</button></div></section>` : ""}
@@ -401,13 +404,32 @@ const MV = {
   hips: { m: [["fig4", "done sitting"], ["kneerock", "done lying down"], ["kneechest", "done lying down"]], s: [["clam", "done lying on your side"], ["bridge", "lifting your hips, lying down"], ["sideab", "done lying on your side"]] },
   legs: { m: [["heelslide", "bends and straightens the knee, lying down"], ["ham", "done sitting"]], s: [["quadset", "tightens the thigh without moving the knee"], ["slegext", "straightens the knee, sitting"], ["calf", "standing, holding the counter"]] },
   feet: { m: [["apump", "foot up and down, no weight on it"], ["ainout", "sole in and out, no weight on it"], ["sankle", "small and done sitting"]], s: [["sheel", "heels up, sitting"], ["stoe", "toes up, sitting"], ["calf", "standing, holding the counter"]] },
-  arms: { m: [["fglide", "slow finger bending"], ["thumbop", "a light touch, one finger at a time"], ["wbend", "the forearm rests on a table"], ["wside", "the forearm rests on a table"], ["frot", "the forearm turns, the wrist stays straight"]], s: [["shand", "a light squeeze, sitting"]] },
+  arms: { m: [["fglide", "straight, tabletop, hook, fist"], ["wflex", "stretches the inside of the forearm"], ["wext", "stretches the top of the forearm"], ["mglide", "slow hand positions, never forced"], ["thumbop", "a light touch, one finger at a time"], ["wbend", "the forearm rests on a table"], ["wside", "the forearm rests on a table"], ["frot", "the forearm turns, the wrist stays straight"]], s: [["shand", "a light squeeze, sitting"]] },
 };
 const AK = { shoulders: "sh", upback: "sh", neck: "neck", lowback: "back", hips: "hip", legs: "leg", feet: "foot", arms: "hand" };
+/* Arms, wrists, or hands always gets its own section, whatever the plan is called. What changes is the note on top, and whether the moves start folded away. */
+function handBox(k) {
+  if (!d.where.includes("arms") || !H.fitEx) return "";
+  const name = H.exName || (() => ""), p = d.p != null ? d.p : recent()?.p ?? 0, c = (x) => d.clue.includes(x), hl = H.helped?.() || [], one = moveBox(k, "arms") === "";
+  const wait = d.where.includes("chest") || d.feel.includes("hug") ? "You also marked your chest or a band-like squeeze. Sort that out first. Arm pain with chest pressure, shortness of breath, sweating, or nausea means call 911."
+    : c("fell") ? "You fell or bumped it. If it's swollen, bent, numb, or you can't use it, get it looked at before trying any of these."
+    : p >= 7 ? "With pain this high, rest comes first. These can wait until it eases."
+    : c("new") ? "This is new for you. If you don't know why it started, ask a doctor or therapist before trying these." : "";
+  const note = wait || (c("moved") ? "If you strained it today, rest it first and come back to these in a day or so." : k === "nerve" ? "Go gently with tingling or burning. Stop if it builds or stays after you stop." : "");
+  const li = ([id, why]) => `<li><button type="button" class="btn ghost sm" id="pfmv-${id}" data-pfmv="${id}">${esc(name(id))}</button> <span class="sm">${hl.includes(id) ? "You marked this as helped before. " : ""}${esc(why.charAt(0).toUpperCase() + why.slice(1))}.</span></li>`;
+  const M = MV.arms.m.filter(([id]) => name(id)).sort((a, b) => hl.includes(b[0]) - hl.includes(a[0])), Q = MV.arms.s.filter(([id]) => name(id));
+  const list = `<h3>Opening and gliding</h3><ul>${M.slice(0, 4).map(li).join("")}</ul>
+    <details class="pf-more"${d.more ? " open" : ""}><summary>See ${M.length - 4 + Q.length} more</summary><ul>${M.slice(4).map(li).join("")}</ul><h3>Optional: gripping</h3><p class="sm">If this came from hours of holding or clicking, squeezing repeats the gripping. The opening and gliding moves are the better place to start.</p><ul>${Q.map(li).join("")}</ul></details>`;
+  return `<section class="pf-wrap pf-mv" id="pf-hand"><h2>Exercises for this area</h2>${note ? `<p class="sm pf-hnote"><b>${esc(note)}</b></p>` : ""}<p class="muted sm">For arms, wrists, and hands. They may or may not help, and I can't tell if they suit you. If a therapist gave you a program, follow that. Opening one doesn't start or record anything.</p>
+    ${wait ? `<details class="pf-hwait"${d.hmore ? " open" : ""}><summary>Show the exercises anyway</summary>${list}</details>` : list}
+    ${c("device") ? `<p class="sm">Take short breaks from the phone, mouse, or controller, and change your grip or hand when you go back.</p>` : ""}
+    ${one ? `<div class="cta-row"><button type="button" class="btn ghost sm" id="pfmv-all" data-pfall="hand">Browse all moves</button></div>` : ""}
+    <p class="sm">Stop one that hurts more or feels wrong. Numbness, weakness, or tingling that keeps getting worse needs a doctor.</p></section>`;
+}
 const noMoves = (k) => !H.fitEx || (d.p != null ? d.p : recent()?.p ?? 0) >= 7 || !["stiff", "spasm", "tension", "fam"].includes(k) || ["fell", "new"].some((c) => d.clue.includes(c)) || d.where.includes("chest") || d.feel.includes("hug");
-function moveBox(k) {
-  const hot = (d.p != null ? d.p : recent()?.p ?? 0) >= 7; if (noMoves(k)) return hot && d.fam && H.fitEx ? `<section class="pf-wrap pf-mv"><h2>Movements</h2><p class="sm">No movements are suggested here with pain this high. The whole list is still there if you want it.</p><div class="cta-row"><button type="button" class="btn ghost sm" id="pfmv-all" data-pfall>Browse all moves</button></div></section>` : "";
-  const W = d.where.filter((w) => Object.hasOwn(MV, w)), seen = new Set(), name = H.exName || (() => ""), hl = H.helped?.() || [];
+function moveBox(k, skip) {
+  const hot = (d.p != null ? d.p : recent()?.p ?? 0) >= 7; if (skip && d.where.includes(skip) && !d.where.some((w) => w !== skip)) return ""; if (noMoves(k)) return hot && d.fam && H.fitEx ? `<section class="pf-wrap pf-mv"><h2>Movements</h2><p class="sm">No movements are suggested here with pain this high. The whole list is still there if you want it.</p><div class="cta-row"><button type="button" class="btn ghost sm" id="pfmv-all" data-pfall>Browse all moves</button></div></section>` : "";
+  const W = d.where.filter((w) => w !== skip && Object.hasOwn(MV, w)), seen = new Set(), name = H.exName || (() => ""), hl = H.helped?.() || [];
   const pick = (g) => { const out = [], L = W.map((w) => MV[w][g]); for (let i = 0; i < 6; i++) for (const A of L) { const x = A[i]; if (x && name(x[0]) && !seen.has(x[0])) { seen.add(x[0]); out.push(x); } } return out; };
   const all = pick("m"), str = pick("s"), H0 = [...all, ...str].filter(([id]) => hl.includes(id)); if (!all.length && !str.length) return "";
   const li = ([id, why]) => `<li><button type="button" class="btn ghost sm" id="pfmv-${id}" data-pfmv="${id}">${esc(name(id))}</button> <span class="sm">${esc(why.charAt(0).toUpperCase() + why.slice(1))}.</span></li>`, rest = (L) => L.filter((x) => !H0.includes(x)), A = rest(all), B = rest(str), more = [...A.slice(3), ...B.slice(2)];
@@ -540,7 +562,7 @@ function bind(m) {
   $$("[data-pfmv]", m).forEach((b) => b.onclick = () => off(b, () => H.fitEx(b.dataset.pfmv, d.id)));
   $$("[data-pfall]", m).forEach((b) => b.onclick = () => off(b, () => H.browse(b.dataset.pfall, d.id)));
   $$("[data-pfx]", m).forEach((b) => b.onclick = () => off(b, () => H.fit(b.dataset.pfx, d.id)));
-  const mo = $(".pf-mv .pf-more", m); if (mo) mo.ontoggle = () => { d.more = mo.open; };
+  $$(".pf-mv .pf-more", m).forEach((mo) => mo.ontoggle = () => { d.more = mo.open; }); const hw = $(".pf-hwait", m); if (hw) hw.ontoggle = () => { d.hmore = hw.open; };
   $$("[data-pfi]", m).forEach((b) => b.onclick = () => { const k = b.dataset.pfi, v = b.dataset.v; setAns(k, v, b);
     if (d.saved) persistIm(); re(); ($(`[data-pfi="${k}"][data-v="${v}"]`) || $('[data-pfi="a"]'))?.focus({ preventScroll: true }); });
   if ($(".pn-scale", m)) H.NMP.bindScale(m, "pfp", () => d.p, (v) => { d.p = v; delete d.pr; keep(); const n = $('[data-pf="next"]', m); if (n) n.textContent = v == null ? "Skip" : "Next"; });

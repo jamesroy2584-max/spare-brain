@@ -18,10 +18,10 @@ const FLAGS = [
   ["new", "New, spreading, or worse numbness or weakness that's lasted over a day", "ms"],
 ];
 const WHERE = [
-  ["feet", "Feet or toes"], ["legs", "Legs"], ["arms", "Arms or hands"], ["trunk", "Chest, belly, or ribs"],
+  ["feet", "Feet or toes"], ["legs", "Legs"], ["arms", "Arms, wrists, or hands"], ["trunk", "Chest, belly, or ribs"],
   ["back", "Neck or back"], ["face", "Face"], ["all", "All over, or it moves around"],
 ];
-const WS = { feet: "feet", legs: "legs", arms: "arms or hands", trunk: "chest or belly", back: "neck or back", face: "face", all: "skin all over" };
+const WS = { feet: "feet", legs: "legs", arms: "arms, wrists, or hands", trunk: "chest or belly", back: "neck or back", face: "face", all: "skin all over" };
 // [key, label, example, doctor word]
 const FEEL = [
   ["muff", "Muffled or far away", "Like a thin layer between your skin and your clothes, or wearing a stocking or glove.", "reduced sensation (hypoesthesia)"],

@@ -176,7 +176,10 @@ const CAP = {
 "quadset": "Toes up. The back of the knee presses down, then relaxes.",
 "ptilt": "Lower back flattens down, then arches up a little.",
 "abset": "Lower belly draws in gently. Keep breathing.",
-"fglide": "Straight, bend at the knuckles, curl to the top of the palm, fold flat.",
+"fglide": "Straight, tabletop, hook, fist.",
+"wflex": "Arm out, hand bent back, the other hand draws it back a little.",
+"wext": "Arm out, hand hangs down, the other hand draws it in a little.",
+"mglide": "Loose fist, open hand, wrist back, thumb out. Turning the palm up comes last and isn't pictured.",
 "thumbop": "Thumb to each fingertip, one at a time.",
 "wbend": "Forearm stays down. The hand bends down, then up.",
 "wside": "Forearm stays down. The hand tilts one way, then the other.",
@@ -293,7 +296,7 @@ const FLIP = {
   kbhalo: [480, 480, [0, 1, 2, 3], [800, 800, 800, 800]],
   // v215: band, yoga floor poses, seated cardio
   // Pain support: slow, distinct positions rather than in-between frames. A 1 at the end = show all four when motion is off
-  quadset: [480, 480, [0, 3], [1500, 1500]], ptilt: [480, 480, [0, 1, 2, 3], [1300, 1300, 1300, 1300], null, 1], abset: [480, 480, [0, 3], [1500, 1500]], fglide: [480, 480, [0, 1, 2, 3], [1300, 1300, 1300, 1300], null, 1], thumbop: [480, 480, [0, 1, 2, 3], [1300, 1300, 1300, 1300], null, 1], wbend: [480, 480, [0, 3], [1500, 1500]], wside: [480, 480, [0, 3], [1500, 1500]], frot: [480, 480, [0, 1, 3, 1], [1100, 700, 1100, 700], "frot2"], chin: [480, 480, [0, 3], [1500, 1500]], nturn: [480, 480, [0, 3], [1500, 1500]], apump: [480, 480, [0, 3], [1500, 1500]], ainout: [480, 480, [0, 1, 3, 1], [1100, 700, 1100, 700]],
+  quadset: [480, 480, [0, 3], [1500, 1500]], ptilt: [480, 480, [0, 1, 2, 3], [1300, 1300, 1300, 1300], null, 1], abset: [480, 480, [0, 3], [1500, 1500]], fglide: [480, 480, [0, 1, 2, 3], [1300, 1300, 1300, 1300], null, 1], thumbop: [480, 480, [0, 1, 2, 3], [1300, 1300, 1300, 1300], null, 1], wbend: [480, 480, [0, 3], [1500, 1500]], wflex: [480, 480, [0, 1, 2], [1400, 1400, 2600], null, [0, 1, 2], 0, 2], wext: [480, 480, [0, 1, 2], [1400, 1400, 2600], null, [0, 1, 2], 0, 2], mglide: [480, 480, [0, 1, 2, 3], [1800, 1800, 1800, 1800], null, 1], wside: [480, 480, [0, 3], [1500, 1500]], frot: [480, 480, [0, 1, 3, 1], [1100, 700, 1100, 700], "frot2"], chin: [480, 480, [0, 3], [1500, 1500]], nturn: [480, 480, [0, 3], [1500, 1500]], apump: [480, 480, [0, 3], [1500, 1500]], ainout: [480, 480, [0, 1, 3, 1], [1100, 700, 1100, 700]],
   bdpress: [480, 480], bdcurl: [480, 480, [0, 1, 2, 1], [1200, 550, 1200, 550], "bdcurl9", [0, 1, 2], 0, 2], bdleg: [480, 480, [0, 1], [1500, 1500], "bdleg9", 0, 0, 1], bdside: [480, 480, null, null, "bdside2"], wallang: [480, 480], wallslide: [480, 480], tabslide: [480, 480], pend: [480, 480, [...Array(13).keys(), 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], Array(24).fill(85), "pend9", [0, 6, 12], 0, 0], isoer: [480, 480, [0], [1000], "isoer8", 0, 0, 0], bander: [480, 480], monster: [480, 480, [0, 1, 2, 3], [900, 700, 900, 700], "monster2", 1], wpass: [480, 480, [0, 1, 2, 3], [900, 900, 900, 900]],
   child: [480, 317], downdog: [480, 317, [0], [1000], "downdog8", 0, 0, 0], cobra: [480, 317, [0, 1, 2, 1], [1100, 450, 2000, 450], "cobra8", [0, 1, 2], 0, 2],
   cside: [480, 479, [0, 1], [900, 900]],
